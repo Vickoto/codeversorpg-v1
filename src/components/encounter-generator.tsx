@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { BrainCircuit, Loader2 } from 'lucide-react';
+import { BrainCircuit, Loader2, ArrowRight } from 'lucide-react';
 import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
 import { generateEncounter } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
 
 const formSchema = z.object({
   difficulty: z.string().min(1, 'Difficulty is required.'),
@@ -57,86 +58,25 @@ export function EncounterGenerator({ onEncounterGenerated }: EncounterGeneratorP
   }
 
   return (
-    <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg text-primary">
-          <BrainCircuit />
-          AI Encounter Generator
-        </CardTitle>
+    <Card className="bg-card/50 backdrop-blur-sm border-primary/20 overflow-hidden">
+      <CardHeader className="p-0">
+        <Image src="https://picsum.photos/seed/battle/600/400" alt="Arena de Batalla" width={600} height={400} className="w-full h-40 object-cover" data-ai-hint="knight wizard" />
       </CardHeader>
-      <CardContent>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="difficulty"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Difficulty</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select difficulty" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="easy">Easy</SelectItem>
-                      <SelectItem value="medium">Medium</SelectItem>
-                      <SelectItem value="hard">Hard</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="areaType"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Area Type</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select area type" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="forest">Forest</SelectItem>
-                      <SelectItem value="dungeon">Dungeon</SelectItem>
-                      <SelectItem value="city">City</SelectItem>
-                      <SelectItem value="cyber-nexus">Cyber Nexus</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="currentLevel"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Player Level</FormLabel>
-                  <FormControl>
-                    <Input type="number" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" className="w-full" disabled={isGenerating}>
-              {isGenerating ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Generating...
-                </>
-              ) : (
-                'Generate Encounter'
-              )}
-            </Button>
-          </form>
-        </Form>
+      <CardContent className="p-6">
+        <h3 className="text-xl font-bold">Arena de Batalla</h3>
+        <p className="text-muted-foreground mt-2 mb-4">Enfréntate a desafíos de 'jefes' temáticos para cada lenguaje y gana recompensas épicas.</p>
+        <Button onClick={() => onSubmit(form.getValues())} disabled={isGenerating} variant="link" className="p-0 h-auto text-primary hover:text-primary/80">
+          {isGenerating ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Generando...
+            </>
+          ) : (
+            <>
+            Entrar al Portal <ArrowRight className="ml-2 size-4" />
+            </>
+          )}
+        </Button>
       </CardContent>
     </Card>
   );

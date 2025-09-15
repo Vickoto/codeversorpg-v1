@@ -1,10 +1,12 @@
 'use client';
 
 import type { Player } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Heart, Zap } from 'lucide-react';
+import { Heart, Zap, Pencil } from 'lucide-react';
 import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
+import { Button } from './ui/button';
 
 type CharacterStatsProps = {
   player: Player;
@@ -15,41 +17,34 @@ export function CharacterStats({ player }: CharacterStatsProps) {
   const manaPercentage = (player.mana / player.maxMana) * 100;
 
   return (
-    <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
-      <CardHeader className="flex flex-row items-center gap-4 space-y-0 pb-4">
+    <Card className="bg-card/50 backdrop-blur-sm border-primary/20 overflow-hidden">
+      <CardHeader className="p-0 relative">
         <Image
-          src={player.avatarUrl}
-          alt={player.name}
-          width={64}
-          height={64}
-          className="rounded-full border-2 border-primary"
-          data-ai-hint={player.imageHint}
+          src="https://picsum.photos/seed/japan-night/600/400"
+          alt="Profile background"
+          width={600}
+          height={400}
+          className="w-full h-32 object-cover"
+          data-ai-hint="japan landscape"
         />
-        <div className="w-full">
-          <CardTitle className="text-2xl font-headline text-glow-primary">{player.name}</CardTitle>
-          <p className="text-sm text-muted-foreground">Level {player.level} Sentinel</p>
+        <div className="absolute bottom-0 left-6 translate-y-1/2">
+            <Image
+              src={player.avatarUrl}
+              alt={player.name}
+              width={80}
+              height={80}
+              className="rounded-full border-4 border-background"
+              data-ai-hint={player.imageHint}
+            />
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div>
-          <div className="flex justify-between items-center mb-1">
-            <div className="flex items-center gap-2 text-sm font-medium text-green-400">
-              <Heart className="size-4" />
-              <span>HP</span>
-            </div>
-            <span className="font-mono text-sm">{player.hp} / {player.maxHp}</span>
-          </div>
-          <Progress value={hpPercentage} className="h-2 [&>div]:bg-green-400" />
-        </div>
-        <div>
-          <div className="flex justify-between items-center mb-1">
-            <div className="flex items-center gap-2 text-sm font-medium text-blue-400">
-              <Zap className="size-4" />
-              <span>Energy</span>
-            </div>
-            <span className="font-mono text-sm">{player.mana} / {player.maxMana}</span>
-          </div>
-          <Progress value={manaPercentage} className="h-2 [&>div]:bg-blue-400" />
+      <CardContent className="pt-16 p-6">
+        <CardTitle className="text-xl font-bold">{player.name}</CardTitle>
+        <div className="flex items-center gap-2 mt-1">
+          <Badge variant="secondary" className="bg-primary/20 text-primary border-0">Arquitecto del Codeverso</Badge>
+          <Button variant="ghost" size="icon" className="size-6 text-muted-foreground">
+            <Pencil className="size-4" />
+          </Button>
         </div>
       </CardContent>
     </Card>

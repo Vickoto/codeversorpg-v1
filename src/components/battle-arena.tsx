@@ -30,7 +30,7 @@ const CharacterCard = ({
   return (
     <Card
       className={cn(
-        'w-full max-w-sm text-center transition-transform duration-500',
+        'w-full max-w-sm text-center transition-transform duration-500 bg-card/50 backdrop-blur-sm',
         shake && 'animate-shake',
         isPlayer ? 'border-primary' : 'border-destructive'
       )}
@@ -150,14 +150,14 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
 
   if (!enemy || !enemyState) {
     return (
-      <Card className="h-full flex flex-col items-center justify-center border-dashed border-primary/50 text-center">
+      <Card className="h-full flex flex-col items-center justify-center border-dashed border-primary/50 text-center bg-card/50 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="text-2xl text-glow-primary">Battle Arena</CardTitle>
-          <CardDescription>Waiting for an opponent...</CardDescription>
+          <CardTitle className="text-2xl text-glow-primary">Arena de Batalla</CardTitle>
+          <CardDescription>Esperando a un oponente...</CardDescription>
         </CardHeader>
         <CardContent>
           <Dices className="size-16 animate-pulse text-primary" />
-          <p className="mt-4 text-muted-foreground">Use the AI Encounter Generator to summon a foe.</p>
+          <p className="mt-4 text-muted-foreground">Usa el generador para invocar un enemigo.</p>
         </CardContent>
       </Card>
     );
@@ -171,9 +171,9 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="md:col-span-1">
+        <Card className="md:col-span-1 bg-card/50 backdrop-blur-sm">
            <CardHeader className="pb-2">
-             <CardTitle className="text-lg flex items-center gap-2"><Sparkles className="text-accent" /> Special</CardTitle>
+             <CardTitle className="text-lg flex items-center gap-2"><Sparkles className="text-accent" /> Especial</CardTitle>
            </CardHeader>
            <CardContent className="space-y-1">
              {enemyState.specialCharacteristics.map((char, i) => (
@@ -181,17 +181,17 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
              ))}
            </CardContent>
         </Card>
-        <Card className="md:col-span-2">
+        <Card className="md:col-span-2 bg-card/50 backdrop-blur-sm">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg flex items-center gap-2"><Tag className="text-accent" /> AI Strategy</CardTitle>
-          </CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2"><Tag className="text-accent" /> Estrategia de IA</CardTitle>
+          </Header>
           <CardContent>
             <p className="text-sm text-muted-foreground">{enemyState.suggestedStrategy}</p>
           </CardContent>
         </Card>
       </div>
 
-      <Card>
+      <Card className="bg-card/50 backdrop-blur-sm">
         <CardContent className="p-2">
           <ScrollArea className="h-28 w-full">
             <div className="p-4 font-mono text-sm">
@@ -201,15 +201,15 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
         </CardContent>
         {winner ? (
            <CardFooter className="p-2">
-             <Button className="w-full" onClick={() => setEnemyState(null)}>New Battle</Button>
+             <Button className="w-full" onClick={() => setEnemyState(null)}>Nueva Batalla</Button>
            </CardFooter>
         ) : (
           <CardFooter className="p-2 grid grid-cols-2 gap-2">
             <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
-              <Swords className="mr-2" /> Attack
+              <Swords className="mr-2" /> Atacar
             </Button>
             <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
-              <Shield className="mr-2" /> Defend
+              <Shield className="mr-2" /> Defender
             </Button>
           </CardFooter>
         )}
