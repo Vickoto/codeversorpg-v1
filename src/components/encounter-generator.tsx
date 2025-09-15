@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -8,7 +9,7 @@ import { BrainCircuit, Loader2, ArrowRight } from 'lucide-react';
 import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
 import { generateEncounter } from '@/app/actions';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -44,8 +45,8 @@ export function EncounterGenerator({ onEncounterGenerated }: EncounterGeneratorP
     if (result.success && result.data) {
       onEncounterGenerated(result.data);
       toast({
-        title: "Encounter Generated!",
-        description: `A ${result.data.enemyType} appears!`,
+        title: "¡Encuentro Generado!",
+        description: `¡Aparece un ${result.data.enemyType}!`,
       });
     } else {
       toast({
@@ -58,14 +59,13 @@ export function EncounterGenerator({ onEncounterGenerated }: EncounterGeneratorP
   }
 
   return (
-    <Card className="bg-card/50 backdrop-blur-sm border-primary/20 overflow-hidden">
-      <CardHeader className="p-0">
-        <Image src="https://picsum.photos/seed/battle/600/400" alt="Arena de Batalla" width={600} height={400} className="w-full h-40 object-cover" data-ai-hint="knight wizard" />
+    <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+      <CardHeader>
+        <CardTitle>Generador de Encuentros</CardTitle>
+        <CardDescription>Invoca un enemigo para probar tus habilidades.</CardDescription>
       </CardHeader>
-      <CardContent className="p-6">
-        <h3 className="text-xl font-bold">Arena de Batalla</h3>
-        <p className="text-muted-foreground mt-2 mb-4">Enfréntate a desafíos de 'jefes' temáticos para cada lenguaje y gana recompensas épicas.</p>
-        <Button onClick={() => onSubmit(form.getValues())} disabled={isGenerating} variant="link" className="p-0 h-auto text-primary hover:text-primary/80">
+      <CardContent>
+        <Button onClick={() => onSubmit(form.getValues())} disabled={isGenerating} className="w-full">
           {isGenerating ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -73,7 +73,8 @@ export function EncounterGenerator({ onEncounterGenerated }: EncounterGeneratorP
             </>
           ) : (
             <>
-            Entrar al Portal <ArrowRight className="ml-2 size-4" />
+              <BrainCircuit className="mr-2" />
+              Generar Encuentro Aleatorio
             </>
           )}
         </Button>
@@ -81,3 +82,5 @@ export function EncounterGenerator({ onEncounterGenerated }: EncounterGeneratorP
     </Card>
   );
 }
+
+    

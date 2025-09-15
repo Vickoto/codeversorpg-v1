@@ -7,29 +7,67 @@ import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterStats } from '@/components/character-stats';
 import { EncounterGenerator } from '@/components/encounter-generator';
-import { StoryMode } from '@/components/story-mode';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowRight, Gem } from 'lucide-react';
+import { ArrowRight, Gem, BookOpen, Swords, Shield, Star, PlusCircle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
-
-const playerAvatar = PlaceHolderImages.find(img => img.id === 'player-avatar');
-const enemyAvatar = PlaceHolderImages.find(img => img.id === 'enemy-avatar');
+const personajeSimulado = {
+  nombre: "Aerith",
+  apodo: "La Tejedora de Código",
+  raza: "Elfa del Código",
+  clase: "Mago",
+  nivel: 8,
+  xp: 150,
+  xpSiguienteNivel: 400,
+  puntosDisponibles: 3,
+  atributos: {
+    VIT: 12,
+    STR: 8,
+    AGI: 14,
+    INT: 22,
+    DEX: 15,
+    CON: 10,
+    LUK: 13,
+  },
+  statsDerivadas: {
+    hpActual: 110,
+    hpMax: 150,
+    ppActual: 100,
+    ppMax: 100,
+    dañoMin: 30,
+    dañoMax: 55,
+    probCritico: 5,
+  },
+  equipo: {
+    cabeza: { nombre: "Capucha de Iniciado", stats: { INT: "+2" } },
+    torso: { nombre: "Túnica de Tejido Rúnico", stats: { VIT: "+5" } },
+    arma: { nombre: "Vara de Cristal", stats: { "Daño Mágico": "+10" } },
+  },
+  logros: [
+    "Maestro de Python: Nivel 1 Derrotado",
+    "Acceso a la Ciudad de Sintaxis: CONCEDIDO",
+    "Asesino de Goblins",
+  ],
+  avatarUrl: "https://picsum.photos/seed/elf-mage/400/400",
+  imageHint: "elf mage"
+};
 
 const initialPlayer: Player = {
-  name: 'CODE MASTER VICKOTO',
-  level: 1,
-  hp: 100,
-  maxHp: 100,
+  name: personajeSimulado.nombre,
+  level: personajeSimulado.nivel,
+  hp: personajeSimulado.statsDerivadas.hpActual,
+  maxHp: personajeSimulado.statsDerivadas.hpMax,
   mana: 100,
   maxMana: 100,
-  avatarUrl: 'https://picsum.photos/seed/rebel-princess/400/400',
-  imageHint: 'rebel princess',
+  avatarUrl: personajeSimulado.avatarUrl,
+  imageHint: personajeSimulado.imageHint,
 };
+
 
 export default function Home() {
   const [player, setPlayer] = useState<Player>(initialPlayer);
@@ -44,8 +82,8 @@ export default function Home() {
       name: encounterData.enemyType,
       hp: enemyMaxHp,
       maxHp: enemyMaxHp,
-      avatarUrl: enemyAvatar?.imageUrl || `https://picsum.photos/seed/${encounterData.enemyType}/400/400`,
-      imageHint: enemyAvatar?.imageHint || "robot monster",
+      avatarUrl: `https://picsum.photos/seed/${encounterData.enemyType}/400/400`,
+      imageHint: "robot monster",
     });
     setBattleKey(prev => prev + 1); // Reset battle arena
   };
@@ -60,67 +98,114 @@ export default function Home() {
 
   return (
     <main className="container mx-auto p-4 md:p-8">
-      <header className="mb-8">
-        <h1 className="font-headline text-3xl md:text-4xl font-bold text-glow-primary">
-          ¡Bienvenido de nuevo, {player.name}!
-        </h1>
-        <p className="text-muted-foreground">Tu odisea de programación continúa. ¿Qué aventura te espera hoy?</p>
-      </header>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
-        <div className="lg:col-span-2 flex flex-col gap-8">
-          <StoryMode />
-          <div className="grid md:grid-cols-2 gap-8">
-              <Card className="bg-card/50 backdrop-blur-sm border-primary/20 overflow-hidden">
-                <CardHeader className="p-0">
-                  <Image src="https://picsum.photos/seed/history/600/400" alt="Modo Historia" width={600} height={400} className="w-full h-40 object-cover" data-ai-hint="fantasy castle" />
-                </CardHeader>
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-bold">Modo Historia</h3>
-                  <p className="text-muted-foreground mt-2 mb-4">Explora lenguajes como reinos únicos con lecciones y desafíos temáticos.</p>
-                  <Button variant="link" className="p-0 h-auto text-primary hover:text-primary/80">
-                    Entrar al Portal <ArrowRight className="ml-2 size-4" />
-                  </Button>
-                </CardContent>
-              </Card>
-              <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
-          </div>
-           <BattleArena key={battleKey} player={player} enemy={enemy} onBattleEnd={handleBattleEnd} />
-        </div>
-
+        {/* Columna Izquierda */}
         <aside className="lg:col-span-1 flex flex-col gap-8">
           <CharacterStats player={player} />
           
-           <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+          <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
             <CardHeader>
-              <CardTitle className="text-xl">Estadísticas</CardTitle>
+              <CardTitle className="text-xl">Nivel y Experiencia</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <div className="flex justify-between items-center text-sm">
-                  <span>Nivel</span>
-                  <span className="font-bold text-primary text-lg">1</span>
+                <div className="flex justify-between items-center text-sm mb-1">
+                  <span className="font-bold text-primary text-lg">Nivel {personajeSimulado.nivel}</span>
                 </div>
-                <Progress value={(0/100)*100} className="h-2 mt-1" />
-                <p className="text-right text-xs text-muted-foreground mt-1">0 / 100 XP</p>
+                <Progress value={(personajeSimulado.xp / personajeSimulado.xpSiguienteNivel) * 100} className="h-4" />
+                <p className="text-right text-xs text-muted-foreground mt-1">{personajeSimulado.xp} / {personajeSimulado.xpSiguienteNivel} XP</p>
               </div>
-              <div className="flex justify-between items-center text-sm">
-                <span>Fichas Míticas</span>
-                <div className="flex items-center gap-2 font-bold text-primary text-lg">
-                  <Gem className="size-4" />
-                  <span>0</span>
+            </CardContent>
+          </Card>
+          
+          <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+            <CardContent className="p-4 flex flex-col gap-3">
+              <Button className="w-full justify-start"><BookOpen className="mr-2"/> Inventario Completo</Button>
+              <Button className="w-full justify-start"><Swords className="mr-2"/> Libro de Misiones</Button>
+              <Button className="w-full justify-start"><Shield className="mr-2"/> Árbol de Habilidades</Button>
+            </CardContent>
+          </Card>
+
+           <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
+        </aside>
+
+        {/* Columna Central */}
+        <div className="lg:col-span-1 flex flex-col gap-8">
+          <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+            <CardHeader>
+              <CardTitle>Atributos Primarios</CardTitle>
+              <CardDescription>Puntos para Asignar: {personajeSimulado.puntosDisponibles}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {Object.entries(personajeSimulado.atributos).map(([attr, value]) => (
+                <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-secondary/30">
+                  <span className="font-semibold">{attr}</span>
+                  <div className="flex items-center gap-4">
+                    <span className="text-primary font-bold text-lg w-8 text-center">{value}</span>
+                    <Button size="icon" className="size-7" disabled={personajeSimulado.puntosDisponibles === 0}>
+                      <PlusCircle className="size-4" />
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              ))}
             </CardContent>
           </Card>
 
           <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
             <CardHeader>
-              <CardTitle className="text-xl">Títulos Destacados</CardTitle>
+              <CardTitle>Estadísticas Derivadas</CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-wrap gap-2">
-              <Badge variant="outline" className="border-primary text-primary">Programador Novato</Badge>
-              <Badge variant="outline" className="border-primary text-primary">Arquitecto del Codeverso</Badge>
+            <CardContent className="space-y-3 text-sm">
+                <div className="flex justify-between"><span>Puntos de Vida (HP):</span> <span className="font-mono">{personajeSimulado.statsDerivadas.hpActual} / {personajeSimulado.statsDerivadas.hpMax}</span></div>
+                <div className="flex justify-between"><span>Puntos de Poder (PP):</span> <span className="font-mono">{personajeSimulado.statsDerivadas.ppActual} / {personajeSimulado.statsDerivadas.ppMax}</span></div>
+                <div className="flex justify-between"><span>Daño de Ataque:</span> <span className="font-mono">{personajeSimulado.statsDerivadas.dañoMin} - {personajeSimulado.statsDerivadas.dañoMax}</span></div>
+                <div className="flex justify-between"><span>Prob. de Crítico:</span> <span className="font-mono">{personajeSimulado.statsDerivadas.probCritico}%</span></div>
+            </CardContent>
+          </Card>
+
+           <BattleArena key={battleKey} player={player} enemy={enemy} onBattleEnd={handleBattleEnd} />
+        </div>
+
+        {/* Columna Derecha */}
+        <aside className="lg:col-span-1 flex flex-col gap-8">
+           <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+            <CardHeader>
+              <CardTitle>Equipo Equipado</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+             <TooltipProvider>
+                {Object.entries(personajeSimulado.equipo).map(([slot, item]) => (
+                  <Tooltip key={slot}>
+                    <TooltipTrigger asChild>
+                      <div className="flex items-center justify-between p-2 rounded-md bg-secondary/30 cursor-pointer">
+                        <span className="capitalize font-semibold">{slot}:</span>
+                        <span className="text-primary">{item.nombre}</span>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p className="font-bold">{item.nombre}</p>
+                      {Object.entries(item.stats).map(([stat, value]) => (
+                        <p key={stat}>{stat}: {value}</p>
+                      ))}
+                    </TooltipContent>
+                  </Tooltip>
+                ))}
+              </TooltipProvider>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
+            <CardHeader>
+              <CardTitle>Logros Notables</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+              {personajeSimulado.logros.map((logro, index) => (
+                <div key={index} className="flex items-center gap-2 text-sm">
+                  <Star className="size-4 text-amber-400" />
+                  <span>{logro}</span>
+                </div>
+              ))}
             </CardContent>
           </Card>
         </aside>
@@ -128,3 +213,5 @@ export default function Home() {
     </main>
   );
 }
+
+    
