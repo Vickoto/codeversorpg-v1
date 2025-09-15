@@ -13,6 +13,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowRight, Gem } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
 
 
 const playerAvatar = PlaceHolderImages.find(img => img.id === 'player-avatar');

@@ -1,8 +1,9 @@
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { Swords, Shield, Heart, Zap, Sparkles, Tag, Dices } from 'lucide-react';
+import { Swords, Shield, Sparkles, Tag, Dices } from 'lucide-react';
 import type { Player, Enemy, BattleLogEntry } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -39,9 +40,9 @@ const CharacterCard = ({
         <CardTitle className={cn('text-2xl', isPlayer ? 'text-glow-primary' : 'text-destructive')}>
           {character.name}
         </CardTitle>
-        {'enemyType' in character && (
+        {'level' in character && (
           <CardDescription className="capitalize">
-            {character.enemyType}
+            Nivel {character.level}
           </CardDescription>
         )}
       </CardHeader>
@@ -83,7 +84,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
       setPlayerState(player);
       setWinner(null);
       setIsPlayerTurn(true);
-      setBattleLog([{ id: 0, message: `A wild ${enemy.enemyType} (${enemy.enemyMood}) appears!` }]);
+      setBattleLog([{ id: 0, message: `¡Un ${enemy.enemyType} (${enemy.enemyMood}) salvaje apareció!` }]);
     }
   }, [enemy, player]);
 
@@ -104,7 +105,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
     if (!isPlayerTurn || !enemyState || winner) return;
 
     const damage = Math.floor(Math.random() * 10) + playerState.level * 2;
-    addLog(`> Player attacks ${enemyState.name} for ${damage} damage!`);
+    addLog(`> ¡Atacas a ${enemyState.name} e infliges ${damage} de daño!`);
     
     const newEnemyHp = Math.max(0, enemyState.hp - damage);
     setEnemyState({ ...enemyState, hp: newEnemyHp });
@@ -112,7 +113,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
 
     if (newEnemyHp <= 0) {
       setWinner('player');
-      addLog(`> ${enemyState.name} defeated! You win!`);
+      addLog(`> ¡Has derrotado a ${enemyState.name}! ¡Victoria!`);
       onBattleEnd('win');
     } else {
       setIsPlayerTurn(false);
@@ -121,8 +122,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
 
   const handlePlayerDefend = () => {
     if (!isPlayerTurn || !enemyState || winner) return;
-    addLog('> Player braces for the next attack.');
-    // Defend logic can be more complex, for now it just passes the turn
+    addLog('> Te preparas para el siguiente ataque.');
     setIsPlayerTurn(false);
   };
   
@@ -130,7 +130,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
     if (!isPlayerTurn && !winner && enemyState && playerState) {
       const enemyTurnTimeout = setTimeout(() => {
         const damage = Math.floor(Math.random() * 10) + 5;
-        addLog(`> ${enemyState.name} attacks Player for ${damage} damage!`);
+        addLog(`> ${enemyState.name} te ataca e inflige ${damage} de daño.`);
 
         const newPlayerHp = Math.max(0, playerState.hp - damage);
         setPlayerState({ ...playerState, hp: newPlayerHp });
@@ -138,7 +138,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
 
         if (newPlayerHp <= 0) {
           setWinner('enemy');
-          addLog('> You have been defeated. Game Over.');
+          addLog('> Has sido derrotado. Fin del juego.');
           onBattleEnd('lose');
         } else {
           setIsPlayerTurn(true);
@@ -184,7 +184,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
         <Card className="md:col-span-2 bg-card/50 backdrop-blur-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2"><Tag className="text-accent" /> Estrategia de IA</CardTitle>
-          </Header>
+          </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">{enemyState.suggestedStrategy}</p>
           </CardContent>
