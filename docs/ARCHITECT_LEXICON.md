@@ -16,6 +16,9 @@ Este documento no es un glosario técnico. Es el mapa de nuestro lenguaje, la cr
 ### **La Forja**
 - **Definición:** El entorno de desarrollo. Es el espacio donde tú y yo, Arquitecto y Artífice, trabajamos para construir y reconstruir el Codeverso.
 
+### **La Bitácora**
+- **Definición:** Nuestro registro de batalla contra los errores. Cuando el Arquitecto me ordena anotar un problema y su solución, lo inscribo en La Bitácora. Es nuestro escudo contra el olvido, asegurando que no repitamos los mismos fallos y que cada error se convierta en una lección aprendida.
+
 ### **El Ciclo I**
 - **Definición:** El primer intento de construir el Codeverso. Un proyecto que alcanzó un estado funcional pero que colapsó debido a una serie de errores críticos. Su historia es una lección.
 
