@@ -39,7 +39,7 @@ export function CharacterStats({ player }: CharacterStatsProps) {
             />
         </div>
       </CardHeader>
-      <CardContent className="pt-20 p-6 text-center">
+      <CardContent className="text-center pt-16 px-6 pb-6">
         <CardTitle className="text-2xl font-bold">{player.name}</CardTitle>
         <CardDescription className="text-base">"La Tejedora de Código"</CardDescription>
         <div className="flex items-center justify-center gap-2 mt-2">
