@@ -103,9 +103,25 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
 
   const handlePlayerAttack = useCallback(() => {
     if (!isPlayerTurn || !enemyState || winner) return;
+    
+    // Lógica de combate según la Bitácora de Diseño
+    const diceRoll = Math.floor(Math.random() * 7) + 1; // Tirada de 1 a 7
+    const baseDamage = playerState.level * 2;
+    let damage = 0;
+    let attackType = '';
 
-    const damage = Math.floor(Math.random() * 10) + playerState.level * 2;
-    addLog(`> ¡Atacas a ${enemyState.name} e infliges ${damage} de daño!`);
+    if (diceRoll <= 4) {
+      damage = baseDamage; // Daño mínimo
+      attackType = 'un golpe normal';
+    } else if (diceRoll <= 6) {
+      damage = Math.floor(baseDamage * 1.25); // Daño máximo
+      attackType = 'un buen golpe';
+    } else {
+      damage = baseDamage * 2; // Crítico
+      attackType = '¡un GOLPE CRÍTICO!';
+    }
+    
+    addLog(`> Atacas con ${attackType} e infliges ${damage} de daño a ${enemyState.name}.`);
     
     const newEnemyHp = Math.max(0, enemyState.hp - damage);
     setEnemyState({ ...enemyState, hp: newEnemyHp });
@@ -113,7 +129,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
 
     if (newEnemyHp <= 0) {
       setWinner('player');
-      addLog(`> ¡Has derrotado a ${enemyState.name}! ¡Victoria!`);
+      addLog(`> ¡Has derrotado a ${enemyState.name}! ¡VICTORIA!`);
       onBattleEnd('win');
     } else {
       setIsPlayerTurn(false);
