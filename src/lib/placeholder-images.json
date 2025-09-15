@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "player-avatar",
+      "description": "Avatar for the player character.",
+      "imageUrl": "https://picsum.photos/seed/player/400/400",
+      "imageHint": "futuristic warrior"
+    },
+    {
+      "id": "enemy-avatar",
+      "description": "Avatar for a generic enemy.",
+      "imageUrl": "https://picsum.photos/seed/enemy1/400/400",
+      "imageHint": "robot monster"
+    }
+  ]
 }
