@@ -50,8 +50,8 @@ const personajeSimulado = {
     "Acceso a la Ciudad de Sintaxis: CONCEDIDO",
     "Asesino de Goblins",
   ],
-  avatarUrl: "https://picsum.photos/seed/elf-mage/400/400",
-  imageHint: "elf mage"
+  avatarUrl: "https://picsum.photos/seed/human-mage/400/400",
+  imageHint: "human mage"
 };
 
 const initialPlayer: Player = {
@@ -209,5 +209,3 @@ export default function Home() {
     </main>
   );
 }
-
-    
