@@ -27,10 +27,9 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Enfoque Inicial:** El sistema de juego y los desafíos de código se centrarán inicialmente en **Python** por su accesibilidad para principiantes.
 - **Futuras Expansiones:** Se planea añadir más lenguajes y dificultades en el futuro.
 
-### 1.5. Razas y Líneas de Historia Únicas
-- **Elección de Raza:** En la creación del personaje, el jugador podrá elegir entre **5 razas de fantasía** (a definir, por ejemplo: Humanos, Elfos del Código, Elfos Oscuros, Orcos del Algoritmo, Draconitos).
-- **Historia y Ambiente de Origen:** Cada raza tendrá una historia de origen y una zona de inicio únicas. El ambiente de la zona inicial reflejará la naturaleza de la raza (ej. los Orcos comenzarán en zonas montañosas y secas, los Elfos en bosques frondosos). Esto proporcionará una experiencia de juego inicial diferente dependiendo de la raza elegida.
-- **Convergencia de la Trama:** A pesar de los diferentes comienzos, todas las líneas de historia de las razas convergerán en una trama principal. Este punto de unión ocurrirá cuando el aventurero deje su zona de inicio y se una a un gremio de aventureros general, unificando la experiencia para todos los jugadores a partir de ese momento.
+### 1.5. Raza del Personaje
+- **Raza Inicial:** Para el lanzamiento del Ciclo II, todos los personajes serán de la raza **Humana**. Esto nos permitirá centrarnos en una línea de historia principal estable.
+- **Futuras Expansiones:** La adición de más razas (como Elfos, Orcos, etc.) con sus propias historias y zonas de inicio se considera una expansión futura, una vez que la base del juego sea sólida.
 
 ## 2. Atributos del Personaje
 
@@ -242,3 +241,5 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
 ## 12. Mazmorras Generadas por Procedimiento (El Abismo del Algoritmo)
 - **Cómo sería:** Una mazmorra infinita donde cada piso es generado aleatoriamente por un algoritmo. El diseño del nivel, los tipos de monstruos y los tesoros cambian cada vez que entras.
 - **Funcionalidad:** El objetivo es llegar lo más profundo posible. Cada 5 pisos, habría un mini-jefe. Cada 10, un jefe principal. El "Abismo" podría tener modificadores diarios (ej: "Hoy, los ataques de tipo Fuego son más fuertes", "Los monstruos tienen el doble de agilidad"). Esto ofrecería una rejugabilidad infinita para los jugadores de alto nivel.
+
+    
