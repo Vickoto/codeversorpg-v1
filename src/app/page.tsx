@@ -7,19 +7,16 @@ import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterStats } from '@/components/character-stats';
 import { EncounterGenerator } from '@/components/encounter-generator';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ArrowRight, Gem, BookOpen, Swords, Shield, Star, PlusCircle } from 'lucide-react';
+import { BookOpen, Swords, Shield, PlusCircle, Star } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const personajeSimulado = {
   nombre: "Aerith",
   apodo: "La Tejedora de Código",
-  raza: "Elfa del Código",
+  raza: "Humano",
   clase: "Mago",
   nivel: 8,
   xp: 150,
@@ -100,9 +97,9 @@ export default function Home() {
     <main className="container mx-auto p-4 md:p-8">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
-        {/* Columna Izquierda */}
+        {/* Columna Izquierda: Identidad y Progreso */}
         <aside className="lg:col-span-1 flex flex-col gap-8">
-          <CharacterStats player={player} />
+          <CharacterStats player={personajeSimulado} />
           
           <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
             <CardHeader>
@@ -126,11 +123,9 @@ export default function Home() {
               <Button className="w-full justify-start"><Shield className="mr-2"/> Árbol de Habilidades</Button>
             </CardContent>
           </Card>
-
-           <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
         </aside>
 
-        {/* Columna Central */}
+        {/* Columna Central: Atributos y Combate */}
         <div className="lg:col-span-1 flex flex-col gap-8">
           <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
             <CardHeader>
@@ -164,10 +159,11 @@ export default function Home() {
             </CardContent>
           </Card>
 
-           <BattleArena key={battleKey} player={player} enemy={enemy} onBattleEnd={handleBattleEnd} />
+          <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
+          <BattleArena key={battleKey} player={player} enemy={enemy} onBattleEnd={handleBattleEnd} />
         </div>
 
-        {/* Columna Derecha */}
+        {/* Columna Derecha: Equipo y Logros */}
         <aside className="lg:col-span-1 flex flex-col gap-8">
            <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
             <CardHeader>

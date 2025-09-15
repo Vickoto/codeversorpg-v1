@@ -3,48 +3,51 @@
 
 import type { Player } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
-import { Heart, Zap, Pencil } from 'lucide-react';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from './ui/button';
 
 type CharacterStatsProps = {
-  player: Player;
+  player: {
+    nombre: string;
+    apodo: string;
+    raza: string;
+    clase: string;
+    avatarUrl: string;
+    imageHint: string;
+  };
 };
 
 export function CharacterStats({ player }: CharacterStatsProps) {
-  const hpPercentage = (player.hp / player.maxHp) * 100;
-  const manaPercentage = (player.mana / player.maxMana) * 100;
 
   return (
     <Card className="bg-card/50 backdrop-blur-sm border-primary/20 overflow-hidden">
-      <CardHeader className="p-0 relative">
+      <CardHeader className="p-0 relative h-32">
         <Image
-          src="https://picsum.photos/seed/japan-night/600/400"
+          src="https://picsum.photos/seed/header-bg/600/128"
           alt="Profile background"
-          width={600}
-          height={200}
-          className="w-full h-32 object-cover"
-          data-ai-hint="japan landscape"
+          fill
+          className="object-cover"
+          data-ai-hint="fantasy landscape"
         />
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2">
-            <Image
-              src={player.avatarUrl}
-              alt={player.name}
-              width={100}
-              height={100}
-              className="rounded-full border-4 border-background"
-              data-ai-hint={player.imageHint}
-            />
+            <div className="relative size-24">
+              <Image
+                src={player.avatarUrl}
+                alt={player.nombre}
+                fill
+                className="rounded-full border-4 border-background object-cover"
+                data-ai-hint={player.imageHint}
+              />
+            </div>
         </div>
       </CardHeader>
       <CardContent className="text-center pt-16 px-6 pb-6">
-        <CardTitle className="text-2xl font-bold">{player.name}</CardTitle>
-        <CardDescription className="text-base">"La Tejedora de Código"</CardDescription>
+        <CardTitle className="text-2xl font-bold">{player.nombre}</CardTitle>
+        <CardDescription className="text-base">"{player.apodo}"</CardDescription>
         <div className="flex items-center justify-center gap-2 mt-2">
-          <Badge variant="secondary">Elfa del Código</Badge>
-          <Badge variant="secondary">Maga</Badge>
+          <Badge variant="secondary">{player.raza}</Badge>
+          <Badge variant="secondary">{player.clase}</Badge>
         </div>
         <Button className="mt-4">Cambiar Avatar</Button>
       </CardContent>
