@@ -34,39 +34,48 @@ type CharacterStatsProps = {
 
 const ImageGenerationDialog = ({
     title,
-    onImageReady
+    onImageReady,
+    fileName
 } : {
     title: string;
     onImageReady: (url: string) => void;
+    fileName: 'avatar.png' | 'banner.png';
 }) => {
     const [prompt, setPrompt] = useState('');
     const [isGenerating, setIsGenerating] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const { user } = useAuth();
 
     const handleGenerate = async () => {
-        if (!prompt) return;
+        if (!prompt || !user) return;
         setIsGenerating(true);
         const result = await generateImageAction({ prompt });
         if (result.success && result.data) {
-            onImageReady(result.data.imageUrl);
-            toast({ title: '¡Imagen generada!', description: 'Tu nueva imagen ha sido creada.' });
+            
+            const uploadResult = await uploadFile({ file: result.data.imageUrl, fileType: 'image/png', userId: user.uid, fileName });
+            if (uploadResult.success && uploadResult.data) {
+                onImageReady(uploadResult.data.url);
+                toast({ title: '¡Imagen generada y guardada!', description: 'Tu nueva imagen ha sido creada.' });
+            } else {
+                 toast({ variant: 'destructive', title: 'Error de subida', description: uploadResult.error });
+            }
         } else {
-            toast({ variant: 'destructive', title: 'Error', description: result.error });
+            toast({ variant: 'destructive', title: 'Error de generación', description: result.error });
         }
         setIsGenerating(false);
     }
     
     const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
-      if (file) {
+      if (file && user) {
         setIsUploading(true);
         const reader = new FileReader();
         reader.onload = async (loadEvent) => {
           const base64 = loadEvent.target?.result as string;
           if (base64) {
-            const uploadResult = await uploadFile({ file: base64, fileType: file.type });
+            const uploadResult = await uploadFile({ file: base64, fileType: file.type, userId: user.uid, fileName });
             if (uploadResult.success && uploadResult.data) {
               onImageReady(uploadResult.data.url);
               toast({ title: '¡Imagen subida!', description: 'Tu imagen ha sido guardada.' });
@@ -99,7 +108,7 @@ const ImageGenerationDialog = ({
                     onChange={(e) => setPrompt(e.target.value)}
                     disabled={isGenerating || isUploading}
                 />
-                 <Button onClick={handleGenerate} disabled={isGenerating || isUploading} className="w-full">
+                 <Button onClick={handleGenerate} disabled={isGenerating || isUploading || !user} className="w-full">
                     {isGenerating ? <Loader2 className="mr-2 animate-spin" /> : <Sparkles className="mr-2" />}
                     Generar con IA
                 </Button>
@@ -118,9 +127,9 @@ const ImageGenerationDialog = ({
                 onChange={handleFileChange}
                 className="hidden"
                 accept="image/*"
-                disabled={isGenerating || isUploading}
+                disabled={isGenerating || isUploading || !user}
               />
-              <Button onClick={handleUploadClick} variant="outline" className="w-full" disabled={isGenerating || isUploading}>
+              <Button onClick={handleUploadClick} variant="outline" className="w-full" disabled={isGenerating || isUploading || !user}>
                  {isUploading ? <Loader2 className="mr-2 animate-spin" /> : <Upload className="mr-2" />}
                 Subir un Archivo
               </Button>
@@ -169,7 +178,7 @@ export function CharacterStats({ player, onNameChange, onAvatarChange, onBannerC
                     <Pencil />
                 </Button>
             </DialogTrigger>
-             <ImageGenerationDialog title="Cambiar Banner" onImageReady={(url) => { onBannerChange(url); setIsBannerDialogOpen(false); }} />
+             <ImageGenerationDialog fileName="banner.png" title="Cambiar Banner" onImageReady={(url) => { onBannerChange(url); setIsBannerDialogOpen(false); }} />
         </Dialog>
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2">
             <div className="relative size-24 group/avatar">
@@ -186,7 +195,7 @@ export function CharacterStats({ player, onNameChange, onAvatarChange, onBannerC
                         <Pencil className="text-white" />
                     </div>
                 </DialogTrigger>
-                <ImageGenerationDialog title="Cambiar Avatar" onImageReady={(url) => { onAvatarChange(url); setIsAvatarDialogOpen(false); }} />
+                <ImageGenerationDialog fileName="avatar.png" title="Cambiar Avatar" onImageReady={(url) => { onAvatarChange(url); setIsAvatarDialogOpen(false); }} />
                </Dialog>
             </div>
         </div>
@@ -205,7 +214,7 @@ export function CharacterStats({ player, onNameChange, onAvatarChange, onBannerC
             </div>
         ) : (
           <div className="flex items-center justify-center gap-2">
-            <CardTitle className="text-2xl font-bold">{name}</CardTitle>
+            <CardTitle className="text-2xl font-bold">{player.nombre}</CardTitle>
             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsEditingName(true)}>
                 <Pencil className="size-4" />
             </Button>
@@ -225,5 +234,3 @@ export function CharacterStats({ player, onNameChange, onAvatarChange, onBannerC
     </Card>
   );
 }
-
-    

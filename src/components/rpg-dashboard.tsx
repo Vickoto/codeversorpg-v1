@@ -51,8 +51,8 @@ const personajeSimulado = {
     "Acceso a la Ciudad de Sintaxis: CONCEDIDO",
     "Asesino de Goblins",
   ],
-  avatarUrl: "https://picsum.photos/seed/human-mage/400/400",
-  bannerUrl: "https://picsum.photos/seed/header-bg/600/128",
+  avatarUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default_avatar.png.png",
+  bannerUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default_banner.png.png",
   imageHint: "human mage"
 };
 
@@ -61,6 +61,8 @@ export function RpgDashboard() {
   
   const [personaje, setPersonaje] = useState(() => {
     const initialName = user?.displayName || personajeSimulado.nombre;
+    const initialAvatar = user?.photoURL; // Don't use this yet
+
     return {
       ...personajeSimulado,
       nombre: initialName,
@@ -82,11 +84,12 @@ export function RpgDashboard() {
   const [battleKey, setBattleKey] = useState(0);
   
   useEffect(() => {
-    if (user && !personaje.nombre) {
+    if (user && personaje.nombre === "Aventurero") {
       const newName = user.displayName || 'Aventurero';
       setPersonaje(p => ({...p, nombre: newName}));
       setPlayer(p => ({...p, name: newName}));
     }
+    // This effect should only run when the user is first loaded
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
@@ -265,5 +268,3 @@ export function RpgDashboard() {
     </div>
   );
 }
-
-    

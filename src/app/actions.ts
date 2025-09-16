@@ -37,21 +37,21 @@ const s3Client = new S3Client({
   },
 });
 
-export async function uploadFile({ file, fileType }: { file: string, fileType: string }): Promise<{ success: boolean; data?: { url: string }, error?: string }> {
+export async function uploadFile({ file, fileType, userId, fileName }: { file: string; fileType: string; userId: string, fileName: 'avatar.png' | 'banner.png' }): Promise<{ success: boolean; data?: { url: string }, error?: string }> {
   try {
     const fileBuffer = Buffer.from(file.split(';base64,').pop()!, 'base64');
-    const fileName = randomUUID();
+    const key = `users/${userId}/${fileName}`;
     
     await s3Client.send(
         new PutObjectCommand({
             Bucket: process.env.R2_BUCKET_NAME,
-            Key: fileName,
+            Key: key,
             Body: fileBuffer,
             ContentType: fileType,
         })
     );
 
-    const publicUrl = `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL}/${fileName}`;
+    const publicUrl = `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL}/${key}`;
     return { success: true, data: { url: publicUrl } };
   } catch (error) {
     console.error('Error uploading file:', error);
