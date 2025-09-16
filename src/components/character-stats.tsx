@@ -16,13 +16,16 @@ import { ImageGenerationDialog } from './image-dialog';
 type CharacterStatsProps = {
   personaje: Personaje;
   onNameChange: (newName: string) => void;
+  onApodoChange: (newApodo: string) => void;
   onAvatarChange: (newUrl: string) => void;
   onBannerChange: (newUrl: string) => void;
 };
 
-export function CharacterStats({ personaje, onNameChange, onAvatarChange, onBannerChange }: CharacterStatsProps) {
+export function CharacterStats({ personaje, onNameChange, onApodoChange, onAvatarChange, onBannerChange }: CharacterStatsProps) {
   const [isEditingName, setIsEditingName] = useState(false);
   const [name, setName] = useState(personaje.nombre);
+  const [isEditingApodo, setIsEditingApodo] = useState(false);
+  const [apodo, setApodo] = useState(personaje.apodo);
 
   const handleSignOut = () => {
     const { auth } = getFirebaseInstances();
@@ -34,6 +37,11 @@ export function CharacterStats({ personaje, onNameChange, onAvatarChange, onBann
     setIsEditingName(false);
   };
   
+  const handleSaveApodo = () => {
+    onApodoChange(apodo);
+    setIsEditingApodo(false);
+  };
+
   const [isAvatarDialogOpen, setIsAvatarDialogOpen] = useState(false);
   const [isBannerDialogOpen, setIsBannerDialogOpen] = useState(false);
 
@@ -95,7 +103,25 @@ export function CharacterStats({ personaje, onNameChange, onAvatarChange, onBann
             </Button>
           </div>
         )}
-        <CardDescription className="text-base">"{personaje.apodo}"</CardDescription>
+        {isEditingApodo ? (
+          <div className="flex items-center gap-2 mt-1">
+            <Input 
+              value={apodo}
+              onChange={(e) => setApodo(e.target.value)}
+              className="text-base text-center"
+            />
+            <Button size="icon" onClick={handleSaveApodo}>
+              <Save />
+            </Button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-center gap-2">
+            <CardDescription className="text-base">"{personaje.apodo}"</CardDescription>
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsEditingApodo(true)}>
+                <Pencil className="size-3" />
+            </Button>
+          </div>
+        )}
         <div className="flex items-center justify-center gap-2 mt-2">
           <Badge variant="secondary">{personaje.raza}</Badge>
           <Badge variant="secondary">{personaje.clase}</Badge>

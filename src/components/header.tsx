@@ -21,12 +21,13 @@ import type { Personaje } from '@/lib/types';
 type HeaderProps = {
   personaje: Personaje;
   onNameChange: (newName: string) => void;
+  onApodoChange: (newApodo: string) => void;
   onAvatarChange: (newUrl: string) => void;
   onBannerChange: (newUrl: string) => void;
 };
 
 
-export function Header({ personaje, onNameChange, onAvatarChange, onBannerChange }: HeaderProps) {
+export function Header({ personaje, onNameChange, onApodoChange, onAvatarChange, onBannerChange }: HeaderProps) {
   const { user } = useAuth();
 
   const handleSignOut = () => {
@@ -58,6 +59,7 @@ export function Header({ personaje, onNameChange, onAvatarChange, onBannerChange
                          <CharacterStats 
                             personaje={personaje} 
                             onNameChange={onNameChange}
+                            onApodoChange={onApodoChange}
                             onAvatarChange={onAvatarChange}
                             onBannerChange={onBannerChange}
                          />

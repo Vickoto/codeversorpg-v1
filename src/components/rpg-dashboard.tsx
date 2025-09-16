@@ -112,6 +112,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     updatePersonaje({ nombre: newName });
   };
 
+  const handleApodoChange = (newApodo: string) => {
+    updatePersonaje({ apodo: newApodo });
+  };
+
   const handleAvatarChange = (newUrl: string) => {
     updatePersonaje({ avatarUrl: newUrl });
   }
@@ -199,6 +203,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       <Header 
         personaje={personaje}
         onNameChange={handleNameChange}
+        onApodoChange={handleApodoChange}
         onAvatarChange={handleAvatarChange}
         onBannerChange={handleBannerChange}
       />
