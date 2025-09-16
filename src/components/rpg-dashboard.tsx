@@ -115,7 +115,7 @@ export function RpgDashboard() {
         <aside className="lg:col-span-1 flex flex-col gap-8">
           <CharacterStats player={personaje} />
           
-          <Card>
+          <Card className="bg-black/30 backdrop-blur-sm border-white/10">
             <CardHeader>
               <CardTitle className="text-xl">Nivel y Experiencia</CardTitle>
             </CardHeader>
@@ -130,7 +130,7 @@ export function RpgDashboard() {
             </CardContent>
           </Card>
           
-          <Card>
+          <Card className="bg-black/30 backdrop-blur-sm border-white/10">
             <CardContent className="p-4 flex flex-col gap-3">
               <Button className="w-full justify-start"><BookOpen className="mr-2"/> Inventario Completo</Button>
               <Button className="w-full justify-start"><Swords className="mr-2"/> Libro de Misiones</Button>
@@ -141,7 +141,7 @@ export function RpgDashboard() {
 
         {/* Columna Central: Atributos y Combate */}
         <div className="lg:col-span-1 flex flex-col gap-8">
-          <Card>
+          <Card className="bg-black/30 backdrop-blur-sm border-white/10">
             <CardHeader>
               <CardTitle>Atributos Primarios</CardTitle>
               <CardDescription>Puntos para Asignar: {personaje.puntosDisponibles}</CardDescription>
@@ -166,7 +166,7 @@ export function RpgDashboard() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bg-black/30 backdrop-blur-sm border-white/10">
             <CardHeader>
               <CardTitle>Estadísticas Derivadas</CardTitle>
             </CardHeader>
@@ -178,13 +178,13 @@ export function RpgDashboard() {
             </CardContent>
           </Card>
 
-          <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
+          <EncounterGenerator />
           <BattleArena key={battleKey} player={player} enemy={enemy} onBattleEnd={handleBattleEnd} />
         </div>
 
         {/* Columna Derecha: Equipo y Logros */}
         <aside className="lg:col-span-1 flex flex-col gap-8">
-           <Card>
+           <Card className="bg-black/30 backdrop-blur-sm border-white/10">
             <CardHeader>
               <CardTitle>Equipo Equipado</CardTitle>
             </CardHeader>
@@ -210,7 +210,7 @@ export function RpgDashboard() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bg-black/30 backdrop-blur-sm border-white/10">
             <CardHeader>
               <CardTitle>Logros Notables</CardTitle>
             </CardHeader>

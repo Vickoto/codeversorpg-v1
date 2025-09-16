@@ -33,7 +33,7 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-transparent p-4">
-      <Card className="w-[400px]">
+      <Card className="w-[400px] bg-black/30 backdrop-blur-sm border-white/10">
         <CardHeader>
           <CardTitle>Bienvenido, Arquitecto</CardTitle>
           <CardDescription>

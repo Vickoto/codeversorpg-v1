@@ -28,7 +28,7 @@ export function CharacterStats({ player }: CharacterStatsProps) {
   };
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="overflow-hidden bg-black/30 backdrop-blur-sm border-white/10">
       <CardHeader className="p-0 relative h-32">
         <Image
           src="https://picsum.photos/seed/header-bg/600/128"
