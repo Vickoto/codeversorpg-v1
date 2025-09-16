@@ -35,9 +35,9 @@ body {
     --radius: 0.5rem;
   }
   .dark {
-    --background: 222 84% 4%;
+    --background: 222 84% 4% / 0.95;
     --foreground: 210 40% 98%;
-    --card: 216 34% 17%;
+    --card: 216 34% 17% / 0.5;
     --card-foreground: 210 40% 98%;
     --popover: 222 84% 4%;
     --popover-foreground: 210 40% 98%;
@@ -78,5 +78,11 @@ body {
   }
   .text-glow-accent {
     text-shadow: 0 0 8px hsl(var(--accent) / 0.8);
+  }
+}
+
+@layer components {
+  .card {
+    @apply backdrop-blur-sm;
   }
 }

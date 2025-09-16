@@ -59,7 +59,7 @@ export function EncounterGenerator({ onEncounterGenerated }: EncounterGeneratorP
   }
 
   return (
-    <Card className="bg-card/50 backdrop-blur-sm">
+    <Card>
       <CardHeader>
         <CardTitle>Generador de Encuentros</CardTitle>
         <CardDescription>Invoca un enemigo para probar tus habilidades.</CardDescription>

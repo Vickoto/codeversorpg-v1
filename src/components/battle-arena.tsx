@@ -31,7 +31,7 @@ const CharacterCard = ({
   return (
     <Card
       className={cn(
-        'w-full max-w-sm text-center transition-transform duration-500 bg-card/50 backdrop-blur-sm',
+        'w-full max-w-sm text-center transition-transform duration-500',
         shake && 'animate-shake',
         isPlayer ? 'border-primary' : 'border-destructive'
       )}
@@ -166,7 +166,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
 
   if (!enemy || !enemyState) {
     return (
-      <Card className="h-full flex flex-col items-center justify-center border-dashed border-primary/50 text-center bg-card/50 backdrop-blur-sm">
+      <Card className="h-full flex flex-col items-center justify-center border-dashed border-primary/50 text-center">
         <CardHeader>
           <CardTitle className="text-2xl text-glow-primary">Arena de Batalla</CardTitle>
           <CardDescription>Esperando a un oponente...</CardDescription>
@@ -187,7 +187,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="md:col-span-1 bg-card/50 backdrop-blur-sm">
+        <Card className="md:col-span-1">
            <CardHeader className="pb-2">
              <CardTitle className="text-lg flex items-center gap-2"><Sparkles className="text-accent" /> Especial</CardTitle>
            </CardHeader>
@@ -197,7 +197,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
              ))}
            </CardContent>
         </Card>
-        <Card className="md:col-span-2 bg-card/50 backdrop-blur-sm">
+        <Card className="md:col-span-2">
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2"><Tag className="text-accent" /> Estrategia de IA</CardTitle>
           </CardHeader>
@@ -207,7 +207,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
         </Card>
       </div>
 
-      <Card className="bg-card/50 backdrop-blur-sm">
+      <Card>
         <CardContent className="p-2">
           <ScrollArea className="h-28 w-full">
             <div className="p-4 font-mono text-sm">
