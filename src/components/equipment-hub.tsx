@@ -3,12 +3,15 @@
 
 import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, Swords, Ear, Inbox, User } from 'lucide-react';
+import { useState } from 'react';
 
 type EquipmentHubProps = {
     personaje: Personaje;
+    onEquipItem: (item: EquipmentItem, slot: keyof Personaje['equipo']) => void;
+    onDropNoviceGear: () => void;
 };
 
 type EquipmentSlotConfig = {
@@ -21,23 +24,28 @@ const equipmentSlotsConfig: EquipmentSlotConfig[] = [
     { slot: 'cabeza', label: 'Cabeza', icon: <VenetianMask /> },
     { slot: 'hombros', label: 'Hombros', icon: <User /> },
     { slot: 'pecho', label: 'Pecho', icon: <Shirt /> },
+    { slot: 'capa', label: 'Capa', icon: <BookOpen /> },
     { slot: 'guantes', label: 'Guantes', icon: <Hand /> },
     { slot: 'piernas', label: 'Piernas', icon: <Footprints /> },
     { slot: 'pies', label: 'Pies', icon: <Footprints /> },
     { slot: 'arma', label: 'Arma a una mano', icon: <Axe /> },
     { slot: 'escudo', label: 'Arma a dos manos', icon: <Swords /> },
-    { slot: 'capa', label: 'Capa', icon: <BookOpen /> },
     { slot: 'amuleto', label: 'Amuleto', icon: <Gem /> },
     { slot: 'anillo1', label: 'Anillo', icon: <Gem /> },
     { slot: 'aretes', label: 'Aretes', icon: <Ear /> },
 ];
 
-const EquipmentSlot = ({ item, label, icon, slot, personaje }: { item: EquipmentItem | null, label:string, icon: React.ReactNode, slot: keyof Personaje['equipo'], personaje: Personaje }) => {
-    // Defensive check to prevent runtime errors if inventario or equipamiento is not initialized
-    const inventoryItems = personaje.inventario?.equipamiento?.filter(i => i.type === slot) || [];
+const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem }: { item: EquipmentItem | null, label:string, icon: React.ReactNode, slot: keyof Personaje['equipo'], personaje: Personaje, onEquipItem: (item: EquipmentItem, slot: keyof Personaje['equipo']) => void; }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    const inventoryItems = personaje.inventario?.equipamiento?.filter(i => i.type === slot || (slot === 'anillo1' && i.type === 'anillo')) || [];
+
+    const handleEquip = (invItem: EquipmentItem) => {
+        onEquipItem(invItem, slot);
+        setIsOpen(false);
+    };
 
     return (
-        <Dialog>
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
                 <div className="flex items-center gap-4 p-3 rounded-lg bg-secondary/30 border border-transparent hover:border-primary transition-colors cursor-pointer">
                     <div className="flex items-center justify-center size-12 rounded-md bg-secondary/50 text-primary">
@@ -61,7 +69,7 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje }: { item: Equipment
                                     <span>{invItem.nombre}</span>
                                     <div className="flex gap-2">
                                         <Button variant="outline" size="sm" disabled>Ver</Button>
-                                        <Button size="sm" disabled>Equipar</Button>
+                                        <Button size="sm" onClick={() => handleEquip(invItem)}>Equipar</Button>
                                     </div>
                                 </div>
                             ))}
@@ -79,12 +87,17 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje }: { item: Equipment
     );
 };
 
-export function EquipmentHub({ personaje }: EquipmentHubProps) {
+export function EquipmentHub({ personaje, onEquipItem, onDropNoviceGear }: EquipmentHubProps) {
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
             <CardHeader>
-                <CardTitle className="text-3xl text-glow-primary">Armamento del Héroe</CardTitle>
-                <CardDescription>Selecciona una ranura para ver y equipar los objetos de tu reserva.</CardDescription>
+                <div className="flex justify-between items-center">
+                    <div>
+                        <CardTitle className="text-3xl text-glow-primary">Armamento del Héroe</CardTitle>
+                        <CardDescription>Selecciona una ranura para ver y equipar los objetos de tu reserva.</CardDescription>
+                    </div>
+                    <Button onClick={onDropNoviceGear}>Forjar Equipo de Novato</Button>
+                </div>
             </CardHeader>
             <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -96,6 +109,7 @@ export function EquipmentHub({ personaje }: EquipmentHubProps) {
                             icon={icon}
                             slot={slot}
                             personaje={personaje}
+                            onEquipItem={onEquipItem}
                          />
                     ))}
                 </div>

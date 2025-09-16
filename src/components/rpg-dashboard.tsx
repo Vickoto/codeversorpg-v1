@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Player, Enemy, Personaje } from '@/lib/types';
+import type { Player, Enemy, Personaje, EquipmentItem } from '@/lib/types';
 import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
@@ -14,6 +14,7 @@ import { getPlayerData, updatePlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
+import { StalwartRecruitSet, VanguardRecruitSet, NOVICE_DAGGER, NOVICE_SHIELD, NOVICE_SWORD, RECRUIT_AMULET, RECRUIT_CLOAK, RECRUIT_RING } from '@/lib/data/equipment/novice';
 
 const getInitialPersonaje = (userId: string, displayName: string | null, photoURL: string | null): Personaje => ({
   userId: userId,
@@ -32,10 +33,18 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
     hpActual: 100, hpMax: 100, ppActual: 50, ppMax: 50, dañoMin: 5, dañoMax: 10, probCritico: 5,
   },
   equipo: {
-    cabeza: { id: 'novice-mage-head', nombre: "Capucha de Iniciado", stats: { INT: "+2" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=H", type: 'cabeza', class: 'novice', rarity: 'common' },
-    pecho: { id: 'novice-mage-chest', nombre: "Túnica de Tejido Rúnico", stats: { VIT: "+5" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=C", type: 'pecho', class: 'novice', rarity: 'common' },
-    arma: { id: 'novice-mage-weapon', nombre: "Vara de Cristal", stats: { "Daño Mágico": "+10" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=W", type: 'arma', class: 'novice', rarity: 'common' },
-    hombros: null, capa: null, guantes: null, piernas: null, pies: null, escudo: null, amuleto: null, anillo1: null, aretes: null,
+    cabeza: null,
+    pecho: null,
+    arma: null,
+    hombros: null, 
+    capa: null, 
+    guantes: null, 
+    piernas: null, 
+    pies: null, 
+    escudo: null, 
+    amuleto: null, 
+    anillo1: null, 
+    aretes: null,
   },
   inventario: {
     consumibles: [],
@@ -147,6 +156,56 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     updatePersonaje({ bannerUrl: newUrl });
   }
 
+  const handleDropNoviceGear = () => {
+    if (!personaje) return;
+    const noviceGear = [
+      ...StalwartRecruitSet,
+      ...VanguardRecruitSet,
+      NOVICE_SWORD,
+      NOVICE_DAGGER,
+      NOVICE_SHIELD,
+      RECRUIT_CLOAK,
+      RECRUIT_RING,
+      RECRUIT_AMULET,
+    ];
+
+    updatePersonaje(p => {
+        const currentEquipmentIds = new Set(p.inventario.equipamiento.map(item => item.id));
+        const newItems = noviceGear.filter(item => !currentEquipmentIds.has(item.id));
+        
+        return {
+            inventario: {
+                ...p.inventario,
+                equipamiento: [...p.inventario.equipamiento, ...newItems],
+            }
+        };
+    });
+  };
+
+  const handleEquipItem = (itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
+    if (!personaje) return;
+
+    updatePersonaje(p => {
+      const currentEquippedItem = p.equipo[slot];
+      const newInventory = [...p.inventario.equipamiento.filter(i => i.id !== itemToEquip.id)];
+      if (currentEquippedItem) {
+        newInventory.push(currentEquippedItem);
+      }
+
+      return {
+        equipo: {
+          ...p.equipo,
+          [slot]: itemToEquip,
+        },
+        inventario: {
+          ...p.inventario,
+          equipamiento: newInventory,
+        }
+      }
+    });
+  };
+
+
   const handleEncounterGenerated = (encounterData: GenerateChallangeMoodOutput) => {
     const enemyMaxHp = 50 + encounterData.specialCharacteristics.length * 10;
     setEnemy({
@@ -207,7 +266,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
               />
             );
         case 'equipment':
-            return <EquipmentHub personaje={personaje} />;
+            return <EquipmentHub personaje={personaje} onEquipItem={handleEquipItem} onDropNoviceGear={handleDropNoviceGear} />;
         case 'hub':
             return <GameHub />;
         case 'inventory':
