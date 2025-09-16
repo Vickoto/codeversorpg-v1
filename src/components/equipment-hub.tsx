@@ -3,10 +3,11 @@
 
 import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, Swords, Ear, Inbox, User } from 'lucide-react';
 import { useState } from 'react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 type EquipmentHubProps = {
     personaje: Personaje;
@@ -68,7 +69,27 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem }: { it
                                 <div key={invItem.id} className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
                                     <span>{invItem.nombre}</span>
                                     <div className="flex gap-2">
-                                        <Button variant="outline" size="sm" disabled>Ver</Button>
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button variant="outline" size="sm">Ver</Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    <div className="p-2">
+                                                        <h4 className="font-bold mb-2">{invItem.nombre}</h4>
+                                                        <ul className="space-y-1">
+                                                            {Object.entries(invItem.stats).map(([stat, value]) => (
+                                                                <li key={stat} className="text-sm flex justify-between gap-4">
+                                                                    <span>{stat}:</span>
+                                                                    <span className="font-bold text-primary">{value}</span>
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+
                                         <Button size="sm" onClick={() => handleEquip(invItem)}>Equipar</Button>
                                     </div>
                                 </div>
