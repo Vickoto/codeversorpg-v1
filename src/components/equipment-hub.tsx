@@ -5,7 +5,7 @@ import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, User, Ear, Inbox } from 'lucide-react';
+import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, User, Ear, Inbox, Sword } from 'lucide-react';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { Badge } from './ui/badge';
@@ -30,8 +30,9 @@ const equipmentSlotsConfig: EquipmentSlotConfig[] = [
     { slot: 'guantes', label: 'Guantes', icon: <Hand /> },
     { slot: 'piernas', label: 'Piernas', icon: <Footprints /> },
     { slot: 'pies', label: 'Pies', icon: <Footprints /> },
-    { slot: 'arma', label: 'Mano Principal', icon: <Axe /> },
+    { slot: 'arma', label: 'Mano Principal', icon: <Sword /> },
     { slot: 'escudo', label: 'Mano Secundaria', icon: <Shield /> },
+    { slot: 'armaDosManos', label: 'Arma a Dos Manos', icon: <Axe /> },
     { slot: 'amuleto', label: 'Amuleto', icon: <Gem /> },
     { slot: 'anillo1', label: 'Anillo', icon: <Gem /> },
     { slot: 'aretes', label: 'Aretes', icon: <Ear /> },
@@ -41,6 +42,9 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem }: { it
     const [isOpen, setIsOpen] = useState(false);
     const inventoryItems = personaje.inventario?.equipamiento?.filter(i => {
         if (slot === 'anillo1') return i.type === 'anillo';
+        // A simple assumption for weapon types. This can be refined later.
+        if (slot === 'arma') return i.type === 'arma';
+        if (slot === 'armaDosManos') return i.type === 'arma'; // Allow equipping any 'arma' type here for now.
         return i.type === slot;
     }) || [];
 
@@ -130,7 +134,7 @@ export function EquipmentHub({ personaje, onEquipItem, onDropNoviceGear }: Equip
                 </div>
             </CardHeader>
             <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {equipmentSlotsConfig.map(({ slot, label, icon }) => (
                          <EquipmentSlot 
                             key={slot}

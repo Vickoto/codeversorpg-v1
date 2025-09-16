@@ -42,6 +42,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
     piernas: null, 
     pies: null, 
     escudo: null, 
+    armaDosManos: null,
     amuleto: null, 
     anillo1: null, 
     aretes: null,

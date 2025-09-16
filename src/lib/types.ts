@@ -79,6 +79,7 @@ export type Personaje = {
     pies: EquipmentItem | null;
     arma: EquipmentItem | null;
     escudo: EquipmentItem | null;
+    armaDosManos: EquipmentItem | null;
     amuleto: EquipmentItem | null;
     anillo1: EquipmentItem | null;
     capa: EquipmentItem | null;
