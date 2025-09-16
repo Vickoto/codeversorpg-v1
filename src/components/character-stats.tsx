@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from './ui/button';
 import { useAuth } from './auth-provider';
 import { LogOut } from 'lucide-react';
+import { auth } from '@/lib/firebase';
 
 type CharacterStatsProps = {
   player: {
@@ -21,10 +22,10 @@ type CharacterStatsProps = {
 };
 
 export function CharacterStats({ player }: CharacterStatsProps) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   const handleSignOut = () => {
-    logout();
+    auth.signOut();
   };
 
   return (
@@ -40,8 +41,8 @@ export function CharacterStats({ player }: CharacterStatsProps) {
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2">
             <div className="relative size-24">
               <Image
-                src={player.avatarUrl}
-                alt={player.nombre}
+                src={user?.photoURL || player.avatarUrl}
+                alt={user?.displayName || player.nombre}
                 fill
                 className="rounded-full border-4 border-background object-cover"
                 data-ai-hint={player.imageHint}
@@ -50,7 +51,7 @@ export function CharacterStats({ player }: CharacterStatsProps) {
         </div>
       </CardHeader>
       <CardContent className="text-center pt-16 px-6 pb-6">
-        <CardTitle className="text-2xl font-bold">{user?.username || player.nombre}</CardTitle>
+        <CardTitle className="text-2xl font-bold">{user?.displayName || player.nombre}</CardTitle>
         <CardDescription className="text-base">"{player.apodo}"</CardDescription>
         <div className="flex items-center justify-center gap-2 mt-2">
           <Badge variant="secondary">{player.raza}</Badge>

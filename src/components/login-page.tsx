@@ -2,7 +2,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useAuth } from '@/components/auth-provider';
+import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -11,54 +12,53 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Loader2 } from 'lucide-react';
 
 export function LoginPage() {
-  const [username, setUsername] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const [error, setError] = useState<string | null>(null);
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!username.trim()) return;
+  const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    // Simulating a network request
-    setTimeout(() => {
-      login(username.trim());
+    setError(null);
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      // The onAuthStateChanged listener in AuthProvider will handle the redirect.
+    } catch (error: any) {
+      console.error("Error during Google sign-in:", error);
+      setError(error.message);
       setIsLoading(false);
-    }, 500);
+    }
   };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-transparent p-4">
       <Card className="w-[400px] bg-black/30 backdrop-blur-sm border-white/10">
-        <CardHeader>
-          <CardTitle>Bienvenido, Arquitecto</CardTitle>
+        <CardHeader className="text-center">
+          <CardTitle>Bienvenido al Codeverso</CardTitle>
           <CardDescription>
-            Ingresa tu nombre para acceder a la Forja local.
+            Autentícate para comenzar tu aventura.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="username">Nombre de Usuario</Label>
-              <Input
-                id="username"
-                placeholder="Tu Nombre de Héroe"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
+          <div className="space-y-4">
+            <Button 
+              onClick={handleGoogleSignIn} 
+              className="w-full" 
+              disabled={isLoading}
+            >
               {isLoading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : null}
-              Entrar en la Forja
+              ) : (
+                <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 23.4 172.9 61.5l-62.7 62.7C337 97.4 297.9 80 248 80c-82.8 0-150.5 67.7-150.5 150.5S165.2 406.5 248 406.5c70.2 0 129.2-47.3 148-111.3H248v-85.3h236.1c2.3 12.7 3.9 25.9 3.9 40.5z"></path></svg>
+              )}
+              Entrar con Google
             </Button>
-          </form>
+            {error && (
+                <p className="text-sm text-destructive text-center">{error}</p>
+            )}
+          </div>
         </CardContent>
       </Card>
     </div>

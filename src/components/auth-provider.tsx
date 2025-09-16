@@ -1,41 +1,36 @@
 
 'use client';
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
-
-type User = {
-  username: string;
-};
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '@/lib/firebase'; // Import from our setup file
 
 type AuthContextType = {
   user: User | null;
   loading: boolean;
-  login: (username: string) => void;
-  logout: () => void;
 };
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
-  loading: false,
-  login: () => {},
-  logout: () => {},
+  loading: true,
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(false); // No longer loading from Firebase
+  const [loading, setLoading] = useState(true);
 
-  const login = useCallback((username: string) => {
-    if (username) {
-      setUser({ username });
-    }
-  }, []);
+  useEffect(() => {
+    // This will only run on the client
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setUser(user);
+      setLoading(false);
+    });
 
-  const logout = useCallback(() => {
-    setUser(null);
-  }, []);
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
+  }, []); // Empty dependency array ensures this runs once on mount
 
-  const value = { user, loading, login, logout };
+  const value = { user, loading };
 
   return (
     <AuthContext.Provider value={value}>
