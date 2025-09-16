@@ -24,8 +24,6 @@ type CharacterStatsProps = {
 export function CharacterStats({ personaje, onNameChange, onApodoChange, onAvatarChange, onBannerChange }: CharacterStatsProps) {
   const [isEditingName, setIsEditingName] = useState(false);
   const [name, setName] = useState(personaje.nombre);
-  const [isEditingApodo, setIsEditingApodo] = useState(false);
-  const [apodo, setApodo] = useState(personaje.apodo);
 
   const handleSignOut = () => {
     const { auth } = getFirebaseInstances();
@@ -37,11 +35,6 @@ export function CharacterStats({ personaje, onNameChange, onApodoChange, onAvata
     setIsEditingName(false);
   };
   
-  const handleSaveApodo = () => {
-    onApodoChange(apodo);
-    setIsEditingApodo(false);
-  };
-
   const [isAvatarDialogOpen, setIsAvatarDialogOpen] = useState(false);
   const [isBannerDialogOpen, setIsBannerDialogOpen] = useState(false);
 
@@ -57,7 +50,7 @@ export function CharacterStats({ personaje, onNameChange, onApodoChange, onAvata
         />
         <Dialog open={isBannerDialogOpen} onOpenChange={setIsBannerDialogOpen}>
             <DialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <Button variant="ghost" size="icon" className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => setIsBannerDialogOpen(true)}>
                     <Pencil />
                 </Button>
             </DialogTrigger>
@@ -74,7 +67,7 @@ export function CharacterStats({ personaje, onNameChange, onApodoChange, onAvata
               />
                <Dialog open={isAvatarDialogOpen} onOpenChange={setIsAvatarDialogOpen}>
                 <DialogTrigger asChild>
-                    <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover/avatar:opacity-100 transition-opacity cursor-pointer">
+                    <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover/avatar:opacity-100 transition-opacity cursor-pointer" onClick={() => setIsAvatarDialogOpen(true)}>
                         <Pencil className="text-white" />
                     </div>
                 </DialogTrigger>
@@ -103,25 +96,7 @@ export function CharacterStats({ personaje, onNameChange, onApodoChange, onAvata
             </Button>
           </div>
         )}
-        {isEditingApodo ? (
-          <div className="flex items-center gap-2 mt-1">
-            <Input 
-              value={apodo}
-              onChange={(e) => setApodo(e.target.value)}
-              className="text-base text-center"
-            />
-            <Button size="icon" onClick={handleSaveApodo}>
-              <Save />
-            </Button>
-          </div>
-        ) : (
-          <div className="flex items-center justify-center gap-2">
-            <CardDescription className="text-base">"{personaje.apodo}"</CardDescription>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsEditingApodo(true)}>
-                <Pencil className="size-3" />
-            </Button>
-          </div>
-        )}
+        <CardDescription className="text-base">"{personaje.apodo}"</CardDescription>
         <div className="flex items-center justify-center gap-2 mt-2">
           <Badge variant="secondary">{personaje.raza}</Badge>
           <Badge variant="secondary">{personaje.clase}</Badge>
@@ -135,3 +110,5 @@ export function CharacterStats({ personaje, onNameChange, onApodoChange, onAvata
     </Card>
   );
 }
+
+    

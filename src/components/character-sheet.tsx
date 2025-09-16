@@ -21,23 +21,24 @@ type CharacterSheetProps = {
     onAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
     onAvatarChange: (newUrl: string) => void;
     onBannerChange: (newUrl: string) => void;
+    onNameChange: (newName: string) => void;
     onApodoChange: (newApodo: string) => void;
 };
 
 
-export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange, onBannerChange, onApodoChange }: CharacterSheetProps) {
+export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange, onBannerChange, onNameChange, onApodoChange }: CharacterSheetProps) {
   const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
   const ppPercentage = (personaje.statsDerivadas.ppActual / personaje.statsDerivadas.ppMax) * 100;
   const xpPercentage = (personaje.xp / personaje.xpSiguienteNivel) * 100;
 
   const [isAvatarDialogOpen, setIsAvatarDialogOpen] = useState(false);
   const [isBannerDialogOpen, setIsBannerDialogOpen] = useState(false);
-  const [isEditingApodo, setIsEditingApodo] = useState(false);
-  const [apodo, setApodo] = useState(personaje.apodo);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [name, setName] = useState(personaje.nombre);
 
-  const handleSaveApodo = () => {
-    onApodoChange(apodo);
-    setIsEditingApodo(false);
+  const handleSaveName = () => {
+    onNameChange(name);
+    setIsEditingName(false);
   };
 
 
@@ -82,26 +83,26 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                             </Dialog>
                         </div>
                         <div className="pb-4">
-                             <h2 className="text-3xl font-bold text-glow-primary">{personaje.nombre}</h2>
-                            {isEditingApodo ? (
-                                <div className="flex items-center gap-2 mt-1">
-                                    <Input
-                                    value={apodo}
-                                    onChange={(e) => setApodo(e.target.value)}
-                                    className="text-lg"
-                                    />
-                                    <Button size="icon" onClick={handleSaveApodo} className='h-9 w-9'>
-                                    <Save className='h-4 w-4'/>
-                                    </Button>
-                                </div>
-                                ) : (
+                            {isEditingName ? (
                                 <div className="flex items-center gap-2">
-                                    <p className="text-xl text-muted-foreground">"{personaje.apodo}"</p>
-                                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsEditingApodo(true)}>
-                                        <Pencil className="size-3" />
+                                    <Input
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        className="text-3xl font-bold"
+                                    />
+                                    <Button size="icon" onClick={handleSaveName} className='h-9 w-9'>
+                                        <Save className='h-4 w-4'/>
                                     </Button>
                                 </div>
-                                )}
+                            ) : (
+                                <div className="flex items-center gap-2">
+                                    <h2 className="text-3xl font-bold text-glow-primary">{personaje.nombre}</h2>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsEditingName(true)}>
+                                        <Pencil className="size-4" />
+                                    </Button>
+                                </div>
+                            )}
+                             <p className="text-xl text-muted-foreground">"{personaje.apodo}"</p>
                              <p className="text-lg text-muted-foreground/80 mt-1">{personaje.clase}</p>
                         </div>
                     </div>
@@ -218,3 +219,5 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
     </div>
   );
 }
+
+    

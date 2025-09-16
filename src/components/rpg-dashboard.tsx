@@ -93,10 +93,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       if (!prevPersonaje) return null;
       const changes = typeof updatedData === 'function' ? updatedData(prevPersonaje) : updatedData;
       const newPersonajeState = { ...prevPersonaje, ...changes };
-      updatePlayerData(prevPersonaje.userId, newPersonajeState);
+      if (user) {
+        updatePlayerData(user.uid, newPersonajeState);
+      }
       return newPersonajeState;
     });
-  }, []);
+  }, [user]);
 
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (personaje && personaje.puntosDisponibles > 0) {
@@ -181,6 +183,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 onAttributeIncrease={handleAttributeIncrease}
                 onAvatarChange={handleAvatarChange}
                 onBannerChange={handleBannerChange}
+                onNameChange={handleNameChange}
                 onApodoChange={handleApodoChange}
               />
             );
@@ -216,3 +219,5 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </div>
   );
 }
+
+    
