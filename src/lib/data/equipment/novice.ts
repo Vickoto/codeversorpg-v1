@@ -137,6 +137,17 @@ export const NOVICE_DAGGER: EquipmentItem = {
     rarity: 'common',
 };
 
+export const NOVICE_2H_SWORD: EquipmentItem = {
+    id: 'novice-2h-sword',
+    nombre: 'Mandoble de Recluta',
+    stats: {
+        'Daño': '5-8',
+    },
+    type: 'armaDosManos',
+    class: 'novice',
+    rarity: 'common',
+};
+
 export const NOVICE_SHIELD: EquipmentItem = {
     id: 'novice-shield',
     nombre: 'Escudo de Madera de Recluta',
@@ -149,6 +160,17 @@ export const NOVICE_SHIELD: EquipmentItem = {
 };
 
 // --- Accesorios de Novato ---
+
+export const RECRUIT_PAULDRONS: EquipmentItem = {
+    id: 'novice-shoulders',
+    nombre: 'Hombreras de Recluta',
+    stats: {
+        'VIT': '+1',
+    },
+    type: 'hombros',
+    class: 'novice',
+    rarity: 'common',
+};
 
 export const RECRUIT_CLOAK: EquipmentItem = {
     id: 'novice-cloak',
@@ -179,6 +201,17 @@ export const RECRUIT_AMULET: EquipmentItem = {
         'LUK': '+1',
     },
     type: 'amuleto',
+    class: 'novice',
+    rarity: 'common',
+};
+
+export const RECRUIT_EARRINGS: EquipmentItem = {
+    id: 'novice-earrings',
+    nombre: 'Aretes de Latón',
+    stats: {
+        'INT': '+1',
+    },
+    type: 'aretes',
     class: 'novice',
     rarity: 'common',
 };

@@ -29,7 +29,7 @@ export type EquipmentItem = {
   id: string;
   nombre: string;
   stats: Record<string, string>;
-  type: 'cabeza' | 'pecho' | 'piernas' | 'pies' | 'arma' | 'escudo' | 'hombros' | 'guantes' | 'capa' | 'amuleto' | 'anillo' | 'aretes';
+  type: 'cabeza' | 'pecho' | 'piernas' | 'pies' | 'arma' | 'escudo' | 'hombros' | 'guantes' | 'capa' | 'amuleto' | 'anillo' | 'aretes' | 'armaDosManos';
   class: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
   rarity: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
   icon?: string;

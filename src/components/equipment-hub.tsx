@@ -42,9 +42,7 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem }: { it
     const [isOpen, setIsOpen] = useState(false);
     const inventoryItems = personaje.inventario?.equipamiento?.filter(i => {
         if (slot === 'anillo1') return i.type === 'anillo';
-        // A simple assumption for weapon types. This can be refined later.
-        if (slot === 'arma') return i.type === 'arma';
-        if (slot === 'armaDosManos') return i.type === 'arma'; // Allow equipping any 'arma' type here for now.
+        if (slot === 'armaDosManos') return i.type === 'armaDosManos';
         return i.type === slot;
     }) || [];
 

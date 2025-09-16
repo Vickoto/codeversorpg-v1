@@ -14,7 +14,7 @@ import { getPlayerData, updatePlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
-import { StalwartRecruitSet, VanguardRecruitSet, NOVICE_DAGGER, NOVICE_SHIELD, NOVICE_SWORD, RECRUIT_AMULET, RECRUIT_CLOAK, RECRUIT_RING } from '@/lib/data/equipment/novice';
+import { StalwartRecruitSet, VanguardRecruitSet, NOVICE_DAGGER, NOVICE_SHIELD, NOVICE_SWORD, RECRUIT_AMULET, RECRUIT_CLOAK, RECRUIT_RING, NOVICE_2H_SWORD, RECRUIT_PAULDRONS, RECRUIT_EARRINGS } from '@/lib/data/equipment/novice';
 
 const getInitialPersonaje = (userId: string, displayName: string | null, photoURL: string | null): Personaje => ({
   userId: userId,
@@ -155,10 +155,13 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       ...VanguardRecruitSet,
       NOVICE_SWORD,
       NOVICE_DAGGER,
+      NOVICE_2H_SWORD,
       NOVICE_SHIELD,
       RECRUIT_CLOAK,
       RECRUIT_RING,
       RECRUIT_AMULET,
+      RECRUIT_PAULDRONS,
+      RECRUIT_EARRINGS,
     ];
 
     updatePersonaje(p => {
@@ -178,17 +181,37 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     if (!personaje) return;
 
     updatePersonaje(p => {
-      const currentEquippedItem = p.equipo[slot];
+      const newEquipo = { ...p.equipo };
       const newInventory = [...p.inventario.equipamiento.filter(i => i.id !== itemToEquip.id)];
+      const currentEquippedItem = p.equipo[slot];
+      
       if (currentEquippedItem) {
         newInventory.push(currentEquippedItem);
       }
+      
+      newEquipo[slot] = itemToEquip;
+
+      // Regla de Ocupación de Manos
+      if (itemToEquip.type === 'armaDosManos') {
+        // Si se equipa un arma a dos manos, desequipar mano principal y secundaria
+        if (newEquipo.arma) {
+          newInventory.push(newEquipo.arma);
+          newEquipo.arma = null;
+        }
+        if (newEquipo.escudo) {
+          newInventory.push(newEquipo.escudo);
+          newEquipo.escudo = null;
+        }
+      } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
+        // Si se equipa un arma de una mano o un escudo, desequipar arma de dos manos
+        if (newEquipo.armaDosManos) {
+          newInventory.push(newEquipo.armaDosManos);
+          newEquipo.armaDosManos = null;
+        }
+      }
 
       return {
-        equipo: {
-          ...p.equipo,
-          [slot]: itemToEquip,
-        },
+        equipo: newEquipo,
         inventario: {
           ...p.inventario,
           equipamiento: newInventory,
