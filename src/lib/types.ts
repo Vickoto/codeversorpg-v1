@@ -1,4 +1,4 @@
-import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
+import type { GenerateChallangeMoodOutput } from '@/ai/schemas';
 
 export type Player = {
   name: string;

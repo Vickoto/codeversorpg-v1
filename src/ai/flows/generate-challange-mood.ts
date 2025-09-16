@@ -4,36 +4,15 @@
  * @fileOverview An AI tool to procedurally generate enemy encounter characteristics for a more unique and challenging battle experience.
  *
  * - generateChallangeMood - A function that generates the characteristics of enemy encounters.
- * - GenerateChallangeMoodInput - The input type for the generateChallangeMood function.
- * - GenerateChallangeMoodOutput - The return type for the generateChallangeMood function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-
-const GenerateChallangeMoodInputSchema = z.object({
-  difficulty: z
-    .string()
-    .describe("The difficulty level of the encounter (e.g., 'easy', 'medium', 'hard')."),
-  currentLevel: z.number().describe('The current level of the player character.'),
-  areaType: z
-    .string()
-    .describe(
-      'The type of area the encounter is taking place in (e.g., forest, dungeon, city).'
-    ),
-});
-export type GenerateChallangeMoodInput = z.infer<typeof GenerateChallangeMoodInputSchema>;
-
-const GenerateChallangeMoodOutputSchema = z.object({
-  enemyType: z.string().describe('The type of enemy encountered.'),
-  enemyMood: z.string().describe('The mood of the enemy (e.g., bloodthirsty, afraid).'),
-  specialCharacteristics: z
-    .array(z.string())
-    .describe('A list of special characteristics the enemy possesses.'),
-  suggestedStrategy: z.string().describe('A strategy to defeat the enemy'),
-});
-
-export type GenerateChallangeMoodOutput = z.infer<typeof GenerateChallangeMoodOutputSchema>;
+import {
+  GenerateChallangeMoodInputSchema,
+  GenerateChallangeMoodOutputSchema,
+  type GenerateChallangeMoodInput,
+  type GenerateChallangeMoodOutput,
+} from '@/ai/schemas';
 
 export async function generateChallangeMood(
   input: GenerateChallangeMoodInput

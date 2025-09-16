@@ -52,6 +52,7 @@ const personajeSimulado = {
     "Asesino de Goblins",
   ],
   avatarUrl: "https://picsum.photos/seed/human-mage/400/400",
+  bannerUrl: "https://picsum.photos/seed/header-bg/600/128",
   imageHint: "human mage"
 };
 
@@ -80,10 +81,11 @@ export function RpgDashboard() {
   useEffect(() => {
     if(user) {
       const newName = user.displayName || personaje.nombre;
-      setPersonaje(p => ({...p, nombre: newName}));
-      setPlayer(p => ({...p, name: newName}));
+      const newAvatar = user.photoURL || personaje.avatarUrl;
+      setPersonaje(p => ({...p, nombre: newName, avatarUrl: newAvatar }));
+      setPlayer(p => ({...p, name: newName, avatarUrl: newAvatar }));
     }
-  }, [user, personaje.nombre]);
+  }, [user, personaje.nombre, personaje.avatarUrl]);
 
   const handleAttributeIncrease = (attr: keyof typeof personaje.atributos) => {
     if (personaje.puntosDisponibles > 0) {
@@ -102,6 +104,15 @@ export function RpgDashboard() {
     setPersonaje(prev => ({...prev, nombre: newName}));
     setPlayer(prev => ({...prev, name: newName}));
   };
+
+  const handleAvatarChange = (newUrl: string) => {
+    setPersonaje(prev => ({...prev, avatarUrl: newUrl}));
+    setPlayer(prev => ({...prev, avatarUrl: newUrl}));
+  }
+
+  const handleBannerChange = (newUrl: string) => {
+    setPersonaje(prev => ({...prev, bannerUrl: newUrl}));
+  }
 
   const handleEncounterGenerated = (encounterData: GenerateChallangeMoodOutput) => {
     const enemyMaxHp = 50 + encounterData.specialCharacteristics.length * 10;
@@ -131,7 +142,12 @@ export function RpgDashboard() {
         
         {/* Columna Izquierda: Identidad y Progreso */}
         <aside className="lg:col-span-1 flex flex-col gap-8">
-          <CharacterStats player={personaje} onNameChange={handleNameChange} />
+          <CharacterStats 
+            player={personaje} 
+            onNameChange={handleNameChange}
+            onAvatarChange={handleAvatarChange}
+            onBannerChange={handleBannerChange}
+          />
           
           <Card className="bg-black/30 backdrop-blur-sm border-white/10">
             <CardHeader>
