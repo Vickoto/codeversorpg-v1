@@ -33,7 +33,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
     cabeza: { nombre: "Capucha de Iniciado", stats: { INT: "+2" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=H" },
     pecho: { nombre: "Túnica de Tejido Rúnico", stats: { VIT: "+5" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=C" },
     arma: { nombre: "Vara de Cristal", stats: { "Daño Mágico": "+10" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=W" },
-    hombros: null, capa: null, guantes: null, piernas: null, pies: null, escudo: null, amuleto: null, anillo1: null,
+    hombros: null, capa: null, guantes: null, piernas: null, pies: null, escudo: null, amuleto: null, anillo1: null, aretes: null,
   },
   logros: [],
   avatarUrl: photoURL || "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
@@ -219,4 +219,3 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </div>
   );
 }
-

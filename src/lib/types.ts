@@ -71,10 +71,10 @@ export type Personaje = {
     amuleto: EquipmentItem | null;
     anillo1: EquipmentItem | null;
     capa: EquipmentItem | null;
+    aretes: EquipmentItem | null;
   };
   logros: string[];
   avatarUrl: string;
   bannerUrl: string;
   imageHint: string;
 };
-

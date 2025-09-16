@@ -4,7 +4,7 @@
 import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Gem, Shield, VenetianMask, User, Shirt, Hand, Footprints, BookOpen, Axe, Swords } from 'lucide-react';
+import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, Swords, Ear } from 'lucide-react';
 
 type EquipmentHubProps = {
     personaje: Personaje;
@@ -19,15 +19,16 @@ type EquipmentSlotConfig = {
 const equipmentSlotsConfig: EquipmentSlotConfig[] = [
     { slot: 'cabeza', label: 'Cabeza', icon: <VenetianMask /> },
     { slot: 'pecho', label: 'Pecho', icon: <Shirt /> },
+    { slot: 'piernas', label: 'Piernas', icon: <Footprints /> },
+    { slot: 'pies', label: 'Pies', icon: <Footprints /> },
     { slot: 'arma', label: 'Arma a una mano', icon: <Axe /> },
     { slot: 'escudo', label: 'Escudo', icon: <Shield /> },
     { slot: 'hombros', label: 'Armas a dos manos', icon: <Swords /> },
     { slot: 'guantes', label: 'Guantes', icon: <Hand /> },
-    { slot: 'piernas', label: 'Piernas', icon: <Footprints /> },
-    { slot: 'pies', label: 'Pies', icon: <Footprints /> },
     { slot: 'capa', label: 'Capa', icon: <BookOpen /> },
     { slot: 'amuleto', label: 'Amuleto', icon: <Gem /> },
     { slot: 'anillo1', label: 'Anillo', icon: <Gem /> },
+    { slot: 'aretes', label: 'Aretes', icon: <Ear /> },
 ];
 
 const EquipmentSlot = ({ item, label, icon }: { item: EquipmentItem | null, label: string, icon: React.ReactNode }) => {
@@ -85,4 +86,3 @@ export function EquipmentHub({ personaje }: EquipmentHubProps) {
         </Card>
     );
 }
-
