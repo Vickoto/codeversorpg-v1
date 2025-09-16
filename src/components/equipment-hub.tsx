@@ -5,7 +5,7 @@ import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, Swords, Ear, Inbox, User } from 'lucide-react';
+import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, User, Ear, Inbox } from 'lucide-react';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { Badge } from './ui/badge';
@@ -30,8 +30,8 @@ const equipmentSlotsConfig: EquipmentSlotConfig[] = [
     { slot: 'guantes', label: 'Guantes', icon: <Hand /> },
     { slot: 'piernas', label: 'Piernas', icon: <Footprints /> },
     { slot: 'pies', label: 'Pies', icon: <Footprints /> },
-    { slot: 'arma', label: 'Arma a una mano', icon: <Axe /> },
-    { slot: 'escudo', label: 'Arma a dos manos', icon: <Swords /> },
+    { slot: 'arma', label: 'Mano Principal', icon: <Axe /> },
+    { slot: 'escudo', label: 'Mano Secundaria', icon: <Shield /> },
     { slot: 'amuleto', label: 'Amuleto', icon: <Gem /> },
     { slot: 'anillo1', label: 'Anillo', icon: <Gem /> },
     { slot: 'aretes', label: 'Aretes', icon: <Ear /> },
@@ -39,7 +39,10 @@ const equipmentSlotsConfig: EquipmentSlotConfig[] = [
 
 const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem }: { item: EquipmentItem | null, label:string, icon: React.ReactNode, slot: keyof Personaje['equipo'], personaje: Personaje, onEquipItem: (item: EquipmentItem, slot: keyof Personaje['equipo']) => void; }) => {
     const [isOpen, setIsOpen] = useState(false);
-    const inventoryItems = personaje.inventario?.equipamiento?.filter(i => i.type === slot || (slot === 'anillo1' && i.type === 'anillo')) || [];
+    const inventoryItems = personaje.inventario?.equipamiento?.filter(i => {
+        if (slot === 'anillo1') return i.type === 'anillo';
+        return i.type === slot;
+    }) || [];
 
     const handleEquip = (invItem: EquipmentItem) => {
         onEquipItem(invItem, slot);
