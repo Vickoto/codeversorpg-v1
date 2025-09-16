@@ -242,3 +242,9 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
 ## 12. Mazmorras Generadas por Procedimiento (El Abismo del Algoritmo)
 - **Cómo sería:** Una mazmorra infinita donde cada piso es generado aleatoriamente por un algoritmo. El diseño del nivel, los tipos de monstruos y los tesoros cambian cada vez que entras.
 - **Funcionalidad:** El objetivo es llegar lo más profundo posible. Cada 5 pisos, habría un mini-jefe. Cada 10, un jefe principal. El "Abismo" podría tener modificadores diarios (ej: "Hoy, los ataques de tipo Fuego son más fuertes", "Los monstruos tienen el doble de agilidad"). Esto ofrecería una rejugabilidad infinita para los jugadores de alto nivel.
+
+## 13. Engarce de Gemas/Runas (Sockets) - Expansión Futura
+- **Descripción:** Algunas piezas de equipo de alta calidad vienen con "ranuras" o "sockets" vacíos. El jugador puede encontrar o comprar gemas/runas y engarzarlas en estas ranuras para añadir estadísticas personalizadas.
+- **Ejemplo:** Encuentras una "Armadura de Placas con 2 ranuras". Puedes engarzar una "Gema de Vitalidad" (`+10 VIT`) y una "Runa de Fuego" (`+5 Resistencia al Fuego`).
+- **Impacto:** Ofrece un nivel de personalización de equipo muy profundo, permitiendo a los jugadores adaptar su armamento a desafíos específicos.
+```

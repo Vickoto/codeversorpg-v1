@@ -54,5 +54,20 @@ Arquitecto, este documento es la piedra angular de la lógica que gobierna los a
 - **Ejemplo:** El "Escudo del Sacrificio" da `+150 Defensa` (un valor enorme) pero reduce la `regeneración de HP en un 50%`.
 - **Impacto:** Introduce decisiones de "alto riesgo, alta recompensa" para jugadores avanzados.
 
+### 2.6. Regla de Afinidad Elemental/Mágica
+- **Descripción:** Algunas armas o armaduras tienen bonificaciones que solo se activan si el personaje pertenece a una clase mágica específica o usa hechizos de un elemento particular.
+- **Ejemplo:** La "Vara de Magma" otorga `+15% de daño de Fuego`, pero solo un Mago especializado en Fuego puede equiparla. El "Manto de Escarcha" otorga `+20 Resistencia al Hielo` y hace que los hechizos de hielo del portador tengan una probabilidad de congelar.
+- **Impacto:** Añade sinergia entre las habilidades de clase y el equipo, promoviendo builds muy especializadas.
+
+### 2.7. Regla de Competencia de Armas por Clase
+- **Descripción:** Similar a la competencia de armadura, las clases solo pueden usar ciertos tipos de armas de manera efectiva.
+- **Ejemplo:** Un Mago puede equipar una Gran Hacha, pero no sabrá cómo usarla y sus ataques harán un daño mínimo o siempre fallarán. Solo puede usar Varas, Bastones y Dagas. Un Guerrero, en cambio, puede usar casi todas las armas físicas.
+- **Impacto:** Refuerza aún más la identidad y el rol de cada clase en el combate.
+
+### 2.8. Regla de Degradación y Reparación
+- **Descripción:** El equipo se desgasta con el uso. Cada combate, o cada vez que el personaje es derrotado, el equipo pierde un punto de durabilidad. Si la durabilidad llega a cero, el objeto se "rompe" y sus bonificaciones se pierden hasta que sea reparado por un Herrero.
+- **Ejemplo:** Tu "Espada de Acero" tiene 100/100 de durabilidad. Tras 20 combates, está en 80/100. Si te derrotan, baja a 70/100.
+- **Impacto:** Añade un elemento de gestión de recursos y da más importancia a visitar las ciudades y a los PNJ artesanos.
+
 ---
 *En espera de la directiva del Arquitecto para nuevas propuestas.*
