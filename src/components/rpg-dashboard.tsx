@@ -58,11 +58,14 @@ const personajeSimulado = {
 
 export function RpgDashboard() {
   const { user } = useAuth();
-  const [personaje, setPersonaje] = useState(() => ({
+  
+  const [personaje, setPersonaje] = useState(() => {
+    const initialName = user?.displayName || personajeSimulado.nombre;
+    return {
       ...personajeSimulado,
-      nombre: user?.displayName || personajeSimulado.nombre,
-      avatarUrl: user?.photoURL || personajeSimulado.avatarUrl,
-  }));
+      nombre: initialName,
+    };
+  });
   
   const [player, setPlayer] = useState<Player>({
     name: personaje.nombre,
@@ -78,18 +81,11 @@ export function RpgDashboard() {
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleKey, setBattleKey] = useState(0);
   
-  // This effect now correctly prioritizes user's custom image over Google's default.
   useEffect(() => {
-    if (user) {
-      // Set name from Google profile if available
-      const newName = user.displayName || personaje.nombre;
-      
-      // Set avatar from Google only if the current avatar is the default placeholder
-      const isDefaultAvatar = personaje.avatarUrl.includes('picsum.photos');
-      const newAvatar = (user.photoURL && isDefaultAvatar) ? user.photoURL : personaje.avatarUrl;
-
-      setPersonaje(p => ({...p, nombre: newName, avatarUrl: newAvatar }));
-      setPlayer(p => ({...p, name: newName, avatarUrl: newAvatar }));
+    if (user && !personaje.nombre) {
+      const newName = user.displayName || 'Aventurero';
+      setPersonaje(p => ({...p, nombre: newName}));
+      setPlayer(p => ({...p, name: newName}));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
@@ -269,3 +265,5 @@ export function RpgDashboard() {
     </div>
   );
 }
+
+    
