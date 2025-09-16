@@ -25,6 +25,34 @@ Arquitecto, este documento es la piedra angular de la lógica que gobierna los a
 
 ---
 
-## 2. Propuestas de Reglas Adicionales (Pendientes de Aprobación)
+## 2. Propuestas de Reglas Adicionales (Aprobadas para Documentación)
 
-*En espera de la directiva del Arquitecto.*
+### 2.1. Regla de Requisito de Atributos
+- **Descripción:** Ciertas piezas de equipo de alto nivel no solo requieren un nivel mínimo, sino también una puntuación mínima en un atributo.
+- **Ejemplo:** Para equipar la "Gran Hacha del Berserker", se necesita `Nivel 30` y `80 STR`. Para el "Grimorio Arcano Ancestral", se necesita `Nivel 40` y `100 INT`.
+- **Impacto:** Fomenta la especialización del personaje y da más valor a la distribución de puntos de atributo.
+
+### 2.2. Regla de Requisito de Nivel
+- **Descripción:** Cada pieza de equipo tiene un nivel mínimo requerido para poder ser equipada.
+- **Ejemplo:** La "Espada de Hierro" requiere `Nivel 5`, mientras que la "Espada de Mithril" requiere `Nivel 25`.
+- **Impacto:** Crea una progresión natural del equipo a medida que el jugador sube de nivel y evita que un personaje de bajo nivel se vuelva demasiado poderoso por un golpe de suerte.
+
+### 2.3. Regla de Bonificación por Conjunto (Set Bonus)
+- **Descripción:** Equipar múltiples piezas de un mismo conjunto de armadura o armas otorga bonificaciones adicionales y acumulativas.
+- **Ejemplo:**
+    - (2/4) piezas del "Set de Acechador Sombrío": `+10 AGI`.
+    - (4/4) piezas del "Set de Acechador Sombrío": `+10 AGI` y la habilidad pasiva "Ataque Furtivo tiene 15% más de probabilidad de crítico".
+- **Impacto:** Incentiva a los jugadores a buscar y completar conjuntos de equipo, añadiendo una capa de coleccionismo y estrategia.
+
+### 2.4. Regla de Objetos Únicos/Exóticos
+- **Descripción:** Los jugadores solo pueden equipar un objeto de categoría "Único" o "Exótico" a la vez, sin importar la ranura.
+- **Ejemplo:** Si tienes equipada el arma única "Canto de la Sirena", no puedes equipar el amuleto único "Corazón del Titán" al mismo tiempo.
+- **Impacto:** Evita que los jugadores acumulen los objetos más poderosos del juego y los obliga a tomar decisiones estratégicas sobre qué pieza "OP" (overpowered) se adapta mejor a su estilo de juego.
+
+### 2.5. Regla de Objetos Malditos
+- **Descripción:** Objetos que ofrecen bonificaciones muy poderosas pero con una contrapartida negativa significativa. A menudo, una vez equipados, no pueden ser desequipados sin visitar a un PNJ especial (un Sacerdote o Exorcista) y pagar un coste.
+- **Ejemplo:** El "Escudo del Sacrificio" da `+150 Defensa` (un valor enorme) pero reduce la `regeneración de HP en un 50%`.
+- **Impacto:** Introduce decisiones de "alto riesgo, alta recompensa" para jugadores avanzados.
+
+---
+*En espera de la directiva del Arquitecto para nuevas propuestas.*
