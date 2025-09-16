@@ -7,7 +7,6 @@ import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from './ui/button';
 import { useAuth } from './auth-provider';
-import { getAuth, signOut } from 'firebase/auth';
 import { LogOut } from 'lucide-react';
 
 type CharacterStatsProps = {
@@ -22,11 +21,10 @@ type CharacterStatsProps = {
 };
 
 export function CharacterStats({ player }: CharacterStatsProps) {
-  const { user } = useAuth();
-  const auth = getAuth();
+  const { user, logout } = useAuth();
 
   const handleSignOut = () => {
-    signOut(auth);
+    logout();
   };
 
   return (
@@ -52,7 +50,7 @@ export function CharacterStats({ player }: CharacterStatsProps) {
         </div>
       </CardHeader>
       <CardContent className="text-center pt-16 px-6 pb-6">
-        <CardTitle className="text-2xl font-bold">{user?.email || player.nombre}</CardTitle>
+        <CardTitle className="text-2xl font-bold">{user?.username || player.nombre}</CardTitle>
         <CardDescription className="text-base">"{player.apodo}"</CardDescription>
         <div className="flex items-center justify-center gap-2 mt-2">
           <Badge variant="secondary">{player.raza}</Badge>
