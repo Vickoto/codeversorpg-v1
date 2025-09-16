@@ -82,16 +82,89 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   }, []);
 
+  const sanitizeAndCleanupInventory = (playerData: Personaje): { sanitizedData: Personaje, wasChanged: boolean } => {
+    let wasChanged = false;
+    const sanitizedData = { ...playerData };
+    
+    // Ensure inventory structure is correct
+    if (!sanitizedData.inventario) {
+        sanitizedData.inventario = { consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [] };
+        wasChanged = true;
+    }
+    if (!sanitizedData.inventario.equipamiento) {
+        sanitizedData.inventario.equipamiento = [];
+        wasChanged = true;
+    }
+    if (!sanitizedData.inventario.otro) {
+        sanitizedData.inventario.otro = [];
+        wasChanged = true;
+    }
+
+
+    const uniqueItemIds = new Set<string>();
+    const sanitizedEquipamiento: EquipmentItem[] = [];
+    const duplicatesToMove: EquipmentItem[] = [];
+
+    [...sanitizedData.inventario.equipamiento, ...sanitizedData.inventario.otro].forEach(item => {
+        if (!uniqueItemIds.has(item.id)) {
+            uniqueItemIds.add(item.id);
+            sanitizedEquipamiento.push(item);
+        } else {
+            duplicatesToMove.push(item);
+        }
+    });
+
+    const finalEquipamiento = sanitizedEquipamiento.filter(item => !Object.values(sanitizedData.equipo).some(equipped => equipped && equipped.id === item.id));
+    const finalOtro = duplicatesToMove;
+    
+    // This logic is complex, let's simplify: find duplicates in equipamiento and move them to otro.
+    const uniqueIdsInEquipamiento = new Set<string>();
+    const newEquipamiento: EquipmentItem[] = [];
+    const newOtro: EquipmentItem[] = [...sanitizedData.inventario.otro];
+
+    for (const item of sanitizedData.inventario.equipamiento) {
+        if (uniqueIdsInEquipamiento.has(item.id)) {
+            newOtro.push(item);
+            wasChanged = true;
+        } else {
+            uniqueIdsInEquipamiento.add(item.id);
+            newEquipamiento.push(item);
+        }
+    }
+
+    if (wasChanged) {
+        sanitizedData.inventario.equipamiento = newEquipamiento;
+        sanitizedData.inventario.otro = newOtro;
+    }
+
+
+    return { sanitizedData, wasChanged };
+  }
+
   useEffect(() => {
     async function loadPlayerData() {
       if (user) {
         setIsLoading(true);
         let playerData = await getPlayerData(user.uid);
-        if (!playerData || !playerData.inventario || playerData.inventario.otro === undefined) {
+        let needsUpdate = false;
+
+        if (!playerData) {
           playerData = getInitialPersonaje(user.uid, user.displayName, user.photoURL);
-          await updatePlayerData(user.uid, playerData);
+          needsUpdate = true;
         }
+
+        const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
+        if (wasChanged) {
+            playerData = sanitizedData;
+            needsUpdate = true;
+        }
+
         setPersonaje(playerData);
+
+        if (needsUpdate) {
+            await updatePlayerData(user.uid, playerData);
+        }
+
         setIsLoading(false);
       } else {
           setIsLoading(false);
@@ -123,9 +196,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       if (user) {
         updatePlayerData(user.uid, newPersonajeState);
       }
-      if (sideEffect) {
-          performSideEffect(sideEffect);
-      }
+      
+      // The side effect is now called outside the setState, in the calling function.
+      // This was causing a re-render issue with toasts.
+      // We will leave the hook here in case we need it for other purposes.
+      performSideEffect(sideEffect);
+
       return newPersonajeState;
     });
   }, [user, performSideEffect]);
@@ -179,7 +255,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     let newItemsCount = 0;
     let duplicateItemsCount = 0;
 
-    updatePersonaje(p => {
+    const { updatedPersonaje, sideEffect } = (() => {
+        let p = personaje;
         const possessedItemIds = new Set([
             ...Object.values(p.equipo).filter(Boolean).map(item => item!.id),
             ...p.inventario.equipamiento.map(item => item.id),
@@ -201,29 +278,33 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         newItemsCount = itemsToAdd.length;
         duplicateItemsCount = duplicatesToAdd.length;
 
-        if (newItemsCount === 0 && duplicateItemsCount === 0) return {};
+        if (newItemsCount === 0 && duplicateItemsCount === 0) {
+            return { updatedPersonaje: p, sideEffect: () => toast({ title: "Arsenal Completo", description: "Ya tienes todo el equipo de novato y sus duplicados." }) };
+        }
+        
+        const newInventory = {
+            ...p.inventario,
+            equipamiento: [...p.inventario.equipamiento, ...itemsToAdd],
+            otro: [...p.inventario.otro, ...duplicatesToAdd],
+        };
+        
+        const updatedPersonaje = { ...p, inventario: newInventory };
 
-        return {
-            inventario: {
-                ...p.inventario,
-                equipamiento: [...p.inventario.equipamiento, ...itemsToAdd],
-                otro: [...p.inventario.otro, ...duplicatesToAdd],
+        const sideEffect = () => {
+            if (newItemsCount > 0) {
+                toast({ title: "¡Equipo Forjado!", description: `${newItemsCount} piezas de equipo de novato añadidas a tu reserva.` });
+            }
+            if (duplicateItemsCount > 0) {
+                toast({ title: "Equipo Duplicado", description: `${duplicateItemsCount} piezas duplicadas enviadas a Excedentes.` });
             }
         };
-    }, () => {
-        if (newItemsCount > 0) {
-            toast({ title: "¡Equipo Forjado!", description: `${newItemsCount} piezas de equipo de novato añadidas a tu reserva.` });
-        }
-        if (duplicateItemsCount > 0) {
-            toast({ title: "Equipo Duplicado", description: `${duplicateItemsCount} piezas duplicadas enviadas a Excedentes.` });
-        }
-        if (newItemsCount === 0 && duplicateItemsCount > 0) {
-             toast({ title: "Reserva Llena", description: "Ya posees todas las piezas. Los duplicados fueron a Excedentes." });
-        }
-         if (newItemsCount === 0 && duplicateItemsCount === 0) {
-             toast({ title: "Arsenal Completo", description: "Ya tienes todo el equipo de novato y sus duplicados." });
-        }
-    });
+
+        return { updatedPersonaje, sideEffect };
+    })();
+    
+    setPersonaje(updatedPersonaje);
+    if(user) updatePlayerData(user.uid, updatedPersonaje);
+    sideEffect?.();
   };
 
 
@@ -246,13 +327,15 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleEquipItem = (itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
-    let sideEffect: (() => void) | undefined;
+    
+    const { updatedPersonaje, sideEffect } = (() => {
+        if(!personaje) return { updatedPersonaje: personaje, sideEffect: undefined };
 
-    updatePersonaje(p => {
-        if(!p) return {};
+        const p = personaje;
         const newEquipo = { ...p.equipo };
         const newInventory = [...p.inventario.equipamiento.filter(i => i.id !== itemToEquip.id)];
         const currentEquippedItem = p.equipo[slot];
+        let sideEffect: (() => void) | undefined;
         
         if (currentEquippedItem) {
             newInventory.push(currentEquippedItem);
@@ -278,21 +361,30 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
             if (newEquipo.armaDosManos) {
                 const unequippedName = newEquipo.armaDosManos.nombre;
-                sideEffect = () => toast({ title: "Manos Ocupadas", description: `Se guardó ${unequippedName} en la reserva.` });
+                sideEffect = () => toast({ title: "Arma a dos manos guardada", description: `Se guardó ${unequippedName} en la reserva.` });
                 newInventory.push(newEquipo.armaDosManos);
                 newEquipo.armaDosManos = null;
             }
         }
 
-        return {
+        const updatedPersonaje = {
+            ...p,
             equipo: newEquipo,
             inventario: {
                 ...p.inventario,
                 equipamiento: newInventory,
             }
-        }
-    }, sideEffect);
+        };
+        return { updatedPersonaje, sideEffect };
+    })();
 
+    setPersonaje(updatedPersonaje);
+    if(user && updatedPersonaje) {
+        updatePlayerData(user.uid, updatedPersonaje);
+    }
+    if (sideEffect) {
+        sideEffect();
+    }
   };
 
 
@@ -391,3 +483,5 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </div>
   );
 }
+
+    
