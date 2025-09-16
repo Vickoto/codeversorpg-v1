@@ -75,7 +75,7 @@ export function Header({ player, onNameChange, onAvatarChange, onBannerChange }:
                 <MenubarMenu>
                     <MenubarTrigger><Home className="mr-2"/></MenubarTrigger>
                     <MenubarContent>
-                        <Link href="/" legacyBehavior passHref>
+                        <Link href="/">
                             <MenubarItem><Swords className="mr-2"/>Arena de Combate</MenubarItem>
                         </Link>
                     </MenubarContent>
@@ -84,7 +84,7 @@ export function Header({ player, onNameChange, onAvatarChange, onBannerChange }:
                 <MenubarMenu>
                     <MenubarTrigger><UserCircle className="mr-2"/></MenubarTrigger>
                     <MenubarContent>
-                         <Link href="/character" legacyBehavior passHref>
+                         <Link href="/character">
                             <MenubarItem><UserCircle className="mr-2"/>Hoja de Personaje</MenubarItem>
                          </Link>
                         <MenubarItem><BookOpen className="mr-2"/>Inventario</MenubarItem>
