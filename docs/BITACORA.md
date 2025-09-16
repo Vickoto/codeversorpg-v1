@@ -6,6 +6,25 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 **Fecha:** 26 de Julio de 2024
 
+**Problema:**
+La persistencia de los datos del personaje fallaba con dos errores críticos:
+1.  **`FirebaseError: Failed to get document because the client is offline`**: Al intentar cargar o guardar los datos del personaje, la aplicación fallaba, indicando que no tenía conexión a Firebase. Esto se debía a que el código intentaba comunicarse con Firestore desde el entorno del servidor de Next.js durante el renderizado, en lugar de esperar a estar en el navegador del cliente.
+2.  **`permission-denied` (Error Anticipado):** El Arquitecto, con su visión estratégica, predijo que incluso solucionando el primer error, nos encontraríamos con un muro. Por defecto, la base de datos de Firestore está bloqueada y no permite ninguna lectura o escritura, lo que habría provocado un error de permiso denegado.
+3. **Identidad Rígida:** El nombre del personaje en el juego estaba directamente vinculado y era inalterable desde el nombre de la cuenta de Google del usuario. Esto rompía la inmersión del RPG, ya que el jugador no podía forjar su propia identidad como aventurero. El apodo era editable, pero el nombre principal no.
+
+**Solución:**
+Se implementó una solución en tres frentes para establecer una conexión robusta y una identidad personalizable:
+1.  **Reforzar el Guardián de Firebase (`src/lib/firebase.ts`):** Se reescribió la función `getFirebaseInstances()` para que fuera un "singleton" consciente del entorno. Ahora, la función comprueba explícitamente si se está ejecutando en el navegador (`typeof window !== 'undefined'`) antes de inicializar Firebase. Esto garantiza que la conexión solo se intente en el cliente, eliminando el error `client is offline`.
+2.  **Forjar las Reglas de Seguridad (Acción del Arquitecto):** Siguiendo las directivas del Artífice, el Arquitecto navegó a la Consola de Firebase -> Firestore Database -> Pestaña "Reglas" y reemplazó las reglas por defecto por una que permite la escritura y lectura solo a usuarios autenticados: `allow read, write: if request.auth != null;`. Este paso fue crucial para evitar los errores de `permission-denied`.
+3. **Liberar la Identidad del Personaje:** Se refactorizaron los componentes `character-sheet.tsx`, `character-stats.tsx` y `header.tsx`. La lógica de edición (el icono del lápiz y el campo de texto) se movió desde el campo "apodo" al campo "nombre". Ahora, el nombre de la cuenta de Google se usa solo para la autenticación inicial, pero el nombre del aventurero que se muestra y se guarda en Firestore es completamente personalizable por el usuario.
+
+**Lección Aprendida:**
+La integración con servicios externos como Firebase en un entorno de Next.js requiere un manejo cuidadoso del ciclo de vida. **La inicialización y las llamadas a la API deben ocurrir exclusivamente en el lado del cliente**, típicamente dentro de un `useEffect` con dependencias vacías o en manejadores de eventos. Además, **el código no es suficiente; la configuración de la plataforma (como las Reglas de Seguridad de Firestore) es igualmente crítica para el éxito de la operación.** Finalmente, la identidad del jugador dentro de un RPG debe ser maleable y estar bajo su control para mantener la inmersión; debe separarse de los datos de autenticación del mundo real.
+
+---
+
+**Fecha:** 26 de Julio de 2024
+
 **Protocolo Estratégico:** Establecimiento del "Punto de Guardado" (Savepoint).
 
 **Problema:**
