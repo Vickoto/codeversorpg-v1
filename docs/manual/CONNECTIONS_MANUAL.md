@@ -1,40 +1,37 @@
 # Manual de Conexiones del Codeverso
 
-Arquitecto, este es el grimorio técnico. Detalla los pasos precisos que realizaste en los servicios de terceros para dar vida a la Forja. Sigue estas instrucciones para enlazar nuestro nuevo proyecto a sus fuentes de poder externas.
+Arquitecto, este es el grimorio técnico. Detalla los pasos precisos que debes realizar en los servicios de terceros para dar vida a la Forja. Sigue estas instrucciones para enlazar nuestro nuevo proyecto a sus fuentes de poder externas.
 
 ## 1. Conexión a Firebase (Base de Datos y Autenticación)
 
 Esta es la conexión más crítica. Es la que almacena a nuestros usuarios y su progreso.
 
-1.  **Obtén la Configuración:** En tu proyecto de Firebase, ve a la "Configuración del proyecto" (el icono del engranaje en la esquina superior izquierda).
-2.  **Crea una Aplicación Web:** En la pestaña "General", baja hasta "Tus apps". Si no tienes una, haz clic en "Añadir aplicación" y selecciona el icono web (`</>`). Dale un apodo (ej. "Codeverso Web App").
-3.  **Copia el Objeto `firebaseConfig`:** Después de crear la app, Firebase te mostrará un objeto `firebaseConfig`. Cópialo. Este objeto es seguro para ser público, la seguridad se gestiona con las Reglas de Seguridad.
-4.  **Crea el Archivo de Inicialización:** Crea el archivo `src/lib/firebase.ts` en nuestro proyecto.
-5.  **Pega la Configuración y Exporta:** Pega el objeto `firebaseConfig` en el archivo y exporta las instancias de los servicios que necesitamos (Auth para la autenticación, Firestore para la base de datos). El archivo debe verse así:
+### **Paso 1: Autorizar el Dominio de la Forja (SOLUCIÓN AL ERROR ACTUAL)**
 
-    ```typescript
-    // En src/lib/firebase.ts
-    import { initializeApp } from "firebase/app";
-    import { getAuth } from "firebase/auth";
-    import { getFirestore } from "firebase/firestore";
+El error `auth/configuration-not-found` ocurre porque Firebase no confía en el dominio desde el que intentamos iniciar sesión. Debes añadirlo a la lista de dominios autorizados.
 
-    const firebaseConfig = {
-      apiKey: "TU_API_KEY_AQUI",
-      authDomain: "TU_AUTH_DOMAIN_AQUI",
-      projectId: "TU_PROJECT_ID_AQUI",
-      storageBucket: "TU_STORAGE_BUCKET_AQUI",
-      messagingSenderId: "TU_MESSAGING_SENDER_ID_AQUI",
-      appId: "TU_APP_ID_AQUI"
-    };
+1.  **Ve a la Consola de Firebase:** Abre tu proyecto de Firebase.
+2.  **Sección de Autenticación:** En el menú de la izquierda, haz clic en **Authentication**.
+3.  **Pestaña de Configuración:** Ve a la pestaña **Settings**.
+4.  **Dominios Autorizados:** Selecciona la sub-pestaña **Authorized domains**.
+5.  **Añadir Dominio:** Haz clic en el botón **Add domain**.
+6.  **Pega el Dominio:** Pega el siguiente dominio exactamente como está escrito:
+    `6000-firebase-studio-1757960041350.cluster-thle3dudhffpwss7zs5hxaeu2o.cloudworkstations.dev`
+7.  **Haz clic en "Add"**.
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+Una vez que hayas añadido este dominio, vuelve a la aplicación y el inicio de sesión con Google debería funcionar.
 
-    export { app, auth, db };
-    ```
-6.  **Configura las Reglas de Seguridad:** Este es un paso crucial que debes hacer en la consola de Firebase. Ve a la sección de **Firestore Database -> Reglas**. Configúralas para permitir la lectura y escritura solo a usuarios autenticados. Una regla de inicio segura podría ser: `allow read, write: if request.auth != null;`.
+### **Paso 2: Habilitar el Proveedor de Google**
 
+Asegúrate de que Google esté habilitado como método de inicio de sesión.
+
+1.  En la misma sección de **Authentication**, ve a la pestaña **Sign-in method**.
+2.  En la lista de proveedores, busca **Google** y haz clic en él.
+3.  Asegúrate de que el interruptor esté en la posición de **Habilitado (Enabled)**.
+4.  Haz clic en **Guardar**.
+
+
+---
 ## 2. Conexión al Storage (Imágenes y Activos)
 
 Esto es para los avatares, banners, y cualquier otra imagen que no sea parte del código.
