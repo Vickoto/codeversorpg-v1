@@ -1,14 +1,26 @@
 
 'use client';
 
-import type { Personaje } from '@/lib/types';
+import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FlaskConical, Gem, KeyRound, HelpCircle, Inbox } from 'lucide-react';
+import { FlaskConical, Gem, KeyRound, Inbox, Package } from 'lucide-react';
+import { ScrollArea } from './ui/scroll-area';
+import { Badge } from './ui/badge';
 
-type InventoryHubProps = {
-    personaje: Personaje;
-};
+const EquipmentListItem = ({ item }: { item: EquipmentItem }) => (
+    <div className="flex justify-between items-center p-2 rounded-md bg-secondary/20 hover:bg-secondary/40">
+        <div className="flex-grow">
+            <p className="font-semibold">{item.nombre}</p>
+        </div>
+        <div className="flex gap-1 flex-wrap justify-end">
+            {Object.entries(item.stats).map(([stat, value]) => (
+                <Badge key={stat} variant="secondary" className="text-xs">{stat}: {value}</Badge>
+            ))}
+        </div>
+    </div>
+);
+
 
 export function InventoryHub({ personaje }: InventoryHubProps) {
   return (
@@ -23,7 +35,7 @@ export function InventoryHub({ personaje }: InventoryHubProps) {
             <TabsTrigger value="consumibles"><FlaskConical className="mr-2"/>Consumibles</TabsTrigger>
             <TabsTrigger value="materiales"><Gem className="mr-2"/>Materiales</TabsTrigger>
             <TabsTrigger value="objetosClave"><KeyRound className="mr-2"/>Objetos Clave</TabsTrigger>
-            <TabsTrigger value="otro"><HelpCircle className="mr-2"/>?????</TabsTrigger>
+            <TabsTrigger value="excedentes"><Package className="mr-2"/>Excedentes</TabsTrigger>
           </TabsList>
           
           <TabsContent value="consumibles">
@@ -50,12 +62,20 @@ export function InventoryHub({ personaje }: InventoryHubProps) {
             </div>
           </TabsContent>
 
-          <TabsContent value="otro">
-             <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
-                <Inbox className="size-16 text-muted-foreground" />
-                <h3 className="mt-4 text-xl font-semibold">Compartimento Misterioso Vacío</h3>
-                <p className="mt-2 text-muted-foreground">El propósito de este espacio aún no ha sido revelado...</p>
-            </div>
+          <TabsContent value="excedentes">
+             {personaje.inventario.otro.length > 0 ? (
+                <ScrollArea className="h-[40vh] p-4 border-2 border-dashed border-secondary rounded-lg">
+                    <div className="space-y-2">
+                        {personaje.inventario.otro.map(item => <EquipmentListItem key={item.id + Math.random()} item={item} />)}
+                    </div>
+                </ScrollArea>
+             ) : (
+                <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
+                    <Inbox className="size-16 text-muted-foreground" />
+                    <h3 className="mt-4 text-xl font-semibold">Búnker de Excedentes Vacío</h3>
+                    <p className="mt-2 text-muted-foreground">Aquí se guardará el equipo repetido que consigas en tus aventuras.</p>
+                </div>
+             )}
           </TabsContent>
         </Tabs>
       </CardContent>

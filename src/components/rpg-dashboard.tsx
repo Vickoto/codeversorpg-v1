@@ -87,7 +87,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       if (user) {
         setIsLoading(true);
         let playerData = await getPlayerData(user.uid);
-        if (!playerData || !playerData.inventario || playerData.equipo.armaDosManos === undefined) {
+        if (!playerData || !playerData.inventario || playerData.inventario.otro === undefined) {
           playerData = getInitialPersonaje(user.uid, user.displayName, user.photoURL);
           await updatePlayerData(user.uid, playerData);
         }
@@ -115,7 +115,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   }, [personaje]);
 
-  const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Partial<Personaje>)) => {
+  const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Partial<Personaje>), sideEffect?: () => void) => {
     setPersonaje(prevPersonaje => {
       if (!prevPersonaje) return null;
       const changes = typeof updatedData === 'function' ? updatedData(prevPersonaje) : updatedData;
@@ -123,9 +123,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       if (user) {
         updatePlayerData(user.uid, newPersonajeState);
       }
+      if (sideEffect) {
+          performSideEffect(sideEffect);
+      }
       return newPersonajeState;
     });
-  }, [user]);
+  }, [user, performSideEffect]);
 
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (personaje && personaje.puntosDisponibles > 0) {
@@ -157,6 +160,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   const handleDropNoviceGear = () => {
     if (!personaje) return;
+
     const noviceGear = [
       ...StalwartRecruitSet,
       ...VanguardRecruitSet,
@@ -172,28 +176,54 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       RECRUIT_EARRINGS,
     ];
 
-    let itemsAdded = false;
-    updatePersonaje(p => {
-      const currentEquipmentIds = new Set(p.inventario.equipamiento.map(item => item.id));
-      const newItems = noviceGear.filter(item => !currentEquipmentIds.has(item.id));
-      
-      if (newItems.length > 0) {
-        itemsAdded = true;
-        return {
-          inventario: {
-            ...p.inventario,
-            equipamiento: [...p.inventario.equipamiento, ...newItems],
-          }
-        };
-      }
-      return {}; 
-    });
+    let newItemsCount = 0;
+    let duplicateItemsCount = 0;
 
-    if (itemsAdded) {
-      toast({ title: "¡Equipo Forjado!", description: "El equipo de novato ha sido añadido a tu reserva." });
-    } else {
-      toast({ title: "Reserva Llena", description: "Ya tienes todo el equipo de novato." });
-    }
+    updatePersonaje(p => {
+        const possessedItemIds = new Set([
+            ...Object.values(p.equipo).filter(Boolean).map(item => item!.id),
+            ...p.inventario.equipamiento.map(item => item.id),
+            ...p.inventario.otro.map(item => item.id),
+        ]);
+
+        const itemsToAdd = [];
+        const duplicatesToAdd = [];
+
+        for (const item of noviceGear) {
+            if (!possessedItemIds.has(item.id)) {
+                itemsToAdd.push(item);
+                possessedItemIds.add(item.id);
+            } else {
+                duplicatesToAdd.push(item);
+            }
+        }
+        
+        newItemsCount = itemsToAdd.length;
+        duplicateItemsCount = duplicatesToAdd.length;
+
+        if (newItemsCount === 0 && duplicateItemsCount === 0) return {};
+
+        return {
+            inventario: {
+                ...p.inventario,
+                equipamiento: [...p.inventario.equipamiento, ...itemsToAdd],
+                otro: [...p.inventario.otro, ...duplicatesToAdd],
+            }
+        };
+    }, () => {
+        if (newItemsCount > 0) {
+            toast({ title: "¡Equipo Forjado!", description: `${newItemsCount} piezas de equipo de novato añadidas a tu reserva.` });
+        }
+        if (duplicateItemsCount > 0) {
+            toast({ title: "Equipo Duplicado", description: `${duplicateItemsCount} piezas duplicadas enviadas a Excedentes.` });
+        }
+        if (newItemsCount === 0 && duplicateItemsCount > 0) {
+             toast({ title: "Reserva Llena", description: "Ya posees todas las piezas. Los duplicados fueron a Excedentes." });
+        }
+         if (newItemsCount === 0 && duplicateItemsCount === 0) {
+             toast({ title: "Arsenal Completo", description: "Ya tienes todo el equipo de novato y sus duplicados." });
+        }
+    });
   };
 
 
@@ -261,9 +291,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 equipamiento: newInventory,
             }
         }
-    });
+    }, sideEffect);
 
-    performSideEffect(sideEffect);
   };
 
 
@@ -362,5 +391,3 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </div>
   );
 }
-
-    
