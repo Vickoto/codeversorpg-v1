@@ -13,7 +13,7 @@ import { getFirebaseInstances } from '@/lib/firebase';
 import { Input } from './ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Textarea } from './ui/textarea';
-import { generateImageAction } from '@/app/actions';
+import { generateImageAction, uploadFile } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 
@@ -41,6 +41,7 @@ const ImageGenerationDialog = ({
 }) => {
     const [prompt, setPrompt] = useState('');
     const [isGenerating, setIsGenerating] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -57,14 +58,23 @@ const ImageGenerationDialog = ({
         setIsGenerating(false);
     }
     
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
       if (file) {
+        setIsUploading(true);
         const reader = new FileReader();
-        reader.onload = (loadEvent) => {
-          if (typeof loadEvent.target?.result === 'string') {
-            onImageReady(loadEvent.target.result);
+        reader.onload = async (loadEvent) => {
+          const base64 = loadEvent.target?.result as string;
+          if (base64) {
+            const uploadResult = await uploadFile({ file: base64, fileType: file.type });
+            if (uploadResult.success && uploadResult.data) {
+              onImageReady(uploadResult.data.url);
+              toast({ title: '¡Imagen subida!', description: 'Tu imagen ha sido guardada.' });
+            } else {
+              toast({ variant: 'destructive', title: 'Error de subida', description: uploadResult.error });
+            }
           }
+           setIsUploading(false);
         };
         reader.readAsDataURL(file);
       }
@@ -87,8 +97,9 @@ const ImageGenerationDialog = ({
                     placeholder="Ej: un guerrero con armadura brillante, un paisaje de fantasía..."
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
+                    disabled={isGenerating || isUploading}
                 />
-                 <Button onClick={handleGenerate} disabled={isGenerating} className="w-full">
+                 <Button onClick={handleGenerate} disabled={isGenerating || isUploading} className="w-full">
                     {isGenerating ? <Loader2 className="mr-2 animate-spin" /> : <Sparkles className="mr-2" />}
                     Generar con IA
                 </Button>
@@ -107,9 +118,10 @@ const ImageGenerationDialog = ({
                 onChange={handleFileChange}
                 className="hidden"
                 accept="image/*"
+                disabled={isGenerating || isUploading}
               />
-              <Button onClick={handleUploadClick} variant="outline" className="w-full">
-                <Upload className="mr-2" />
+              <Button onClick={handleUploadClick} variant="outline" className="w-full" disabled={isGenerating || isUploading}>
+                 {isUploading ? <Loader2 className="mr-2 animate-spin" /> : <Upload className="mr-2" />}
                 Subir un Archivo
               </Button>
             </div>
