@@ -52,7 +52,7 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                     </Dialog>
 
                     <div className="absolute bottom-0 left-6 flex items-end gap-4">
-                        <div className="relative size-32 group/avatar -mb-12">
+                        <div className="relative size-32 group/avatar -mb-10">
                              <Image
                                 src={personaje.avatarUrl}
                                 alt={personaje.nombre}
@@ -69,14 +69,14 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                                 <ImageGenerationDialog fileName="avatar.png" title="Cambiar Avatar" onImageReady={(url) => { onAvatarChange(url); setIsAvatarDialogOpen(false); }} />
                             </Dialog>
                         </div>
-                        <div className="pb-2">
+                        <div className="pb-4">
                              <h2 className="text-3xl font-bold text-glow-primary">{personaje.nombre}</h2>
                              <p className="text-xl text-muted-foreground">{personaje.clase}</p>
                         </div>
                     </div>
                 </CardHeader>
 
-                <CardContent className="pt-20 p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <CardContent className="pt-16 p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Columna 1: Stats y Barras */}
                     <div className="space-y-4">
                         <div className="flex justify-between items-baseline">
