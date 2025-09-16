@@ -221,7 +221,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     if (!personaje) return;
 
     if (personaje.haRecibidoEquipoNovato) {
-      toast({ title: "Equipo ya reclamado", description: "Ya has forjado el equipo de novato en esta crónica." });
+      toast({ title: "Paquete ya reclamado", description: "Lo siento, aventurero, pero ya se te entregó el paquete inicial." });
       return;
     }
 
@@ -273,7 +273,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     
     setPersonaje(updatedPersonaje);
     if(user) updatePlayerData(user.uid, updatedPersonaje);
-    sideEffect?.();
+    performSideEffect(sideEffect);
   };
 
 
