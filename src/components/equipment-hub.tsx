@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, Swords, Ear, Inbox, User } from 'lucide-react';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { Badge } from './ui/badge';
 
 type EquipmentHubProps = {
     personaje: Personaje;
@@ -54,7 +55,12 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem }: { it
                     </div>
                     <div className="flex-grow">
                         <p className="text-sm text-muted-foreground">{label}</p>
-                        <p className="font-semibold text-base">{item ? item.nombre : 'Vacío'}</p>
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <p className="font-semibold text-base">{item ? item.nombre : 'Vacío'}</p>
+                            {item && Object.entries(item.stats).map(([stat, value]) => (
+                                <Badge key={stat} variant="secondary" className="text-xs">{stat}: {value}</Badge>
+                            ))}
+                        </div>
                     </div>
                 </div>
             </DialogTrigger>
