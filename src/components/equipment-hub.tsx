@@ -3,8 +3,9 @@
 
 import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, Swords, Ear } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, Swords, Ear, Inbox } from 'lucide-react';
 
 type EquipmentHubProps = {
     personaje: Personaje;
@@ -21,9 +22,9 @@ const equipmentSlotsConfig: EquipmentSlotConfig[] = [
     { slot: 'pecho', label: 'Pecho', icon: <Shirt /> },
     { slot: 'piernas', label: 'Piernas', icon: <Footprints /> },
     { slot: 'pies', label: 'Pies', icon: <Footprints /> },
+    { slot: 'hombros', label: 'Armas a dos manos', icon: <Swords /> },
     { slot: 'arma', label: 'Arma a una mano', icon: <Axe /> },
     { slot: 'escudo', label: 'Escudo', icon: <Shield /> },
-    { slot: 'hombros', label: 'Armas a dos manos', icon: <Swords /> },
     { slot: 'guantes', label: 'Guantes', icon: <Hand /> },
     { slot: 'capa', label: 'Capa', icon: <BookOpen /> },
     { slot: 'amuleto', label: 'Amuleto', icon: <Gem /> },
@@ -31,36 +32,49 @@ const equipmentSlotsConfig: EquipmentSlotConfig[] = [
     { slot: 'aretes', label: 'Aretes', icon: <Ear /> },
 ];
 
-const EquipmentSlot = ({ item, label, icon }: { item: EquipmentItem | null, label: string, icon: React.ReactNode }) => {
+const EquipmentSlot = ({ item, label, icon, slot, personaje }: { item: EquipmentItem | null, label:string, icon: React.ReactNode, slot: keyof Personaje['equipo'], personaje: Personaje }) => {
+    const inventoryItems = personaje.inventario.equipamiento.filter(i => i.type === slot);
+
     return (
-        <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <div className="flex items-center gap-4 p-3 rounded-lg bg-secondary/30 border border-transparent hover:border-primary transition-colors">
-                        <div className="flex items-center justify-center size-12 rounded-md bg-secondary/50 text-primary">
-                            {icon}
-                        </div>
-                        <div className="flex-grow">
-                            <p className="text-sm text-muted-foreground">{label}</p>
-                            <p className="font-semibold text-base">{item ? item.nombre : 'Vacío'}</p>
-                        </div>
+        <Dialog>
+            <DialogTrigger asChild>
+                <div className="flex items-center gap-4 p-3 rounded-lg bg-secondary/30 border border-transparent hover:border-primary transition-colors cursor-pointer">
+                    <div className="flex items-center justify-center size-12 rounded-md bg-secondary/50 text-primary">
+                        {icon}
                     </div>
-                </TooltipTrigger>
-                <TooltipContent side="right">
-                    {item ? (
-                        <div className="space-y-1">
-                            <p className="font-bold text-base">{item.nombre}</p>
-                            <div className="border-t border-border my-1"></div>
-                            {Object.entries(item.stats).map(([stat, value]) => (
-                                <p key={stat} className="text-sm"><span className="font-semibold">{stat}:</span> {value}</p>
+                    <div className="flex-grow">
+                        <p className="text-sm text-muted-foreground">{label}</p>
+                        <p className="font-semibold text-base">{item ? item.nombre : 'Vacío'}</p>
+                    </div>
+                </div>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Inventario de {label}</DialogTitle>
+                </DialogHeader>
+                <div className="max-h-[60vh] overflow-y-auto pr-4">
+                    {inventoryItems.length > 0 ? (
+                        <div className="space-y-2">
+                            {inventoryItems.map(invItem => (
+                                <div key={invItem.id} className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
+                                    <span>{invItem.nombre}</span>
+                                    <div className="flex gap-2">
+                                        <Button variant="outline" size="sm" disabled>Ver</Button>
+                                        <Button size="sm" disabled>Equipar</Button>
+                                    </div>
+                                </div>
                             ))}
                         </div>
                     ) : (
-                        <p>Ranura de {label} vacía</p>
+                        <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
+                            <Inbox className="size-16 text-muted-foreground" />
+                            <h3 className="mt-4 text-xl font-semibold">Reserva Vacía</h3>
+                            <p className="mt-2 text-muted-foreground">No tienes otros objetos de tipo "{label}" en tu inventario.</p>
+                        </div>
                     )}
-                </TooltipContent>
-            </Tooltip>
-        </TooltipProvider>
+                </div>
+            </DialogContent>
+        </Dialog>
     );
 };
 
@@ -69,7 +83,7 @@ export function EquipmentHub({ personaje }: EquipmentHubProps) {
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
             <CardHeader>
                 <CardTitle className="text-3xl text-glow-primary">Armamento del Héroe</CardTitle>
-                <CardDescription>Equipa a tu personaje para la batalla. Pasa el ratón sobre una ranura para ver los detalles.</CardDescription>
+                <CardDescription>Selecciona una ranura para ver y equipar los objetos de tu reserva.</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -79,6 +93,8 @@ export function EquipmentHub({ personaje }: EquipmentHubProps) {
                             item={personaje.equipo[slot]}
                             label={label}
                             icon={icon}
+                            slot={slot}
+                            personaje={personaje}
                          />
                     ))}
                 </div>
