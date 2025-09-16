@@ -78,19 +78,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       if (user) {
         setIsLoading(true);
         let playerData = await getPlayerData(user.uid);
-        if (!playerData) {
+        // If player data is old (doesn't have inventory), reset it.
+        if (!playerData || !playerData.inventario) {
           playerData = getInitialPersonaje(user.uid, user.displayName, user.photoURL);
           await updatePlayerData(user.uid, playerData);
-        }
-        // Ensure inventory exists for older data structures
-        if (!playerData.inventario) {
-            playerData.inventario = {
-                consumibles: [],
-                materiales: [],
-                objetosClave: [],
-                equipamiento: [],
-                otro: [],
-            };
         }
         setPersonaje(playerData);
         setIsLoading(false);
