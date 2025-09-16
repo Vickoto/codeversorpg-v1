@@ -61,7 +61,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   
   const [personaje, setPersonaje] = useState<Personaje>(() => {
     const initialName = user?.displayName || personajeSimulado.nombre;
-    // La URL del avatar ahora SIEMPRE empieza con nuestro valor por defecto, nunca con el de Google.
     const initialAvatar = personajeSimulado.avatarUrl; 
     return {
       ...personajeSimulado,
@@ -70,7 +69,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     };
   });
   
-  // Este es el estado simplificado que SÓLO usará la Arena de Batalla.
   const [playerForBattle, setPlayerForBattle] = useState<Player>({
     name: personaje.nombre,
     level: personaje.nivel,
@@ -87,11 +85,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const [battleKey, setBattleKey] = useState(0);
   
  useEffect(() => {
-    // Este efecto SÓLO actualiza el nombre, nunca más el avatar.
     if (user) {
       setPersonaje(p => {
         const newName = user.displayName || p.nombre;
-        // Sincroniza el estado del jugador de batalla también.
         setPlayerForBattle(player => ({...player, name: newName}));
         return {
           ...p,
@@ -154,7 +150,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const renderView = () => {
     switch(view) {
         case 'character':
-            return <CharacterSheet personaje={personaje} onAttributeIncrease={handleAttributeIncrease} />;
+            return (
+              <CharacterSheet 
+                personaje={personaje} 
+                onAttributeIncrease={handleAttributeIncrease}
+                onAvatarChange={handleAvatarChange}
+                onBannerChange={handleBannerChange}
+              />
+            );
         case 'battle':
         default:
             return (
