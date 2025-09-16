@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { 
     Menubar, 
     MenubarContent, 
@@ -9,12 +10,10 @@ import {
     MenubarMenu, 
     MenubarSeparator, 
     MenubarTrigger,
-    MenubarLabel,
 } from "@/components/ui/menubar"
-import { Button } from './ui/button';
 import { useAuth } from './auth-provider';
 import { getFirebaseInstances } from '@/lib/firebase';
-import { BookOpen, LogOut, Shield, Swords, Image as ImageIcon, User, Gamepad2, ShieldCheck, Settings } from 'lucide-react';
+import { BookOpen, LogOut, Shield, Swords, Gamepad2, Settings, UserCircle, Home } from 'lucide-react';
 import Image from 'next/image';
 import { CharacterStats } from './character-stats';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
@@ -74,17 +73,29 @@ export function Header({ player, onNameChange, onAvatarChange, onBannerChange }:
                 </Dialog>
 
                 <MenubarMenu>
-                    <MenubarTrigger><User className="mr-2"/>Personaje</MenubarTrigger>
+                    <MenubarTrigger><Home className="mr-2"/></MenubarTrigger>
                     <MenubarContent>
+                        <Link href="/" legacyBehavior passHref>
+                            <MenubarItem><Swords className="mr-2"/>Arena de Combate</MenubarItem>
+                        </Link>
+                    </MenubarContent>
+                </MenubarMenu>
+
+                <MenubarMenu>
+                    <MenubarTrigger><UserCircle className="mr-2"/></MenubarTrigger>
+                    <MenubarContent>
+                         <Link href="/character" legacyBehavior passHref>
+                            <MenubarItem><UserCircle className="mr-2"/>Hoja de Personaje</MenubarItem>
+                         </Link>
                         <MenubarItem><BookOpen className="mr-2"/>Inventario</MenubarItem>
                         <MenubarItem><Swords className="mr-2"/>Libro de Misiones</MenubarItem>
                         <MenubarItem><Shield className="mr-2"/>Árbol de Habilidades</MenubarItem>
                     </MenubarContent>
                 </MenubarMenu>
                 <MenubarMenu>
-                    <MenubarTrigger><Gamepad2 className="mr-2"/>Juego</MenubarTrigger>
+                    <MenubarTrigger><Gamepad2 className="mr-2"/></MenubarTrigger>
                     <MenubarContent>
-                        <MenubarItem><Settings className="mr-2" />Opciones</MenubarItem>
+                        <MenubarItem><Settings className="mr-2" /></MenubarItem>
                         <MenubarSeparator />
                         <MenubarItem onClick={handleSignOut}><LogOut className="mr-2"/>Cerrar Sesión</MenubarItem>
                     </MenubarContent>

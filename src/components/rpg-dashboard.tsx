@@ -2,19 +2,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import type { Player, Enemy } from '@/lib/types';
+import type { Player, Enemy, Personaje } from '@/lib/types';
 import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
 import { BattleArena } from '@/components/battle-arena';
+import { CharacterSheet } from '@/components/character-sheet';
 import { EncounterGenerator } from '@/components/encounter-generator';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { PlusCircle, Star } from 'lucide-react';
-import { Progress } from '@/components/ui/progress';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
 
-const personajeSimulado = {
+const personajeSimulado: Personaje = {
   nombre: "Aventurero",
   apodo: "El Tejedor de Código",
   raza: "Humano",
@@ -51,20 +47,25 @@ const personajeSimulado = {
     "Acceso a la Ciudad de Sintaxis: CONCEDIDO",
     "Asesino de Goblins",
   ],
-  avatarUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default_avatar.png.png",
-  bannerUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default_banner.png.png",
+  avatarUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default_avatar.png",
+  bannerUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default_banner.png",
   imageHint: "human mage"
 };
 
-export function RpgDashboard() {
+type RpgDashboardProps = {
+    view: 'battle' | 'character';
+}
+
+export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
   
-  const [personaje, setPersonaje] = useState(() => {
+  const [personaje, setPersonaje] = useState<Personaje>(() => {
     const initialName = user?.displayName || personajeSimulado.nombre;
-    
+    const initialAvatar = user?.photoURL || personajeSimulado.avatarUrl;
     return {
       ...personajeSimulado,
       nombre: initialName,
+      avatarUrl: initialAvatar,
     };
   });
   
@@ -82,13 +83,22 @@ export function RpgDashboard() {
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleKey, setBattleKey] = useState(0);
   
-  useEffect(() => {
-    if (user && personaje.nombre === "Aventurero") {
-      const newName = user.displayName || 'Aventurero';
-      setPersonaje(p => ({...p, nombre: newName}));
-      setPlayer(p => ({...p, name: newName}));
+ useEffect(() => {
+    if (user) {
+      setPersonaje(p => ({
+        ...p,
+        nombre: user.displayName || p.nombre,
+        // We only set the Google avatar if the current avatar is the default one
+        avatarUrl: p.avatarUrl === "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default_avatar.png" && user.photoURL ? user.photoURL : p.avatarUrl
+      }));
+       setPlayer(p => ({
+        ...p,
+        name: user.displayName || p.name,
+        avatarUrl: p.avatarUrl === "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default_avatar.png" && user.photoURL ? user.photoURL : p.avatarUrl
+      }));
     }
-  }, [user, personaje.nombre]);
+  }, [user]);
+
 
   const handleAttributeIncrease = (attr: keyof typeof personaje.atributos) => {
     if (personaje.puntosDisponibles > 0) {
@@ -139,6 +149,25 @@ export function RpgDashboard() {
     }
   };
 
+  const renderView = () => {
+    switch(view) {
+        case 'character':
+            return <CharacterSheet personaje={personaje} onAttributeIncrease={handleAttributeIncrease} />;
+        case 'battle':
+        default:
+            return (
+                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <aside className="lg:col-span-1 flex flex-col gap-8">
+                        <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
+                    </aside>
+                    <div className="lg:col-span-2 flex flex-col gap-8">
+                        <BattleArena key={battleKey} player={player} enemy={enemy} onBattleEnd={handleBattleEnd} />
+                    </div>
+                </div>
+            );
+    }
+  }
+
   return (
     <div className="flex flex-col min-h-screen">
       <Header 
@@ -148,112 +177,8 @@ export function RpgDashboard() {
         onBannerChange={handleBannerChange}
       />
       <main className="container mx-auto p-4 md:p-8 flex-grow">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
-          <aside className="lg:col-span-1 flex flex-col gap-8">
-            <Card className="bg-black/30 backdrop-blur-sm border-white/10">
-                <CardHeader>
-                  <CardTitle className="text-xl">Nivel y Experiencia</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <div className="flex justify-between items-center text-sm mb-1">
-                      <span className="font-bold text-primary text-lg">Nivel {personaje.nivel}</span>
-                    </div>
-                    <Progress value={(personaje.xp / personaje.xpSiguienteNivel) * 100} className="h-4" />
-                    <p className="text-right text-xs text-muted-foreground mt-1">{personaje.xp} / {personaje.xpSiguienteNivel} XP</p>
-                  </div>
-                </CardContent>
-            </Card>
-
-            <Card className="bg-black/30 backdrop-blur-sm border-white/10">
-                <CardHeader>
-                  <CardTitle>Atributos Primarios</CardTitle>
-                  <CardDescription>Puntos para Asignar: {personaje.puntosDisponibles}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {(Object.keys(personaje.atributos) as Array<keyof typeof personaje.atributos>).map((attr) => (
-                    <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-secondary/30">
-                      <span className="font-semibold">{attr}</span>
-                      <div className="flex items-center gap-4">
-                        <span className="text-primary font-bold text-lg w-8 text-center">{personaje.atributos[attr]}</span>
-                        <Button 
-                          size="icon" 
-                          className="size-7" 
-                          disabled={personaje.puntosDisponibles === 0}
-                          onClick={() => handleAttributeIncrease(attr)}
-                        >
-                          <PlusCircle className="size-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-
-              <Card className="bg-black/30 backdrop-blur-sm border-white/10">
-                <CardHeader>
-                  <CardTitle>Estadísticas Derivadas</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm">
-                    <div className="flex justify-between"><span>Puntos de Vida (HP):</span> <span className="font-mono">{personaje.statsDerivadas.hpActual} / {personaje.statsDerivadas.hpMax}</span></div>
-                    <div className="flex justify-between"><span>Puntos de Poder (PP):</span> <span className="font-mono">{personaje.statsDerivadas.ppActual} / {personaje.statsDerivadas.ppMax}</span></div>
-                    <div className="flex justify-between"><span>Daño de Ataque:</span> <span className="font-mono">{personaje.statsDerivadas.dañoMin} - {personaje.statsDerivadas.dañoMax}</span></div>
-                    <div className="flex justify-between"><span>Prob. de Crítico:</span> <span className="font-mono">{personaje.statsDerivadas.probCritico}%</span></div>
-                </CardContent>
-              </Card>
-          </aside>
-
-          <div className="lg:col-span-1 flex flex-col gap-8">
-            <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
-            <BattleArena key={battleKey} player={player} enemy={enemy} onBattleEnd={handleBattleEnd} />
-          </div>
-
-          <aside className="lg:col-span-1 flex flex-col gap-8">
-             <Card className="bg-black/30 backdrop-blur-sm border-white/10">
-              <CardHeader>
-                <CardTitle>Equipo Equipado</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-               <TooltipProvider>
-                  {Object.entries(personaje.equipo).map(([slot, item]) => (
-                    <Tooltip key={slot}>
-                      <TooltipTrigger asChild>
-                        <div className="flex items-center justify-between p-2 rounded-md bg-secondary/30 cursor-pointer">
-                          <span className="capitalize font-semibold">{slot}:</span>
-                          <span className="text-primary">{item.nombre}</span>
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="font-bold">{item.nombre}</p>
-                        {Object.entries(item.stats).map(([stat, value]) => (
-                          <p key={stat}>{stat}: {value}</p>
-                        ))}
-                      </TooltipContent>
-                    </Tooltip>
-                  ))}
-                </TooltipProvider>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-black/30 backdrop-blur-sm border-white/10">
-              <CardHeader>
-                <CardTitle>Logros Notables</CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-2">
-                {personaje.logros.map((logro, index) => (
-                  <div key={index} className="flex items-center gap-2 text-sm">
-                    <Star className="size-4 text-amber-400" />
-                    <span>{logro}</span>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          </aside>
-        </div>
+        {renderView()}
       </main>
     </div>
   );
 }
-
-    
