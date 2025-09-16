@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { getFirebaseInstances } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -21,10 +21,11 @@ export function LoginPage() {
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
     setError(null);
-    const provider = new GoogleAuthProvider();
     try {
+      const { auth } = getFirebaseInstances(); // Get auth instance on client
+      const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-      // The onAuthStateChanged listener in AuthProvider will handle the redirect.
+      // The onAuthStateChanged listener in AuthProvider will handle the state change.
     } catch (error: any) {
       console.error("Error during Google sign-in:", error);
       setError(error.message);

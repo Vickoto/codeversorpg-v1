@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from './ui/button';
 import { useAuth } from './auth-provider';
 import { LogOut } from 'lucide-react';
-import { auth } from '@/lib/firebase';
+import { getFirebaseInstances } from '@/lib/firebase';
 
 type CharacterStatsProps = {
   player: {
@@ -25,6 +25,7 @@ export function CharacterStats({ player }: CharacterStatsProps) {
   const { user } = useAuth();
 
   const handleSignOut = () => {
+    const { auth } = getFirebaseInstances();
     auth.signOut();
   };
 
