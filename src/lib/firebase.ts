@@ -4,12 +4,12 @@ import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDrm0LmeyrN7jB4XPKPAr65zDRgQ1g-vWs",
-  authDomain: "codeverse-rpg.firebaseapp.com",
-  projectId: "codeverse-rpg",
-  storageBucket: "codeverse-rpg.appspot.com",
-  messagingSenderId: "361638778367",
-  appId: "1:361638778367:web:4f31efd7b8648dcb5a43ca"
+  "projectId": "studio-6420327855-ae880",
+  "appId": "1:244971921584:web:e55808e4f4109afeffdb75",
+  "storageBucket": "studio-6420327855-ae880.firebasestorage.app",
+  "apiKey": "AIzaSyCMU6QlEqjagSkAPPoc-Mta2-K5LYS-wV0",
+  "authDomain": "studio-6420327855-ae880.firebaseapp.com",
+  "messagingSenderId": "244971921584"
 };
 
 type FirebaseInstances = {
