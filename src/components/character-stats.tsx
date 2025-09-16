@@ -6,6 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from './ui/button';
+import { useAuth } from './auth-provider';
+import { getAuth, signOut } from 'firebase/auth';
+import { LogOut } from 'lucide-react';
 
 type CharacterStatsProps = {
   player: {
@@ -19,6 +22,12 @@ type CharacterStatsProps = {
 };
 
 export function CharacterStats({ player }: CharacterStatsProps) {
+  const { user } = useAuth();
+  const auth = getAuth();
+
+  const handleSignOut = () => {
+    signOut(auth);
+  };
 
   return (
     <Card className="bg-card/50 backdrop-blur-sm border-primary/20 overflow-hidden">
@@ -43,16 +52,19 @@ export function CharacterStats({ player }: CharacterStatsProps) {
         </div>
       </CardHeader>
       <CardContent className="text-center pt-16 px-6 pb-6">
-        <CardTitle className="text-2xl font-bold">{player.nombre}</CardTitle>
+        <CardTitle className="text-2xl font-bold">{user?.email || player.nombre}</CardTitle>
         <CardDescription className="text-base">"{player.apodo}"</CardDescription>
         <div className="flex items-center justify-center gap-2 mt-2">
           <Badge variant="secondary">{player.raza}</Badge>
           <Badge variant="secondary">{player.clase}</Badge>
         </div>
-        <Button className="mt-4">Cambiar Avatar</Button>
+        <div className="flex gap-2 mt-4 justify-center">
+            <Button>Cambiar Avatar</Button>
+            <Button variant="outline" size="icon" onClick={handleSignOut} title="Cerrar Sesión">
+                <LogOut />
+            </Button>
+        </div>
       </CardContent>
     </Card>
   );
 }
-
-    
