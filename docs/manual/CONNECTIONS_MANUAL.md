@@ -12,20 +12,18 @@ El error `auth/configuration-not-found` ocurre porque Firebase no confía en el 
 
 1.  **Ve a la Consola de Firebase:** Abre tu proyecto de Firebase.
 2.  **Sección de Autenticación:** En el menú de la izquierda, haz clic en **Authentication**.
-3.  **Pestaña de Configuración:** Ve a la pestaña **Settings**.
-4.  **Dominios Autorizados:** Selecciona la sub-pestaña **Authorized domains**.
+3.  **Pestaña de Configuración (Settings):** En la parte superior de la sección de Authentication, haz clic en la pestaña **Settings**.
+4.  **Pestaña de Dominios Autorizados (Authorized domains):** Ahora, dentro de Settings, selecciona la pestaña **Authorized domains**.
 5.  **Añadir Dominio:** Haz clic en el botón **Add domain**.
 6.  **Pega el Dominio:** Pega el siguiente dominio exactamente como está escrito:
     `6000-firebase-studio-1757960041350.cluster-thle3dudhffpwss7zs5hxaeu2o.cloudworkstations.dev`
 7.  **Haz clic en "Add"**.
 
-Una vez que hayas añadido este dominio, vuelve a la aplicación y el inicio de sesión con Google debería funcionar.
-
 ### **Paso 2: Habilitar el Proveedor de Google**
 
-Asegúrate de que Google esté habilitado como método de inicio de sesión.
+Una vez autorizado el dominio, asegúrate de que Google esté habilitado como método de inicio de sesión.
 
-1.  En la misma sección de **Authentication**, ve a la pestaña **Sign-in method**.
+1.  Vuelve a la pestaña **Sign-in method**.
 2.  En la lista de proveedores, busca **Google** y haz clic en él.
 3.  Asegúrate de que el interruptor esté en la posición de **Habilitado (Enabled)**.
 4.  Haz clic en **Guardar**.
