@@ -79,9 +79,11 @@ export function Header({ personaje, onNameChange, onAvatarChange, onBannerChange
                          <Link href="/character">
                             <MenubarItem><UserCircle className="mr-2"/>Hoja de Personaje</MenubarItem>
                          </Link>
-                        <MenubarItem><BookOpen className="mr-2"/>Inventario</MenubarItem>
-                        <MenubarItem><Swords className="mr-2"/>Libro de Misiones</MenubarItem>
-                        <MenubarItem><Shield className="mr-2"/>Árbol de Habilidades</MenubarItem>
+                         <Link href="/equipment">
+                            <MenubarItem><Shield className="mr-2"/>Equipamiento</MenubarItem>
+                         </Link>
+                        <MenubarItem><BookOpen className="mr-2"/>Libro de Misiones</MenubarItem>
+                        <MenubarItem><Swords className="mr-2"/>Árbol de Habilidades</MenubarItem>
                     </MenubarContent>
                 </MenubarMenu>
                 <MenubarMenu>

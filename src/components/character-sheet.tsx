@@ -5,13 +5,14 @@ import { useState } from 'react';
 import type { Personaje } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Pencil } from 'lucide-react';
+import { PlusCircle, Pencil, Shield } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import Image from 'next/image';
 import { Separator } from './ui/separator';
 import { Dialog, DialogTrigger } from './ui/dialog';
 import { ImageGenerationDialog } from './image-dialog';
+import Link from 'next/link';
 
 type CharacterSheetProps = {
     personaje: Personaje;
@@ -145,33 +146,20 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                     {/* Columna de Stats Derivadas y Equipo */}
                     <div className="space-y-6">
                         <div>
-                             <CardTitle>Estadísticas Derivadas</CardTitle>
+                             <CardTitle>Estadísticas de Combate</CardTitle>
                              <CardContent className="space-y-3 text-sm pt-4">
                                 <div className="flex justify-between"><span>Daño de Ataque:</span> <span className="font-mono">{personaje.statsDerivadas.dañoMin} - {personaje.statsDerivadas.dañoMax}</span></div>
                                 <div className="flex justify-between"><span>Prob. de Crítico:</span> <span className="font-mono">{personaje.statsDerivadas.probCritico}%</span></div>
                              </CardContent>
                         </div>
                         <div>
-                            <CardTitle>Equipo Equipado</CardTitle>
-                             <CardContent className="space-y-3 pt-4">
-                                <TooltipProvider>
-                                    {Object.entries(personaje.equipo).map(([slot, item]) => (
-                                        <Tooltip key={slot}>
-                                        <TooltipTrigger asChild>
-                                            <div className="flex items-center justify-between p-2 rounded-md bg-secondary/30 cursor-pointer">
-                                            <span className="capitalize font-semibold">{slot}:</span>
-                                            <span className="text-primary">{item.nombre}</span>
-                                            </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p className="font-bold">{item.nombre}</p>
-                                            {Object.entries(item.stats).map(([stat, value]) => (
-                                            <p key={stat}>{stat}: {value}</p>
-                                            ))}
-                                        </TooltipContent>
-                                        </Tooltip>
-                                    ))}
-                                    </TooltipProvider>
+                            <CardTitle>Equipamiento</CardTitle>
+                             <CardContent className="pt-4">
+                                <Link href="/equipment" passHref>
+                                    <Button className="w-full" variant="outline">
+                                        <Shield className="mr-2"/> Ver Círculo de Armamento
+                                    </Button>
+                                </Link>
                              </CardContent>
                         </div>
                     </div>

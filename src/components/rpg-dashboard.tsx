@@ -9,6 +9,7 @@ import { CharacterSheet } from '@/components/character-sheet';
 import { EncounterGenerator } from '@/components/encounter-generator';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
+import { EquipmentHub } from './equipment-hub';
 
 const personajeSimulado: Personaje = {
   nombre: "Aventurero",
@@ -38,9 +39,18 @@ const personajeSimulado: Personaje = {
     probCritico: 5,
   },
   equipo: {
-    cabeza: { nombre: "Capucha de Iniciado", stats: { INT: "+2" } },
-    torso: { nombre: "Túnica de Tejido Rúnico", stats: { VIT: "+5" } },
-    arma: { nombre: "Vara de Cristal", stats: { "Daño Mágico": "+10" } },
+    cabeza: { nombre: "Capucha de Iniciado", stats: { INT: "+2" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=H" },
+    pecho: { nombre: "Túnica de Tejido Rúnico", stats: { VIT: "+5" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=C" },
+    arma: { nombre: "Vara de Cristal", stats: { "Daño Mágico": "+10" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=W" },
+    hombros: null,
+    capa: null,
+    guantes: null,
+    piernas: null,
+    pies: null,
+    escudo: null,
+    amuleto: null,
+    anillo1: null,
+    anillo2: null,
   },
   logros: [
     "Maestro de Python: Nivel 1 Derrotado",
@@ -53,7 +63,7 @@ const personajeSimulado: Personaje = {
 };
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character';
+    view: 'battle' | 'character' | 'equipment';
 }
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
@@ -61,11 +71,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   
   const [personaje, setPersonaje] = useState<Personaje>(() => {
     const initialName = user?.displayName || personajeSimulado.nombre;
-    const initialAvatar = personajeSimulado.avatarUrl; 
     return {
       ...personajeSimulado,
       nombre: initialName,
-      avatarUrl: initialAvatar,
     };
   });
   
@@ -158,6 +166,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 onBannerChange={handleBannerChange}
               />
             );
+        case 'equipment':
+            return <EquipmentHub personaje={personaje} />;
         case 'battle':
         default:
             return (

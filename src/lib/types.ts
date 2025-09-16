@@ -25,6 +25,12 @@ export type BattleLogEntry = {
   message: string;
 };
 
+export type EquipmentItem = {
+  nombre: string;
+  stats: Record<string, string>;
+  icon?: string;
+};
+
 export type Personaje = {
   nombre: string;
   apodo: string;
@@ -53,9 +59,18 @@ export type Personaje = {
     probCritico: number;
   };
   equipo: {
-    cabeza: { nombre: string; stats: Record<string, string> };
-    torso: { nombre: string; stats: Record<string, string> };
-    arma: { nombre: string; stats: Record<string, string> };
+    cabeza: EquipmentItem | null;
+    hombros: EquipmentItem | null;
+    pecho: EquipmentItem | null;
+    guantes: EquipmentItem | null;
+    piernas: EquipmentItem | null;
+    pies: EquipmentItem | null;
+    arma: EquipmentItem | null;
+    escudo: EquipmentItem | null;
+    amuleto: EquipmentItem | null;
+    anillo1: EquipmentItem | null;
+    anillo2: EquipmentItem | null;
+    capa: EquipmentItem | null;
   };
   logros: string[];
   avatarUrl: string;
