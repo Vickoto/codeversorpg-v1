@@ -115,7 +115,7 @@ export function RpgDashboard() {
         <aside className="lg:col-span-1 flex flex-col gap-8">
           <CharacterStats player={personaje} />
           
-          <Card className="border-primary/20">
+          <Card>
             <CardHeader>
               <CardTitle className="text-xl">Nivel y Experiencia</CardTitle>
             </CardHeader>
@@ -130,7 +130,7 @@ export function RpgDashboard() {
             </CardContent>
           </Card>
           
-          <Card className="border-primary/20">
+          <Card>
             <CardContent className="p-4 flex flex-col gap-3">
               <Button className="w-full justify-start"><BookOpen className="mr-2"/> Inventario Completo</Button>
               <Button className="w-full justify-start"><Swords className="mr-2"/> Libro de Misiones</Button>
@@ -141,7 +141,7 @@ export function RpgDashboard() {
 
         {/* Columna Central: Atributos y Combate */}
         <div className="lg:col-span-1 flex flex-col gap-8">
-          <Card className="border-primary/20">
+          <Card>
             <CardHeader>
               <CardTitle>Atributos Primarios</CardTitle>
               <CardDescription>Puntos para Asignar: {personaje.puntosDisponibles}</CardDescription>
@@ -166,7 +166,7 @@ export function RpgDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="border-primary/20">
+          <Card>
             <CardHeader>
               <CardTitle>Estadísticas Derivadas</CardTitle>
             </CardHeader>
@@ -184,7 +184,7 @@ export function RpgDashboard() {
 
         {/* Columna Derecha: Equipo y Logros */}
         <aside className="lg:col-span-1 flex flex-col gap-8">
-           <Card className="border-primary/20">
+           <Card>
             <CardHeader>
               <CardTitle>Equipo Equipado</CardTitle>
             </CardHeader>
@@ -210,7 +210,7 @@ export function RpgDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="border-primary/20">
+          <Card>
             <CardHeader>
               <CardTitle>Logros Notables</CardTitle>
             </CardHeader>
