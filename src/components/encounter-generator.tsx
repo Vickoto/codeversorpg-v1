@@ -44,10 +44,10 @@ export function EncounterGenerator({ onEncounterGenerated }: EncounterGeneratorP
     const result = await generateEncounter(values);
     if (result.success && result.data) {
       onEncounterGenerated(result.data);
-      toast({
-        title: "¡Encuentro Generado!",
-        description: `¡Aparece un ${result.data.enemyType}!`,
-      });
+      // toast({
+      //   title: "¡Encuentro Generado!",
+      //   description: `¡Aparece un ${result.data.enemyType}!`,
+      // });
     } else {
       toast({
         variant: 'destructive',

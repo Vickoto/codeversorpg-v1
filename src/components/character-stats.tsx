@@ -1,14 +1,16 @@
 
 'use client';
 
+import { useState } from 'react';
 import type { Player } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from './ui/button';
 import { useAuth } from './auth-provider';
-import { LogOut } from 'lucide-react';
+import { LogOut, Pencil, Save } from 'lucide-react';
 import { getFirebaseInstances } from '@/lib/firebase';
+import { Input } from './ui/input';
 
 type CharacterStatsProps = {
   player: {
@@ -19,14 +21,22 @@ type CharacterStatsProps = {
     avatarUrl: string;
     imageHint: string;
   };
+  onNameChange: (newName: string) => void;
 };
 
-export function CharacterStats({ player }: CharacterStatsProps) {
+export function CharacterStats({ player, onNameChange }: CharacterStatsProps) {
   const { user } = useAuth();
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [name, setName] = useState(player.nombre);
 
   const handleSignOut = () => {
     const { auth } = getFirebaseInstances();
     auth.signOut();
+  };
+
+  const handleSaveName = () => {
+    onNameChange(name);
+    setIsEditingName(false);
   };
 
   return (
@@ -52,7 +62,25 @@ export function CharacterStats({ player }: CharacterStatsProps) {
         </div>
       </CardHeader>
       <CardContent className="text-center pt-16 px-6 pb-6">
-        <CardTitle className="text-2xl font-bold">{user?.displayName || player.nombre}</CardTitle>
+        {isEditingName ? (
+            <div className="flex items-center gap-2">
+              <Input 
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="text-2xl font-bold text-center"
+              />
+              <Button size="icon" onClick={handleSaveName}>
+                <Save />
+              </Button>
+            </div>
+        ) : (
+          <div className="flex items-center justify-center gap-2">
+            <CardTitle className="text-2xl font-bold">{name}</CardTitle>
+            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsEditingName(true)}>
+                <Pencil className="size-4" />
+            </Button>
+          </div>
+        )}
         <CardDescription className="text-base">"{player.apodo}"</CardDescription>
         <div className="flex items-center justify-center gap-2 mt-2">
           <Badge variant="secondary">{player.raza}</Badge>

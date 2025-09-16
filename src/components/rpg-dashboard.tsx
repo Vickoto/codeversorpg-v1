@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Player, Enemy } from '@/lib/types';
 import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
 import { BattleArena } from '@/components/battle-arena';
@@ -12,9 +12,10 @@ import { Button } from '@/components/ui/button';
 import { BookOpen, Swords, Shield, PlusCircle, Star } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useAuth } from './auth-provider';
 
 const personajeSimulado = {
-  nombre: "Aerith",
+  nombre: "Aventurero",
   apodo: "La Tejedora de Código",
   raza: "Humano",
   clase: "Mago",
@@ -54,23 +55,35 @@ const personajeSimulado = {
   imageHint: "human mage"
 };
 
-const initialPlayer: Player = {
-  name: personajeSimulado.nombre,
-  level: personajeSimulado.nivel,
-  hp: personajeSimulado.statsDerivadas.hpActual,
-  maxHp: personajeSimulado.statsDerivadas.hpMax,
-  mana: 100,
-  maxMana: 100,
-  avatarUrl: personajeSimulado.avatarUrl,
-  imageHint: personajeSimulado.imageHint,
-};
-
-
 export function RpgDashboard() {
-  const [personaje, setPersonaje] = useState(personajeSimulado);
-  const [player, setPlayer] = useState<Player>(initialPlayer);
+  const { user } = useAuth();
+  const [personaje, setPersonaje] = useState(() => ({
+      ...personajeSimulado,
+      nombre: user?.displayName || personajeSimulado.nombre,
+      avatarUrl: user?.photoURL || personajeSimulado.avatarUrl,
+  }));
+  
+  const [player, setPlayer] = useState<Player>({
+    name: personaje.nombre,
+    level: personaje.nivel,
+    hp: personaje.statsDerivadas.hpActual,
+    maxHp: personaje.statsDerivadas.hpMax,
+    mana: 100,
+    maxMana: 100,
+    avatarUrl: personaje.avatarUrl,
+    imageHint: personaje.imageHint,
+  });
+
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleKey, setBattleKey] = useState(0);
+  
+  useEffect(() => {
+    if(user) {
+      const newName = user.displayName || personaje.nombre;
+      setPersonaje(p => ({...p, nombre: newName}));
+      setPlayer(p => ({...p, name: newName}));
+    }
+  }, [user, personaje.nombre]);
 
   const handleAttributeIncrease = (attr: keyof typeof personaje.atributos) => {
     if (personaje.puntosDisponibles > 0) {
@@ -83,6 +96,11 @@ export function RpgDashboard() {
         },
       }));
     }
+  };
+  
+  const handleNameChange = (newName: string) => {
+    setPersonaje(prev => ({...prev, nombre: newName}));
+    setPlayer(prev => ({...prev, name: newName}));
   };
 
   const handleEncounterGenerated = (encounterData: GenerateChallangeMoodOutput) => {
@@ -113,7 +131,7 @@ export function RpgDashboard() {
         
         {/* Columna Izquierda: Identidad y Progreso */}
         <aside className="lg:col-span-1 flex flex-col gap-8">
-          <CharacterStats player={personaje} />
+          <CharacterStats player={personaje} onNameChange={handleNameChange} />
           
           <Card className="bg-black/30 backdrop-blur-sm border-white/10">
             <CardHeader>
@@ -178,7 +196,7 @@ export function RpgDashboard() {
             </CardContent>
           </Card>
 
-          <EncounterGenerator />
+          <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
           <BattleArena key={battleKey} player={player} enemy={enemy} onBattleEnd={handleBattleEnd} />
         </div>
 
