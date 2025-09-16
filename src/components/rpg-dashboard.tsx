@@ -48,7 +48,7 @@ const personajeSimulado: Personaje = {
     "Asesino de Goblins",
   ],
   avatarUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
-  bannerUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-banner.png",
+  bannerUrl: "https://picsum.photos/seed/banner/1600/400",
   imageHint: "human mage"
 };
 
