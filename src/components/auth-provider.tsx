@@ -26,8 +26,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
     });
 
+    // Cleanup subscription on unmount
     return () => unsubscribe();
-  }, []);
+  }, []); // El array vacío asegura que esto solo se ejecute una vez en el cliente
 
   return (
     <AuthContext.Provider value={{ user, loading }}>
