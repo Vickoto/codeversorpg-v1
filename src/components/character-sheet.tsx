@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { Personaje } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Pencil, Shield } from 'lucide-react';
+import { PlusCircle, Pencil, Shield, Save } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import Image from 'next/image';
@@ -13,22 +13,32 @@ import { Separator } from './ui/separator';
 import { Dialog, DialogTrigger } from './ui/dialog';
 import { ImageGenerationDialog } from './image-dialog';
 import Link from 'next/link';
+import { Input } from './ui/input';
 
 type CharacterSheetProps = {
     personaje: Personaje;
     onAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
     onAvatarChange: (newUrl: string) => void;
     onBannerChange: (newUrl: string) => void;
+    onApodoChange: (newApodo: string) => void;
 };
 
 
-export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange, onBannerChange }: CharacterSheetProps) {
+export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange, onBannerChange, onApodoChange }: CharacterSheetProps) {
   const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
   const ppPercentage = (personaje.statsDerivadas.ppActual / personaje.statsDerivadas.ppMax) * 100;
   const xpPercentage = (personaje.xp / personaje.xpSiguienteNivel) * 100;
 
   const [isAvatarDialogOpen, setIsAvatarDialogOpen] = useState(false);
   const [isBannerDialogOpen, setIsBannerDialogOpen] = useState(false);
+  const [isEditingApodo, setIsEditingApodo] = useState(false);
+  const [apodo, setApodo] = useState(personaje.apodo);
+
+  const handleSaveApodo = () => {
+    onApodoChange(apodo);
+    setIsEditingApodo(false);
+  };
+
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -72,7 +82,26 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                         </div>
                         <div className="pb-4">
                              <h2 className="text-3xl font-bold text-glow-primary">{personaje.nombre}</h2>
-                             <p className="text-xl text-muted-foreground">{personaje.clase}</p>
+                            {isEditingApodo ? (
+                                <div className="flex items-center gap-2 mt-1">
+                                    <Input
+                                    value={apodo}
+                                    onChange={(e) => setApodo(e.target.value)}
+                                    className="text-lg"
+                                    />
+                                    <Button size="icon" onClick={handleSaveApodo} className='h-9 w-9'>
+                                    <Save className='h-4 w-4'/>
+                                    </Button>
+                                </div>
+                                ) : (
+                                <div className="flex items-center gap-2">
+                                    <p className="text-xl text-muted-foreground">"{personaje.apodo}"</p>
+                                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsEditingApodo(true)}>
+                                        <Pencil className="size-3" />
+                                    </Button>
+                                </div>
+                                )}
+                             <p className="text-lg text-muted-foreground/80 mt-1">{personaje.clase}</p>
                         </div>
                     </div>
                 </CardHeader>
@@ -169,3 +198,5 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
     </div>
   );
 }
+
+    

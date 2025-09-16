@@ -13,7 +13,7 @@ import { EquipmentHub } from './equipment-hub';
 import { getPlayerData, updatePlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 
-const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => ({
+const getInitialPersonaje = (userId: string, displayName: string | null, photoURL: string | null): Personaje => ({
   userId: userId,
   nombre: displayName || "Aventurero",
   apodo: "El Tejedor de Código",
@@ -36,7 +36,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null): Person
     hombros: null, capa: null, guantes: null, piernas: null, pies: null, escudo: null, amuleto: null, anillo1: null, anillo2: null,
   },
   logros: [],
-  avatarUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
+  avatarUrl: photoURL || "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
   bannerUrl: "https://picsum.photos/seed/default-banner/1600/400",
   imageHint: "human mage",
 });
@@ -61,7 +61,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         setIsLoading(true);
         let playerData = await getPlayerData(user.uid);
         if (!playerData) {
-          playerData = getInitialPersonaje(user.uid, user.displayName);
+          playerData = getInitialPersonaje(user.uid, user.displayName, user.photoURL);
           await updatePlayerData(user.uid, playerData);
         }
         setPersonaje(playerData);
@@ -96,7 +96,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   }, [personaje]);
 
-  const handleAttributeIncrease = (attr: keyof typeof personaje.atributos) => {
+  const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (personaje && personaje.puntosDisponibles > 0) {
         updatePersonaje({
             puntosDisponibles: personaje.puntosDisponibles - 1,
@@ -179,6 +179,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 onAttributeIncrease={handleAttributeIncrease}
                 onAvatarChange={handleAvatarChange}
                 onBannerChange={handleBannerChange}
+                onApodoChange={handleApodoChange}
               />
             );
         case 'equipment':
@@ -213,3 +214,5 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </div>
   );
 }
+
+    
