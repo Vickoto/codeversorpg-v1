@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'studio-6420327855-fc4aa.firebasestorage.app',
+        hostname: 'pub-xxxxxxxx.r2.dev',
         port: '',
         pathname: '/**',
       },
