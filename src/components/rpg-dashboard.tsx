@@ -88,13 +88,15 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   }, [personaje]);
 
-  const updatePersonaje = useCallback((updatedData: Partial<Personaje>) => {
-    if (personaje) {
-        const newPersonajeState = { ...personaje, ...updatedData };
-        setPersonaje(newPersonajeState);
-        updatePlayerData(personaje.userId, newPersonajeState);
-    }
-  }, [personaje]);
+  const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Partial<Personaje>)) => {
+    setPersonaje(prevPersonaje => {
+      if (!prevPersonaje) return null;
+      const changes = typeof updatedData === 'function' ? updatedData(prevPersonaje) : updatedData;
+      const newPersonajeState = { ...prevPersonaje, ...changes };
+      updatePlayerData(prevPersonaje.userId, newPersonajeState);
+      return newPersonajeState;
+    });
+  }, []);
 
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (personaje && personaje.puntosDisponibles > 0) {
@@ -142,17 +144,17 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     if (personaje) {
         if (result === 'win') {
             const newXp = personaje.xp + 50;
-            if (newXp >= personaje.xpSiguienteNivel) {
-                 updatePersonaje({ 
-                    nivel: personaje.nivel + 1, 
-                    xp: newXp - personaje.xpSiguienteNivel,
-                    xpSiguienteNivel: personaje.xpSiguienteNivel * 1.5,
-                    puntosDisponibles: personaje.puntosDisponibles + 3,
-                    statsDerivadas: { ...personaje.statsDerivadas, hpActual: personaje.statsDerivadas.hpMax }
-                });
-            } else {
-                updatePersonaje({ xp: newXp });
-            }
+            const newLogro = "Derrotó a un Oponente";
+
+            updatePersonaje(p => ({
+                xp: newXp >= p.xpSiguienteNivel ? newXp - p.xpSiguienteNivel : newXp,
+                nivel: newXp >= p.xpSiguienteNivel ? p.nivel + 1 : p.nivel,
+                xpSiguienteNivel: newXp >= p.xpSiguienteNivel ? p.xpSiguienteNivel * 1.5 : p.xpSiguienteNivel,
+                puntosDisponibles: newXp >= p.xpSiguienteNivel ? p.puntosDisponibles + 3 : p.puntosDisponibles,
+                statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax },
+                logros: p.logros.includes(newLogro) ? p.logros : [...p.logros, newLogro],
+            }));
+
         } else {
             // Restore HP after losing
              updatePersonaje({ statsDerivadas: {...personaje.statsDerivadas, hpActual: personaje.statsDerivadas.hpMax }});
@@ -214,5 +216,3 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </div>
   );
 }
-
-    

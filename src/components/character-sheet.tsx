@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { Personaje } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Pencil, Shield, Save } from 'lucide-react';
+import { PlusCircle, Pencil, Shield, Save, Trophy } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import Image from 'next/image';
@@ -14,6 +14,7 @@ import { Dialog, DialogTrigger } from './ui/dialog';
 import { ImageGenerationDialog } from './image-dialog';
 import Link from 'next/link';
 import { Input } from './ui/input';
+import { ScrollArea } from './ui/scroll-area';
 
 type CharacterSheetProps = {
     personaje: Personaje;
@@ -191,6 +192,25 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                                 </Link>
                              </CardContent>
                         </div>
+                         <div>
+                            <CardTitle>Logros Notables</CardTitle>
+                            <CardContent className="pt-4 px-0">
+                                <ScrollArea className="h-40">
+                                    <ul className="space-y-3">
+                                        {personaje.logros.length > 0 ? (
+                                            personaje.logros.map((logro, index) => (
+                                                <li key={index} className="flex items-center gap-3 bg-secondary/20 p-2 rounded-md">
+                                                    <Trophy className="text-yellow-400 size-5 shrink-0" />
+                                                    <span className="text-sm">{logro}</span>
+                                                </li>
+                                            ))
+                                        ) : (
+                                            <p className="text-sm text-muted-foreground text-center py-4">Tu crónica aún está por escribirse...</p>
+                                        )}
+                                    </ul>
+                                </ScrollArea>
+                            </CardContent>
+                        </div>
                     </div>
                 </CardContent>
              </Card>
@@ -198,5 +218,3 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
     </div>
   );
 }
-
-    
