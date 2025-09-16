@@ -158,15 +158,7 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                     </div>
                      {/* Columna 3: Placeholder o Stats secundarios */}
                      <div className='flex flex-col justify-end'>
-                         <Dialog>
-                            <DialogTrigger asChild>
-                                 <Button className="w-full" variant='secondary'>
-                                    <BarChart3 className="mr-2"/>
-                                    Ver Atributos Detallados
-                                </Button>
-                            </DialogTrigger>
-                            <CharacterStatusModal personaje={personaje} />
-                        </Dialog>
+                        {/* El botón fue movido a equipment-hub.tsx */}
                      </div>
 
                 </CardContent>

@@ -1,14 +1,16 @@
 
+
 'use client';
 
 import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, User, Ear, Inbox, Sword, Box, CircleOff } from 'lucide-react';
+import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, User, Ear, Inbox, Sword, Box, CircleOff, BarChart3 } from 'lucide-react';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { Badge } from './ui/badge';
+import { CharacterStatusModal } from './character-status-modal';
 
 type EquipmentHubProps = {
     personaje: Personaje;
@@ -135,14 +137,25 @@ export function EquipmentHub({ personaje, onEquipItem, onUnequipItem, onDropNovi
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
             <CardHeader>
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-start gap-4">
                     <div>
                         <CardTitle className="text-3xl text-glow-primary">Armamento del Héroe</CardTitle>
                         <CardDescription>Gestiona tu equipo. Haz clic en una ranura para cambiar la pieza.</CardDescription>
                     </div>
-                    {!personaje.haRecibidoEquipoNovato && (
-                        <Button onClick={onDropNoviceGear}>Forjar Equipo de Novato</Button>
-                    )}
+                     <div className="flex gap-2 flex-shrink-0">
+                         <Dialog>
+                            <DialogTrigger asChild>
+                                 <Button variant='secondary'>
+                                    <BarChart3 className="mr-2"/>
+                                    Ver Atributos
+                                </Button>
+                            </DialogTrigger>
+                            <CharacterStatusModal personaje={personaje} />
+                        </Dialog>
+                        {!personaje.haRecibidoEquipoNovato && (
+                            <Button onClick={onDropNoviceGear}>Forjar Equipo de Novato</Button>
+                        )}
+                    </div>
                 </div>
             </CardHeader>
             <CardContent>
