@@ -6,34 +6,36 @@ Arquitecto, este es el grimorio técnico. Detalla los pasos precisos que realiza
 
 Esta es la conexión más crítica. Es la que almacena a nuestros usuarios y su progreso.
 
+### Paso 1: Obtén la Configuración del Proyecto
+
 1.  **Obtén la Configuración:** En tu proyecto de Firebase, ve a la "Configuración del proyecto" (el icono del engranaje en la esquina superior izquierda).
 2.  **Crea una Aplicación Web:** En la pestaña "General", baja hasta "Tus apps". Si no tienes una, haz clic en "Añadir aplicación" y selecciona el icono web (`</>`). Dale un apodo (ej. "Codeverso Web App").
 3.  **Copia el Objeto `firebaseConfig`:** Después de crear la app, Firebase te mostrará un objeto `firebaseConfig`. Cópialo. Este objeto es seguro para ser público, la seguridad se gestiona con las Reglas de Seguridad.
-4.  **Crea el Archivo de Inicialización:** Crea el archivo `src/lib/firebase.ts` en nuestro proyecto.
-5.  **Pega la Configuración y Exporta:** Pega el objeto `firebaseConfig` en el archivo y exporta las instancias de los servicios que necesitamos (Auth para la autenticación, Firestore para la base de datos). El archivo debe verse así:
+4.  **Actualiza el Código (Mi Parte):** Entrégame ese objeto y yo lo forjaré en `src/lib/firebase.ts`.
 
-    ```typescript
-    // En src/lib/firebase.ts
-    import { initializeApp } from "firebase/app";
-    import { getAuth } from "firebase/auth";
-    import { getFirestore } from "firebase/firestore";
+### Paso 2: Configura las Reglas de Seguridad de Firestore (¡CRÍTICO!)
 
-    const firebaseConfig = {
-      apiKey: "TU_API_KEY_AQUI",
-      authDomain: "TU_AUTH_DOMAIN_AQUI",
-      projectId: "TU_PROJECT_ID_AQUI",
-      storageBucket: "TU_STORAGE_BUCKET_AQUI",
-      messagingSenderId: "TU_MESSAGING_SENDER_ID_AQUI",
-      appId: "TU_APP_ID_AQUI"
-    };
+Por defecto, tu base de datos está bloqueada. Debes darle permiso a los usuarios autenticados para que puedan guardar su progreso.
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    export { app, auth, db };
+1.  **Ve a Firestore:** En la consola de Firebase, en el menú de la izquierda, selecciona **Firestore Database**.
+2.  **Pestaña de Reglas:** En la parte superior, haz clic en la pestaña **Reglas**.
+3.  **Reemplaza las Reglas:** Borra el contenido del editor y pega lo siguiente:
+    ```rules
+    rules_version = '2';
+    service cloud.firestore {
+      match /databases/{database}/documents {
+        // Permite que cualquier usuario autenticado pueda leer y escribir
+        // en cualquier parte de la base de datos.
+        // Es una regla de inicio segura y funcional.
+        match /{document=**} {
+          allow read, write: if request.auth != null;
+        }
+      }
+    }
     ```
-6.  **Configura las Reglas de Seguridad:** Este es un paso crucial que debes hacer en la consola de Firebase. Ve a la sección de **Firestore Database -> Reglas**. Configúralas para permitir la lectura y escritura solo a usuarios autenticados. Una regla de inicio segura podría ser: `allow read, write: if request.auth != null;`.
+4.  **Publica los Cambios:** Haz clic en el botón **Publicar**.
+
+Sin este paso, la aplicación recibirá errores de `permission-denied` y no podrá guardar ni cargar los datos del personaje.
 
 ## 2. Conexión al Storage (Imágenes y Activos)
 
