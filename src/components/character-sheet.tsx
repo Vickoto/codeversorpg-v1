@@ -39,7 +39,7 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                         alt="Profile background"
                         width={1000}
                         height={400}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain"
                         data-ai-hint="fantasy landscape"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />

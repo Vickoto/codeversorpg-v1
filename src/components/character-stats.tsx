@@ -45,7 +45,7 @@ export function CharacterStats({ personaje, onNameChange, onAvatarChange, onBann
           alt="Profile background"
           width={800}
           height={320}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-contain"
           data-ai-hint="fantasy landscape"
         />
         <Dialog open={isBannerDialogOpen} onOpenChange={setIsBannerDialogOpen}>
