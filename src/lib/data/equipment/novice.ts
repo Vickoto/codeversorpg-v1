@@ -1,0 +1,113 @@
+/**
+ * @fileOverview Equipamiento inicial para la clase Novato.
+ * Contiene los conjuntos de armadura para las especializaciones de Tanque y Fuerza.
+ */
+import type { EquipmentItem } from '@/lib/types';
+
+// --- Conjunto de Tanque: Armadura de Recluta Endeble ---
+
+export const STALWART_RECRUIT_HELM: EquipmentItem = {
+  id: 'novice-tank-head',
+  nombre: 'Yelmo de Recluta Endeble',
+  stats: {
+    'VIT': '+2',
+  },
+  type: 'cabeza',
+  class: 'novice',
+  rarity: 'common',
+};
+
+export const STALWART_RECRUIT_ARMOR: EquipmentItem = {
+  id: 'novice-tank-chest',
+  nombre: 'Armadura de Recluta Endeble',
+  stats: {
+    'VIT': '+3',
+    'CON': '+1',
+  },
+  type: 'pecho',
+  class: 'novice',
+  rarity: 'common',
+};
+
+export const STALWART_RECRUIT_GREAVES: EquipmentItem = {
+  id: 'novice-tank-legs',
+  nombre: 'Grebas de Recluta Endebles',
+  stats: {
+    'VIT': '+2',
+  },
+  type: 'piernas',
+  class: 'novice',
+  rarity: 'common',
+};
+
+export const STALWART_RECRUIT_BOOTS: EquipmentItem = {
+  id: 'novice-tank-feet',
+  nombre: 'Botas de Recluta Endebles',
+  stats: {
+    'CON': '+1',
+  },
+  type: 'pies',
+  class: 'novice',
+  rarity: 'common',
+};
+
+export const StalwartRecruitSet: EquipmentItem[] = [
+    STALWART_RECRUIT_HELM,
+    STALWART_RECRUIT_ARMOR,
+    STALWART_RECRUIT_GREAVES,
+    STALWART_RECRUIT_BOOTS,
+];
+
+// --- Conjunto de Fuerza: Atuendo de Vanguardia de Recluta ---
+
+export const VANGUARD_RECRUIT_HOOD: EquipmentItem = {
+    id: 'novice-str-head',
+    nombre: 'Capucha de Vanguardia de Recluta',
+    stats: {
+        'STR': '+1',
+    },
+    type: 'cabeza',
+    class: 'novice',
+    rarity: 'common',
+};
+
+export const VANGUARD_RECRUIT_GARB: EquipmentItem = {
+    id: 'novice-str-chest',
+    nombre: 'Atuendo de Vanguardia de Recluta',
+    stats: {
+        'STR': '+2',
+    },
+    type: 'pecho',
+    class: 'novice',
+    rarity: 'common',
+};
+
+export const VANGUARD_RECRUIT_LEGGINGS: EquipmentItem = {
+    id: 'novice-str-legs',
+    nombre: 'Calzas de Vanguardia de Recluta',
+    stats: {
+        'STR': '+1',
+        'AGI': '+1'
+    },
+    type: 'piernas',
+    class: 'novice',
+    rarity: 'common',
+};
+
+export const VANGUARD_RECRUIT_SHOES: EquipmentItem = {
+    id: 'novice-str-feet',
+    nombre: 'Zapatos de Vanguardia de Recluta',
+    stats: {
+        'AGI': '+1',
+    },
+    type: 'pies',
+    class: 'novice',
+    rarity: 'common',
+};
+
+export const VanguardRecruitSet: EquipmentItem[] = [
+    VANGUARD_RECRUIT_HOOD,
+    VANGUARD_RECRUIT_GARB,
+    VANGUARD_RECRUIT_LEGGINGS,
+    VANGUARD_RECRUIT_SHOES,
+];
