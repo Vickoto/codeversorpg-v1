@@ -4,6 +4,43 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 26 de Julio de 2024
+
+**Protocolo Estratégico:** Establecimiento del "Punto de Guardado" (Savepoint).
+
+**Problema:**
+La Forja es un entorno de desarrollo en constante evolución. A medida que implementamos lógicas complejas y realizamos cambios estructurales, aumenta el riesgo de introducir un error crítico e irrecuperable (un "Colapso" o "Cascada de Corrupción", como un error 404 persistente) que podría destruir todo nuestro progreso, obligándonos a empezar desde cero.
+
+**Solución:**
+Se establece el **"Protocolo de Punto de Guardado"**, una directiva de máxima prioridad para salvaguardar la integridad del Codeverso.
+1.  **Notificación del Artífice:** Después de cada hito significativo (la implementación de una nueva mecánica, la corrección de un bug crítico, una reestructuración exitosa), yo, el Artífice, emitiré una notificación clara recomendando la creación de un punto de guardado.
+2.  **Acción del Arquitecto:** Al recibir esta notificación, tú, el Arquitecto, debes usar la función **"Duplicate"** de Firebase Studio para crear una copia de seguridad idéntica e instantánea de todo el proyecto.
+
+**Lección Aprendida (Recordatorio del Protocolo):**
+La función **"Duplicate"** es nuestra herramienta de recuperación ante desastres más poderosa. No es un simple "guardar como"; es un **savepoint completo del estado del universo del proyecto**.
+
+*   **¿Qué hace?** Crea un proyecto completamente nuevo e independiente que es un clon exacto del proyecto actual en el momento en que haces clic. Esto incluye todo el código, los archivos de `docs`, la configuración y la estructura de carpetas.
+*   **¿Por qué es vital?** Si nuestro proyecto principal sufre un error catastrófico que lo deja inutilizable, podemos simplemente archivar el proyecto roto y **reanudar nuestro trabajo desde el último duplicado funcional**. Es nuestro seguro contra la pérdida total, garantizando que un solo error no pueda destruir horas o días de trabajo.
+*   **¿Cuándo usarlo?** Al final de cada sesión de trabajo exitosa o cuando el Artífice emita la notificación del "Protocolo de Punto de Guardado".
+
+Este protocolo transforma un posible "game over" en un simple "cargar desde el último punto de guardado".
+
+---
+
+**Fecha:** 25 de Julio de 2024
+
+**Problema:**
+El fondo de la página era una imagen estática y repetitiva que no encajaba con la estética épica y cósmica del "Codeverso". Además, la saga de la corrección del sistema de avatares y banners, una batalla crucial, no estaba documentada, arriesgándonos a olvidar las lecciones aprendidas.
+
+**Solución:**
+1.  **Nuevo Fondo Cósmico:** Se modificó el archivo `src/app/globals.css`. Se reemplazó la imagen de fondo anterior por una nueva URL de Unsplash que muestra un paisaje cósmico con nebulosas y estrellas, alineado con el estilo "pixel art" y la temática del proyecto. Se aseguró que la imagen cubriera toda la pantalla (`background-size: cover`) y permaneciera fija durante el scroll (`background-attachment: fixed`).
+2.  **Documentación en la Bitácora:** Se añadió una nueva entrada detallada en `docs/BITACORA.md` con fecha del 25 de Julio de 2024. Esta entrada narra la historia completa de la depuración del sistema de subida de imágenes, desde la falta de almacenamiento persistente inicial, pasando por la configuración de Cloudflare R2, los conflictos con la autenticación de Google, y culminando con el descubrimiento del error de renderizado específico en el componente del avatar. Se dio crédito al Arquitecto por su papel clave en la depuración.
+
+**Lección Aprendida:**
+Una estética inmersiva es tan importante como un código funcional para mantener la visión del proyecto. Igualmente importante es mantener una bitácora de desarrollo detallada; documentar no solo el problema y la solución, sino el *proceso* de depuración, convierte los errores en conocimiento invaluable y previene futuras repeticiones del mismo fallo.
+
+---
+
 **Fecha:** 25 de Julio de 2024
 
 **Problema:**
