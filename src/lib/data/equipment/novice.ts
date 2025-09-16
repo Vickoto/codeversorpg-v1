@@ -1,6 +1,6 @@
 /**
  * @fileOverview Equipamiento inicial para la clase Novato.
- * Contiene los conjuntos de armadura para las especializaciones de Tanque y Fuerza.
+ * Contiene los conjuntos de armadura, armas y accesorios para principiantes.
  */
 import type { EquipmentItem } from '@/lib/types';
 
@@ -111,3 +111,74 @@ export const VanguardRecruitSet: EquipmentItem[] = [
     VANGUARD_RECRUIT_LEGGINGS,
     VANGUARD_RECRUIT_SHOES,
 ];
+
+// --- Armas de Novato ---
+
+export const NOVICE_SWORD: EquipmentItem = {
+    id: 'novice-sword',
+    nombre: 'Espada Corta de Recluta',
+    stats: {
+        'Daño': '3-5',
+    },
+    type: 'arma',
+    class: 'novice',
+    rarity: 'common',
+};
+
+export const NOVICE_DAGGER: EquipmentItem = {
+    id: 'novice-dagger',
+    nombre: 'Daga de Recluta',
+    stats: {
+        'Daño': '2-4',
+        'AGI': '+1',
+    },
+    type: 'arma',
+    class: 'novice',
+    rarity: 'common',
+};
+
+export const NOVICE_SHIELD: EquipmentItem = {
+    id: 'novice-shield',
+    nombre: 'Escudo de Madera de Recluta',
+    stats: {
+        'Defensa': '+5',
+    },
+    type: 'escudo',
+    class: 'novice',
+    rarity: 'common',
+};
+
+// --- Accesorios de Novato ---
+
+export const RECRUIT_CLOAK: EquipmentItem = {
+    id: 'novice-cloak',
+    nombre: 'Capa de Viajero Desgastada',
+    stats: {
+        'VIT': '+1',
+    },
+    type: 'capa',
+    class: 'novice',
+    rarity: 'common',
+};
+
+export const RECRUIT_RING: EquipmentItem = {
+    id: 'novice-ring',
+    nombre: 'Anillo de Cobre Simple',
+    stats: {
+        'LUK': '+1',
+    },
+    type: 'anillo',
+    class: 'novice',
+    rarity: 'common',
+};
+
+export const RECRUIT_AMULET: EquipmentItem = {
+    id: 'novice-amulet',
+    nombre: 'Amuleto de la Suerte Gastado',
+    stats: {
+        'LUK': '+1',
+    },
+    type: 'amuleto',
+    class: 'novice',
+    rarity: 'common',
+};
