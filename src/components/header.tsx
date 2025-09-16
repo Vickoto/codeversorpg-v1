@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/menubar"
 import { useAuth } from './auth-provider';
 import { getFirebaseInstances } from '@/lib/firebase';
-import { BookOpen, LogOut, Shield, Swords, Gamepad2, Settings, UserCircle, Home, LayoutDashboard } from 'lucide-react';
+import { BookOpen, LogOut, Shield, Swords, Gamepad2, Settings, UserCircle, Home, LayoutDashboard, Backpack } from 'lucide-react';
 import Image from 'next/image';
 import { CharacterStats } from './character-stats';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
@@ -86,6 +86,9 @@ export function Header({ personaje, onNameChange, onApodoChange, onAvatarChange,
                          </Link>
                          <Link href="/equipment">
                             <MenubarItem><Shield className="mr-2"/>Equipamiento</MenubarItem>
+                         </Link>
+                         <Link href="/inventory">
+                            <MenubarItem><Backpack className="mr-2"/>Inventario</MenubarItem>
                          </Link>
                         <MenubarItem><BookOpen className="mr-2"/>Libro de Misiones</MenubarItem>
                         <MenubarItem><Swords className="mr-2"/>Árbol de Habilidades</MenubarItem>

@@ -35,6 +35,13 @@ export type EquipmentItem = {
   icon?: string;
 };
 
+export type InventoryItem = {
+    id: string;
+    nombre: string;
+    descripcion: string;
+    cantidad: number;
+};
+
 export type Personaje = {
   userId: string;
   nombre: string;
@@ -76,6 +83,12 @@ export type Personaje = {
     anillo1: EquipmentItem | null;
     capa: EquipmentItem | null;
     aretes: EquipmentItem | null;
+  };
+  inventario: {
+    consumibles: InventoryItem[];
+    materiales: InventoryItem[];
+    objetosClave: InventoryItem[];
+    otro: InventoryItem[];
   };
   logros: string[];
   avatarUrl: string;

@@ -13,6 +13,7 @@ import { EquipmentHub } from './equipment-hub';
 import { getPlayerData, updatePlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
+import { InventoryHub } from './inventory-hub';
 
 const getInitialPersonaje = (userId: string, displayName: string | null, photoURL: string | null): Personaje => ({
   userId: userId,
@@ -36,7 +37,13 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
     arma: { id: 'novice-mage-weapon', nombre: "Vara de Cristal", stats: { "Daño Mágico": "+10" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=W", type: 'arma', class: 'novice', rarity: 'common' },
     hombros: null, capa: null, guantes: null, piernas: null, pies: null, escudo: null, amuleto: null, anillo1: null, aretes: null,
   },
-  logros: [],
+  inventario: {
+    consumibles: [],
+    materiales: [],
+    objetosClave: [],
+    otro: [],
+  },
+  logros: ["Derrotó a un Oponente"],
   avatarUrl: photoURL || "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
   bannerUrl: "https://picsum.photos/seed/default-banner/1600/400",
   imageHint: "human mage",
@@ -44,7 +51,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
 
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub';
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory';
 }
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
@@ -192,6 +199,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             return <EquipmentHub personaje={personaje} />;
         case 'hub':
             return <GameHub />;
+        case 'inventory':
+            return <InventoryHub personaje={personaje} />;
         case 'battle':
         default:
             return (
