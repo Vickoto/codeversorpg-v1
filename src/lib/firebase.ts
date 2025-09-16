@@ -1,19 +1,19 @@
 // En src/lib/firebase.ts
-import { initializeApp } from "firebase/app";
+import { initializeApp, getApps } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  "projectId": "studio-6420327855-fc4aa",
-  "appId": "1:653903187755:web:abeb7b97f2c2ace6c03f6e",
-  "storageBucket": "studio-6420327855-fc4aa.firebasestorage.app",
-  "apiKey": "AIzaSyCuUz9Rsem3h0dNFInnxBoBNgaHPzUrYbY",
-  "authDomain": "studio-6420327855-fc4aa.firebaseapp.com",
-  "measurementId": "",
-  "messagingSenderId": "653903187755"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-const app = initializeApp(firebaseConfig);
+// Evitar reinicializar la app en el hot-reload de Next.js
+const app = !getApps().length ? initializeApp(firebaseConfig) : getApps()[0];
 const auth = getAuth(app);
 const db = getFirestore(app);
 
