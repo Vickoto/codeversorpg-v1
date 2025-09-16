@@ -41,6 +41,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
     consumibles: [],
     materiales: [],
     objetosClave: [],
+    equipamiento: [],
     otro: [],
   },
   logros: ["Derrotó a un Oponente"],

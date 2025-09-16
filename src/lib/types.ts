@@ -88,6 +88,7 @@ export type Personaje = {
     consumibles: InventoryItem[];
     materiales: InventoryItem[];
     objetosClave: InventoryItem[];
+    equipamiento: EquipmentItem[];
     otro: InventoryItem[];
   };
   logros: string[];
