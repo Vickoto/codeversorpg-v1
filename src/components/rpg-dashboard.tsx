@@ -67,9 +67,23 @@ const initialPlayer: Player = {
 
 
 export function RpgDashboard() {
+  const [personaje, setPersonaje] = useState(personajeSimulado);
   const [player, setPlayer] = useState<Player>(initialPlayer);
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleKey, setBattleKey] = useState(0);
+
+  const handleAttributeIncrease = (attr: keyof typeof personaje.atributos) => {
+    if (personaje.puntosDisponibles > 0) {
+      setPersonaje(prevPersonaje => ({
+        ...prevPersonaje,
+        puntosDisponibles: prevPersonaje.puntosDisponibles - 1,
+        atributos: {
+          ...prevPersonaje.atributos,
+          [attr]: prevPersonaje.atributos[attr] + 1,
+        },
+      }));
+    }
+  };
 
   const handleEncounterGenerated = (encounterData: GenerateChallangeMoodOutput) => {
     const enemyMaxHp = 50 + encounterData.specialCharacteristics.length * 10;
@@ -99,7 +113,7 @@ export function RpgDashboard() {
         
         {/* Columna Izquierda: Identidad y Progreso */}
         <aside className="lg:col-span-1 flex flex-col gap-8">
-          <CharacterStats player={personajeSimulado} />
+          <CharacterStats player={personaje} />
           
           <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
             <CardHeader>
@@ -108,10 +122,10 @@ export function RpgDashboard() {
             <CardContent className="space-y-4">
               <div>
                 <div className="flex justify-between items-center text-sm mb-1">
-                  <span className="font-bold text-primary text-lg">Nivel {personajeSimulado.nivel}</span>
+                  <span className="font-bold text-primary text-lg">Nivel {personaje.nivel}</span>
                 </div>
-                <Progress value={(personajeSimulado.xp / personajeSimulado.xpSiguienteNivel) * 100} className="h-4" />
-                <p className="text-right text-xs text-muted-foreground mt-1">{personajeSimulado.xp} / {personajeSimulado.xpSiguienteNivel} XP</p>
+                <Progress value={(personaje.xp / personaje.xpSiguienteNivel) * 100} className="h-4" />
+                <p className="text-right text-xs text-muted-foreground mt-1">{personaje.xp} / {personaje.xpSiguienteNivel} XP</p>
               </div>
             </CardContent>
           </Card>
@@ -130,15 +144,20 @@ export function RpgDashboard() {
           <Card className="bg-card/50 backdrop-blur-sm border-primary/20">
             <CardHeader>
               <CardTitle>Atributos Primarios</CardTitle>
-              <CardDescription>Puntos para Asignar: {personajeSimulado.puntosDisponibles}</CardDescription>
+              <CardDescription>Puntos para Asignar: {personaje.puntosDisponibles}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              {Object.entries(personajeSimulado.atributos).map(([attr, value]) => (
+              {(Object.keys(personaje.atributos) as Array<keyof typeof personaje.atributos>).map((attr) => (
                 <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-secondary/30">
                   <span className="font-semibold">{attr}</span>
                   <div className="flex items-center gap-4">
-                    <span className="text-primary font-bold text-lg w-8 text-center">{value}</span>
-                    <Button size="icon" className="size-7" disabled={personajeSimulado.puntosDisponibles === 0}>
+                    <span className="text-primary font-bold text-lg w-8 text-center">{personaje.atributos[attr]}</span>
+                    <Button 
+                      size="icon" 
+                      className="size-7" 
+                      disabled={personaje.puntosDisponibles === 0}
+                      onClick={() => handleAttributeIncrease(attr)}
+                    >
                       <PlusCircle className="size-4" />
                     </Button>
                   </div>
@@ -152,10 +171,10 @@ export function RpgDashboard() {
               <CardTitle>Estadísticas Derivadas</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between"><span>Puntos de Vida (HP):</span> <span className="font-mono">{personajeSimulado.statsDerivadas.hpActual} / {personajeSimulado.statsDerivadas.hpMax}</span></div>
-                <div className="flex justify-between"><span>Puntos de Poder (PP):</span> <span className="font-mono">{personajeSimulado.statsDerivadas.ppActual} / {personajeSimulado.statsDerivadas.ppMax}</span></div>
-                <div className="flex justify-between"><span>Daño de Ataque:</span> <span className="font-mono">{personajeSimulado.statsDerivadas.dañoMin} - {personajeSimulado.statsDerivadas.dañoMax}</span></div>
-                <div className="flex justify-between"><span>Prob. de Crítico:</span> <span className="font-mono">{personajeSimulado.statsDerivadas.probCritico}%</span></div>
+                <div className="flex justify-between"><span>Puntos de Vida (HP):</span> <span className="font-mono">{personaje.statsDerivadas.hpActual} / {personaje.statsDerivadas.hpMax}</span></div>
+                <div className="flex justify-between"><span>Puntos de Poder (PP):</span> <span className="font-mono">{personaje.statsDerivadas.ppActual} / {personaje.statsDerivadas.ppMax}</span></div>
+                <div className="flex justify-between"><span>Daño de Ataque:</span> <span className="font-mono">{personaje.statsDerivadas.dañoMin} - {personaje.statsDerivadas.dañoMax}</span></div>
+                <div className="flex justify-between"><span>Prob. de Crítico:</span> <span className="font-mono">{personaje.statsDerivadas.probCritico}%</span></div>
             </CardContent>
           </Card>
 
@@ -171,7 +190,7 @@ export function RpgDashboard() {
             </CardHeader>
             <CardContent className="space-y-3">
              <TooltipProvider>
-                {Object.entries(personajeSimulado.equipo).map(([slot, item]) => (
+                {Object.entries(personaje.equipo).map(([slot, item]) => (
                   <Tooltip key={slot}>
                     <TooltipTrigger asChild>
                       <div className="flex items-center justify-between p-2 rounded-md bg-secondary/30 cursor-pointer">
@@ -196,7 +215,7 @@ export function RpgDashboard() {
               <CardTitle>Logros Notables</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
-              {personajeSimulado.logros.map((logro, index) => (
+              {personaje.logros.map((logro, index) => (
                 <div key={index} className="flex items-center gap-2 text-sm">
                   <Star className="size-4 text-amber-400" />
                   <span>{logro}</span>
@@ -209,3 +228,5 @@ export function RpgDashboard() {
     </div>
   );
 }
+
+      
