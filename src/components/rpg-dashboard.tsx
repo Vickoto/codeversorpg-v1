@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { Player, Enemy, Personaje } from '@/lib/types';
 import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
 import { BattleArena } from '@/components/battle-arena';
@@ -10,57 +10,37 @@ import { EncounterGenerator } from '@/components/encounter-generator';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
+import { getPlayerData, updatePlayerData } from '@/lib/player-data';
+import { Loader2 } from 'lucide-react';
 
-const personajeSimulado: Personaje = {
-  nombre: "Aventurero",
+const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => ({
+  userId: userId,
+  nombre: displayName || "Aventurero",
   apodo: "El Tejedor de Código",
   raza: "Humano",
   clase: "Mago",
-  nivel: 8,
-  xp: 150,
-  xpSiguienteNivel: 400,
-  puntosDisponibles: 3,
+  nivel: 1,
+  xp: 0,
+  xpSiguienteNivel: 100,
+  puntosDisponibles: 5,
   atributos: {
-    VIT: 12,
-    STR: 8,
-    AGI: 14,
-    INT: 22,
-    DEX: 15,
-    CON: 10,
-    LUK: 13,
+    VIT: 10, STR: 10, AGI: 10, INT: 10, DEX: 10, CON: 10, LUK: 10,
   },
   statsDerivadas: {
-    hpActual: 110,
-    hpMax: 150,
-    ppActual: 100,
-    ppMax: 100,
-    dañoMin: 30,
-    dañoMax: 55,
-    probCritico: 5,
+    hpActual: 100, hpMax: 100, ppActual: 50, ppMax: 50, dañoMin: 5, dañoMax: 10, probCritico: 5,
   },
   equipo: {
     cabeza: { nombre: "Capucha de Iniciado", stats: { INT: "+2" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=H" },
     pecho: { nombre: "Túnica de Tejido Rúnico", stats: { VIT: "+5" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=C" },
     arma: { nombre: "Vara de Cristal", stats: { "Daño Mágico": "+10" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=W" },
-    hombros: null,
-    capa: null,
-    guantes: null,
-    piernas: null,
-    pies: null,
-    escudo: null,
-    amuleto: null,
-    anillo1: null,
-    anillo2: null,
+    hombros: null, capa: null, guantes: null, piernas: null, pies: null, escudo: null, amuleto: null, anillo1: null, anillo2: null,
   },
-  logros: [
-    "Maestro de Python: Nivel 1 Derrotado",
-    "Acceso a la Ciudad de Sintaxis: CONCEDIDO",
-    "Asesino de Goblins",
-  ],
+  logros: [],
   avatarUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
-  bannerUrl: "https://picsum.photos/seed/banner/1600/400",
-  imageHint: "human mage"
-};
+  bannerUrl: "https://picsum.photos/seed/default-banner/1600/400",
+  imageHint: "human mage",
+});
+
 
 type RpgDashboardProps = {
     view: 'battle' | 'character' | 'equipment';
@@ -68,71 +48,76 @@ type RpgDashboardProps = {
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
-  
-  const [personaje, setPersonaje] = useState<Personaje>(personajeSimulado);
-  
-  const [playerForBattle, setPlayerForBattle] = useState<Player>({
-    name: personaje.nombre,
-    level: personaje.nivel,
-    hp: personaje.statsDerivadas.hpActual,
-    maxHp: personaje.statsDerivadas.hpMax,
-    mana: 100,
-    maxMana: 100,
-    avatarUrl: personaje.avatarUrl,
-    imageHint: personaje.imageHint,
-  });
+  const [personaje, setPersonaje] = useState<Personaje | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-
+  const [playerForBattle, setPlayerForBattle] = useState<Player | null>(null);
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleKey, setBattleKey] = useState(0);
-  
- useEffect(() => {
-    // Sincroniza el nombre del usuario de Google al cargar, pero NUNCA el avatar.
-    if (user) {
-      const newName = user.displayName || personaje.nombre;
-      setPersonaje(p => ({ ...p, nombre: newName }));
-    }
-  }, [user]);
 
   useEffect(() => {
-    // Sincroniza el player de batalla CADA VEZ que el personaje principal cambie.
-    // Esta es la ÚNICA fuente de verdad para el player de batalla.
-    setPlayerForBattle({
-      name: personaje.nombre,
-      level: personaje.nivel,
-      hp: personaje.statsDerivadas.hpActual,
-      maxHp: personaje.statsDerivadas.hpMax,
-      mana: 100, // Placeholder
-      maxMana: 100, // Placeholder
-      avatarUrl: personaje.avatarUrl,
-      imageHint: personaje.imageHint,
-    });
+    async function loadPlayerData() {
+      if (user) {
+        setIsLoading(true);
+        let playerData = await getPlayerData(user.uid);
+        if (!playerData) {
+          playerData = getInitialPersonaje(user.uid, user.displayName);
+          await updatePlayerData(user.uid, playerData);
+        }
+        setPersonaje(playerData);
+        setIsLoading(false);
+      } else {
+          setIsLoading(false);
+      }
+    }
+    loadPlayerData();
+  }, [user]);
+  
+  useEffect(() => {
+    if (personaje) {
+      setPlayerForBattle({
+        name: personaje.nombre,
+        level: personaje.nivel,
+        hp: personaje.statsDerivadas.hpActual,
+        maxHp: personaje.statsDerivadas.hpMax,
+        mana: personaje.statsDerivadas.ppActual,
+        maxMana: personaje.statsDerivadas.ppMax,
+        avatarUrl: personaje.avatarUrl,
+        imageHint: personaje.imageHint,
+      });
+    }
   }, [personaje]);
 
+  const updatePersonaje = useCallback((updatedData: Partial<Personaje>) => {
+    if (personaje) {
+        const newPersonajeState = { ...personaje, ...updatedData };
+        setPersonaje(newPersonajeState);
+        updatePlayerData(personaje.userId, newPersonajeState);
+    }
+  }, [personaje]);
 
   const handleAttributeIncrease = (attr: keyof typeof personaje.atributos) => {
-    if (personaje.puntosDisponibles > 0) {
-      setPersonaje(prevPersonaje => ({
-        ...prevPersonaje,
-        puntosDisponibles: prevPersonaje.puntosDisponibles - 1,
-        atributos: {
-          ...prevPersonaje.atributos,
-          [attr]: prevPersonaje.atributos[attr] + 1,
-        },
-      }));
+    if (personaje && personaje.puntosDisponibles > 0) {
+        updatePersonaje({
+            puntosDisponibles: personaje.puntosDisponibles - 1,
+            atributos: {
+            ...personaje.atributos,
+            [attr]: personaje.atributos[attr] + 1,
+            },
+        });
     }
   };
   
   const handleNameChange = (newName: string) => {
-    setPersonaje(prev => ({...prev, nombre: newName}));
+    updatePersonaje({ nombre: newName });
   };
 
   const handleAvatarChange = (newUrl: string) => {
-    setPersonaje(prev => ({...prev, avatarUrl: newUrl}));
+    updatePersonaje({ avatarUrl: newUrl });
   }
 
   const handleBannerChange = (newUrl: string) => {
-    setPersonaje(prev => ({...prev, bannerUrl: newUrl}));
+    updatePersonaje({ bannerUrl: newUrl });
   }
 
   const handleEncounterGenerated = (encounterData: GenerateChallangeMoodOutput) => {
@@ -150,12 +135,36 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleBattleEnd = (result: 'win' | 'lose') => {
-    if (result === 'win') {
-      setPersonaje(p => ({ ...p, nivel: p.nivel + 1, xp: 0, xpSiguienteNivel: p.xpSiguienteNivel * 1.5 }));
-    } else {
-      setPersonaje(p => ({ ...p, statsDerivadas: {...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax }}));
+    if (personaje) {
+        if (result === 'win') {
+            const newXp = personaje.xp + 50;
+            if (newXp >= personaje.xpSiguienteNivel) {
+                 updatePersonaje({ 
+                    nivel: personaje.nivel + 1, 
+                    xp: newXp - personaje.xpSiguienteNivel,
+                    xpSiguienteNivel: personaje.xpSiguienteNivel * 1.5,
+                    puntosDisponibles: personaje.puntosDisponibles + 3,
+                    statsDerivadas: { ...personaje.statsDerivadas, hpActual: personaje.statsDerivadas.hpMax }
+                });
+            } else {
+                updatePersonaje({ xp: newXp });
+            }
+        } else {
+            // Restore HP after losing
+             updatePersonaje({ statsDerivadas: {...personaje.statsDerivadas, hpActual: personaje.statsDerivadas.hpMax }});
+        }
     }
   };
+  
+  if (isLoading || !personaje || !playerForBattle) {
+     return (
+      <div className="flex min-h-screen flex-col items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        <p className="mt-4 text-lg">Cargando datos del aventurero...</p>
+      </div>
+    );
+  }
+
 
   const renderView = () => {
     switch(view) {

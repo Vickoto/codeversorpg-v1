@@ -32,6 +32,7 @@ export type EquipmentItem = {
 };
 
 export type Personaje = {
+  userId: string;
   nombre: string;
   apodo: string;
   raza: string;
