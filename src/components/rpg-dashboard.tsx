@@ -69,13 +69,7 @@ type RpgDashboardProps = {
 export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
   
-  const [personaje, setPersonaje] = useState<Personaje>(() => {
-    const initialName = user?.displayName || personajeSimulado.nombre;
-    return {
-      ...personajeSimulado,
-      nombre: initialName,
-    };
-  });
+  const [personaje, setPersonaje] = useState<Personaje>(personajeSimulado);
   
   const [playerForBattle, setPlayerForBattle] = useState<Player>({
     name: personaje.nombre,
@@ -93,17 +87,27 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const [battleKey, setBattleKey] = useState(0);
   
  useEffect(() => {
+    // Sincroniza el nombre del usuario de Google al cargar, pero NUNCA el avatar.
     if (user) {
-      setPersonaje(p => {
-        const newName = user.displayName || p.nombre;
-        setPlayerForBattle(player => ({...player, name: newName}));
-        return {
-          ...p,
-          nombre: newName,
-        }
-      });
+      const newName = user.displayName || personaje.nombre;
+      setPersonaje(p => ({ ...p, nombre: newName }));
     }
   }, [user]);
+
+  useEffect(() => {
+    // Sincroniza el player de batalla CADA VEZ que el personaje principal cambie.
+    // Esta es la ÚNICA fuente de verdad para el player de batalla.
+    setPlayerForBattle({
+      name: personaje.nombre,
+      level: personaje.nivel,
+      hp: personaje.statsDerivadas.hpActual,
+      maxHp: personaje.statsDerivadas.hpMax,
+      mana: 100, // Placeholder
+      maxMana: 100, // Placeholder
+      avatarUrl: personaje.avatarUrl,
+      imageHint: personaje.imageHint,
+    });
+  }, [personaje]);
 
 
   const handleAttributeIncrease = (attr: keyof typeof personaje.atributos) => {
@@ -121,12 +125,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   
   const handleNameChange = (newName: string) => {
     setPersonaje(prev => ({...prev, nombre: newName}));
-    setPlayerForBattle(prev => ({...prev, name: newName}));
   };
 
   const handleAvatarChange = (newUrl: string) => {
     setPersonaje(prev => ({...prev, avatarUrl: newUrl}));
-    setPlayerForBattle(prev => ({...prev, avatarUrl: newUrl}));
   }
 
   const handleBannerChange = (newUrl: string) => {
@@ -149,9 +151,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   const handleBattleEnd = (result: 'win' | 'lose') => {
     if (result === 'win') {
-      setPlayerForBattle(p => ({ ...p, level: p.level + 1 }));
+      setPersonaje(p => ({ ...p, nivel: p.nivel + 1, xp: 0, xpSiguienteNivel: p.xpSiguienteNivel * 1.5 }));
     } else {
-      setPlayerForBattle(p => ({ ...p, hp: p.maxHp, mana: p.maxMana }));
+      setPersonaje(p => ({ ...p, statsDerivadas: {...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax }}));
     }
   };
 
