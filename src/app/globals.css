@@ -80,12 +80,3 @@ body {
     text-shadow: 0 0 8px hsl(var(--accent) / 0.8);
   }
 }
-
-@layer components {
-  .card {
-    /* Fondo semitransparente usando la variable de color de la tarjeta */
-    background-color: hsla(var(--card), 0.5);
-    /* El efecto de desenfoque del fondo */
-    backdrop-filter: blur(8px);
-  }
-}
