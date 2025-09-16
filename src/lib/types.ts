@@ -1,4 +1,5 @@
 
+
 import type { GenerateChallangeMoodOutput } from '@/ai/schemas';
 
 export type Player = {
@@ -53,22 +54,33 @@ export type Personaje = {
   xpSiguienteNivel: number;
   puntosDisponibles: number;
   atributos: {
-    VIT: number;
-    STR: number;
-    AGI: number;
-    INT: number;
-    DEX: number;
-    CON: number;
-    LUK: number;
+    fuerza: number;
+    agilidad: number;
+    destreza: number;
+    inteligencia: number;
+    sabiduria: number;
+    vitalidad: number;
+    constitucion: number;
+    suerte: number;
   };
   statsDerivadas: {
     hpActual: number;
     hpMax: number;
-    ppActual: number;
+    ppActual: number; // Puntos de Poder (genérico, podría eliminarse)
     ppMax: number;
-    dañoMin: number;
-    dañoMax: number;
+    energiaActual: number;
+    energiaMax: number;
+    manaActual: number;
+    manaMax: number;
+    ataqueFisico: number;
+    ataqueMagico: number;
+    defensaFisica: number;
+    defensaMagica: number;
+    precision: number;
+    evasion: number;
+    velocidadAtaque: number;
     probCritico: number;
+    dañoCritico: number; // Porcentaje, ej: 150
   };
   equipo: {
     cabeza: EquipmentItem | null;
@@ -98,4 +110,5 @@ export type Personaje = {
   imageHint: string;
   haRecibidoEquipoNovato: boolean;
 };
+
 

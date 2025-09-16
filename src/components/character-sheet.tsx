@@ -1,11 +1,12 @@
 
+
 'use client';
 
 import { useState } from 'react';
 import type { Personaje } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Pencil, Shield, Save, Trophy } from 'lucide-react';
+import { PlusCircle, Pencil, Shield, Save, Trophy, BarChart3 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import Image from 'next/image';
@@ -15,6 +16,7 @@ import { ImageGenerationDialog } from './image-dialog';
 import Link from 'next/link';
 import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
+import { CharacterStatusModal } from './character-status-modal';
 
 type CharacterSheetProps = {
     personaje: Personaje;
@@ -28,7 +30,8 @@ type CharacterSheetProps = {
 
 export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange, onBannerChange, onNameChange, onApodoChange }: CharacterSheetProps) {
   const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
-  const ppPercentage = (personaje.statsDerivadas.ppActual / personaje.statsDerivadas.ppMax) * 100;
+  const energiaPercentage = (personaje.statsDerivadas.energiaActual / personaje.statsDerivadas.energiaMax) * 100;
+  const manaPercentage = (personaje.statsDerivadas.manaActual / personaje.statsDerivadas.manaMax) * 100;
   const xpPercentage = (personaje.xp / personaje.xpSiguienteNivel) * 100;
 
   const [isAvatarDialogOpen, setIsAvatarDialogOpen] = useState(false);
@@ -124,11 +127,18 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                             <Progress value={hpPercentage} className="h-4" />
                          </div>
                          <div>
-                            <div className="flex justify-between font-mono text-lg">
-                                <span>PP</span>
-                                <span>{personaje.statsDerivadas.ppActual}/{personaje.statsDerivadas.ppMax}</span>
+                            <div className="flex justify-between font-mono text-lg text-yellow-400">
+                                <span>Energía</span>
+                                <span>{personaje.statsDerivadas.energiaActual}/{personaje.statsDerivadas.energiaMax}</span>
                             </div>
-                            <Progress value={ppPercentage} className="h-4" />
+                            <Progress value={energiaPercentage} className="h-4" />
+                         </div>
+                         <div>
+                            <div className="flex justify-between font-mono text-lg text-blue-400">
+                                <span>Maná</span>
+                                <span>{personaje.statsDerivadas.manaActual}/{personaje.statsDerivadas.manaMax}</span>
+                            </div>
+                            <Progress value={manaPercentage} className="h-4" />
                          </div>
                     </div>
                     
@@ -147,7 +157,17 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                         <Progress value={xpPercentage} className="h-2" />
                     </div>
                      {/* Columna 3: Placeholder o Stats secundarios */}
-                     <div></div>
+                     <div className='flex flex-col justify-end'>
+                         <Dialog>
+                            <DialogTrigger asChild>
+                                 <Button className="w-full" variant='secondary'>
+                                    <BarChart3 className="mr-2"/>
+                                    Ver Atributos Detallados
+                                </Button>
+                            </DialogTrigger>
+                            <CharacterStatusModal personaje={personaje} />
+                        </Dialog>
+                     </div>
 
                 </CardContent>
                 <Separator />
@@ -158,7 +178,7 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                          <CardDescription>Puntos para Asignar: {personaje.puntosDisponibles}</CardDescription>
                          {(Object.keys(personaje.atributos) as Array<keyof typeof personaje.atributos>).map((attr) => (
                             <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-secondary/30">
-                            <span className="font-semibold">{attr.toUpperCase()}</span>
+                            <span className="font-semibold capitalize">{attr}</span>
                             <div className="flex items-center gap-4">
                                 <span className="text-primary font-bold text-lg w-8 text-center">{personaje.atributos[attr]}</span>
                                 <Button 
@@ -177,13 +197,6 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                     {/* Columna de Stats Derivadas y Equipo */}
                     <div className="space-y-6">
                         <div>
-                             <CardTitle>Estadísticas de Combate</CardTitle>
-                             <CardContent className="space-y-3 text-sm pt-4">
-                                <div className="flex justify-between"><span>Daño de Ataque:</span> <span className="font-mono">{personaje.statsDerivadas.dañoMin} - {personaje.statsDerivadas.dañoMax}</span></div>
-                                <div className="flex justify-between"><span>Prob. de Crítico:</span> <span className="font-mono">{personaje.statsDerivadas.probCritico}%</span></div>
-                             </CardContent>
-                        </div>
-                        <div>
                             <CardTitle>Equipamiento</CardTitle>
                              <CardContent className="pt-4">
                                 <Link href="/equipment" passHref>
@@ -196,8 +209,8 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                          <div>
                             <CardTitle>Logros Notables</CardTitle>
                             <CardContent className="pt-4 px-0">
-                                <ScrollArea className="h-40">
-                                    <ul className="space-y-3">
+                                <ScrollArea className="h-48">
+                                    <ul className="space-y-3 pr-4">
                                         {personaje.logros.length > 0 ? (
                                             personaje.logros.map((logro, index) => (
                                                 <li key={index} className="flex items-center gap-3 bg-secondary/20 p-2 rounded-md">

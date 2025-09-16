@@ -10,7 +10,7 @@ export const STALWART_RECRUIT_HELM: EquipmentItem = {
   id: 'novice-tank-head',
   nombre: 'Yelmo de Recluta Endeble',
   stats: {
-    'VIT': '+2',
+    'vitalidad': '+2',
   },
   type: 'cabeza',
   class: 'novice',
@@ -21,8 +21,8 @@ export const STALWART_RECRUIT_ARMOR: EquipmentItem = {
   id: 'novice-tank-chest',
   nombre: 'Armadura de Recluta Endeble',
   stats: {
-    'VIT': '+3',
-    'CON': '+1',
+    'vitalidad': '+3',
+    'constitucion': '+1',
   },
   type: 'pecho',
   class: 'novice',
@@ -33,7 +33,7 @@ export const STALWART_RECRUIT_GREAVES: EquipmentItem = {
   id: 'novice-tank-legs',
   nombre: 'Grebas de Recluta Endebles',
   stats: {
-    'VIT': '+2',
+    'vitalidad': '+2',
   },
   type: 'piernas',
   class: 'novice',
@@ -44,7 +44,7 @@ export const STALWART_RECRUIT_BOOTS: EquipmentItem = {
   id: 'novice-tank-feet',
   nombre: 'Botas de Recluta Endebles',
   stats: {
-    'CON': '+1',
+    'constitucion': '+1',
   },
   type: 'pies',
   class: 'novice',
@@ -64,7 +64,7 @@ export const VANGUARD_RECRUIT_HOOD: EquipmentItem = {
     id: 'novice-str-head',
     nombre: 'Capucha de Vanguardia de Recluta',
     stats: {
-        'STR': '+1',
+        'fuerza': '+1',
     },
     type: 'cabeza',
     class: 'novice',
@@ -75,7 +75,7 @@ export const VANGUARD_RECRUIT_GARB: EquipmentItem = {
     id: 'novice-str-chest',
     nombre: 'Atuendo de Vanguardia de Recluta',
     stats: {
-        'STR': '+2',
+        'fuerza': '+2',
     },
     type: 'pecho',
     class: 'novice',
@@ -86,7 +86,7 @@ export const VANGUARD_RECRUIT_GLOVES: EquipmentItem = {
     id: 'novice-str-gloves',
     nombre: 'Guantes de Vanguardia de Recluta',
     stats: {
-        'STR': '+1',
+        'fuerza': '+1',
     },
     type: 'guantes',
     class: 'novice',
@@ -97,8 +97,8 @@ export const VANGUARD_RECRUIT_LEGGINGS: EquipmentItem = {
     id: 'novice-str-legs',
     nombre: 'Calzas de Vanguardia de Recluta',
     stats: {
-        'STR': '+1',
-        'AGI': '+1'
+        'fuerza': '+1',
+        'agilidad': '+1'
     },
     type: 'piernas',
     class: 'novice',
@@ -109,7 +109,7 @@ export const VANGUARD_RECRUIT_SHOES: EquipmentItem = {
     id: 'novice-str-feet',
     nombre: 'Zapatos de Vanguardia de Recluta',
     stats: {
-        'AGI': '+1',
+        'agilidad': '+1',
     },
     type: 'pies',
     class: 'novice',
@@ -141,7 +141,7 @@ export const NOVICE_DAGGER: EquipmentItem = {
     nombre: 'Daga de Recluta',
     stats: {
         'Daño': '2-4',
-        'AGI': '+1',
+        'agilidad': '+1',
     },
     type: 'arma',
     class: 'novice',
@@ -176,7 +176,7 @@ export const RECRUIT_PAULDRONS: EquipmentItem = {
     id: 'novice-shoulders',
     nombre: 'Hombreras de Recluta',
     stats: {
-        'VIT': '+1',
+        'vitalidad': '+1',
     },
     type: 'hombros',
     class: 'novice',
@@ -187,7 +187,7 @@ export const RECRUIT_CLOAK: EquipmentItem = {
     id: 'novice-cloak',
     nombre: 'Capa de Viajero Desgastada',
     stats: {
-        'VIT': '+1',
+        'vitalidad': '+1',
     },
     type: 'capa',
     class: 'novice',
@@ -198,7 +198,7 @@ export const RECRUIT_RING: EquipmentItem = {
     id: 'novice-ring',
     nombre: 'Anillo de Cobre Simple',
     stats: {
-        'LUK': '+1',
+        'suerte': '+1',
     },
     type: 'anillo',
     class: 'novice',
@@ -209,7 +209,7 @@ export const RECRUIT_AMULET: EquipmentItem = {
     id: 'novice-amulet',
     nombre: 'Amuleto de la Suerte Gastado',
     stats: {
-        'LUK': '+1',
+        'suerte': '+1',
     },
     type: 'amuleto',
     class: 'novice',
@@ -220,7 +220,7 @@ export const RECRUIT_EARRINGS: EquipmentItem = {
     id: 'novice-earrings',
     nombre: 'Aretes de Latón',
     stats: {
-        'INT': '+1',
+        'inteligencia': '+1',
     },
     type: 'aretes',
     class: 'novice',

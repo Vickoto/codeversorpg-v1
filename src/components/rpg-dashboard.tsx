@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -22,16 +23,24 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
   nombre: displayName || "Aventurero",
   apodo: "El Tejedor de Código",
   raza: "Humano",
-  clase: "Mago",
+  clase: "Novato",
   nivel: 1,
   xp: 0,
   xpSiguienteNivel: 100,
   puntosDisponibles: 5,
   atributos: {
-    VIT: 10, STR: 10, AGI: 10, INT: 10, DEX: 10, CON: 10, LUK: 10,
+    fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, sabiduria: 5, vitalidad: 5, constitucion: 5, suerte: 5,
   },
   statsDerivadas: {
-    hpActual: 100, hpMax: 100, ppActual: 50, ppMax: 50, dañoMin: 5, dañoMax: 10, probCritico: 5,
+    hpActual: 100, hpMax: 100, 
+    ppActual: 50, ppMax: 50,
+    energiaActual: 100, energiaMax: 100,
+    manaActual: 100, manaMax: 100,
+    ataqueFisico: 10, ataqueMagico: 10,
+    defensaFisica: 5, defensaMagica: 5,
+    precision: 95, evasion: 5,
+    velocidadAtaque: 1.0,
+    probCritico: 5, dañoCritico: 150,
   },
   equipo: {
     cabeza: null,
@@ -102,11 +111,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         sanitizedData.inventario.otro = [];
         wasChanged = true;
     }
+    
+    // Ensure haRecibidoEquipoNovato flag exists
     if (sanitizedData.haRecibidoEquipoNovato === undefined) {
       sanitizedData.haRecibidoEquipoNovato = false;
       wasChanged = true;
     }
-
 
     const uniqueIds = new Set<string>();
     const newEquipamiento: EquipmentItem[] = [];
@@ -140,6 +150,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         if (!playerData) {
           playerData = getInitialPersonaje(user.uid, user.displayName, user.photoURL);
           needsUpdate = true;
+        } else {
+            // Check for old attribute structure
+            if ('VIT' in playerData.atributos) {
+                 playerData.atributos = getInitialPersonaje(user.uid, '', '').atributos; // Reset to new structure
+                 needsUpdate = true;
+            }
         }
 
         const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
@@ -177,11 +193,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   }, [personaje]);
 
-  const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Partial<Personaje>)) => {
+  const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Personaje)) => {
     setPersonaje(prevPersonaje => {
       if (!prevPersonaje) return null;
-      const changes = typeof updatedData === 'function' ? updatedData(prevPersonaje) : updatedData;
-      const newPersonajeState = { ...prevPersonaje, ...changes };
+      const newPersonajeState = typeof updatedData === 'function' ? updatedData(prevPersonaje) : { ...prevPersonaje, ...updatedData };
       if (user) {
         updatePlayerData(user.uid, newPersonajeState);
       }
@@ -192,6 +207,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (personaje && personaje.puntosDisponibles > 0) {
         updatePersonaje(p => ({
+            ...p,
             puntosDisponibles: p.puntosDisponibles - 1,
             atributos: {
             ...p.atributos,
@@ -202,19 +218,19 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
   
   const handleNameChange = (newName: string) => {
-    updatePersonaje({ nombre: newName });
+    updatePersonaje(p => ({ ...p, nombre: newName }));
   };
 
   const handleApodoChange = (newApodo: string) => {
-    updatePersonaje({ apodo: newApodo });
+    updatePersonaje(p => ({ ...p, apodo: newApodo }));
   };
 
   const handleAvatarChange = (newUrl: string) => {
-    updatePersonaje({ avatarUrl: newUrl });
+    updatePersonaje(p => ({ ...p, avatarUrl: newUrl }));
   }
 
   const handleBannerChange = (newUrl: string) => {
-    updatePersonaje({ bannerUrl: newUrl });
+    updatePersonaje(p => ({ ...p, bannerUrl: newUrl }));
   }
 
   const handleDropNoviceGear = () => {
@@ -242,9 +258,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
     let newItemsCount = 0;
     
-    const { updatedPersonaje, sideEffect } = (() => {
-        let p = personaje;
-        
+    updatePersonaje(p => {
         const possessedItemIds = new Set([
             ...Object.values(p.equipo).filter(Boolean).map(item => item!.id),
             ...p.inventario.equipamiento.map(item => item.id),
@@ -254,38 +268,32 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         newItemsCount = itemsToAdd.length;
         
         if (newItemsCount === 0) {
-             return { updatedPersonaje: {...p, haRecibidoEquipoNovato: true }, sideEffect: () => toast({ title: "Arsenal Completo", description: "Ya tienes todo el equipo de novato." }) };
+            performSideEffect(() => toast({ title: "Arsenal Completo", description: "Ya tienes todo el equipo de novato." }));
+            return { ...p, haRecibidoEquipoNovato: true };
         }
         
         const newInventory = {
             ...p.inventario,
             equipamiento: [...p.inventario.equipamiento, ...itemsToAdd],
         };
-        
-        const updatedPersonaje = { ...p, inventario: newInventory, haRecibidoEquipoNovato: true };
 
-        const sideEffect = () => {
-            toast({ title: "¡Equipo Forjado!", description: `${newItemsCount} piezas de equipo de novato añadidas a tu reserva.` });
-        };
+        performSideEffect(() => toast({ title: "¡Equipo Forjado!", description: `${newItemsCount} piezas de equipo de novato añadidas a tu reserva.` }));
 
-        return { updatedPersonaje, sideEffect };
-    })();
-    
-    setPersonaje(updatedPersonaje);
-    if(user) updatePlayerData(user.uid, updatedPersonaje);
-    performSideEffect(sideEffect);
+        return { ...p, inventario: newInventory, haRecibidoEquipoNovato: true };
+    });
   };
 
 
   const handleUnequipItem = (slot: keyof Personaje['equipo']) => {
     updatePersonaje(p => {
       const itemToUnequip = p.equipo[slot];
-      if (!itemToUnequip) return {};
+      if (!itemToUnequip) return p;
 
       const newEquipo = { ...p.equipo, [slot]: null };
       const newInventory = [...p.inventario.equipamiento, itemToUnequip];
 
       return {
+        ...p,
         equipo: newEquipo,
         inventario: {
           ...p.inventario,
@@ -296,66 +304,59 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleEquipItem = (itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
+    let sideEffect: (() => void) | undefined;
     
-    const execute = () => {
-        let sideEffect: (() => void) | undefined;
+    updatePersonaje(p => {
+        let newP = { ...p };
+        const newEquipo = { ...newP.equipo };
+        const newInventory = [...newP.inventario.equipamiento.filter(i => i.id !== itemToEquip.id)];
+        const currentEquippedItem = newP.equipo[slot];
         
-        setPersonaje(p => {
-            if (!p) return null;
-
-            let newP = { ...p };
-            const newEquipo = { ...newP.equipo };
-            const newInventory = [...newP.inventario.equipamiento.filter(i => i.id !== itemToEquip.id)];
-            const currentEquippedItem = newP.equipo[slot];
-            
-            if (currentEquippedItem) {
-                newInventory.push(currentEquippedItem);
-            }
-            
-            newEquipo[slot] = itemToEquip;
-
-            if (itemToEquip.type === 'armaDosManos') {
-                let unequipped: string[] = [];
-                if (newEquipo.arma) {
-                    unequipped.push(newEquipo.arma.nombre);
-                    newInventory.push(newEquipo.arma);
-                    newEquipo.arma = null;
-                }
-                if (newEquipo.escudo) {
-                    unequipped.push(newEquipo.escudo.nombre);
-                    newInventory.push(newEquipo.escudo);
-                    newEquipo.escudo = null;
-                }
-                if (unequipped.length > 0) {
-                    sideEffect = () => toast({ title: "Manos Ocupadas", description: `Se guardó ${unequipped.join(' y ')} en la reserva.` });
-                }
-            } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
-                if (newEquipo.armaDosManos) {
-                    const unequippedName = newEquipo.armaDosManos.nombre;
-                    sideEffect = () => toast({ title: "Arma a dos manos guardada", description: `Se guardó ${unequippedName} en la reserva.` });
-                    newInventory.push(newEquipo.armaDosManos);
-                    newEquipo.armaDosManos = null;
-                }
-            }
-
-            newP = {
-                ...newP,
-                equipo: newEquipo,
-                inventario: {
-                    ...newP.inventario,
-                    equipamiento: newInventory,
-                }
-            };
-            
-            if(user) updatePlayerData(user.uid, newP);
-            return newP;
-        });
-
-        if (sideEffect) {
-            performSideEffect(sideEffect);
+        if (currentEquippedItem) {
+            newInventory.push(currentEquippedItem);
         }
-    };
-    execute();
+        
+        newEquipo[slot] = itemToEquip;
+
+        if (itemToEquip.type === 'armaDosManos') {
+            let unequipped: string[] = [];
+            if (newEquipo.arma) {
+                unequipped.push(newEquipo.arma.nombre);
+                newInventory.push(newEquipo.arma);
+                newEquipo.arma = null;
+            }
+            if (newEquipo.escudo) {
+                unequipped.push(newEquipo.escudo.nombre);
+                newInventory.push(newEquipo.escudo);
+                newEquipo.escudo = null;
+            }
+            if (unequipped.length > 0) {
+                sideEffect = () => toast({ title: "Manos Ocupadas", description: `Se guardó ${unequipped.join(' y ')} en la reserva.` });
+            }
+        } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
+            if (newEquipo.armaDosManos) {
+                const unequippedName = newEquipo.armaDosManos.nombre;
+                sideEffect = () => toast({ title: "Arma a dos manos guardada", description: `Se guardó ${unequippedName} en la reserva.` });
+                newInventory.push(newEquipo.armaDosManos);
+                newEquipo.armaDosManos = null;
+            }
+        }
+
+        newP = {
+            ...newP,
+            equipo: newEquipo,
+            inventario: {
+                ...newP.inventario,
+                equipamiento: newInventory,
+            }
+        };
+        
+        return newP;
+    });
+
+    if (sideEffect) {
+        performSideEffect(sideEffect);
+    }
   };
 
 
@@ -380,6 +381,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             const newLogro = "Derrotó a un Oponente";
 
             updatePersonaje(p => ({
+                ...p,
                 xp: newXp >= p.xpSiguienteNivel ? newXp - p.xpSiguienteNivel : newXp,
                 nivel: newXp >= p.xpSiguienteNivel ? p.nivel + 1 : p.nivel,
                 xpSiguienteNivel: newXp >= p.xpSiguienteNivel ? p.xpSiguienteNivel * 1.5 : p.xpSiguienteNivel,
@@ -390,7 +392,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
         } else {
             // Restore HP after losing
-             updatePersonaje(p => ({ statsDerivadas: {...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax }}));
+             updatePersonaje(p => ({ ...p, statsDerivadas: {...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax }}));
         }
     }
   };
