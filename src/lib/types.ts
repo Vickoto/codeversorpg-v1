@@ -96,4 +96,6 @@ export type Personaje = {
   avatarUrl: string;
   bannerUrl: string;
   imageHint: string;
+  haRecibidoEquipoNovato: boolean;
 };
+

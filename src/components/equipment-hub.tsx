@@ -44,6 +44,8 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem, onUneq
     
     const inventoryItems = personaje.inventario?.equipamiento?.filter(i => {
         if (slot === 'anillo1') return i.type === 'anillo';
+        if (slot === 'arma') return i.type === 'arma';
+        if (slot === 'armaDosManos') return i.type === 'armaDosManos';
         return i.type === slot;
     }) || [];
 
@@ -138,7 +140,9 @@ export function EquipmentHub({ personaje, onEquipItem, onUnequipItem, onDropNovi
                         <CardTitle className="text-3xl text-glow-primary">Armamento del Héroe</CardTitle>
                         <CardDescription>Gestiona tu equipo. Haz clic en una ranura para cambiar la pieza.</CardDescription>
                     </div>
-                    <Button onClick={onDropNoviceGear}>Forjar Equipo de Novato</Button>
+                    {!personaje.haRecibidoEquipoNovato && (
+                        <Button onClick={onDropNoviceGear}>Forjar Equipo de Novato</Button>
+                    )}
                 </div>
             </CardHeader>
             <CardContent>
