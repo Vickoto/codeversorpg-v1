@@ -174,8 +174,8 @@ export function CharacterStats({ player, onNameChange, onAvatarChange, onBannerC
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2">
             <div className="relative size-24 group/avatar">
               <Image
-                src={user?.photoURL || player.avatarUrl}
-                alt={user?.displayName || player.nombre}
+                src={player.avatarUrl}
+                alt={player.nombre}
                 fill
                 className="rounded-full border-4 border-background object-cover"
                 data-ai-hint={player.imageHint}
@@ -225,3 +225,5 @@ export function CharacterStats({ player, onNameChange, onAvatarChange, onBannerC
     </Card>
   );
 }
+
+    
