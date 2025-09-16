@@ -81,7 +81,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       if (user) {
         setIsLoading(true);
         let playerData = await getPlayerData(user.uid);
-        if (!playerData || !playerData.inventario || !playerData.equipo.armaDosManos) {
+        if (!playerData || !playerData.inventario || !playerData.equipo.armaDosManos === undefined) {
           playerData = getInitialPersonaje(user.uid, user.displayName, user.photoURL);
           await updatePlayerData(user.uid, playerData);
         }
@@ -109,13 +109,17 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   }, [personaje]);
 
-  const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Partial<Personaje>)) => {
+  const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Partial<Personaje>), sideEffect?: () => void) => {
     setPersonaje(prevPersonaje => {
       if (!prevPersonaje) return null;
       const changes = typeof updatedData === 'function' ? updatedData(prevPersonaje) : updatedData;
       const newPersonajeState = { ...prevPersonaje, ...changes };
       if (user) {
-        updatePlayerData(user.uid, newPersonajeState);
+        updatePlayerData(user.uid, newPersonajeState).then(() => {
+            if (sideEffect) {
+                sideEffect();
+            }
+        });
       }
       return newPersonajeState;
     });
@@ -176,8 +180,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 equipamiento: [...p.inventario.equipamiento, ...newItems],
             }
         };
+    }, () => {
+        toast({ title: "¡Equipo Forjado!", description: "El equipo de novato ha sido añadido a tu reserva." });
     });
-     toast({ title: "¡Equipo Forjado!", description: "El equipo de novato ha sido añadido a tu reserva." });
   };
 
   const handleUnequipItem = (slot: keyof Personaje['equipo']) => {
@@ -199,51 +204,52 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleEquipItem = (itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
-    if (!personaje) return;
+    let sideEffect: (() => void) | undefined;
 
     updatePersonaje(p => {
-      const newEquipo = { ...p.equipo };
-      const newInventory = [...p.inventario.equipamiento.filter(i => i.id !== itemToEquip.id)];
-      const currentEquippedItem = p.equipo[slot];
-      
-      if (currentEquippedItem) {
-        newInventory.push(currentEquippedItem);
-      }
-      
-      newEquipo[slot] = itemToEquip;
+        if(!p) return {};
+        const newEquipo = { ...p.equipo };
+        const newInventory = [...p.inventario.equipamiento.filter(i => i.id !== itemToEquip.id)];
+        const currentEquippedItem = p.equipo[slot];
+        
+        if (currentEquippedItem) {
+            newInventory.push(currentEquippedItem);
+        }
+        
+        newEquipo[slot] = itemToEquip;
 
-      // --- Regla de Ocupación de Manos ---
-      if (itemToEquip.type === 'armaDosManos') {
-        let unequipped = [];
-        if (newEquipo.arma) {
-          unequipped.push(newEquipo.arma.nombre);
-          newInventory.push(newEquipo.arma);
-          newEquipo.arma = null;
+        if (itemToEquip.type === 'armaDosManos') {
+            let unequipped: string[] = [];
+            if (newEquipo.arma) {
+                unequipped.push(newEquipo.arma.nombre);
+                newInventory.push(newEquipo.arma);
+                newEquipo.arma = null;
+            }
+            if (newEquipo.escudo) {
+                unequipped.push(newEquipo.escudo.nombre);
+                newInventory.push(newEquipo.escudo);
+                newEquipo.escudo = null;
+            }
+            if (unequipped.length > 0) {
+                sideEffect = () => toast({ title: "Manos Ocupadas", description: `Se guardó ${unequipped.join(' y ')} en la reserva.` });
+            }
+        } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
+            if (newEquipo.armaDosManos) {
+                const unequippedName = newEquipo.armaDosManos.nombre;
+                sideEffect = () => toast({ title: "Manos Ocupadas", description: `Se guardó ${unequippedName} en la reserva.` });
+                newInventory.push(newEquipo.armaDosManos);
+                newEquipo.armaDosManos = null;
+            }
         }
-        if (newEquipo.escudo) {
-          unequipped.push(newEquipo.escudo.nombre);
-          newInventory.push(newEquipo.escudo);
-          newEquipo.escudo = null;
-        }
-        if (unequipped.length > 0) {
-            toast({ title: "Manos Ocupadas", description: `Se guardó ${unequipped.join(' y ')} en la reserva.` });
-        }
-      } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
-        if (newEquipo.armaDosManos) {
-          toast({ title: "Manos Ocupadas", description: `Se guardó ${newEquipo.armaDosManos.nombre} en la reserva.` });
-          newInventory.push(newEquipo.armaDosManos);
-          newEquipo.armaDosManos = null;
-        }
-      }
 
-      return {
-        equipo: newEquipo,
-        inventario: {
-          ...p.inventario,
-          equipamiento: newInventory,
+        return {
+            equipo: newEquipo,
+            inventario: {
+                ...p.inventario,
+                equipamiento: newInventory,
+            }
         }
-      }
-    });
+    }, sideEffect);
   };
 
 
@@ -342,3 +348,5 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </div>
   );
 }
+
+    
