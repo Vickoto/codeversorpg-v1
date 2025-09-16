@@ -12,6 +12,7 @@ import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
 import { getPlayerData, updatePlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
+import { GameHub } from './game-hub';
 
 const getInitialPersonaje = (userId: string, displayName: string | null, photoURL: string | null): Personaje => ({
   userId: userId,
@@ -30,9 +31,9 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
     hpActual: 100, hpMax: 100, ppActual: 50, ppMax: 50, dañoMin: 5, dañoMax: 10, probCritico: 5,
   },
   equipo: {
-    cabeza: { nombre: "Capucha de Iniciado", stats: { INT: "+2" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=H" },
-    pecho: { nombre: "Túnica de Tejido Rúnico", stats: { VIT: "+5" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=C" },
-    arma: { nombre: "Vara de Cristal", stats: { "Daño Mágico": "+10" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=W" },
+    cabeza: { id: 'novice-mage-head', nombre: "Capucha de Iniciado", stats: { INT: "+2" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=H", type: 'cabeza', class: 'novice', rarity: 'common' },
+    pecho: { id: 'novice-mage-chest', nombre: "Túnica de Tejido Rúnico", stats: { VIT: "+5" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=C", type: 'pecho', class: 'novice', rarity: 'common' },
+    arma: { id: 'novice-mage-weapon', nombre: "Vara de Cristal", stats: { "Daño Mágico": "+10" }, icon: "https://placehold.co/64x64/8B5CF6/FFF?text=W", type: 'arma', class: 'novice', rarity: 'common' },
     hombros: null, capa: null, guantes: null, piernas: null, pies: null, escudo: null, amuleto: null, anillo1: null, aretes: null,
   },
   logros: [],
@@ -43,7 +44,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
 
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment';
+    view: 'battle' | 'character' | 'equipment' | 'hub';
 }
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
@@ -189,6 +190,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             );
         case 'equipment':
             return <EquipmentHub personaje={personaje} />;
+        case 'hub':
+            return <GameHub />;
         case 'battle':
         default:
             return (
