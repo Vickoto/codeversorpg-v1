@@ -4,7 +4,7 @@
 import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Gem, Shield, VenetianMask, User, Shirt, Hand, Footprints, BookOpen, Axe } from 'lucide-react';
+import { Gem, Shield, VenetianMask, User, Shirt, Hand, Footprints, BookOpen, Axe, Swords } from 'lucide-react';
 
 type EquipmentHubProps = {
     personaje: Personaje;
@@ -19,16 +19,15 @@ type EquipmentSlotConfig = {
 const equipmentSlotsConfig: EquipmentSlotConfig[] = [
     { slot: 'cabeza', label: 'Cabeza', icon: <VenetianMask /> },
     { slot: 'pecho', label: 'Pecho', icon: <Shirt /> },
-    { slot: 'arma', label: 'Arma', icon: <Axe /> },
+    { slot: 'arma', label: 'Arma a una mano', icon: <Axe /> },
     { slot: 'escudo', label: 'Escudo', icon: <Shield /> },
-    { slot: 'hombros', label: 'Hombros', icon: <User /> },
+    { slot: 'hombros', label: 'Armas a dos manos', icon: <Swords /> },
     { slot: 'guantes', label: 'Guantes', icon: <Hand /> },
     { slot: 'piernas', label: 'Piernas', icon: <Footprints /> },
     { slot: 'pies', label: 'Pies', icon: <Footprints /> },
     { slot: 'capa', label: 'Capa', icon: <BookOpen /> },
     { slot: 'amuleto', label: 'Amuleto', icon: <Gem /> },
-    { slot: 'anillo1', label: 'Anillo 1', icon: <Gem /> },
-    { slot: 'anillo2', label: 'Anillo 2', icon: <Gem /> },
+    { slot: 'anillo1', label: 'Anillo', icon: <Gem /> },
 ];
 
 const EquipmentSlot = ({ item, label, icon }: { item: EquipmentItem | null, label: string, icon: React.ReactNode }) => {
@@ -68,7 +67,7 @@ export function EquipmentHub({ personaje }: EquipmentHubProps) {
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
             <CardHeader>
-                <CardTitle className="text-3xl text-glow-primary">Círculo de Armamento</CardTitle>
+                <CardTitle className="text-3xl text-glow-primary">Armamento del Héroe</CardTitle>
                 <CardDescription>Equipa a tu personaje para la batalla. Pasa el ratón sobre una ranura para ver los detalles.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -86,3 +85,4 @@ export function EquipmentHub({ personaje }: EquipmentHubProps) {
         </Card>
     );
 }
+

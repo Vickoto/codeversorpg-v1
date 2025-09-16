@@ -70,7 +70,6 @@ export type Personaje = {
     escudo: EquipmentItem | null;
     amuleto: EquipmentItem | null;
     anillo1: EquipmentItem | null;
-    anillo2: EquipmentItem | null;
     capa: EquipmentItem | null;
   };
   logros: string[];
@@ -78,3 +77,4 @@ export type Personaje = {
   bannerUrl: string;
   imageHint: string;
 };
+
