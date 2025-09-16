@@ -17,7 +17,7 @@ import { getFirebaseInstances } from '@/lib/firebase';
 import { BookOpen, LogOut, Shield, Swords, Image as ImageIcon, User, Gamepad2, ShieldCheck, Settings } from 'lucide-react';
 import Image from 'next/image';
 import { CharacterStats } from './character-stats';
-import { Dialog, DialogContent, DialogTrigger } from './ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { StoryMode } from './story-mode';
 
 type HeaderProps = {
@@ -62,6 +62,9 @@ export function Header({ player, onNameChange, onAvatarChange, onBannerChange }:
                         </div>
                     </DialogTrigger>
                     <DialogContent className="max-w-md">
+                        <DialogHeader>
+                          <DialogTitle>Perfil del Personaje</DialogTitle>
+                        </DialogHeader>
                          <CharacterStats 
                             player={player} 
                             onNameChange={onNameChange}
