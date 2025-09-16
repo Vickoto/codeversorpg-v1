@@ -1,4 +1,6 @@
-// En src/lib/firebase.ts
+import { config } from 'dotenv';
+config(); // Carga las variables de entorno desde .env
+
 import { initializeApp, getApps } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
