@@ -82,6 +82,17 @@ export const VANGUARD_RECRUIT_GARB: EquipmentItem = {
     rarity: 'common',
 };
 
+export const VANGUARD_RECRUIT_GLOVES: EquipmentItem = {
+    id: 'novice-str-gloves',
+    nombre: 'Guantes de Vanguardia de Recluta',
+    stats: {
+        'STR': '+1',
+    },
+    type: 'guantes',
+    class: 'novice',
+    rarity: 'common',
+};
+
 export const VANGUARD_RECRUIT_LEGGINGS: EquipmentItem = {
     id: 'novice-str-legs',
     nombre: 'Calzas de Vanguardia de Recluta',

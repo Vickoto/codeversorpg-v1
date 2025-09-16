@@ -14,7 +14,8 @@ import { getPlayerData, updatePlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
-import { StalwartRecruitSet, VanguardRecruitSet, NOVICE_DAGGER, NOVICE_SHIELD, NOVICE_SWORD, RECRUIT_AMULET, RECRUIT_CLOAK, RECRUIT_RING, NOVICE_2H_SWORD, RECRUIT_PAULDRONS, RECRUIT_EARRINGS } from '@/lib/data/equipment/novice';
+import { StalwartRecruitSet, VanguardRecruitSet, NOVICE_DAGGER, NOVICE_SHIELD, NOVICE_SWORD, RECRUIT_AMULET, RECRUIT_CLOAK, RECRUIT_RING, NOVICE_2H_SWORD, RECRUIT_PAULDRONS, RECRUIT_EARRINGS, VANGUARD_RECRUIT_GLOVES } from '@/lib/data/equipment/novice';
+import { useToast } from '@/hooks/use-toast';
 
 const getInitialPersonaje = (userId: string, displayName: string | null, photoURL: string | null): Personaje => ({
   userId: userId,
@@ -67,6 +68,7 @@ type RpgDashboardProps = {
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [personaje, setPersonaje] = useState<Personaje | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -79,8 +81,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       if (user) {
         setIsLoading(true);
         let playerData = await getPlayerData(user.uid);
-        // If player data is old (doesn't have inventory), reset it.
-        if (!playerData || !playerData.inventario) {
+        if (!playerData || !playerData.inventario || !playerData.equipo.armaDosManos) {
           playerData = getInitialPersonaje(user.uid, user.displayName, user.photoURL);
           await updatePlayerData(user.uid, playerData);
         }
@@ -153,6 +154,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     const noviceGear = [
       ...StalwartRecruitSet,
       ...VanguardRecruitSet,
+      VANGUARD_RECRUIT_GLOVES,
       NOVICE_SWORD,
       NOVICE_DAGGER,
       NOVICE_2H_SWORD,
@@ -175,6 +177,25 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             }
         };
     });
+     toast({ title: "¡Equipo Forjado!", description: "El equipo de novato ha sido añadido a tu reserva." });
+  };
+
+  const handleUnequipItem = (slot: keyof Personaje['equipo']) => {
+    updatePersonaje(p => {
+      const itemToUnequip = p.equipo[slot];
+      if (!itemToUnequip) return {};
+
+      const newEquipo = { ...p.equipo, [slot]: null };
+      const newInventory = [...p.inventario.equipamiento, itemToUnequip];
+
+      return {
+        equipo: newEquipo,
+        inventario: {
+          ...p.inventario,
+          equipamiento: newInventory,
+        }
+      }
+    });
   };
 
   const handleEquipItem = (itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
@@ -191,20 +212,25 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       
       newEquipo[slot] = itemToEquip;
 
-      // Regla de Ocupación de Manos
+      // --- Regla de Ocupación de Manos ---
       if (itemToEquip.type === 'armaDosManos') {
-        // Si se equipa un arma a dos manos, desequipar mano principal y secundaria
+        let unequipped = [];
         if (newEquipo.arma) {
+          unequipped.push(newEquipo.arma.nombre);
           newInventory.push(newEquipo.arma);
           newEquipo.arma = null;
         }
         if (newEquipo.escudo) {
+          unequipped.push(newEquipo.escudo.nombre);
           newInventory.push(newEquipo.escudo);
           newEquipo.escudo = null;
         }
+        if (unequipped.length > 0) {
+            toast({ title: "Manos Ocupadas", description: `Se guardó ${unequipped.join(' y ')} en la reserva.` });
+        }
       } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
-        // Si se equipa un arma de una mano o un escudo, desequipar arma de dos manos
         if (newEquipo.armaDosManos) {
+          toast({ title: "Manos Ocupadas", description: `Se guardó ${newEquipo.armaDosManos.nombre} en la reserva.` });
           newInventory.push(newEquipo.armaDosManos);
           newEquipo.armaDosManos = null;
         }
@@ -281,7 +307,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
               />
             );
         case 'equipment':
-            return <EquipmentHub personaje={personaje} onEquipItem={handleEquipItem} onDropNoviceGear={handleDropNoviceGear} />;
+            return <EquipmentHub personaje={personaje} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
         case 'hub':
             return <GameHub />;
         case 'inventory':
@@ -316,5 +342,3 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </div>
   );
 }
-
-    
