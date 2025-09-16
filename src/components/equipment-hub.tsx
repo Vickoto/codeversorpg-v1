@@ -5,7 +5,7 @@ import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, Swords, Ear, Inbox } from 'lucide-react';
+import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, Swords, Ear, Inbox, User } from 'lucide-react';
 
 type EquipmentHubProps = {
     personaje: Personaje;
@@ -19,13 +19,13 @@ type EquipmentSlotConfig = {
 
 const equipmentSlotsConfig: EquipmentSlotConfig[] = [
     { slot: 'cabeza', label: 'Cabeza', icon: <VenetianMask /> },
+    { slot: 'hombros', label: 'Hombros', icon: <User /> },
     { slot: 'pecho', label: 'Pecho', icon: <Shirt /> },
+    { slot: 'guantes', label: 'Guantes', icon: <Hand /> },
     { slot: 'piernas', label: 'Piernas', icon: <Footprints /> },
     { slot: 'pies', label: 'Pies', icon: <Footprints /> },
-    { slot: 'hombros', label: 'Armas a dos manos', icon: <Swords /> },
     { slot: 'arma', label: 'Arma a una mano', icon: <Axe /> },
-    { slot: 'escudo', label: 'Escudo', icon: <Shield /> },
-    { slot: 'guantes', label: 'Guantes', icon: <Hand /> },
+    { slot: 'escudo', label: 'Arma a dos manos', icon: <Swords /> },
     { slot: 'capa', label: 'Capa', icon: <BookOpen /> },
     { slot: 'amuleto', label: 'Amuleto', icon: <Gem /> },
     { slot: 'anillo1', label: 'Anillo', icon: <Gem /> },
@@ -33,7 +33,8 @@ const equipmentSlotsConfig: EquipmentSlotConfig[] = [
 ];
 
 const EquipmentSlot = ({ item, label, icon, slot, personaje }: { item: EquipmentItem | null, label:string, icon: React.ReactNode, slot: keyof Personaje['equipo'], personaje: Personaje }) => {
-    const inventoryItems = personaje.inventario.equipamiento.filter(i => i.type === slot);
+    // Defensive check to prevent runtime errors if inventario or equipamiento is not initialized
+    const inventoryItems = personaje.inventario?.equipamiento?.filter(i => i.type === slot) || [];
 
     return (
         <Dialog>

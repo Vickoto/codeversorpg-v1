@@ -44,7 +44,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
     equipamiento: [],
     otro: [],
   },
-  logros: ["Derrotó a un Oponente"],
+  logros: [],
   avatarUrl: photoURL || "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
   bannerUrl: "https://picsum.photos/seed/default-banner/1600/400",
   imageHint: "human mage",
@@ -72,6 +72,16 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         if (!playerData) {
           playerData = getInitialPersonaje(user.uid, user.displayName, user.photoURL);
           await updatePlayerData(user.uid, playerData);
+        }
+        // Ensure inventory exists for older data structures
+        if (!playerData.inventario) {
+            playerData.inventario = {
+                consumibles: [],
+                materiales: [],
+                objetosClave: [],
+                equipamiento: [],
+                otro: [],
+            };
         }
         setPersonaje(playerData);
         setIsLoading(false);
