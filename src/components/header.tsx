@@ -18,7 +18,6 @@ import { BookOpen, LogOut, Shield, Swords, Image as ImageIcon, User, Gamepad2, S
 import Image from 'next/image';
 import { CharacterStats } from './character-stats';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
-import { StoryMode } from './story-mode';
 
 type HeaderProps = {
   player: {
@@ -90,18 +89,8 @@ export function Header({ player, onNameChange, onAvatarChange, onBannerChange }:
                         <MenubarItem onClick={handleSignOut}><LogOut className="mr-2"/>Cerrar Sesión</MenubarItem>
                     </MenubarContent>
                 </MenubarMenu>
-                 <MenubarMenu>
-                    <MenubarTrigger><ShieldCheck className="mr-2"/>Modo Artífice</MenubarTrigger>
-                    <MenubarContent>
-                        <div className="p-2">
-                           <StoryMode />
-                        </div>
-                    </MenubarContent>
-                </MenubarMenu>
             </Menubar>
         </div>
     </header>
   );
 }
-
-    
