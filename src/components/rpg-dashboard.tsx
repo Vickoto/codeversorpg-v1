@@ -47,8 +47,8 @@ const personajeSimulado: Personaje = {
     "Acceso a la Ciudad de Sintaxis: CONCEDIDO",
     "Asesino de Goblins",
   ],
-  avatarUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default_avatar.png",
-  bannerUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default_banner.png",
+  avatarUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
+  bannerUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-banner.png",
   imageHint: "human mage"
 };
 
@@ -61,7 +61,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   
   const [personaje, setPersonaje] = useState<Personaje>(() => {
     const initialName = user?.displayName || personajeSimulado.nombre;
-    const initialAvatar = user?.photoURL || personajeSimulado.avatarUrl;
+    const initialAvatar = personajeSimulado.avatarUrl; // Always start with default
     return {
       ...personajeSimulado,
       nombre: initialName,
@@ -84,17 +84,17 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const [battleKey, setBattleKey] = useState(0);
   
  useEffect(() => {
+    // This effect runs when the user logs in.
+    // It should ONLY update the name, never the avatar.
+    // The avatar is managed by onAvatarChange.
     if (user) {
       setPersonaje(p => ({
         ...p,
         nombre: user.displayName || p.nombre,
-        // We only set the Google avatar if the current avatar is the default one
-        avatarUrl: p.avatarUrl === "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default_avatar.png" && user.photoURL ? user.photoURL : p.avatarUrl
       }));
        setPlayer(p => ({
         ...p,
         name: user.displayName || p.name,
-        avatarUrl: p.avatarUrl === "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default_avatar.png" && user.photoURL ? user.photoURL : p.avatarUrl
       }));
     }
   }, [user]);
