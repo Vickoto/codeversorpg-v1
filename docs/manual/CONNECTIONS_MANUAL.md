@@ -4,29 +4,37 @@ Arquitecto, este es el grimorio técnico. Detalla los pasos precisos que debes r
 
 ## 1. Conexión a Firebase (Base de Datos y Autenticación)
 
-Esta es la conexión más crítica. Es la que almacena a nuestros usuarios y su progreso.
+Esta es la conexión más crítica. Es la que almacena a nuestros usuarios y su progreso. Sigue estos pasos en orden para solucionar cualquier problema de autenticación con Google.
 
-### **Paso 1: Autorizar el Dominio de la Forja (SOLUCIÓN AL ERROR ACTUAL)**
+### **Paso 1: Habilitar el Proveedor de Autenticación de Google**
 
-El error `auth/configuration-not-found` ocurre porque Firebase no confía en el dominio desde el que intentamos iniciar sesión. Debes añadirlo a la lista de dominios autorizados.
+Primero, debemos decirle a Firebase que queremos usar el inicio de sesión con Google.
 
 1.  **Ve a la Consola de Firebase:** Abre tu proyecto de Firebase.
 2.  **Sección de Autenticación:** En el menú de la izquierda, haz clic en **Authentication**.
-3.  **Busca la Pestaña "Dominios autorizados":** En la parte superior de la sección de Authentication, verás una **barra de pestañas horizontal** (`Usuarios`, `Método de inicio de sesión`, `Plantillas`, etc.). **Desliza esta barra hacia la izquierda o derecha** hasta que encuentres y selecciones la pestaña **"Dominios autorizados"** (o "Authorized domains").
-4.  **Añadir Dominio:** Haz clic en el botón **Add domain**.
-5.  **Pega el Dominio:** Pega el siguiente dominio exactamente como está escrito:
+3.  **Pestaña "Método de inicio de sesión":** En la barra de pestañas horizontal superior (`Usuarios`, `Método de inicio de sesión`, etc.), selecciona **"Método de inicio de sesión"** (o "Sign-in method").
+4.  **Habilitar Google:** En la lista de "Proveedores adicionales", haz clic en **Google**. Se abrirá un panel a la derecha.
+5.  **Activa el interruptor "Habilitar"**.
+6.  **Establece un Correo de Soporte:** Firebase te pedirá que selecciones un correo electrónico de asistencia. Simplemente elige tu correo de la lista desplegable.
+7.  **Guarda los cambios**.
+
+### **Paso 2: Autorizar el Dominio de la Forja (SOLUCIÓN AL ERROR `auth/configuration-not-found`)**
+
+Este es el paso crucial. Firebase necesita confiar en el dominio desde el que se realizan las peticiones de inicio de sesión.
+
+1.  **Regresa a la Sección de Autenticación.**
+2.  **Busca la Pestaña "Dominios autorizados":** En la **barra de pestañas horizontal superior**, es posible que necesites deslizar hacia la izquierda o la derecha para encontrar y seleccionar la pestaña **"Dominios autorizados"** (o "Authorized domains").
+3.  **Añadir Dominio:** Haz clic en el botón **"Añadir dominio"** ("Add domain").
+4.  **Pega el Dominio:** Pega el siguiente dominio exactamente como está escrito:
     `6000-firebase-studio-1757960041350.cluster-thle3dudhffpwss7zs5hxaeu2o.cloudworkstations.dev`
-6.  **Haz clic en "Add"**.
+5.  **Haz clic en "Add"**.
 
-### **Paso 2: Habilitar el Proveedor de Google**
+### **Paso 3: Autorizar el Dominio de Imágenes de Perfil de Google**
 
-Una vez autorizado el dominio, asegúrate de que Google esté habilitado como método de inicio de sesión.
+Este último paso soluciona el error que impide que se muestren los avatares de los usuarios después de iniciar sesión.
 
-1.  Vuelve a la pestaña **"Método de inicio de sesión"** ("Sign-in method").
-2.  En la lista de proveedores, busca **Google** y haz clic en él.
-3.  Asegúrate de que el interruptor esté en la posición de **Habilitado (Enabled)**.
-4.  Haz clic en **Guardar**.
-
+1.  Este paso ya ha sido completado por el Artífice, pero queda aquí documentado.
+2.  **Acción:** Se debe añadir el dominio `lh3.googleusercontent.com` a la lista de `remotePatterns` en el archivo `next.config.ts` de nuestro proyecto. Esto le permite a Next.js optimizar y mostrar de forma segura las fotos de perfil de las cuentas de Google.
 
 ---
 ## 2. Conexión al Storage (Imágenes y Activos)
