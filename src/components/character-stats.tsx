@@ -1,20 +1,21 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import type { Player } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from './ui/button';
 import { useAuth } from './auth-provider';
-import { LogOut, Pencil, Save, Image as ImageIcon, Sparkles, Loader2 } from 'lucide-react';
+import { LogOut, Pencil, Save, Image as ImageIcon, Sparkles, Loader2, Upload } from 'lucide-react';
 import { getFirebaseInstances } from '@/lib/firebase';
 import { Input } from './ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Textarea } from './ui/textarea';
 import { generateImageAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
+import { Separator } from './ui/separator';
 
 type CharacterStatsProps = {
   player: {
@@ -33,27 +34,45 @@ type CharacterStatsProps = {
 
 const ImageGenerationDialog = ({
     title,
-    onImageGenerated
+    onImageReady
 } : {
     title: string;
-    onImageGenerated: (url: string) => void;
+    onImageReady: (url: string) => void;
 }) => {
     const [prompt, setPrompt] = useState('');
     const [isGenerating, setIsGenerating] = useState(false);
     const { toast } = useToast();
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleGenerate = async () => {
         if (!prompt) return;
         setIsGenerating(true);
         const result = await generateImageAction({ prompt });
         if (result.success && result.data) {
-            onImageGenerated(result.data.imageUrl);
+            onImageReady(result.data.imageUrl);
             toast({ title: '¡Imagen generada!', description: 'Tu nueva imagen ha sido creada.' });
         } else {
             toast({ variant: 'destructive', title: 'Error', description: result.error });
         }
         setIsGenerating(false);
     }
+    
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (loadEvent) => {
+          if (typeof loadEvent.target?.result === 'string') {
+            onImageReady(loadEvent.target.result);
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+
+    const handleUploadClick = () => {
+      fileInputRef.current?.click();
+    };
 
     return (
         <DialogContent>
@@ -69,15 +88,36 @@ const ImageGenerationDialog = ({
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
                 />
+                 <Button onClick={handleGenerate} disabled={isGenerating} className="w-full">
+                    {isGenerating ? <Loader2 className="mr-2 animate-spin" /> : <Sparkles className="mr-2" />}
+                    Generar con IA
+                </Button>
             </div>
+            
+            <div className="flex items-center gap-4">
+              <Separator className="flex-1" />
+              <span className="text-xs text-muted-foreground">O</span>
+              <Separator className="flex-1" />
+            </div>
+
+            <div>
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                className="hidden"
+                accept="image/*"
+              />
+              <Button onClick={handleUploadClick} variant="outline" className="w-full">
+                <Upload className="mr-2" />
+                Subir un Archivo
+              </Button>
+            </div>
+
             <DialogFooter>
                 <DialogClose asChild>
-                    <Button variant="outline">Cancelar</Button>
+                    <Button variant="ghost">Cerrar</Button>
                 </DialogClose>
-                <Button onClick={handleGenerate} disabled={isGenerating}>
-                    {isGenerating ? <Loader2 className="mr-2 animate-spin" /> : <Sparkles className="mr-2" />}
-                    Generar
-                </Button>
             </DialogFooter>
         </DialogContent>
     )
@@ -117,7 +157,7 @@ export function CharacterStats({ player, onNameChange, onAvatarChange, onBannerC
                     <Pencil />
                 </Button>
             </DialogTrigger>
-             <ImageGenerationDialog title="Cambiar Banner" onImageGenerated={(url) => { onBannerChange(url); setIsBannerDialogOpen(false); }} />
+             <ImageGenerationDialog title="Cambiar Banner" onImageReady={(url) => { onBannerChange(url); setIsBannerDialogOpen(false); }} />
         </Dialog>
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2">
             <div className="relative size-24 group/avatar">
@@ -134,7 +174,7 @@ export function CharacterStats({ player, onNameChange, onAvatarChange, onBannerC
                         <Pencil className="text-white" />
                     </div>
                 </DialogTrigger>
-                <ImageGenerationDialog title="Cambiar Avatar" onImageGenerated={(url) => { onAvatarChange(url); setIsAvatarDialogOpen(false); }} />
+                <ImageGenerationDialog title="Cambiar Avatar" onImageReady={(url) => { onAvatarChange(url); setIsAvatarDialogOpen(false); }} />
                </Dialog>
             </div>
         </div>
