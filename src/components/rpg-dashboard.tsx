@@ -78,14 +78,21 @@ export function RpgDashboard() {
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleKey, setBattleKey] = useState(0);
   
+  // This effect now correctly prioritizes user's custom image over Google's default.
   useEffect(() => {
-    if(user) {
+    if (user) {
+      // Set name from Google profile if available
       const newName = user.displayName || personaje.nombre;
-      const newAvatar = user.photoURL || personaje.avatarUrl;
+      
+      // Set avatar from Google only if the current avatar is the default placeholder
+      const isDefaultAvatar = personaje.avatarUrl.includes('picsum.photos');
+      const newAvatar = (user.photoURL && isDefaultAvatar) ? user.photoURL : personaje.avatarUrl;
+
       setPersonaje(p => ({...p, nombre: newName, avatarUrl: newAvatar }));
       setPlayer(p => ({...p, name: newName, avatarUrl: newAvatar }));
     }
-  }, [user, personaje.nombre, personaje.avatarUrl]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const handleAttributeIncrease = (attr: keyof typeof personaje.atributos) => {
     if (personaje.puntosDisponibles > 0) {
