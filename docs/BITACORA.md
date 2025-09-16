@@ -4,6 +4,30 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 27 de Julio de 2024
+
+**Problema:**
+La creación del sistema de equipamiento e inventario se enfrentó a una cascada de errores lógicos y de datos que rompían la experiencia de juego:
+1.  **Datos Fantasma:** El estado inicial del personaje contenía ítems de muestra (`Vara de Cristal`, etc.) que entraban en conflicto con el nuevo sistema de forjado de equipo y persistían en la base de datos incluso después de intentar eliminarlos del código inicial.
+2.  **Anomalía de los Cuatro Brazos:** La lógica de equipamiento permitía al jugador equipar un arma de dos manos, un arma principal y un escudo simultáneamente, rompiendo las reglas fundamentales del RPG y la inmersión.
+3.  **Error de Duplicados:** La función "Forjar Equipo de Novato" podía ser usada múltiples veces, creando ítems duplicados con la misma `key` de React (`novice-dagger`, etc.) en el inventario. Esto provocaba errores críticos de renderizado y un comportamiento impredecible en la interfaz.
+4.  **Arsenal Incompleto:** El conjunto de equipo de novato inicial estaba incompleto; faltaban piezas como guantes, hombreras y aretes.
+5.  **Falta de Feedback y Control:** El sistema no informaba al jugador cuando un ítem se desequipaba automáticamente, y no existía una forma manual de desequipar un objeto.
+
+**Solución:**
+Se implementó una re-ingeniería completa del sistema de gestión de equipo, atacando cada problema con una solución específica y robusta.
+1.  **Saneamiento de Datos al Cargar:** Se creó una función de "saneamiento" (`sanitizeAndCleanupInventory`) que se ejecuta cada vez que se cargan los datos del jugador. Esta función busca y mueve automáticamente todos los ítems duplicados existentes desde la reserva principal a un nuevo compartimento llamado "Búnker de Excedentes" (`inventario.otro`), reparando permanentemente los datos guardados corruptos.
+2.  **Implementación de la "Regla de Ocupación de Manos":** Se re-forjó la función `handleEquipItem` para aplicar de forma estricta las reglas del juego. Ahora, si se equipa un arma a dos manos, los objetos en mano principal y secundaria se desequipan automáticamente y se mueven a la reserva. Del mismo modo, equipar un arma de una mano o un escudo desequipa el arma de dos manos.
+3.  **Creación del Búnker de Excedentes:** Siguiendo la directiva del Arquitecto, se designó el array `inventario.otro` como el depósito para todo el equipo duplicado. Esto previene futuros errores de `key` y sienta las bases para una futura mecánica de venta.
+4.  **Forja de un Solo Uso:** La acción "Forjar Equipo de Novato" se convirtió en un evento único. Se añadió una bandera `haRecibidoEquipoNovato` al modelo de datos del personaje. El botón ahora solo aparece si la bandera es `false` y, al usarse, la cambia a `true`, impidiendo su reutilización.
+5.  **Notificaciones Claras y Control Manual:** Se integró el sistema de `toast` para notificar al jugador cada vez que un ítem es desequipado automáticamente. Además, se añadió un botón "Desequipar" en la interfaz de `EquipmentHub` para dar al jugador control manual sobre su armamento.
+6.  **Completar el Arsenal:** Se crearon y añadieron al drop de novato las piezas de equipo que faltaban (guantes, hombreras, aretes).
+
+**Lección Aprendida:**
+Un sistema de inventario robusto va más allá de simplemente añadir y quitar objetos. Requiere una gestión del ciclo de vida completo del ítem: **saneamiento** de datos guardados, **prevención** de duplicados, **redirección** de excedentes, y la **implementación estricta** de las reglas del juego en el núcleo de la lógica. La **comunicación clara con el jugador** a través de notificaciones y la provisión de **control manual** (como el botón de desequipar) son cruciales para una experiencia de usuario intuitiva y satisfactoria.
+
+---
+
 **Fecha:** 26 de Julio de 2024
 
 **Problema:**
