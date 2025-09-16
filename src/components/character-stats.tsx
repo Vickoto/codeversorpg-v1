@@ -2,13 +2,13 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import type { Player } from '@/lib/types';
+import type { Personaje } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from './ui/button';
 import { useAuth } from './auth-provider';
-import { LogOut, Pencil, Save, Image as ImageIcon, Sparkles, Loader2, Upload } from 'lucide-react';
+import { LogOut, Pencil, Save, Upload, Sparkles, Loader2 } from 'lucide-react';
 import { getFirebaseInstances } from '@/lib/firebase';
 import { Input } from './ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
@@ -18,15 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 
 type CharacterStatsProps = {
-  player: {
-    nombre: string;
-    apodo: string;
-    raza: string;
-    clase: string;
-    avatarUrl: string;
-    bannerUrl: string;
-    imageHint: string;
-  };
+  personaje: Personaje;
   onNameChange: (newName: string) => void;
   onAvatarChange: (newUrl: string) => void;
   onBannerChange: (newUrl: string) => void;
@@ -144,10 +136,9 @@ const ImageGenerationDialog = ({
     )
 }
 
-export function CharacterStats({ player, onNameChange, onAvatarChange, onBannerChange }: CharacterStatsProps) {
-  const { user } = useAuth();
+export function CharacterStats({ personaje, onNameChange, onAvatarChange, onBannerChange }: CharacterStatsProps) {
   const [isEditingName, setIsEditingName] = useState(false);
-  const [name, setName] = useState(player.nombre);
+  const [name, setName] = useState(personaje.nombre);
 
   const handleSignOut = () => {
     const { auth } = getFirebaseInstances();
@@ -166,7 +157,7 @@ export function CharacterStats({ player, onNameChange, onAvatarChange, onBannerC
     <Card className="overflow-hidden bg-black/30 backdrop-blur-sm border-white/10">
       <CardHeader className="p-0 relative h-32 group">
         <Image
-          src={player.bannerUrl}
+          src={personaje.bannerUrl}
           alt="Profile background"
           fill
           className="object-cover"
@@ -183,11 +174,11 @@ export function CharacterStats({ player, onNameChange, onAvatarChange, onBannerC
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2">
             <div className="relative size-24 group/avatar">
               <Image
-                src={player.avatarUrl}
-                alt={player.nombre}
+                src={personaje.avatarUrl}
+                alt={personaje.nombre}
                 fill
                 className="rounded-full border-4 border-background object-cover"
-                data-ai-hint={player.imageHint}
+                data-ai-hint={personaje.imageHint}
               />
                <Dialog open={isAvatarDialogOpen} onOpenChange={setIsAvatarDialogOpen}>
                 <DialogTrigger asChild>
@@ -214,16 +205,16 @@ export function CharacterStats({ player, onNameChange, onAvatarChange, onBannerC
             </div>
         ) : (
           <div className="flex items-center justify-center gap-2">
-            <CardTitle className="text-2xl font-bold">{player.nombre}</CardTitle>
+            <CardTitle className="text-2xl font-bold">{personaje.nombre}</CardTitle>
             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsEditingName(true)}>
                 <Pencil className="size-4" />
             </Button>
           </div>
         )}
-        <CardDescription className="text-base">"{player.apodo}"</CardDescription>
+        <CardDescription className="text-base">"{personaje.apodo}"</CardDescription>
         <div className="flex items-center justify-center gap-2 mt-2">
-          <Badge variant="secondary">{player.raza}</Badge>
-          <Badge variant="secondary">{player.clase}</Badge>
+          <Badge variant="secondary">{personaje.raza}</Badge>
+          <Badge variant="secondary">{personaje.clase}</Badge>
         </div>
         <div className="flex gap-2 mt-4 justify-center">
             <Button variant="outline" size="icon" onClick={handleSignOut} title="Cerrar Sesión">

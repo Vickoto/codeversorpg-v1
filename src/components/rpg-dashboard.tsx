@@ -61,7 +61,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   
   const [personaje, setPersonaje] = useState<Personaje>(() => {
     const initialName = user?.displayName || personajeSimulado.nombre;
-    const initialAvatar = personajeSimulado.avatarUrl; // Always start with default
+    // La URL del avatar ahora SIEMPRE empieza con nuestro valor por defecto, nunca con el de Google.
+    const initialAvatar = personajeSimulado.avatarUrl; 
     return {
       ...personajeSimulado,
       nombre: initialName,
@@ -69,7 +70,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     };
   });
   
-  const [player, setPlayer] = useState<Player>({
+  // Este es el estado simplificado que SÓLO usará la Arena de Batalla.
+  const [playerForBattle, setPlayerForBattle] = useState<Player>({
     name: personaje.nombre,
     level: personaje.nivel,
     hp: personaje.statsDerivadas.hpActual,
@@ -80,22 +82,22 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     imageHint: personaje.imageHint,
   });
 
+
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleKey, setBattleKey] = useState(0);
   
  useEffect(() => {
-    // This effect runs when the user logs in.
-    // It should ONLY update the name, never the avatar.
-    // The avatar is managed by onAvatarChange.
+    // Este efecto SÓLO actualiza el nombre, nunca más el avatar.
     if (user) {
-      setPersonaje(p => ({
-        ...p,
-        nombre: user.displayName || p.nombre,
-      }));
-       setPlayer(p => ({
-        ...p,
-        name: user.displayName || p.name,
-      }));
+      setPersonaje(p => {
+        const newName = user.displayName || p.nombre;
+        // Sincroniza el estado del jugador de batalla también.
+        setPlayerForBattle(player => ({...player, name: newName}));
+        return {
+          ...p,
+          nombre: newName,
+        }
+      });
     }
   }, [user]);
 
@@ -115,12 +117,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   
   const handleNameChange = (newName: string) => {
     setPersonaje(prev => ({...prev, nombre: newName}));
-    setPlayer(prev => ({...prev, name: newName}));
+    setPlayerForBattle(prev => ({...prev, name: newName}));
   };
 
   const handleAvatarChange = (newUrl: string) => {
     setPersonaje(prev => ({...prev, avatarUrl: newUrl}));
-    setPlayer(prev => ({...prev, avatarUrl: newUrl}));
+    setPlayerForBattle(prev => ({...prev, avatarUrl: newUrl}));
   }
 
   const handleBannerChange = (newUrl: string) => {
@@ -143,9 +145,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   const handleBattleEnd = (result: 'win' | 'lose') => {
     if (result === 'win') {
-      setPlayer(p => ({ ...p, level: p.level + 1 }));
+      setPlayerForBattle(p => ({ ...p, level: p.level + 1 }));
     } else {
-      setPlayer(p => ({ ...p, hp: p.maxHp, mana: p.maxMana }));
+      setPlayerForBattle(p => ({ ...p, hp: p.maxHp, mana: p.maxMana }));
     }
   };
 
@@ -161,7 +163,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                         <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
                     </aside>
                     <div className="lg:col-span-2 flex flex-col gap-8">
-                        <BattleArena key={battleKey} player={player} enemy={enemy} onBattleEnd={handleBattleEnd} />
+                        <BattleArena key={battleKey} player={playerForBattle} enemy={enemy} onBattleEnd={handleBattleEnd} />
                     </div>
                 </div>
             );
@@ -171,7 +173,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   return (
     <div className="flex flex-col min-h-screen">
       <Header 
-        player={personaje}
+        personaje={personaje}
         onNameChange={handleNameChange}
         onAvatarChange={handleAvatarChange}
         onBannerChange={handleBannerChange}

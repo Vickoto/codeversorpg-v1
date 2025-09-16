@@ -1,7 +1,6 @@
 
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { 
     Menubar, 
@@ -17,24 +16,17 @@ import { BookOpen, LogOut, Shield, Swords, Gamepad2, Settings, UserCircle, Home 
 import Image from 'next/image';
 import { CharacterStats } from './character-stats';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
+import type { Personaje } from '@/lib/types';
 
 type HeaderProps = {
-  player: {
-    nombre: string;
-    apodo: string;
-    raza: string;
-    clase: string;
-    avatarUrl: string;
-    bannerUrl: string;
-    imageHint: string;
-  };
+  personaje: Personaje;
   onNameChange: (newName: string) => void;
   onAvatarChange: (newUrl: string) => void;
   onBannerChange: (newUrl: string) => void;
 };
 
 
-export function Header({ player, onNameChange, onAvatarChange, onBannerChange }: HeaderProps) {
+export function Header({ personaje, onNameChange, onAvatarChange, onBannerChange }: HeaderProps) {
   const { user } = useAuth();
 
   const handleSignOut = () => {
@@ -50,13 +42,13 @@ export function Header({ player, onNameChange, onAvatarChange, onBannerChange }:
                     <DialogTrigger asChild>
                         <div className="flex items-center gap-2 cursor-pointer mr-6">
                             <Image
-                                src={player.avatarUrl}
-                                alt={player.nombre}
+                                src={personaje.avatarUrl}
+                                alt={personaje.nombre}
                                 width={32}
                                 height={32}
                                 className="rounded-full border-2 border-primary"
                             />
-                            <span className="font-bold text-glow-primary">{player.nombre}</span>
+                            <span className="font-bold text-glow-primary">{personaje.nombre}</span>
                         </div>
                     </DialogTrigger>
                     <DialogContent className="max-w-md">
@@ -64,7 +56,7 @@ export function Header({ player, onNameChange, onAvatarChange, onBannerChange }:
                           <DialogTitle>Perfil del Personaje</DialogTitle>
                         </DialogHeader>
                          <CharacterStats 
-                            player={player} 
+                            personaje={personaje} 
                             onNameChange={onNameChange}
                             onAvatarChange={onAvatarChange}
                             onBannerChange={onBannerChange}
