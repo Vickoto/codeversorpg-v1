@@ -18,14 +18,13 @@ type FirebaseInstances = {
   db: Firestore;
 };
 
-// Singleton to prevent re-initialization
+// Singleton to prevent re-initialization on the client
 let instances: FirebaseInstances | null = null;
 
 export function getFirebaseInstances(): FirebaseInstances {
   if (typeof window === 'undefined') {
-    // This is a safeguard for server-side rendering, though we should avoid calling it there.
-    // Returning null or a mock object might be another option depending on server-side needs.
-    // For now, we'll throw an error to make it clear it's a client-side only function.
+    // This function should not be called on the server.
+    // Throwing an error to make it clear it's a client-side only function.
     throw new Error("Firebase can only be initialized on the client side.");
   }
   
