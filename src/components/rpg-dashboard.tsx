@@ -18,9 +18,15 @@ import { InventoryHub } from './inventory-hub';
 import { StalwartRecruitSet, VanguardRecruitSet, NOVICE_DAGGER, NOVICE_SHIELD, NOVICE_SWORD, RECRUIT_AMULET, RECRUIT_CLOAK, RECRUIT_RING, NOVICE_2H_SWORD, RECRUIT_PAULDRONS, RECRUIT_EARRINGS, VANGUARD_RECRUIT_GLOVES } from '@/lib/data/equipment/novice';
 import { useToast } from '@/hooks/use-toast';
 
-const getInitialPersonaje = (userId: string, displayName: string | null, photoURL: string | null): Personaje => {
+const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseAtributos = {
-    fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5,
+    fuerza: 5,
+    agilidad: 5,
+    destreza: 5,
+    inteligencia: 5,
+    vitalidad: 5,
+    constitucion: 5,
+    suerte: 5,
   };
   return {
     userId: userId,
@@ -46,29 +52,15 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
       precision: 95, evasion: 5,
       velocidadAtaque: 1.0,
       probCritico: 5, dañoCritico: 150,
-      pasos: 1,
+      pasos: 1 + Math.floor(baseAtributos.agilidad / 15),
     },
     equipo: {
-      cabeza: null,
-      pecho: null,
-      arma: null,
-      hombros: null, 
-      capa: null, 
-      guantes: null, 
-      piernas: null, 
-      pies: null, 
-      escudo: null, 
-      armaDosManos: null,
-      amuleto: null, 
-      anillo1: null, 
-      aretes: null,
+      cabeza: null, pecho: null, arma: null, hombros: null, capa: null, 
+      guantes: null, piernas: null, pies: null, escudo: null, armaDosManos: null,
+      amuleto: null, anillo1: null, aretes: null,
     },
     inventario: {
-      consumibles: [],
-      materiales: [],
-      objetosClave: [],
-      equipamiento: [],
-      otro: [],
+      consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [],
     },
     logros: [],
     avatarUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
@@ -220,7 +212,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         let needsUpdate = false;
 
         if (!playerData) {
-          playerData = getInitialPersonaje(user.uid, user.displayName, user.photoURL);
+          playerData = getInitialPersonaje(user.uid, user.displayName);
           needsUpdate = true;
         }
 

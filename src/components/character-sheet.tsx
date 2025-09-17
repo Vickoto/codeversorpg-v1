@@ -27,6 +27,15 @@ type CharacterSheetProps = {
     onApodoChange: (newApodo: string) => void;
 };
 
+const atributosCanónicos: (keyof Personaje['atributos'])[] = [
+    'fuerza',
+    'agilidad',
+    'destreza',
+    'inteligencia',
+    'vitalidad',
+    'constitucion',
+    'suerte',
+];
 
 export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange, onBannerChange, onNameChange, onApodoChange }: CharacterSheetProps) {
   const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
@@ -168,7 +177,7 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                     <div className="space-y-3">
                          <CardTitle>Atributos Primarios</CardTitle>
                          <CardDescription>Puntos para Asignar: {personaje.puntosDisponibles}</CardDescription>
-                         {(Object.keys(personaje.atributos) as Array<keyof typeof personaje.atributos>).map((attr) => (
+                         {atributosCanónicos.map((attr) => (
                             <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-secondary/30">
                             <span className="font-semibold capitalize">{attr}</span>
                             <div className="flex items-center gap-4">
