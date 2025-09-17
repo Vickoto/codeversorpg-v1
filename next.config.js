@@ -3,7 +3,6 @@ require('dotenv').config();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
   serverActions: {
     bodySizeLimit: '8mb',
   },
@@ -34,14 +33,14 @@ const nextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
-        hostname: 'pub-af85324f993c4dfda354711174224aed.r2.dev',
+        protocol: 'https' ,
+        hostname: 'lh3.googleusercontent.com',
         port: '',
         pathname: '/**',
       },
       {
-        protocol: 'https' ,
-        hostname: 'lh3.googleusercontent.com',
+        protocol: 'https',
+        hostname: 'pub-af85324f993c4dfda354711174224aed.r2.dev',
         port: '',
         pathname: '/**',
       },
