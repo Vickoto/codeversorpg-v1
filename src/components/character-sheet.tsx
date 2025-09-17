@@ -63,7 +63,7 @@ export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncreas
                         src={personaje.bannerUrl}
                         alt="Profile background"
                         fill
-                        className="w-full h-full object-contain"
+                        className="w-full h-full object-cover"
                         data-ai-hint="fantasy landscape"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />

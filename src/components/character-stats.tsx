@@ -46,7 +46,7 @@ export function CharacterStats({ personaje, onNameChange, onApodoChange, onAvata
           src={personaje.bannerUrl}
           alt="Profile background"
           fill
-          className="w-full h-full object-contain"
+          className="w-full h-full object-cover"
           data-ai-hint="fantasy landscape"
         />
         <Dialog open={isBannerDialogOpen} onOpenChange={setIsBannerDialogOpen}>
