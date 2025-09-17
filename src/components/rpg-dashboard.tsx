@@ -34,12 +34,12 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
     puntosDisponibles: 5,
     atributos: baseAtributos,
     statsDerivadas: {
-      hpActual: 80 + (baseAtributos.vitalidad * 10), 
-      hpMax: 80 + (baseAtributos.vitalidad * 10), 
+      hpActual: 80 + (baseAtributos.vitalidad * 10),
+      hpMax: 80 + (baseAtributos.vitalidad * 10),
       ppActual: 50, ppMax: 50,
-      energiaActual: 90 + (baseAtributos.constitucion * 10), 
+      energiaActual: 90 + (baseAtributos.constitucion * 10),
       energiaMax: 90 + (baseAtributos.constitucion * 10),
-      manaActual: 40 + (baseAtributos.inteligencia * 5), 
+      manaActual: 40 + (baseAtributos.inteligencia * 5),
       manaMax: 40 + (baseAtributos.inteligencia * 5),
       ataqueFisico: 10, ataqueMagico: 10,
       defensaFisica: 5, defensaMagica: 5,
@@ -71,8 +71,8 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
       otro: [],
     },
     logros: [],
-    avatarUrl: photoURL || "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
-    bannerUrl: "https://picsum.photos/seed/default-banner/1600/400",
+    avatarUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
+    bannerUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-banner.png",
     imageHint: "human mage",
     haRecibidoEquipoNovato: false,
   };
@@ -88,11 +88,9 @@ const recalculateStats = (personaje: Personaje): Personaje => {
 
     const parseStat = (value: string | undefined): number => {
         if (!value) return 0;
-        // Handles values like '+5' or '5'
         return parseInt(value.toString().replace('+', ''), 10) || 0;
     };
     
-    // 1. Calcular bonificaciones del equipo
     const bonuses: { [key: string]: number } = {
         fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, 
         vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
@@ -116,14 +114,12 @@ const recalculateStats = (personaje: Personaje): Personaje => {
         }
     }
 
-    // 2. Calcular atributos totales
     const totalAtributos: { [key: string]: number } = {};
     for (const key in newPersonaje.atributos) {
         const attrKey = key as keyof Personaje['atributos'];
         totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
     
-    // 3. Calcular estadísticas derivadas
     newPersonaje.statsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
     if (newPersonaje.statsDerivadas.hpActual > newPersonaje.statsDerivadas.hpMax) {
         newPersonaje.statsDerivadas.hpActual = newPersonaje.statsDerivadas.hpMax;
@@ -169,10 +165,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const sanitizeAndCleanupInventory = (playerData: Personaje): { sanitizedData: Personaje, wasChanged: boolean } => {
     let wasChanged = false;
     
-    // Use a deep copy to avoid direct mutation
     const sanitizedData = JSON.parse(JSON.stringify(playerData));
 
-    // Ensure inventory structure is correct
     if (!sanitizedData.inventario) {
         sanitizedData.inventario = { consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [] };
         wasChanged = true;
@@ -186,7 +180,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         wasChanged = true;
     }
     
-    // Ensure haRecibidoEquipoNovato flag exists
     if (sanitizedData.haRecibidoEquipoNovato === undefined) {
       sanitizedData.haRecibidoEquipoNovato = false;
       wasChanged = true;
@@ -240,7 +233,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         const finalData = recalculateStats(playerData);
         setPersonaje(finalData);
 
-        if (needsUpdate || wasChanged) {
+        if (needsUpdate) {
             await updatePlayerData(user.uid, finalData);
         }
 
@@ -473,7 +466,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             }));
 
         } else {
-            // Restore HP after losing
              updatePersonaje(p => ({ ...p, statsDerivadas: {...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax }}));
         }
     }
@@ -538,17 +530,3 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </div>
   );
 }
-
-    
-
-
-
-
-
-
-
-    
-
-    
-
-
