@@ -145,7 +145,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const { toast } = useToast();
   const [personaje, setPersonaje] = useState<Personaje | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [equipmentBonuses, setEquipmentBonuses] = useState<EquipmentBonuses>({});
+  const [equipmentBonuses, setEquipmentBonuses] = useState<EquipmentBonuses>({
+    fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
+  });
 
   const [playerForBattle, setPlayerForBattle] = useState<Player | null>(null);
   const [enemy, setEnemy] = useState<Enemy | null>(null);
@@ -487,7 +489,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         case 'character':
             return (
               <CharacterSheet 
-                personaje={personaje} 
+                personaje={personaje}
+                equipmentBonuses={equipmentBonuses}
                 onAttributeIncrease={handleAttributeIncrease}
                 onAvatarChange={handleAvatarChange}
                 onBannerChange={handleBannerChange}

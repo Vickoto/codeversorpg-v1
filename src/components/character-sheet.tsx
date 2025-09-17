@@ -3,7 +3,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Personaje } from '@/lib/types';
+import type { Personaje, EquipmentBonuses } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, Pencil, Shield, Save, Trophy } from 'lucide-react';
@@ -19,6 +19,7 @@ import { EquippedItems } from './equipped-items';
 
 type CharacterSheetProps = {
     personaje: Personaje;
+    equipmentBonuses: EquipmentBonuses;
     onAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
     onAvatarChange: (newUrl: string) => void;
     onBannerChange: (newUrl: string) => void;
@@ -36,7 +37,7 @@ const atributosCanónicos: (keyof Personaje['atributos'])[] = [
     'suerte',
 ];
 
-export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange, onBannerChange, onNameChange, onApodoChange }: CharacterSheetProps) {
+export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncrease, onAvatarChange, onBannerChange, onNameChange, onApodoChange }: CharacterSheetProps) {
   const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
   const energiaPercentage = (personaje.statsDerivadas.energiaActual / personaje.statsDerivadas.energiaMax) * 100;
   const manaPercentage = (personaje.statsDerivadas.manaActual / personaje.statsDerivadas.manaMax) * 100;
@@ -180,7 +181,9 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                             <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-secondary/30">
                             <span className="font-semibold capitalize">{attr}</span>
                             <div className="flex items-center gap-4">
-                                <span className="text-primary font-bold text-lg w-8 text-center">{personaje.atributos[attr]}</span>
+                                <span className="text-primary font-bold text-lg w-8 text-center">
+                                    {(personaje.atributos[attr] || 0) + (equipmentBonuses[attr] || 0)}
+                                </span>
                                 <Button 
                                 size="icon" 
                                 className="size-7" 
