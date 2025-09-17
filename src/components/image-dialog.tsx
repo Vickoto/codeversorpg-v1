@@ -3,13 +3,14 @@
 
 import { useState, useRef } from 'react';
 import { useAuth } from './auth-provider';
-import { uploadFile } from '@/app/actions';
+import { getSignedUploadUrl } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from './ui/button';
 import { DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Input } from './ui/input';
 import { Loader2, Upload, Send } from 'lucide-react';
 import Image from 'next/image';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 type ImageGenerationDialogProps = {
     title: string;
@@ -33,14 +34,7 @@ export const ImageGenerationDialog = ({
     const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
       if (file) {
-        if (file.size > 8 * 1024 * 1024) { // 8MB limit
-            toast({
-                variant: 'destructive',
-                title: 'Archivo demasiado grande',
-                description: 'Por favor, selecciona una imagen de menos de 8MB.',
-            });
-            return;
-        }
+        // No necesitamos límite aquí ya que la subida es directa
         setSelectedFile(file);
         setPreviewUrl(URL.createObjectURL(file));
       }
@@ -54,27 +48,47 @@ export const ImageGenerationDialog = ({
         if (!selectedFile || !user) return;
 
         setIsUploading(true);
-        const reader = new FileReader();
-        reader.onload = async (loadEvent) => {
-            const base64 = loadEvent.target?.result as string;
-            if (base64) {
-                const uploadResult = await uploadFile({ file: base64, fileType: selectedFile.type, userId: user.uid, fileName });
-                if (uploadResult.success && uploadResult.data) {
-                    onImageReady(uploadResult.data.url);
-                    toast({ title: '¡Imagen subida!', description: 'Tu imagen ha sido guardada.' });
-                } else {
-                    toast({ variant: 'destructive', title: 'Error de subida', description: uploadResult.error });
-                }
+        
+        try {
+            // 1. Obtener la URL firmada desde el servidor
+            const signedUrlResult = await getSignedUploadUrl({
+                fileType: selectedFile.type,
+                userId: user.uid,
+                fileName: fileName
+            });
+
+            if (!signedUrlResult.success || !signedUrlResult.data) {
+                throw new Error(signedUrlResult.error || 'No se pudo obtener la URL de subida.');
             }
+            
+            const { uploadUrl, publicUrl } = signedUrlResult.data;
+
+            // 2. Subir el archivo directamente a R2 desde el cliente
+            const uploadResponse = await fetch(uploadUrl, {
+                method: 'PUT',
+                body: selectedFile,
+                headers: {
+                    'Content-Type': selectedFile.type,
+                },
+            });
+
+            if (!uploadResponse.ok) {
+                throw new Error('La subida del archivo a R2 falló.');
+            }
+
+            // 3. La subida fue exitosa, actualizar la UI
+            onImageReady(publicUrl);
+            toast({ title: '¡Imagen subida!', description: 'Tu imagen ha sido guardada.' });
+
+        } catch (error) {
+            console.error('Upload failed:', error);
+            const errorMessage = error instanceof Error ? error.message : 'Un error desconocido ocurrió.';
+            toast({ variant: 'destructive', title: 'Error de subida', description: errorMessage });
+        } finally {
             setIsUploading(false);
             setSelectedFile(null); 
             setPreviewUrl(null);
-        };
-        reader.onerror = () => {
-            setIsUploading(false);
-            toast({ variant: 'destructive', title: 'Error', description: 'No se pudo leer el archivo.' });
         }
-        reader.readAsDataURL(selectedFile);
     };
 
     return (
@@ -83,13 +97,16 @@ export const ImageGenerationDialog = ({
                 <DialogTitle>{title}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">
-                    Selecciona una imagen de tu dispositivo para usarla como tu nuevo {fileName === 'avatar.png' ? 'avatar' : 'banner'}.
-                </p>
+                <Alert>
+                  <AlertTitle>Modo de Subida Directa</AlertTitle>
+                  <AlertDescription>
+                    Selecciona una imagen de tu dispositivo. La subida se realizará directamente al almacenamiento para máxima velocidad.
+                  </AlertDescription>
+                </Alert>
 
                 {previewUrl && (
                     <div className="relative w-full aspect-video rounded-md overflow-hidden border">
-                        <Image src={previewUrl} alt="Vista previa" layout="fill" objectFit="contain" />
+                        <Image src={previewUrl} alt="Vista previa" fill objectFit="contain" />
                     </div>
                 )}
                 
