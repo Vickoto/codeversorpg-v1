@@ -111,6 +111,7 @@ export type Personaje = {
   haRecibidoEquipoNovato: boolean;
   haRecibidoPaqueteNovato: boolean;
   haVistoIntro: boolean;
+  haVistoGuiaHub: boolean;
 };
 
 export type EquipmentBonuses = {

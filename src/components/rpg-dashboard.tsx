@@ -22,6 +22,7 @@ import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/c
 import { HIERBA_COMUN, PIEL_LOBO } from '@/lib/data/items/materials';
 import { GameIntroduction } from './game-introduction';
 import { AnimatePresence, motion } from 'framer-motion';
+import { WelcomeGuide } from './welcome-guide';
 
 const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseAtributos = {
@@ -74,6 +75,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null): Person
     haRecibidoEquipoNovato: false,
     haRecibidoPaqueteNovato: false,
     haVistoIntro: false,
+    haVistoGuiaHub: false,
   };
 };
 
@@ -214,6 +216,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         wasChanged = true;
     }
 
+    if (sanitizedData.haVistoGuiaHub === undefined) {
+        sanitizedData.haVistoGuiaHub = false;
+        wasChanged = true;
+    }
+
     const uniqueIds = new Set<string>();
     const newEquipamiento: EquipmentItem[] = [];
     const newOtro: EquipmentItem[] = [...sanitizedData.inventario.otro];
@@ -346,6 +353,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const handleIntroComplete = () => {
     updatePersonaje(p => ({ ...p, haVistoIntro: true }));
     setShowIntro(false);
+  };
+
+  const handleGuideComplete = () => {
+    updatePersonaje(p => ({ ...p, haVistoGuiaHub: true }));
   };
 
   const handleDropNoviceGear = () => {
@@ -637,7 +648,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         case 'equipment':
             return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
         case 'hub':
-            return <GameHub />;
+            return (
+                <>
+                    <GameHub />
+                    {!personaje.haVistoGuiaHub && (
+                        <WelcomeGuide onGuideComplete={handleGuideComplete} />
+                    )}
+                </>
+            );
         case 'inventory':
             return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} />;
         case 'battle':

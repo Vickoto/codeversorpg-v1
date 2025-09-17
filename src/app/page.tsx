@@ -20,7 +20,7 @@ export default function Home() {
 
   return (
     <main>
-      {user ? <RpgDashboard view="battle" /> : <LoginPage />}
+      {user ? <RpgDashboard view="hub" /> : <LoginPage />}
     </main>
   );
 }
