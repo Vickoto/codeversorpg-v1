@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useMemo } from 'react';
@@ -36,6 +37,7 @@ const descriptions: Record<string, { title: string, description: string }> = {
     probCritico: { title: 'Prob. de Crítico', description: 'La probabilidad de que tu ataque sea un golpe crítico, infligiendo daño masivo. Calculado a partir de tu Destreza y Suerte.' },
     dañoCritico: { title: 'Daño Crítico', description: 'El multiplicador de daño aplicado en un golpe crítico. Calculado a partir de tu Destreza.' },
     velocidadAtaque: { title: 'Velocidad de Ataque', description: 'Afecta la frecuencia de tus ataques en combate. Calculado a partir de tu Agilidad.' },
+    pasos: { title: 'Pasos', description: 'Determina la distancia de movimiento en el mapa del mundo. Calculado: 1 + piso(Agilidad Total / 15).' },
 };
 
 
@@ -57,11 +59,6 @@ export function CharacterStatusModal({ personaje }: { personaje: Personaje }) {
 
         const parseStat = (value: string | undefined): number => {
             if (!value) return 0;
-            // Maneja rangos como '3-5', tomando el promedio.
-            if (value.includes('-')) {
-                const parts = value.split('-').map(part => parseInt(part, 10));
-                return (parts[0] + parts[1]) / 2;
-            }
             return parseInt(value.replace('+', ''), 10) || 0;
         }
 
@@ -192,6 +189,14 @@ export function CharacterStatusModal({ personaje }: { personaje: Personaje }) {
                                     <TooltipContent><p className="font-bold text-base">{descriptions.velocidadAtaque.title}</p><p>{descriptions.velocidadAtaque.description}</p></TooltipContent>
                                 </Tooltip>
                                 <span className="font-mono font-bold">{(personaje.statsDerivadas.velocidadAtaque || 1.0).toFixed(2)}</span>
+                            </div>
+                             <Separator className="my-2" />
+                             <div className="flex justify-between text-sm">
+                                <Tooltip>
+                                    <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Pasos <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
+                                    <TooltipContent><p className="font-bold text-base">{descriptions.pasos.title}</p><p>{descriptions.pasos.description}</p></TooltipContent>
+                                </Tooltip>
+                                <span className="font-mono font-bold">{personaje.statsDerivadas.pasos}</span>
                             </div>
                         </div>
                     </div>

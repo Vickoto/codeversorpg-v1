@@ -81,6 +81,7 @@ export type Personaje = {
     velocidadAtaque: number;
     probCritico: number;
     dañoCritico: number; // Porcentaje, ej: 150
+    pasos: number;
   };
   equipo: {
     cabeza: EquipmentItem | null;
@@ -110,6 +111,7 @@ export type Personaje = {
   imageHint: string;
   haRecibidoEquipoNovato: boolean;
 };
+
 
 
 

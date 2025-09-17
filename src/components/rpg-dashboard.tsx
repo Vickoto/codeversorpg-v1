@@ -41,6 +41,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
     precision: 95, evasion: 5,
     velocidadAtaque: 1.0,
     probCritico: 5, dañoCritico: 150,
+    pasos: 1,
   },
   equipo: {
     cabeza: null,
@@ -121,14 +122,14 @@ const recalculateStats = (personaje: Personaje): Personaje => {
     if (newPersonaje.statsDerivadas.hpActual > newPersonaje.statsDerivadas.hpMax) {
         newPersonaje.statsDerivadas.hpActual = newPersonaje.statsDerivadas.hpMax;
     }
-    newPersonaje.statsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5) + (totalAtributos.sabiduria * 5);
+    newPersonaje.statsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5);
     newPersonaje.statsDerivadas.energiaMax = 90 + (totalAtributos.constitucion * 10);
 
     newPersonaje.statsDerivadas.ataqueFisico = 5 + Math.floor(totalAtributos.fuerza * 1.5);
     newPersonaje.statsDerivadas.ataqueMagico = 5 + Math.floor(totalAtributos.inteligencia * 1.5);
     
     newPersonaje.statsDerivadas.defensaFisica = Math.floor(totalAtributos.constitucion * 0.5) + bonuses.defensaFisica;
-    newPersonaje.statsDerivadas.defensaMagica = Math.floor(totalAtributos.inteligencia * 0.5) + bonuses.defensaMagica;
+    newPersonaje.statsDerivadas.defensaMagica = Math.floor(totalAtributos.inteligencia * 0.5);
 
     newPersonaje.statsDerivadas.precision = 90 + Math.floor(totalAtributos.destreza * 0.5);
     newPersonaje.statsDerivadas.evasion = 5 + Math.floor(totalAtributos.agilidad * 0.25);
@@ -137,6 +138,7 @@ const recalculateStats = (personaje: Personaje): Personaje => {
     newPersonaje.statsDerivadas.dañoCritico = 150 + Math.floor(totalAtributos.destreza * 0.5);
 
     newPersonaje.statsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
+    newPersonaje.statsDerivadas.pasos = 1 + Math.floor(totalAtributos.agilidad / 15);
 
     return newPersonaje;
 };
