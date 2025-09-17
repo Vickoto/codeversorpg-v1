@@ -69,7 +69,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 ### 3.4. Encuentros Aleatorios: Cofres del Tesoro
 - **Aparición:** Al viajar por el mapa, existe la posibilidad de encontrar un cofre del tesoro. Esto se determinará tras un número aleatorio de **pasos (entre 3 y 30)**.
 - **Reinicio del Contador:** Una vez que se encuentra un cofre, el contador de pasos para el siguiente cofre se reinicia con un nuevo valor aleatorio.
-- **Recompensas Escalables:** Los cofres contendrán **Mapples** y un **ítem de rango aleatorio**. La calidad y cantidad de estas recompensas aumentará en función del número de pasos que se necesitaron para encontrar el cofre (a más pasos, mejor botín).
+- **Recompensas Escalables:** Los cofres contendrán **Codex** y un **ítem de rango aleatorio**. La calidad y cantidad de estas recompensas aumentará en función del número de pasos que se necesitaron para encontrar el cofre (a más pasos, mejor botín).
 - **Comerciabilidad:** Todos los ítems obtenidos de los cofres son comerciables y pueden ser vendidos a los NPCs.
 
 ### 3.5. Ciudades y Pueblos
@@ -79,7 +79,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Iglesia:** Servirá como punto de curación para estados alterados y como punto de guardado y reaparición.
 - **Herbalista del Código (Tienda):** Venderá consumibles como pociones, antídotos, "Alas de Resurrección" y "TP a la Iglesia".
 - **Armería (Tienda):** Venderá armas y armaduras. El inventario se desbloqueará según el nivel del personaje y tendrá equipo restringido por clase y equipo universal.
-- **Refinador (NPC):** Un PNJ que podrá mejorar el equipo a cambio de Mapples y con un requisito de nivel.
+- **Refinador (NPC):** Un PNJ que podrá mejorar el equipo a cambio de Codex y con un requisito de nivel.
 
 ### 3.6. Sistema de Muerte
 - El daño por turno de estados como "Veneno" o "Quemadura" se aplicará con cada "paso" en el mapa de viaje.
@@ -122,6 +122,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
     - **Mini-Jefes:** Otorgan el doble de XP que un monstruo normal de su nivel.
     - **Jefes de Zona/Capítulo:** Otorgan una cantidad significativamente mayor de XP, a menudo suficiente para garantizar una subida de nivel.
     - **Misiones:** Otorgan cantidades fijas y sustanciales de XP al ser completadas, siendo la fuente principal de progresión.
+- **Nota de Forjado (¡CRÍTICA!):** Todos los cálculos matemáticos (XP, daño, estadísticas, etc.) deben realizarse utilizando tipos de datos **numéricos (`number`)**. Bajo ninguna circunstancia se debe concatenar o manipular `strings` para operaciones matemáticas, para prevenir la recurrencia de errores de lógica pasados.
 
 ### 5.2. Sistema de Puntos de Poder (PP)
 - **Coste de Habilidad:** En lugar de un sistema de Maná unificado, cada habilidad tendrá su propio contador de **Puntos de Poder (PP)**.
