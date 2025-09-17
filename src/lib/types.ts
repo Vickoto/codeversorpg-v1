@@ -110,6 +110,7 @@ export type Personaje = {
   imageHint: string;
   haRecibidoEquipoNovato: boolean;
   haRecibidoPaqueteNovato: boolean;
+  haVistoIntro: boolean;
 };
 
 export type EquipmentBonuses = {

@@ -20,6 +20,8 @@ import { useToast } from '@/hooks/use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
 import { HIERBA_COMUN, PIEL_LOBO } from '@/lib/data/items/materials';
+import { GameIntroduction } from './game-introduction';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseAtributos = {
@@ -71,6 +73,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null): Person
     imageHint: "human mage",
     haRecibidoEquipoNovato: false,
     haRecibidoPaqueteNovato: false,
+    haVistoIntro: false,
   };
 };
 
@@ -149,6 +152,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const { toast } = useToast();
   const [personaje, setPersonaje] = useState<Personaje | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [showIntro, setShowIntro] = useState(false);
+
   const [equipmentBonuses, setEquipmentBonuses] = useState<EquipmentBonuses>({
     fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
   });
@@ -204,6 +209,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         wasChanged = true;
     }
 
+    if (sanitizedData.haVistoIntro === undefined) {
+        sanitizedData.haVistoIntro = false;
+        wasChanged = true;
+    }
+
     const uniqueIds = new Set<string>();
     const newEquipamiento: EquipmentItem[] = [];
     const newOtro: EquipmentItem[] = [...sanitizedData.inventario.otro];
@@ -249,6 +259,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             playerData = sanitizedData;
             needsUpdate = true;
         }
+
+        setShowIntro(!playerData.haVistoIntro);
 
         const finalData = updateAndRecalculate(playerData);
         setPersonaje(finalData);
@@ -330,6 +342,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const handleBannerChange = (newUrl: string) => {
     updatePersonaje(p => ({ ...p, bannerUrl: newUrl }));
   }
+
+  const handleIntroComplete = () => {
+    updatePersonaje(p => ({ ...p, haVistoIntro: true }));
+    setShowIntro(false);
+  };
 
   const handleDropNoviceGear = () => {
     let sideEffect: (() => void) | undefined;
@@ -603,7 +620,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     );
   }
 
-
   const renderView = () => {
     switch(view) {
         case 'character':
@@ -640,17 +656,27 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <Header 
-        personaje={personaje}
-        onNameChange={handleNameChange}
-        onApodoChange={handleApodoChange}
-        onAvatarChange={handleAvatarChange}
-        onBannerChange={handleBannerChange}
-      />
-      <main className="container mx-auto p-4 md:p-8 flex-grow">
-        {renderView()}
-      </main>
-    </div>
+    <>
+      <AnimatePresence>
+        {showIntro && <GameIntroduction onIntroComplete={handleIntroComplete} />}
+      </AnimatePresence>
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: showIntro ? 0 : 1 }}
+        transition={{ duration: 0.5, delay: showIntro ? 0 : 0.5 }}
+        className="flex flex-col min-h-screen"
+      >
+        <Header 
+          personaje={personaje}
+          onNameChange={handleNameChange}
+          onApodoChange={handleApodoChange}
+          onAvatarChange={handleAvatarChange}
+          onBannerChange={handleBannerChange}
+        />
+        <main className="container mx-auto p-4 md:p-8 flex-grow">
+          {renderView()}
+        </main>
+      </motion.div>
+    </>
   );
 }
