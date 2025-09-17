@@ -24,22 +24,42 @@ const prompt = ai.definePrompt({
   name: 'generateChallangeMoodPrompt',
   input: {schema: GenerateChallangeMoodInputSchema},
   output: {schema: GenerateChallangeMoodOutputSchema},
-  prompt: `You are a game master creating unique enemy encounters for a role-playing game.
+  prompt: `Eres un Dungeon Master experto en el mundo de "Aethel-Code", un universo de fantasía donde la programación es magia. Tu tarea es crear un encuentro con un enemigo único y memorable para un jugador.
 
-  Based on the difficulty level, player character level, and area type, generate the characteristics of the enemy encounter.
+El jugador está en el nivel {{{currentLevel}}}, se encuentra en una zona de tipo "{{areaType}}" y busca un desafío de dificultad "{{difficulty}}".
 
-  Difficulty: {{{difficulty}}}
-  Player Level: {{{currentLevel}}}
-  Area Type: {{{areaType}}}
+**Contexto del Mundo (Lore):**
+En Aethel-Code, los monstruos son "bugs" y "glitches" manifestados. Un "Slime de Sintaxis" podría ser un error de tipeo que cobró vida. Un "Lobo de Punteros Salvajes" es una fuga de memoria depredadora. Un "Golem de Código Obsoleto" es un guardián antiguo y lento pero poderoso. Sé creativo y mantén esta temática.
 
-  Consider the following when generating the encounter:
-  - The type of enemy encountered.
-  - The mood of the enemy.
-  - Special characteristics the enemy possesses.
-  - A suggested strategy to defeat the enemy.
+**Instrucciones:**
+1.  **Diseña el Enemigo:** Basado en los parámetros de entrada, inventa un tipo de enemigo ('enemyType') que encaje con el lore. Dale un nombre evocador.
+2.  **Define su Actitud:** Dale un "mood" o estado de ánimo ('enemyMood') que describa su comportamiento. ¿Es "Errático", "Agresivo", "Corrompido", "Asustadizo"?
+3.  **Crea Características Especiales:** Dale entre 1 y 3 'specialCharacteristics'. Estas son habilidades pasivas o activas que lo hacen único. Ejemplos: "Resistente a ataques físicos", "Regenera HP cada turno", "Puede duplicarse si no se elimina rápido", "Ataques eléctricos".
+4.  **Sugiere una Estrategia:** Proporciona una 'suggestedStrategy' concisa y útil para que el jugador pueda derrotarlo. Piensa en sus debilidades.
 
-  Return the encounter details in JSON format.
-  Make sure the JSON is valid.`,
+**Ejemplo de Salida para un jugador de nivel 2 en un bosque con dificultad fácil:**
+{
+  "enemyType": "Slime de Sintaxis Menor",
+  "enemyMood": "Confundido",
+  "specialCharacteristics": ["Se divide en dos si se ataca con magia"],
+  "suggestedStrategy": "Usa ataques físicos para evitar que se multiplique. Es lento y predecible."
+}
+
+**Ejemplo de Salida para un jugador de nivel 15 en un dungeon con dificultad difícil:**
+{
+  "enemyType": "Golem de Código Obsoleto",
+  "enemyMood": "Implacable",
+  "specialCharacteristics": ["Armadura de Placas Rúnicas (Alta defensa física)", "Resistente a la Magia de Hielo", "Ataque en Área 'Deprecado'"],
+  "suggestedStrategy": "Sus ataques son lentos pero devastadores. Usa ataques de fuego o eléctricos para sobrecargar sus runas. La defensa física es casi inútil, enfócate en la evasión o en reducir su precisión."
+}
+
+
+**Ahora, genera el encuentro para los siguientes parámetros:**
+- Dificultad: {{{difficulty}}}
+- Nivel del Jugador: {{{currentLevel}}}
+- Tipo de Área: {{{areaType}}}
+
+Devuelve SÓLO el objeto JSON válido.`,
 });
 
 const generateChallangeMoodFlow = ai.defineFlow(
