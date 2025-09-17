@@ -654,18 +654,21 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             const loot: (InventoryItem | EquipmentItem)[] = [];
             const lootMessages: string[] = [];
 
-            if (Math.random() < 0.8) {
-                loot.push({ ...PIEL_LOBO, cantidad: 1 });
+            if (Math.random() < 0.8) { // 80%
+                const existing = loot.find(i => i.id === PIEL_LOBO.id) as InventoryItem | undefined;
+                if(existing) existing.cantidad++; else loot.push({ ...PIEL_LOBO, cantidad: 1 });
                 lootMessages.push(PIEL_LOBO.nombre);
             }
-            if (Math.random() < 0.7) {
-                loot.push({ ...POCION_CURACION_PEQUENA, cantidad: 1 });
+            if (Math.random() < 0.7) { // 70%
+                const existing = loot.find(i => i.id === POCION_CURACION_PEQUENA.id) as InventoryItem | undefined;
+                if(existing) existing.cantidad++; else loot.push({ ...POCION_CURACION_PEQUENA, cantidad: 1 });
                 lootMessages.push(POCION_CURACION_PEQUENA.nombre);
             }
-            if (Math.random() < 0.6) {
+            if (Math.random() < 0.6) { // 60%
                 loot.push(NOVICE_DAGGER);
                 lootMessages.push(NOVICE_DAGGER.nombre);
             }
+
 
             const newLogro = LOGROS.PRIMERA_VICTORIA.id;
             let sideEffect: (() => void) | undefined;
