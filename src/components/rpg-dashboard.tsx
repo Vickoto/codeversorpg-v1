@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -176,8 +175,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         sideEffect();
     }
   }, []);
+  
+  const updateAndRecalculate = useCallback((p: Personaje): Personaje => {
+    const { stats, bonuses } = recalculateStats(p);
+    setEquipmentBonuses(bonuses);
+    return { ...p, statsDerivadas: stats };
+  }, []);
 
-  const sanitizeAndCleanupInventory = (playerData: Personaje): { sanitizedData: Personaje, wasChanged: boolean } => {
+  const sanitizeAndCleanupInventory = useCallback((playerData: Personaje): { sanitizedData: Personaje, wasChanged: boolean } => {
     let wasChanged = false;
     
     const sanitizedData = JSON.parse(JSON.stringify(playerData));
@@ -253,12 +258,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
 
     return { sanitizedData, wasChanged };
-  }
-  
-  const updateAndRecalculate = useCallback((p: Personaje): Personaje => {
-    const { stats, bonuses } = recalculateStats(p);
-    setEquipmentBonuses(bonuses);
-    return { ...p, statsDerivadas: stats };
   }, []);
 
   useEffect(() => {
@@ -287,7 +286,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         const finalData = updateAndRecalculate(playerData);
         setPersonaje(finalData);
 
-        if (isTrainingMode) {
+        if (view === 'training') {
           setTrainingPersonaje(JSON.parse(JSON.stringify(finalData)));
         }
 
@@ -301,10 +300,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       }
     }
     loadPlayerData();
-  }, [user, view, updateAndRecalculate, isTrainingMode]);
+  }, [user, view, updateAndRecalculate, sanitizeAndCleanupInventory]);
   
   const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Personaje), sideEffect?: () => void) => {
-    const updater = (prevPersonaje: Personaje | null) => {
+    const updater = (prevPersonaje: Personaje | null): Personaje | null => {
         if (!prevPersonaje) return null;
         let newPersonajeState = typeof updatedData === 'function' ? updatedData(prevPersonaje) : { ...prevPersonaje, ...updatedData };
         newPersonajeState = updateAndRecalculate(newPersonajeState);
@@ -822,3 +821,5 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </>
   );
 }
+
+    
