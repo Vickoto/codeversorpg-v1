@@ -4,9 +4,15 @@
 import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FlaskConical, Gem, KeyRound, Inbox, Package } from 'lucide-react';
+import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
+import { Button } from './ui/button';
+
+type InventoryHubProps = {
+    personaje: Personaje;
+    onDropNovicePack: () => void;
+};
 
 const EquipmentListItem = ({ item }: { item: EquipmentItem }) => (
     <div className="flex justify-between items-center p-2 rounded-md bg-secondary/20 hover:bg-secondary/40">
@@ -22,12 +28,22 @@ const EquipmentListItem = ({ item }: { item: EquipmentItem }) => (
 );
 
 
-export function InventoryHub({ personaje }: InventoryHubProps) {
+export function InventoryHub({ personaje, onDropNovicePack }: InventoryHubProps) {
   return (
     <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
       <CardHeader>
-        <CardTitle className="text-3xl text-glow-primary">Bolsa del Aventurero</CardTitle>
-        <CardDescription>Tus posesiones, tesoros y herramientas.</CardDescription>
+        <div className="flex justify-between items-start">
+            <div>
+                <CardTitle className="text-3xl text-glow-primary">Bolsa del Aventurero</CardTitle>
+                <CardDescription>Tus posesiones, tesoros y herramientas.</CardDescription>
+            </div>
+            {!personaje.haRecibidoPaqueteNovato && (
+                <Button onClick={onDropNovicePack}>
+                    <Gift className="mr-2"/>
+                    Reclamar Paquete de Novato
+                </Button>
+            )}
+        </div>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="consumibles" className="w-full">
@@ -39,19 +55,49 @@ export function InventoryHub({ personaje }: InventoryHubProps) {
           </TabsList>
           
           <TabsContent value="consumibles">
-            <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
-                <Inbox className="size-16 text-muted-foreground" />
-                <h3 className="mt-4 text-xl font-semibold">Bolsa de Consumibles Vacía</h3>
-                <p className="mt-2 text-muted-foreground">Aquí aparecerán tus pociones, elixires y otros ítems de un solo uso.</p>
-            </div>
+            {personaje.inventario.consumibles.length > 0 ? (
+                <ScrollArea className="h-[40vh] p-4 border-2 border-dashed border-secondary rounded-lg">
+                    <div className="space-y-2">
+                        {personaje.inventario.consumibles.map(item => (
+                             <div key={item.id} className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
+                                <div>
+                                    <p className="font-semibold">{item.nombre} (x{item.cantidad})</p>
+                                    <p className="text-xs text-muted-foreground">{item.descripcion}</p>
+                                </div>
+                             </div>
+                        ))}
+                    </div>
+                </ScrollArea>
+            ) : (
+                <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
+                    <Inbox className="size-16 text-muted-foreground" />
+                    <h3 className="mt-4 text-xl font-semibold">Bolsa de Consumibles Vacía</h3>
+                    <p className="mt-2 text-muted-foreground">Aquí aparecerán tus pociones, elixires y otros ítems de un solo uso.</p>
+                </div>
+            )}
           </TabsContent>
 
           <TabsContent value="materiales">
-            <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
-                <Inbox className="size-16 text-muted-foreground" />
-                <h3 className="mt-4 text-xl font-semibold">Bolsa de Materiales Vacía</h3>
-                <p className="mt-2 text-muted-foreground">Aquí aparecerán los drops de monstruos, minerales y otros componentes de crafteo.</p>
-            </div>
+             {personaje.inventario.materiales.length > 0 ? (
+                <ScrollArea className="h-[40vh] p-4 border-2 border-dashed border-secondary rounded-lg">
+                    <div className="space-y-2">
+                        {personaje.inventario.materiales.map(item => (
+                             <div key={item.id} className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
+                                <div>
+                                    <p className="font-semibold">{item.nombre} (x{item.cantidad})</p>
+                                    <p className="text-xs text-muted-foreground">{item.descripcion}</p>
+                                </div>
+                             </div>
+                        ))}
+                    </div>
+                </ScrollArea>
+            ) : (
+                <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
+                    <Inbox className="size-16 text-muted-foreground" />
+                    <h3 className="mt-4 text-xl font-semibold">Bolsa de Materiales Vacía</h3>
+                    <p className="mt-2 text-muted-foreground">Aquí aparecerán los drops de monstruos, minerales y otros componentes de crafteo.</p>
+                </div>
+            )}
           </TabsContent>
 
           <TabsContent value="objetosClave">

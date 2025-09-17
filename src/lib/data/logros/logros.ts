@@ -29,4 +29,19 @@ export const LOGROS: Record<string, Logro> = {
     nombre: 'Golpe de Suerte',
     descripcion: 'Has asestado tu primer golpe crítico.',
   },
+  PRIMER_PUNTO_ASIGNADO: {
+    id: 'PRIMER_PUNTO_ASIGNADO',
+    nombre: 'Forjando el Destino',
+    descripcion: 'Has asignado tu primer punto de atributo.',
+  },
+  PRIMER_EQUIPO: {
+    id: 'PRIMER_EQUIPO',
+    nombre: 'Primeros Pasos del Héroe',
+    descripcion: 'Has equipado tu primer objeto.',
+  },
+  PAQUETE_NOVATO_RECLAMADO: {
+    id: 'PAQUETE_NOVATO_RECLAMADO',
+    nombre: 'Kit de Supervivencia',
+    descripcion: 'Has reclamado tu paquete de supervivencia para novatos.',
+  },
 };

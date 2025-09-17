@@ -109,6 +109,7 @@ export type Personaje = {
   bannerUrl: string;
   imageHint: string;
   haRecibidoEquipoNovato: boolean;
+  haRecibidoPaqueteNovato: boolean;
 };
 
 export type EquipmentBonuses = {
