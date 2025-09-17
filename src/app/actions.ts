@@ -50,7 +50,8 @@ export async function uploadFile({ file, fileType, userId, fileName }: { file: s
         })
     );
 
-    const publicUrl = `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL}/${key}`;
+    // Construct the public URL correctly
+    const publicUrl = `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL}/${key}?timestamp=${new Date().getTime()}`;
     return { success: true, data: { url: publicUrl } };
   } catch (error) {
     console.error('Error uploading file:', error);

@@ -3,14 +3,13 @@
 
 import { useState, useRef } from 'react';
 import { useAuth } from './auth-provider';
-import { generateImageAction, uploadFile } from '@/app/actions';
+import { uploadFile } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from './ui/button';
 import { DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { Textarea } from './ui/textarea';
-import { Separator } from './ui/separator';
 import { Input } from './ui/input';
-import { Loader2, Sparkles, Upload, Send } from 'lucide-react';
+import { Loader2, Upload, Send } from 'lucide-react';
+import Image from 'next/image';
 
 type ImageGenerationDialogProps = {
     title: string;
@@ -23,74 +22,32 @@ export const ImageGenerationDialog = ({
     onImageReady,
     fileName
 } : ImageGenerationDialogProps) => {
-    const [prompt, setPrompt] = useState('');
-    const [isGenerating, setIsGenerating] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { user } = useAuth();
 
-    const handleGenerate = async () => {
-        if (!prompt || !user) return;
-        setIsGenerating(true);
-        setIsUploading(true); // Lock all buttons
-    
-        try {
-            // 1. Generate Image and get Data URI
-            const generationResult = await generateImageAction({ prompt });
-            if (!generationResult.success || !generationResult.data) {
-                throw new Error(generationResult.error || 'La generación de imagen falló.');
-            }
-            const imageDataUri = generationResult.data.imageUrl;
-    
-            // 2. Upload the Data URI to R2
-            const uploadResult = await uploadFile({ 
-                file: imageDataUri, 
-                fileType: 'image/png', 
-                userId: user.uid, 
-                fileName 
-            });
-    
-            if (!uploadResult.success || !uploadResult.data) {
-                throw new Error(uploadResult.error || 'La subida del archivo falló.');
-            }
-    
-            // 3. Update the UI
-            onImageReady(uploadResult.data.url);
-            toast({ title: '¡Imagen generada y guardada!', description: 'Tu nueva imagen ha sido creada.' });
-    
-        } catch (error: any) {
-            toast({ variant: 'destructive', title: 'Error en el proceso', description: error.message });
-        } finally {
-            setIsGenerating(false);
-            setIsUploading(false);
-        }
-    };
-    
     const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
       if (file) {
-        // Validate file size (e.g., 5MB limit)
-        if (file.size > 5 * 1024 * 1024) {
+        if (file.size > 8 * 1024 * 1024) { // 8MB limit
             toast({
                 variant: 'destructive',
                 title: 'Archivo demasiado grande',
-                description: 'Por favor, selecciona una imagen de menos de 5MB.',
+                description: 'Por favor, selecciona una imagen de menos de 8MB.',
             });
             return;
         }
         setSelectedFile(file);
+        setPreviewUrl(URL.createObjectURL(file));
       }
     };
 
     const handleUploadClick = () => {
-        if (selectedFile) {
-            handleUploadConfirm();
-        } else {
-            fileInputRef.current?.click();
-        }
+        fileInputRef.current?.click();
     };
     
     const handleUploadConfirm = async () => {
@@ -111,7 +68,12 @@ export const ImageGenerationDialog = ({
             }
             setIsUploading(false);
             setSelectedFile(null); 
+            setPreviewUrl(null);
         };
+        reader.onerror = () => {
+            setIsUploading(false);
+            toast({ variant: 'destructive', title: 'Error', description: 'No se pudo leer el archivo.' });
+        }
         reader.readAsDataURL(selectedFile);
     };
 
@@ -122,49 +84,46 @@ export const ImageGenerationDialog = ({
             </DialogHeader>
             <div className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                    Describe la imagen que quieres generar. La IA la creará en un estilo pixel art.
+                    Selecciona una imagen de tu dispositivo para usarla como tu nuevo {fileName === 'avatar.png' ? 'avatar' : 'banner'}.
                 </p>
-                <Textarea 
-                    placeholder="Ej: un guerrero con armadura brillante, un paisaje de fantasía..."
-                    value={prompt}
-                    onChange={(e) => setPrompt(e.target.value)}
-                    disabled={isGenerating || isUploading}
+
+                {previewUrl && (
+                    <div className="relative w-full aspect-video rounded-md overflow-hidden border">
+                        <Image src={previewUrl} alt="Vista previa" layout="fill" objectFit="contain" />
+                    </div>
+                )}
+                
+                <Input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileSelect}
+                    className="hidden"
+                    accept="image/png, image/jpeg, image/gif, image/webp"
+                    disabled={isUploading}
                 />
-                 <Button onClick={handleGenerate} disabled={isGenerating || isUploading || !prompt || !user} className="w-full">
-                    {isGenerating ? <Loader2 className="mr-2 animate-spin" /> : <Sparkles className="mr-2" />}
-                    Generar con IA
-                </Button>
+
+                {!selectedFile && (
+                    <Button onClick={handleUploadClick} variant="outline" className="w-full" disabled={isUploading}>
+                        <Upload className="mr-2" />
+                        Seleccionar Archivo
+                    </Button>
+                )}
+              
+                {selectedFile && (
+                    <Button onClick={handleUploadConfirm} className="w-full" disabled={isUploading}>
+                        {isUploading ? (
+                            <Loader2 className="mr-2 animate-spin" />
+                        ) : (
+                            <Send className="mr-2" />
+                        )}
+                        Confirmar Subida de "{selectedFile.name}"
+                    </Button>
+                )}
             </div>
             
-            <div className="flex items-center gap-4">
-              <Separator className="flex-1" />
-              <span className="text-xs text-muted-foreground">O</span>
-              <Separator className="flex-1" />
-            </div>
-
-            <div>
-              <Input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileSelect}
-                className="hidden"
-                accept="image/png, image/jpeg, image/gif, image/webp"
-                disabled={isUploading || isGenerating}
-              />
-              <Button onClick={handleUploadClick} variant={selectedFile ? "default" : "outline"} className="w-full" disabled={isUploading || isGenerating}>
-                 {isUploading && !isGenerating ? (
-                    <Loader2 className="mr-2 animate-spin" />
-                 ) : selectedFile ? (
-                    <><Send className="mr-2" />Confirmar Subida ({selectedFile.name})</>
-                 ) : (
-                    <><Upload className="mr-2" />Subir un Archivo</>
-                 )}
-              </Button>
-            </div>
-
             <DialogFooter>
                 <DialogClose asChild>
-                    <Button variant="ghost" disabled={isUploading || isGenerating}>Cerrar</Button>
+                    <Button variant="ghost" disabled={isUploading}>Cerrar</Button>
                 </DialogClose>
             </DialogFooter>
         </DialogContent>
