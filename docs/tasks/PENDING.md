@@ -20,7 +20,8 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 - [ ] **9. Las Misiones de Clase:** Diseñar las misiones para la especialización de clase, disponibles al nivel 10.
 - [ ] **10. El Mundo Interactivo:** Crear los sistemas para NPCs, diálogos con opciones y tiendas.
 - [ ] **11. La Arena de Ecos (PvP Asíncrono):** Construir la arena para combates contra "sombras" de otros jugadores.
+- [ ] **12. El Bestiario del Cronista:** Crear una sección en el Hub para visualizar los monstruos descubiertos, con su lore e ilustraciones.
 
 ### **Fase IV: El Futuro del Codeverso (Expansiones)**
-- [ ] **12. El Abismo del Algoritmo:** Diseñar el concepto para una mazmorra infinita generada proceduralmente.
-- [ ] **13. Mascotas de Código:** Diseñar el sistema de compañeros coleccionables basados en conceptos de programación.
+- [ ] **13. El Abismo del Algoritmo:** Diseñar el concepto para una mazmorra infinita generada proceduralmente.
+- [ ] **14. Mascotas de Código:** Diseñar el sistema de compañeros coleccionables basados en conceptos de programación.
