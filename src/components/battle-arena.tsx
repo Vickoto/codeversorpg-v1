@@ -184,7 +184,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
     <Card className="h-full flex flex-col bg-black/30 backdrop-blur-sm border-white/10">
       <CardContent className="p-2 md:p-4 flex-grow flex flex-col gap-2 min-h-0">
         {/* Character Display Area */}
-        <div className="flex flex-row md:flex-row gap-2 items-center justify-around">
+        <div className="flex flex-col md:flex-row gap-2 items-center justify-around">
           <CharacterCard character={playerState} isPlayer={true} shake={playerShake} />
           <CharacterCard character={enemyState} isPlayer={false} shake={enemyShake} />
         </div>
