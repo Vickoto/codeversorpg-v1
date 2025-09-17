@@ -20,7 +20,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 ### 1.3. Especialización de Clase
 - **Requisito:** Al alcanzar el **Nivel 10**, el jugador desbloqueará el acceso al **Gremio de Aventureros**.
 - **Elección:** En el gremio, se le instará al jugador a elegir entre las **clases avanzadas** y se le guiará para comenzar su **misión de clase** única y temática.
-- **Impacto en Estadísticas:** Al completar la misión y obtener la clase, las estadísticas del personaje se sustituirán por las estadísticas base de la clase elegida. La progresión de estadísticas a partir de este punto será específica de la clase (ej. un Mago ganará más Inteligencia por nivel).
+- **Impacto en Estadísticas y Equipo:** Al completar la misión y obtener la clase, las estadísticas del personaje se sustituirán por las estadísticas base de la clase elegida. Además, el jugador recibirá un **conjunto de equipamiento básico** correspondiente a su nueva clase, proporcionando un punto de partida claro para su nuevo rol. La progresión de estadísticas a partir de este punto será específica de la clase (ej. un Mago ganará más Inteligencia por nivel).
 
 ### 1.4. Lenguaje de Programación
 - **Enfoque Inicial:** El sistema de juego y los desafíos de código se centrarán inicialmente en **Python** por su accesibilidad para principiantes.
