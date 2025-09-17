@@ -114,13 +114,14 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 ## 5. Habilidades y Progresión
 
 ### 5.1. Progresión de Nivel y Experiencia (XP)
-- **Curva de Experiencia:** La cantidad de XP necesaria para subir de nivel aumentará con cada nivel, siguiendo una fórmula balanceada para que la progresión sea constante pero desafiante.
+- **Curva de Experiencia:** La cantidad de XP necesaria para subir de nivel aumentará con cada nivel, siguiendo una fórmula balanceada para que la progresión sea constante pero desafiante (ej. `XP_siguiente_nivel = XP_actual * 1.5`).
 - **Límite de Nivel Inicial:** El nivel máximo inicial será **70**.
 - **Ganancia de XP:**
-    - **Monstruos:** Otorgan XP base según su nivel (ej. Lv 1 = 3 XP, Lv 2 = 6 XP).
+    - **Monstruos Normales:** Otorgan XP base según su nivel (`XP = Nivel del Monstruo * 3`).
+    - **Monstruos de Élite/Agresivos:** Otorgan un 50% de XP adicional.
     - **Mini-Jefes:** Otorgan el doble de XP que un monstruo normal de su nivel.
-    - **Jefes:** Otorgan una cantidad significativamente mayor de XP. Los jefes de zona/mazmorra tendrán un nivel 2-3 niveles superior al de la zona.
-    - **Misiones:** Otorgan cantidades fijas de XP al ser completadas.
+    - **Jefes de Zona/Capítulo:** Otorgan una cantidad significativamente mayor de XP, a menudo suficiente para garantizar una subida de nivel.
+    - **Misiones:** Otorgan cantidades fijas y sustanciales de XP al ser completadas, siendo la fuente principal de progresión.
 
 ### 5.2. Sistema de Puntos de Poder (PP)
 - **Coste de Habilidad:** En lugar de un sistema de Maná unificado, cada habilidad tendrá su propio contador de **Puntos de Poder (PP)**.
@@ -145,7 +146,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
     - **Ejemplo (Guerrero):** Al llegar al nivel 7, se le podría ofrecer elegir entre "Corte Profundo" (una habilidad de daño alto con posible sangrado) o "Muro de Escudos" (una habilidad que aumenta la defensa de todo el grupo por un turno).
     - **Ejemplo (Mago):** Al llegar a nivel 8, podría tener que elegir entre aprender "Lanza de Hielo" (daño y posible congelación) o "Ignición" (daño de fuego por turno).
 - **Decisión Estratégica:** Esta elección es permanente para ese nivel. El jugador debe decidir cómo especializar su personaje basándose en su estilo de juego o necesidades actuales. La habilidad no elegida no estará disponible hasta, quizás, mucho más adelante en el juego a través de un tutor especial o un objeto raro.
-- **Por Tutor:** Además de la elección por nivel, los jugadores podrán visitar a un **Tutor de Habilidades** para aprender habilidades adicionales (posiblemente más genéricas o de utilidad) a cambio de Mapples.
+- **Por Tutor:** Además de la elección por nivel, los jugadores podrán visitar a un **Tutor de Habilidades** para aprender habilidades adicionales (posiblemente más genéricas o de utilidad) a cambio de Codex.
 - **Por Requisitos de Atributos:** Existirá un "pull" de habilidades generales que el jugador podrá desbloquear al alcanzar ciertos requisitos de nivel y de puntos de atributo (ej. Nivel 5, 20 INT, 10 VIT).
 
 ### 5.6. Progresión y Restauración
@@ -165,14 +166,14 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
     3.  **Opción de Rechazo/Posponer:** Permite al jugador declinar la misión o la conversación por el momento, dándole libertad para explorar.
 - **Ramificación de Recompensas:** Las elecciones del jugador (Camino A vs. Camino B) tendrán un impacto real y estratégico. La meta es crear un trueque, no una "decisión correcta".
     - Un camino podría otorgar un **objeto raro** de forma gratuita, ahorrándole al jugador una compra futura.
-    - El camino alternativo podría ofrecer más **Experiencia (XP)** y **Mapples**, acelerando la progresión del personaje en lugar de su equipo.
+    - El camino alternativo podría ofrecer más **Experiencia (XP)** y **Codex**, acelerando la progresión del personaje en lugar de su equipo.
 - **Extensibilidad:** El sistema será diseñado para ser modular, permitiendo añadir más de 3 opciones de diálogo en el futuro para misiones o "DLCs" más complejos.
 
 ## 7. Economía del Juego
 
 ### 7.1. Moneda
-- **Moneda Principal:** La moneda utilizada dentro del modo "Code RPG Verso" será el **"Mapple"**. Esta moneda será independiente de las "Fichas Míticas" del sistema general de Codeverse.
-- **Obtención:** Los Mapples se obtendrán al completar misiones, derrotar monstruos y vender objetos. El valor de los Mapples obtenidos se escalará con el nivel del monstruo o la dificultad de la misión.
+- **Moneda Principal:** La moneda utilizada dentro del modo "Code RPG Verso" será el **"Codex"**. Esta moneda será independiente de las "Fichas Míticas" del sistema general de Codeverse.
+- **Obtención:** Los Codex se obtendrán al completar misiones, derrotar monstruos y vender objetos. El valor de los Codex obtenidos se escalará con el nivel del monstruo o la dificultad de la misión.
 
 ## 8. Sistema de Gremio y Misiones
 
@@ -188,15 +189,15 @@ Esta sección se activa una vez que el jugador completa su línea de historia de
 - **Gestión de Misiones:** El tablón de anuncios del gremio tendrá un sistema para que el jugador entregue las misiones completadas y reciba sus recompensas.
 - **Recompensas de Misión:**
     - XP de Gremio para subir de rango.
-    - Mapples (la moneda del RPG).
-    - Un **ítem comerciable** especial, que puede ser vendido a NPCs específicos (herreros, alquimistas) a cambio de una suma considerable de Mapples.
+    - Codex (la moneda del RPG).
+    - Un **ítem comerciable** especial, que puede ser vendido a NPCs específicos (herreros, alquimistas) a cambio de una suma considerable de Codex.
 
 ### 8.3. Ascenso de Rango
 - **Requisito:** Para ascender al siguiente rango de aventurero, el jugador deberá completar con éxito una **misión de ascenso**.
 - **Misión de Ascenso:** Esta misión consistirá en superar una **mazmorra especial** que culminará en una batalla contra un **jefe de rango**.
 
 ### 8.4. Recompensas de Monstruos (Drops)
-- **Drops Estándar:** Todos los monstruos derrotados otorgarán **XP de personaje** y **Mapples**.
+- **Drops Estándar:** Todos los monstruos derrotados otorgarán **XP de personaje** y **Codex**.
 - **Drops de Objetos:** Existirá una probabilidad de que los monstruos dejen caer objetos. Esta probabilidad se determinará mediante una **tirada de dados simulada** y se verá influenciada por el atributo LUK del jugador.
 - **Tipos de Objetos:**
     - **Objetos Únicos:** Equipamiento o consumibles raros específicos de ese tipo de monstruo.
@@ -215,11 +216,11 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
 - **Monstruo Agresivo:**
     - **Probabilidad de Aparición:** Baja.
     - **Nivel:** Igual al nivel actual del jugador.
-    - **Recompensas:** XP, Mapples y una probabilidad de dropear un ítem aleatorio, todo escalado al nivel del jugador. La calidad del ítem dropeado comienza en "Normal".
+    - **Recompensas:** XP, Codex y una probabilidad de dropear un ítem aleatorio, todo escalado al nivel del jugador. La calidad del ítem dropeado comienza en "Normal".
 - **Monstruo Peligroso:**
     - **Probabilidad de Aparición:** Muy baja.
     - **Nivel:** Nivel del jugador + 2.
-    - **Recompensas:** XP, Mapples y una probabilidad de dropear un ítem aleatorio, todo escalado a su nivel superior. La calidad mínima del ítem dropeado es superior a "Normal" (ej. "Poco Común").
+    - **Recompensas:** XP, Codex y una probabilidad de dropear un ítem aleatorio, todo escalado a su nivel superior. La calidad mínima del ítem dropeado es superior a "Normal" (ej. "Poco Común").
 
 ### 9.3. Sistema de Rangos y Calidad de Ítems
 - **Rangos de Poder:** Tanto los monstruos como el equipo se clasificarán por un sistema de rangos: **F, E, D, C, B, A, S, SS, SSS**.
@@ -231,7 +232,7 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
     - **Rojo:** Épico
     - **Amarillo:** Legendario (S-SSS)
 - **Drops por Nivel:** Los monstruos dropearán equipo de un rango acorde a su nivel (ej. monstruos de Nivel 1-10 dropearán ítems de rango F a D).
-- **Impacto de Sub-rango:** Un ítem de mayor sub-rango (ej. Daga F+) tendrá estadísticas base mejoradas (ej. +30%) y un mayor valor de venta en Mapples en comparación con su versión de menor rango (Daga F-).
+- **Impacto de Sub-rango:** Un ítem de mayor sub-rango (ej. Daga F+) tendrá estadísticas base mejoradas (ej. +30%) y un mayor valor de venta en Codex en comparación con su versión de menor rango (Daga F-).
 
 ## 10. Mascotas de Código (Code Companions)
 - **Cómo sería:** El jugador podría encontrar "huevos de código" al derrotar jefes o en cofres raros. Al "incubar" estos huevos (completando una serie de desafíos de código), nacería una mascota. Cada mascota estaría asociada a un concepto de programación (ej: una mascota "Recursiva" que se parece a un Ouroboros, una mascota "Array" que es un ciempiés mecánico).
