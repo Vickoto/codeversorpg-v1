@@ -14,6 +14,7 @@ type InventoryHubProps = {
     personaje: Personaje;
     onDropNovicePack: () => void;
     onUseItem: (itemId: string) => void;
+    isTrainingMode?: boolean;
 };
 
 const EquipmentListItem = ({ item }: { item: EquipmentItem }) => (
@@ -40,9 +41,9 @@ const ConsumableListItem = ({ item, onUseItem }: { item: InventoryItem, onUseIte
 );
 
 
-export function InventoryHub({ personaje, onDropNovicePack, onUseItem }: InventoryHubProps) {
+export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainingMode = false }: InventoryHubProps) {
   return (
-    <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
+    <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full flex-grow flex flex-col">
       <CardHeader>
         <div className="flex flex-col md:flex-row justify-between items-start gap-4">
             <div>
@@ -55,7 +56,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem }: Invento
                     <span className="text-lg font-bold">{personaje.codex}</span>
                     <span className="text-sm text-muted-foreground">Codex</span>
                 </div>
-                {!personaje.haRecibidoPaqueteNovato && (
+                {!personaje.haRecibidoPaqueteNovato && !isTrainingMode && (
                     <Button onClick={onDropNovicePack} className="w-full">
                         <Gift className="mr-2"/>
                         Reclamar Paquete de Novato
@@ -64,18 +65,18 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem }: Invento
             </div>
         </div>
       </CardHeader>
-      <CardContent>
-        <Tabs defaultValue="consumibles" className="w-full">
+      <CardContent className="flex-grow flex flex-col">
+        <Tabs defaultValue="consumibles" className="w-full flex-grow flex flex-col">
           <TabsList className="grid w-full grid-cols-4 bg-secondary/30 mb-4">
             <TabsTrigger value="consumibles"><FlaskConical className="mr-2"/>Consumibles</TabsTrigger>
             <TabsTrigger value="materiales"><Gem className="mr-2"/>Materiales</TabsTrigger>
-            <TabsTrigger value="objetosClave"><KeyRound className="mr-2"/>Objetos Clave</TabsTrigger>
-            <TabsTrigger value="excedentes"><Package className="mr-2"/>Excedentes</TabsTrigger>
+            <TabsTrigger value="equipamiento"><Package className="mr-2"/>Equipamiento</TabsTrigger>
+            <TabsTrigger value="excedentes"><Inbox className="mr-2"/>Excedentes</TabsTrigger>
           </TabsList>
           
-          <TabsContent value="consumibles">
+          <TabsContent value="consumibles" className="flex-grow">
             {personaje.inventario.consumibles.length > 0 ? (
-                <ScrollArea className="h-[40vh] p-4 border-2 border-dashed border-secondary rounded-lg">
+                <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
                         {personaje.inventario.consumibles.map(item => (
                              <ConsumableListItem key={item.id} item={item} onUseItem={onUseItem} />
@@ -83,17 +84,17 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem }: Invento
                     </div>
                 </ScrollArea>
             ) : (
-                <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
-                    <Inbox className="size-16 text-muted-foreground" />
+                <div className="flex h-full flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
+                    <FlaskConical className="size-16 text-muted-foreground" />
                     <h3 className="mt-4 text-xl font-semibold">Bolsa de Consumibles Vacía</h3>
                     <p className="mt-2 text-muted-foreground">Aquí aparecerán tus pociones, elixires y otros ítems de un solo uso.</p>
                 </div>
             )}
           </TabsContent>
 
-          <TabsContent value="materiales">
+          <TabsContent value="materiales" className="flex-grow">
              {personaje.inventario.materiales.length > 0 ? (
-                <ScrollArea className="h-[40vh] p-4 border-2 border-dashed border-secondary rounded-lg">
+                <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
                         {personaje.inventario.materiales.map(item => (
                              <div key={item.id} className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
@@ -106,34 +107,42 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem }: Invento
                     </div>
                 </ScrollArea>
             ) : (
-                <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
-                    <Inbox className="size-16 text-muted-foreground" />
+                <div className="flex h-full flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
+                    <Gem className="size-16 text-muted-foreground" />
                     <h3 className="mt-4 text-xl font-semibold">Bolsa de Materiales Vacía</h3>
                     <p className="mt-2 text-muted-foreground">Aquí aparecerán los drops de monstruos, minerales y otros componentes de crafteo.</p>
                 </div>
             )}
           </TabsContent>
-
-          <TabsContent value="objetosClave">
-             <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
-                <Inbox className="size-16 text-muted-foreground" />
-                <h3 className="mt-4 text-xl font-semibold">Bolsa de Objetos Clave Vacía</h3>
-                <p className="mt-2 text-muted-foreground">Aquí aparecerán las llaves, mapas y otros objetos cruciales para tus misiones.</p>
-            </div>
+          
+          <TabsContent value="equipamiento" className="flex-grow">
+             {personaje.inventario.equipamiento.length > 0 ? (
+                <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
+                    <div className="space-y-2">
+                        {personaje.inventario.equipamiento.map(item => <EquipmentListItem key={item.id + Math.random()} item={item} />)}
+                    </div>
+                </ScrollArea>
+             ) : (
+                <div className="flex h-full flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
+                    <Package className="size-16 text-muted-foreground" />
+                    <h3 className="mt-4 text-xl font-semibold">Reserva de Equipo Vacía</h3>
+                    <p className="mt-2 text-muted-foreground">Aquí se guarda el equipo que no tienes puesto.</p>
+                </div>
+             )}
           </TabsContent>
 
-          <TabsContent value="excedentes">
+          <TabsContent value="excedentes" className="flex-grow">
              {personaje.inventario.otro.length > 0 ? (
-                <ScrollArea className="h-[40vh] p-4 border-2 border-dashed border-secondary rounded-lg">
+                <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
                         {personaje.inventario.otro.map(item => <EquipmentListItem key={item.id + Math.random()} item={item} />)}
                     </div>
                 </ScrollArea>
              ) : (
-                <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
+                <div className="flex h-full flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
                     <Inbox className="size-16 text-muted-foreground" />
                     <h3 className="mt-4 text-xl font-semibold">Búnker de Excedentes Vacío</h3>
-                    <p className="mt-2 text-muted-foreground">Aquí se guardará el equipo repetido que consigas en tus aventuras.</p>
+                    <p className="mt-2 text-muted-foreground">Aquí se guardará el equipo repetido que consigas.</p>
                 </div>
              )}
           </TabsContent>

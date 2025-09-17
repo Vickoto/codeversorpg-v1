@@ -18,6 +18,7 @@ type EquipmentHubProps = {
     onEquipItem: (item: EquipmentItem, slot: keyof Personaje['equipo']) => void;
     onUnequipItem: (slot: keyof Personaje['equipo']) => void;
     onDropNoviceGear: () => void;
+    isTrainingMode?: boolean;
 };
 
 type EquipmentSlotConfig = {
@@ -134,9 +135,9 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem, onUneq
     );
 };
 
-export function EquipmentHub({ personaje, equipmentBonuses, onEquipItem, onUnequipItem, onDropNoviceGear }: EquipmentHubProps) {
+export function EquipmentHub({ personaje, equipmentBonuses, onEquipItem, onUnequipItem, onDropNoviceGear, isTrainingMode = false }: EquipmentHubProps) {
     return (
-        <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
+        <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full flex-grow flex flex-col">
             <CardHeader>
                 <div className="flex flex-col md:flex-row justify-between items-start gap-4">
                     <div>
@@ -153,13 +154,13 @@ export function EquipmentHub({ personaje, equipmentBonuses, onEquipItem, onUnequ
                             </DialogTrigger>
                             <CharacterStatusModal personaje={personaje} equipmentBonuses={equipmentBonuses} />
                         </Dialog>
-                        {!personaje.haRecibidoEquipoNovato && (
+                        {(!personaje.haRecibidoEquipoNovato || isTrainingMode) && (
                             <Button onClick={onDropNoviceGear} className="w-full">Forjar Equipo de Novato</Button>
                         )}
                     </div>
                 </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex-grow overflow-y-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {equipmentSlotsConfig.map(({ slot, label, icon }) => (
                          <EquipmentSlot 

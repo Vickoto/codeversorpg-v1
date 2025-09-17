@@ -4,8 +4,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { Swords, Shield, Sparkles, Tag, Dices, Backpack, FlaskConical, ChevronDown } from 'lucide-react';
-import type { Player, Enemy, BattleLogEntry, Personaje, InventoryItem, BattleResult, BattleRewards, EquipmentItem } from '@/lib/types';
+import { Swords, Shield, Backpack, Dices, Bot, BarChart3 } from 'lucide-react';
+import type { Player, Enemy, BattleLogEntry, Personaje, InventoryItem, BattleResult, BattleRewards, EquipmentItem, EquipmentBonuses } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -13,14 +13,21 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
+import { InventoryHub } from './inventory-hub';
+import { EquipmentHub } from './equipment-hub';
 
 type BattleArenaProps = {
   personaje: Personaje;
   enemy: Enemy | null;
-  onBattleEnd: (result: BattleResult) => void;
+  onBattleEnd: () => void;
   onUseItem: (itemId: string) => void;
   onPlayerTakeDamage: (damage: number) => void;
+  isTrainingMode: boolean;
+  onEquipItem: (item: EquipmentItem, slot: keyof Personaje['equipo']) => void;
+  onUnequipItem: (slot: keyof Personaje['equipo']) => void;
+  onDropNoviceGear: () => void;
+  onDropNovicePack: () => void;
+  equipmentBonuses: EquipmentBonuses;
 };
 
 const CharacterCard = ({
@@ -74,28 +81,40 @@ const CharacterCard = ({
 };
 
 
-export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayerTakeDamage }: BattleArenaProps) {
-  const [enemyState, setEnemyState] = useState<Enemy | null>(null);
+export function BattleArena({ 
+    personaje, 
+    enemy: initialEnemy, 
+    onBattleEnd, 
+    onUseItem, 
+    onPlayerTakeDamage, 
+    isTrainingMode,
+    onEquipItem,
+    onUnequipItem,
+    onDropNoviceGear,
+    onDropNovicePack,
+    equipmentBonuses,
+}: BattleArenaProps) {
+  const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
   const [isPlayerTurn, setIsPlayerTurn] = useState(true);
   const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);
   const [isInventoryOpen, setIsInventoryOpen] = useState(false);
-  const [isStrategyOpen, setIsStrategyOpen] = useState(false);
+  const [isEquipmentOpen, setIsEquipmentOpen] = useState(false);
 
   useEffect(() => {
-    if (enemy) {
-      setEnemyState(enemy);
+    if (initialEnemy) {
+      setEnemy(initialEnemy);
       setWinner(null);
       setIsPlayerTurn(true);
-      setBattleLog([{ id: 0, message: `¡Un ${enemy.enemyType} (${enemy.enemyMood}) salvaje apareció!` }]);
+      setBattleLog([{ id: crypto.randomUUID(), message: `¡Un ${initialEnemy.enemyType} (${initialEnemy.enemyMood}) salvaje apareció!` }]);
     }
-  }, [enemy]);
+  }, [initialEnemy]);
 
 
   const addLog = useCallback((message: string) => {
-    setBattleLog(prev => [{ id: prev.length, message }, ...prev]);
+    setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
   }, []);
 
   const triggerShake = (target: 'player' | 'enemy') => {
@@ -108,7 +127,7 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
   };
 
   const handlePlayerAttack = useCallback(() => {
-    if (!isPlayerTurn || !enemyState || winner) return;
+    if (!isPlayerTurn || !enemy || winner) return;
     
     const diceRoll = Math.floor(Math.random() * 7) + 1;
     const baseDamage = personaje.statsDerivadas.ataqueFisico; 
@@ -126,62 +145,57 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
       attackType = '¡un GOLPE CRÍTICO de prueba!';
     }
     
-    addLog(`> Atacas con ${attackType} e infliges ${damage} de daño a ${enemyState.name}.`);
+    addLog(`> Atacas con ${attackType} e infliges ${damage} de daño a ${enemy.name}.`);
     
-    const newEnemyHp = Math.max(0, enemyState.hp - damage);
-    setEnemyState({ ...enemyState, hp: newEnemyHp });
+    const newEnemyHp = Math.max(0, enemy.hp - damage);
+    setEnemy({ ...enemy, hp: newEnemyHp });
     triggerShake('enemy');
 
     if (newEnemyHp <= 0) {
       setWinner('player');
-      addLog(`> ¡Has derrotado a ${enemyState.name}! ¡VICTORIA!`);
-      onBattleEnd({result: 'win'});
+      addLog(`> ¡Has derrotado a ${enemy.name}! ¡VICTORIA!`);
+      onBattleEnd();
     } else {
       setIsPlayerTurn(false);
     }
-  }, [isPlayerTurn, enemyState, personaje, winner, onBattleEnd, addLog]);
+  }, [isPlayerTurn, enemy, personaje, winner, onBattleEnd, addLog]);
 
   const handlePlayerDefend = () => {
-    if (!isPlayerTurn || !enemyState || winner) return;
+    if (!isPlayerTurn || !enemy || winner) return;
     addLog('> Te preparas para el siguiente ataque.');
     setIsPlayerTurn(false);
   };
 
   const handleUseItem = (item: InventoryItem) => {
-    if (!isPlayerTurn || !enemyState || winner) return;
+    if (!isPlayerTurn || !enemy || winner) return;
     onUseItem(item.id);
     addLog(`> Usas ${item.nombre}.`);
     setIsInventoryOpen(false);
     setIsPlayerTurn(false);
   }
 
-  // Effect para manejar el turno del enemigo
   useEffect(() => {
-    if (!isPlayerTurn && !winner && enemyState && personaje) {
+    if (!isPlayerTurn && !winner && enemy && personaje) {
       const enemyTurnTimeout = setTimeout(() => {
         const damage = 1;
-        addLog(`> ${enemyState.name} te ataca e inflige ${damage} de daño.`);
-
+        addLog(`> ${enemy.name} te ataca e inflige ${damage} de daño.`);
         onPlayerTakeDamage(damage);
         triggerShake('player');
-        
         setIsPlayerTurn(true);
-        
       }, 1500);
       return () => clearTimeout(enemyTurnTimeout);
     }
-  }, [isPlayerTurn, winner, enemyState, personaje, onPlayerTakeDamage, addLog]);
+  }, [isPlayerTurn, winner, enemy, personaje, onPlayerTakeDamage, addLog]);
 
-  // Effect para chequear la derrota del jugador
   useEffect(() => {
     if (personaje.statsDerivadas.hpActual <= 0 && !winner) {
         setWinner('enemy');
         addLog('> Has sido derrotado. Fin del juego.');
-        onBattleEnd({result: 'lose'});
+        onBattleEnd();
     }
   }, [personaje.statsDerivadas.hpActual, onBattleEnd, winner, addLog]);
 
-  if (!enemy || !enemyState) {
+  if (!enemy || !initialEnemy) {
     return (
       <Card className="h-full flex flex-col items-center justify-center border-dashed border-primary/50 text-center bg-black/30 backdrop-blur-sm border-white/10">
         <CardHeader>
@@ -190,7 +204,9 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
         </CardHeader>
         <CardContent>
           <Dices className="size-16 animate-pulse text-primary" />
-          <p className="mt-4 text-muted-foreground">Usa el generador para invocar un enemigo.</p>
+          <p className="mt-4 text-muted-foreground">
+            {isTrainingMode ? 'Usa el generador para invocar un enemigo de simulación.' : 'Usa el generador para invocar un enemigo.'}
+          </p>
         </CardContent>
       </Card>
     );
@@ -209,51 +225,21 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
   return (
     <Card className="h-full flex flex-col bg-black/30 backdrop-blur-sm border-white/10">
       <CardContent className="p-2 md:p-4 flex-grow flex flex-col gap-2 min-h-0">
-        {/* Character Display Area */}
         <div className="flex flex-col md:flex-row gap-2 items-center justify-around">
           <CharacterCard character={playerForCard} isPlayer={true} shake={playerShake} />
-          <CharacterCard character={enemyState} isPlayer={false} shake={enemyShake} />
+          <CharacterCard character={enemy} isPlayer={false} shake={enemyShake} />
         </div>
 
-        {/* Info & Battle Log */}
-        <div className="flex-grow grid grid-cols-1 md:grid-cols-3 gap-2 min-h-0">
-          
-          <Collapsible open={isStrategyOpen} onOpenChange={setIsStrategyOpen} className="md:col-span-1 md:block">
-            <div className="md:hidden mb-2">
-                <CollapsibleTrigger asChild>
-                    <Button variant="outline" size="sm" className="w-full">
-                        Ver Estrategia del Enemigo
-                        <ChevronDown className={cn("ml-2 size-4 transition-transform", isStrategyOpen && "rotate-180")} />
-                    </Button>
-                </CollapsibleTrigger>
-            </div>
-
-            <CollapsibleContent className="CollapsibleContent">
-                <Card className="bg-secondary/20 p-2 overflow-y-auto">
-                    <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Sparkles className="text-accent size-3" /> Especial</h4>
-                    <div className="space-y-1">
-                    {enemyState.specialCharacteristics.map((char, i) => (
-                        <Badge key={i} variant="secondary" className="mr-1 mb-1 text-[10px] p-1 leading-none h-auto">{char}</Badge>
-                    ))}
-                    </div>
-                    <h4 className="text-xs font-bold flex items-center gap-1 mt-2 mb-1 border-b pb-1 border-primary/20"><Tag className="text-accent size-3" /> Estrategia</h4>
-                    <p className="text-[11px] text-muted-foreground">{enemyState.suggestedStrategy}</p>
-                </Card>
-            </CollapsibleContent>
-             {/* This part is hidden on mobile and shown on desktop */}
-            <div className="hidden md:block">
-                <Card className="bg-secondary/20 p-2 overflow-y-auto">
-                    <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Sparkles className="text-accent size-3" /> Especial</h4>
-                    <div className="space-y-1">
-                    {enemyState.specialCharacteristics.map((char, i) => (
-                        <Badge key={i} variant="secondary" className="mr-1 mb-1 text-[10px] p-1 leading-none h-auto">{char}</Badge>
-                    ))}
-                    </div>
-                    <h4 className="text-xs font-bold flex items-center gap-1 mt-2 mb-1 border-b pb-1 border-primary/20"><Tag className="text-accent size-3" /> Estrategia</h4>
-                    <p className="text-[11px] text-muted-foreground">{enemyState.suggestedStrategy}</p>
-                </Card>
-            </div>
-          </Collapsible>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <Card className="bg-secondary/20 p-2 overflow-y-auto">
+                <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Bot className="text-accent size-3" /> Estrategia</h4>
+                <div className="space-y-1 my-2">
+                {enemy.specialCharacteristics.map((char, i) => (
+                    <Badge key={i} variant="secondary" className="mr-1 mb-1 text-[10px] p-1 leading-none h-auto">{char}</Badge>
+                ))}
+                </div>
+                <p className="text-[11px] text-muted-foreground">{enemy.suggestedStrategy}</p>
+            </Card>
 
           <Card className="md:col-span-2 bg-secondary/20 p-2 flex flex-col min-h-0">
             <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-1">Registro de Combate</h4>
@@ -268,45 +254,50 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
 
       {winner ? (
          <CardFooter className="p-2 border-t border-border mt-auto">
-           <Button className="w-full" onClick={() => setEnemyState(null)}>Nueva Batalla</Button>
+           <Button className="w-full" onClick={() => setEnemy(null)}>Nueva Batalla</Button>
          </CardFooter>
       ) : (
-        <CardFooter className="p-2 border-t border-border mt-auto grid grid-cols-3 gap-2">
-          <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
-            <Swords className="mr-2" /> Atacar
-          </Button>
-          <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
-            <Shield className="mr-2" /> Defender
-          </Button>
-          <Sheet open={isInventoryOpen} onOpenChange={setIsInventoryOpen}>
-            <SheetTrigger asChild>
-              <Button disabled={!isPlayerTurn || winner !== null} variant="secondary">
-                <Backpack className="mr-2" /> Inventario
+        <CardFooter className="p-2 border-t border-border mt-auto">
+            <div className='w-full grid grid-cols-2 gap-2'>
+              <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
+                <Swords className="mr-2" /> Atacar
               </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <SheetHeader>
-                <SheetTitle>Bolsa de Consumibles</SheetTitle>
-              </SheetHeader>
-              <div className="py-4">
-                {personaje.inventario.consumibles.length > 0 ? (
-                  <div className='space-y-2'>
-                    {personaje.inventario.consumibles.map(item => (
-                      <div key={item.id} className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
-                        <div>
-                          <p className="font-semibold">{item.nombre} (x{item.cantidad})</p>
-                          <p className="text-xs text-muted-foreground">{item.descripcion}</p>
-                        </div>
-                        <Button size="sm" onClick={() => handleUseItem(item)}>Usar</Button>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className='text-muted-foreground text-center'>No tienes objetos consumibles.</p>
-                )}
-              </div>
-            </SheetContent>
-          </Sheet>
+              <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
+                <Shield className="mr-2" /> Defender
+              </Button>
+               <Sheet open={isInventoryOpen} onOpenChange={setIsInventoryOpen}>
+                <SheetTrigger asChild>
+                  <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
+                    <Backpack className="mr-2" /> Inventario
+                  </Button>
+                </SheetTrigger>
+                <SheetContent className="w-full sm:w-[540px] flex flex-col">
+                  <InventoryHub 
+                    personaje={personaje}
+                    onDropNovicePack={onDropNovicePack}
+                    onUseItem={handleUseItem}
+                    isTrainingMode={isTrainingMode}
+                  />
+                </SheetContent>
+              </Sheet>
+              <Sheet open={isEquipmentOpen} onOpenChange={setIsEquipmentOpen}>
+                <SheetTrigger asChild>
+                  <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
+                    <BarChart3 className="mr-2" /> Equipamiento
+                  </Button>
+                </SheetTrigger>
+                <SheetContent className="w-full sm:w-[540px] flex flex-col">
+                   <EquipmentHub 
+                    personaje={personaje}
+                    equipmentBonuses={equipmentBonuses}
+                    onEquipItem={onEquipItem}
+                    onUnequipItem={onUnequipItem}
+                    onDropNoviceGear={onDropNoviceGear}
+                    isTrainingMode={isTrainingMode}
+                  />
+                </SheetContent>
+              </Sheet>
+            </div>
         </CardFooter>
       )}
     </Card>
