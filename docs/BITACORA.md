@@ -200,6 +200,23 @@ Cuando los métodos de estilización globales (como modificar una capa de compon
 
 ---
 
+**Fecha:** 17 de Septiembre de 2024
+
+**Problema:**
+La Guía de Bienvenida (`welcome-guide.tsx`), tras un intento de refactorización para mejorarla, sufrió una regresión crítica:
+1.  **Controles de Navegación Rotos:** Los botones de "siguiente" y "anterior" del carrusel desaparecieron de la vista, impidiendo al usuario navegar por los pasos de la guía.
+2.  **Alineación Incorrecta:** El texto dentro de las diapositivas de la guía no se centraba correctamente, rompiendo la composición visual.
+
+**Solución:**
+En lugar de intentar parchear la refactorización fallida, se optó por una estrategia de **reversión controlada**.
+1.  **Restauración del Componente:** El archivo `welcome-guide.tsx` fue revertido a su estado funcional anterior, eliminando las clases de CSS problemáticas que causaron la regresión. Esto restauró inmediatamente la navegación y la alineación correcta.
+2.  **Preservación de la Mejora:** Se conservó la mejora clave que se había implementado correctamente: el botón "Ver Guía de Inicio" en `game-hub.tsx` y la lógica en `rpg-dashboard.tsx` que permite al jugador volver a abrir la guía en cualquier momento.
+
+**Lección Aprendida:**
+Ante una regresión causada por una refactorización, no siempre es eficiente intentar arreglar el código roto. A veces, la solución más rápida y robusta es **volver a un estado estable conocido** y re-integrar cuidadosamente las nuevas funcionalidades deseadas. La complejidad no intencionada es una forma de deuda técnica; la simplicidad y la funcionalidad probada deben prevalecer. Es preferible tener una función simple que funcione, que una compleja que esté rota.
+
+---
+
 ### Formato de Entrada:
 
 **Fecha:** [Fecha del registro]
