@@ -260,6 +260,33 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     return { sanitizedData, wasChanged };
   }, []);
 
+  const updatePersonaje = useCallback((updater: (p: Personaje) => Personaje, sideEffect?: () => void) => {
+    const mainUpdater = (prevPersonaje: Personaje | null): Personaje | null => {
+        if (!prevPersonaje) return null;
+        let newPersonajeState = updater(prevPersonaje);
+        newPersonajeState = updateAndRecalculate(newPersonajeState);
+        
+        if (sideEffect) {
+            // Schedule side effect to run after state update
+            setTimeout(() => performSideEffect(sideEffect), 0);
+        }
+        return newPersonajeState;
+    };
+
+    if (isTrainingMode) {
+        setTrainingPersonaje(mainUpdater);
+    } else {
+        setPersonaje(p => {
+            const newState = mainUpdater(p);
+            if (newState && user) {
+                updatePlayerData(user.uid, newState);
+            }
+            return newState;
+        });
+    }
+  }, [user, performSideEffect, updateAndRecalculate, isTrainingMode]);
+
+
   useEffect(() => {
     async function loadPlayerData() {
       if (user) {
@@ -302,31 +329,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     loadPlayerData();
   }, [user, view, updateAndRecalculate, sanitizeAndCleanupInventory]);
   
-  const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Personaje), sideEffect?: () => void) => {
-    const updater = (prevPersonaje: Personaje | null): Personaje | null => {
-        if (!prevPersonaje) return null;
-        let newPersonajeState = typeof updatedData === 'function' ? updatedData(prevPersonaje) : { ...prevPersonaje, ...updatedData };
-        newPersonajeState = updateAndRecalculate(newPersonajeState);
-        
-        if (sideEffect) {
-            performSideEffect(sideEffect);
-        }
-        return newPersonajeState;
-    };
-
-    if (isTrainingMode) {
-        setTrainingPersonaje(updater);
-    } else {
-        setPersonaje(p => {
-            const newState = updater(p);
-            if (newState && user) {
-                updatePlayerData(user.uid, newState);
-            }
-            return newState;
-        });
-    }
-  }, [user, performSideEffect, updateAndRecalculate, isTrainingMode]);
-
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (!activePersonaje) return;
 
@@ -653,17 +655,17 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             const loot: (InventoryItem | EquipmentItem)[] = [];
             const lootMessages: string[] = [];
 
-            if (Math.random() < 0.8) { // 80%
+            if (Math.random() < 0.8) { // 80% for material
                 const existing = loot.find(i => i.id === PIEL_LOBO.id) as InventoryItem | undefined;
                 if(existing) existing.cantidad++; else loot.push({ ...PIEL_LOBO, cantidad: 1 });
                 lootMessages.push(PIEL_LOBO.nombre);
             }
-            if (Math.random() < 0.7) { // 70%
+            if (Math.random() < 0.7) { // 70% for consumable
                 const existing = loot.find(i => i.id === POCION_CURACION_PEQUENA.id) as InventoryItem | undefined;
                 if(existing) existing.cantidad++; else loot.push({ ...POCION_CURACION_PEQUENA, cantidad: 1 });
                 lootMessages.push(POCION_CURACION_PEQUENA.nombre);
             }
-            if (Math.random() < 0.6) { // 60%
+            if (Math.random() < 0.6) { // 60% for common equipment
                 loot.push(NOVICE_DAGGER);
                 lootMessages.push(NOVICE_DAGGER.nombre);
             }
@@ -821,5 +823,3 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </>
   );
 }
-
-    
