@@ -28,7 +28,7 @@ export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
               <div className="p-1 text-center">
                 <DialogHeader>
                   <DialogTitle className="text-3xl text-glow-primary">¡Bienvenido al Codeverso, Héroe!</DialogTitle>
-                  <DialogDescription className="text-lg">
+                  <DialogDescription className="text-lg text-center">
                     Has sido invocado. Tu aventura para salvar este mundo digital comienza ahora.
                   </DialogDescription>
                 </DialogHeader>
@@ -45,7 +45,7 @@ export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
                <div className="p-1 text-center">
                 <DialogHeader>
                   <DialogTitle className="text-2xl">Reclama tu Primer Equipo</DialogTitle>
-                  <DialogDescription>
+                  <DialogDescription className="text-center">
                     Todo héroe necesita protección. Tu primer set de armadura te espera.
                   </DialogDescription>
                 </DialogHeader>
@@ -68,7 +68,7 @@ export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
                <div className="p-1 text-center">
                 <DialogHeader>
                   <DialogTitle className="text-2xl">Abastécete de Provisiones</DialogTitle>
-                  <DialogDescription>
+                  <DialogDescription className="text-center">
                     Pociones y materiales que te ayudarán en tus primeras batallas.
                   </DialogDescription>
                 </DialogHeader>
@@ -91,7 +91,7 @@ export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
                <div className="p-1 text-center">
                 <DialogHeader>
                   <DialogTitle className="text-2xl">Forja tu Identidad</DialogTitle>
-                  <DialogDescription>
+                  <DialogDescription className="text-center">
                     Haz tuyo a este héroe. Cambia tu avatar y banner.
                   </DialogDescription>
                 </DialogHeader>
@@ -114,7 +114,7 @@ export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
                <div className="p-1 text-center">
                 <DialogHeader>
                   <DialogTitle className="text-2xl">¿Necesitas un Recordatorio?</DialogTitle>
-                  <DialogDescription>
+                  <DialogDescription className="text-center">
                     El camino del héroe es complejo y el olvido es un enemigo silencioso.
                   </DialogDescription>
                 </DialogHeader>
@@ -128,8 +128,8 @@ export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
             </CarouselItem>
 
           </CarouselContent>
-          <CarouselPrevious className="-left-12" />
-          <CarouselNext className="-right-12" />
+          <CarouselPrevious className="-left-4" />
+          <CarouselNext className="-right-4" />
         </Carousel>
         <DialogFooter className="mt-4">
             <Button variant="secondary" onClick={handleClose}>Cerrar Guía</Button>
