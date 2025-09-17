@@ -78,6 +78,7 @@ type RpgDashboardProps = {
 
 const parseStat = (statValue: string | undefined): number => {
     if (!statValue) return 0;
+    // Handles '5-8' by taking the first number, and '+5' by removing '+'
     const parsed = parseInt(statValue.replace('+', '').split('-')[0], 10);
     return isNaN(parsed) ? 0 : parsed;
 };
@@ -85,7 +86,8 @@ const parseStat = (statValue: string | undefined): number => {
 const recalculateStats = (personaje: Personaje): Personaje => {
     const newPersonaje = JSON.parse(JSON.stringify(personaje));
 
-    const bonuses: { [key: string]: number } = {
+    // 1. Calculate bonuses from equipment from scratch
+    const bonuses: { [key in keyof Personaje['atributos'] | 'defensaFisica' | 'defensaMagica']: number } = {
         fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, sabiduria: 0, 
         vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
     };
@@ -97,27 +99,27 @@ const recalculateStats = (personaje: Personaje): Personaje => {
             const numericValue = parseStat(value as string);
             const lowerStat = stat.toLowerCase();
 
-            if (lowerStat.includes('fuerza')) bonuses.fuerza += numericValue;
-            else if (lowerStat.includes('agilidad')) bonuses.agilidad += numericValue;
-            else if (lowerStat.includes('destreza')) bonuses.destreza += numericValue;
-            else if (lowerStat.includes('inteligencia')) bonuses.inteligencia += numericValue;
-            else if (lowerStat.includes('sabiduria')) bonuses.sabiduria += numericValue;
-            else if (lowerStat.includes('vitalidad')) bonuses.vitalidad += numericValue;
-            else if (lowerStat.includes('constitucion')) bonuses.constitucion += numericValue;
-            else if (lowerStat.includes('suerte')) bonuses.suerte += numericValue;
+            if (lowerStat.includes('fuerza') || lowerStat.includes('str')) bonuses.fuerza += numericValue;
+            else if (lowerStat.includes('agilidad') || lowerStat.includes('agi')) bonuses.agilidad += numericValue;
+            else if (lowerStat.includes('destreza') || lowerStat.includes('dex')) bonuses.destreza += numericValue;
+            else if (lowerStat.includes('inteligencia') || lowerStat.includes('int')) bonuses.inteligencia += numericValue;
+            else if (lowerStat.includes('sabiduria') || lowerStat.includes('wis')) bonuses.sabiduria += numericValue;
+            else if (lowerStat.includes('vitalidad') || lowerStat.includes('vit')) bonuses.vitalidad += numericValue;
+            else if (lowerStat.includes('constitucion') || lowerStat.includes('con')) bonuses.constitucion += numericValue;
+            else if (lowerStat.includes('suerte') || lowerStat.includes('luk')) bonuses.suerte += numericValue;
             else if (lowerStat.includes('defensa')) bonuses.defensaFisica += numericValue;
         }
     }
 
+    // 2. Calculate total attributes by adding base + bonuses
     const totalAtributos = { ...newPersonaje.atributos };
     for (const key in totalAtributos) {
         const attrKey = key as keyof Personaje['atributos'];
         totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
     
-    // --- Fórmulas de Estadísticas Derivadas ---
+    // 3. --- Calculate derived stats based on FINAL total attributes ---
     newPersonaje.statsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
-    // Clamp HP actual
     if (newPersonaje.statsDerivadas.hpActual > newPersonaje.statsDerivadas.hpMax) {
         newPersonaje.statsDerivadas.hpActual = newPersonaje.statsDerivadas.hpMax;
     }
@@ -532,5 +534,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 }
 
     
+
 
 
