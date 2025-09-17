@@ -615,36 +615,40 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const handleBattleEnd = (result: 'win' | 'lose') => {
     if (activePersonaje) {
         if (result === 'win') {
-            const newXp = activePersonaje.xp + 50;
+            const xpGained = 50;
             const newLogro = LOGROS.PRIMERA_VICTORIA.id;
-            const didLevelUp = newXp >= activePersonaje.xpSiguienteNivel;
             let sideEffect: (() => void) | undefined;
             if (!activePersonaje.logros.includes(newLogro)) {
                 sideEffect = () => toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion });
             }
 
             updatePersonaje(p => {
-                const levelledUpP = {
-                    ...p,
-                    xp: didLevelUp ? newXp - p.xpSiguienteNivel : newXp,
-                    nivel: didLevelUp ? p.nivel + 1 : p.nivel,
-                    xpSiguienteNivel: didLevelUp ? Math.floor(p.xpSiguienteNivel * 1.5) : p.xpSiguienteNivel,
-                    puntosDisponibles: didLevelUp ? p.puntosDisponibles + 3 : p.puntosDisponibles,
-                    logros: p.logros.includes(newLogro) ? p.logros : [...p.logros, newLogro],
-                };
+                const newXp = p.xp + xpGained;
+                const didLevelUp = newXp >= p.xpSiguienteNivel;
                 
-                const { stats: newMaxStats } = recalculateStats(levelledUpP);
+                let levelledUpP = {...p};
 
                 if (didLevelUp) {
+                    levelledUpP = {
+                        ...p,
+                        nivel: p.nivel + 1,
+                        xp: newXp - p.xpSiguienteNivel,
+                        xpSiguienteNivel: Math.floor(p.xpSiguienteNivel * 1.5),
+                        puntosDisponibles: p.puntosDisponibles + 3,
+                    };
+                    const { stats: newMaxStats } = recalculateStats(levelledUpP);
                     levelledUpP.statsDerivadas.hpActual = newMaxStats.hpMax;
                     levelledUpP.statsDerivadas.energiaActual = newMaxStats.energiaMax;
                     levelledUpP.statsDerivadas.manaActual = newMaxStats.manaMax;
+                } else {
+                    levelledUpP.xp = newXp;
                 }
                 
-                levelledUpP.statsDerivadas = { ...newMaxStats, ...levelledUpP.statsDerivadas };
+                levelledUpP.logros = p.logros.includes(newLogro) ? p.logros : [...p.logros, newLogro];
 
                 return levelledUpP;
             }, sideEffect);
+            toast({ title: "¡Victoria!", description: `Has ganado ${xpGained} puntos de experiencia.` });
 
         } else {
              updatePersonaje(p => {

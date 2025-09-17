@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -31,34 +32,34 @@ const CharacterCard = ({
   return (
     <Card
       className={cn(
-        'w-full max-w-sm text-center transition-transform duration-500 bg-black/30 backdrop-blur-sm border-white/10',
+        'w-full max-w-sm text-center transition-transform duration-500 bg-black/30 backdrop-blur-sm border-white/10 shrink-0',
         shake && 'animate-shake',
         isPlayer ? 'border-primary' : 'border-destructive'
       )}
     >
-      <CardHeader>
-        <CardTitle className={cn('text-2xl', isPlayer ? 'text-glow-primary' : 'text-destructive')}>
+      <CardHeader className="p-2 md:p-4">
+        <CardTitle className={cn('text-xl md:text-2xl', isPlayer ? 'text-glow-primary' : 'text-destructive')}>
           {character.name}
         </CardTitle>
         {'level' in character && (
-          <CardDescription className="capitalize">
+          <CardDescription className="capitalize text-xs md:text-sm">
             Nivel {character.level}
           </CardDescription>
         )}
       </CardHeader>
-      <CardContent className="flex flex-col items-center">
+      <CardContent className="flex flex-col items-center p-2 pt-0 md:p-4">
         <Image
           src={character.avatarUrl}
           alt={character.name}
-          width={150}
-          height={150}
-          className={cn('rounded-full border-4 mb-4', isPlayer ? 'border-primary' : 'border-destructive')}
+          width={100}
+          height={100}
+          className={cn('rounded-full border-4 mb-2 md:mb-4 size-20 md:size-32', isPlayer ? 'border-primary' : 'border-destructive')}
           data-ai-hint={character.imageHint}
         />
         <div className="w-full space-y-2">
           <div className="relative">
-            <Progress value={hpPercentage} className="h-4" />
-            <span className="absolute inset-0 flex items-center justify-center text-xs font-mono text-white mix-blend-difference">
+            <Progress value={hpPercentage} className="h-3 md:h-4" />
+            <span className="absolute inset-0 flex items-center justify-center text-[10px] md:text-xs font-mono text-white mix-blend-difference">
               {character.hp} / {character.maxHp} HP
             </span>
           </div>
@@ -89,7 +90,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
   }, [enemy, player]);
 
   const addLog = (message: string) => {
-    setBattleLog(prev => [...prev, { id: prev.length, message }]);
+    setBattleLog(prev => [{ id: prev.length, message }, ...prev]);
   };
   
   const triggerShake = (target: 'player' | 'enemy') => {
@@ -180,59 +181,51 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
   }
 
   return (
-    <div className="flex flex-col h-full gap-4">
-      {/* Character Display Area - Compacted for mobile */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-around">
-        <CharacterCard character={playerState} isPlayer={true} shake={playerShake} />
-        <CharacterCard character={enemyState} isPlayer={false} shake={enemyShake} />
-      </div>
+    <Card className="h-full flex flex-col bg-black/30 backdrop-blur-sm border-white/10">
+      <CardContent className="p-2 md:p-4 flex-grow flex flex-col gap-2 min-h-0">
+        {/* Character Display Area */}
+        <div className="flex flex-row md:flex-row gap-2 items-center justify-around">
+          <CharacterCard character={playerState} isPlayer={true} shake={playerShake} />
+          <CharacterCard character={enemyState} isPlayer={false} shake={enemyShake} />
+        </div>
 
-      {/* Info Panels */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="md:col-span-1 bg-black/30 backdrop-blur-sm border-white/10">
-           <CardHeader className="pb-2">
-             <CardTitle className="text-lg flex items-center gap-2"><Sparkles className="text-accent" /> Especial</CardTitle>
-           </CardHeader>
-           <CardContent className="space-y-1">
-             {enemyState.specialCharacteristics.map((char, i) => (
-                <Badge key={i} variant="secondary" className="mr-1 mb-1">{char}</Badge>
-             ))}
-           </CardContent>
-        </Card>
-        <Card className="md:col-span-2 bg-black/30 backdrop-blur-sm border-white/10">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg flex items-center gap-2"><Tag className="text-accent" /> Estrategia de IA</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">{enemyState.suggestedStrategy}</p>
-          </CardContent>
-        </Card>
-      </div>
+        {/* Info & Battle Log */}
+        <div className="flex-grow grid grid-rows-2 grid-cols-1 md:grid-cols-3 md:grid-rows-1 gap-2 min-h-0">
+          <Card className="md:col-span-1 bg-secondary/20 p-2 overflow-y-auto">
+             <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Sparkles className="text-accent size-3" /> Especial</h4>
+             <div className="space-y-1">
+               {enemyState.specialCharacteristics.map((char, i) => (
+                  <Badge key={i} variant="secondary" className="mr-1 mb-1 text-[10px] p-1 leading-none h-auto">{char}</Badge>
+               ))}
+             </div>
+             <h4 className="text-xs font-bold flex items-center gap-1 mt-2 mb-1 border-b pb-1 border-primary/20"><Tag className="text-accent size-3" /> Estrategia</h4>
+              <p className="text-[11px] text-muted-foreground">{enemyState.suggestedStrategy}</p>
+          </Card>
+          <Card className="md:col-span-2 bg-secondary/20 p-2 flex flex-col min-h-0">
+            <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-1">Registro de Combate</h4>
+            <ScrollArea className="flex-grow">
+              <div className="p-1 space-y-1">
+                {battleLog.map((entry) => <p key={entry.id} className="font-mono text-[11px] leading-tight">{entry.message}</p>)}
+              </div>
+            </ScrollArea>
+          </Card>
+        </div>
+      </CardContent>
 
-      {/* Battle Log and Actions */}
-      <Card className="bg-black/30 backdrop-blur-sm border-white/10">
-        <CardContent className="p-2">
-          <ScrollArea className="h-28 w-full">
-            <div className="p-4 font-mono text-sm">
-              {battleLog.map((entry) => <p key={entry.id}>{entry.message}</p>)}
-            </div>
-          </ScrollArea>
-        </CardContent>
-        {winner ? (
-           <CardFooter className="p-2">
-             <Button className="w-full" onClick={() => setEnemyState(null)}>Nueva Batalla</Button>
-           </CardFooter>
-        ) : (
-          <CardFooter className="p-2 grid grid-cols-2 gap-2">
-            <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
-              <Swords className="mr-2" /> Atacar
-            </Button>
-            <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
-              <Shield className="mr-2" /> Defender
-            </Button>
-          </CardFooter>
-        )}
-      </Card>
-    </div>
+      {winner ? (
+         <CardFooter className="p-2 border-t border-border mt-auto">
+           <Button className="w-full" onClick={() => setEnemyState(null)}>Nueva Batalla</Button>
+         </CardFooter>
+      ) : (
+        <CardFooter className="p-2 border-t border-border mt-auto grid grid-cols-2 gap-2">
+          <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
+            <Swords className="mr-2" /> Atacar
+          </Button>
+          <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
+            <Shield className="mr-2" /> Defender
+          </Button>
+        </CardFooter>
+      )}
+    </Card>
   );
 }
