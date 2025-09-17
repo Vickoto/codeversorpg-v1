@@ -104,21 +104,21 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
   const handlePlayerAttack = useCallback(() => {
     if (!isPlayerTurn || !enemyState || winner) return;
     
-    // Lógica de combate según la Bitácora de Diseño
-    const diceRoll = Math.floor(Math.random() * 7) + 1; // Tirada de 1 a 7
-    const baseDamage = playerState.level * 2;
+    // Lógica de combate (MODIFICADA PARA PRUEBAS)
+    const diceRoll = Math.floor(Math.random() * 7) + 1;
+    const baseDamage = playerState.level * 20; // Daño base aumentado para pruebas
     let damage = 0;
     let attackType = '';
 
     if (diceRoll <= 4) {
-      damage = baseDamage; // Daño mínimo
-      attackType = 'un golpe normal';
+      damage = baseDamage;
+      attackType = 'un golpe de prueba';
     } else if (diceRoll <= 6) {
-      damage = Math.floor(baseDamage * 1.25); // Daño máximo
-      attackType = 'un buen golpe';
+      damage = Math.floor(baseDamage * 1.5);
+      attackType = 'un potente golpe de prueba';
     } else {
-      damage = baseDamage * 2; // Crítico
-      attackType = '¡un GOLPE CRÍTICO!';
+      damage = baseDamage * 2;
+      attackType = '¡un GOLPE CRÍTICO de prueba!';
     }
     
     addLog(`> Atacas con ${attackType} e infliges ${damage} de daño a ${enemyState.name}.`);
@@ -145,7 +145,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
   useEffect(() => {
     if (!isPlayerTurn && !winner && enemyState && playerState) {
       const enemyTurnTimeout = setTimeout(() => {
-        const damage = Math.floor(Math.random() * 10) + 5;
+        const damage = Math.floor(Math.random() * 5) + 1; // Daño del enemigo reducido para pruebas
         addLog(`> ${enemyState.name} te ataca e inflige ${damage} de daño.`);
 
         const newPlayerHp = Math.max(0, playerState.hp - damage);
@@ -181,11 +181,13 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
 
   return (
     <div className="flex flex-col h-full gap-4">
-      <div className="flex-grow grid grid-cols-1 md:grid-cols-2 gap-4 items-center justify-items-center">
+      {/* Character Display Area - Compacted for mobile */}
+      <div className="flex flex-col md:flex-row gap-4 items-center justify-around">
         <CharacterCard character={playerState} isPlayer={true} shake={playerShake} />
         <CharacterCard character={enemyState} isPlayer={false} shake={enemyShake} />
       </div>
 
+      {/* Info Panels */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="md:col-span-1 bg-black/30 backdrop-blur-sm border-white/10">
            <CardHeader className="pb-2">
@@ -207,6 +209,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
         </Card>
       </div>
 
+      {/* Battle Log and Actions */}
       <Card className="bg-black/30 backdrop-blur-sm border-white/10">
         <CardContent className="p-2">
           <ScrollArea className="h-28 w-full">

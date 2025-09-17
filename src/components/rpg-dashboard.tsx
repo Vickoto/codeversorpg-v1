@@ -647,8 +647,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             }, sideEffect);
 
         } else {
-             updatePersonaje(p => ({ ...p, statsDerivadas: {...p.statsDerivadas, hpActual: Math.floor(p.statsDerivadas.hpMax * 0.1) }}));
-             toast({ variant: "destructive", title: "Has sido derrotado", description: "Tus puntos de vida han sido restaurados parcialmente." });
+             updatePersonaje(p => {
+                const { stats } = recalculateStats(p);
+                const hpRestored = isTrainingMode ? stats.hpMax : Math.floor(stats.hpMax * 0.1);
+                return { ...p, statsDerivadas: {...p.statsDerivadas, hpActual: hpRestored }};
+             });
+             toast({ variant: "destructive", title: "Has sido derrotado", description: isTrainingMode ? "Tus puntos de vida han sido restaurados completamente." : "Tus puntos de vida han sido restaurados parcialmente." });
         }
     }
   };
