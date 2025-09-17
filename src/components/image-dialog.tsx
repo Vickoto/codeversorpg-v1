@@ -10,7 +10,7 @@ import { DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } f
 import { Textarea } from './ui/textarea';
 import { Separator } from './ui/separator';
 import { Input } from './ui/input';
-import { Loader2, Sparkles, Upload } from 'lucide-react';
+import { Loader2, Sparkles, Upload, FileCheck2, Send } from 'lucide-react';
 
 type ImageGenerationDialogProps = {
     title: string;
@@ -26,6 +26,8 @@ export const ImageGenerationDialog = ({
     const [prompt, setPrompt] = useState('');
     const [isGenerating, setIsGenerating] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { user } = useAuth();
@@ -33,6 +35,7 @@ export const ImageGenerationDialog = ({
     const handleGenerate = async () => {
         if (!prompt || !user) return;
         setIsGenerating(true);
+        setIsUploading(true); // Block all buttons
         const result = await generateImageAction({ prompt });
         if (result.success && result.data) {
             
@@ -47,32 +50,44 @@ export const ImageGenerationDialog = ({
             toast({ variant: 'destructive', title: 'Error de generación', description: result.error });
         }
         setIsGenerating(false);
+        setIsUploading(false);
     }
     
-    const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
-      if (file && user) {
-        setIsUploading(true);
-        const reader = new FileReader();
-        reader.onload = async (loadEvent) => {
-          const base64 = loadEvent.target?.result as string;
-          if (base64) {
-            const uploadResult = await uploadFile({ file: base64, fileType: file.type, userId: user.uid, fileName });
-            if (uploadResult.success && uploadResult.data) {
-              onImageReady(uploadResult.data.url);
-              toast({ title: '¡Imagen subida!', description: 'Tu imagen ha sido guardada.' });
-            } else {
-              toast({ variant: 'destructive', title: 'Error de subida', description: uploadResult.error });
-            }
-          }
-           setIsUploading(false);
-        };
-        reader.readAsDataURL(file);
+      if (file) {
+        setSelectedFile(file);
       }
     };
 
     const handleUploadClick = () => {
-      fileInputRef.current?.click();
+        if (selectedFile) {
+            handleUploadConfirm();
+        } else {
+            fileInputRef.current?.click();
+        }
+    };
+    
+    const handleUploadConfirm = async () => {
+        if (!selectedFile || !user) return;
+
+        setIsUploading(true);
+        const reader = new FileReader();
+        reader.onload = async (loadEvent) => {
+            const base64 = loadEvent.target?.result as string;
+            if (base64) {
+                const uploadResult = await uploadFile({ file: base64, fileType: selectedFile.type, userId: user.uid, fileName });
+                if (uploadResult.success && uploadResult.data) {
+                    onImageReady(uploadResult.data.url);
+                    toast({ title: '¡Imagen subida!', description: 'Tu imagen ha sido guardada.' });
+                } else {
+                    toast({ variant: 'destructive', title: 'Error de subida', description: uploadResult.error });
+                }
+            }
+            setIsUploading(false);
+            setSelectedFile(null); 
+        };
+        reader.readAsDataURL(selectedFile);
     };
 
     return (
@@ -106,14 +121,19 @@ export const ImageGenerationDialog = ({
               <Input
                 type="file"
                 ref={fileInputRef}
-                onChange={handleFileChange}
+                onChange={handleFileSelect}
                 className="hidden"
                 accept="image/*"
-                disabled={isGenerating || isUploading || !user}
+                disabled={isUploading}
               />
-              <Button onClick={handleUploadClick} variant="outline" className="w-full" disabled={isGenerating || isUploading || !user}>
-                 {isUploading ? <Loader2 className="mr-2 animate-spin" /> : <Upload className="mr-2" />}
-                Subir un Archivo
+              <Button onClick={handleUploadClick} variant={selectedFile ? "default" : "outline"} className="w-full" disabled={isUploading || isGenerating}>
+                 {isUploading ? (
+                    <Loader2 className="mr-2 animate-spin" />
+                 ) : selectedFile ? (
+                    <><Send className="mr-2" />Confirmar Subida ({selectedFile.name})</>
+                 ) : (
+                    <><Upload className="mr-2" />Subir un Archivo</>
+                 )}
               </Button>
             </div>
 
