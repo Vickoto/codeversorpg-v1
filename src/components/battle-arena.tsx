@@ -4,7 +4,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { Swords, Shield, Sparkles, Tag, Dices, Backpack, FlaskConical } from 'lucide-react';
+import { Swords, Shield, Sparkles, Tag, Dices, Backpack, FlaskConical, ChevronDown } from 'lucide-react';
 import type { Player, Enemy, BattleLogEntry, Personaje, InventoryItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,6 +13,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
+
 
 type BattleArenaProps = {
   personaje: Personaje;
@@ -81,6 +83,7 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);
   const [isInventoryOpen, setIsInventoryOpen] = useState(false);
+  const [isStrategyOpen, setIsStrategyOpen] = useState(false);
 
   useEffect(() => {
     if (enemy) {
@@ -109,7 +112,7 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
     if (!isPlayerTurn || !enemyState || winner) return;
     
     const diceRoll = Math.floor(Math.random() * 7) + 1;
-    const baseDamage = personaje.nivel * 20; 
+    const baseDamage = personaje.nivel * 40; 
     let damage = 0;
     let attackType = '';
 
@@ -161,9 +164,7 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
 
         onPlayerTakeDamage(damage);
         triggerShake('player');
-
-        // La comprobación de derrota se hará en el componente padre
-        // después de que el estado del personaje se actualice.
+        
         setIsPlayerTurn(true);
         
       }, 1500);
@@ -215,17 +216,45 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
         </div>
 
         {/* Info & Battle Log */}
-        <div className="flex-grow grid grid-rows-2 grid-cols-1 md:grid-cols-3 md:grid-rows-1 gap-2 min-h-0">
-          <Card className="md:col-span-1 bg-secondary/20 p-2 overflow-y-auto">
-             <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Sparkles className="text-accent size-3" /> Especial</h4>
-             <div className="space-y-1">
-               {enemyState.specialCharacteristics.map((char, i) => (
-                  <Badge key={i} variant="secondary" className="mr-1 mb-1 text-[10px] p-1 leading-none h-auto">{char}</Badge>
-               ))}
-             </div>
-             <h4 className="text-xs font-bold flex items-center gap-1 mt-2 mb-1 border-b pb-1 border-primary/20"><Tag className="text-accent size-3" /> Estrategia</h4>
-              <p className="text-[11px] text-muted-foreground">{enemyState.suggestedStrategy}</p>
-          </Card>
+        <div className="flex-grow grid grid-cols-1 md:grid-cols-3 gap-2 min-h-0">
+          
+          <Collapsible open={isStrategyOpen} onOpenChange={setIsStrategyOpen} className="md:col-span-1 md:block">
+            <div className="md:hidden mb-2">
+                <CollapsibleTrigger asChild>
+                    <Button variant="outline" size="sm" className="w-full">
+                        Ver Estrategia del Enemigo
+                        <ChevronDown className={cn("ml-2 size-4 transition-transform", isStrategyOpen && "rotate-180")} />
+                    </Button>
+                </CollapsibleTrigger>
+            </div>
+
+            <CollapsibleContent className="CollapsibleContent">
+                <Card className="bg-secondary/20 p-2 overflow-y-auto">
+                    <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Sparkles className="text-accent size-3" /> Especial</h4>
+                    <div className="space-y-1">
+                    {enemyState.specialCharacteristics.map((char, i) => (
+                        <Badge key={i} variant="secondary" className="mr-1 mb-1 text-[10px] p-1 leading-none h-auto">{char}</Badge>
+                    ))}
+                    </div>
+                    <h4 className="text-xs font-bold flex items-center gap-1 mt-2 mb-1 border-b pb-1 border-primary/20"><Tag className="text-accent size-3" /> Estrategia</h4>
+                    <p className="text-[11px] text-muted-foreground">{enemyState.suggestedStrategy}</p>
+                </Card>
+            </CollapsibleContent>
+             {/* This part is hidden on mobile and shown on desktop */}
+            <div className="hidden md:block">
+                <Card className="bg-secondary/20 p-2 overflow-y-auto">
+                    <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Sparkles className="text-accent size-3" /> Especial</h4>
+                    <div className="space-y-1">
+                    {enemyState.specialCharacteristics.map((char, i) => (
+                        <Badge key={i} variant="secondary" className="mr-1 mb-1 text-[10px] p-1 leading-none h-auto">{char}</Badge>
+                    ))}
+                    </div>
+                    <h4 className="text-xs font-bold flex items-center gap-1 mt-2 mb-1 border-b pb-1 border-primary/20"><Tag className="text-accent size-3" /> Estrategia</h4>
+                    <p className="text-[11px] text-muted-foreground">{enemyState.suggestedStrategy}</p>
+                </Card>
+            </div>
+          </Collapsible>
+
           <Card className="md:col-span-2 bg-secondary/20 p-2 flex flex-col min-h-0">
             <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-1">Registro de Combate</h4>
             <ScrollArea className="flex-grow">
