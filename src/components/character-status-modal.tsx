@@ -35,15 +35,15 @@ export function CharacterStatusModal({ personaje }: CharacterStatusModalProps) {
                 const lowerStat = stat.toLowerCase();
 
                 // Mapping stats from Spanish in item data to camelCase in bonuses
-                if (lowerStat.includes('fuerza') || lowerStat.includes('str')) bonuses.fuerza += numericValue;
-                else if (lowerStat.includes('agilidad') || lowerStat.includes('agi')) bonuses.agilidad += numericValue;
-                else if (lowerStat.includes('destreza') || lowerStat.includes('dex')) bonuses.destreza += numericValue;
-                else if (lowerStat.includes('inteligencia') || lowerStat.includes('int')) bonuses.inteligencia += numericValue;
-                else if (lowerStat.includes('sabiduria') || lowerStat.includes('wis')) bonuses.sabiduria += numericValue;
-                else if (lowerStat.includes('vitalidad') || lowerStat.includes('vit')) bonuses.vitalidad += numericValue;
-                else if (lowerStat.includes('constitucion') || lowerStat.includes('con')) bonuses.constitucion += numericValue;
-                else if (lowerStat.includes('suerte') || lowerStat.includes('luk')) bonuses.suerte += numericValue;
-                else if (lowerStat.includes('defensa')) bonuses.defensaFisica += numericValue; // Simple mapping for now
+                if (lowerStat.includes('fuerza')) bonuses.fuerza += numericValue;
+                else if (lowerStat.includes('agilidad')) bonuses.agilidad += numericValue;
+                else if (lowerStat.includes('destreza')) bonuses.destreza += numericValue;
+                else if (lowerStat.includes('inteligencia')) bonuses.inteligencia += numericValue;
+                else if (lowerStat.includes('sabiduria')) bonuses.sabiduria += numericValue;
+                else if (lowerStat.includes('vitalidad')) bonuses.vitalidad += numericValue;
+                else if (lowerStat.includes('constitucion')) bonuses.constitucion += numericValue;
+                else if (lowerStat.includes('suerte')) bonuses.suerte += numericValue;
+                else if (lowerStat.includes('defensa')) bonuses.defensaFisica += numericValue;
             }
         }
         return bonuses;
@@ -53,7 +53,7 @@ export function CharacterStatusModal({ personaje }: CharacterStatusModalProps) {
         const totals: Record<keyof Personaje['atributos'], number> = { ...personaje.atributos };
         for (const key in totals) {
             const attrKey = key as keyof Personaje['atributos'];
-            totals[attrKey] += equipmentBonuses[attrKey];
+            totals[attrKey] += equipmentBonuses[attrKey] || 0;
         }
         return totals;
     }, [personaje.atributos, equipmentBonuses]);
@@ -104,4 +104,3 @@ export function CharacterStatusModal({ personaje }: CharacterStatusModalProps) {
         </DialogContent>
     );
 }
-
