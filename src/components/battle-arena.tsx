@@ -19,7 +19,6 @@ type BattleArenaProps = {
   personaje: Personaje;
   enemy: Enemy | null;
   onBattleEnd: (result: BattleResult) => void;
-  onRewardsCalculated: (rewards: BattleRewards) => void;
   onUseItem: (itemId: string) => void;
   onPlayerTakeDamage: (damage: number) => void;
 };
@@ -75,7 +74,7 @@ const CharacterCard = ({
 };
 
 
-export function BattleArena({ personaje, enemy, onBattleEnd, onRewardsCalculated, onUseItem, onPlayerTakeDamage }: BattleArenaProps) {
+export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayerTakeDamage }: BattleArenaProps) {
   const [enemyState, setEnemyState] = useState<Enemy | null>(null);
   const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
   const [isPlayerTurn, setIsPlayerTurn] = useState(true);
@@ -99,27 +98,6 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onRewardsCalculated
     setBattleLog(prev => [{ id: prev.length, message }, ...prev]);
   }, []);
 
-  const handleRewardsLog = useCallback((rewards: BattleRewards) => {
-    addLog(`> ¡Has ganado ${rewards.xpGained} XP!`);
-    addLog(`> ¡Has obtenido ${rewards.codexGained} Codex!`);
-    if (rewards.loot.length > 0) {
-      rewards.loot.forEach(item => {
-        addLog(`> ¡Botín encontrado: ${item.nombre}!`);
-      });
-    }
-  }, [addLog]);
-
-  useEffect(() => {
-    if(winner === 'player') {
-        onRewardsCalculated({
-            xpGained: 0,
-            codexGained: 0,
-            loot: []
-        });
-    }
-},[winner, onRewardsCalculated])
-
-
   const triggerShake = (target: 'player' | 'enemy') => {
     if (target === 'player') setPlayerShake(true);
     else setEnemyShake(true);
@@ -133,7 +111,7 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onRewardsCalculated
     if (!isPlayerTurn || !enemyState || winner) return;
     
     const diceRoll = Math.floor(Math.random() * 7) + 1;
-    const baseDamage = personaje.nivel * 40; 
+    const baseDamage = personaje.statsDerivadas.ataqueFisico; 
     let damage = 0;
     let attackType = '';
 
@@ -157,7 +135,6 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onRewardsCalculated
     if (newEnemyHp <= 0) {
       setWinner('player');
       addLog(`> ¡Has derrotado a ${enemyState.name}! ¡VICTORIA!`);
-      // This is the correct place to call for rewards
       onBattleEnd({result: 'win'});
     } else {
       setIsPlayerTurn(false);

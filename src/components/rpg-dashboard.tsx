@@ -641,7 +641,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         if (Math.random() < 0.7) loot.push({ ...POCION_CURACION_PEQUENA, cantidad: 1 });
         if (Math.random() < 0.6) loot.push({ ...NOVICE_DAGGER, id: `loot-${crypto.randomUUID()}`});
         
-        const rewards: BattleRewards = { xpGained, codexGained, loot };
+        const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMERA_VICTORIA.id);
+        const newAchievements = !hasAchievement ? [LOGROS.PRIMERA_VICTORIA.id] : [];
         
         updatePersonaje(p => {
             let levelledUpP = { ...p };
@@ -677,20 +678,17 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 }
             });
 
-            if (!p.logros.includes(LOGROS.PRIMERA_VICTORIA.id)) {
-                levelledUpP.logros.push(LOGROS.PRIMERA_VICTORIA.id);
-                toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion });
-            }
-
+            levelledUpP.logros = [...p.logros, ...newAchievements];
+            
             return levelledUpP;
         });
-        
-        const battleArenaInstance = document.querySelector('[data-battle-arena-instance]');
-        if (battleArenaInstance instanceof HTMLElement && battleArenaInstance.dataset.onRewardsCalculated) {
-             const onRewardsCalculated = (window as any)[battleArenaInstance.dataset.onRewardsCalculated];
-             if(typeof onRewardsCalculated === 'function') {
-                onRewardsCalculated(rewards);
-             }
+
+        toast({ title: "Recompensas Obtenidas", description: `+${xpGained} XP | +${codexGained} Codex` });
+        loot.forEach(item => {
+            toast({ title: "Botín Encontrado", description: `Has obtenido: ${item.nombre}` });
+        });
+        if (newAchievements.length > 0) {
+            toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion });
         }
         
     } else {
@@ -713,6 +711,28 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   }
 
   const renderView = () => {
+    const battleView = (
+        <>
+            {isTrainingMode && (
+            <Alert className="mb-8 border-primary/50 bg-primary/10">
+                <Bot className="h-4 w-4" />
+                <AlertTitle>Arena de Entrenamiento</AlertTitle>
+                <AlertDescription>
+                Estás en modo de simulación. Todo el progreso (XP, niveles, objetos) que obtengas aquí es temporal y se reiniciará al salir de esta página.
+                </AlertDescription>
+            </Alert>
+            )}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <aside className="lg:col-span-1 flex flex-col gap-8">
+                <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
+            </aside>
+            <div className="lg:col-span-2 flex flex-col gap-8">
+                <BattleArena key={battleKey} personaje={activePersonaje} enemy={enemy} onBattleEnd={handleBattleEnd} onUseItem={handleUseItem} onPlayerTakeDamage={handlePlayerTakeDamage} />
+            </div>
+            </div>
+        </>
+    );
+
     switch(view) {
         case 'character':
             return (
@@ -738,29 +758,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         case 'inventory':
             return <InventoryHub personaje={activePersonaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} />;
         case 'training':
+             return battleView;
         case 'battle':
         default:
-            return (
-                <>
-                 {isTrainingMode && (
-                    <Alert className="mb-8 border-primary/50 bg-primary/10">
-                        <Bot className="h-4 w-4" />
-                        <AlertTitle>Arena de Entrenamiento</AlertTitle>
-                        <AlertDescription>
-                        Estás en modo de simulación. Todo el progreso (XP, niveles, objetos) que obtengas aquí es temporal y se reiniciará al salir de esta página.
-                        </AlertDescription>
-                    </Alert>
-                 )}
-                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <aside className="lg:col-span-1 flex flex-col gap-8">
-                        <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
-                    </aside>
-                    <div className="lg:col-span-2 flex flex-col gap-8">
-                        <BattleArena key={battleKey} personaje={activePersonaje} enemy={enemy} onBattleEnd={handleBattleEnd} onRewardsCalculated={() => {}} onUseItem={handleUseItem} onPlayerTakeDamage={handlePlayerTakeDamage} />
-                    </div>
-                </div>
-                </>
-            );
+            return battleView;
     }
   }
 
