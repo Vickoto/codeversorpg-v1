@@ -29,7 +29,6 @@ type BattleArenaProps = {
   onDropNoviceGear: () => void;
   onDropNovicePack: () => void;
   equipmentBonuses: EquipmentBonuses;
-  onRewardsCalculated: (rewards: BattleRewards) => void;
 };
 
 const CharacterCard = ({
@@ -95,7 +94,6 @@ export function BattleArena({
     onDropNoviceGear,
     onDropNovicePack,
     equipmentBonuses,
-    onRewardsCalculated,
 }: BattleArenaProps) {
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
@@ -118,25 +116,6 @@ export function BattleArena({
   const addLog = useCallback((message: string) => {
     setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
   }, []);
-  
-  useEffect(() => {
-    if (winner === 'player') {
-      const xpGained = 50;
-      const codexGained = Math.floor(Math.random() * 16) + 10;
-      const loot: (InventoryItem | EquipmentItem)[] = [];
-      if (Math.random() < 0.8) loot.push({ ...{ id: 'material-wolf-pelt', nombre: 'Piel de Lobo', descripcion: 'Una piel de lobo común, útil para sastrería básica.', cantidad: 1 }, cantidad: 1 });
-      if (Math.random() < 0.7) loot.push({ ...{ id: 'consumable-hp-potion-small', nombre: 'Poción de Curación Pequeña', descripcion: 'Una poción simple que restaura una pequeña cantidad de HP.', cantidad: 1 }, cantidad: 1 });
-      if (Math.random() < 0.6) loot.push({ id: `loot-${crypto.randomUUID()}`, nombre: 'Daga de Recluta', stats: { 'Daño': '2-4', 'agilidad': '+1' }, type: 'arma', class: 'novice', rarity: 'common' });
-      
-      const rewards = { xpGained, codexGained, loot };
-      onRewardsCalculated(rewards);
-
-      addLog(`> ¡Has ganado ${xpGained} XP!`);
-      addLog(`> ¡Has obtenido ${codexGained} Codex!`);
-      rewards.loot.forEach(item => addLog(`> Botín: ¡Has encontrado ${item.nombre}!`));
-    }
-  }, [winner, onRewardsCalculated, addLog]);
-
 
   const triggerShake = (target: 'player' | 'enemy') => {
     if (target === 'player') setPlayerShake(true);

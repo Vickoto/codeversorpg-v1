@@ -255,7 +255,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     return { sanitizedData, wasChanged };
   }, []);
 
-  const updatePersonaje = useCallback((updater: (p: Personaje) => Personaje) => {
+  const updatePersonaje = useCallback((updater: (p: Personaje) => Personaje, sideEffect?: () => void) => {
       const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
       
       stateSetter(p => {
@@ -265,6 +265,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
           
           if (!isTrainingMode && user) {
               updatePlayerData(user.uid, newPersonajeState);
+          }
+          if (sideEffect) {
+            setTimeout(sideEffect, 0);
           }
           return newPersonajeState;
       });
@@ -315,13 +318,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (!activePersonaje) return;
-
+    const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id);
+    const performSideEffect = () => {
+        if (!hasAchievement && !isTrainingMode) {
+             toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_PUNTO_ASIGNADO.descripcion });
+        }
+    }
     updatePersonaje(p => {
         if (p.puntosDisponibles <= 0) return p;
-        const hasAchievement = p.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id);
-        if (!hasAchievement && !isTrainingMode) {
-            toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_PUNTO_ASIGNADO.descripcion });
-        }
         return {
             ...p,
             puntosDisponibles: p.puntosDisponibles - 1,
@@ -331,7 +335,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             },
             logros: (hasAchievement || isTrainingMode) ? p.logros : [...p.logros, LOGROS.PRIMER_PUNTO_ASIGNADO.id],
         };
-    });
+    }, performSideEffect);
   };
   
   const handleNameChange = (newName: string) => {
@@ -366,6 +370,17 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleDropNoviceGear = () => {
+    if (!activePersonaje) return;
+    const hasAchievement = activePersonaje.logros.includes(LOGROS.EQUIPO_NOVATO_FORJADO.id);
+    const performSideEffect = (itemsAdded: EquipmentItem[], itemsToBunker: EquipmentItem[]) => {
+      if (!hasAchievement && !isTrainingMode) {
+          toast({ title: "¡Logro Desbloqueado!", description: LOGROS.EQUIPO_NOVATO_FORJADO.descripcion });
+      }
+      if (itemsAdded.length > 0) {
+          toast({ title: "¡Equipo Forjado!", description: `${itemsAdded.length} nuevas piezas de equipo de novato añadidas a tu reserva.` });
+      }
+    }
+
     updatePersonaje(p => {
         if (p.haRecibidoEquipoNovato && !isTrainingMode) {
             toast({ title: "Paquete ya reclamado", description: "Lo siento, aventurero, pero ya se te entregó el paquete inicial." });
@@ -395,13 +410,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             }
         }
         
-        const hasAchievement = p.logros.includes(LOGROS.EQUIPO_NOVATO_FORJADO.id);
-        if (!hasAchievement && !isTrainingMode) {
-            toast({ title: "¡Logro Desbloqueado!", description: LOGROS.EQUIPO_NOVATO_FORJADO.descripcion });
-        }
-        if (itemsToAdd.length > 0) {
-            toast({ title: "¡Equipo Forjado!", description: `${itemsToAdd.length} nuevas piezas de equipo de novato añadidas a tu reserva.` });
-        }
+        performSideEffect(itemsToAdd, itemsToBunker);
         
         return {
             ...p,
@@ -417,6 +426,15 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleDropNovicePack = () => {
+    if (!activePersonaje) return;
+    const hasAchievement = activePersonaje.logros.includes(LOGROS.PAQUETE_NOVATO_RECLAMADO.id);
+    const performSideEffect = () => {
+      if (!hasAchievement && !isTrainingMode) {
+            toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PAQUETE_NOVATO_RECLAMADO.descripcion });
+        }
+      toast({ title: "Paquete de Novato Reclamado", description: "Pociones y materiales han sido añadidos a tu bolsa." });
+    }
+
     updatePersonaje(p => {
         if (p.haRecibidoPaqueteNovato && !isTrainingMode) {
             toast({ title: "Paquete ya reclamado", description: "Ya has recibido tu paquete de supervivencia." });
@@ -435,11 +453,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             else category.push(item as any);
         });
         
-        const hasAchievement = p.logros.includes(LOGROS.PAQUETE_NOVATO_RECLAMADO.id);
-        if (!hasAchievement && !isTrainingMode) {
-            toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PAQUETE_NOVATO_RECLAMADO.descripcion });
-        }
-        toast({ title: "Paquete de Novato Reclamado", description: "Pociones y materiales han sido añadidos a tu bolsa." });
+        performSideEffect();
 
         return { ...p,
             inventario: { ...p.inventario, consumibles: newConsumables, materiales: newMaterials },
@@ -463,6 +477,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleEquipItem = (itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
+    if (!activePersonaje) return;
+    const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMER_EQUIPO.id);
+    const performSideEffect = (unequipped: string[]) => {
+      if (unequipped.length > 0) toast({ title: "Manos Ocupadas", description: `Se guardó ${unequipped.join(' y ')} en la reserva.` });
+      if (!hasAchievement && !isTrainingMode) {
+        toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_EQUIPO.descripcion });
+      }
+    }
     updatePersonaje(p => {
         let newP = { ...p };
         const newEquipo = { ...newP.equipo };
@@ -473,11 +495,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         
         newEquipo[slot] = itemToEquip;
 
+        let unequipped: string[] = [];
         if (itemToEquip.type === 'armaDosManos') {
-            let unequipped: string[] = [];
             if (newEquipo.arma) { unequipped.push(newEquipo.arma.nombre); newInventory.push(newEquipo.arma); newEquipo.arma = null; }
             if (newEquipo.escudo) { unequipped.push(newEquipo.escudo.nombre); newInventory.push(newEquipo.escudo); newEquipo.escudo = null; }
-            if (unequipped.length > 0) toast({ title: "Manos Ocupadas", description: `Se guardó ${unequipped.join(' y ')} en la reserva.` });
         } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
             if (newEquipo.armaDosManos) {
                 const unequippedName = newEquipo.armaDosManos.nombre;
@@ -487,10 +508,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             }
         }
         
-        const hasAchievement = newP.logros.includes(LOGROS.PRIMER_EQUIPO.id);
-        if (!hasAchievement && !isTrainingMode) {
-            toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_EQUIPO.descripcion });
-        }
+        performSideEffect(unequipped);
 
         return { ...newP, 
             equipo: newEquipo, 
@@ -544,10 +562,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     updatePersonaje(p => ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - damage) }}));
   };
 
-  const handleBattleEnd = useCallback(() => {
+  const handleBattleEnd = useCallback((result: BattleResult) => {
     if (!activePersonaje) return;
 
-    if (activePersonaje.statsDerivadas.hpActual > 0) { // WIN
+    if (result.result === 'win') {
         const xpGained = 50;
         const codexGained = Math.floor(Math.random() * 16) + 10;
         const loot: (InventoryItem | EquipmentItem)[] = [];
@@ -557,6 +575,13 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         if (Math.random() < 0.6) loot.push({ ...NOVICE_DAGGER, id: `loot-${crypto.randomUUID()}`});
         
         const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMERA_VICTORIA.id);
+        const performSideEffect = () => {
+            toast({ title: "Recompensas Obtenidas", description: `+${xpGained} XP | +${codexGained} Codex` });
+            loot.forEach(item => toast({ title: "Botín Encontrado", description: `Has obtenido: ${item.nombre}` }));
+            if (!hasAchievement && !isTrainingMode) {
+                toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion });
+            }
+        };
         
         updatePersonaje(p => {
             let levelledUpP = { ...p };
@@ -591,14 +616,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                  levelledUpP.logros = [...p.logros, LOGROS.PRIMERA_VICTORIA.id];
             }
             return levelledUpP;
-        });
-        
-        toast({ title: "Recompensas Obtenidas", description: `+${xpGained} XP | +${codexGained} Codex` });
-        loot.forEach(item => toast({ title: "Botín Encontrado", description: `Has obtenido: ${item.nombre}` }));
-        if (!hasAchievement && !isTrainingMode) {
-            toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion });
-        }
-        
+        }, performSideEffect);
+
     } else { // LOSE
          updatePersonaje(p => {
             const { stats } = recalculateStats(p);
