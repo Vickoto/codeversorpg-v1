@@ -6,9 +6,8 @@ import { useState } from 'react';
 import type { Personaje } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Pencil, Shield, Save, Trophy, BarChart3 } from 'lucide-react';
+import { PlusCircle, Pencil, Shield, Save, Trophy } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import Image from 'next/image';
 import { Separator } from './ui/separator';
 import { Dialog, DialogTrigger } from './ui/dialog';
@@ -16,7 +15,7 @@ import { ImageGenerationDialog } from './image-dialog';
 import Link from 'next/link';
 import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
-import { CharacterStatusModal } from './character-status-modal';
+import { EquippedItems } from './equipped-items';
 
 type CharacterSheetProps = {
     personaje: Personaje;
@@ -199,10 +198,11 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
                     <div className="space-y-6">
                         <div>
                             <CardTitle>Equipamiento</CardTitle>
-                             <CardContent className="pt-4">
+                             <CardContent className="pt-4 space-y-2">
+                                <EquippedItems equipo={personaje.equipo} />
                                 <Link href="/equipment" passHref>
-                                    <Button className="w-full" variant="outline">
-                                        <Shield className="mr-2"/> Ver Círculo de Armamento
+                                    <Button className="w-full mt-2" variant="outline">
+                                        <Shield className="mr-2"/> Gestionar Equipamiento
                                     </Button>
                                 </Link>
                              </CardContent>
@@ -233,5 +233,7 @@ export function CharacterSheet({ personaje, onAttributeIncrease, onAvatarChange,
     </div>
   );
 }
+
+    
 
     
