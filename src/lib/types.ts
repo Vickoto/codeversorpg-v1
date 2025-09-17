@@ -111,7 +111,20 @@ export type Personaje = {
   haRecibidoEquipoNovato: boolean;
 };
 
+export type EquipmentBonuses = {
+    fuerza: number;
+    agilidad: number;
+    destreza: number;
+    inteligencia: number;
+    vitalidad: number;
+    constitucion: number;
+    suerte: number;
+    defensaFisica: number;
+    defensaMagica: number;
+};
 
-
-
+export type RecalculatedStats = {
+    stats: Personaje['statsDerivadas'];
+    bonuses: EquipmentBonuses;
+};
 

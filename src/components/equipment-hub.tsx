@@ -2,7 +2,7 @@
 
 'use client';
 
-import type { Personaje, EquipmentItem } from '@/lib/types';
+import type { Personaje, EquipmentItem, EquipmentBonuses } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import { CharacterStatusModal } from './character-status-modal';
 
 type EquipmentHubProps = {
     personaje: Personaje;
+    equipmentBonuses: EquipmentBonuses;
     onEquipItem: (item: EquipmentItem, slot: keyof Personaje['equipo']) => void;
     onUnequipItem: (slot: keyof Personaje['equipo']) => void;
     onDropNoviceGear: () => void;
@@ -133,7 +134,7 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem, onUneq
     );
 };
 
-export function EquipmentHub({ personaje, onEquipItem, onUnequipItem, onDropNoviceGear }: EquipmentHubProps) {
+export function EquipmentHub({ personaje, equipmentBonuses, onEquipItem, onUnequipItem, onDropNoviceGear }: EquipmentHubProps) {
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
             <CardHeader>
@@ -150,7 +151,7 @@ export function EquipmentHub({ personaje, onEquipItem, onUnequipItem, onDropNovi
                                     Ver Atributos
                                 </Button>
                             </DialogTrigger>
-                            <CharacterStatusModal personaje={personaje} />
+                            <CharacterStatusModal personaje={personaje} equipmentBonuses={equipmentBonuses} />
                         </Dialog>
                         {!personaje.haRecibidoEquipoNovato && (
                             <Button onClick={onDropNoviceGear}>Forjar Equipo de Novato</Button>

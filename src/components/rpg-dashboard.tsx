@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Player, Enemy, Personaje, EquipmentItem } from '@/lib/types';
+import type { Player, Enemy, Personaje, EquipmentItem, EquipmentBonuses, RecalculatedStats } from '@/lib/types';
 import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
@@ -75,7 +75,7 @@ type RpgDashboardProps = {
     view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory';
 }
 
-const recalculateStats = (personaje: Personaje): Personaje => {
+const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     const newPersonaje = JSON.parse(JSON.stringify(personaje));
 
     const parseStat = (value: string | undefined): number => {
@@ -83,7 +83,7 @@ const recalculateStats = (personaje: Personaje): Personaje => {
         return parseInt(value.toString().replace('+', ''), 10) || 0;
     };
     
-    const bonuses: { [key: string]: number } = {
+    const bonuses: EquipmentBonuses = {
         fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, 
         vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
     };
@@ -112,29 +112,31 @@ const recalculateStats = (personaje: Personaje): Personaje => {
         totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
     
-    newPersonaje.statsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
-    if (newPersonaje.statsDerivadas.hpActual > newPersonaje.statsDerivadas.hpMax) {
-        newPersonaje.statsDerivadas.hpActual = newPersonaje.statsDerivadas.hpMax;
+    const newStatsDerivadas = { ...newPersonaje.statsDerivadas };
+
+    newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
+    if (newStatsDerivadas.hpActual > newStatsDerivadas.hpMax) {
+        newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;
     }
-    newPersonaje.statsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5);
-    newPersonaje.statsDerivadas.energiaMax = 90 + (totalAtributos.constitucion * 10);
+    newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5);
+    newStatsDerivadas.energiaMax = 90 + (totalAtributos.constitucion * 10);
 
-    newPersonaje.statsDerivadas.ataqueFisico = 5 + Math.floor(totalAtributos.fuerza * 1.5);
-    newPersonaje.statsDerivadas.ataqueMagico = 5 + Math.floor(totalAtributos.inteligencia * 1.5);
+    newStatsDerivadas.ataqueFisico = 5 + Math.floor(totalAtributos.fuerza * 1.5);
+    newStatsDerivadas.ataqueMagico = 5 + Math.floor(totalAtributos.inteligencia * 1.5);
     
-    newPersonaje.statsDerivadas.defensaFisica = Math.floor(totalAtributos.constitucion * 0.5) + bonuses.defensaFisica;
-    newPersonaje.statsDerivadas.defensaMagica = Math.floor(totalAtributos.inteligencia * 0.5);
+    newStatsDerivadas.defensaFisica = Math.floor(totalAtributos.constitucion * 0.5) + bonuses.defensaFisica;
+    newStatsDerivadas.defensaMagica = Math.floor(totalAtributos.inteligencia * 0.5);
 
-    newPersonaje.statsDerivadas.precision = 90 + Math.floor(totalAtributos.destreza * 0.5);
-    newPersonaje.statsDerivadas.evasion = 5 + Math.floor(totalAtributos.agilidad * 0.25);
+    newStatsDerivadas.precision = 90 + Math.floor(totalAtributos.destreza * 0.5);
+    newStatsDerivadas.evasion = 5 + Math.floor(totalAtributos.agilidad * 0.25);
 
-    newPersonaje.statsDerivadas.probCritico = 5 + Math.floor(totalAtributos.destreza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
-    newPersonaje.statsDerivadas.dañoCritico = 150 + Math.floor(totalAtributos.destreza * 0.5);
+    newStatsDerivadas.probCritico = 5 + Math.floor(totalAtributos.destreza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
+    newStatsDerivadas.dañoCritico = 150 + Math.floor(totalAtributos.destreza * 0.5);
 
-    newPersonaje.statsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
-    newPersonaje.statsDerivadas.pasos = 1 + Math.floor(totalAtributos.agilidad / 15);
+    newStatsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
+    newStatsDerivadas.pasos = 1 + Math.floor(totalAtributos.agilidad / 15);
 
-    return newPersonaje;
+    return { stats: newStatsDerivadas, bonuses };
 };
 
 
@@ -143,6 +145,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const { toast } = useToast();
   const [personaje, setPersonaje] = useState<Personaje | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [equipmentBonuses, setEquipmentBonuses] = useState<EquipmentBonuses>({});
 
   const [playerForBattle, setPlayerForBattle] = useState<Player | null>(null);
   const [enemy, setEnemy] = useState<Enemy | null>(null);
@@ -203,6 +206,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
     return { sanitizedData, wasChanged };
   }
+  
+  const updateAndRecalculate = useCallback((p: Personaje): Personaje => {
+    const { stats, bonuses } = recalculateStats(p);
+    setEquipmentBonuses(bonuses);
+    return { ...p, statsDerivadas: stats };
+  }, []);
 
   useEffect(() => {
     async function loadPlayerData() {
@@ -222,7 +231,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             needsUpdate = true;
         }
 
-        const finalData = recalculateStats(playerData);
+        const finalData = updateAndRecalculate(playerData);
         setPersonaje(finalData);
 
         if (needsUpdate) {
@@ -235,7 +244,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       }
     }
     loadPlayerData();
-  }, [user]);
+  }, [user, updateAndRecalculate]);
   
   useEffect(() => {
     if (personaje) {
@@ -256,7 +265,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     setPersonaje(prevPersonaje => {
       if (!prevPersonaje) return null;
       let newPersonajeState = typeof updatedData === 'function' ? updatedData(prevPersonaje) : { ...prevPersonaje, ...updatedData };
-      newPersonajeState = recalculateStats(newPersonajeState);
+      newPersonajeState = updateAndRecalculate(newPersonajeState);
       if (user) {
         updatePlayerData(user.uid, newPersonajeState);
       }
@@ -265,7 +274,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       }
       return newPersonajeState;
     });
-  }, [user, performSideEffect]);
+  }, [user, performSideEffect, updateAndRecalculate]);
 
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (personaje && personaje.puntosDisponibles > 0) {
@@ -487,7 +496,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
               />
             );
         case 'equipment':
-            return <EquipmentHub personaje={personaje} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
+            return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
         case 'hub':
             return <GameHub />;
         case 'inventory':

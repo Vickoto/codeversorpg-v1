@@ -2,8 +2,7 @@
 
 'use client';
 
-import { useMemo } from 'react';
-import type { Personaje } from '@/lib/types';
+import type { Personaje, EquipmentBonuses } from '@/lib/types';
 import { DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
@@ -41,50 +40,10 @@ const descriptions: Record<string, { title: string, description: string }> = {
 };
 
 
-export function CharacterStatusModal({ personaje }: { personaje: Personaje }) {
-
-    const equipmentBonuses = useMemo(() => {
-        const bonuses: { [key in keyof Personaje['atributos'] | 'defensaFisica' | 'defensaMagica']: number } = {
-            fuerza: 0,
-            agilidad: 0,
-            destreza: 0,
-            inteligencia: 0,
-            vitalidad: 0,
-            constitucion: 0,
-            suerte: 0,
-            defensaFisica: 0,
-            defensaMagica: 0,
-        };
-
-        const parseStat = (value: string | undefined): number => {
-            if (!value) return 0;
-            return parseInt(value.replace('+', ''), 10) || 0;
-        }
-
-        const equipment = Object.values(personaje.equipo).filter(item => item !== null) as Personaje['equipo'][keyof Personaje['equipo']][];
-
-        for (const item of equipment) {
-            if (!item || !item.stats) continue;
-            for (const [stat, value] of Object.entries(item.stats)) {
-                const numericValue = parseStat(value);
-                const lowerStat = stat.toLowerCase();
-
-                if (lowerStat.includes('fuerza') || lowerStat.includes('str')) bonuses.fuerza += numericValue;
-                else if (lowerStat.includes('agilidad') || lowerStat.includes('agi')) bonuses.agilidad += numericValue;
-                else if (lowerStat.includes('destreza') || lowerStat.includes('dex')) bonuses.destreza += numericValue;
-                else if (lowerStat.includes('inteligencia') || lowerStat.includes('int')) bonuses.inteligencia += numericValue;
-                else if (lowerStat.includes('vitalidad') || lowerStat.includes('vit')) bonuses.vitalidad += numericValue;
-                else if (lowerStat.includes('constitucion') || lowerStat.includes('con')) bonuses.constitucion += numericValue;
-                else if (lowerStat.includes('suerte') || lowerStat.includes('luk')) bonuses.suerte += numericValue;
-                else if (lowerStat.includes('defensa')) bonuses.defensaFisica += numericValue;
-            }
-        }
-        return bonuses;
-    }, [personaje.equipo]);
+export function CharacterStatusModal({ personaje, equipmentBonuses }: { personaje: Personaje, equipmentBonuses: EquipmentBonuses }) {
     
-
     return (
-        <DialogContent className="max-w-4xl">
+        <DialogContent className="max-w-4xl bg-black/50 backdrop-blur-sm border-white/10">
             <DialogHeader>
                 <DialogTitle className="text-glow-primary text-2xl">Atributos Detallados de {personaje.nombre}</DialogTitle>
                 <DialogDescription>
@@ -203,5 +162,3 @@ export function CharacterStatusModal({ personaje }: { personaje: Personaje }) {
         </DialogContent>
     );
 }
-
-    
