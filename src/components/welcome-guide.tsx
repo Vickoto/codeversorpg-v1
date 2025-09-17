@@ -21,19 +21,19 @@ export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="max-w-xl bg-black/50 backdrop-blur-sm border-white/10">
-        <Carousel className="w-full">
+        <DialogHeader>
+            <DialogTitle className="text-3xl text-glow-primary text-center">¡Bienvenido al Codeverso, Héroe!</DialogTitle>
+            <DialogDescription className="text-lg text-center">
+                Tu aventura para salvar este mundo digital comienza ahora.
+            </DialogDescription>
+        </DialogHeader>
+        <Carousel className="w-full max-w-md mx-auto">
           <CarouselContent>
             {/* Slide 1: Welcome */}
             <CarouselItem>
-              <div className="p-1 text-center">
-                <DialogHeader>
-                  <DialogTitle className="text-3xl text-glow-primary">¡Bienvenido al Codeverso, Héroe!</DialogTitle>
-                  <DialogDescription className="text-lg text-center">
-                    Has sido invocado. Tu aventura para salvar este mundo digital comienza ahora.
-                  </DialogDescription>
-                </DialogHeader>
+              <div className="p-1">
                 <div className="py-8">
-                  <p className="text-base text-muted-foreground text-center">
+                  <p className="text-muted-foreground text-center">
                     Esta guía te mostrará tus primeros pasos. Usa las flechas para navegar.
                   </p>
                 </div>
@@ -42,16 +42,11 @@ export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
 
             {/* Slide 2: Claim Equipment */}
             <CarouselItem>
-               <div className="p-1 text-center">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl">Reclama tu Primer Equipo</DialogTitle>
-                  <DialogDescription className="text-center">
-                    Todo héroe necesita protección. Tu primer set de armadura te espera.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="py-6 flex flex-col items-center gap-4">
+               <div className="p-1">
+                <div className="text-center py-6 flex flex-col items-center gap-4">
                     <Shield className="size-16 text-primary"/>
-                    <p className="text-muted-foreground text-center">
+                    <h3 className="text-2xl font-semibold">Reclama tu Primer Equipo</h3>
+                    <p className="text-muted-foreground">
                         Ve a la sección de <strong className="text-primary">Equipamiento</strong> y busca el botón <strong className="text-primary">"Forjar Equipo de Novato"</strong>.
                     </p>
                     <Link href="/equipment" passHref>
@@ -65,16 +60,11 @@ export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
 
             {/* Slide 3: Claim Consumables */}
              <CarouselItem>
-               <div className="p-1 text-center">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl">Abastécete de Provisiones</DialogTitle>
-                  <DialogDescription className="text-center">
-                    Pociones y materiales que te ayudarán en tus primeras batallas.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="py-6 flex flex-col items-center gap-4">
+               <div className="p-1">
+                <div className="text-center py-6 flex flex-col items-center gap-4">
                     <Backpack className="size-16 text-primary"/>
-                    <p className="text-muted-foreground text-center">
+                    <h3 className="text-2xl font-semibold">Abastécete de Provisiones</h3>
+                    <p className="text-muted-foreground">
                         Ve a tu <strong className="text-primary">Inventario</strong> y reclama tu <strong className="text-primary">"Paquete de Novato"</strong>.
                     </p>
                     <Link href="/inventory" passHref>
@@ -88,17 +78,12 @@ export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
             
              {/* Slide 4: Customize Profile */}
              <CarouselItem>
-               <div className="p-1 text-center">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl">Forja tu Identidad</DialogTitle>
-                  <DialogDescription className="text-center">
-                    Haz tuyo a este héroe. Cambia tu avatar y banner.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="py-6 flex flex-col items-center gap-4">
+               <div className="p-1">
+                <div className="text-center py-6 flex flex-col items-center gap-4">
                     <UserCircle className="size-16 text-primary"/>
-                    <p className="text-muted-foreground text-center">
-                       Pasa el ratón sobre tu avatar o banner en la <strong className="text-primary">Hoja de Personaje</strong> para ver el ícono de edición.
+                    <h3 className="text-2xl font-semibold">Forja tu Identidad</h3>
+                    <p className="text-muted-foreground">
+                       Pasa el ratón sobre tu avatar o banner en la <strong className="text-primary">Hoja de Personaje</strong> para editarlos.
                     </p>
                     <Link href="/character" passHref>
                         <Button onClick={handleClose}>
@@ -111,25 +96,20 @@ export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
 
              {/* Slide 5: Final Tip */}
              <CarouselItem>
-               <div className="p-1 text-center">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl">¿Necesitas un Recordatorio?</DialogTitle>
-                  <DialogDescription className="text-center">
-                    El camino del héroe es complejo y el olvido es un enemigo silencioso.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="py-6 flex flex-col items-center gap-4">
+               <div className="p-1">
+                <div className="text-center py-6 flex flex-col items-center gap-4">
                     <Info className="size-16 text-primary"/>
-                    <p className="text-muted-foreground text-center">
-                       Si alguna vez olvidas estos pasos, no te preocupes. En el Hub de Aventura, siempre encontrarás un botón de <strong className="text-primary">"Ver Guía de Inicio"</strong> para volver a consultar esta ayuda.
+                    <h3 className="text-2xl font-semibold">¿Necesitas un Recordatorio?</h3>
+                    <p className="text-muted-foreground">
+                       En el Hub de Aventura, siempre encontrarás un botón de <strong className="text-primary">"Ver Guía de Inicio"</strong> para volver a consultar esta ayuda.
                     </p>
                 </div>
               </div>
             </CarouselItem>
 
           </CarouselContent>
-          <CarouselPrevious className="-left-4" />
-          <CarouselNext className="-right-4" />
+          <CarouselPrevious />
+          <CarouselNext />
         </Carousel>
         <DialogFooter className="mt-4">
             <Button variant="secondary" onClick={handleClose}>Cerrar Guía</Button>
