@@ -1,5 +1,4 @@
 
-require('dotenv').config();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -42,7 +41,7 @@ const nextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
+        protocol: 'https' ,
         hostname: 'api.genkit.ai',
         port: '',
         pathname: '/**',
