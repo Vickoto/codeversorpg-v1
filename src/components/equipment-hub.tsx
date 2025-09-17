@@ -138,15 +138,15 @@ export function EquipmentHub({ personaje, equipmentBonuses, onEquipItem, onUnequ
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
             <CardHeader>
-                <div className="flex justify-between items-start gap-4">
+                <div className="flex flex-col md:flex-row justify-between items-start gap-4">
                     <div>
                         <CardTitle className="text-3xl text-glow-primary">Armamento del Héroe</CardTitle>
                         <CardDescription>Gestiona tu equipo. Haz clic en una ranura para cambiar la pieza.</CardDescription>
                     </div>
-                     <div className="flex gap-2 flex-shrink-0">
+                     <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
                          <Dialog>
                             <DialogTrigger asChild>
-                                 <Button variant='secondary'>
+                                 <Button variant='secondary' className="w-full">
                                     <BarChart3 className="mr-2"/>
                                     Ver Atributos
                                 </Button>
@@ -154,7 +154,7 @@ export function EquipmentHub({ personaje, equipmentBonuses, onEquipItem, onUnequ
                             <CharacterStatusModal personaje={personaje} equipmentBonuses={equipmentBonuses} />
                         </Dialog>
                         {!personaje.haRecibidoEquipoNovato && (
-                            <Button onClick={onDropNoviceGear}>Forjar Equipo de Novato</Button>
+                            <Button onClick={onDropNoviceGear} className="w-full">Forjar Equipo de Novato</Button>
                         )}
                     </div>
                 </div>

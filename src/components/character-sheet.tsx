@@ -58,7 +58,7 @@ export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncreas
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-3">
              <Card className="bg-black/30 backdrop-blur-sm border-white/10 overflow-hidden">
-                <CardHeader className="p-0 relative w-full aspect-video group">
+                <CardHeader className="p-0 relative w-full aspect-video md:aspect-[3/1] group">
                     <Image
                         src={personaje.bannerUrl}
                         alt="Profile background"
@@ -76,8 +76,8 @@ export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncreas
                         <ImageGenerationDialog fileName="banner.png" title="Cambiar Banner" onImageReady={(url) => { onBannerChange(url); setIsBannerDialogOpen(false); }} />
                     </Dialog>
 
-                    <div className="absolute bottom-0 left-6 flex items-end gap-4">
-                        <div className="relative size-32 group/avatar -mb-10">
+                    <div className="absolute bottom-0 left-4 md:left-6 flex items-end gap-4">
+                        <div className="relative size-24 md:size-32 group/avatar -mb-8 md:-mb-10">
                              <Image
                                 src={personaje.avatarUrl}
                                 alt={personaje.nombre}
@@ -100,7 +100,7 @@ export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncreas
                                     <Input
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
-                                        className="text-3xl font-bold"
+                                        className="text-2xl md:text-3xl font-bold"
                                     />
                                     <Button size="icon" onClick={handleSaveName} className='h-9 w-9'>
                                         <Save className='h-4 w-4'/>
@@ -108,19 +108,19 @@ export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncreas
                                 </div>
                             ) : (
                                 <div className="flex items-center gap-2">
-                                    <h2 className="text-3xl font-bold text-glow-primary">{personaje.nombre}</h2>
+                                    <h2 className="text-2xl md:text-3xl font-bold text-glow-primary">{personaje.nombre}</h2>
                                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsEditingName(true)}>
                                         <Pencil className="size-4" />
                                     </Button>
                                 </div>
                             )}
-                             <p className="text-xl text-muted-foreground">"{personaje.apodo}"</p>
-                             <p className="text-lg text-muted-foreground/80 mt-1">{personaje.clase}</p>
+                             <p className="text-lg md:text-xl text-muted-foreground">"{personaje.apodo}"</p>
+                             <p className="text-base md:text-lg text-muted-foreground/80 mt-1">{personaje.clase}</p>
                         </div>
                     </div>
                 </CardHeader>
 
-                <CardContent className="pt-16 p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <CardContent className="pt-12 md:pt-16 p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Columna 1: Stats y Barras */}
                     <div className="space-y-4">
                         <div className="flex justify-between items-baseline">
@@ -172,7 +172,7 @@ export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncreas
 
                 </CardContent>
                 <Separator />
-                <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                     {/* Columna de Atributos */}
                     <div className="space-y-3">
                          <CardTitle>Atributos Primarios</CardTitle>
@@ -236,9 +236,3 @@ export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncreas
     </div>
   );
 }
-
-    
-
-    
-
-    
