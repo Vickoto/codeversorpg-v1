@@ -5,7 +5,7 @@ require('dotenv').config();
 const nextConfig = {
   /* config options here */
   serverActions: {
-    bodySizeLimit: '4mb',
+    bodySizeLimit: '8mb',
   },
   typescript: {
     ignoreBuildErrors: true,
@@ -40,7 +40,7 @@ const nextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
+        protocol: 'https' ,
         hostname: 'lh3.googleusercontent.com',
         port: '',
         pathname: '/**',
