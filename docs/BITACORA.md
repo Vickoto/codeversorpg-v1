@@ -4,6 +4,28 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 28 de Julio de 2024
+
+**Problema:**
+El sistema de atributos del personaje sufría una grave desincronización de datos entre componentes, lo que provocaba una experiencia de usuario confusa y rota:
+1.  **Estadísticas Estancadas:** La `CharacterSheet` (la hoja de personaje principal) solo mostraba los atributos base (ej. Fuerza: 5), ignorando por completo las bonificaciones otorgadas por el equipo equipado. El poder total del personaje no se reflejaba.
+2.  **Cálculos Aislados y Conflictivos:** El modal de `CharacterStatusModal` (la ventana de "Atributos Detallados") realizaba sus propios cálculos de bonificaciones de forma aislada. Esto creaba una "versión de la verdad" diferente a la del resto de la aplicación, que además no se actualizaba en tiempo real cuando el jugador asignaba nuevos puntos de atributo.
+3.  **Falta de Reactividad:** Al asignar un punto de atributo, las estadísticas derivadas (como Ataque Físico, HP Máximo, etc.) no se recalculaban ni se actualizaban visualmente en ninguna parte de la interfaz, haciendo que la progresión del personaje se sintiera rota e inútil.
+
+**Solución:**
+Se ejecutó una **Centralización Absoluta de la Lógica de Cálculo** en el componente padre `rpg-dashboard.tsx`.
+1.  **Reforzar `recalculateStats` como Única Fuente de Verdad:** Se re-forjó la función `recalculateStats` para que devolviera un objeto que contiene tanto las `stats` derivadas finales como los `bonuses` del equipo calculados por separado.
+2.  **Centralizar el Estado de las Bonificaciones:** Se añadió un nuevo estado (`equipmentBonuses`) en `rpg-dashboard.tsx`. Este estado se actualiza cada vez que el personaje cambia (al subir de nivel, equipar un objeto, etc.), asegurando que siempre tengamos acceso a los bonos de equipo más recientes.
+3.  **Distribuir la Verdad (Props):** El estado `equipmentBonuses` ahora se pasa como *props* a los componentes hijos que lo necesitan: `CharacterSheet` y `EquipmentHub`.
+4.  **Corregir la Visualización:**
+    *   Se modificó `CharacterSheet` para que muestre el valor total del atributo sumando el valor base (`personaje.atributos[attr]`) más el bono recibido por props (`equipmentBonuses[attr]`).
+    *   Se purgó toda la lógica de cálculo del `CharacterStatusModal`, convirtiéndolo en un componente "tonto" que simplemente recibe y muestra los datos pre-calculados y el desglose `base + bono = total`.
+
+**Lección Aprendida:**
+La fragmentación de la lógica de cálculo entre múltiples componentes es una receta para el desastre y la desincronización. La solución más robusta es tener **una única función de cálculo maestra** en un componente padre (`recalculateStats` en `rpg-dashboard`). Este componente se convierte en el **único responsable** de calcular el estado y distribuirlo "hacia abajo" a los componentes hijos a través de props. Los componentes hijos deben ser, en la medida de lo posible, simples presentadores de la información que reciben, no calculadores independientes.
+
+---
+
 **Fecha:** 27 de Julio de 2024
 
 **Problema:**
