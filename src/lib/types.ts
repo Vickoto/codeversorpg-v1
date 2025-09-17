@@ -43,6 +43,18 @@ export type InventoryItem = {
     cantidad: number;
 };
 
+export type BattleRewards = {
+    xpGained: number;
+    codexGained: number;
+    loot: (InventoryItem | EquipmentItem)[];
+};
+
+export type BattleResult = {
+  result: 'win' | 'lose';
+  rewards?: BattleRewards;
+};
+
+
 export type Personaje = {
   userId: string;
   nombre: string;

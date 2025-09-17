@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Player, Enemy, Personaje, EquipmentItem, EquipmentBonuses, RecalculatedStats, InventoryItem } from '@/lib/types';
+import type { Player, Enemy, Personaje, EquipmentItem, EquipmentBonuses, RecalculatedStats, InventoryItem, BattleResult, BattleRewards } from '@/lib/types';
 import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
@@ -151,15 +151,6 @@ const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     return { stats: newStatsDerivadas, bonuses };
 };
 
-type BattleResult = {
-  result: 'win' | 'lose';
-  rewards?: {
-    xpGained: number;
-    codexGained: number;
-    loot: InventoryItem[];
-  }
-};
-
 export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -178,6 +169,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleKey, setBattleKey] = useState(0);
+  const [latestRewards, setLatestRewards] = useState<BattleRewards | null>(null);
 
   const updateAndRecalculate = useCallback((p: Personaje): Personaje => {
     const { stats, bonuses } = recalculateStats(p);
@@ -638,24 +630,25 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     });
   };
 
-  const handleBattleEnd = (result: BattleResult) => {
+  const handleBattleEnd = ({ result }: { result: 'win' | 'lose' }) => {
     if (!activePersonaje) return;
 
-    if (result.result === 'win') {
+    if (result === 'win') {
         const xpGained = 50;
         const codexGained = Math.floor(Math.random() * 16) + 10;
-        const loot: InventoryItem[] = [];
+        const loot: (InventoryItem | EquipmentItem)[] = [];
 
-        // Loot rolls
         if (Math.random() < 0.8) loot.push({ ...PIEL_LOBO, cantidad: 1 });
         if (Math.random() < 0.7) loot.push({ ...POCION_CURACION_PEQUENA, cantidad: 1 });
         if (Math.random() < 0.6) loot.push({ ...NOVICE_DAGGER, cantidad: 1 });
+        
+        const rewards: BattleRewards = { xpGained, codexGained, loot };
+        setLatestRewards(rewards);
 
 
         updatePersonaje(p => {
             let levelledUpP = { ...p };
 
-            // XP and Level Up
             const newXp = p.xp + xpGained;
             const didLevelUp = newXp >= p.xpSiguienteNivel;
             if (didLevelUp) {
@@ -671,46 +664,38 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 levelledUpP.xp = newXp;
             }
             
-            // Codex
             levelledUpP.codex += codexGained;
 
-            // Process Loot
-            const lootNames: string[] = [];
             loot.forEach(item => {
-                lootNames.push(item.nombre);
-                if ('stats' in item) { // Equipment
+                if ('stats' in item) {
                     levelledUpP.inventario.equipamiento.push(item as EquipmentItem);
-                } else { // Consumable or Material
+                } else {
                     const category = item.id.startsWith('consumable') ? 'consumibles' : 'materiales';
                     const existing = levelledUpP.inventario[category].find(i => i.id === item.id);
                     if (existing) {
-                        existing.cantidad += item.cantidad;
+                        existing.cantidad += (item as InventoryItem).cantidad;
                     } else {
-                        levelledUpP.inventario[category].push(item);
+                        levelledUpP.inventario[category].push(item as InventoryItem);
                     }
                 }
             });
 
-            // Achievements
             if (!p.logros.includes(LOGROS.PRIMERA_VICTORIA.id)) {
                 levelledUpP.logros.push(LOGROS.PRIMERA_VICTORIA.id);
-                setTimeout(() => toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion }), 0);
+                toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion });
             }
 
             return levelledUpP;
         });
 
-        // Toast for rewards
-        setTimeout(() => {
-            let toastDescription = `Has ganado ${xpGained} XP y ${codexGained} Codex.`;
-             if (loot.length > 0) {
-                const lootNames = loot.map(l => l.nombre).join(', ');
-                toastDescription += ` ¡Has obtenido: ${lootNames}!`;
-            }
-            toast({ title: "¡Victoria!", description: toastDescription });
-        }, 100);
+        let toastDescription = `Has ganado ${xpGained} XP y ${codexGained} Codex.`;
+         if (loot.length > 0) {
+            const lootNames = loot.map(l => l.nombre).join(', ');
+            toastDescription += ` ¡Has obtenido: ${lootNames}!`;
+        }
+        toast({ title: "¡Victoria!", description: toastDescription });
 
-    } else { // Lose
+    } else {
          updatePersonaje(p => {
             const { stats } = recalculateStats(p);
             const hpRestored = isTrainingMode ? stats.hpMax : Math.floor(stats.hpMax * 0.1);
@@ -773,7 +758,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                         <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
                     </aside>
                     <div className="lg:col-span-2 flex flex-col gap-8">
-                        <BattleArena key={battleKey} personaje={activePersonaje} enemy={enemy} onBattleEnd={handleBattleEnd} onUseItem={handleUseItem} onPlayerTakeDamage={handlePlayerTakeDamage} />
+                        <BattleArena key={battleKey} personaje={activePersonaje} enemy={enemy} onBattleEnd={handleBattleEnd} onRewardsCalculated={(rewards: BattleRewards) => setLatestRewards(rewards)} onUseItem={handleUseItem} onPlayerTakeDamage={handlePlayerTakeDamage} />
                     </div>
                 </div>
                 </>

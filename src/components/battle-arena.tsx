@@ -5,7 +5,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { Swords, Shield, Sparkles, Tag, Dices, Backpack, FlaskConical, ChevronDown } from 'lucide-react';
-import type { Player, Enemy, BattleLogEntry, Personaje, InventoryItem } from '@/lib/types';
+import type { Player, Enemy, BattleLogEntry, Personaje, InventoryItem, BattleResult, BattleRewards, EquipmentItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -15,19 +15,11 @@ import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 
-type BattleResult = {
-  result: 'win' | 'lose';
-  rewards?: {
-    xpGained: number;
-    codexGained: number;
-    loot: InventoryItem[];
-  }
-};
-
 type BattleArenaProps = {
   personaje: Personaje;
   enemy: Enemy | null;
-  onBattleEnd: (result: BattleResult) => void;
+  onBattleEnd: (result: { result: 'win' | 'lose' }) => void;
+  onRewardsCalculated: (rewards: BattleRewards) => void;
   onUseItem: (itemId: string) => void;
   onPlayerTakeDamage: (damage: number) => void;
 };
@@ -83,7 +75,7 @@ const CharacterCard = ({
 };
 
 
-export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayerTakeDamage }: BattleArenaProps) {
+export function BattleArena({ personaje, enemy, onBattleEnd, onRewardsCalculated, onUseItem, onPlayerTakeDamage }: BattleArenaProps) {
   const [enemyState, setEnemyState] = useState<Enemy | null>(null);
   const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
   const [isPlayerTurn, setIsPlayerTurn] = useState(true);
@@ -106,7 +98,15 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
   const addLog = (message: string) => {
     setBattleLog(prev => [{ id: prev.length, message }, ...prev]);
   };
-  
+
+  useEffect(() => {
+    onRewardsCalculated && battleLog.length > 0 && battleLog[0].message.includes('¡VICTORIA!') && onRewardsCalculated({
+      xpGained: 0,
+      codexGained: 0,
+      loot: []
+    });
+  }, [battleLog, onRewardsCalculated]);
+
   const triggerShake = (target: 'player' | 'enemy') => {
     if (target === 'player') setPlayerShake(true);
     else setEnemyShake(true);
@@ -189,6 +189,27 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
         onBattleEnd({result: 'lose'});
     }
   }, [personaje.statsDerivadas.hpActual, onBattleEnd, winner]);
+
+  const handleRewardsLog = (rewards: BattleRewards) => {
+    addLog(`> ¡Has ganado ${rewards.xpGained} XP!`);
+    addLog(`> ¡Has obtenido ${rewards.codexGained} Codex!`);
+    if (rewards.loot.length > 0) {
+      rewards.loot.forEach(item => {
+        addLog(`> ¡Botín encontrado: ${item.nombre}!`);
+      });
+    }
+  }
+
+  useEffect(() => {
+      if(winner === 'player') {
+          onRewardsCalculated && onRewardsCalculated({
+              xpGained: 0,
+              codexGained: 0,
+              loot: []
+          });
+      }
+  },[winner, onRewardsCalculated])
+
 
   if (!enemy || !enemyState) {
     return (
