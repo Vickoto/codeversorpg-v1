@@ -1,10 +1,9 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { Swords, Shield, Backpack, Dices, Bot, BarChart3 } from 'lucide-react';
+import { Swords, Shield, Backpack, Dices, Bot, BarChart3, CircleOff } from 'lucide-react';
 import type { Player, Enemy, BattleLogEntry, Personaje, InventoryItem, BattleResult, BattleRewards, EquipmentItem, EquipmentBonuses } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,6 +15,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui
 import { InventoryHub } from './inventory-hub';
 import { EquipmentHub } from './equipment-hub';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
+import { useToast } from '@/hooks/use-toast';
 
 type BattleArenaProps = {
   personaje: Personaje;
@@ -230,8 +230,8 @@ export function BattleArena({
           <CharacterCard character={enemy} isPlayer={false} shake={enemyShake} />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <Collapsible className="md:col-span-3">
+        <div className="flex flex-col gap-2 flex-grow min-h-0">
+            <Collapsible>
                 <CollapsibleTrigger asChild>
                      <Button variant="outline" className="w-full md:hidden mb-2">
                         <Bot className="mr-2" />
@@ -251,8 +251,8 @@ export function BattleArena({
                 </CollapsibleContent>
             </Collapsible>
 
-          <Card className="md:col-span-3 bg-secondary/20 p-2 flex flex-col min-h-0">
-            <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-1">Registro de Combate</h4>
+          <Card className="flex-grow md:col-span-3 bg-secondary/20 p-2 flex flex-col min-h-0 h-48 md:h-auto">
+            <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-1 flex-shrink-0">Registro de Combate</h4>
             <ScrollArea className="flex-grow">
               <div className="p-1 space-y-1">
                 {battleLog.map((entry) => <p key={entry.id} className="font-mono text-[11px] leading-tight">{entry.message}</p>)}
