@@ -41,7 +41,7 @@ export function CharacterStats({ personaje, onNameChange, onApodoChange, onAvata
 
   return (
     <Card className="overflow-hidden bg-black/30 backdrop-blur-sm border-white/10">
-      <CardHeader className="p-0 relative h-32 group">
+      <CardHeader className="p-0 relative w-full aspect-video group">
         <Image
           src={personaje.bannerUrl}
           alt="Profile background"

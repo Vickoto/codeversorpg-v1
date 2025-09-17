@@ -58,7 +58,7 @@ export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncreas
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-3">
              <Card className="bg-black/30 backdrop-blur-sm border-white/10 overflow-hidden">
-                <CardHeader className="p-0 relative h-48 group">
+                <CardHeader className="p-0 relative w-full aspect-video group">
                     <Image
                         src={personaje.bannerUrl}
                         alt="Profile background"
