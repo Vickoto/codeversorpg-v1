@@ -2,33 +2,22 @@
 'use client';
 
 import { useMemo } from 'react';
-import type { Personaje, EquipmentItem } from '@/lib/types';
+import type { Personaje } from '@/lib/types';
 import { DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
 
-type CharacterStatusModalProps = {
-  personaje: Personaje;
-};
+export function CharacterStatusModal({ personaje }: { personaje: Personaje }) {
 
-// Helper function to safely parse stats from equipment
-const parseStat = (statValue: string | undefined): number => {
-    if (!statValue) return 0;
-    // This will handle ranges like '3-5' by taking the first number, and simple numbers like '+5' or '5'
-    const parsed = parseInt(statValue.replace('+', '').split('-')[0], 10);
-    return isNaN(parsed) ? 0 : parsed;
-};
-
-
-export function CharacterStatusModal({ personaje }: CharacterStatusModalProps) {
-    const equipmentBonuses = useMemo(() => {
-        const bonuses: { [key in keyof Personaje['atributos'] | 'defensaFisica' | 'defensaMagica']: number } = {
-            fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, sabiduria: 0, 
-            vitalidad: 0, constitucion: 0, suerte: 0,
-            defensaFisica: 0, defensaMagica: 0
+    const totalAtributos = useMemo(() => {
+        const total = { ...personaje.atributos };
+        const equipment = Object.values(personaje.equipo).filter(item => item !== null);
+        
+        const parseStat = (statValue: string | undefined): number => {
+            if (!statValue) return 0;
+            const parsed = parseInt(statValue.replace('+', '').split('-')[0], 10);
+            return isNaN(parsed) ? 0 : parsed;
         };
-
-        const equipment = Object.values(personaje.equipo).filter(item => item !== null) as EquipmentItem[];
 
         for (const item of equipment) {
             if (!item || !item.stats) continue;
@@ -36,28 +25,28 @@ export function CharacterStatusModal({ personaje }: CharacterStatusModalProps) {
                 const numericValue = parseStat(value);
                 const lowerStat = stat.toLowerCase();
 
-                if (lowerStat.includes('fuerza')) bonuses.fuerza += numericValue;
-                else if (lowerStat.includes('agilidad')) bonuses.agilidad += numericValue;
-                else if (lowerStat.includes('destreza')) bonuses.destreza += numericValue;
-                else if (lowerStat.includes('inteligencia')) bonuses.inteligencia += numericValue;
-                else if (lowerStat.includes('sabiduria')) bonuses.sabiduria += numericValue;
-                else if (lowerStat.includes('vitalidad')) bonuses.vitalidad += numericValue;
-                else if (lowerStat.includes('constitucion')) bonuses.constitucion += numericValue;
-                else if (lowerStat.includes('suerte')) bonuses.suerte += numericValue;
-                else if (lowerStat.includes('defensa')) bonuses.defensaFisica += numericValue;
+                if (lowerStat.includes('fuerza') && 'fuerza' in total) total.fuerza += numericValue;
+                else if (lowerStat.includes('agilidad') && 'agilidad' in total) total.agilidad += numericValue;
+                else if (lowerStat.includes('destreza') && 'destreza' in total) total.destreza += numericValue;
+                else if (lowerStat.includes('inteligencia') && 'inteligencia' in total) total.inteligencia += numericValue;
+                else if (lowerStat.includes('sabiduria') && 'sabiduria' in total) total.sabiduria += numericValue;
+                else if (lowerStat.includes('vitalidad') && 'vitalidad' in total) total.vitalidad += numericValue;
+                else if (lowerStat.includes('constitucion') && 'constitucion' in total) total.constitucion += numericValue;
+                else if (lowerStat.includes('suerte') && 'suerte' in total) total.suerte += numericValue;
             }
         }
-        return bonuses;
-    }, [personaje.equipo]);
+        return total;
+    }, [personaje.equipo, personaje.atributos]);
 
-    const totalAtributos = useMemo(() => {
-        const totals = { ...personaje.atributos };
-        for (const key in totals) {
+
+    const equipmentBonuses = useMemo(() => {
+        const bonuses = {} as { [key in keyof Personaje['atributos']]: number };
+        for (const key in personaje.atributos) {
             const attrKey = key as keyof Personaje['atributos'];
-            totals[attrKey] += equipmentBonuses[attrKey] || 0;
+            bonuses[attrKey] = totalAtributos[attrKey] - personaje.atributos[attrKey];
         }
-        return totals;
-    }, [personaje.atributos, equipmentBonuses]);
+        return bonuses;
+    }, [personaje.atributos, totalAtributos]);
 
     return (
         <DialogContent className="max-w-4xl">
@@ -98,7 +87,7 @@ export function CharacterStatusModal({ personaje }: CharacterStatusModalProps) {
                          <Separator className="my-2" />
                          <div className="flex justify-between text-sm"><span className='font-semibold'>Prob. de Crítico:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.probCritico}%</span></div>
                          <div className="flex justify-between text-sm"><span className='font-semibold'>Daño Crítico:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.dañoCritico}%</span></div>
-                         <div className="flex justify-between text-sm"><span className='font-semibold'>Velocidad de Ataque:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.velocidadAtaque.toFixed(2)}</span></div>
+                         <div className="flex justify-between text-sm"><span className='font-semibold'>Velocidad de Ataque:</span> <span className="font-mono font-bold">{(personaje.statsDerivadas.velocidadAtaque || 1.0).toFixed(2)}</span></div>
                     </div>
                 </div>
             </ScrollArea>
