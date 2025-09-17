@@ -7,6 +7,31 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 **Fecha:** 27 de Julio de 2024
 
 **Problema:**
+La ventana de "Atributos Detallados" sufría una cascada de errores lógicos y de cálculo que la hacían completamente inútil y confusa:
+1.  **Bonificaciones Nulas:** A pesar de tener equipo, todas las bonificaciones aparecían como `(+0)`.
+2.  **Atributos Fantasma:** La interfaz mostraba estadísticas duplicadas y en conflicto (ej. `int` e `inteligencia`, `str` y `fuerza`).
+3.  **Fórmulas Inconsistentes:** El "Ataque Físico" se calculaba con una fórmula errónea (división en lugar de multiplicación), resultando en valores mucho más bajos de lo esperado. Otras estadísticas como la "Defensa Física" o la "Precisión" no cambiaban en absoluto, ignorando los puntos de atributo y el equipo.
+4.  **Causa Raíz: Caos de Tipos (`string` vs `number`):** El problema fundamental, señalado repetidamente por el Arquitecto, era una gestión de tipos de datos desastrosa. El código intentaba sumar los atributos base (números) con los bonos del equipo (que se leían como strings, ej. `"+5"`), provocando concatenaciones (`5 + "+5"` resultaba en el string `"5+5"`) y corrompiendo toda la cadena de cálculo. La lógica estaba fragmentada y era inconsistente.
+
+**Solución:**
+Se ejecutó una **Purga de Tipos** y una **Centralización Lógica Absoluta** en `rpg-dashboard.tsx`.
+1.  **Forja de `recalculateStats` Definitiva:** Se reescribió desde cero la función `recalculateStats` para convertirla en la única fuente de verdad para el poder del personaje. Esta función ahora:
+    *   **Calcula Bonificaciones 100% Numéricas:** Recorre todo el equipo, usa una función `parseStat` robusta para convertir todos los bonos (ej. `'+5'`) a números (`5`), y los mapea a un objeto `bonuses` canónico (ej. "fuerza" y "str" suman a `bonuses.fuerza`).
+    *   **Garantiza la Suma Numérica:** Calcula los `totalAtributos` (base + bonos) asegurando que todas las operaciones son entre números, eliminando cualquier riesgo de concatenación.
+    *   **Aplica Fórmulas Finales Correctas:** Con los `totalAtributos` ya puros y numéricos, aplica las fórmulas de RPG correctas a **todas** las estadísticas derivadas (`hpMax`, `ataqueFisico`, `defensaFisica`, `evasion`, `pasos`, etc.), asegurando que todo el sistema reaccione al equipo y a los atributos.
+2.  **Limpieza Visual y Contextual:**
+    *   Se modificó `character-status-modal.tsx` para que renderice los atributos desde una lista canónica, eliminando los duplicados visuales.
+    *   Se implementó el componente `Tooltip` para cada estadística, proporcionando descripciones claras y las fórmulas de cálculo al pasar el ratón (o tocar en móvil), siguiendo la directiva del Arquitecto.
+3.  **Purga del Atributo Fantasma:** Se eliminó toda referencia a "sabiduria" del código, consolidando la `Inteligencia` como el único atributo para el poder mágico.
+
+**Lección Aprendida:**
+La causa raíz de errores en cascada suele ser un fallo fundamental en la gestión de los tipos de datos. La conversión explícita y temprana de datos (ej. de `string` a `number`) en el punto de entrada es crucial. La solución más robusta no es parchear los síntomas, sino **centralizar la lógica de cálculo en una única función "caja negra"**, que se responsabilice de la limpieza de datos, el cálculo y la devolución de un resultado predecible y del tipo correcto. La fragmentación de la lógica es una invitación al caos.
+
+---
+
+**Fecha:** 27 de Julio de 2024
+
+**Problema:**
 La creación del sistema de equipamiento e inventario se enfrentó a una cascada de errores lógicos y de datos que rompían la experiencia de juego:
 1.  **Datos Fantasma:** El estado inicial del personaje contenía ítems de muestra (`Vara de Cristal`, etc.) que entraban en conflicto con el nuevo sistema de forjado de equipo y persistían en la base de datos incluso después de intentar eliminarlos del código inicial.
 2.  **Anomalía de los Cuatro Brazos:** La lógica de equipamiento permitía al jugador equipar un arma de dos manos, un arma principal y un escudo simultáneamente, rompiendo las reglas fundamentales del RPG y la inmersión.
