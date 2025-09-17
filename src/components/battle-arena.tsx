@@ -115,28 +115,28 @@ export function BattleArena({
     }
   }, [initialEnemy]);
 
-  useEffect(() => {
-    if (onRewardsCalculated && battleLog.some(l => l.message.includes('¡VICTORIA!'))) {
-        const xpGained = 50;
-        const codexGained = Math.floor(Math.random() * 16) + 10;
-        const loot: (InventoryItem | EquipmentItem)[] = [];
-        if (Math.random() < 0.8) loot.push({ ...{ id: 'material-wolf-pelt', nombre: 'Piel de Lobo', descripcion: 'Una piel de lobo común, útil para sastrería básica.', cantidad: 1 }, cantidad: 1 });
-        if (Math.random() < 0.7) loot.push({ ...{ id: 'consumable-hp-potion-small', nombre: 'Poción de Curación Pequeña', descripcion: 'Una poción simple que restaura una pequeña cantidad de HP.', cantidad: 1 }, cantidad: 1 });
-        if (Math.random() < 0.6) loot.push({ id: `loot-${crypto.randomUUID()}`, nombre: 'Daga de Recluta', stats: { 'Daño': '2-4', 'agilidad': '+1' }, type: 'arma', class: 'novice', rarity: 'common' });
-        
-        const rewards = { xpGained, codexGained, loot };
-        onRewardsCalculated(rewards);
-        
-        addLog(`> ¡Has ganado ${xpGained} XP!`);
-        addLog(`> ¡Has obtenido ${codexGained} Codex!`);
-        rewards.loot.forEach(item => addLog(`> Botín: ¡Has encontrado ${item.nombre}!`));
-    }
-  }, [battleLog, onRewardsCalculated]);
-
-
   const addLog = useCallback((message: string) => {
     setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
   }, []);
+  
+  useEffect(() => {
+    if (winner === 'player') {
+      const xpGained = 50;
+      const codexGained = Math.floor(Math.random() * 16) + 10;
+      const loot: (InventoryItem | EquipmentItem)[] = [];
+      if (Math.random() < 0.8) loot.push({ ...{ id: 'material-wolf-pelt', nombre: 'Piel de Lobo', descripcion: 'Una piel de lobo común, útil para sastrería básica.', cantidad: 1 }, cantidad: 1 });
+      if (Math.random() < 0.7) loot.push({ ...{ id: 'consumable-hp-potion-small', nombre: 'Poción de Curación Pequeña', descripcion: 'Una poción simple que restaura una pequeña cantidad de HP.', cantidad: 1 }, cantidad: 1 });
+      if (Math.random() < 0.6) loot.push({ id: `loot-${crypto.randomUUID()}`, nombre: 'Daga de Recluta', stats: { 'Daño': '2-4', 'agilidad': '+1' }, type: 'arma', class: 'novice', rarity: 'common' });
+      
+      const rewards = { xpGained, codexGained, loot };
+      onRewardsCalculated(rewards);
+
+      addLog(`> ¡Has ganado ${xpGained} XP!`);
+      addLog(`> ¡Has obtenido ${codexGained} Codex!`);
+      rewards.loot.forEach(item => addLog(`> Botín: ¡Has encontrado ${item.nombre}!`));
+    }
+  }, [winner, onRewardsCalculated, addLog]);
+
 
   const triggerShake = (target: 'player' | 'enemy') => {
     if (target === 'player') setPlayerShake(true);
@@ -175,15 +175,7 @@ export function BattleArena({
     if (newEnemyHp <= 0) {
       setWinner('player');
       addLog(`> ¡Has derrotado a ${enemy.name}! ¡VICTORIA!`);
-      const xpGained = 50;
-      const codexGained = Math.floor(Math.random() * 16) + 10;
-      const loot: (InventoryItem | EquipmentItem)[] = [];
-      if (Math.random() < 0.8) loot.push({ ...{ id: 'material-wolf-pelt', nombre: 'Piel de Lobo', descripcion: 'Una piel de lobo común, útil para sastrería básica.', cantidad: 1 }, cantidad: 1 });
-      if (Math.random() < 0.7) loot.push({ ...{ id: 'consumable-hp-potion-small', nombre: 'Poción de Curación Pequeña', descripcion: 'Una poción simple que restaura una pequeña cantidad de HP.', cantidad: 1 }, cantidad: 1 });
-      if (Math.random() < 0.6) loot.push({ id: `loot-${crypto.randomUUID()}`, nombre: 'Daga de Recluta', stats: { 'Daño': '2-4', 'agilidad': '+1' }, type: 'arma', class: 'novice', rarity: 'common' });
-      
-      onBattleEnd({ result: 'win', rewards: { xpGained, codexGained, loot } });
-
+      onBattleEnd({ result: 'win' });
     } else {
       setIsPlayerTurn(false);
     }
@@ -260,14 +252,14 @@ export function BattleArena({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <Collapsible className="md:block" defaultOpen={true}>
-                <CollapsibleTrigger asChild className='md:hidden mb-2'>
-                     <Button variant="outline" className="w-full">
+            <Collapsible className="md:col-span-3">
+                <CollapsibleTrigger asChild>
+                     <Button variant="outline" className="w-full md:hidden mb-2">
                         <Bot className="mr-2" />
                         Ver Estrategia del Enemigo
                     </Button>
                 </CollapsibleTrigger>
-                <CollapsibleContent>
+                <CollapsibleContent className='md:block'>
                     <Card className="bg-secondary/20 p-2 overflow-y-auto">
                         <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Bot className="text-accent size-3" /> Estrategia</h4>
                         <div className="space-y-1 my-2">
@@ -280,7 +272,7 @@ export function BattleArena({
                 </CollapsibleContent>
             </Collapsible>
 
-          <Card className="md:col-span-2 bg-secondary/20 p-2 flex flex-col min-h-0">
+          <Card className="md:col-span-3 bg-secondary/20 p-2 flex flex-col min-h-0">
             <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-1">Registro de Combate</h4>
             <ScrollArea className="flex-grow">
               <div className="p-1 space-y-1">
