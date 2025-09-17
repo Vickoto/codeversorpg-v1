@@ -457,16 +457,36 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         if (result === 'win') {
             const newXp = personaje.xp + 50;
             const newLogro = "Derrotó a un Oponente";
+            const didLevelUp = newXp >= personaje.xpSiguienteNivel;
 
-            updatePersonaje(p => ({
-                ...p,
-                xp: newXp >= p.xpSiguienteNivel ? newXp - p.xpSiguienteNivel : newXp,
-                nivel: newXp >= p.xpSiguienteNivel ? p.nivel + 1 : p.nivel,
-                xpSiguienteNivel: newXp >= p.xpSiguienteNivel ? p.xpSiguienteNivel * 1.5 : p.xpSiguienteNivel,
-                puntosDisponibles: newXp >= p.xpSiguienteNivel ? p.puntosDisponibles + 3 : p.puntosDisponibles,
-                statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax },
-                logros: p.logros.includes(newLogro) ? p.logros : [...p.logros, newLogro],
-            }));
+            updatePersonaje(p => {
+                const levelledUpP = {
+                    ...p,
+                    xp: didLevelUp ? newXp - p.xpSiguienteNivel : newXp,
+                    nivel: didLevelUp ? p.nivel + 1 : p.nivel,
+                    xpSiguienteNivel: didLevelUp ? p.xpSiguienteNivel * 1.5 : p.xpSiguienteNivel,
+                    puntosDisponibles: didLevelUp ? p.puntosDisponibles + 3 : p.puntosDisponibles,
+                    logros: p.logros.includes(newLogro) ? p.logros : [...p.logros, newLogro],
+                };
+                
+                // Recalcular stats después de subir de nivel para obtener los nuevos máximos
+                const { stats: newMaxStats } = recalculateStats(levelledUpP);
+
+                levelledUpP.statsDerivadas = {
+                  ...newMaxStats,
+                  // Restaurar todo al máximo si se sube de nivel
+                  hpActual: didLevelUp ? newMaxStats.hpMax : p.statsDerivadas.hpActual,
+                  energiaActual: didLevelUp ? newMaxStats.energiaMax : p.statsDerivadas.energiaActual,
+                  manaActual: didLevelUp ? newMaxStats.manaMax : p.statsDerivadas.manaActual,
+                };
+                
+                // Si no subió de nivel, solo restaurar HP
+                if (!didLevelUp) {
+                    levelledUpP.statsDerivadas.hpActual = p.statsDerivadas.hpMax;
+                }
+
+                return levelledUpP;
+            });
 
         } else {
              updatePersonaje(p => ({ ...p, statsDerivadas: {...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax }}));
