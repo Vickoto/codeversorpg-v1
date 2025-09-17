@@ -76,20 +76,19 @@ type RpgDashboardProps = {
     view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory';
 }
 
-const parseStat = (statValue: string | undefined): number => {
-    if (!statValue) return 0;
-    // Handles '5-8' by taking the first number, and '+5' by removing '+'
-    const parsed = parseInt(statValue.replace('+', '').split('-')[0], 10);
-    return isNaN(parsed) ? 0 : parsed;
-};
-
 const recalculateStats = (personaje: Personaje): Personaje => {
     const newPersonaje = JSON.parse(JSON.stringify(personaje));
 
-    // 1. Calculate bonuses from equipment from scratch
     const bonuses: { [key in keyof Personaje['atributos'] | 'defensaFisica' | 'defensaMagica']: number } = {
         fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, sabiduria: 0, 
         vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
+    };
+
+    const parseStat = (value: string | undefined): number => {
+        if (!value) return 0;
+        // Handles ranges like '3-5' by taking the first number, and '+5' by removing '+'
+        const parsed = parseInt(value.replace('+', '').split('-')[0], 10);
+        return isNaN(parsed) ? 0 : parsed;
     };
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -111,14 +110,12 @@ const recalculateStats = (personaje: Personaje): Personaje => {
         }
     }
 
-    // 2. Calculate total attributes by adding base + bonuses
     const totalAtributos = { ...newPersonaje.atributos };
     for (const key in totalAtributos) {
         const attrKey = key as keyof Personaje['atributos'];
         totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
     
-    // 3. --- Calculate derived stats based on FINAL total attributes ---
     newPersonaje.statsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
     if (newPersonaje.statsDerivadas.hpActual > newPersonaje.statsDerivadas.hpMax) {
         newPersonaje.statsDerivadas.hpActual = newPersonaje.statsDerivadas.hpMax;
@@ -534,6 +531,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 }
 
     
+
 
 
 
