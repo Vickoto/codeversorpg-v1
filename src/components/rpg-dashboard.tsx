@@ -85,7 +85,7 @@ const parseStat = (statValue: string | undefined): number => {
 const recalculateStats = (personaje: Personaje): Personaje => {
     const newPersonaje = JSON.parse(JSON.stringify(personaje));
 
-    const bonuses: { [key in keyof Personaje['atributos'] | 'defensaFisica' | 'defensaMagica']: number } = {
+    const bonuses: { [key: string]: number } = {
         fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, sabiduria: 0, 
         vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
     };
@@ -94,7 +94,7 @@ const recalculateStats = (personaje: Personaje): Personaje => {
     for (const item of equipment) {
         if (!item || !item.stats) continue;
         for (const [stat, value] of Object.entries(item.stats)) {
-            const numericValue = parseStat(value);
+            const numericValue = parseStat(value as string);
             const lowerStat = stat.toLowerCase();
 
             if (lowerStat.includes('fuerza')) bonuses.fuerza += numericValue;
@@ -112,7 +112,7 @@ const recalculateStats = (personaje: Personaje): Personaje => {
     const totalAtributos = { ...newPersonaje.atributos };
     for (const key in totalAtributos) {
         const attrKey = key as keyof Personaje['atributos'];
-        totalAtributos[attrKey] += bonuses[attrKey] || 0;
+        totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
     
     // --- Fórmulas de Estadísticas Derivadas ---
@@ -532,4 +532,5 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 }
 
     
+
 
