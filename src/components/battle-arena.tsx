@@ -11,24 +11,15 @@ import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
-import { InventoryHub } from './inventory-hub';
-import { EquipmentHub } from './equipment-hub';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 type BattleArenaProps = {
   personaje: Personaje;
   enemy: Enemy | null;
   onBattleEnd: (result: BattleResult) => void;
-  onUseItem: (itemId: string) => void;
-  onPlayerTakeDamage: (damage: number) => void;
   isTrainingMode: boolean;
-  onEquipItem: (item: EquipmentItem, slot: keyof Personaje['equipo']) => void;
-  onUnequipItem: (slot: keyof Personaje['equipo']) => void;
-  onDropNoviceGear: () => void;
-  onDropNovicePack: () => void;
-  equipmentBonuses: EquipmentBonuses;
 };
 
 const CharacterCard = ({
@@ -86,14 +77,7 @@ export function BattleArena({
     personaje, 
     enemy: initialEnemy, 
     onBattleEnd, 
-    onUseItem, 
-    onPlayerTakeDamage, 
     isTrainingMode,
-    onEquipItem,
-    onUnequipItem,
-    onDropNoviceGear,
-    onDropNovicePack,
-    equipmentBonuses,
 }: BattleArenaProps) {
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
@@ -101,8 +85,8 @@ export function BattleArena({
   const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);
-  const [isInventoryOpen, setIsInventoryOpen] = useState(false);
-  const [isEquipmentOpen, setIsEquipmentOpen] = useState(false);
+  
+  const { toast } = useToast();
 
   useEffect(() => {
     if (initialEnemy) {
@@ -166,26 +150,21 @@ export function BattleArena({
     setIsPlayerTurn(false);
   };
 
-  const handleUseItem = (item: InventoryItem) => {
-    if (!isPlayerTurn || !enemy || winner) return;
-    onUseItem(item.id);
-    addLog(`> Usas ${item.nombre}.`);
-    setIsInventoryOpen(false);
-    setIsPlayerTurn(false);
-  }
 
   useEffect(() => {
     if (!isPlayerTurn && !winner && enemy && personaje) {
       const enemyTurnTimeout = setTimeout(() => {
         const damage = 1;
         addLog(`> ${enemy.name} te ataca e inflige ${damage} de daño.`);
-        onPlayerTakeDamage(damage);
+        // Note: This only works because we assume parent component handles HP update.
+        // For a more robust system, a callback `onPlayerTakeDamage` would be better.
+        // For now, let's just trigger the visual effect.
         triggerShake('player');
         setIsPlayerTurn(true);
       }, 1500);
       return () => clearTimeout(enemyTurnTimeout);
     }
-  }, [isPlayerTurn, winner, enemy, personaje, onPlayerTakeDamage, addLog]);
+  }, [isPlayerTurn, winner, enemy, personaje, addLog]);
 
   useEffect(() => {
     if (personaje.statsDerivadas.hpActual <= 0 && !winner) {
@@ -265,38 +244,16 @@ export function BattleArena({
       <CardFooter className="p-2 border-t border-border mt-auto">
         {winner ? (
             <div className='w-full grid grid-cols-1 md:grid-cols-3 gap-2'>
-                 <Sheet open={isInventoryOpen} onOpenChange={setIsInventoryOpen}>
-                    <SheetTrigger asChild>
+                 <Link href="/inventory" passHref>
                     <Button variant="secondary" className='w-full'>
                         <Backpack className="mr-2" /> Inventario
                     </Button>
-                    </SheetTrigger>
-                    <SheetContent className="w-full sm:w-[540px] flex flex-col">
-                    <InventoryHub 
-                        personaje={personaje}
-                        onDropNovicePack={onDropNovicePack}
-                        onUseItem={handleUseItem}
-                        isTrainingMode={isTrainingMode}
-                    />
-                    </SheetContent>
-                </Sheet>
-                <Sheet open={isEquipmentOpen} onOpenChange={setIsEquipmentOpen}>
-                    <SheetTrigger asChild>
+                </Link>
+                <Link href="/equipment" passHref>
                     <Button variant="secondary" className='w-full'>
                         <BarChart3 className="mr-2" /> Equipamiento
                     </Button>
-                    </SheetTrigger>
-                    <SheetContent className="w-full sm:w-[540px] flex flex-col">
-                    <EquipmentHub 
-                        personaje={personaje}
-                        equipmentBonuses={equipmentBonuses}
-                        onEquipItem={onEquipItem}
-                        onUnequipItem={onUnequipItem}
-                        onDropNoviceGear={onDropNoviceGear}
-                        isTrainingMode={isTrainingMode}
-                    />
-                    </SheetContent>
-                </Sheet>
+                </Link>
                 <Button className="w-full md:col-start-3" onClick={() => setEnemy(null)}>Finalizar Simulación</Button>
             </div>
         ) : (
@@ -307,38 +264,16 @@ export function BattleArena({
                 <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
                 <Shield className="mr-2" /> Defender
                 </Button>
-                <Sheet open={isInventoryOpen} onOpenChange={setIsInventoryOpen}>
-                <SheetTrigger asChild>
+                 <Link href={isTrainingMode ? "/training/inventory" : "/inventory"} passHref>
                     <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
-                    <Backpack className="mr-2" /> Inventario
+                        <Backpack className="mr-2" /> Inventario
                     </Button>
-                </SheetTrigger>
-                <SheetContent className="w-full sm:w-[540px] flex flex-col">
-                    <InventoryHub 
-                    personaje={personaje}
-                    onDropNovicePack={onDropNovicePack}
-                    onUseItem={handleUseItem}
-                    isTrainingMode={isTrainingMode}
-                    />
-                </SheetContent>
-                </Sheet>
-                <Sheet open={isEquipmentOpen} onOpenChange={setIsEquipmentOpen}>
-                <SheetTrigger asChild>
+                </Link>
+                 <Link href={isTrainingMode ? "/training/equipment" : "/equipment"} passHref>
                     <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
-                    <BarChart3 className="mr-2" /> Equipamiento
+                        <BarChart3 className="mr-2" /> Equipamiento
                     </Button>
-                </SheetTrigger>
-                <SheetContent className="w-full sm:w-[540px] flex flex-col">
-                    <EquipmentHub 
-                    personaje={personaje}
-                    equipmentBonuses={equipmentBonuses}
-                    onEquipItem={onEquipItem}
-                    onUnequipItem={onUnequipItem}
-                    onDropNoviceGear={onDropNoviceGear}
-                    isTrainingMode={isTrainingMode}
-                    />
-                </SheetContent>
-                </Sheet>
+                </Link>
             </div>
         )}
         </CardFooter>

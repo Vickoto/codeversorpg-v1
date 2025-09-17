@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -565,11 +564,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         ];
 
         const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMERA_VICTORIA.id);
+        
+        let leveledUp = false;
 
         updatePersonaje(p => {
             let levelledUpP = { ...p };
             const newXp = p.xp + xpGained;
             if (newXp >= p.xpSiguienteNivel) {
+                leveledUp = true;
                 levelledUpP.nivel += 1;
                 levelledUpP.xp = newXp - p.xpSiguienteNivel;
                 levelledUpP.xpSiguienteNivel = Math.floor(p.xpSiguienteNivel * 1.5);
@@ -578,7 +580,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 levelledUpP.statsDerivadas.hpActual = newMaxStats.hpMax;
                 levelledUpP.statsDerivadas.energiaActual = newMaxStats.energiaMax;
                 levelledUpP.statsDerivadas.manaActual = newMaxStats.manaMax;
-                toast({ title: "¡Has Subido de Nivel!", description: `Alcanzaste el Nivel ${levelledUpP.nivel}.` });
             } else {
                 levelledUpP.xp = newXp;
             }
@@ -586,9 +587,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             levelledUpP.codex += codexGained;
 
             loot.forEach(item => {
-                if ('stats' in item) { // Es EquipmentItem
+                if ('stats' in item) {
                     levelledUpP.inventario.equipamiento.push(item as EquipmentItem);
-                } else { // Es InventoryItem
+                } else {
                     const category = item.id.startsWith('consumable') ? 'consumibles' : 'materiales';
                     const existing = levelledUpP.inventario[category].find(i => i.id === item.id);
                     if (existing) existing.cantidad += (item as InventoryItem).cantidad;
@@ -598,15 +599,21 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
             if (!hasAchievement && !isTrainingMode) {
                  levelledUpP.logros = [...p.logros, LOGROS.PRIMERA_VICTORIA.id];
-                 toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion });
             }
-            
-            // Notificar recompensas
-            toast({ title: "Recompensas Obtenidas", description: `+${xpGained} XP | +${codexGained} Codex` });
-            loot.forEach(item => toast({ title: "Botín Encontrado", description: `Has obtenido: ${item.nombre}` }));
             
             return levelledUpP;
         });
+
+        // Side effects after state update
+        toast({ title: "Recompensas Obtenidas", description: `+${xpGained} XP | +${codexGained} Codex` });
+        loot.forEach(item => toast({ title: "Botín Encontrado", description: `Has obtenido: ${item.nombre}` }));
+        if(leveledUp) {
+            toast({ title: "¡Has Subido de Nivel!", description: `Alcanzaste el Nivel ${activePersonaje.nivel + 1}.` });
+        }
+        if (!hasAchievement && !isTrainingMode) {
+            toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion });
+        }
+
 
     } else { // LOSE
          updatePersonaje(p => {
@@ -649,14 +656,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                   personaje={activePersonaje} 
                   enemy={enemy} 
                   onBattleEnd={handleBattleEnd} 
-                  onUseItem={handleUseItem} 
-                  onPlayerTakeDamage={handlePlayerTakeDamage} 
                   isTrainingMode={isTrainingMode}
-                  onEquipItem={handleEquipItem}
-                  onUnequipItem={handleUnequipItem}
-                  onDropNoviceGear={handleDropNoviceGear}
-                  onDropNovicePack={handleDropNovicePack}
-                  equipmentBonuses={equipmentBonuses}
                 />
             </div>
             </div>

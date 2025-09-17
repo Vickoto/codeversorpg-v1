@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import Link from 'next/link';
@@ -79,7 +78,7 @@ export function Header({ personaje, onNameChange, onApodoChange, onAvatarChange,
                         </Link>
                          <Link href="/training">
                             <MenubarItem><Bot className="mr-2"/>Arena de Entrenamiento</MenubarItem>
-                        </Link>
+                         </Link>
                     </MenubarContent>
                 </MenubarMenu>
 
