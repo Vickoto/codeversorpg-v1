@@ -262,54 +262,86 @@ export function BattleArena({
         </div>
       </CardContent>
 
-      {winner ? (
-         <CardFooter className="p-2 border-t border-border mt-auto">
-           <Button className="w-full" onClick={() => setEnemy(null)}>Finalizar Simulación</Button>
-         </CardFooter>
-      ) : (
-        <CardFooter className="p-2 border-t border-border mt-auto">
+      <CardFooter className="p-2 border-t border-border mt-auto">
+        {winner ? (
+            <div className='w-full grid grid-cols-1 md:grid-cols-3 gap-2'>
+                 <Sheet open={isInventoryOpen} onOpenChange={setIsInventoryOpen}>
+                    <SheetTrigger asChild>
+                    <Button variant="secondary" className='w-full'>
+                        <Backpack className="mr-2" /> Inventario
+                    </Button>
+                    </SheetTrigger>
+                    <SheetContent className="w-full sm:w-[540px] flex flex-col">
+                    <InventoryHub 
+                        personaje={personaje}
+                        onDropNovicePack={onDropNovicePack}
+                        onUseItem={handleUseItem}
+                        isTrainingMode={isTrainingMode}
+                    />
+                    </SheetContent>
+                </Sheet>
+                <Sheet open={isEquipmentOpen} onOpenChange={setIsEquipmentOpen}>
+                    <SheetTrigger asChild>
+                    <Button variant="secondary" className='w-full'>
+                        <BarChart3 className="mr-2" /> Equipamiento
+                    </Button>
+                    </SheetTrigger>
+                    <SheetContent className="w-full sm:w-[540px] flex flex-col">
+                    <EquipmentHub 
+                        personaje={personaje}
+                        equipmentBonuses={equipmentBonuses}
+                        onEquipItem={onEquipItem}
+                        onUnequipItem={onUnequipItem}
+                        onDropNoviceGear={onDropNoviceGear}
+                        isTrainingMode={isTrainingMode}
+                    />
+                    </SheetContent>
+                </Sheet>
+                <Button className="w-full md:col-start-3" onClick={() => setEnemy(null)}>Finalizar Simulación</Button>
+            </div>
+        ) : (
             <div className='w-full grid grid-cols-2 gap-2'>
-              <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
+                <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
                 <Swords className="mr-2" /> Atacar
-              </Button>
-              <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
+                </Button>
+                <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
                 <Shield className="mr-2" /> Defender
-              </Button>
-               <Sheet open={isInventoryOpen} onOpenChange={setIsInventoryOpen}>
+                </Button>
+                <Sheet open={isInventoryOpen} onOpenChange={setIsInventoryOpen}>
                 <SheetTrigger asChild>
-                  <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
+                    <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
                     <Backpack className="mr-2" /> Inventario
-                  </Button>
+                    </Button>
                 </SheetTrigger>
                 <SheetContent className="w-full sm:w-[540px] flex flex-col">
-                  <InventoryHub 
+                    <InventoryHub 
                     personaje={personaje}
                     onDropNovicePack={onDropNovicePack}
                     onUseItem={handleUseItem}
                     isTrainingMode={isTrainingMode}
-                  />
+                    />
                 </SheetContent>
-              </Sheet>
-              <Sheet open={isEquipmentOpen} onOpenChange={setIsEquipmentOpen}>
+                </Sheet>
+                <Sheet open={isEquipmentOpen} onOpenChange={setIsEquipmentOpen}>
                 <SheetTrigger asChild>
-                  <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
+                    <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
                     <BarChart3 className="mr-2" /> Equipamiento
-                  </Button>
+                    </Button>
                 </SheetTrigger>
                 <SheetContent className="w-full sm:w-[540px] flex flex-col">
-                   <EquipmentHub 
+                    <EquipmentHub 
                     personaje={personaje}
                     equipmentBonuses={equipmentBonuses}
                     onEquipItem={onEquipItem}
                     onUnequipItem={onUnequipItem}
                     onDropNoviceGear={onDropNoviceGear}
                     isTrainingMode={isTrainingMode}
-                  />
+                    />
                 </SheetContent>
-              </Sheet>
+                </Sheet>
             </div>
+        )}
         </CardFooter>
-      )}
     </Card>
   );
 }
