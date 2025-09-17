@@ -15,11 +15,19 @@ import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 
+type BattleResult = {
+  result: 'win' | 'lose';
+  rewards?: {
+    xpGained: number;
+    codexGained: number;
+    loot: InventoryItem[];
+  }
+};
 
 type BattleArenaProps = {
   personaje: Personaje;
   enemy: Enemy | null;
-  onBattleEnd: (result: 'win' | 'lose') => void;
+  onBattleEnd: (result: BattleResult) => void;
   onUseItem: (itemId: string) => void;
   onPlayerTakeDamage: (damage: number) => void;
 };
@@ -136,7 +144,7 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
     if (newEnemyHp <= 0) {
       setWinner('player');
       addLog(`> ¡Has derrotado a ${enemyState.name}! ¡VICTORIA!`);
-      onBattleEnd('win');
+      onBattleEnd({result: 'win'});
     } else {
       setIsPlayerTurn(false);
     }
@@ -155,7 +163,8 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
     setIsInventoryOpen(false);
     setIsPlayerTurn(false);
   }
-  
+
+  // Effect para manejar el turno del enemigo
   useEffect(() => {
     if (!isPlayerTurn && !winner && enemyState && personaje) {
       const enemyTurnTimeout = setTimeout(() => {
@@ -172,12 +181,12 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayer
     }
   }, [isPlayerTurn, winner, enemyState, personaje, onPlayerTakeDamage]);
 
-  // Chequea si el jugador ha sido derrotado después de una actualización de estado
+  // Effect para chequear la derrota del jugador
   useEffect(() => {
     if (personaje.statsDerivadas.hpActual <= 0 && !winner) {
         setWinner('enemy');
         addLog('> Has sido derrotado. Fin del juego.');
-        onBattleEnd('lose');
+        onBattleEnd({result: 'lose'});
     }
   }, [personaje.statsDerivadas.hpActual, onBattleEnd, winner]);
 

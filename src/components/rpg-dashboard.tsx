@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -150,6 +151,14 @@ const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     return { stats: newStatsDerivadas, bonuses };
 };
 
+type BattleResult = {
+  result: 'win' | 'lose';
+  rewards?: {
+    xpGained: number;
+    codexGained: number;
+    loot: InventoryItem[];
+  }
+};
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
@@ -629,15 +638,20 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     });
   };
 
-  const handleBattleEnd = (result: 'win' | 'lose') => {
+  const handleBattleEnd = (result: BattleResult) => {
     if (!activePersonaje) return;
 
-    if (result === 'win') {
+    if (result.result === 'win') {
         const xpGained = 50;
         const codexGained = Math.floor(Math.random() * 16) + 10;
-        const lootMessages: string[] = [];
+        const loot: InventoryItem[] = [];
 
-        // Update state in one go
+        // Loot rolls
+        if (Math.random() < 0.8) loot.push({ ...PIEL_LOBO, cantidad: 1 });
+        if (Math.random() < 0.7) loot.push({ ...POCION_CURACION_PEQUENA, cantidad: 1 });
+        if (Math.random() < 0.6) loot.push({ ...NOVICE_DAGGER, cantidad: 1 });
+
+
         updatePersonaje(p => {
             let levelledUpP = { ...p };
 
@@ -660,40 +674,38 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             // Codex
             levelledUpP.codex += codexGained;
 
-            // Loot
-            if (Math.random() < 0.8) { // Material
-                const material = { ...PIEL_LOBO, cantidad: 1 };
-                lootMessages.push(material.nombre);
-                const existing = levelledUpP.inventario.materiales.find(i => i.id === material.id);
-                if (existing) existing.cantidad += 1; else levelledUpP.inventario.materiales.push(material);
-            }
-            if (Math.random() < 0.7) { // Consumable
-                const consumable = { ...POCION_CURACION_PEQUENA, cantidad: 1 };
-                lootMessages.push(consumable.nombre);
-                const existing = levelledUpP.inventario.consumibles.find(i => i.id === consumable.id);
-                if (existing) existing.cantidad += 1; else levelledUpP.inventario.consumibles.push(consumable);
-            }
-            if (Math.random() < 0.6) { // Equipment
-                const equipment = NOVICE_DAGGER;
-                lootMessages.push(equipment.nombre);
-                levelledUpP.inventario.equipamiento.push(equipment);
-            }
+            // Process Loot
+            const lootNames: string[] = [];
+            loot.forEach(item => {
+                lootNames.push(item.nombre);
+                if ('stats' in item) { // Equipment
+                    levelledUpP.inventario.equipamiento.push(item as EquipmentItem);
+                } else { // Consumable or Material
+                    const category = item.id.startsWith('consumable') ? 'consumibles' : 'materiales';
+                    const existing = levelledUpP.inventario[category].find(i => i.id === item.id);
+                    if (existing) {
+                        existing.cantidad += item.cantidad;
+                    } else {
+                        levelledUpP.inventario[category].push(item);
+                    }
+                }
+            });
 
             // Achievements
-            const hasAchievement = p.logros.includes(LOGROS.PRIMERA_VICTORIA.id);
-            if (!hasAchievement) {
-                levelledUpP.logros = [...p.logros, LOGROS.PRIMERA_VICTORIA.id];
-                 setTimeout(() => toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion }), 0);
+            if (!p.logros.includes(LOGROS.PRIMERA_VICTORIA.id)) {
+                levelledUpP.logros.push(LOGROS.PRIMERA_VICTORIA.id);
+                setTimeout(() => toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion }), 0);
             }
 
             return levelledUpP;
         });
 
-        // Toast after state update
+        // Toast for rewards
         setTimeout(() => {
             let toastDescription = `Has ganado ${xpGained} XP y ${codexGained} Codex.`;
-            if (lootMessages.length > 0) {
-                 toastDescription += ` ¡Has obtenido: ${lootMessages.join(', ')}!`;
+             if (loot.length > 0) {
+                const lootNames = loot.map(l => l.nombre).join(', ');
+                toastDescription += ` ¡Has obtenido: ${lootNames}!`;
             }
             toast({ title: "¡Victoria!", description: toastDescription });
         }, 100);
