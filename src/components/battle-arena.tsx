@@ -18,7 +18,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collap
 type BattleArenaProps = {
   personaje: Personaje;
   enemy: Enemy | null;
-  onBattleEnd: (result: { result: 'win' | 'lose' }) => void;
+  onBattleEnd: (result: BattleResult) => void;
   onRewardsCalculated: (rewards: BattleRewards) => void;
   onUseItem: (itemId: string) => void;
   onPlayerTakeDamage: (damage: number) => void;
@@ -95,17 +95,30 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onRewardsCalculated
   }, [enemy]);
 
 
-  const addLog = (message: string) => {
+  const addLog = useCallback((message: string) => {
     setBattleLog(prev => [{ id: prev.length, message }, ...prev]);
-  };
+  }, []);
+
+  const handleRewardsLog = useCallback((rewards: BattleRewards) => {
+    addLog(`> ¡Has ganado ${rewards.xpGained} XP!`);
+    addLog(`> ¡Has obtenido ${rewards.codexGained} Codex!`);
+    if (rewards.loot.length > 0) {
+      rewards.loot.forEach(item => {
+        addLog(`> ¡Botín encontrado: ${item.nombre}!`);
+      });
+    }
+  }, [addLog]);
 
   useEffect(() => {
-    onRewardsCalculated && battleLog.length > 0 && battleLog[0].message.includes('¡VICTORIA!') && onRewardsCalculated({
-      xpGained: 0,
-      codexGained: 0,
-      loot: []
-    });
-  }, [battleLog, onRewardsCalculated]);
+    if(winner === 'player') {
+        onRewardsCalculated({
+            xpGained: 0,
+            codexGained: 0,
+            loot: []
+        });
+    }
+},[winner, onRewardsCalculated])
+
 
   const triggerShake = (target: 'player' | 'enemy') => {
     if (target === 'player') setPlayerShake(true);
@@ -144,11 +157,12 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onRewardsCalculated
     if (newEnemyHp <= 0) {
       setWinner('player');
       addLog(`> ¡Has derrotado a ${enemyState.name}! ¡VICTORIA!`);
+      // This is the correct place to call for rewards
       onBattleEnd({result: 'win'});
     } else {
       setIsPlayerTurn(false);
     }
-  }, [isPlayerTurn, enemyState, personaje, winner, onBattleEnd]);
+  }, [isPlayerTurn, enemyState, personaje, winner, onBattleEnd, addLog]);
 
   const handlePlayerDefend = () => {
     if (!isPlayerTurn || !enemyState || winner) return;
@@ -179,7 +193,7 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onRewardsCalculated
       }, 1500);
       return () => clearTimeout(enemyTurnTimeout);
     }
-  }, [isPlayerTurn, winner, enemyState, personaje, onPlayerTakeDamage]);
+  }, [isPlayerTurn, winner, enemyState, personaje, onPlayerTakeDamage, addLog]);
 
   // Effect para chequear la derrota del jugador
   useEffect(() => {
@@ -188,28 +202,7 @@ export function BattleArena({ personaje, enemy, onBattleEnd, onRewardsCalculated
         addLog('> Has sido derrotado. Fin del juego.');
         onBattleEnd({result: 'lose'});
     }
-  }, [personaje.statsDerivadas.hpActual, onBattleEnd, winner]);
-
-  const handleRewardsLog = (rewards: BattleRewards) => {
-    addLog(`> ¡Has ganado ${rewards.xpGained} XP!`);
-    addLog(`> ¡Has obtenido ${rewards.codexGained} Codex!`);
-    if (rewards.loot.length > 0) {
-      rewards.loot.forEach(item => {
-        addLog(`> ¡Botín encontrado: ${item.nombre}!`);
-      });
-    }
-  }
-
-  useEffect(() => {
-      if(winner === 'player') {
-          onRewardsCalculated && onRewardsCalculated({
-              xpGained: 0,
-              codexGained: 0,
-              loot: []
-          });
-      }
-  },[winner, onRewardsCalculated])
-
+  }, [personaje.statsDerivadas.hpActual, onBattleEnd, winner, addLog]);
 
   if (!enemy || !enemyState) {
     return (

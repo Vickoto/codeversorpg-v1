@@ -169,7 +169,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleKey, setBattleKey] = useState(0);
-  const [latestRewards, setLatestRewards] = useState<BattleRewards | null>(null);
 
   const updateAndRecalculate = useCallback((p: Personaje): Personaje => {
     const { stats, bonuses } = recalculateStats(p);
@@ -630,22 +629,20 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     });
   };
 
-  const handleBattleEnd = ({ result }: { result: 'win' | 'lose' }) => {
+  const handleBattleEnd = useCallback((result: BattleResult) => {
     if (!activePersonaje) return;
 
-    if (result === 'win') {
+    if (result.result === 'win') {
         const xpGained = 50;
         const codexGained = Math.floor(Math.random() * 16) + 10;
         const loot: (InventoryItem | EquipmentItem)[] = [];
 
         if (Math.random() < 0.8) loot.push({ ...PIEL_LOBO, cantidad: 1 });
         if (Math.random() < 0.7) loot.push({ ...POCION_CURACION_PEQUENA, cantidad: 1 });
-        if (Math.random() < 0.6) loot.push({ ...NOVICE_DAGGER, cantidad: 1 });
+        if (Math.random() < 0.6) loot.push({ ...NOVICE_DAGGER, id: `loot-${crypto.randomUUID()}`});
         
         const rewards: BattleRewards = { xpGained, codexGained, loot };
-        setLatestRewards(rewards);
-
-
+        
         updatePersonaje(p => {
             let levelledUpP = { ...p };
 
@@ -667,9 +664,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             levelledUpP.codex += codexGained;
 
             loot.forEach(item => {
-                if ('stats' in item) {
+                if ('stats' in item) { // EquipmentItem
                     levelledUpP.inventario.equipamiento.push(item as EquipmentItem);
-                } else {
+                } else { // InventoryItem (consumable/material)
                     const category = item.id.startsWith('consumable') ? 'consumibles' : 'materiales';
                     const existing = levelledUpP.inventario[category].find(i => i.id === item.id);
                     if (existing) {
@@ -687,14 +684,15 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
             return levelledUpP;
         });
-
-        let toastDescription = `Has ganado ${xpGained} XP y ${codexGained} Codex.`;
-         if (loot.length > 0) {
-            const lootNames = loot.map(l => l.nombre).join(', ');
-            toastDescription += ` ¡Has obtenido: ${lootNames}!`;
+        
+        const battleArenaInstance = document.querySelector('[data-battle-arena-instance]');
+        if (battleArenaInstance instanceof HTMLElement && battleArenaInstance.dataset.onRewardsCalculated) {
+             const onRewardsCalculated = (window as any)[battleArenaInstance.dataset.onRewardsCalculated];
+             if(typeof onRewardsCalculated === 'function') {
+                onRewardsCalculated(rewards);
+             }
         }
-        toast({ title: "¡Victoria!", description: toastDescription });
-
+        
     } else {
          updatePersonaje(p => {
             const { stats } = recalculateStats(p);
@@ -703,7 +701,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
          });
          toast({ variant: "destructive", title: "Has sido derrotado", description: isTrainingMode ? "Tus puntos de vida han sido restaurados completamente." : "Tus puntos de vida han sido restaurados parcialmente." });
     }
-  };
+  }, [activePersonaje, updatePersonaje, isTrainingMode, toast]);
   
   if (isLoading || !activePersonaje) {
      return (
@@ -758,7 +756,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                         <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
                     </aside>
                     <div className="lg:col-span-2 flex flex-col gap-8">
-                        <BattleArena key={battleKey} personaje={activePersonaje} enemy={enemy} onBattleEnd={handleBattleEnd} onRewardsCalculated={(rewards: BattleRewards) => setLatestRewards(rewards)} onUseItem={handleUseItem} onPlayerTakeDamage={handlePlayerTakeDamage} />
+                        <BattleArena key={battleKey} personaje={activePersonaje} enemy={enemy} onBattleEnd={handleBattleEnd} onRewardsCalculated={() => {}} onUseItem={handleUseItem} onPlayerTakeDamage={handlePlayerTakeDamage} />
                     </div>
                 </div>
                 </>

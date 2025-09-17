@@ -34,6 +34,7 @@ export type EquipmentItem = {
   class: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
   rarity: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
   icon?: string;
+  cantidad?: number;
 };
 
 export type InventoryItem = {
