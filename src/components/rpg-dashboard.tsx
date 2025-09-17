@@ -29,7 +29,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null, photoUR
   xpSiguienteNivel: 100,
   puntosDisponibles: 5,
   atributos: {
-    fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, sabiduria: 5, vitalidad: 5, constitucion: 5, suerte: 5,
+    fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5,
   },
   statsDerivadas: {
     hpActual: 100, hpMax: 100, 
@@ -87,7 +87,7 @@ const recalculateStats = (personaje: Personaje): Personaje => {
     
     // 1. Calcular bonificaciones del equipo
     const bonuses: { [key: string]: number } = {
-        fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, sabiduria: 0, 
+        fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, 
         vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
     };
 
@@ -102,7 +102,6 @@ const recalculateStats = (personaje: Personaje): Personaje => {
             else if (lowerStat.includes('agilidad') || lowerStat.includes('agi')) bonuses.agilidad += numericValue;
             else if (lowerStat.includes('destreza') || lowerStat.includes('dex')) bonuses.destreza += numericValue;
             else if (lowerStat.includes('inteligencia') || lowerStat.includes('int')) bonuses.inteligencia += numericValue;
-            else if (lowerStat.includes('sabiduria') || lowerStat.includes('wis')) bonuses.sabiduria += numericValue;
             else if (lowerStat.includes('vitalidad') || lowerStat.includes('vit')) bonuses.vitalidad += numericValue;
             else if (lowerStat.includes('constitucion') || lowerStat.includes('con')) bonuses.constitucion += numericValue;
             else if (lowerStat.includes('suerte') || lowerStat.includes('luk')) bonuses.suerte += numericValue;
@@ -544,3 +543,4 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     
 
     
+

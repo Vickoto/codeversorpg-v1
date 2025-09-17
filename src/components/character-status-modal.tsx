@@ -31,7 +31,7 @@ const descriptions: Record<string, { title: string, description: string }> = {
     ataqueFisico: { title: 'Ataque Físico', description: 'El daño base infligido por tus ataques físicos. Calculado a partir de tu Fuerza total.' },
     ataqueMagico: { title: 'Ataque Mágico', description: 'El daño base infligido por tus hechizos y habilidades mágicas. Calculado a partir de tu Inteligencia total.' },
     defensaFisica: { title: 'Defensa Física', description: 'Reduce el daño recibido de ataques físicos. Calculado a partir de tu Constitución y las bonificaciones de tu equipo.' },
-    defensaMagica: { title: 'Defensa Mágica', description: 'Reduce el daño recibido de ataques mágicos. Calculado a partir de tu Inteligencia y Sabiduría (próximamente).' },
+    defensaMagica: { title: 'Defensa Mágica', description: 'Reduce el daño recibido de ataques mágicos. Calculado a partir de tu Inteligencia.' },
     precision: { title: 'Precisión', description: 'La probabilidad de que tus ataques acierten al enemigo. Calculado a partir de tu Destreza.' },
     evasion: { title: 'Evasión', description: 'La probabilidad de esquivar un ataque enemigo. Calculado a partir de tu Agilidad.' },
     probCritico: { title: 'Prob. de Crítico', description: 'La probabilidad de que tu ataque sea un golpe crítico, infligiendo daño masivo. Calculado a partir de tu Destreza y Suerte.' },
@@ -49,7 +49,6 @@ export function CharacterStatusModal({ personaje }: { personaje: Personaje }) {
             agilidad: 0,
             destreza: 0,
             inteligencia: 0,
-            sabiduria: 0,
             vitalidad: 0,
             constitucion: 0,
             suerte: 0,
@@ -74,7 +73,6 @@ export function CharacterStatusModal({ personaje }: { personaje: Personaje }) {
                 else if (lowerStat.includes('agilidad') || lowerStat.includes('agi')) bonuses.agilidad += numericValue;
                 else if (lowerStat.includes('destreza') || lowerStat.includes('dex')) bonuses.destreza += numericValue;
                 else if (lowerStat.includes('inteligencia') || lowerStat.includes('int')) bonuses.inteligencia += numericValue;
-                else if (lowerStat.includes('sabiduria') || lowerStat.includes('wis')) bonuses.sabiduria += numericValue;
                 else if (lowerStat.includes('vitalidad') || lowerStat.includes('vit')) bonuses.vitalidad += numericValue;
                 else if (lowerStat.includes('constitucion') || lowerStat.includes('con')) bonuses.constitucion += numericValue;
                 else if (lowerStat.includes('suerte') || lowerStat.includes('luk')) bonuses.suerte += numericValue;

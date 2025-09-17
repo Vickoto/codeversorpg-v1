@@ -58,7 +58,6 @@ export type Personaje = {
     agilidad: number;
     destreza: number;
     inteligencia: number;
-    sabiduria: number;
     vitalidad: number;
     constitucion: number;
     suerte: number;
@@ -111,6 +110,7 @@ export type Personaje = {
   imageHint: string;
   haRecibidoEquipoNovato: boolean;
 };
+
 
 
 
