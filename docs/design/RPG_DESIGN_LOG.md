@@ -12,15 +12,18 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Nombre:** Por defecto, el nombre de la cuenta de usuario.
 - **Apodo:** El jugador tendrá la opción de establecer un "Apodo" para su personaje. Si existe, este apodo prevalecerá sobre el nombre de usuario en el contexto del RPG.
 
-### 1.2. Progresión Inicial
+### 1.2. Progresión Inicial: El Prólogo del Héroe (Niveles 1-10)
+- **Fase de Tutorial:** Los niveles 1-10 se consideran el "Prólogo del Héroe", una fase de aprendizaje diseñada para que el jugador se familiarice con las mecánicas básicas del mundo.
 - **Nivel de Inicio:** Todos los jugadores comienzan en **Nivel 1**.
 - **Clase Inicial:** La clase de inicio para todos los jugadores es **"Novato del Código"**.
 - **Avance de Nivel (1-9):** Por cada nivel que suba el personaje antes de la especialización, todas sus estadísticas base aumentan en **+1**.
+- **Habilidades sin Coste:** Durante esta fase de prólogo, las habilidades de la clase "Novato" no consumirán Maná ni Energía. Esto permite al jugador experimentar libremente con el sistema de combate sin la presión de la gestión de recursos.
 
 ### 1.3. Especialización de Clase
 - **Requisito:** Al alcanzar el **Nivel 10**, el jugador desbloqueará el acceso al **Gremio de Aventureros**.
 - **Elección:** En el gremio, se le instará al jugador a elegir entre las **clases avanzadas** y se le guiará para comenzar su **misión de clase** única y temática.
 - **Impacto en Estadísticas y Equipo:** Al completar la misión y obtener la clase, las estadísticas del personaje se sustituirán por las estadísticas base de la clase elegida. Además, el jugador recibirá un **conjunto de equipamiento básico** correspondiente a su nueva clase, proporcionando un punto de partida claro para su nuevo rol. La progresión de estadísticas a partir de este punto será específica de la clase (ej. un Mago ganará más Inteligencia por nivel).
+- **Introducción a las Mecánicas de Clase:** Una vez elegida la clase, se le explicará al jugador el funcionamiento de sus nuevos recursos (Maná para clases mágicas, Energía para clases físicas) y las reglas que rigen su arquetipo.
 
 ### 1.4. Lenguaje de Programación
 - **Enfoque Inicial:** El sistema de juego y los desafíos de código se centrarán inicialmente en **Python** por su accesibilidad para principiantes.
@@ -241,8 +244,10 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
 
 ## 11. Duelos de Invocación (PvP Asíncrono)
 - **Cómo sería:** En la "Arena", los jugadores no lucharían directamente. En su lugar, "invocarían un eco" de su personaje. El sistema guardaría una instantánea de las estadísticas y habilidades de un jugador en el momento en que entra a la arena.
-- **Funcionalidad:** Otros jugadores podrían desafiar a este "eco", que sería controlado por una IA básica. El combate se resolvería en el servidor. Si ganas, subes en un ranking semanal/mensual. Si pierdes, bajas. Las recompensas podrían ser títulos exclusivos o "Fichas Míticas" para cosméticos.
+- **Funcionalidad:** Otros jugadores podrían desafiar a este "eco", que sería controlado por una IA básica. El combate se resolverá en el servidor. Si ganas, subes en un ranking semanal/mensual. Si pierdes, bajas. Las recompensas podrían ser títulos exclusivos o "Fichas Míticas" para cosméticos.
 
 ## 12. Mazmorras Generadas por Procedimiento (El Abismo del Algoritmo)
 - **Cómo sería:** Una mazmorra infinita donde cada piso es generado aleatoriamente por un algoritmo. El diseño del nivel, los tipos de monstruos y los tesoros cambian cada vez que entras.
 - **Funcionalidad:** El objetivo es llegar lo más profundo posible. Cada 5 pisos, habría un mini-jefe. Cada 10, un jefe principal. El "Abismo" podría tener modificadores diarios (ej: "Hoy, los ataques de tipo Fuego son más fuertes", "Los monstruos tienen el doble de agilidad"). Esto ofrecería una rejugabilidad infinita para los jugadores de alto nivel.
+
+    
