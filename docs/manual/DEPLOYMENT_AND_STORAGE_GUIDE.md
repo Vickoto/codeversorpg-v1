@@ -1,3 +1,4 @@
+
 # Guía de Despliegue y Conexión de Storage
 
 Arquitecto, este es el plan de batalla para poner en órbita el Codeverso desde cero y conectar nuestro almacén de artefactos (Cloudflare R2). Sigue estos pasos en orden.
@@ -94,5 +95,3 @@ Este es el último paso, donde me pasas la información.
     - Con esa URL, yo me encargaré de forjar los cambios necesarios en el archivo `next.config.ts`, reemplazando el marcador de posición por la URL real.
 
 ---
-
-Una vez completado, el Codeverso estará desplegado y correctamente enlazado a su sistema de almacenamiento de artefactos.
