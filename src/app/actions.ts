@@ -14,7 +14,7 @@ export async function generateEncounter(input: GenerateChallangeMoodInput) {
     return { success: true, data: result };
   } catch (error) {
     console.error('Error generating encounter:', error);
-    return { success: false, error: 'Failed to generate encounter. The AI might be offline.' };
+    return { success: false, error: 'Failed to generate encounter. The AI might be offline or timed out.' };
   }
 }
 
