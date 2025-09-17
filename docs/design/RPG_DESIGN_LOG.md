@@ -15,12 +15,11 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 ### 1.2. Progresión Inicial
 - **Nivel de Inicio:** Todos los jugadores comienzan en **Nivel 1**.
 - **Clase Inicial:** La clase de inicio para todos los jugadores es **"Novato del Código"**.
-- **Avance de Nivel (1-4):** Por cada nivel que suba el personaje antes de la especialización, todas sus estadísticas base aumentan en **+1**.
+- **Avance de Nivel (1-9):** Por cada nivel que suba el personaje antes de la especialización, todas sus estadísticas base aumentan en **+1**.
 
 ### 1.3. Especialización de Clase
-- **Requisito:** Al alcanzar el **Nivel 10**, el jugador desbloquea la misión para especializarse.
-- **Elección:** El jugador podrá elegir entre **5 clases avanzadas** (a definir).
-- **Misiones de Clase:** Para adquirir una clase, el jugador deberá completar una misión de clase única y temática.
+- **Requisito:** Al alcanzar el **Nivel 10**, el jugador desbloqueará el acceso al **Gremio de Aventureros**.
+- **Elección:** En el gremio, se le instará al jugador a elegir entre las **clases avanzadas** y se le guiará para comenzar su **misión de clase** única y temática.
 - **Impacto en Estadísticas:** Al completar la misión y obtener la clase, las estadísticas del personaje se sustituirán por las estadísticas base de la clase elegida. La progresión de estadísticas a partir de este punto será específica de la clase (ej. un Mago ganará más Inteligencia por nivel).
 
 ### 1.4. Lenguaje de Programación
@@ -49,12 +48,16 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 
 ## 3. El Mundo y la Historia
 
-### 3.1. Geografía del Mundo
+### 3.1. Estructura Narrativa: Capítulos y Zonas
+- **Capítulos:** La historia principal se desarrollará a través de **capítulos**. Cada capítulo contendrá una porción de la narrativa y un conjunto de zonas a explorar.
+- **Introducción a la Zona:** Antes de entrar a una nueva zona por primera vez, se presentará una introducción narrativa que conecte con la trama principal del capítulo actual, sumergiendo al jugador en el contexto del lugar.
+
+### 3.2. Geografía del Mundo
 - **Continentes Principales:** El mundo se divide en **2 continentes principales**. La raza elegida por el jugador determinará su continente de inicio.
 - **Capitales:** Cada continente principal albergará una gran ciudad capital, que funcionará como un centro neurálgico para los jugadores (ej. Code Rune y Sintaxis).
 - **Continentes Menores:** Existirán **10 continentes más pequeños**, con sus propios pueblos, ciudades y secretos por descubrir.
 
-### 3.2. Sistema de Viaje
+### 3.3. Sistema de Viaje
 - **Viaje Rápido:** Los jugadores podrán viajar rápidamente entre las ciudades descubiertas a través de una red de monturas especiales: **Grifos** en un continente y **Dragones** en el otro. Este sistema se desbloqueará progresivamente a medida que avancen en la historia principal.
 - **Mapa del Mundo:** Existirá un mapa visual que mostrará las rutas entre zonas. Indicará los prerrequisitos para viajar, como "derrotar a los monstruos de la Frontera del Terror para acceder al Bosque Negro".
 - **Movimiento entre Zonas:**
@@ -63,13 +66,13 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
     - Si el jugador no logra los pasos necesarios en una tirada, se enfrentará a un combate con monstruos de la zona.
     - Una vez que una zona ha sido superada por primera vez, el jugador podrá elegir entre atravesarla instantáneamente o volver a jugar el sistema de pasos para ganar más experiencia (farmear).
 
-### 3.3. Encuentros Aleatorios: Cofres del Tesoro
+### 3.4. Encuentros Aleatorios: Cofres del Tesoro
 - **Aparición:** Al viajar por el mapa, existe la posibilidad de encontrar un cofre del tesoro. Esto se determinará tras un número aleatorio de **pasos (entre 3 y 30)**.
 - **Reinicio del Contador:** Una vez que se encuentra un cofre, el contador de pasos para el siguiente cofre se reinicia con un nuevo valor aleatorio.
 - **Recompensas Escalables:** Los cofres contendrán **Mapples** y un **ítem de rango aleatorio**. La calidad y cantidad de estas recompensas aumentará en función del número de pasos que se necesitaron para encontrar el cofre (a más pasos, mejor botín).
 - **Comerciabilidad:** Todos los ítems obtenidos de los cofres son comerciables y pueden ser vendidos a los NPCs.
 
-### 3.4. Ciudades y Pueblos
+### 3.5. Ciudades y Pueblos
 - **NPCs (Personajes No Jugadores):** Los pueblos y ciudades estarán poblados por NPCs. Personajes clave como los **Taberneros** proporcionarán rumores e información sobre las misiones locales.
 - **Tablón de Anuncios:** Las tabernas contendrán un tablón con **1 misión principal** y **3 misiones secundarias** relacionadas con la trama de esa zona.
 - **Requisitos de Nivel:** Las diferentes zonas y sus ciudades tendrán un nivel mínimo requerido para poder acceder, garantizando una progresión natural y evitando que los jugadores entren en áreas demasiado peligrosas prematuramente.
@@ -78,7 +81,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Armería (Tienda):** Venderá armas y armaduras. El inventario se desbloqueará según el nivel del personaje y tendrá equipo restringido por clase y equipo universal.
 - **Refinador (NPC):** Un PNJ que podrá mejorar el equipo a cambio de Mapples y con un requisito de nivel.
 
-### 3.5. Sistema de Muerte
+### 3.6. Sistema de Muerte
 - El daño por turno de estados como "Veneno" o "Quemadura" se aplicará con cada "paso" en el mapa de viaje.
 - Si el HP del jugador llega a cero, perderá un pequeño porcentaje de XP (escalado por nivel) y reaparecerá en la última iglesia visitada.
 
@@ -146,7 +149,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Por Requisitos de Atributos:** Existirá un "pull" de habilidades generales que el jugador podrá desbloquear al alcanzar ciertos requisitos de nivel y de puntos de atributo (ej. Nivel 5, 20 INT, 10 VIT).
 
 ### 5.6. Progresión y Restauración
-- **Restauración por Nivel:** Al subir de nivel, el HP y los PP del personaje se restaurarán completamente al 100%.
+- **Restauración por Nivel:** Al subir de nivel, el HP, Energía y Maná del personaje se restaurarán completamente al 100%.
 
 ## 6. Sistema de Diálogo
 
@@ -202,7 +205,7 @@ Esta sección se activa una vez que el jugador completa su línea de historia de
 ## 9. Monstruos y Equipo
 
 ### 9.1. Diseño de Monstruos
-- **Bestiario:** El mundo estará poblado por criaturas de fantasía clásicas (goblins, dragones, zombis, etc.).
+- **Bestiario:** El mundo estará poblado por criaturas de fantasía clásicas (goblins, dragones, zombis, etc.) y monstruos temáticos del código (ej. `Bug de Sintaxis`, `Null Pointer Golem`).
 - **Variaciones de Nivel:** El mismo tipo de monstruo puede aparecer en diferentes niveles y zonas, con un nombre, estadísticas y habilidades distintas (ej. "Goblin" vs. "Jefe Goblin").
     - **Escalado:** Las estadísticas como la defensa y el poder de sus habilidades escalarán con su nivel.
     - **Habilidades:** Los monstruos usarán habilidades similares a las de las clases de los jugadores, adaptadas a su temática.
@@ -241,6 +244,3 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
 ## 12. Mazmorras Generadas por Procedimiento (El Abismo del Algoritmo)
 - **Cómo sería:** Una mazmorra infinita donde cada piso es generado aleatoriamente por un algoritmo. El diseño del nivel, los tipos de monstruos y los tesoros cambian cada vez que entras.
 - **Funcionalidad:** El objetivo es llegar lo más profundo posible. Cada 5 pisos, habría un mini-jefe. Cada 10, un jefe principal. El "Abismo" podría tener modificadores diarios (ej: "Hoy, los ataques de tipo Fuego son más fuertes", "Los monstruos tienen el doble de agilidad"). Esto ofrecería una rejugabilidad infinita para los jugadores de alto nivel.
-
-    
-```
