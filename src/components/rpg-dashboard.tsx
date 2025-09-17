@@ -18,59 +18,65 @@ import { InventoryHub } from './inventory-hub';
 import { StalwartRecruitSet, VanguardRecruitSet, NOVICE_DAGGER, NOVICE_SHIELD, NOVICE_SWORD, RECRUIT_AMULET, RECRUIT_CLOAK, RECRUIT_RING, NOVICE_2H_SWORD, RECRUIT_PAULDRONS, RECRUIT_EARRINGS, VANGUARD_RECRUIT_GLOVES } from '@/lib/data/equipment/novice';
 import { useToast } from '@/hooks/use-toast';
 
-const getInitialPersonaje = (userId: string, displayName: string | null, photoURL: string | null): Personaje => ({
-  userId: userId,
-  nombre: displayName || "Aventurero",
-  apodo: "El Tejedor de Código",
-  raza: "Humano",
-  clase: "Novato",
-  nivel: 1,
-  xp: 0,
-  xpSiguienteNivel: 100,
-  puntosDisponibles: 5,
-  atributos: {
+const getInitialPersonaje = (userId: string, displayName: string | null, photoURL: string | null): Personaje => {
+  const baseAtributos = {
     fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5,
-  },
-  statsDerivadas: {
-    hpActual: 100, hpMax: 100, 
-    ppActual: 50, ppMax: 50,
-    energiaActual: 100, energiaMax: 100,
-    manaActual: 100, manaMax: 100,
-    ataqueFisico: 10, ataqueMagico: 10,
-    defensaFisica: 5, defensaMagica: 5,
-    precision: 95, evasion: 5,
-    velocidadAtaque: 1.0,
-    probCritico: 5, dañoCritico: 150,
-    pasos: 1,
-  },
-  equipo: {
-    cabeza: null,
-    pecho: null,
-    arma: null,
-    hombros: null, 
-    capa: null, 
-    guantes: null, 
-    piernas: null, 
-    pies: null, 
-    escudo: null, 
-    armaDosManos: null,
-    amuleto: null, 
-    anillo1: null, 
-    aretes: null,
-  },
-  inventario: {
-    consumibles: [],
-    materiales: [],
-    objetosClave: [],
-    equipamiento: [],
-    otro: [],
-  },
-  logros: [],
-  avatarUrl: photoURL || "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
-  bannerUrl: "https://picsum.photos/seed/default-banner/1600/400",
-  imageHint: "human mage",
-  haRecibidoEquipoNovato: false,
-});
+  };
+  return {
+    userId: userId,
+    nombre: displayName || "Aventurero",
+    apodo: "El Tejedor de Código",
+    raza: "Humano",
+    clase: "Novato",
+    nivel: 1,
+    xp: 0,
+    xpSiguienteNivel: 100,
+    puntosDisponibles: 5,
+    atributos: baseAtributos,
+    statsDerivadas: {
+      hpActual: 80 + (baseAtributos.vitalidad * 10), 
+      hpMax: 80 + (baseAtributos.vitalidad * 10), 
+      ppActual: 50, ppMax: 50,
+      energiaActual: 90 + (baseAtributos.constitucion * 10), 
+      energiaMax: 90 + (baseAtributos.constitucion * 10),
+      manaActual: 40 + (baseAtributos.inteligencia * 5), 
+      manaMax: 40 + (baseAtributos.inteligencia * 5),
+      ataqueFisico: 10, ataqueMagico: 10,
+      defensaFisica: 5, defensaMagica: 5,
+      precision: 95, evasion: 5,
+      velocidadAtaque: 1.0,
+      probCritico: 5, dañoCritico: 150,
+      pasos: 1,
+    },
+    equipo: {
+      cabeza: null,
+      pecho: null,
+      arma: null,
+      hombros: null, 
+      capa: null, 
+      guantes: null, 
+      piernas: null, 
+      pies: null, 
+      escudo: null, 
+      armaDosManos: null,
+      amuleto: null, 
+      anillo1: null, 
+      aretes: null,
+    },
+    inventario: {
+      consumibles: [],
+      materiales: [],
+      objetosClave: [],
+      equipamiento: [],
+      otro: [],
+    },
+    logros: [],
+    avatarUrl: photoURL || "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
+    bannerUrl: "https://picsum.photos/seed/default-banner/1600/400",
+    imageHint: "human mage",
+    haRecibidoEquipoNovato: false,
+  };
+};
 
 
 type RpgDashboardProps = {
@@ -82,7 +88,8 @@ const recalculateStats = (personaje: Personaje): Personaje => {
 
     const parseStat = (value: string | undefined): number => {
         if (!value) return 0;
-        return parseInt(value.replace('+', ''), 10) || 0;
+        // Handles values like '+5' or '5'
+        return parseInt(value.toString().replace('+', ''), 10) || 0;
     };
     
     // 1. Calcular bonificaciones del equipo
@@ -543,4 +550,5 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     
 
     
+
 
