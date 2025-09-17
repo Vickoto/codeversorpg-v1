@@ -155,6 +155,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const [personaje, setPersonaje] = useState<Personaje | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showIntro, setShowIntro] = useState(false);
+  const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
 
   const [equipmentBonuses, setEquipmentBonuses] = useState<EquipmentBonuses>({
     fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
@@ -268,6 +269,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         }
 
         setShowIntro(!playerData.haVistoIntro);
+        if (view === 'hub' && !playerData.haVistoGuiaHub) {
+            setShowWelcomeGuide(true);
+        }
 
         const finalData = updateAndRecalculate(playerData);
         setPersonaje(finalData);
@@ -282,7 +286,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       }
     }
     loadPlayerData();
-  }, [user, updateAndRecalculate]);
+  }, [user, view, updateAndRecalculate]);
   
   useEffect(() => {
     if (personaje) {
@@ -353,10 +357,16 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const handleIntroComplete = () => {
     updatePersonaje(p => ({ ...p, haVistoIntro: true }));
     setShowIntro(false);
+    if (view === 'hub' && personaje && !personaje.haVistoGuiaHub) {
+        setShowWelcomeGuide(true);
+    }
   };
 
   const handleGuideComplete = () => {
-    updatePersonaje(p => ({ ...p, haVistoGuiaHub: true }));
+    if (personaje && !personaje.haVistoGuiaHub) {
+        updatePersonaje(p => ({ ...p, haVistoGuiaHub: true }));
+    }
+    setShowWelcomeGuide(false);
   };
 
   const handleDropNoviceGear = () => {
@@ -601,16 +611,13 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 
                 const { stats: newMaxStats } = recalculateStats(levelledUpP);
 
-                levelledUpP.statsDerivadas = {
-                  ...newMaxStats,
-                  hpActual: didLevelUp ? newMaxStats.hpMax : p.statsDerivadas.hpMax,
-                  energiaActual: didLevelUp ? newMaxStats.energiaMax : p.statsDerivadas.energiaActual,
-                  manaActual: didLevelUp ? newMaxStats.manaMax : p.statsDerivadas.manaActual,
-                };
-                
-                if (!didLevelUp) {
-                    levelledUpP.statsDerivadas.hpActual = p.statsDerivadas.hpMax;
+                if (didLevelUp) {
+                    levelledUpP.statsDerivadas.hpActual = newMaxStats.hpMax;
+                    levelledUpP.statsDerivadas.energiaActual = newMaxStats.energiaMax;
+                    levelledUpP.statsDerivadas.manaActual = newMaxStats.manaMax;
                 }
+                
+                levelledUpP.statsDerivadas = { ...newMaxStats, ...levelledUpP.statsDerivadas };
 
                 return levelledUpP;
             }, sideEffect);
@@ -650,10 +657,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         case 'hub':
             return (
                 <>
-                    <GameHub />
-                    {!personaje.haVistoGuiaHub && (
-                        <WelcomeGuide onGuideComplete={handleGuideComplete} />
-                    )}
+                    <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />
+                    <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} />
                 </>
             );
         case 'inventory':

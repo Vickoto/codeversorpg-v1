@@ -1,28 +1,20 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Button } from '@/components/ui/button';
-import { Gift, Shield, Backpack, UserCircle, ArrowRight } from 'lucide-react';
+import { Shield, Backpack, UserCircle, ArrowRight, Info } from 'lucide-react';
 
 type WelcomeGuideProps = {
+  isOpen: boolean;
   onGuideComplete: () => void;
 };
 
-export function WelcomeGuide({ onGuideComplete }: WelcomeGuideProps) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  // Open the dialog automatically on mount
-  useEffect(() => {
-    setIsOpen(true);
-  }, []);
-
+export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
   const handleClose = () => {
-    setIsOpen(false);
     onGuideComplete();
   };
 
@@ -41,7 +33,7 @@ export function WelcomeGuide({ onGuideComplete }: WelcomeGuideProps) {
                   </DialogDescription>
                 </DialogHeader>
                 <div className="py-8">
-                  <p className="text-base text-muted-foreground">
+                  <p className="text-base text-muted-foreground text-center">
                     Esta guía te mostrará tus primeros pasos. Usa las flechas para navegar.
                   </p>
                 </div>
@@ -59,7 +51,7 @@ export function WelcomeGuide({ onGuideComplete }: WelcomeGuideProps) {
                 </DialogHeader>
                 <div className="py-6 flex flex-col items-center gap-4">
                     <Shield className="size-16 text-primary"/>
-                    <p className="text-muted-foreground">
+                    <p className="text-muted-foreground text-center">
                         Ve a la sección de <strong className="text-primary">Equipamiento</strong> y busca el botón <strong className="text-primary">"Forjar Equipo de Novato"</strong>.
                     </p>
                     <Link href="/equipment" passHref>
@@ -82,7 +74,7 @@ export function WelcomeGuide({ onGuideComplete }: WelcomeGuideProps) {
                 </DialogHeader>
                 <div className="py-6 flex flex-col items-center gap-4">
                     <Backpack className="size-16 text-primary"/>
-                    <p className="text-muted-foreground">
+                    <p className="text-muted-foreground text-center">
                         Ve a tu <strong className="text-primary">Inventario</strong> y reclama tu <strong className="text-primary">"Paquete de Novato"</strong>.
                     </p>
                     <Link href="/inventory" passHref>
@@ -105,7 +97,7 @@ export function WelcomeGuide({ onGuideComplete }: WelcomeGuideProps) {
                 </DialogHeader>
                 <div className="py-6 flex flex-col items-center gap-4">
                     <UserCircle className="size-16 text-primary"/>
-                    <p className="text-muted-foreground">
+                    <p className="text-muted-foreground text-center">
                        Pasa el ratón sobre tu avatar o banner en la <strong className="text-primary">Hoja de Personaje</strong> para ver el ícono de edición.
                     </p>
                     <Link href="/character" passHref>
@@ -113,6 +105,24 @@ export function WelcomeGuide({ onGuideComplete }: WelcomeGuideProps) {
                            Ir a Hoja de Personaje <ArrowRight className="ml-2"/>
                         </Button>
                     </Link>
+                </div>
+              </div>
+            </CarouselItem>
+
+             {/* Slide 5: Final Tip */}
+             <CarouselItem>
+               <div className="p-1 text-center">
+                <DialogHeader>
+                  <DialogTitle className="text-2xl">¿Necesitas un Recordatorio?</DialogTitle>
+                  <DialogDescription>
+                    El camino del héroe es complejo y el olvido es un enemigo silencioso.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="py-6 flex flex-col items-center gap-4">
+                    <Info className="size-16 text-primary"/>
+                    <p className="text-muted-foreground text-center">
+                       Si alguna vez olvidas estos pasos, no te preocupes. En el Hub de Aventura, siempre encontrarás un botón de <strong className="text-primary">"Ver Guía de Inicio"</strong> para volver a consultar esta ayuda.
+                    </p>
                 </div>
               </div>
             </CarouselItem>

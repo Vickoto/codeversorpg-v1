@@ -3,15 +3,24 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Swords, BookHeart, Lock } from 'lucide-react';
+import { Swords, BookHeart, Lock, HelpCircle } from 'lucide-react';
+import { Button } from './ui/button';
 
-export function GameHub() {
+export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
     return (
         <div>
             <div className="text-center mb-12">
                 <h1 className="text-5xl font-bold text-glow-primary tracking-wider">Hub de Aventura</h1>
                 <p className="text-xl text-muted-foreground mt-2">Elige tu camino, forja tu leyenda.</p>
             </div>
+            
+            <div className="absolute top-28 right-8">
+                <Button variant="outline" onClick={onOpenGuide}>
+                    <HelpCircle className="mr-2" />
+                    Ver Guía de Inicio
+                </Button>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
                 <Link href="/" passHref>
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full">
