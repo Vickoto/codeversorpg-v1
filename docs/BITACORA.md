@@ -7,6 +7,28 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 **Fecha:** 28 de Julio de 2024
 
 **Problema:**
+La funcionalidad de subida de imágenes (avatar y banner) estaba completamente rota debido a un error fundamental de arquitectura: `Error: Body exceeded 1 MB limit`.
+1.  **Límite del Servidor:** Intentábamos enviar el archivo de imagen completo, codificado en base64, a través de una Server Action de Next.js. El servidor tiene un límite de carga por defecto de 1MB, por lo que cualquier imagen más grande era rechazada de plano.
+2.  **Intentos de Configuración Fallidos:** Múltiples intentos de aumentar el límite de carga (`bodySizeLimit`) en `next.config.js` fracasaron debido a errores de sintaxis, uso de configuraciones obsoletas (el bloque `experimental`) y corrupción general del archivo, lo que provocaba que la Forja se bloqueara en la pantalla de carga.
+3.  **El Muro `Failed to fetch`:** Tras decidir cambiar a una estrategia de subida directa desde el cliente, nos topamos con un nuevo muro. El navegador intentaba subir el archivo directamente a Cloudflare R2 pero recibía un error `Failed to fetch`. Esto indicaba que, aunque el código intentaba la conexión, el bucket de R2 no confiaba en nuestra aplicación y bloqueaba la petición por razones de seguridad (CORS).
+
+**Solución:**
+Se ejecutó una **Re-arquitectura Completa del Flujo de Subida de Archivos**, abandonando el paso por el servidor y creando un puente directo y seguro entre el cliente y el storage.
+1.  **Cambio de Estrategia a Subida Directa:** Se descartó por completo el envío del archivo a través de Server Actions. La nueva estrategia consiste en que el navegador del cliente suba el archivo directamente a Cloudflare R2.
+2.  **Forjado de la Acción de "Firma de URL" (`getSignedUploadUrl`):** La Server Action en `src/app/actions.ts` fue re-forjada. Su única responsabilidad ahora es generar y devolver una **URL firmada** (un "ticket" temporal y seguro) que le da al cliente permiso para escribir un archivo específico en R2.
+3.  **Re-ingeniería del Diálogo de Imagen (`image-dialog.tsx`):** El componente de la ventana emergente se convirtió en el actor principal del proceso:
+    *   Al seleccionar un archivo, primero llama a la acción `getSignedUploadUrl` para obtener el "ticket".
+    *   Luego, usa la API `fetch` del navegador para enviar el archivo directamente a la URL firmada de R2. El archivo ya no pasa por nuestro servidor Next.js, eludiendo el límite de 1MB.
+4.  **Configuración de Permisos CORS en R2 (Acción del Arquitecto):** Se guio al Arquitecto para que configurara manualmente la política de **Cross-Origin Resource Sharing (CORS)** en el panel de Cloudflare R2. Se añadió una regla JSON que permite explícitamente las peticiones `PUT` y `GET` que se originan desde el dominio de nuestra Forja, autorizando así las subidas directas desde el navegador.
+
+**Lección Aprendida:**
+Las `Server Actions` de Next.js son poderosas, pero no están diseñadas para la transferencia de archivos grandes por defecto. Para la subida de archivos multimedia, la arquitectura más robusta, escalable y eficiente es la **subida directa del cliente al servicio de storage**. Este patrón evita sobrecargar el servidor de la aplicación y elude los límites de tamaño del cuerpo de la petición. Sin embargo, esta arquitectura requiere una configuración de seguridad explícita (CORS) en el proveedor de storage para permitir que los navegadores de los usuarios interactúen con él directamente. **La solución completa no reside solo en el código, sino en la correcta configuración de la infraestructura en la nube.**
+
+---
+
+**Fecha:** 28 de Julio de 2024
+
+**Problema:**
 El sistema de atributos del personaje sufría una grave desincronización de datos entre componentes, lo que provocaba una experiencia de usuario confusa y rota:
 1.  **Estadísticas Estancadas:** La `CharacterSheet` (la hoja de personaje principal) solo mostraba los atributos base (ej. Fuerza: 5), ignorando por completo las bonificaciones otorgadas por el equipo equipado. El poder total del personaje no se reflejaba.
 2.  **Cálculos Aislados y Conflictivos:** El modal de `CharacterStatusModal` (la ventana de "Atributos Detallados") realizaba sus propios cálculos de bonificaciones de forma aislada. Esto creaba una "versión de la verdad" diferente a la del resto de la aplicación, que además no se actualizaba en tiempo real cuando el jugador asignaba nuevos puntos de atributo.
