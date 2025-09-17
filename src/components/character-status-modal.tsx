@@ -15,13 +15,14 @@ type CharacterStatusModalProps = {
 const parseStat = (statValue: string | undefined): number => {
     if (!statValue) return 0;
     // This will handle ranges like '3-5' by taking the first number, and simple numbers like '+5' or '5'
-    return parseInt(statValue.replace('+', '').split('-')[0], 10) || 0;
+    const parsed = parseInt(statValue.replace('+', '').split('-')[0], 10);
+    return isNaN(parsed) ? 0 : parsed;
 };
 
 
 export function CharacterStatusModal({ personaje }: CharacterStatusModalProps) {
     const equipmentBonuses = useMemo(() => {
-        const bonuses: Record<keyof Personaje['atributos'], number> & Record<string, number> = {
+        const bonuses = {
             fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, sabiduria: 0, 
             vitalidad: 0, constitucion: 0, suerte: 0,
             defensaFisica: 0, defensaMagica: 0
@@ -30,6 +31,7 @@ export function CharacterStatusModal({ personaje }: CharacterStatusModalProps) {
         const equipment = Object.values(personaje.equipo).filter(item => item !== null) as EquipmentItem[];
 
         for (const item of equipment) {
+            if (!item || !item.stats) continue;
             for (const [stat, value] of Object.entries(item.stats)) {
                 const numericValue = parseStat(value);
                 const lowerStat = stat.toLowerCase();
@@ -50,7 +52,7 @@ export function CharacterStatusModal({ personaje }: CharacterStatusModalProps) {
     }, [personaje.equipo]);
 
     const totalAtributos = useMemo(() => {
-        const totals: Record<keyof Personaje['atributos'], number> = { ...personaje.atributos };
+        const totals = { ...personaje.atributos };
         for (const key in totals) {
             const attrKey = key as keyof Personaje['atributos'];
             totals[attrKey] += equipmentBonuses[attrKey] || 0;
@@ -90,7 +92,7 @@ export function CharacterStatusModal({ personaje }: CharacterStatusModalProps) {
                          <div className="flex justify-between text-sm"><span className='font-semibold'>Ataque Físico:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.ataqueFisico}</span></div>
                          <div className="flex justify-between text-sm"><span className='font-semibold'>Ataque Mágico:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.ataqueMagico}</span></div>
                          <div className="flex justify-between text-sm"><span className='font-semibold'>Defensa Física:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.defensaFisica + (equipmentBonuses.defensaFisica || 0)}</span></div>
-                         <div className="flex justify-between text-sm"><span className='font-semibold'>Defensa Mágica:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.defensaMagica}</span></div>
+                         <div className="flex justify-between text-sm"><span className='font-semibold'>Defensa Mágica:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.defensaMagica + (equipmentBonuses.defensaMagica || 0)}</span></div>
                          <Separator className="my-2" />
                          <div className="flex justify-between text-sm"><span className='font-semibold'>Precisión:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.precision}%</span></div>
                          <div className="flex justify-between text-sm"><span className='font-semibold'>Evasión:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.evasion}%</span></div>
