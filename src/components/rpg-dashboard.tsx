@@ -623,11 +623,22 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         if (result === 'win') {
             const xpGained = 50;
             const codexGained = Math.floor(Math.random() * 16) + 10; // 10-25
-            const itemDropChance = 0.3; // 30%
-            let droppedItem: InventoryItem | null = null;
             
-            if(Math.random() < itemDropChance) {
-                droppedItem = { ...POCION_CURACION_PEQUENA, cantidad: 1};
+            const loot: InventoryItem[] = [];
+
+            // Tirada de dados para materiales (80%)
+            if (Math.random() < 0.8) {
+                loot.push({ ...PIEL_LOBO, cantidad: 1 });
+            }
+
+            // Tirada de dados para consumibles (70%)
+            if (Math.random() < 0.7) {
+                loot.push({ ...POCION_CURACION_PEQUENA, cantidad: 1 });
+            }
+
+            // Tirada de dados para equipo común (60%)
+            if (Math.random() < 0.6) {
+                // Aquí se añadiría un EquipmentItem al inventario de equipamiento
             }
 
             const newLogro = LOGROS.PRIMERA_VICTORIA.id;
@@ -660,21 +671,27 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 
                 levelledUpP.logros = p.logros.includes(newLogro) ? p.logros : [...p.logros, newLogro];
 
-                if (droppedItem) {
-                    const existingItemIndex = levelledUpP.inventario.consumibles.findIndex(i => i.id === droppedItem!.id);
-                    if (existingItemIndex > -1) {
-                        levelledUpP.inventario.consumibles[existingItemIndex].cantidad += 1;
-                    } else {
-                        levelledUpP.inventario.consumibles.push(droppedItem);
+                loot.forEach(droppedItem => {
+                    const category = 'stats' in droppedItem ? 'equipamiento' : ('descripcion' in droppedItem ? ('consumibles' as keyof Personaje['inventario']) : 'materiales');
+                    
+                    if(category === 'consumibles' || category === 'materiales') {
+                        const inventoryCategory = levelledUpP.inventario[category] as InventoryItem[];
+                        const existingItemIndex = inventoryCategory.findIndex(i => i.id === droppedItem.id);
+                        if (existingItemIndex > -1) {
+                            inventoryCategory[existingItemIndex].cantidad += droppedItem.cantidad;
+                        } else {
+                            inventoryCategory.push(droppedItem as InventoryItem);
+                        }
                     }
-                }
+                });
 
                 return levelledUpP;
             }, sideEffect);
 
             let toastDescription = `Has ganado ${xpGained} XP y ${codexGained} Codex.`;
-            if (droppedItem) {
-                toastDescription += ` ¡Has obtenido una ${droppedItem.nombre}!`;
+            if (loot.length > 0) {
+                 const lootNames = loot.map(item => item.nombre).join(', ');
+                 toastDescription += ` ¡Has obtenido: ${lootNames}!`;
             }
 
             toast({ title: "¡Victoria!", description: toastDescription });
