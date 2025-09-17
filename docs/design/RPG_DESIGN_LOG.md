@@ -18,7 +18,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Avance de Nivel (1-4):** Por cada nivel que suba el personaje antes de la especialización, todas sus estadísticas base aumentan en **+1**.
 
 ### 1.3. Especialización de Clase
-- **Requisito:** Al alcanzar el **Nivel 5**, el jugador desbloquea la posibilidad de especializarse.
+- **Requisito:** Al alcanzar el **Nivel 10**, el jugador desbloquea la misión para especializarse.
 - **Elección:** El jugador podrá elegir entre **5 clases avanzadas** (a definir).
 - **Misiones de Clase:** Para adquirir una clase, el jugador deberá completar una misión de clase única y temática.
 - **Impacto en Estadísticas:** Al completar la misión y obtener la clase, las estadísticas del personaje se sustituirán por las estadísticas base de la clase elegida. La progresión de estadísticas a partir de este punto será específica de la clase (ej. un Mago ganará más Inteligencia por nivel).
@@ -243,3 +243,4 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
 - **Funcionalidad:** El objetivo es llegar lo más profundo posible. Cada 5 pisos, habría un mini-jefe. Cada 10, un jefe principal. El "Abismo" podría tener modificadores diarios (ej: "Hoy, los ataques de tipo Fuego son más fuertes", "Los monstruos tienen el doble de agilidad"). Esto ofrecería una rejugabilidad infinita para los jugadores de alto nivel.
 
     
+```
