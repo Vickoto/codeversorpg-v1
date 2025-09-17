@@ -65,7 +65,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainin
             </div>
         </div>
       </CardHeader>
-      <CardContent className="flex-grow flex flex-col">
+      <CardContent className="flex-grow flex flex-col min-h-0">
         <Tabs defaultValue="consumibles" className="w-full flex-grow flex flex-col">
           <TabsList className="grid w-full grid-cols-4 bg-secondary/30 mb-4">
             <TabsTrigger value="consumibles"><FlaskConical className="mr-2"/>Consumibles</TabsTrigger>
@@ -74,7 +74,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainin
             <TabsTrigger value="excedentes"><Inbox className="mr-2"/>Excedentes</TabsTrigger>
           </TabsList>
           
-          <TabsContent value="consumibles" className="flex-grow">
+          <TabsContent value="consumibles" className="flex-grow min-h-0">
             {personaje.inventario.consumibles.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
@@ -92,7 +92,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainin
             )}
           </TabsContent>
 
-          <TabsContent value="materiales" className="flex-grow">
+          <TabsContent value="materiales" className="flex-grow min-h-0">
              {personaje.inventario.materiales.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
@@ -115,7 +115,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainin
             )}
           </TabsContent>
           
-          <TabsContent value="equipamiento" className="flex-grow">
+          <TabsContent value="equipamiento" className="flex-grow min-h-0">
              {personaje.inventario.equipamiento.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
@@ -131,7 +131,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainin
              )}
           </TabsContent>
 
-          <TabsContent value="excedentes" className="flex-grow">
+          <TabsContent value="excedentes" className="flex-grow min-h-0">
              {personaje.inventario.otro.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">

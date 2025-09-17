@@ -22,7 +22,7 @@ export interface Enemy extends GenerateChallangeMoodOutput {
 }
 
 export type BattleLogEntry = {
-  id: number;
+  id: string;
   message: string;
 };
 
