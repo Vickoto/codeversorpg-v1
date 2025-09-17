@@ -104,7 +104,7 @@ export type Personaje = {
     equipamiento: EquipmentItem[];
     otro: EquipmentItem[];
   };
-  logros: string[];
+  logros: string[]; // Array de IDs de logros y medallas
   avatarUrl: string;
   bannerUrl: string;
   imageHint: string;
@@ -127,4 +127,3 @@ export type RecalculatedStats = {
     stats: Personaje['statsDerivadas'];
     bonuses: EquipmentBonuses;
 };
-
