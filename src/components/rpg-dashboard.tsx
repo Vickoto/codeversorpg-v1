@@ -79,15 +79,15 @@ type RpgDashboardProps = {
 const recalculateStats = (personaje: Personaje): Personaje => {
     const newPersonaje = JSON.parse(JSON.stringify(personaje));
 
-    // 1. Calcular bonificaciones del equipo (siempre como números)
-    const bonuses: { [key: string]: number } = {
-        fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, sabiduria: 0, 
-        vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
-    };
-
     const parseStat = (value: string | undefined): number => {
         if (!value) return 0;
         return parseInt(value.replace('+', '').split('-')[0], 10) || 0;
+    };
+    
+    // 1. Calcular bonificaciones del equipo
+    const bonuses: { [key: string]: number } = {
+        fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, sabiduria: 0, 
+        vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
     };
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -109,14 +109,14 @@ const recalculateStats = (personaje: Personaje): Personaje => {
         }
     }
 
-    // 2. Calcular atributos totales (siempre como números)
+    // 2. Calcular atributos totales
     const totalAtributos: { [key: string]: number } = {};
     for (const key in newPersonaje.atributos) {
         const attrKey = key as keyof Personaje['atributos'];
         totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
     
-    // 3. Calcular estadísticas derivadas usando los atributos totales numéricos
+    // 3. Calcular estadísticas derivadas
     newPersonaje.statsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
     if (newPersonaje.statsDerivadas.hpActual > newPersonaje.statsDerivadas.hpMax) {
         newPersonaje.statsDerivadas.hpActual = newPersonaje.statsDerivadas.hpMax;
@@ -537,3 +537,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
 
 
+
+
+    
