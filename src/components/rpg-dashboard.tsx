@@ -81,7 +81,7 @@ const recalculateStats = (personaje: Personaje): Personaje => {
 
     const parseStat = (value: string | undefined): number => {
         if (!value) return 0;
-        return parseInt(value.replace('+', '').split('-')[0], 10) || 0;
+        return parseInt(value.replace('+', ''), 10) || 0;
     };
     
     // 1. Calcular bonificaciones del equipo
@@ -538,5 +538,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
 
 
+
+    
 
     
