@@ -63,7 +63,7 @@ export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncreas
                         src={personaje.bannerUrl}
                         alt="Profile background"
                         fill
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain"
                         data-ai-hint="fantasy landscape"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
@@ -82,7 +82,7 @@ export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncreas
                                 src={personaje.avatarUrl}
                                 alt={personaje.nombre}
                                 fill
-                                className="rounded-lg border-4 border-background object-cover"
+                                className="rounded-lg border-4 border-background object-contain"
                                 data-ai-hint={personaje.imageHint}
                             />
                             <Dialog open={isAvatarDialogOpen} onOpenChange={setIsAvatarDialogOpen}>
@@ -236,6 +236,8 @@ export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncreas
     </div>
   );
 }
+
+    
 
     
 

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -45,7 +46,7 @@ export function CharacterStats({ personaje, onNameChange, onApodoChange, onAvata
           src={personaje.bannerUrl}
           alt="Profile background"
           fill
-          className="w-full h-full object-cover"
+          className="w-full h-full object-contain"
           data-ai-hint="fantasy landscape"
         />
         <Dialog open={isBannerDialogOpen} onOpenChange={setIsBannerDialogOpen}>
@@ -62,7 +63,7 @@ export function CharacterStats({ personaje, onNameChange, onApodoChange, onAvata
                 src={personaje.avatarUrl}
                 alt={personaje.nombre}
                 fill
-                className="rounded-full border-4 border-background object-cover"
+                className="rounded-full border-4 border-background object-contain"
                 data-ai-hint={personaje.imageHint}
               />
                <Dialog open={isAvatarDialogOpen} onOpenChange={setIsAvatarDialogOpen}>
@@ -110,5 +111,7 @@ export function CharacterStats({ personaje, onNameChange, onApodoChange, onAvata
     </Card>
   );
 }
+
+    
 
     
