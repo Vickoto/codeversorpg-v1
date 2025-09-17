@@ -23,6 +23,8 @@ import { HIERBA_COMUN, PIEL_LOBO } from '@/lib/data/items/materials';
 import { GameIntroduction } from './game-introduction';
 import { AnimatePresence, motion } from 'framer-motion';
 import { WelcomeGuide } from './welcome-guide';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { Bot } from 'lucide-react';
 
 const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseAtributos = {
@@ -81,7 +83,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null): Person
 
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory';
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training';
 }
 
 const recalculateStats = (personaje: Personaje): RecalculatedStats => {
@@ -156,6 +158,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
+
+  // State for training mode
+  const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
+  const isTrainingMode = view === 'training';
+  const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
 
   const [equipmentBonuses, setEquipmentBonuses] = useState<EquipmentBonuses>({
     fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
@@ -276,6 +283,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         const finalData = updateAndRecalculate(playerData);
         setPersonaje(finalData);
 
+        if (isTrainingMode) {
+          setTrainingPersonaje(JSON.parse(JSON.stringify(finalData)));
+        }
+
         if (needsUpdate) {
             await updatePlayerData(user.uid, finalData);
         }
@@ -286,46 +297,57 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       }
     }
     loadPlayerData();
-  }, [user, view, updateAndRecalculate]);
+  }, [user, view, updateAndRecalculate, isTrainingMode]);
   
   useEffect(() => {
-    if (personaje) {
+    if (activePersonaje) {
       setPlayerForBattle({
-        name: personaje.nombre,
-        level: personaje.nivel,
-        hp: personaje.statsDerivadas.hpActual,
-        maxHp: personaje.statsDerivadas.hpMax,
-        mana: personaje.statsDerivadas.ppActual,
-        maxMana: personaje.statsDerivadas.ppMax,
-        avatarUrl: personaje.avatarUrl,
-        imageHint: personaje.imageHint,
+        name: activePersonaje.nombre,
+        level: activePersonaje.nivel,
+        hp: activePersonaje.statsDerivadas.hpActual,
+        maxHp: activePersonaje.statsDerivadas.hpMax,
+        mana: activePersonaje.statsDerivadas.ppActual,
+        maxMana: activePersonaje.statsDerivadas.ppMax,
+        avatarUrl: activePersonaje.avatarUrl,
+        imageHint: activePersonaje.imageHint,
       });
     }
-  }, [personaje]);
+  }, [activePersonaje]);
 
   const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Personaje), sideEffect?: () => void) => {
-    setPersonaje(prevPersonaje => {
-      if (!prevPersonaje) return null;
-      let newPersonajeState = typeof updatedData === 'function' ? updatedData(prevPersonaje) : { ...prevPersonaje, ...updatedData };
-      newPersonajeState = updateAndRecalculate(newPersonajeState);
-      if (user) {
-        updatePlayerData(user.uid, newPersonajeState);
-      }
-      if(sideEffect) {
-          performSideEffect(sideEffect);
-      }
-      return newPersonajeState;
-    });
-  }, [user, performSideEffect, updateAndRecalculate]);
+    const updater = (prevPersonaje: Personaje | null) => {
+        if (!prevPersonaje) return null;
+        let newPersonajeState = typeof updatedData === 'function' ? updatedData(prevPersonaje) : { ...prevPersonaje, ...updatedData };
+        newPersonajeState = updateAndRecalculate(newPersonajeState);
+        
+        if (sideEffect) {
+            performSideEffect(sideEffect);
+        }
+        return newPersonajeState;
+    };
+
+    if (isTrainingMode) {
+        setTrainingPersonaje(updater);
+    } else {
+        setPersonaje(p => {
+            const newState = updater(p);
+            if (newState && user) {
+                updatePlayerData(user.uid, newState);
+            }
+            return newState;
+        });
+    }
+  }, [user, performSideEffect, updateAndRecalculate, isTrainingMode]);
 
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
-    let sideEffect: (() => void) | undefined;
+    if (!activePersonaje) return;
 
-    if (personaje && !personaje.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id)) {
+    let sideEffect: (() => void) | undefined;
+    if (!activePersonaje.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id)) {
         sideEffect = () => toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_PUNTO_ASIGNADO.descripcion });
     }
 
-    if (personaje && personaje.puntosDisponibles > 0) {
+    if (activePersonaje.puntosDisponibles > 0) {
         updatePersonaje(p => ({
             ...p,
             puntosDisponibles: p.puntosDisponibles - 1,
@@ -370,15 +392,15 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleDropNoviceGear = () => {
+    if (!activePersonaje) return;
     let sideEffect: (() => void) | undefined;
-    if (personaje && !personaje.logros.includes(LOGROS.EQUIPO_NOVATO_FORJADO.id)) {
+    if (!activePersonaje.logros.includes(LOGROS.EQUIPO_NOVATO_FORJADO.id)) {
         sideEffect = () => toast({ title: "¡Logro Desbloqueado!", description: LOGROS.EQUIPO_NOVATO_FORJADO.descripcion });
-    } else if (personaje && personaje.haRecibidoEquipoNovato) {
+    } else if (activePersonaje.haRecibidoEquipoNovato) {
         sideEffect = () => toast({ title: "Paquete ya reclamado", description: "Lo siento, aventurero, pero ya se te entregó el paquete inicial." });
     }
 
-
-    if (!personaje || personaje.haRecibidoEquipoNovato) {
+    if (activePersonaje.haRecibidoEquipoNovato) {
        performSideEffect(sideEffect);
        return;
     }
@@ -402,9 +424,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     let itemsToBunker: EquipmentItem[] = [];
 
     const possessedItemIds = new Set([
-        ...Object.values(personaje.equipo).filter(Boolean).map(item => item!.id),
-        ...personaje.inventario.equipamiento.map(item => item.id),
-        ...personaje.inventario.otro.map(item => item.id),
+        ...Object.values(activePersonaje.equipo).filter(Boolean).map(item => item!.id),
+        ...activePersonaje.inventario.equipamiento.map(item => item.id),
+        ...activePersonaje.inventario.otro.map(item => item.id),
     ]);
 
     for(const item of noviceGear) {
@@ -433,14 +455,15 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleDropNovicePack = () => {
-     let sideEffect: (() => void) | undefined;
-    if (personaje && !personaje.logros.includes(LOGROS.PAQUETE_NOVATO_RECLAMADO.id)) {
+    if (!activePersonaje) return;
+    let sideEffect: (() => void) | undefined;
+    if (!activePersonaje.logros.includes(LOGROS.PAQUETE_NOVATO_RECLAMADO.id)) {
         sideEffect = () => toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PAQUETE_NOVATO_RECLAMADO.descripcion });
-    } else if (personaje && personaje.haRecibidoPaqueteNovato) {
+    } else if (activePersonaje.haRecibidoPaqueteNovato) {
         sideEffect = () => toast({ title: "Paquete ya reclamado", description: "Ya has recibido tu paquete de supervivencia." });
     }
 
-    if (!personaje || personaje.haRecibidoPaqueteNovato) {
+    if (activePersonaje.haRecibidoPaqueteNovato) {
         performSideEffect(sideEffect);
         return;
     }
@@ -514,9 +537,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleEquipItem = (itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
+    if (!activePersonaje) return;
     let sideEffect: (() => void) | undefined;
     
-    if (personaje && !personaje.logros.includes(LOGROS.PRIMER_EQUIPO.id)) {
+    if (!activePersonaje.logros.includes(LOGROS.PRIMER_EQUIPO.id)) {
         sideEffect = () => toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_EQUIPO.descripcion });
     }
     
@@ -589,13 +613,13 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleBattleEnd = (result: 'win' | 'lose') => {
-    if (personaje) {
+    if (activePersonaje) {
         if (result === 'win') {
-            const newXp = personaje.xp + 50;
+            const newXp = activePersonaje.xp + 50;
             const newLogro = LOGROS.PRIMERA_VICTORIA.id;
-            const didLevelUp = newXp >= personaje.xpSiguienteNivel;
+            const didLevelUp = newXp >= activePersonaje.xpSiguienteNivel;
             let sideEffect: (() => void) | undefined;
-            if (!personaje.logros.includes(newLogro)) {
+            if (!activePersonaje.logros.includes(newLogro)) {
                 sideEffect = () => toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion });
             }
 
@@ -629,7 +653,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   };
   
-  if (isLoading || !personaje || !playerForBattle) {
+  if (isLoading || !activePersonaje || !playerForBattle) {
      return (
       <div className="flex min-h-screen flex-col items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -643,7 +667,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         case 'character':
             return (
               <CharacterSheet 
-                personaje={personaje}
+                personaje={activePersonaje}
                 equipmentBonuses={equipmentBonuses}
                 onAttributeIncrease={handleAttributeIncrease}
                 onAvatarChange={handleAvatarChange}
@@ -653,7 +677,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
               />
             );
         case 'equipment':
-            return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
+            return <EquipmentHub personaje={activePersonaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
         case 'hub':
             return (
                 <>
@@ -662,10 +686,21 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 </>
             );
         case 'inventory':
-            return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} />;
+            return <InventoryHub personaje={activePersonaje} onDropNovicePack={handleDropNovicePack} />;
+        case 'training':
         case 'battle':
         default:
             return (
+                <>
+                 {isTrainingMode && (
+                    <Alert className="mb-8 border-primary/50 bg-primary/10">
+                        <Bot className="h-4 w-4" />
+                        <AlertTitle>Arena de Entrenamiento</AlertTitle>
+                        <AlertDescription>
+                        Estás en modo de simulación. Todo el progreso (XP, niveles, objetos) que obtengas aquí es temporal y se reiniciará al salir de esta página.
+                        </AlertDescription>
+                    </Alert>
+                 )}
                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <aside className="lg:col-span-1 flex flex-col gap-8">
                         <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
@@ -674,6 +709,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                         <BattleArena key={battleKey} player={playerForBattle} enemy={enemy} onBattleEnd={handleBattleEnd} />
                     </div>
                 </div>
+                </>
             );
     }
   }
@@ -690,7 +726,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         className="flex flex-col min-h-screen"
       >
         <Header 
-          personaje={personaje}
+          personaje={activePersonaje}
           onNameChange={handleNameChange}
           onApodoChange={handleApodoChange}
           onAvatarChange={handleAvatarChange}
