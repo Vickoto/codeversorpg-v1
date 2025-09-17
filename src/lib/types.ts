@@ -53,6 +53,7 @@ export type Personaje = {
   xp: number;
   xpSiguienteNivel: number;
   puntosDisponibles: number;
+  codex: number;
   atributos: {
     fuerza: number;
     agilidad: number;

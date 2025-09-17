@@ -1,10 +1,11 @@
 
+
 'use client';
 
 import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift } from 'lucide-react';
+import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -32,17 +33,24 @@ export function InventoryHub({ personaje, onDropNovicePack }: InventoryHubProps)
   return (
     <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
       <CardHeader>
-        <div className="flex justify-between items-start">
+        <div className="flex flex-col md:flex-row justify-between items-start gap-4">
             <div>
                 <CardTitle className="text-3xl text-glow-primary">Bolsa del Aventurero</CardTitle>
                 <CardDescription>Tus posesiones, tesoros y herramientas.</CardDescription>
             </div>
-            {!personaje.haRecibidoPaqueteNovato && (
-                <Button onClick={onDropNovicePack}>
-                    <Gift className="mr-2"/>
-                    Reclamar Paquete de Novato
-                </Button>
-            )}
+            <div className='flex flex-col sm:flex-row gap-2 w-full md:w-auto'>
+                <div className="flex items-center gap-2 justify-center p-2 rounded-md bg-secondary/30">
+                    <Coins className="text-yellow-400"/>
+                    <span className="text-lg font-bold">{personaje.codex}</span>
+                    <span className="text-sm text-muted-foreground">Codex</span>
+                </div>
+                {!personaje.haRecibidoPaqueteNovato && (
+                    <Button onClick={onDropNovicePack} className="w-full">
+                        <Gift className="mr-2"/>
+                        Reclamar Paquete de Novato
+                    </Button>
+                )}
+            </div>
         </div>
       </CardHeader>
       <CardContent>

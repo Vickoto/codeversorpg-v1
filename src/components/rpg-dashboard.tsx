@@ -46,6 +46,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null): Person
     xp: 0,
     xpSiguienteNivel: 100,
     puntosDisponibles: 5,
+    codex: 0,
     atributos: baseAtributos,
     statsDerivadas: {
       hpActual: 80 + (baseAtributos.vitalidad * 10),
@@ -226,6 +227,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
     if (sanitizedData.haVistoGuiaHub === undefined) {
         sanitizedData.haVistoGuiaHub = false;
+        wasChanged = true;
+    }
+
+    if (sanitizedData.codex === undefined) {
+        sanitizedData.codex = 0;
         wasChanged = true;
     }
 
@@ -616,6 +622,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     if (activePersonaje) {
         if (result === 'win') {
             const xpGained = 50;
+            const codexGained = Math.floor(Math.random() * 16) + 10; // 10-25
+            const itemDropChance = 0.3; // 30%
+            let droppedItem: InventoryItem | null = null;
+            
+            if(Math.random() < itemDropChance) {
+                droppedItem = { ...POCION_CURACION_PEQUENA, cantidad: 1};
+            }
+
             const newLogro = LOGROS.PRIMERA_VICTORIA.id;
             let sideEffect: (() => void) | undefined;
             if (!activePersonaje.logros.includes(newLogro)) {
@@ -626,11 +640,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 const newXp = p.xp + xpGained;
                 const didLevelUp = newXp >= p.xpSiguienteNivel;
                 
-                let levelledUpP = {...p};
+                let levelledUpP = {...p, codex: p.codex + codexGained};
 
                 if (didLevelUp) {
                     levelledUpP = {
-                        ...p,
+                        ...levelledUpP,
                         nivel: p.nivel + 1,
                         xp: newXp - p.xpSiguienteNivel,
                         xpSiguienteNivel: Math.floor(p.xpSiguienteNivel * 1.5),
@@ -646,9 +660,24 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 
                 levelledUpP.logros = p.logros.includes(newLogro) ? p.logros : [...p.logros, newLogro];
 
+                if (droppedItem) {
+                    const existingItemIndex = levelledUpP.inventario.consumibles.findIndex(i => i.id === droppedItem!.id);
+                    if (existingItemIndex > -1) {
+                        levelledUpP.inventario.consumibles[existingItemIndex].cantidad += 1;
+                    } else {
+                        levelledUpP.inventario.consumibles.push(droppedItem);
+                    }
+                }
+
                 return levelledUpP;
             }, sideEffect);
-            toast({ title: "¡Victoria!", description: `Has ganado ${xpGained} puntos de experiencia.` });
+
+            let toastDescription = `Has ganado ${xpGained} XP y ${codexGained} Codex.`;
+            if (droppedItem) {
+                toastDescription += ` ¡Has obtenido una ${droppedItem.nombre}!`;
+            }
+
+            toast({ title: "¡Victoria!", description: toastDescription });
 
         } else {
              updatePersonaje(p => {
