@@ -79,16 +79,15 @@ type RpgDashboardProps = {
 const recalculateStats = (personaje: Personaje): Personaje => {
     const newPersonaje = JSON.parse(JSON.stringify(personaje));
 
-    const bonuses: { [key in keyof Personaje['atributos'] | 'defensaFisica' | 'defensaMagica']: number } = {
+    // 1. Calcular bonificaciones del equipo (siempre como números)
+    const bonuses: { [key: string]: number } = {
         fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, sabiduria: 0, 
         vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
     };
 
     const parseStat = (value: string | undefined): number => {
         if (!value) return 0;
-        // Handles ranges like '3-5' by taking the first number, and '+5' by removing '+'
-        const parsed = parseInt(value.replace('+', '').split('-')[0], 10);
-        return isNaN(parsed) ? 0 : parsed;
+        return parseInt(value.replace('+', '').split('-')[0], 10) || 0;
     };
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -110,12 +109,14 @@ const recalculateStats = (personaje: Personaje): Personaje => {
         }
     }
 
-    const totalAtributos = { ...newPersonaje.atributos };
-    for (const key in totalAtributos) {
+    // 2. Calcular atributos totales (siempre como números)
+    const totalAtributos: { [key: string]: number } = {};
+    for (const key in newPersonaje.atributos) {
         const attrKey = key as keyof Personaje['atributos'];
         totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
     
+    // 3. Calcular estadísticas derivadas usando los atributos totales numéricos
     newPersonaje.statsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
     if (newPersonaje.statsDerivadas.hpActual > newPersonaje.statsDerivadas.hpMax) {
         newPersonaje.statsDerivadas.hpActual = newPersonaje.statsDerivadas.hpMax;
@@ -127,7 +128,7 @@ const recalculateStats = (personaje: Personaje): Personaje => {
     newPersonaje.statsDerivadas.ataqueMagico = 5 + Math.floor(totalAtributos.inteligencia * 1.5);
     
     newPersonaje.statsDerivadas.defensaFisica = Math.floor(totalAtributos.constitucion * 0.5) + bonuses.defensaFisica;
-    newPersonaje.statsDerivadas.defensaMagica = Math.floor(totalAtributos.sabiduria * 0.5) + bonuses.defensaMagica;
+    newPersonaje.statsDerivadas.defensaMagica = Math.floor(totalAtributos.inteligencia * 0.5) + bonuses.defensaMagica;
 
     newPersonaje.statsDerivadas.precision = 90 + Math.floor(totalAtributos.destreza * 0.5);
     newPersonaje.statsDerivadas.evasion = 5 + Math.floor(totalAtributos.agilidad * 0.25);
@@ -531,6 +532,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 }
 
     
+
 
 
 
