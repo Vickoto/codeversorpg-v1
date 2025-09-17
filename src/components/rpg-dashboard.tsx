@@ -118,6 +118,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       wasChanged = true;
     }
 
+    if (sanitizedData.statsDerivadas.velocidadAtaque === undefined) {
+        sanitizedData.statsDerivadas.velocidadAtaque = 1.0;
+        wasChanged = true;
+    }
+
     const uniqueIds = new Set<string>();
     const newEquipamiento: EquipmentItem[] = [];
     const newOtro: EquipmentItem[] = [...sanitizedData.inventario.otro];
@@ -150,12 +155,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         if (!playerData) {
           playerData = getInitialPersonaje(user.uid, user.displayName, user.photoURL);
           needsUpdate = true;
-        } else {
-            // Check for old attribute structure
-            if ('VIT' in playerData.atributos) {
-                 playerData.atributos = getInitialPersonaje(user.uid, '', '').atributos; // Reset to new structure
-                 needsUpdate = true;
-            }
         }
 
         const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
@@ -193,16 +192,19 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   }, [personaje]);
 
-  const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Personaje)) => {
+  const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Personaje), sideEffect?: () => void) => {
     setPersonaje(prevPersonaje => {
       if (!prevPersonaje) return null;
       const newPersonajeState = typeof updatedData === 'function' ? updatedData(prevPersonaje) : { ...prevPersonaje, ...updatedData };
       if (user) {
         updatePlayerData(user.uid, newPersonajeState);
       }
+      if(sideEffect) {
+          performSideEffect(sideEffect);
+      }
       return newPersonajeState;
     });
-  }, [user]);
+  }, [user, performSideEffect]);
 
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (personaje && personaje.puntosDisponibles > 0) {
@@ -255,31 +257,38 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       RECRUIT_PAULDRONS,
       RECRUIT_EARRINGS,
     ];
-
-    let newItemsCount = 0;
     
-    updatePersonaje(p => {
-        const possessedItemIds = new Set([
-            ...Object.values(p.equipo).filter(Boolean).map(item => item!.id),
-            ...p.inventario.equipamiento.map(item => item.id),
-        ]);
+    let itemsToAdd: EquipmentItem[] = [];
+    let itemsToBunker: EquipmentItem[] = [];
 
-        const itemsToAdd = noviceGear.filter(item => !possessedItemIds.has(item.id));
-        newItemsCount = itemsToAdd.length;
-        
-        if (newItemsCount === 0) {
-            performSideEffect(() => toast({ title: "Arsenal Completo", description: "Ya tienes todo el equipo de novato." }));
-            return { ...p, haRecibidoEquipoNovato: true };
+    const possessedItemIds = new Set([
+        ...Object.values(personaje.equipo).filter(Boolean).map(item => item!.id),
+        ...personaje.inventario.equipamiento.map(item => item.id),
+        ...personaje.inventario.otro.map(item => item.id),
+    ]);
+
+    for(const item of noviceGear) {
+        if(possessedItemIds.has(item.id)) {
+            itemsToBunker.push(item);
+        } else {
+            itemsToAdd.push(item);
         }
-        
-        const newInventory = {
+    }
+    
+    updatePersonaje(p => ({
+        ...p,
+        inventario: {
             ...p.inventario,
             equipamiento: [...p.inventario.equipamiento, ...itemsToAdd],
-        };
-
-        performSideEffect(() => toast({ title: "¡Equipo Forjado!", description: `${newItemsCount} piezas de equipo de novato añadidas a tu reserva.` }));
-
-        return { ...p, inventario: newInventory, haRecibidoEquipoNovato: true };
+            otro: [...p.inventario.otro, ...itemsToBunker]
+        },
+        haRecibidoEquipoNovato: true,
+    }), () => {
+        if (itemsToAdd.length > 0) {
+            toast({ title: "¡Equipo Forjado!", description: `${itemsToAdd.length} nuevas piezas de equipo de novato añadidas a tu reserva.` });
+        } else {
+            toast({ title: "Arsenal Completo", description: `Ya tenías todo el equipo de novato. Los duplicados se enviaron al búnker.` });
+        }
     });
   };
 
