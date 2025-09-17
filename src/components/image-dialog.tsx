@@ -10,7 +10,7 @@ import { DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } f
 import { Textarea } from './ui/textarea';
 import { Separator } from './ui/separator';
 import { Input } from './ui/input';
-import { Loader2, Sparkles, Upload, FileCheck2, Send } from 'lucide-react';
+import { Loader2, Sparkles, Upload, Send } from 'lucide-react';
 
 type ImageGenerationDialogProps = {
     title: string;
@@ -35,27 +35,52 @@ export const ImageGenerationDialog = ({
     const handleGenerate = async () => {
         if (!prompt || !user) return;
         setIsGenerating(true);
-        setIsUploading(true); // Block all buttons
-        const result = await generateImageAction({ prompt });
-        if (result.success && result.data) {
-            
-            const uploadResult = await uploadFile({ file: result.data.imageUrl, fileType: 'image/png', userId: user.uid, fileName });
-            if (uploadResult.success && uploadResult.data) {
-                onImageReady(uploadResult.data.url);
-                toast({ title: '¡Imagen generada y guardada!', description: 'Tu nueva imagen ha sido creada.' });
-            } else {
-                 toast({ variant: 'destructive', title: 'Error de subida', description: uploadResult.error });
+        setIsUploading(true); // Lock all buttons
+    
+        try {
+            // 1. Generate Image and get Data URI
+            const generationResult = await generateImageAction({ prompt });
+            if (!generationResult.success || !generationResult.data) {
+                throw new Error(generationResult.error || 'La generación de imagen falló.');
             }
-        } else {
-            toast({ variant: 'destructive', title: 'Error de generación', description: result.error });
+            const imageDataUri = generationResult.data.imageUrl;
+    
+            // 2. Upload the Data URI to R2
+            const uploadResult = await uploadFile({ 
+                file: imageDataUri, 
+                fileType: 'image/png', 
+                userId: user.uid, 
+                fileName 
+            });
+    
+            if (!uploadResult.success || !uploadResult.data) {
+                throw new Error(uploadResult.error || 'La subida del archivo falló.');
+            }
+    
+            // 3. Update the UI
+            onImageReady(uploadResult.data.url);
+            toast({ title: '¡Imagen generada y guardada!', description: 'Tu nueva imagen ha sido creada.' });
+    
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Error en el proceso', description: error.message });
+        } finally {
+            setIsGenerating(false);
+            setIsUploading(false);
         }
-        setIsGenerating(false);
-        setIsUploading(false);
-    }
+    };
     
     const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
       if (file) {
+        // Validate file size (e.g., 5MB limit)
+        if (file.size > 5 * 1024 * 1024) {
+            toast({
+                variant: 'destructive',
+                title: 'Archivo demasiado grande',
+                description: 'Por favor, selecciona una imagen de menos de 5MB.',
+            });
+            return;
+        }
         setSelectedFile(file);
       }
     };
@@ -105,7 +130,7 @@ export const ImageGenerationDialog = ({
                     onChange={(e) => setPrompt(e.target.value)}
                     disabled={isGenerating || isUploading}
                 />
-                 <Button onClick={handleGenerate} disabled={isGenerating || isUploading || !user} className="w-full">
+                 <Button onClick={handleGenerate} disabled={isGenerating || isUploading || !prompt || !user} className="w-full">
                     {isGenerating ? <Loader2 className="mr-2 animate-spin" /> : <Sparkles className="mr-2" />}
                     Generar con IA
                 </Button>
@@ -123,11 +148,11 @@ export const ImageGenerationDialog = ({
                 ref={fileInputRef}
                 onChange={handleFileSelect}
                 className="hidden"
-                accept="image/*"
-                disabled={isUploading}
+                accept="image/png, image/jpeg, image/gif, image/webp"
+                disabled={isUploading || isGenerating}
               />
               <Button onClick={handleUploadClick} variant={selectedFile ? "default" : "outline"} className="w-full" disabled={isUploading || isGenerating}>
-                 {isUploading ? (
+                 {isUploading && !isGenerating ? (
                     <Loader2 className="mr-2 animate-spin" />
                  ) : selectedFile ? (
                     <><Send className="mr-2" />Confirmar Subida ({selectedFile.name})</>
@@ -139,7 +164,7 @@ export const ImageGenerationDialog = ({
 
             <DialogFooter>
                 <DialogClose asChild>
-                    <Button variant="ghost">Cerrar</Button>
+                    <Button variant="ghost" disabled={isUploading || isGenerating}>Cerrar</Button>
                 </DialogClose>
             </DialogFooter>
         </DialogContent>

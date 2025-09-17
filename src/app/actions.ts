@@ -6,7 +6,6 @@ import { generateImage } from '@/ai/flows/generate-image-flow';
 import type { GenerateChallangeMoodInput } from '@/ai/schemas';
 import type { GenerateImageInput } from '@/ai/schemas';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
-import { randomUUID } from 'crypto';
 
 export async function generateEncounter(input: GenerateChallangeMoodInput) {
   try {
