@@ -93,9 +93,16 @@ export function BattleArena({ player, enemy, personaje, onBattleEnd, onUseItem }
     }
   }, [enemy, player]);
 
+  // Sincroniza el estado del jugador de la arena con el estado global del personaje.
+  // Esto es crucial para reflejar cambios como la curación por pociones.
   useEffect(() => {
-    setPlayerState(player);
-  }, [player]);
+    setPlayerState(prevPlayerState => ({
+      ...prevPlayerState,
+      hp: personaje.statsDerivadas.hpActual,
+      maxHp: personaje.statsDerivadas.hpMax,
+    }));
+  }, [personaje.statsDerivadas.hpActual, personaje.statsDerivadas.hpMax]);
+
 
   const addLog = (message: string) => {
     setBattleLog(prev => [{ id: prev.length, message }, ...prev]);
