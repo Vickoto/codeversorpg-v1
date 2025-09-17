@@ -160,7 +160,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
 
-  // State for training mode
   const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
   const isTrainingMode = view === 'training';
   const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
@@ -618,27 +617,58 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     setBattleKey(prev => prev + 1);
   };
 
+  const handleUseItem = (itemId: string) => {
+    updatePersonaje(p => {
+        const item = p.inventario.consumibles.find(i => i.id === itemId);
+        if (!item) return p;
+
+        let hpHealed = 0;
+        if (itemId === POCION_CURACION_PEQUENA.id) {
+            hpHealed = 50;
+        }
+        
+        const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + hpHealed);
+
+        const newConsumables = p.inventario.consumibles.map(i => 
+            i.id === itemId ? { ...i, cantidad: i.cantidad - 1 } : i
+        ).filter(i => i.cantidad > 0);
+
+        return {
+            ...p,
+            statsDerivadas: {
+                ...p.statsDerivadas,
+                hpActual: newHp,
+            },
+            inventario: {
+                ...p.inventario,
+                consumibles: newConsumables,
+            }
+        };
+    }, () => {
+        toast({ title: 'Objeto Usado', description: `Te has curado 50 puntos de vida.` });
+    });
+  };
+
   const handleBattleEnd = (result: 'win' | 'lose') => {
     if (activePersonaje) {
         if (result === 'win') {
             const xpGained = 50;
-            const codexGained = Math.floor(Math.random() * 16) + 10; // 10-25
+            const codexGained = Math.floor(Math.random() * 16) + 10;
             
-            const loot: InventoryItem[] = [];
+            const loot: (InventoryItem | EquipmentItem)[] = [];
+            const lootMessages: string[] = [];
 
-            // Tirada de dados para materiales (80%)
             if (Math.random() < 0.8) {
                 loot.push({ ...PIEL_LOBO, cantidad: 1 });
+                lootMessages.push(PIEL_LOBO.nombre);
             }
-
-            // Tirada de dados para consumibles (70%)
             if (Math.random() < 0.7) {
                 loot.push({ ...POCION_CURACION_PEQUENA, cantidad: 1 });
+                lootMessages.push(POCION_CURACION_PEQUENA.nombre);
             }
-
-            // Tirada de dados para equipo común (60%)
             if (Math.random() < 0.6) {
-                // Aquí se añadiría un EquipmentItem al inventario de equipamiento
+                loot.push(NOVICE_DAGGER);
+                lootMessages.push(NOVICE_DAGGER.nombre);
             }
 
             const newLogro = LOGROS.PRIMERA_VICTORIA.id;
@@ -672,9 +702,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 levelledUpP.logros = p.logros.includes(newLogro) ? p.logros : [...p.logros, newLogro];
 
                 loot.forEach(droppedItem => {
-                    const category = 'stats' in droppedItem ? 'equipamiento' : ('descripcion' in droppedItem ? ('consumibles' as keyof Personaje['inventario']) : 'materiales');
-                    
-                    if(category === 'consumibles' || category === 'materiales') {
+                    if ('stats' in droppedItem) { // EquipmentItem
+                        levelledUpP.inventario.equipamiento.push(droppedItem);
+                    } else { // InventoryItem (Consumable/Material)
+                        const category = levelledUpP.inventario.consumibles.find(i => i.id === droppedItem.id) ? 'consumibles' : 'materiales';
                         const inventoryCategory = levelledUpP.inventario[category] as InventoryItem[];
                         const existingItemIndex = inventoryCategory.findIndex(i => i.id === droppedItem.id);
                         if (existingItemIndex > -1) {
@@ -689,9 +720,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             }, sideEffect);
 
             let toastDescription = `Has ganado ${xpGained} XP y ${codexGained} Codex.`;
-            if (loot.length > 0) {
-                 const lootNames = loot.map(item => item.nombre).join(', ');
-                 toastDescription += ` ¡Has obtenido: ${lootNames}!`;
+            if (lootMessages.length > 0) {
+                 toastDescription += ` ¡Has obtenido: ${lootMessages.join(', ')}!`;
             }
 
             toast({ title: "¡Victoria!", description: toastDescription });
@@ -740,7 +770,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 </>
             );
         case 'inventory':
-            return <InventoryHub personaje={activePersonaje} onDropNovicePack={handleDropNovicePack} />;
+            return <InventoryHub personaje={activePersonaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} />;
         case 'training':
         case 'battle':
         default:
@@ -760,7 +790,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                         <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
                     </aside>
                     <div className="lg:col-span-2 flex flex-col gap-8">
-                        <BattleArena key={battleKey} player={playerForBattle} enemy={enemy} onBattleEnd={handleBattleEnd} />
+                        <BattleArena key={battleKey} player={playerForBattle} enemy={enemy} personaje={activePersonaje} onBattleEnd={handleBattleEnd} onUseItem={handleUseItem} />
                     </div>
                 </div>
                 </>

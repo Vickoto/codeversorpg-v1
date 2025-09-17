@@ -2,7 +2,7 @@
 
 'use client';
 
-import type { Personaje, EquipmentItem } from '@/lib/types';
+import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins } from 'lucide-react';
@@ -13,6 +13,7 @@ import { Button } from './ui/button';
 type InventoryHubProps = {
     personaje: Personaje;
     onDropNovicePack: () => void;
+    onUseItem: (itemId: string) => void;
 };
 
 const EquipmentListItem = ({ item }: { item: EquipmentItem }) => (
@@ -28,8 +29,18 @@ const EquipmentListItem = ({ item }: { item: EquipmentItem }) => (
     </div>
 );
 
+const ConsumableListItem = ({ item, onUseItem }: { item: InventoryItem, onUseItem: (itemId: string) => void }) => (
+    <div className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
+        <div>
+            <p className="font-semibold">{item.nombre} (x{item.cantidad})</p>
+            <p className="text-xs text-muted-foreground">{item.descripcion}</p>
+        </div>
+        <Button size="sm" onClick={() => onUseItem(item.id)}>Usar</Button>
+    </div>
+);
 
-export function InventoryHub({ personaje, onDropNovicePack }: InventoryHubProps) {
+
+export function InventoryHub({ personaje, onDropNovicePack, onUseItem }: InventoryHubProps) {
   return (
     <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
       <CardHeader>
@@ -67,12 +78,7 @@ export function InventoryHub({ personaje, onDropNovicePack }: InventoryHubProps)
                 <ScrollArea className="h-[40vh] p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
                         {personaje.inventario.consumibles.map(item => (
-                             <div key={item.id} className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
-                                <div>
-                                    <p className="font-semibold">{item.nombre} (x{item.cantidad})</p>
-                                    <p className="text-xs text-muted-foreground">{item.descripcion}</p>
-                                </div>
-                             </div>
+                             <ConsumableListItem key={item.id} item={item} onUseItem={onUseItem} />
                         ))}
                     </div>
                 </ScrollArea>

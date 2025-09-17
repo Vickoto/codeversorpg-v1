@@ -4,19 +4,22 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { Swords, Shield, Sparkles, Tag, Dices } from 'lucide-react';
-import type { Player, Enemy, BattleLogEntry } from '@/lib/types';
+import { Swords, Shield, Sparkles, Tag, Dices, Backpack, FlaskConical } from 'lucide-react';
+import type { Player, Enemy, BattleLogEntry, Personaje, InventoryItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
 
 type BattleArenaProps = {
   player: Player;
   enemy: Enemy | null;
+  personaje: Personaje;
   onBattleEnd: (result: 'win' | 'lose') => void;
+  onUseItem: (itemId: string) => void;
 };
 
 const CharacterCard = ({
@@ -70,7 +73,7 @@ const CharacterCard = ({
 };
 
 
-export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
+export function BattleArena({ player, enemy, personaje, onBattleEnd, onUseItem }: BattleArenaProps) {
   const [playerState, setPlayerState] = useState(player);
   const [enemyState, setEnemyState] = useState<Enemy | null>(null);
   const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
@@ -78,6 +81,7 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
   const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);
+  const [isInventoryOpen, setIsInventoryOpen] = useState(false);
 
   useEffect(() => {
     if (enemy) {
@@ -88,6 +92,10 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
       setBattleLog([{ id: 0, message: `¡Un ${enemy.enemyType} (${enemy.enemyMood}) salvaje apareció!` }]);
     }
   }, [enemy, player]);
+
+  useEffect(() => {
+    setPlayerState(player);
+  }, [player]);
 
   const addLog = (message: string) => {
     setBattleLog(prev => [{ id: prev.length, message }, ...prev]);
@@ -105,9 +113,8 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
   const handlePlayerAttack = useCallback(() => {
     if (!isPlayerTurn || !enemyState || winner) return;
     
-    // Lógica de combate (MODIFICADA PARA PRUEBAS)
     const diceRoll = Math.floor(Math.random() * 7) + 1;
-    const baseDamage = playerState.level * 20; // Daño base aumentado para pruebas
+    const baseDamage = playerState.level * 20; 
     let damage = 0;
     let attackType = '';
 
@@ -142,15 +149,24 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
     addLog('> Te preparas para el siguiente ataque.');
     setIsPlayerTurn(false);
   };
+
+  const handleUseItem = (item: InventoryItem) => {
+    if (!isPlayerTurn || !enemyState || winner) return;
+    onUseItem(item.id);
+    addLog(`> Usas ${item.nombre}.`);
+    setIsInventoryOpen(false);
+    setIsPlayerTurn(false);
+  }
   
   useEffect(() => {
     if (!isPlayerTurn && !winner && enemyState && playerState) {
       const enemyTurnTimeout = setTimeout(() => {
-        const damage = Math.floor(Math.random() * 5) + 1; // Daño del enemigo reducido para pruebas
+        const damage = Math.floor(Math.random() * 5) + 1; 
         addLog(`> ${enemyState.name} te ataca e inflige ${damage} de daño.`);
 
         const newPlayerHp = Math.max(0, playerState.hp - damage);
-        setPlayerState({ ...playerState, hp: newPlayerHp });
+        // We only update the local state, the main state will be updated via onUseItem prop
+        setPlayerState(p => ({ ...p, hp: newPlayerHp }));
         triggerShake('player');
 
         if (newPlayerHp <= 0) {
@@ -217,13 +233,42 @@ export function BattleArena({ player, enemy, onBattleEnd }: BattleArenaProps) {
            <Button className="w-full" onClick={() => setEnemyState(null)}>Nueva Batalla</Button>
          </CardFooter>
       ) : (
-        <CardFooter className="p-2 border-t border-border mt-auto grid grid-cols-2 gap-2">
+        <CardFooter className="p-2 border-t border-border mt-auto grid grid-cols-3 gap-2">
           <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
             <Swords className="mr-2" /> Atacar
           </Button>
           <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
             <Shield className="mr-2" /> Defender
           </Button>
+          <Sheet open={isInventoryOpen} onOpenChange={setIsInventoryOpen}>
+            <SheetTrigger asChild>
+              <Button disabled={!isPlayerTurn || winner !== null} variant="secondary">
+                <Backpack className="mr-2" /> Inventario
+              </Button>
+            </SheetTrigger>
+            <SheetContent>
+              <SheetHeader>
+                <SheetTitle>Bolsa de Consumibles</SheetTitle>
+              </SheetHeader>
+              <div className="py-4">
+                {personaje.inventario.consumibles.length > 0 ? (
+                  <div className='space-y-2'>
+                    {personaje.inventario.consumibles.map(item => (
+                      <div key={item.id} className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
+                        <div>
+                          <p className="font-semibold">{item.nombre} (x{item.cantidad})</p>
+                          <p className="text-xs text-muted-foreground">{item.descripcion}</p>
+                        </div>
+                        <Button size="sm" onClick={() => handleUseItem(item)}>Usar</Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className='text-muted-foreground text-center'>No tienes objetos consumibles.</p>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
         </CardFooter>
       )}
     </Card>
