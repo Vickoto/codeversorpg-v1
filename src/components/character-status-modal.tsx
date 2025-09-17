@@ -10,7 +10,7 @@ import { ScrollArea } from './ui/scroll-area';
 export function CharacterStatusModal({ personaje }: { personaje: Personaje }) {
 
     const equipmentBonuses = useMemo(() => {
-        const bonuses: { [key in keyof Personaje['atributos']]: number } & { defensaFisica: number; defensaMagica: number } = {
+        const bonuses: { [key in keyof Personaje['atributos'] | 'defensaFisica' | 'defensaMagica']: number } = {
             fuerza: 0,
             agilidad: 0,
             destreza: 0,
@@ -23,42 +23,32 @@ export function CharacterStatusModal({ personaje }: { personaje: Personaje }) {
             defensaMagica: 0,
         };
 
-        const equipment = Object.values(personaje.equipo).filter(item => item !== null) as Personaje['equipo'][keyof Personaje['equipo']][];
+        const equipment = Object.values(personaje.equipo).filter(item => item !== null);
 
-        const parseStat = (statValue: string | undefined): number => {
-            if (!statValue) return 0;
-            const parsed = parseInt(statValue.replace('+', '').split('-')[0], 10);
-            return isNaN(parsed) ? 0 : parsed;
-        };
-        
+        const parseStat = (value: string) => {
+            return parseInt(value.replace('+', ''), 10) || 0;
+        }
+
         for (const item of equipment) {
             if (!item || !item.stats) continue;
             for (const [stat, value] of Object.entries(item.stats)) {
                 const numericValue = parseStat(value);
                 const lowerStat = stat.toLowerCase();
 
-                if (lowerStat.includes('fuerza')) bonuses.fuerza += numericValue;
-                else if (lowerStat.includes('agilidad')) bonuses.agilidad += numericValue;
-                else if (lowerStat.includes('destreza')) bonuses.destreza += numericValue;
+                if (lowerStat.includes('fuerza') || lowerStat.includes('str')) bonuses.fuerza += numericValue;
+                else if (lowerStat.includes('agilidad') || lowerStat.includes('agi')) bonuses.agilidad += numericValue;
+                else if (lowerStat.includes('destreza') || lowerStat.includes('dex')) bonuses.destreza += numericValue;
                 else if (lowerStat.includes('inteligencia') || lowerStat.includes('int')) bonuses.inteligencia += numericValue;
-                else if (lowerStat.includes('sabiduria')) bonuses.sabiduria += numericValue;
+                else if (lowerStat.includes('sabiduria') || lowerStat.includes('wis')) bonuses.sabiduria += numericValue;
                 else if (lowerStat.includes('vitalidad') || lowerStat.includes('vit')) bonuses.vitalidad += numericValue;
-                else if (lowerStat.includes('constitucion')) bonuses.constitucion += numericValue;
-                else if (lowerStat.includes('suerte')) bonuses.suerte += numericValue;
+                else if (lowerStat.includes('constitucion') || lowerStat.includes('con')) bonuses.constitucion += numericValue;
+                else if (lowerStat.includes('suerte') || lowerStat.includes('luk')) bonuses.suerte += numericValue;
                 else if (lowerStat.includes('defensa')) bonuses.defensaFisica += numericValue;
             }
         }
         return bonuses;
     }, [personaje.equipo]);
     
-    const totalAtributos = useMemo(() => {
-        const total = { ...personaje.atributos };
-        for(const key in total) {
-            const attrKey = key as keyof Personaje['atributos'];
-            total[attrKey] += equipmentBonuses[attrKey] || 0;
-        }
-        return total;
-    }, [personaje.atributos, equipmentBonuses]);
 
     return (
         <DialogContent className="max-w-4xl">
@@ -80,7 +70,7 @@ export function CharacterStatusModal({ personaje }: { personaje: Personaje }) {
                                     {personaje.atributos[attr]} 
                                     <span className="text-green-400"> (+{equipmentBonuses[attr] || 0})</span> 
                                     {' = '}
-                                    <span className="font-bold text-lg text-foreground">{totalAtributos[attr]}</span>
+                                    <span className="font-bold text-lg text-foreground">{personaje.atributos[attr] + (equipmentBonuses[attr] || 0)}</span>
                                 </span>
                             </div>
                         ))}
@@ -91,8 +81,8 @@ export function CharacterStatusModal({ personaje }: { personaje: Personaje }) {
                         <h3 className="font-bold text-lg text-primary border-b border-primary/50 pb-1 mb-2">Estadísticas de Combate</h3>
                          <div className="flex justify-between text-sm"><span className='font-semibold'>Ataque Físico:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.ataqueFisico}</span></div>
                          <div className="flex justify-between text-sm"><span className='font-semibold'>Ataque Mágico:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.ataqueMagico}</span></div>
-                         <div className="flex justify-between text-sm"><span className='font-semibold'>Defensa Física:</span> <span className="font-mono font-bold">{(personaje.statsDerivadas.defensaFisica || 0) + (equipmentBonuses.defensaFisica || 0)}</span></div>
-                         <div className="flex justify-between text-sm"><span className='font-semibold'>Defensa Mágica:</span> <span className="font-mono font-bold">{(personaje.statsDerivadas.defensaMagica || 0) + (equipmentBonuses.defensaMagica || 0)}</span></div>
+                         <div className="flex justify-between text-sm"><span className='font-semibold'>Defensa Física:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.defensaFisica}</span></div>
+                         <div className="flex justify-between text-sm"><span className='font-semibold'>Defensa Mágica:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.defensaMagica}</span></div>
                          <Separator className="my-2" />
                          <div className="flex justify-between text-sm"><span className='font-semibold'>Precisión:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.precision}%</span></div>
                          <div className="flex justify-between text-sm"><span className='font-semibold'>Evasión:</span> <span className="font-mono font-bold">{personaje.statsDerivadas.evasion}%</span></div>
