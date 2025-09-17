@@ -168,7 +168,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
   });
 
-  const [playerForBattle, setPlayerForBattle] = useState<Player | null>(null);
   const [enemy, setEnemy] = useState<Enemy | null>(null);
   const [battleKey, setBattleKey] = useState(0);
 
@@ -304,21 +303,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     loadPlayerData();
   }, [user, view, updateAndRecalculate, isTrainingMode]);
   
-  useEffect(() => {
-    if (activePersonaje) {
-      setPlayerForBattle({
-        name: activePersonaje.nombre,
-        level: activePersonaje.nivel,
-        hp: activePersonaje.statsDerivadas.hpActual,
-        maxHp: activePersonaje.statsDerivadas.hpMax,
-        mana: activePersonaje.statsDerivadas.ppActual,
-        maxMana: activePersonaje.statsDerivadas.ppMax,
-        avatarUrl: activePersonaje.avatarUrl,
-        imageHint: activePersonaje.imageHint,
-      });
-    }
-  }, [activePersonaje]);
-
   const updatePersonaje = useCallback((updatedData: Partial<Personaje> | ((p: Personaje) => Personaje), sideEffect?: () => void) => {
     const updater = (prevPersonaje: Personaje | null) => {
         if (!prevPersonaje) return null;
@@ -649,6 +633,18 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     });
   };
 
+  const handlePlayerTakeDamage = (damage: number) => {
+    updatePersonaje(p => {
+        return {
+            ...p,
+            statsDerivadas: {
+                ...p.statsDerivadas,
+                hpActual: Math.max(0, p.statsDerivadas.hpActual - damage),
+            }
+        };
+    });
+  };
+
   const handleBattleEnd = (result: 'win' | 'lose') => {
     if (activePersonaje) {
         if (result === 'win') {
@@ -737,7 +733,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   };
   
-  if (isLoading || !activePersonaje || !playerForBattle) {
+  if (isLoading || !activePersonaje) {
      return (
       <div className="flex min-h-screen flex-col items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -790,7 +786,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                         <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
                     </aside>
                     <div className="lg:col-span-2 flex flex-col gap-8">
-                        <BattleArena key={battleKey} player={playerForBattle} enemy={enemy} personaje={activePersonaje} onBattleEnd={handleBattleEnd} onUseItem={handleUseItem} />
+                        <BattleArena key={battleKey} personaje={activePersonaje} enemy={enemy} onBattleEnd={handleBattleEnd} onUseItem={handleUseItem} onPlayerTakeDamage={handlePlayerTakeDamage} />
                     </div>
                 </div>
                 </>

@@ -15,11 +15,11 @@ import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/sheet';
 
 type BattleArenaProps = {
-  player: Player;
-  enemy: Enemy | null;
   personaje: Personaje;
+  enemy: Enemy | null;
   onBattleEnd: (result: 'win' | 'lose') => void;
   onUseItem: (itemId: string) => void;
+  onPlayerTakeDamage: (damage: number) => void;
 };
 
 const CharacterCard = ({
@@ -27,7 +27,7 @@ const CharacterCard = ({
   isPlayer,
   shake,
 }: {
-  character: Player | Enemy;
+  character: { name: string; hp: number; maxHp: number; level?: number, avatarUrl: string, imageHint:string };
   isPlayer: boolean;
   shake: boolean;
 }) => {
@@ -73,8 +73,7 @@ const CharacterCard = ({
 };
 
 
-export function BattleArena({ player, enemy, personaje, onBattleEnd, onUseItem }: BattleArenaProps) {
-  const [playerState, setPlayerState] = useState(player);
+export function BattleArena({ personaje, enemy, onBattleEnd, onUseItem, onPlayerTakeDamage }: BattleArenaProps) {
   const [enemyState, setEnemyState] = useState<Enemy | null>(null);
   const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
   const [isPlayerTurn, setIsPlayerTurn] = useState(true);
@@ -86,22 +85,11 @@ export function BattleArena({ player, enemy, personaje, onBattleEnd, onUseItem }
   useEffect(() => {
     if (enemy) {
       setEnemyState(enemy);
-      setPlayerState(player);
       setWinner(null);
       setIsPlayerTurn(true);
       setBattleLog([{ id: 0, message: `¡Un ${enemy.enemyType} (${enemy.enemyMood}) salvaje apareció!` }]);
     }
-  }, [enemy, player]);
-
-  // Sincroniza el estado del jugador de la arena con el estado global del personaje.
-  // Esto es crucial para reflejar cambios como la curación por pociones.
-  useEffect(() => {
-    setPlayerState(prevPlayerState => ({
-      ...prevPlayerState,
-      hp: personaje.statsDerivadas.hpActual,
-      maxHp: personaje.statsDerivadas.hpMax,
-    }));
-  }, [personaje.statsDerivadas.hpActual, personaje.statsDerivadas.hpMax]);
+  }, [enemy]);
 
 
   const addLog = (message: string) => {
@@ -121,7 +109,7 @@ export function BattleArena({ player, enemy, personaje, onBattleEnd, onUseItem }
     if (!isPlayerTurn || !enemyState || winner) return;
     
     const diceRoll = Math.floor(Math.random() * 7) + 1;
-    const baseDamage = playerState.level * 20; 
+    const baseDamage = personaje.nivel * 20; 
     let damage = 0;
     let attackType = '';
 
@@ -149,7 +137,7 @@ export function BattleArena({ player, enemy, personaje, onBattleEnd, onUseItem }
     } else {
       setIsPlayerTurn(false);
     }
-  }, [isPlayerTurn, enemyState, playerState, winner, onBattleEnd]);
+  }, [isPlayerTurn, enemyState, personaje, winner, onBattleEnd]);
 
   const handlePlayerDefend = () => {
     if (!isPlayerTurn || !enemyState || winner) return;
@@ -166,27 +154,31 @@ export function BattleArena({ player, enemy, personaje, onBattleEnd, onUseItem }
   }
   
   useEffect(() => {
-    if (!isPlayerTurn && !winner && enemyState && playerState) {
+    if (!isPlayerTurn && !winner && enemyState && personaje) {
       const enemyTurnTimeout = setTimeout(() => {
-        const damage = Math.floor(Math.random() * 5) + 1; 
+        const damage = 1;
         addLog(`> ${enemyState.name} te ataca e inflige ${damage} de daño.`);
 
-        const newPlayerHp = Math.max(0, playerState.hp - damage);
-        // We only update the local state, the main state will be updated via onUseItem prop
-        setPlayerState(p => ({ ...p, hp: newPlayerHp }));
+        onPlayerTakeDamage(damage);
         triggerShake('player');
 
-        if (newPlayerHp <= 0) {
-          setWinner('enemy');
-          addLog('> Has sido derrotado. Fin del juego.');
-          onBattleEnd('lose');
-        } else {
-          setIsPlayerTurn(true);
-        }
+        // La comprobación de derrota se hará en el componente padre
+        // después de que el estado del personaje se actualice.
+        setIsPlayerTurn(true);
+        
       }, 1500);
       return () => clearTimeout(enemyTurnTimeout);
     }
-  }, [isPlayerTurn, winner, enemyState, playerState, onBattleEnd]);
+  }, [isPlayerTurn, winner, enemyState, personaje, onPlayerTakeDamage]);
+
+  // Chequea si el jugador ha sido derrotado después de una actualización de estado
+  useEffect(() => {
+    if (personaje.statsDerivadas.hpActual <= 0 && !winner) {
+        setWinner('enemy');
+        addLog('> Has sido derrotado. Fin del juego.');
+        onBattleEnd('lose');
+    }
+  }, [personaje.statsDerivadas.hpActual, onBattleEnd, winner]);
 
   if (!enemy || !enemyState) {
     return (
@@ -203,12 +195,22 @@ export function BattleArena({ player, enemy, personaje, onBattleEnd, onUseItem }
     );
   }
 
+  const playerForCard = {
+      name: personaje.nombre,
+      hp: personaje.statsDerivadas.hpActual,
+      maxHp: personaje.statsDerivadas.hpMax,
+      level: personaje.nivel,
+      avatarUrl: personaje.avatarUrl,
+      imageHint: personaje.imageHint,
+  };
+
+
   return (
     <Card className="h-full flex flex-col bg-black/30 backdrop-blur-sm border-white/10">
       <CardContent className="p-2 md:p-4 flex-grow flex flex-col gap-2 min-h-0">
         {/* Character Display Area */}
         <div className="flex flex-col md:flex-row gap-2 items-center justify-around">
-          <CharacterCard character={playerState} isPlayer={true} shake={playerShake} />
+          <CharacterCard character={playerForCard} isPlayer={true} shake={playerShake} />
           <CharacterCard character={enemyState} isPlayer={false} shake={enemyShake} />
         </div>
 
