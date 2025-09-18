@@ -46,7 +46,7 @@ export const MURO_DE_HIELO: Habilidad = {
     costePP: 12,
     tipo: 'Buff',
     valor: 20, // 20% de aumento
-    objetivo: 'Aliado', // Afecta a todo el grupo, se manejaría en la lógica de combate
+    objetivo: 'Todos los Aliados',
     clase: 'mage',
 };
 
