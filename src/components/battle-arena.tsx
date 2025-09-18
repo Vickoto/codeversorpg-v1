@@ -172,7 +172,7 @@ export function BattleArena({
                                 Ver Estrategia del Enemigo
                             </Button>
                         </CollapsibleTrigger>
-                        <CollapsibleContent className='hidden md:block'>
+                        <CollapsibleContent className='md:block'>
                             <Card className="bg-secondary/20 p-2 overflow-y-auto">
                                 <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Bot className="text-accent size-3" /> Estrategia</h4>
                                 <div className="space-y-1 my-2">
