@@ -256,71 +256,50 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   useEffect(() => {
     if (typeof window === 'undefined' || !personaje) return;
 
-    // Logic for Training Mode
-    if (isTrainingMode) {
+    if (view === 'battle') {
+        const tempPersonaje = getEmptyTrainingPersonaje(personaje);
+        const lootPinata = {
+            id: 'loot-pinata-01',
+            name: 'Maniquí de Botín',
+            enemyType: 'Maniquí de Botín',
+            enemyMood: 'Inerte',
+            specialCharacteristics: ['Suelta mucho botín al ser derrotado.'],
+            suggestedStrategy: 'Golpéalo hasta que se rompa.',
+            hp: 1, maxHp: 1,
+            avatarUrl: `https://picsum.photos/seed/loot-pinata/400/400`,
+            imageHint: "training dummy",
+            battleRewards: {
+                xpGained: 1,
+                codexGained: 1,
+                loot: [ ...NoviceGear, ...NoviceGear ]
+            }
+        };
+
+        const newBattleState = {
+            enemy: lootPinata,
+            winner: null,
+            battleLog: [{ id: crypto.randomUUID(), message: `¡Has invocado un ${lootPinata.name}!` }],
+            isPlayerTurn: true,
+        };
+        
+        setTrainingPersonaje(updateAndRecalculate(tempPersonaje));
+        setTrainingBattleState(newBattleState);
+    } else if (isTrainingMode) {
       const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
-      const savedBattleState = sessionStorage.getItem('trainingBattleState');
-
-      if (view === 'battle') {
-        // If we enter the battle screen, we prioritize loading a saved battle state.
-        if (savedBattleState && savedTrainingPersonaje) {
-            setTrainingPersonaje(JSON.parse(savedTrainingPersonaje));
-            setTrainingBattleState(JSON.parse(savedBattleState));
-        } else {
-            // If no state exists, create a new one (Mannequin battle)
-            const tempPersonaje = getEmptyTrainingPersonaje(personaje);
-            setTrainingPersonaje(updateAndRecalculate(tempPersonaje));
-
-            const lootPinata = {
-                id: 'loot-pinata-01',
-                name: 'Maniquí de Botín',
-                enemyType: 'Maniquí de Botín',
-                enemyMood: 'Inerte',
-                specialCharacteristics: ['Suelta mucho botín al ser derrotado.'],
-                suggestedStrategy: 'Golpéalo hasta que se rompa.',
-                hp: 1, maxHp: 1,
-                avatarUrl: `https://picsum.photos/seed/loot-pinata/400/400`,
-                imageHint: "training dummy",
-                battleRewards: {
-                    xpGained: 1,
-                    codexGained: 1,
-                    loot: [ ...NoviceGear, ...NoviceGear ]
-                }
-            };
-
-            const newBattleState = {
-                enemy: lootPinata,
-                winner: null,
-                battleLog: [{ id: crypto.randomUUID(), message: `¡Has invocado un ${lootPinata.name}!` }],
-                isPlayerTurn: true,
-            };
-            setTrainingBattleState(newBattleState);
-            sessionStorage.setItem('trainingBattleState', JSON.stringify(newBattleState));
-        }
-      } else {
-        // For other training views (inventory/equipment), just load the character
-        if (savedTrainingPersonaje) {
+       if (savedTrainingPersonaje) {
           const currentPersonaje = JSON.parse(savedTrainingPersonaje);
           setTrainingPersonaje(updateAndRecalculate(currentPersonaje));
         } else {
-          // If no training character exists, redirect to training home to start a simulation
           router.push('/training');
         }
-      }
     }
-  }, [isTrainingMode, view, personaje, updateAndRecalculate, router]);
+  }, [view, personaje, updateAndRecalculate, router, isTrainingMode]);
   
   useEffect(() => {
-    if (isTrainingMode && trainingPersonaje) {
+    if (isTrainingMode && trainingPersonaje && view !== 'battle') {
       sessionStorage.setItem('trainingPersonaje', JSON.stringify(trainingPersonaje));
     }
-  }, [isTrainingMode, trainingPersonaje]);
-
-  useEffect(() => {
-    if (isTrainingMode) {
-      sessionStorage.setItem('trainingBattleState', JSON.stringify(trainingBattleState));
-    }
-  }, [isTrainingMode, trainingBattleState]);
+  }, [isTrainingMode, trainingPersonaje, view]);
 
   const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
       const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
@@ -659,15 +638,20 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             
             p_copy.codex += codexGained;
 
-            const existingItemIds = new Set(p_copy.inventario.equipamiento.map(item => item.id));
+            const existingEquipIds = new Set([
+              ...p_copy.inventario.equipamiento.map(item => item.id),
+              ...p_copy.inventario.otro.map(item => item.id),
+              ...Object.values(p_copy.equipo).filter(Boolean).map(item => item!.id)
+            ]);
+
             loot.forEach(item => {
                 const itemCopy = JSON.parse(JSON.stringify(item));
                 if ('stats' in itemCopy) { // It's an EquipmentItem
-                    if (existingItemIds.has(itemCopy.id)) {
+                    if (existingEquipIds.has(itemCopy.id)) {
                         p_copy.inventario.otro.push(itemCopy as EquipmentItem);
                     } else {
                         p_copy.inventario.equipamiento.push(itemCopy as EquipmentItem);
-                        existingItemIds.add(itemCopy.id);
+                        existingEquipIds.add(itemCopy.id);
                     }
                 } else { // It's an InventoryItem (consumable/material)
                     const category = itemCopy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
@@ -810,3 +794,4 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </>
   );
 }
+
