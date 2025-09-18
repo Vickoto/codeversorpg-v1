@@ -10,9 +10,9 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 - [x] **3. La Lógica del Botín:** Establecer las tablas de drop para los monstruos iniciales y sus probabilidades.
 
 ### **Fase II: Las Mecánicas Fundamentales del Juego**
-- [ ] **4. El Sistema de Clases:** Definir las clases base y avanzadas, sus roles y estadísticas.
-- [ ] **5. El Árbol de Habilidades:** Diseñar las habilidades para la clase "Novato" y las clases avanzadas iniciales.
-- [ ] **6. Exploración y Movimiento:** Crear el sistema de avance por zonas basado en tiradas de dados y encuentros.
+- [x] **4. El Sistema de Clases:** Definir las clases base y avanzadas, sus roles y estadísticas.
+- [x] **5. El Árbol de Habilidades:** Diseñar las habilidades para la clase "Novato" y las clases avanzadas iniciales.
+- [x] **6. Exploración y Movimiento:** Crear el sistema de avance por zonas basado en tiradas de dados y encuentros.
 
 ### **Fase III: La Aventura y la Progresión**
 - [ ] **7. Las Misiones de Clase:** Diseñar las misiones para la especialización de clase, disponibles al nivel 10.

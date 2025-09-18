@@ -27,6 +27,25 @@ La gestión del estado en una aplicación compleja, especialmente en un modo de 
 
 ---
 
+**Fecha:** 31 de Julio de 2024
+
+**Problema:**
+La Fase II de nuestro plan de batalla requería la definición de un sistema de habilidades complejo para cinco clases avanzadas, incluyendo mecánicas como Ataques "Ultimate", objetivos de área de efecto y progresión de "Job". Estos conceptos no existían en nuestra arquitectura de datos inicial.
+
+**Solución:**
+Se ejecutó un **Forjado Arquitectónico del Sistema de Habilidades y Clases** en múltiples etapas.
+1.  **Ley de los Ultimates:** Se actualizó `docs/design/RPG_DESIGN_LOG.md` y `src/lib/types.ts` para incluir el concepto de habilidades "Ultimate", con su coste nulo de recursos y su mecánica de reutilización por turnos.
+2.  **Ampliación de Objetivos:** Se modificó el tipo `Habilidad` en `src/lib/types.ts` para que el campo `objetivo` aceptara `'Todos los Enemigos'` y `'Todos los Aliados'`, permitiendo la creación de habilidades de área de efecto.
+3.  **Forja del Arsenal de Clases:** Se crearon archivos de datos dedicados (`mage.ts`, `priest.ts`, `assassin.ts`, `ranger.ts`) que definen el conjunto completo de habilidades para cada una de las clases avanzadas, siguiendo una estructura de "pares de elección" para la progresión.
+4.  **Progresión Dual (Nivel de Job):** Se implementó una arquitectura de "caja anidada" en `src/lib/types.ts`, creando el tipo `JobProgression` para encapsular `nivelJob`, `xpJob`, y `puntosJob`. Esto asegura que la maestría de clase esté lógicamente separada del nivel general del aventurero.
+5.  **Builds de Atributos Guardadas:** Se diseñó y documentó un sistema para permitir a los jugadores guardar y cargar preajustes de atributos. Se actualizó `src/lib/types.ts` para incluir un objeto `buildsGuardadas` que funciona como una biblioteca mapeada por ID de clase.
+6.  **Codex del Alma:** Se creó el concepto de `Codex` como el ítem que permite la especialización de clase, forjando los primeros artefactos en `src/lib/data/items/equipment/codex/index.ts`.
+
+**Lección Aprendida:**
+Un diseño de juego complejo no puede construirse de forma monolítica. La solución más robusta es sentar las bases en los documentos de diseño y en los tipos de datos *antes* de implementar la lógica. Al definir y refinar progresivamente nuestros "planos" (los tipos de TypeScript y los grimorios de diseño), podemos añadir mecánicas complejas como Ultimates o progresión dual de forma modular y segura, sin temor a una "Cascada de Corrupción". Cada concepto de juego debe tener su propia "caja" lógica bien definida en la arquitectura de datos.
+
+---
+
 **Fecha:** 30 de Julio de 2024
 
 **Problema:**
