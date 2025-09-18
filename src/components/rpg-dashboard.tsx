@@ -166,12 +166,11 @@ const isValidEquipmentItem = (item: any): item is EquipmentItem => {
     return item && typeof item === 'object' && 'id' in item && 'stats' in item && typeof item.stats === 'object';
 }
 
-const sanitizeAndCleanupInventory = useCallback((playerData: Personaje): { sanitizedData: Personaje, wasChanged: boolean } => {
+const sanitizeAndCleanupInventory = (playerData: Personaje): { sanitizedData: Personaje, wasChanged: boolean } => {
     let wasChanged = false;
     const sanitizedData = JSON.parse(JSON.stringify(playerData));
 
-    // Ensure all inventory arrays exist and filter out invalid items.
-    const arraysToSanitize: (keyof Personaje['inventario'])[] = ['equipamiento', 'otro', 'consumibles', 'materiales'];
+    const arraysToSanitize: (keyof Personaje['inventario'])[] = ['equipamiento', 'otro'];
     for (const key of arraysToSanitize) {
         if (!Array.isArray(sanitizedData.inventario[key])) {
             sanitizedData.inventario[key] = [];
@@ -216,7 +215,7 @@ const sanitizeAndCleanupInventory = useCallback((playerData: Personaje): { sanit
     }
     
     return { sanitizedData, wasChanged };
-  }, []);
+};
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
@@ -295,7 +294,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             
             p_copy.codex += codexGained;
 
-            const existingEquipIds = new Set([
+            const possessedItemIds = new Set([
               ...p_copy.inventario.equipamiento.map((item: EquipmentItem) => item.id),
               ...p_copy.inventario.otro.map((item: EquipmentItem) => item.id),
               ...Object.values(p_copy.equipo).filter(Boolean).map((item: any) => item!.id)
@@ -304,11 +303,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             loot.forEach(item => {
                 const itemCopy = JSON.parse(JSON.stringify(item));
                 if ('stats' in itemCopy) { // It's an EquipmentItem
-                    if (existingEquipIds.has(itemCopy.id)) {
+                    if (possessedItemIds.has(itemCopy.id)) {
                         p_copy.inventario.otro.push(itemCopy as EquipmentItem);
                     } else {
                         p_copy.inventario.equipamiento.push(itemCopy as EquipmentItem);
-                        existingEquipIds.add(itemCopy.id);
+                        possessedItemIds.add(itemCopy.id);
                     }
                 } else { // It's an InventoryItem (consumable/material)
                     const category = itemCopy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
@@ -347,7 +346,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
          });
          toast({ variant: "destructive", title: "Has sido derrotado", description: isTrainingMode ? "Tus puntos de vida han sido restaurados completamente." : "Tus puntos de vida han sido restaurados parcialmente." });
     }
-  }, [activePersonaje, updatePersonajeState, isTrainingMode, toast, recalculateStats, trainingBattleState.enemy]);
+  }, [activePersonaje, updatePersonajeState, isTrainingMode, toast, trainingBattleState.enemy]);
 
   useEffect(() => {
     async function loadPlayerData() {
@@ -380,7 +379,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       }
     }
     loadPlayerData();
-  }, [user, view, updateAndRecalculate, sanitizeAndCleanupInventory]);
+  }, [user, view, updateAndRecalculate]);
 
   const addBattleLog = useCallback((message: string) => {
     setTrainingBattleState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
@@ -420,6 +419,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   useEffect(() => {
     if (view === 'battle') {
         if (!personaje) return;
+        
         const tempPersonaje = getEmptyTrainingPersonaje(personaje);
         
         const lootPinata = {
@@ -451,6 +451,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         
         setTrainingPersonaje(updateAndRecalculate(tempPersonaje));
         setTrainingBattleState(newBattleState);
+
     } else if (isTrainingMode) {
       const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
        if (savedTrainingPersonaje) {
@@ -709,7 +710,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       }, 1500);
       return () => clearTimeout(enemyTurnTimeout);
     }
-  }, [trainingBattleState.isPlayerTurn, trainingBattleState.winner, trainingBattleState.enemy, addBattleLog]);
+  }, [trainingBattleState.isPlayerTurn, trainingBattleState.winner, trainingBattleState.enemy, addBattleLog, handlePlayerTakeDamage]);
   
   if (isLoading || !activePersonaje) {
      return (
