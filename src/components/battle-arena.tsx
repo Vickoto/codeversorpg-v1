@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -12,12 +13,20 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
-import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 
 type BattleArenaProps = {
   personaje: Personaje;
-  enemy: Enemy | null;
+  battleState: {
+    enemy: Enemy | null;
+    battleLog: BattleLogEntry[];
+    winner: 'player' | 'enemy' | null;
+  };
+  setBattleState: React.Dispatch<React.SetStateAction<{
+    enemy: Enemy | null;
+    battleLog: BattleLogEntry[];
+    winner: 'player' | 'enemy' | null;
+  }>>;
   onBattleEnd: (result: BattleResult) => void;
   isTrainingMode: boolean;
 };
@@ -75,31 +84,19 @@ const CharacterCard = ({
 
 export function BattleArena({ 
     personaje, 
-    enemy: initialEnemy, 
+    battleState,
+    setBattleState,
     onBattleEnd, 
     isTrainingMode,
 }: BattleArenaProps) {
-  const [enemy, setEnemy] = useState<Enemy | null>(null);
-  const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
+  const { enemy, battleLog, winner } = battleState;
   const [isPlayerTurn, setIsPlayerTurn] = useState(true);
-  const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);
-  
-  const { toast } = useToast();
-
-  useEffect(() => {
-    if (initialEnemy) {
-      setEnemy(initialEnemy);
-      setWinner(null);
-      setIsPlayerTurn(true);
-      setBattleLog([{ id: crypto.randomUUID(), message: `¡Un ${initialEnemy.enemyType} (${initialEnemy.enemyMood}) salvaje apareció!` }]);
-    }
-  }, [initialEnemy]);
 
   const addLog = useCallback((message: string) => {
-    setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
-  }, []);
+    setBattleState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
+  }, [setBattleState]);
 
   const triggerShake = (target: 'player' | 'enemy') => {
     if (target === 'player') setPlayerShake(true);
@@ -132,17 +129,16 @@ export function BattleArena({
     addLog(`> Atacas con ${attackType} e infliges ${damage} de daño a ${enemy.name}.`);
     
     const newEnemyHp = Math.max(0, enemy.hp - damage);
-    setEnemy({ ...enemy, hp: newEnemyHp });
+    setBattleState(prev => ({...prev, enemy: prev.enemy ? {...prev.enemy, hp: newEnemyHp} : null}));
     triggerShake('enemy');
 
     if (newEnemyHp <= 0) {
-      setWinner('player');
       addLog(`> ¡Has derrotado a ${enemy.name}! ¡VICTORIA!`);
       onBattleEnd({ result: 'win' });
     } else {
       setIsPlayerTurn(false);
     }
-  }, [isPlayerTurn, enemy, personaje, winner, onBattleEnd, addLog]);
+  }, [isPlayerTurn, enemy, personaje, winner, onBattleEnd, addLog, setBattleState]);
 
   const handlePlayerDefend = () => {
     if (!isPlayerTurn || !enemy || winner) return;
@@ -150,6 +146,13 @@ export function BattleArena({
     setIsPlayerTurn(false);
   };
 
+  const handleFinishSimulation = () => {
+    setBattleState({
+      enemy: null,
+      battleLog: [],
+      winner: null
+    });
+  };
 
   useEffect(() => {
     if (!isPlayerTurn && !winner && enemy && personaje) {
@@ -168,13 +171,12 @@ export function BattleArena({
 
   useEffect(() => {
     if (personaje.statsDerivadas.hpActual <= 0 && !winner) {
-        setWinner('enemy');
         addLog('> Has sido derrotado. Fin del juego.');
         onBattleEnd({result: 'lose'});
     }
   }, [personaje.statsDerivadas.hpActual, onBattleEnd, winner, addLog]);
 
-  if (!enemy || !initialEnemy) {
+  if (!enemy) {
     return (
       <Card className="h-full flex flex-col items-center justify-center border-dashed border-primary/50 text-center bg-black/30 backdrop-blur-sm border-white/10">
         <CardHeader>
@@ -244,17 +246,17 @@ export function BattleArena({
       <CardFooter className="p-2 border-t border-border mt-auto">
         {winner ? (
             <div className='w-full grid grid-cols-1 md:grid-cols-3 gap-2'>
-                 <Link href="/inventory" passHref>
+                 <Link href={isTrainingMode ? "/training/inventory" : "/inventory"} passHref>
                     <Button variant="secondary" className='w-full'>
                         <Backpack className="mr-2" /> Inventario
                     </Button>
                 </Link>
-                <Link href="/equipment" passHref>
+                <Link href={isTrainingMode ? "/training/equipment" : "/equipment"} passHref>
                     <Button variant="secondary" className='w-full'>
                         <BarChart3 className="mr-2" /> Equipamiento
                     </Button>
                 </Link>
-                <Button className="w-full md:col-start-3" onClick={() => setEnemy(null)}>Finalizar Simulación</Button>
+                <Button className="w-full md:col-start-3" onClick={handleFinishSimulation}>Finalizar Simulación</Button>
             </div>
         ) : (
             <div className='w-full grid grid-cols-2 gap-2'>
@@ -280,3 +282,4 @@ export function BattleArena({
     </Card>
   );
 }
+

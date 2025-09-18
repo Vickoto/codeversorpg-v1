@@ -6,11 +6,12 @@ import type { Personaje, EquipmentItem, EquipmentBonuses } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, User, Ear, Inbox, Sword, Box, CircleOff, BarChart3 } from 'lucide-react';
+import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, User, Ear, Inbox, Sword, Box, CircleOff, BarChart3, ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { Badge } from './ui/badge';
 import { CharacterStatusModal } from './character-status-modal';
+import Link from 'next/link';
 
 type EquipmentHubProps = {
     personaje: Personaje;
@@ -145,6 +146,14 @@ export function EquipmentHub({ personaje, equipmentBonuses, onEquipItem, onUnequ
                         <CardDescription>Gestiona tu equipo. Haz clic en una ranura para cambiar la pieza.</CardDescription>
                     </div>
                      <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+                         {isTrainingMode && (
+                            <Link href="/training" passHref>
+                                <Button variant="outline" className="w-full">
+                                    <ArrowLeft className="mr-2" />
+                                    Volver a la Batalla
+                                </Button>
+                            </Link>
+                         )}
                          <Dialog>
                             <DialogTrigger asChild>
                                  <Button variant='secondary' className="w-full">

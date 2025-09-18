@@ -5,10 +5,11 @@
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins } from 'lucide-react';
+import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
+import Link from 'next/link';
 
 type InventoryHubProps = {
     personaje: Personaje;
@@ -51,6 +52,14 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainin
                 <CardDescription>Tus posesiones, tesoros y herramientas.</CardDescription>
             </div>
             <div className='flex flex-col sm:flex-row gap-2 w-full md:w-auto'>
+                 {isTrainingMode && (
+                    <Link href="/training" passHref>
+                        <Button variant="outline" className="w-full">
+                            <ArrowLeft className="mr-2" />
+                            Volver a la Batalla
+                        </Button>
+                    </Link>
+                 )}
                 <div className="flex items-center gap-2 justify-center p-2 rounded-md bg-secondary/30">
                     <Coins className="text-yellow-400"/>
                     <span className="text-lg font-bold">{personaje.codex}</span>
