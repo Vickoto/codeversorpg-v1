@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -273,31 +274,51 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-  
+
     if (isTrainingMode) {
-      const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
-      const savedTrainingBattleState = sessionStorage.getItem('trainingBattleState');
-  
-      let currentPersonaje = trainingPersonaje;
-  
-      if (savedTrainingPersonaje) {
-        currentPersonaje = JSON.parse(savedTrainingPersonaje);
-      } else if (personaje) {
-        currentPersonaje = getEmptyTrainingPersonaje(personaje);
-      }
-  
-      if (currentPersonaje) {
-        const { sanitizedData } = sanitizeAndCleanupInventory(currentPersonaje);
-        setTrainingPersonaje(updateAndRecalculate(sanitizedData));
-      }
-  
-      if (savedTrainingBattleState) {
-        setTrainingBattleState(JSON.parse(savedTrainingBattleState));
-      } else if (view === 'battle') {
-        router.replace('/training');
+      // Si la vista es de batalla, inicializa el modo de entrenamiento.
+      if (view === 'battle' && personaje) {
+        const tempPersonaje = getEmptyTrainingPersonaje(personaje);
+        setTrainingPersonaje(updateAndRecalculate(tempPersonaje));
+
+        const lootPinata = {
+            id: 'loot-pinata-01',
+            name: 'Maniquí de Botín',
+            enemyType: 'Maniquí de Botín',
+            enemyMood: 'Inerte',
+            specialCharacteristics: ['Suelta mucho botín al ser derrotado.'],
+            suggestedStrategy: 'Golpéalo hasta que se rompa.',
+            hp: 1,
+            maxHp: 1,
+            avatarUrl: `https://picsum.photos/seed/loot-pinata/400/400`,
+            imageHint: "training dummy",
+            battleRewards: {
+                xpGained: 1,
+                codexGained: 1,
+                loot: [
+                    ...NoviceGear, // Todo el equipo de novato
+                    ...NoviceGear, // Duplicados intencionales para probar el saneamiento
+                ]
+            }
+        };
+
+        const battleState = {
+            enemy: lootPinata,
+            winner: null,
+            battleLog: [{ id: crypto.randomUUID(), message: `¡Has invocado un ${lootPinata.name}!` }],
+            isPlayerTurn: true,
+        };
+        setTrainingBattleState(battleState);
+      } else {
+        // Para otras vistas de entrenamiento, intenta cargar desde sessionStorage
+        const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
+        if (savedTrainingPersonaje) {
+          const currentPersonaje = JSON.parse(savedTrainingPersonaje);
+          setTrainingPersonaje(updateAndRecalculate(currentPersonaje));
+        }
       }
     }
-  }, [isTrainingMode, view, personaje, router, updateAndRecalculate, sanitizeAndCleanupInventory]);
+  }, [isTrainingMode, view, personaje, updateAndRecalculate]);
   
   useEffect(() => {
     if (isTrainingMode && trainingPersonaje) {
@@ -332,18 +353,16 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       if (user) {
         setIsLoading(true);
         let playerData = await getPlayerData(user.uid);
-        let needsUpdate = false;
-
+        
         if (!playerData) {
           playerData = getInitialPersonaje(user.uid, user.displayName);
-          needsUpdate = true;
+          await updatePlayerData(user.uid, playerData);
         }
 
         const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
         if (wasChanged) {
             playerData = sanitizedData;
-            needsUpdate = true;
-            if (user) await updatePlayerData(user.uid, playerData);
+            await updatePlayerData(user.uid, playerData);
         }
 
         setShowIntro(!playerData.haVistoIntro);
@@ -353,10 +372,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
         const finalData = updateAndRecalculate(playerData);
         setPersonaje(finalData);
-
-        if (needsUpdate && !wasChanged) {
-            await updatePlayerData(user.uid, finalData);
-        }
 
         setIsLoading(false);
       } else {
