@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -297,9 +298,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 const itemCopy = JSON.parse(JSON.stringify(item));
                  if ('stats' in itemCopy) { // EquipmentItem
                     const possessedItemIds = new Set([
+                        ...Object.values(p_copy.equipo).filter(Boolean).map((i: any) => i!.id),
                         ...p_copy.inventario.equipamiento.map((i: EquipmentItem) => i.id),
-                        ...p_copy.inventario.otro.map((i: EquipmentItem) => i.id),
-                        ...Object.values(p_copy.equipo).filter(Boolean).map((i: any) => i!.id)
+                        ...p_copy.inventario.otro.map((i: EquipmentItem) => i.id)
                     ]);
                      if (possessedItemIds.has(itemCopy.id)) {
                         p_copy.inventario.otro.push(itemCopy as EquipmentItem);

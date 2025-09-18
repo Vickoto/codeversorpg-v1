@@ -7,7 +7,7 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 ### **Fase I: El Núcleo del Mundo y del Héroe**
 - [x] **1. Forjar la Mitología:** Crear el lore fundamental.
 - [x] **2. Diseño del Bestiario Inicial:** Crear una lista inicial de monstruos para la primera zona.
-- [ ] **3. La Lógica del Botín:** Establecer las tablas de drop para los monstruos iniciales y sus probabilidades.
+- [x] **3. La Lógica del Botín:** Establecer las tablas de drop para los monstruos iniciales y sus probabilidades.
 
 ### **Fase II: Las Mecánicas Fundamentales del Juego**
 - [ ] **4. El Sistema de Clases:** Definir las clases base y avanzadas, sus roles y estadísticas.
