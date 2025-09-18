@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { Bot } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
+import type { GenerateChallangeMoodOutput } from '@/ai/schemas';
 
 export default function TrainingPage() {
     const router = useRouter();
