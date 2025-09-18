@@ -27,6 +27,11 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
     5.  **Asesino:** Maestro del sigilo y los golpes letales (Agilidad/Fuerza).
 - **Mecanismo de Especialización:** La especialización se logra al completar una misión de clase y equipar el **"Codex del Alma"** correspondiente a la clase elegida.
 - **Impacto en Estadísticas:** Al completar la misión y obtener la clase, las estadísticas del personaje se sustituirán por las estadísticas base de la clase elegida. La progresión de estadísticas a partir de este punto será específica de la clase (ej. un Mago ganará más Inteligencia por nivel).
+- **Ritual de Re-especialización:** Si un jugador cambia de una clase avanzada a otra, se activa un ritual:
+    1.  **Reembolso de Puntos:** El sistema calcula todos los puntos de atributo que el jugador ha asignado manualmente.
+    2.  **Restablecimiento a la Base:** Los atributos del personaje se reinician a los valores base de la **nueva** clase.
+    3.  **Devolución de Puntos:** Todos los puntos calculados se devuelven a la reserva de `puntosDisponibles` del jugador.
+    4.  **Reasignación:** El jugador es libre de reasignar sus puntos para que se ajusten a su nuevo rol.
 
 ### 1.4. Especializaciones Futuras (Evolución de Clase)
 - **Visión a Largo Plazo:** Cada clase avanzada tendrá la posibilidad de evolucionar hacia **dos o más especializaciones** en niveles superiores (ej. a Nivel 30).
@@ -59,6 +64,13 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **DEX (Destreza):** Aumenta el daño de los golpes críticos en un porcentaje.
 - **CON (Constitución):** Mejora la resistencia en la exploración. Por cada **10 puntos** de CON, el jugador gana **+1 paso** adicional en sus tiradas de movimiento en el mapa.
 - **LUK (Suerte):** Aumenta la probabilidad de encontrar objetos raros. Por cada **10 puntos** de LUK, el jugador gana un **+1%** a la probabilidad de drop de objetos especiales de los monstruos.
+
+### 2.3. Preajustes de Atributos (Builds)
+- **Principio:** Para fomentar la experimentación y mejorar la calidad de vida, los jugadores pueden guardar y cargar distribuciones de puntos de atributo.
+- **Guardado:** El jugador tendrá un botón para "Guardar Build Actual". Esta acción memoriza la asignación de puntos de atributo para la clase que tiene activa en ese momento.
+- **Límite:** Solo se puede guardar **un preajuste por clase**. Si se guarda una nueva build para una clase que ya tenía una guardada, la antigua es sobreescrita.
+- **Carga:** Un botón de "Cargar Build" permitirá al jugador reasignar automáticamente sus puntos de atributo según la distribución guardada para su clase actual. Esto solo es posible si el jugador tiene suficientes puntos disponibles para recrear la build.
+- **Visualización:** Existirá una interfaz donde el jugador podrá ver los detalles de la build guardada para cada clase (ej. "Guerrero: Fuerza +20, Vitalidad +15, Agilidad +10").
 
 ## 3. El Mundo y la Historia
 
