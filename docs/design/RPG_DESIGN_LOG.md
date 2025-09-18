@@ -12,26 +12,37 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Nombre:** Por defecto, el nombre de la cuenta de usuario.
 - **Apodo:** El jugador tendrá la opción de establecer un "Apodo" para su personaje. Si existe, este apodo prevalecerá sobre el nombre de usuario en el contexto del RPG.
 
-### 1.2. Progresión Inicial: El Prólogo del Héroe (Niveles 1-10)
-- **Fase de Tutorial:** Los niveles 1-10 se consideran el "Prólogo del Héroe", una fase de aprendizaje diseñada para que el jugador se familiarice con las mecánicas básicas del mundo.
+### 1.2. Progresión Inicial
 - **Nivel de Inicio:** Todos los jugadores comienzan en **Nivel 1**.
 - **Clase Inicial:** La clase de inicio para todos los jugadores es **"Novato del Código"**.
-- **Avance de Nivel (1-9):** Por cada nivel que suba el personaje antes de la especialización, todas sus estadísticas base aumentan en **+1**.
-- **Habilidades sin Coste:** Durante esta fase de prólogo, las habilidades de la clase "Novato" no consumirán Maná ni Energía. Esto permite al jugador experimentar libremente con el sistema de combate sin la presión de la gestión de recursos.
+- **Avance de Nivel (1-4):** Por cada nivel que suba el personaje antes de la especialización, todas sus estadísticas base aumentan en **+1**.
 
 ### 1.3. Especialización de Clase
-- **Requisito:** Al alcanzar el **Nivel 10**, el jugador desbloqueará el acceso al **Gremio de Aventureros**.
-- **Elección:** En el gremio, se le instará al jugador a elegir entre las **clases avanzadas** y se le guiará para comenzar su **misión de clase** única y temática.
-- **Impacto en Estadísticas y Equipo:** Al completar la misión y obtener la clase, las estadísticas del personaje se sustituirán por las estadísticas base de la clase elegida. Además, el jugador recibirá un **conjunto de equipamiento básico** correspondiente a su nueva clase, proporcionando un punto de partida claro para su nuevo rol. La progresión de estadísticas a partir de este punto será específica de la clase (ej. un Mago ganará más Inteligencia por nivel).
-- **Introducción a las Mecánicas de Clase:** Una vez elegida la clase, se le explicará al jugador el funcionamiento de sus nuevos recursos (Maná para clases mágicas, Energía para clases físicas) y las reglas que rigen su arquetipo.
+- **Requisito:** Al alcanzar el **Nivel 5**, el jugador desbloquea la posibilidad de especializarse.
+- **Elección:** El jugador podrá elegir entre **5 clases avanzadas**:
+    1.  **Guerrero:** Maestro del combate cuerpo a cuerpo (Fuerza/Vitalidad).
+    2.  **Mago:** Erudito arcano que domina los elementos (Inteligencia).
+    3.  **Sacerdote:** Canalizador de poder divino para curar y apoyar (Inteligencia/Vitalidad).
+    4.  **Guardabosques:** Tirador experto y superviviente (Agilidad/Destreza).
+    5.  **Asesino:** Maestro del sigilo y los golpes letales (Agilidad/Fuerza).
+- **Mecanismo de Especialización:** La especialización se logra al completar una misión de clase y equipar el **"Codex del Alma"** correspondiente a la clase elegida.
+- **Impacto en Estadísticas:** Al completar la misión y obtener la clase, las estadísticas del personaje se sustituirán por las estadísticas base de la clase elegida. La progresión de estadísticas a partir de este punto será específica de la clase (ej. un Mago ganará más Inteligencia por nivel).
 
-### 1.4. Lenguaje de Programación
+### 1.4. Especializaciones Futuras (Evolución de Clase)
+- **Visión a Largo Plazo:** Cada clase avanzada tendrá la posibilidad de evolucionar hacia **dos o más especializaciones** en niveles superiores (ej. a Nivel 30).
+- **Ejemplo (Guerrero):**
+    - **Caballero:** Una especialización enfocada puramente en maximizar el daño (DPS).
+    - **Paladín:** Una especialización enfocada en la defensa, la protección de aliados y la supervivencia (Tanque).
+- **Impacto:** Estas especializaciones se potenciarán a través de conjuntos de armadura (`sets`) y árboles de habilidades únicos, permitiendo una personalización profunda del estilo de juego.
+
+### 1.5. Lenguaje de Programación
 - **Enfoque Inicial:** El sistema de juego y los desafíos de código se centrarán inicialmente en **Python** por su accesibilidad para principiantes.
 - **Futuras Expansiones:** Se planea añadir más lenguajes y dificultades en el futuro.
 
-### 1.5. Raza del Personaje
-- **Raza Inicial:** Para el lanzamiento del Ciclo II, todos los personajes serán de la raza **Humana**. Esto nos permitirá centrarnos en una línea de historia principal estable.
-- **Futuras Expansiones:** La adición de más razas (como Elfos, Orcos, etc.) con sus propias historias y zonas de inicio se considera una expansión futura, una vez que la base del juego sea sólida.
+### 1.6. Razas y Líneas de Historia Únicas
+- **Elección de Raza:** En la creación del personaje, el jugador podrá elegir entre **5 razas de fantasía** (a definir, por ejemplo: Humanos, Elfos del Código, Elfos Oscuros, Orcos del Algoritmo, Draconitos).
+- **Historia y Ambiente de Origen:** Cada raza tendrá una historia de origen y una zona de inicio únicas. El ambiente de la zona inicial reflejará la naturaleza de la raza (ej. los Orcos comenzarán en zonas montañosas y secas, los Elfos en bosques frondosos). Esto proporcionará una experiencia de juego inicial diferente dependiendo de la raza elegida.
+- **Convergencia de la Trama:** A pesar de los diferentes comienzos, todas las líneas de historia de las razas convergerán en una trama principal. Este punto de unión ocurrirá cuando el aventurero deje su zona de inicio y se una a un gremio de aventureros general, unificando la experiencia para todos los jugadores a partir de ese momento.
 
 ## 2. Atributos del Personaje
 
@@ -51,16 +62,12 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 
 ## 3. El Mundo y la Historia
 
-### 3.1. Estructura Narrativa: Capítulos y Zonas
-- **Capítulos:** La historia principal se desarrollará a través de **capítulos**. Cada capítulo contendrá una porción de la narrativa y un conjunto de zonas a explorar.
-- **Introducción a la Zona:** Antes de entrar a una nueva zona por primera vez, se presentará una introducción narrativa que conecte con la trama principal del capítulo actual, sumergiendo al jugador en el contexto del lugar.
-
-### 3.2. Geografía del Mundo
+### 3.1. Geografía del Mundo
 - **Continentes Principales:** El mundo se divide en **2 continentes principales**. La raza elegida por el jugador determinará su continente de inicio.
 - **Capitales:** Cada continente principal albergará una gran ciudad capital, que funcionará como un centro neurálgico para los jugadores (ej. Code Rune y Sintaxis).
 - **Continentes Menores:** Existirán **10 continentes más pequeños**, con sus propios pueblos, ciudades y secretos por descubrir.
 
-### 3.3. Sistema de Viaje
+### 3.2. Sistema de Viaje
 - **Viaje Rápido:** Los jugadores podrán viajar rápidamente entre las ciudades descubiertas a través de una red de monturas especiales: **Grifos** en un continente y **Dragones** en el otro. Este sistema se desbloqueará progresivamente a medida que avancen en la historia principal.
 - **Mapa del Mundo:** Existirá un mapa visual que mostrará las rutas entre zonas. Indicará los prerrequisitos para viajar, como "derrotar a los monstruos de la Frontera del Terror para acceder al Bosque Negro".
 - **Movimiento entre Zonas:**
@@ -69,22 +76,22 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
     - Si el jugador no logra los pasos necesarios en una tirada, se enfrentará a un combate con monstruos de la zona.
     - Una vez que una zona ha sido superada por primera vez, el jugador podrá elegir entre atravesarla instantáneamente o volver a jugar el sistema de pasos para ganar más experiencia (farmear).
 
-### 3.4. Encuentros Aleatorios: Cofres del Tesoro
+### 3.3. Encuentros Aleatorios: Cofres del Tesoro
 - **Aparición:** Al viajar por el mapa, existe la posibilidad de encontrar un cofre del tesoro. Esto se determinará tras un número aleatorio de **pasos (entre 3 y 30)**.
 - **Reinicio del Contador:** Una vez que se encuentra un cofre, el contador de pasos para el siguiente cofre se reinicia con un nuevo valor aleatorio.
-- **Recompensas Escalables:** Los cofres contendrán **Codex** y un **ítem de rango aleatorio**. La calidad y cantidad de estas recompensas aumentará en función del número de pasos que se necesitaron para encontrar el cofre (a más pasos, mejor botín).
+- **Recompensas Escalables:** Los cofres contendrán **Mapples** y un **ítem de rango aleatorio**. La calidad y cantidad de estas recompensas aumentará en función del número de pasos que se necesitaron para encontrar el cofre (a más pasos, mejor botín).
 - **Comerciabilidad:** Todos los ítems obtenidos de los cofres son comerciables y pueden ser vendidos a los NPCs.
 
-### 3.5. Ciudades y Pueblos
+### 3.4. Ciudades y Pueblos
 - **NPCs (Personajes No Jugadores):** Los pueblos y ciudades estarán poblados por NPCs. Personajes clave como los **Taberneros** proporcionarán rumores e información sobre las misiones locales.
 - **Tablón de Anuncios:** Las tabernas contendrán un tablón con **1 misión principal** y **3 misiones secundarias** relacionadas con la trama de esa zona.
 - **Requisitos de Nivel:** Las diferentes zonas y sus ciudades tendrán un nivel mínimo requerido para poder acceder, garantizando una progresión natural y evitando que los jugadores entren en áreas demasiado peligrosas prematuramente.
 - **Iglesia:** Servirá como punto de curación para estados alterados y como punto de guardado y reaparición.
 - **Herbalista del Código (Tienda):** Venderá consumibles como pociones, antídotos, "Alas de Resurrección" y "TP a la Iglesia".
 - **Armería (Tienda):** Venderá armas y armaduras. El inventario se desbloqueará según el nivel del personaje y tendrá equipo restringido por clase y equipo universal.
-- **Refinador (NPC):** Un PNJ que podrá mejorar el equipo a cambio de Codex y con un requisito de nivel.
+- **Refinador (NPC):** Un PNJ que podrá mejorar el equipo a cambio de Mapples y con un requisito de nivel.
 
-### 3.6. Sistema de Muerte
+### 3.5. Sistema de Muerte
 - El daño por turno de estados como "Veneno" o "Quemadura" se aplicará con cada "paso" en el mapa de viaje.
 - Si el HP del jugador llega a cero, perderá un pequeño porcentaje de XP (escalado por nivel) y reaparecerá en la última iglesia visitada.
 
@@ -117,15 +124,13 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 ## 5. Habilidades y Progresión
 
 ### 5.1. Progresión de Nivel y Experiencia (XP)
-- **Curva de Experiencia:** La cantidad de XP necesaria para subir de nivel aumentará con cada nivel, siguiendo una fórmula balanceada para que la progresión sea constante pero desafiante (ej. `XP_siguiente_nivel = XP_actual * 1.5`).
+- **Curva de Experiencia:** La cantidad de XP necesaria para subir de nivel aumentará con cada nivel, siguiendo una fórmula balanceada para que la progresión sea constante pero desafiante.
 - **Límite de Nivel Inicial:** El nivel máximo inicial será **70**.
 - **Ganancia de XP:**
-    - **Monstruos Normales:** Otorgan XP base según su nivel (`XP = Nivel del Monstruo * 3`).
-    - **Monstruos de Élite/Agresivos:** Otorgan un 50% de XP adicional.
+    - **Monstruos:** Otorgan XP base según su nivel (ej. Lv 1 = 3 XP, Lv 2 = 6 XP).
     - **Mini-Jefes:** Otorgan el doble de XP que un monstruo normal de su nivel.
-    - **Jefes de Zona/Capítulo:** Otorgan una cantidad significativamente mayor de XP, a menudo suficiente para garantizar una subida de nivel.
-    - **Misiones:** Otorgan cantidades fijas y sustanciales de XP al ser completadas, siendo la fuente principal de progresión.
-- **Nota de Forjado (¡CRÍTICA!):** Todos los cálculos matemáticos (XP, daño, estadísticas, etc.) deben realizarse utilizando tipos de datos **numéricos (`number`)**. Bajo ninguna circunstancia se debe concatenar o manipular `strings` para operaciones matemáticas, para prevenir la recurrencia de errores de lógica pasados.
+    - **Jefes:** Otorgan una cantidad significativamente mayor de XP. Los jefes de zona/mazmorra tendrán un nivel 2-3 niveles superior al de la zona.
+    - **Misiones:** Otorgan cantidades fijas de XP al ser completadas.
 
 ### 5.2. Sistema de Puntos de Poder (PP)
 - **Coste de Habilidad:** En lugar de un sistema de Maná unificado, cada habilidad tendrá su propio contador de **Puntos de Poder (PP)**.
@@ -150,11 +155,11 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
     - **Ejemplo (Guerrero):** Al llegar al nivel 7, se le podría ofrecer elegir entre "Corte Profundo" (una habilidad de daño alto con posible sangrado) o "Muro de Escudos" (una habilidad que aumenta la defensa de todo el grupo por un turno).
     - **Ejemplo (Mago):** Al llegar a nivel 8, podría tener que elegir entre aprender "Lanza de Hielo" (daño y posible congelación) o "Ignición" (daño de fuego por turno).
 - **Decisión Estratégica:** Esta elección es permanente para ese nivel. El jugador debe decidir cómo especializar su personaje basándose en su estilo de juego o necesidades actuales. La habilidad no elegida no estará disponible hasta, quizás, mucho más adelante en el juego a través de un tutor especial o un objeto raro.
-- **Por Tutor:** Además de la elección por nivel, los jugadores podrán visitar a un **Tutor de Habilidades** para aprender habilidades adicionales (posiblemente más genéricas o de utilidad) a cambio de Codex.
+- **Por Tutor:** Además de la elección por nivel, los jugadores podrán visitar a un **Tutor de Habilidades** para aprender habilidades adicionales (posiblemente más genéricas o de utilidad) a cambio de Mapples.
 - **Por Requisitos de Atributos:** Existirá un "pull" de habilidades generales que el jugador podrá desbloquear al alcanzar ciertos requisitos de nivel y de puntos de atributo (ej. Nivel 5, 20 INT, 10 VIT).
 
 ### 5.6. Progresión y Restauración
-- **Restauración por Nivel:** Al subir de nivel, el HP, Energía y Maná del personaje se restaurarán completamente al 100%.
+- **Restauración por Nivel:** Al subir de nivel, el HP y los PP del personaje se restaurarán completamente al 100%.
 
 ## 6. Sistema de Diálogo
 
@@ -170,14 +175,14 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
     3.  **Opción de Rechazo/Posponer:** Permite al jugador declinar la misión o la conversación por el momento, dándole libertad para explorar.
 - **Ramificación de Recompensas:** Las elecciones del jugador (Camino A vs. Camino B) tendrán un impacto real y estratégico. La meta es crear un trueque, no una "decisión correcta".
     - Un camino podría otorgar un **objeto raro** de forma gratuita, ahorrándole al jugador una compra futura.
-    - El camino alternativo podría ofrecer más **Experiencia (XP)** y **Codex**, acelerando la progresión del personaje en lugar de su equipo.
+    - El camino alternativo podría ofrecer más **Experiencia (XP)** y **Mapples**, acelerando la progresión del personaje en lugar de su equipo.
 - **Extensibilidad:** El sistema será diseñado para ser modular, permitiendo añadir más de 3 opciones de diálogo en el futuro para misiones o "DLCs" más complejos.
 
 ## 7. Economía del Juego
 
 ### 7.1. Moneda
-- **Moneda Principal:** La moneda utilizada dentro del modo "Code RPG Verso" será el **"Codex"**. Esta moneda será independiente de las "Fichas Míticas" del sistema general de Codeverse.
-- **Obtención:** Los Codex se obtendrán al completar misiones, derrotar monstruos y vender objetos. El valor de los Codex obtenidos se escalará con el nivel del monstruo o la dificultad de la misión.
+- **Moneda Principal:** La moneda utilizada dentro del modo "Code RPG Verso" será el **"Mapple"**. Esta moneda será independiente de las "Fichas Míticas" del sistema general de Codeverse.
+- **Obtención:** Los Mapples se obtendrán al completar misiones, derrotar monstruos y vender objetos. El valor de los Mapples obtenidos se escalará con el nivel del monstruo o la dificultad de la misión.
 
 ## 8. Sistema de Gremio y Misiones
 
@@ -193,15 +198,15 @@ Esta sección se activa una vez que el jugador completa su línea de historia de
 - **Gestión de Misiones:** El tablón de anuncios del gremio tendrá un sistema para que el jugador entregue las misiones completadas y reciba sus recompensas.
 - **Recompensas de Misión:**
     - XP de Gremio para subir de rango.
-    - Codex (la moneda del RPG).
-    - Un **ítem comerciable** especial, que puede ser vendido a NPCs específicos (herreros, alquimistas) a cambio de una suma considerable de Codex.
+    - Mapples (la moneda del RPG).
+    - Un **ítem comerciable** especial, que puede ser vendido a NPCs específicos (herreros, alquimistas) a cambio de una suma considerable de Mapples.
 
 ### 8.3. Ascenso de Rango
 - **Requisito:** Para ascender al siguiente rango de aventurero, el jugador deberá completar con éxito una **misión de ascenso**.
 - **Misión de Ascenso:** Esta misión consistirá en superar una **mazmorra especial** que culminará en una batalla contra un **jefe de rango**.
 
 ### 8.4. Recompensas de Monstruos (Drops)
-- **Drops Estándar:** Todos los monstruos derrotados otorgarán **XP de personaje** y **Codex**.
+- **Drops Estándar:** Todos los monstruos derrotados otorgarán **XP de personaje** y **Mapples**.
 - **Drops de Objetos:** Existirá una probabilidad de que los monstruos dejen caer objetos. Esta probabilidad se determinará mediante una **tirada de dados simulada** y se verá influenciada por el atributo LUK del jugador.
 - **Tipos de Objetos:**
     - **Objetos Únicos:** Equipamiento o consumibles raros específicos de ese tipo de monstruo.
@@ -210,7 +215,7 @@ Esta sección se activa una vez que el jugador completa su línea de historia de
 ## 9. Monstruos y Equipo
 
 ### 9.1. Diseño de Monstruos
-- **Bestiario:** El mundo estará poblado por criaturas de fantasía clásicas (goblins, dragones, zombis, etc.) y monstruos temáticos del código (ej. `Bug de Sintaxis`, `Null Pointer Golem`).
+- **Bestiario:** El mundo estará poblado por criaturas de fantasía clásicas (goblins, dragones, zombis, etc.).
 - **Variaciones de Nivel:** El mismo tipo de monstruo puede aparecer en diferentes niveles y zonas, con un nombre, estadísticas y habilidades distintas (ej. "Goblin" vs. "Jefe Goblin").
     - **Escalado:** Las estadísticas como la defensa y el poder de sus habilidades escalarán con su nivel.
     - **Habilidades:** Los monstruos usarán habilidades similares a las de las clases de los jugadores, adaptadas a su temática.
@@ -220,11 +225,11 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
 - **Monstruo Agresivo:**
     - **Probabilidad de Aparición:** Baja.
     - **Nivel:** Igual al nivel actual del jugador.
-    - **Recompensas:** XP, Codex y una probabilidad de dropear un ítem aleatorio, todo escalado al nivel del jugador. La calidad del ítem dropeado comienza en "Normal".
+    - **Recompensas:** XP, Mapples y una probabilidad de dropear un ítem aleatorio, todo escalado al nivel del jugador. La calidad del ítem dropeado comienza en "Normal".
 - **Monstruo Peligroso:**
     - **Probabilidad de Aparición:** Muy baja.
     - **Nivel:** Nivel del jugador + 2.
-    - **Recompensas:** XP, Codex y una probabilidad de dropear un ítem aleatorio, todo escalado a su nivel superior. La calidad mínima del ítem dropeado es superior a "Normal" (ej. "Poco Común").
+    - **Recompensas:** XP, Mapples y una probabilidad de dropear un ítem aleatorio, todo escalado a su nivel superior. La calidad mínima del ítem dropeado es superior a "Normal" (ej. "Poco Común").
 
 ### 9.3. Sistema de Rangos y Calidad de Ítems
 - **Rangos de Poder:** Tanto los monstruos como el equipo se clasificarán por un sistema de rangos: **F, E, D, C, B, A, S, SS, SSS**.
@@ -236,7 +241,7 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
     - **Rojo:** Épico
     - **Amarillo:** Legendario (S-SSS)
 - **Drops por Nivel:** Los monstruos dropearán equipo de un rango acorde a su nivel (ej. monstruos de Nivel 1-10 dropearán ítems de rango F a D).
-- **Impacto de Sub-rango:** Un ítem de mayor sub-rango (ej. Daga F+) tendrá estadísticas base mejoradas (ej. +30%) y un mayor valor de venta en Codex en comparación con su versión de menor rango (Daga F-).
+- **Impacto de Sub-rango:** Un ítem de mayor sub-rango (ej. Daga F+) tendrá estadísticas base mejoradas (ej. +30%) y un mayor valor de venta en Mapples en comparación con su versión de menor rango (Daga F-).
 
 ## 10. Mascotas de Código (Code Companions)
 - **Cómo sería:** El jugador podría encontrar "huevos de código" al derrotar jefes o en cofres raros. Al "incubar" estos huevos (completando una serie de desafíos de código), nacería una mascota. Cada mascota estaría asociada a un concepto de programación (ej: una mascota "Recursiva" que se parece a un Ouroboros, una mascota "Array" que es un ciempiés mecánico).
@@ -244,10 +249,15 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
 
 ## 11. Duelos de Invocación (PvP Asíncrono)
 - **Cómo sería:** En la "Arena", los jugadores no lucharían directamente. En su lugar, "invocarían un eco" de su personaje. El sistema guardaría una instantánea de las estadísticas y habilidades de un jugador en el momento en que entra a la arena.
-- **Funcionalidad:** Otros jugadores podrían desafiar a este "eco", que sería controlado por una IA básica. El combate se resolverá en el servidor. Si ganas, subes en un ranking semanal/mensual. Si pierdes, bajas. Las recompensas podrían ser títulos exclusivos o "Fichas Míticas" para cosméticos.
+- **Funcionalidad:** Otros jugadores podrían desafiar a este "eco", que sería controlado por una IA básica. El combate se resolvería en el servidor. Si ganas, subes en un ranking semanal/mensual. Si pierdes, bajas. Las recompensas podrían ser títulos exclusivos o "Fichas Míticas" para cosméticos.
 
 ## 12. Mazmorras Generadas por Procedimiento (El Abismo del Algoritmo)
 - **Cómo sería:** Una mazmorra infinita donde cada piso es generado aleatoriamente por un algoritmo. El diseño del nivel, los tipos de monstruos y los tesoros cambian cada vez que entras.
 - **Funcionalidad:** El objetivo es llegar lo más profundo posible. Cada 5 pisos, habría un mini-jefe. Cada 10, un jefe principal. El "Abismo" podría tener modificadores diarios (ej: "Hoy, los ataques de tipo Fuego son más fuertes", "Los monstruos tienen el doble de agilidad"). Esto ofrecería una rejugabilidad infinita para los jugadores de alto nivel.
+
+## 13. Engarce de Gemas/Runas (Sockets) - Expansión Futura
+- **Descripción:** Algunas piezas de equipo de alta calidad vienen con "ranuras" o "sockets" vacíos. El jugador puede encontrar o comprar gemas/runas y engarzarlas en estas ranuras para añadir estadísticas personalizadas.
+- **Ejemplo:** Encuentras una "Armadura de Placas con 2 ranuras". Puedes engarzar una "Gema de Vitalidad" (`+10 VIT`) y una "Runa de Fuego" (`+5 Resistencia al Fuego`).
+- **Impacto:** Ofrece un nivel de personalización de equipo muy profundo, permitiendo a los jugadores adaptar su armamento a desafíos específicos.
 
     
