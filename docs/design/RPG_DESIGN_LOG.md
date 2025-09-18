@@ -136,7 +136,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 
 ## 5. Habilidades y Progresión
 
-### 5.1. Progresión de Nivel y Experiencia (XP)
+### 5.1. Progresión de Nivel de Personaje y XP
 - **Curva de Experiencia:** La cantidad de XP necesaria para subir de nivel aumentará con cada nivel, siguiendo una fórmula balanceada para que la progresión sea constante pero desafiante.
 - **Límite de Nivel Inicial:** El nivel máximo inicial será **70**.
 - **Ganancia de XP:**
@@ -169,9 +169,10 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
     - **Ejemplo (Guerrero):** Al llegar al nivel 7, se le podría ofrecer elegir entre "Corte Profundo" (una habilidad de daño alto con posible sangrado) o "Muro de Escudos" (una habilidad que aumenta la defensa de todo el grupo por un turno).
 - **Decisión Estratégica:** Esta elección es permanente para ese nivel. El jugador debe decidir cómo especializar su personaje basándose en su estilo de juego o necesidades actuales. La habilidad no elegida no estará disponible hasta, quizás, mucho más adelante en el juego.
 
-### 5.6. Maestría de Habilidades: Puntos de Job
-- **Principio:** Este sistema de mejora se aplica a todas las clases, incluyendo la de "Novato", para que el jugador aprenda a gestionar sus recursos de progresión desde el inicio.
-- **Puntos de Job (PJ):** Con cada nivel que suba, además de los puntos de atributo, el jugador ganará una cantidad de "Puntos de Job".
+### 5.6. Maestría de Clase: Nivel y Puntos de Job
+- **Principio:** Este sistema de mejora se aplica a todas las clases. Representa la maestría del personaje en su rol actual, separado de su nivel de aventurero general.
+- **Nivel y XP de Job:** Cada clase (Novato, Guerrero, Mago, etc.) tendrá su propio nivel y barra de experiencia (`nivelJob` y `xpJob`). La experiencia de job se gana al completar misiones y derrotar enemigos.
+- **Puntos de Job (PJ):** Con cada **Nivel de Personaje** que suba, el jugador ganará una cantidad de "Puntos de Job".
 - **Mejora de Habilidades:** Estos puntos se podrán invertir en las habilidades ya aprendidas para aumentar su nivel de maestría (ej. de Nivel 1 a 10).
 - **Impacto de la Mejora:** Cada nivel de maestría aumentará la efectividad de la habilidad:
     - **Habilidades de Daño:** Aumentan su daño base.
@@ -180,7 +181,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Personalización a Largo Plazo:** Este sistema permite a los jugadores especializarse no solo en una clase, sino en un conjunto específico de habilidades dentro de esa clase.
 
 ### 5.7. Progresión y Restauración
-- **Restauración por Nivel:** Al subir de nivel, el HP y los PP del personaje se restaurarán completamente al 100%.
+- **Restauración por Nivel:** Al subir de nivel (tanto de personaje como de job), el HP y los PP del personaje se restaurarán completamente al 100%.
 
 ## 6. Sistema de Diálogo
 
@@ -274,7 +275,7 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
 
 ## 12. Mazmorras Generadas por Procedimiento (El Abismo del Algoritmo)
 - **Cómo sería:** Una mazmorra infinita donde cada piso es generado aleatoriamente por un algoritmo. El diseño del nivel, los tipos de monstruos y los tesoros cambian cada vez que entras.
-- **Funcionalidad:** El objetivo es llegar lo más profundo posible. Cada 5 pisos, habría un mini-jefe. Cada 10, un jefe principal. El "Abismo" podría tener modificadores diarios (ej: "Hoy, los ataques de tipo Fuego son más fuertes", "Los monstruos tienen el doble de agilidad"). Esto ofrecería una rejugabilidad infinita para los jugadores de alto nivel.
+- **Funcionalidad:** El objetivo es llegar lo más profundo posible. Cada 5 pisos, habría un mini-jefe. Cada 10, un jefe principal. El "Abismo" podría tener modificadores diarios (ej: "Hoy, los ataques de tipo Fuego son más fuertes", "Los monstruos tienen el doble de agilidad"). Esto ofrecerá una rejugabilidad infinita para los jugadores de alto nivel.
 
 ## 13. Engarce de Gemas/Runas (Sockets) - Expansión Futura
 - **Descripción:** Algunas piezas de equipo de alta calidad vienen con "ranuras" o "sockets" vacíos. El jugador puede encontrar o comprar gemas/runas y engarzarlas en estas ranuras para añadir estadísticas personalizadas.
