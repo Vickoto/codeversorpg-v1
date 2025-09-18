@@ -1,3 +1,4 @@
+
 'use client';
 
 import { EncounterGenerator } from '@/components/encounter-generator';
@@ -37,6 +38,7 @@ export default function TrainingPage() {
             enemy: newEnemy,
             winner: null,
             battleLog: [{ id: crypto.randomUUID(), message: `¡Un ${newEnemy.enemyType} (${newEnemy.enemyMood}) salvaje apareció!` }],
+            isPlayerTurn: true,
         };
 
         sessionStorage.setItem('trainingBattleState', JSON.stringify(battleState));
@@ -72,6 +74,7 @@ export default function TrainingPage() {
             enemy: lootPinata,
             winner: null,
             battleLog: [{ id: crypto.randomUUID(), message: `¡Has invocado un ${lootPinata.name}!` }],
+            isPlayerTurn: true,
         };
 
         sessionStorage.setItem('trainingBattleState', JSON.stringify(battleState));
