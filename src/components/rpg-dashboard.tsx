@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -276,6 +277,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
+            p_copy = sanitizeAndCleanupInventory(p_copy).sanitizedData;
 
             const newXp = p_copy.xp + xpGained;
             if (newXp >= p_copy.xpSiguienteNivel) {
@@ -293,23 +295,21 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             }
             
             p_copy.codex += codexGained;
-
-            const possessedItemIds = new Set([
-              ...p_copy.inventario.equipamiento.map((item: EquipmentItem) => item.id),
-              ...p_copy.inventario.otro.map((item: EquipmentItem) => item.id),
-              ...Object.values(p_copy.equipo).filter(Boolean).map((item: any) => item!.id)
-            ]);
-
-            loot.forEach(item => {
+            
+            loot.forEach((item: EquipmentItem | InventoryItem) => {
                 const itemCopy = JSON.parse(JSON.stringify(item));
-                if ('stats' in itemCopy) { // It's an EquipmentItem
-                    if (possessedItemIds.has(itemCopy.id)) {
+                 if ('stats' in itemCopy) { // EquipmentItem
+                    const possessedItemIds = new Set([
+                        ...p_copy.inventario.equipamiento.map((i: EquipmentItem) => i.id),
+                        ...p_copy.inventario.otro.map((i: EquipmentItem) => i.id),
+                        ...Object.values(p_copy.equipo).filter(Boolean).map((i: any) => i!.id)
+                    ]);
+                     if (possessedItemIds.has(itemCopy.id)) {
                         p_copy.inventario.otro.push(itemCopy as EquipmentItem);
                     } else {
                         p_copy.inventario.equipamiento.push(itemCopy as EquipmentItem);
-                        possessedItemIds.add(itemCopy.id);
                     }
-                } else { // It's an InventoryItem (consumable/material)
+                } else { // InventoryItem
                     const category = itemCopy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
                     const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemCopy.id);
                     if (existing) {
@@ -356,23 +356,25 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         
         if (!playerData) {
           playerData = getInitialPersonaje(user.uid, user.displayName);
-          await updatePlayerData(user.uid, playerData);
+        } else {
+            // Only apply defaults for fields that might be missing
+            const defaults = getInitialPersonaje(user.uid, user.displayName);
+            playerData = { ...defaults, ...playerData };
         }
-
+        
         const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
-        if (wasChanged) {
-            playerData = sanitizedData;
-            await updatePlayerData(user.uid, playerData);
-        }
-
-        setShowIntro(!playerData.haVistoIntro);
-        if (view === 'hub' && !playerData.haVistoGuiaHub) {
-            setShowWelcomeGuide(true);
-        }
-
-        const finalData = updateAndRecalculate(playerData);
+        
+        const finalData = updateAndRecalculate(sanitizedData);
         setPersonaje(finalData);
 
+        if (wasChanged) {
+            await updatePlayerData(user.uid, finalData);
+        }
+        
+        setShowIntro(!finalData.haVistoIntro);
+        if (view === 'hub' && !finalData.haVistoGuiaHub) {
+            setShowWelcomeGuide(true);
+        }
         setIsLoading(false);
       } else {
           setIsLoading(false);
@@ -417,9 +419,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   }, [trainingBattleState, activePersonaje, addBattleLog, handleBattleEnd]);
 
   useEffect(() => {
-    if (view === 'battle') {
-        if (!personaje) return;
-        
+    if (view === 'battle' && personaje) {
         const tempPersonaje = getEmptyTrainingPersonaje(personaje);
         
         const lootPinata = {
@@ -437,7 +437,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 codexGained: 1,
                 loot: [
                     ...JSON.parse(JSON.stringify(NoviceGear)),
-                    ...JSON.parse(JSON.stringify(NoviceGear))
+                    ...JSON.parse(JSON.stringify(NoviceGear)),
                 ]
             }
         };
@@ -451,23 +451,29 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         
         setTrainingPersonaje(updateAndRecalculate(tempPersonaje));
         setTrainingBattleState(newBattleState);
-
-    } else if (isTrainingMode) {
-      const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
-       if (savedTrainingPersonaje) {
-          const currentPersonaje = JSON.parse(savedTrainingPersonaje);
-          setTrainingPersonaje(updateAndRecalculate(currentPersonaje));
+    } else if (isTrainingMode && view !== 'battle') {
+        const savedPersonaje = sessionStorage.getItem('trainingPersonaje');
+        if (savedPersonaje) {
+            setTrainingPersonaje(updateAndRecalculate(JSON.parse(savedPersonaje)));
         } else {
-          router.push('/training');
+             if(personaje) setTrainingPersonaje(getEmptyTrainingPersonaje(personaje));
+        }
+        
+        const savedBattleState = sessionStorage.getItem('trainingBattleState');
+        if (savedBattleState) {
+            setTrainingBattleState(JSON.parse(savedBattleState));
         }
     }
   }, [view, personaje, updateAndRecalculate, router, isTrainingMode]);
   
   useEffect(() => {
-    if (isTrainingMode && trainingPersonaje && view !== 'battle') {
+    if (isTrainingMode && trainingPersonaje) {
       sessionStorage.setItem('trainingPersonaje', JSON.stringify(trainingPersonaje));
     }
-  }, [isTrainingMode, trainingPersonaje, view]);
+    if (isTrainingMode && trainingBattleState.enemy) {
+        sessionStorage.setItem('trainingBattleState', JSON.stringify(trainingBattleState));
+    }
+  }, [isTrainingMode, trainingPersonaje, trainingBattleState]);
   
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (!activePersonaje) return;
@@ -681,6 +687,25 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         };
     });
   };
+  
+  const handleDeleteItem = (indexToDelete: number) => {
+    updatePersonajeState(p => {
+        const itemToDelete = p.inventario.otro[indexToDelete];
+        if(!itemToDelete) return p;
+
+        const newOtro = p.inventario.otro.filter((_, index) => index !== indexToDelete);
+        
+        toast({ title: 'Objeto Destruido', description: `Has destruido ${itemToDelete.nombre}.` });
+        
+        return {
+            ...p,
+            inventario: {
+                ...p.inventario,
+                otro: newOtro,
+            }
+        };
+    });
+  };
 
   const handlePlayerDefend = () => {
     if (!trainingBattleState.isPlayerTurn || !trainingBattleState.enemy || trainingBattleState.winner) return;
@@ -738,11 +763,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         case 'equipment':
             return <EquipmentHub personaje={activePersonaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
         case 'inventory':
-            return <InventoryHub personaje={activePersonaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} />;
+            return <InventoryHub personaje={activePersonaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} />;
         case 'training-equipment':
             return <EquipmentHub personaje={activePersonaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode />;
         case 'training-inventory':
-            return <InventoryHub personaje={activePersonaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} isTrainingMode />;
+            return <InventoryHub personaje={activePersonaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} isTrainingMode />;
         case 'hub':
             return (
                 <>

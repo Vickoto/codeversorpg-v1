@@ -5,7 +5,7 @@
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle } from 'lucide-react';
+import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2 } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -15,6 +15,7 @@ type InventoryHubProps = {
     personaje: Personaje;
     onDropNovicePack: () => void;
     onUseItem: (itemId: string) => void;
+    onDeleteItem: (index: number) => void;
     isTrainingMode?: boolean;
 };
 
@@ -22,7 +23,7 @@ const isValidEquipmentItem = (item: any): item is EquipmentItem => {
     return item && typeof item === 'object' && 'id' in item && 'stats' in item && typeof item.stats === 'object';
 }
 
-const EquipmentListItem = ({ item }: { item: EquipmentItem }) => {
+const EquipmentListItem = ({ item, index, onDelete }: { item: EquipmentItem; index: number; onDelete?: (index: number) => void; }) => {
     if (!isValidEquipmentItem(item)) {
         return (
             <div className="flex justify-between items-center p-2 rounded-md bg-destructive/20 text-destructive-foreground">
@@ -39,10 +40,17 @@ const EquipmentListItem = ({ item }: { item: EquipmentItem }) => {
             <div className="flex-grow">
                 <p className="font-semibold">{item.nombre}</p>
             </div>
-            <div className="flex gap-1 flex-wrap justify-end">
-                {Object.entries(item.stats).map(([stat, value]) => (
-                    <Badge key={stat} variant="secondary" className="text-xs">{stat}: {value}</Badge>
-                ))}
+            <div className="flex gap-2 items-center">
+                <div className="flex gap-1 flex-wrap justify-end">
+                    {Object.entries(item.stats).map(([stat, value]) => (
+                        <Badge key={stat} variant="secondary" className="text-xs">{stat}: {value}</Badge>
+                    ))}
+                </div>
+                 {onDelete && (
+                    <Button variant="destructive" size="icon" className="h-8 w-8" onClick={() => onDelete(index)}>
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                )}
             </div>
         </div>
     );
@@ -60,7 +68,7 @@ const ConsumableListItem = ({ item, onUseItem }: { item: InventoryItem, onUseIte
 );
 
 
-export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainingMode = false }: InventoryHubProps) {
+export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteItem, isTrainingMode = false }: InventoryHubProps) {
   return (
     <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full flex-grow flex flex-col">
       <CardHeader>
@@ -71,7 +79,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainin
             </div>
             <div className='flex flex-col sm:flex-row gap-2 w-full md:w-auto'>
                  {isTrainingMode && (
-                    <Link href="/training" passHref>
+                    <Link href="/battle" passHref>
                         <Button variant="outline" className="w-full">
                             <ArrowLeft className="mr-2" />
                             Volver a la Batalla
@@ -146,7 +154,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainin
              {personaje.inventario.equipamiento.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
-                        {personaje.inventario.equipamiento.map((item, index) => <EquipmentListItem key={`${item.id}-${index}`} item={item} />)}
+                        {personaje.inventario.equipamiento.map((item, index) => <EquipmentListItem key={`${item.id}-${index}`} item={item} index={index} />)}
                     </div>
                 </ScrollArea>
              ) : (
@@ -162,7 +170,14 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainin
              {personaje.inventario.otro.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
-                        {personaje.inventario.otro.map((item, index) => <EquipmentListItem key={`${item.id}-${index}`} item={item} />)}
+                        {personaje.inventario.otro.map((item, index) => (
+                           <EquipmentListItem 
+                                key={`${item.id}-${index}`} 
+                                item={item} 
+                                index={index}
+                                onDelete={onDeleteItem} 
+                            />
+                        ))}
                     </div>
                 </ScrollArea>
              ) : (
