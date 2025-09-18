@@ -1,7 +1,5 @@
 
 
-import type { GenerateChallangeMoodOutput } from '@/ai/schemas';
-
 export type Player = {
   name: string;
   level: number;
@@ -19,8 +17,13 @@ export type BattleRewards = {
     loot: (InventoryItem | EquipmentItem)[];
 };
 
-export interface Enemy extends GenerateChallangeMoodOutput {
+export interface Enemy {
   id: string;
+  name: string;
+  enemyType: string;
+  enemyMood: string;
+  specialCharacteristics: string[];
+  suggestedStrategy: string;
   hp: number;
   maxHp: number;
   avatarUrl: string;
