@@ -4,6 +4,8 @@ import { ALL_GLOVES_ARMOR } from './gloves';
 import { ALL_HEAD_ARMOR } from './head';
 import { ALL_LEGS_ARMOR } from './legs';
 import { ALL_SHOULDERS_ARMOR } from './shoulders';
+import type { EquipmentItem } from '@/lib/types';
+
 
 export const StalwartRecruitSet: EquipmentItem[] = [
     ALL_HEAD_ARMOR.find(i => i.id === 'novice-tank-head')!,
@@ -21,5 +23,4 @@ export const VanguardRecruitSet: EquipmentItem[] = [
 ];
 
 
-import type { EquipmentItem } from '@/lib/types';
 export { ALL_CHEST_ARMOR, ALL_FEET_ARMOR, ALL_GLOVES_ARMOR, ALL_HEAD_ARMOR, ALL_LEGS_ARMOR, ALL_SHOULDERS_ARMOR };
