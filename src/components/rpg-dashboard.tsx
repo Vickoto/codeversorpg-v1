@@ -275,26 +275,31 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   // SESSION STORAGE LOGIC FOR TRAINING
   useEffect(() => {
-    if (typeof window === 'undefined' || !isTrainingMode) return;
-  
-    const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
-    const savedTrainingBattleState = sessionStorage.getItem('trainingBattleState');
-  
-    if (savedTrainingPersonaje) {
-        const parsed = JSON.parse(savedTrainingPersonaje);
-        setTrainingPersonaje(updateAndRecalculate(parsed));
-    } else if (personaje) {
-        const emptyTraining = getEmptyTrainingPersonaje(personaje);
-        setTrainingPersonaje(updateAndRecalculate(emptyTraining));
+    if (typeof window === 'undefined') return;
+
+    if (isTrainingMode) {
+        const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
+        const savedTrainingBattleState = sessionStorage.getItem('trainingBattleState');
+        
+        let currentPersonaje = trainingPersonaje;
+
+        if (savedTrainingPersonaje) {
+            currentPersonaje = JSON.parse(savedTrainingPersonaje);
+        } else if (personaje) { // If no training char, create one from main char
+            currentPersonaje = getEmptyTrainingPersonaje(personaje);
+        }
+
+        if (currentPersonaje) {
+             setTrainingPersonaje(updateAndRecalculate(currentPersonaje));
+        }
+
+        if (savedTrainingBattleState) {
+            setTrainingBattleState(JSON.parse(savedTrainingBattleState));
+        } else if (view === 'battle') {
+            router.replace('/training');
+        }
     }
-  
-    if (savedTrainingBattleState) {
-        setTrainingBattleState(JSON.parse(savedTrainingBattleState));
-    } else if (view === 'battle') {
-        // If we land on battle page with no state, redirect to training hub
-        router.replace('/training');
-    }
-  }, [isTrainingMode, personaje, view, router, updateAndRecalculate]);
+  }, [isTrainingMode, view, personaje, router, updateAndRecalculate]);
   
 
   useEffect(() => {
