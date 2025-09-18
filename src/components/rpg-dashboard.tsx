@@ -83,8 +83,15 @@ const getInitialPersonaje = (userId: string, displayName: string | null): Person
 };
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
-    const trainingCopy = JSON.parse(JSON.stringify(getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre)));
+    // Crea un personaje nuevo y vacío, el "espejo vacío"
+    const trainingCopy = getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre);
+    
+    // PERO, preserva la identidad visual del personaje real.
     trainingCopy.nombre = `${basePersonaje.nombre} (Simulación)`;
+    trainingCopy.avatarUrl = basePersonaje.avatarUrl;
+    trainingCopy.bannerUrl = basePersonaje.bannerUrl;
+    trainingCopy.imageHint = basePersonaje.imageHint;
+    
     return trainingCopy;
 };
 
@@ -779,4 +786,5 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </>
   );
 }
+
 
