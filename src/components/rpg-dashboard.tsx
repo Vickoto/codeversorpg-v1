@@ -85,6 +85,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null): Person
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const trainingCopy = getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre);
     
+    // Preserve identity
     trainingCopy.nombre = `${basePersonaje.nombre} (Simulación)`;
     trainingCopy.avatarUrl = basePersonaje.avatarUrl;
     trainingCopy.bannerUrl = basePersonaje.bannerUrl;

@@ -94,7 +94,7 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem, onUneq
                     {inventoryItems.length > 0 ? (
                         <div className="space-y-2">
                             {inventoryItems.map(invItem => (
-                                <div key={invItem.id} className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
+                                <div key={invItem.id + Math.random()} className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
                                     <span>{invItem.nombre}</span>
                                     <div className="flex gap-2">
                                         <TooltipProvider>
