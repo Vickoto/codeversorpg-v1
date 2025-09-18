@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Player, Enemy, Personaje, EquipmentItem, EquipmentBonuses, RecalculatedStats, InventoryItem, BattleResult, BattleRewards } from '@/lib/types';
+import type { Player, Enemy, Personaje, EquipmentItem, EquipmentBonuses, RecalculatedStats, InventoryItem, BattleResult, BattleRewards, BattleLogEntry } from '@/lib/types';
 import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
@@ -174,10 +174,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const isTrainingMode = view === 'battle' || view.startsWith('training-');
   
   const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
-  const [trainingBattleState, setTrainingBattleState] = useState<{ enemy: Enemy | null; battleLog: BattleLogEntry[]; winner: 'player' | 'enemy' | null }>({
+  const [trainingBattleState, setTrainingBattleState] = useState<{ enemy: Enemy | null; battleLog: BattleLogEntry[]; winner: 'player' | 'enemy' | null, isPlayerTurn: boolean }>({
     enemy: null,
     battleLog: [],
     winner: null,
+    isPlayerTurn: true,
   });
 
   const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
@@ -296,7 +297,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         router.replace('/training');
       }
     }
-  }, [isTrainingMode, view, personaje, router, updateAndRecalculate, sanitizeAndCleanupInventory, trainingPersonaje]);
+  }, [isTrainingMode, view, personaje, router, updateAndRecalculate, sanitizeAndCleanupInventory]);
   
   useEffect(() => {
     if (isTrainingMode && trainingPersonaje) {
@@ -310,7 +311,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   }, [isTrainingMode, trainingBattleState]);
 
-  const updatePersonaje = useCallback((updater: (p: Personaje) => Personaje) => {
+  const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
       const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
       
       stateSetter(p => {
@@ -342,6 +343,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         if (wasChanged) {
             playerData = sanitizedData;
             needsUpdate = true;
+            if (user) await updatePlayerData(user.uid, playerData);
         }
 
         setShowIntro(!playerData.haVistoIntro);
@@ -352,7 +354,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         const finalData = updateAndRecalculate(playerData);
         setPersonaje(finalData);
 
-        if (needsUpdate) {
+        if (needsUpdate && !wasChanged) {
             await updatePlayerData(user.uid, finalData);
         }
 
@@ -363,12 +365,16 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
     loadPlayerData();
   }, [user, view, updateAndRecalculate, sanitizeAndCleanupInventory]);
+
+  const addBattleLog = useCallback((message: string) => {
+    setTrainingBattleState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
+  }, []);
   
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (!activePersonaje) return;
     const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id);
 
-    updatePersonaje(p => {
+    updatePersonajeState(p => {
         if (p.puntosDisponibles <= 0) return p;
         const newState = {
             ...p,
@@ -387,23 +393,23 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
   
   const handleNameChange = (newName: string) => {
-    updatePersonaje(p => ({ ...p, nombre: newName }));
+    updatePersonajeState(p => ({ ...p, nombre: newName }));
   };
 
   const handleApodoChange = (newApodo: string) => {
-    updatePersonaje(p => ({ ...p, apodo: newApodo }));
+    updatePersonajeState(p => ({ ...p, apodo: newApodo }));
   };
 
   const handleAvatarChange = (newUrl: string) => {
-    updatePersonaje(p => ({ ...p, avatarUrl: newUrl }));
+    updatePersonajeState(p => ({ ...p, avatarUrl: newUrl }));
   }
 
   const handleBannerChange = (newUrl: string) => {
-    updatePersonaje(p => ({ ...p, bannerUrl: newUrl }));
+    updatePersonajeState(p => ({ ...p, bannerUrl: newUrl }));
   }
 
   const handleIntroComplete = () => {
-    updatePersonaje(p => ({ ...p, haVistoIntro: true }));
+    updatePersonajeState(p => ({ ...p, haVistoIntro: true }));
     setShowIntro(false);
     if (view === 'hub' && personaje && !personaje.haVistoGuiaHub) {
         setShowWelcomeGuide(true);
@@ -412,7 +418,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   const handleGuideComplete = () => {
     if (personaje && !personaje.haVistoGuiaHub) {
-        updatePersonaje(p => ({ ...p, haVistoGuiaHub: true }));
+        updatePersonajeState(p => ({ ...p, haVistoGuiaHub: true }));
     }
     setShowWelcomeGuide(false);
   };
@@ -421,7 +427,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     if (!activePersonaje) return;
     const hasAchievement = activePersonaje.logros.includes(LOGROS.EQUIPO_NOVATO_FORJADO.id);
     
-    updatePersonaje(p => {
+    updatePersonajeState(p => {
         if (p.haRecibidoEquipoNovato && !isTrainingMode) {
             toast({ title: "Paquete ya reclamado", description: "Lo siento, aventurero, pero ya se te entregó el paquete inicial." });
             return p;
@@ -468,7 +474,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     if (!activePersonaje) return;
     const hasAchievement = activePersonaje.logros.includes(LOGROS.PAQUETE_NOVATO_RECLAMADO.id);
 
-    updatePersonaje(p => {
+    updatePersonajeState(p => {
         if (p.haRecibidoPaqueteNovato && !isTrainingMode) {
             toast({ title: "Paquete ya reclamado", description: "Ya has recibido tu paquete de supervivencia." });
             return p;
@@ -501,7 +507,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
 
   const handleUnequipItem = (slot: keyof Personaje['equipo']) => {
-    updatePersonaje(p => {
+    updatePersonajeState(p => {
       const itemToUnequip = p.equipo[slot];
       if (!itemToUnequip) return p;
 
@@ -516,7 +522,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     if (!activePersonaje) return;
     const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMER_EQUIPO.id);
 
-    updatePersonaje(p => {
+    updatePersonajeState(p => {
         let newP = { ...p };
         const newEquipo = { ...newP.equipo };
         const newInventory = [...newP.inventario.equipamiento.filter(i => i.id !== itemToEquip.id)];
@@ -553,7 +559,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleUseItem = (itemId: string) => {
-    updatePersonaje(p => {
+    updatePersonajeState(p => {
         const item = p.inventario.consumibles.find(i => i.id === itemId);
         if (!item || item.cantidad <= 0) return p;
 
@@ -577,8 +583,45 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     });
   };
 
+  const handlePlayerAttack = useCallback(() => {
+    if (!trainingBattleState.isPlayerTurn || !trainingBattleState.enemy || trainingBattleState.winner || !activePersonaje) return;
+    
+    const diceRoll = Math.floor(Math.random() * 7) + 1;
+    const baseDamage = activePersonaje.statsDerivadas.ataqueFisico; 
+    let damage = 0;
+    let attackType = '';
+
+    if (diceRoll <= 4) {
+      damage = baseDamage;
+      attackType = 'un golpe de prueba';
+    } else if (diceRoll <= 6) {
+      damage = Math.floor(baseDamage * 1.5);
+      attackType = 'un potente golpe de prueba';
+    } else {
+      damage = baseDamage * 2;
+      attackType = '¡un GOLPE CRÍTICO de prueba!';
+    }
+    
+    const newEnemyHp = Math.max(0, trainingBattleState.enemy.hp - damage);
+    addBattleLog(`> Atacas con ${attackType} e infliges ${damage} de daño a ${trainingBattleState.enemy.name}.`);
+
+    if (newEnemyHp <= 0) {
+      addBattleLog(`> ¡Has derrotado a ${trainingBattleState.enemy.name}! ¡VICTORIA!`);
+      setTrainingBattleState(prev => ({ ...prev, enemy: { ...prev.enemy!, hp: 0 }, winner: 'player', isPlayerTurn: false }));
+      handleBattleEnd({ result: 'win' });
+    } else {
+      setTrainingBattleState(prev => ({...prev, enemy: { ...prev.enemy!, hp: newEnemyHp }, isPlayerTurn: false }));
+    }
+  }, [trainingBattleState, activePersonaje, addBattleLog]);
+
+  const handlePlayerDefend = () => {
+    if (!trainingBattleState.isPlayerTurn || !trainingBattleState.enemy || trainingBattleState.winner) return;
+    addBattleLog('> Te preparas para el siguiente ataque.');
+    setTrainingBattleState(prev => ({...prev, isPlayerTurn: false }));
+  };
+
   const handlePlayerTakeDamage = (damage: number) => {
-    updatePersonaje(p => ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - damage) }}));
+    updatePersonajeState(p => ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - damage) }}));
   };
 
   const handleBattleEnd = useCallback((result: BattleResult) => {
@@ -591,7 +634,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         
         let leveledUp = false;
 
-        updatePersonaje(p => {
+        updatePersonajeState(p => {
             let levelledUpP = { ...p };
             const newXp = p.xp + xpGained;
             if (newXp >= p.xpSiguienteNivel) {
@@ -647,14 +690,34 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         }
 
     } else { // LOSE
-         updatePersonaje(p => {
+         updatePersonajeState(p => {
             const { stats } = recalculateStats(p);
             const hpRestored = isTrainingMode ? stats.hpMax : Math.floor(stats.hpMax * 0.1);
             return { ...p, statsDerivadas: {...p.statsDerivadas, hpActual: hpRestored }};
          });
          toast({ variant: "destructive", title: "Has sido derrotado", description: isTrainingMode ? "Tus puntos de vida han sido restaurados completamente." : "Tus puntos de vida han sido restaurados parcialmente." });
     }
-  }, [activePersonaje, updatePersonaje, isTrainingMode, toast, recalculateStats, sanitizeAndCleanupInventory, trainingBattleState.enemy]);
+  }, [activePersonaje, updatePersonajeState, isTrainingMode, toast, recalculateStats, sanitizeAndCleanupInventory, trainingBattleState.enemy]);
+
+   useEffect(() => {
+    if (activePersonaje && activePersonaje.statsDerivadas.hpActual <= 0 && trainingBattleState.winner === null) {
+        addBattleLog('> Has sido derrotado. Fin de la simulación.');
+        setTrainingBattleState(prev => ({ ...prev, winner: 'enemy', isPlayerTurn: false }));
+        handleBattleEnd({result: 'lose'});
+    }
+  }, [activePersonaje, trainingBattleState.winner, addBattleLog, handleBattleEnd]);
+
+  useEffect(() => {
+    if (trainingBattleState.isPlayerTurn === false && trainingBattleState.winner === null && trainingBattleState.enemy) {
+      const enemyTurnTimeout = setTimeout(() => {
+        const damage = 10;
+        addBattleLog(`> ${trainingBattleState.enemy?.name} te ataca e inflige ${damage} de daño.`);
+        handlePlayerTakeDamage(damage);
+        setTrainingBattleState(prev => ({...prev, isPlayerTurn: true }));
+      }, 1500);
+      return () => clearTimeout(enemyTurnTimeout);
+    }
+  }, [trainingBattleState.isPlayerTurn, trainingBattleState.winner, trainingBattleState.enemy, addBattleLog]);
   
   if (isLoading || !activePersonaje) {
      return (
@@ -698,10 +761,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
              return (
                 <BattleArena 
                   personaje={activePersonaje} 
-                  battleState={trainingBattleState}
-                  setBattleState={setTrainingBattleState}
-                  onBattleEnd={handleBattleEnd}
-                  onPlayerTakeDamage={handlePlayerTakeDamage}
+                  enemy={trainingBattleState.enemy}
+                  battleLog={trainingBattleState.battleLog}
+                  winner={trainingBattleState.winner}
+                  isPlayerTurn={trainingBattleState.isPlayerTurn}
+                  onPlayerAttack={handlePlayerAttack}
+                  onPlayerDefend={handlePlayerDefend}
                   isTrainingMode={isTrainingMode}
                 />
             );

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { Swords, Shield, Backpack, Bot, BarChart3, ArrowLeft } from 'lucide-react';
+import { Swords, Shield, Backpack, Bot, BarChart3, ArrowLeft, RotateCw } from 'lucide-react';
 import type { Personaje, Enemy, BattleLogEntry, BattleResult } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,18 +17,12 @@ import { Alert, AlertTitle, AlertDescription } from './ui/alert';
 
 type BattleArenaProps = {
   personaje: Personaje;
-  battleState: {
-    enemy: Enemy | null;
-    battleLog: BattleLogEntry[];
-    winner: 'player' | 'enemy' | null;
-  };
-  setBattleState: React.Dispatch<React.SetStateAction<{
-    enemy: Enemy | null;
-    battleLog: BattleLogEntry[];
-    winner: 'player' | 'enemy' | null;
-  }>>;
-  onBattleEnd: (result: BattleResult) => void;
-  onPlayerTakeDamage: (damage: number) => void;
+  enemy: Enemy | null;
+  battleLog: BattleLogEntry[];
+  winner: 'player' | 'enemy' | null;
+  isPlayerTurn: boolean;
+  onPlayerAttack: () => void;
+  onPlayerDefend: () => void;
   isTrainingMode: boolean;
 };
 
@@ -85,70 +79,34 @@ const CharacterCard = ({
 
 export function BattleArena({ 
     personaje, 
-    battleState,
-    setBattleState,
-    onBattleEnd, 
-    onPlayerTakeDamage,
+    enemy,
+    battleLog,
+    winner,
+    isPlayerTurn,
+    onPlayerAttack,
+    onPlayerDefend,
     isTrainingMode,
 }: BattleArenaProps) {
-  const { enemy, battleLog, winner } = battleState;
-  const [isPlayerTurn, setIsPlayerTurn] = useState(true);
-  const [playerShake, setPlayerShake] = useState(false);
-  const [enemyShake, setEnemyShake] = useState(false);
   const router = useRouter();
 
-  const addLog = useCallback((message: string) => {
-    setBattleState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
-  }, [setBattleState]);
+  const [playerShake, setPlayerShake] = useState(false);
+  const [enemyShake, setEnemyShake] = useState(false);
 
-  const triggerShake = (target: 'player' | 'enemy') => {
-    if (target === 'player') setPlayerShake(true);
-    else setEnemyShake(true);
-    setTimeout(() => {
-      setPlayerShake(false);
-      setEnemyShake(false);
-    }, 500);
-  };
-
-  const handlePlayerAttack = useCallback(() => {
-    if (!isPlayerTurn || !enemy || winner) return;
-    
-    const diceRoll = Math.floor(Math.random() * 7) + 1;
-    const baseDamage = personaje.statsDerivadas.ataqueFisico; 
-    let damage = 0;
-    let attackType = '';
-
-    if (diceRoll <= 4) {
-      damage = baseDamage;
-      attackType = 'un golpe de prueba';
-    } else if (diceRoll <= 6) {
-      damage = Math.floor(baseDamage * 1.5);
-      attackType = 'un potente golpe de prueba';
-    } else {
-      damage = baseDamage * 2;
-      attackType = '¡un GOLPE CRÍTICO de prueba!';
+  useEffect(() => {
+    const lastLog = battleLog[0]?.message;
+    if (!lastLog) return;
+    if (lastLog.includes(`infliges`)) {
+      setEnemyShake(true);
+      const timer = setTimeout(() => setEnemyShake(false), 500);
+      return () => clearTimeout(timer);
     }
-    
-    addLog(`> Atacas con ${attackType} e infliges ${damage} de daño a ${enemy.name}.`);
-    
-    const newEnemyHp = Math.max(0, enemy.hp - damage);
-    setBattleState(prev => ({...prev, enemy: prev.enemy ? {...prev.enemy, hp: newEnemyHp} : null}));
-    triggerShake('enemy');
-
-    if (newEnemyHp <= 0) {
-      addLog(`> ¡Has derrotado a ${enemy.name}! ¡VICTORIA!`);
-      setBattleState(prev => ({ ...prev, winner: 'player' }));
-      onBattleEnd({ result: 'win' });
-    } else {
-      setIsPlayerTurn(false);
+    if (lastLog.includes(`te ataca`)) {
+        setPlayerShake(true);
+        const timer = setTimeout(() => setPlayerShake(false), 500);
+        return () => clearTimeout(timer);
     }
-  }, [isPlayerTurn, enemy, personaje, winner, onBattleEnd, addLog, setBattleState]);
-
-  const handlePlayerDefend = () => {
-    if (!isPlayerTurn || !enemy || winner) return;
-    addLog('> Te preparas para el siguiente ataque.');
-    setIsPlayerTurn(false);
-  };
+  }, [battleLog]);
+  
 
   const handleFinishSimulation = () => {
     sessionStorage.removeItem('trainingBattleState');
@@ -156,26 +114,6 @@ export function BattleArena({
     router.push('/training');
   };
 
-  useEffect(() => {
-    if (!isPlayerTurn && !winner && enemy && personaje) {
-      const enemyTurnTimeout = setTimeout(() => {
-        const damage = 10;
-        addLog(`> ${enemy.name} te ataca e inflige ${damage} de daño.`);
-        onPlayerTakeDamage(damage);
-        triggerShake('player');
-        setIsPlayerTurn(true);
-      }, 1500);
-      return () => clearTimeout(enemyTurnTimeout);
-    }
-  }, [isPlayerTurn, winner, enemy, personaje, addLog, onPlayerTakeDamage]);
-
-  useEffect(() => {
-    if (personaje.statsDerivadas.hpActual <= 0 && !winner) {
-        addLog('> Has sido derrotado. Fin del juego.');
-        setBattleState(prev => ({ ...prev, winner: 'enemy' }));
-        onBattleEnd({result: 'lose'});
-    }
-  }, [personaje.statsDerivadas.hpActual, onBattleEnd, winner, addLog, setBattleState]);
 
   if (!enemy) {
     return (
@@ -271,14 +209,17 @@ export function BattleArena({
                                 <BarChart3 className="mr-2" /> Equipamiento
                             </Button>
                         </Link>
-                        <Button className="w-full md:col-start-3" onClick={handleFinishSimulation}>Finalizar Simulación</Button>
+                        <Button className="w-full md:col-start-3" onClick={handleFinishSimulation}>
+                            <RotateCw className="mr-2"/>
+                            Finalizar Simulación
+                        </Button>
                     </div>
                 ) : (
                     <div className='w-full grid grid-cols-2 gap-2'>
-                        <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
+                        <Button onClick={onPlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
                         <Swords className="mr-2" /> Atacar
                         </Button>
-                        <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
+                        <Button onClick={onPlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
                         <Shield className="mr-2" /> Defender
                         </Button>
                         <Link href={inventoryLink} passHref>
