@@ -86,6 +86,11 @@ export type JobProgression = {
   puntosJob: number; // Puntos para mejorar habilidades
 };
 
+export type AttributeBuildPreset = {
+  nombre: string; // "Build de Agilidad", "Tanque Equilibrado"
+  puntos: Personaje['atributos'];
+};
+
 export type Personaje = {
   userId: string;
   nombre: string;
@@ -152,6 +157,9 @@ export type Personaje = {
   };
   habilidades: string[]; // Array de IDs de habilidades aprendidas
   logros: string[]; // Array de IDs de logros y medallas
+  buildsGuardadas: {
+    [claseId: string]: AttributeBuildPreset;
+  };
   avatarUrl: string;
   bannerUrl: string;
   imageHint: string;

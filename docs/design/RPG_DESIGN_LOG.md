@@ -67,6 +67,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 
 ### 2.3. Preajustes de Atributos (Builds)
 - **Principio:** Para fomentar la experimentación y mejorar la calidad de vida, los jugadores pueden guardar y cargar distribuciones de puntos de atributo.
+- **Arquitectura de Datos:** La información se guardará en el objeto del personaje dentro de `buildsGuardadas`, que es una biblioteca (un objeto) donde la `key` es el ID de la clase y el `value` es el objeto de la build.
 - **Guardado:** El jugador tendrá un botón para "Guardar Build Actual". Esta acción memoriza la asignación de puntos de atributo para la clase que tiene activa en ese momento.
 - **Límite:** Solo se puede guardar **un preajuste por clase**. Si se guarda una nueva build para una clase que ya tenía una guardada, la antigua es sobreescrita.
 - **Carga:** Un botón de "Cargar Build" permitirá al jugador reasignar automáticamente sus puntos de atributo según la distribución guardada para su clase actual. Esto solo es posible si el jugador tiene suficientes puntos disponibles para recrear la build.
