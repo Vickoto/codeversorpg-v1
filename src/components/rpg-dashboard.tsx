@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -768,12 +769,15 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     });
   };
   
-  const handleDeleteItem = (indexToDelete: number) => {
+  const handleDeleteItem = (itemId: string) => {
     updatePersonajeState(p => {
-        const itemToDelete = p.inventario.otro[indexToDelete];
-        if(!itemToDelete) return p;
+        const itemIndexToDelete = p.inventario.otro.findIndex(item => item.id === itemId);
+        if(itemIndexToDelete === -1) return p;
 
-        const newOtro = p.inventario.otro.filter((_, index) => index !== indexToDelete);
+        const itemToDelete = p.inventario.otro[itemIndexToDelete];
+        
+        const newOtro = [...p.inventario.otro];
+        newOtro.splice(itemIndexToDelete, 1);
         
         toast({ title: 'Objeto Destruido', description: `Has destruido ${itemToDelete.nombre}.` });
         

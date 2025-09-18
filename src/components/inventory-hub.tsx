@@ -15,7 +15,7 @@ type InventoryHubProps = {
     personaje: Personaje;
     onDropNovicePack: () => void;
     onUseItem: (itemId: string) => void;
-    onDeleteItem: (index: number) => void;
+    onDeleteItem: (itemId: string) => void;
     isTrainingMode?: boolean;
 };
 
@@ -23,7 +23,7 @@ const isValidEquipmentItem = (item: any): item is EquipmentItem => {
     return item && typeof item === 'object' && 'id' in item && 'stats' in item && typeof item.stats === 'object';
 }
 
-const EquipmentListItem = ({ item, index, onDelete }: { item: EquipmentItem; index: number; onDelete?: (index: number) => void; }) => {
+const EquipmentListItem = ({ item, index, cantidad, onDelete }: { item: EquipmentItem; index?: number; cantidad?: number; onDelete?: (itemId: string) => void; }) => {
     if (!isValidEquipmentItem(item)) {
         return (
             <div className="flex justify-between items-center p-2 rounded-md bg-destructive/20 text-destructive-foreground">
@@ -38,7 +38,7 @@ const EquipmentListItem = ({ item, index, onDelete }: { item: EquipmentItem; ind
     return (
         <div className="flex justify-between items-center p-2 rounded-md bg-secondary/20 hover:bg-secondary/40">
             <div className="flex-grow">
-                <p className="font-semibold">{item.nombre}</p>
+                <p className="font-semibold">{item.nombre} {cantidad && cantidad > 1 && <span className='text-muted-foreground'>(x{cantidad})</span>}</p>
             </div>
             <div className="flex gap-2 items-center">
                 <div className="flex gap-1 flex-wrap justify-end">
@@ -47,7 +47,7 @@ const EquipmentListItem = ({ item, index, onDelete }: { item: EquipmentItem; ind
                     ))}
                 </div>
                  {onDelete && (
-                    <Button variant="destructive" size="icon" className="h-8 w-8" onClick={() => onDelete(index)}>
+                    <Button variant="destructive" size="icon" className="h-8 w-8" onClick={() => onDelete(item.id)}>
                         <Trash2 className="h-4 w-4" />
                     </Button>
                 )}
@@ -69,6 +69,15 @@ const ConsumableListItem = ({ item, onUseItem }: { item: InventoryItem, onUseIte
 
 
 export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteItem, isTrainingMode = false }: InventoryHubProps) {
+
+    const groupedBunkerItems = personaje.inventario.otro.reduce((acc, item) => {
+        if (!acc[item.id]) {
+            acc[item.id] = { ...item, cantidad: 0 };
+        }
+        acc[item.id].cantidad! += 1;
+        return acc;
+    }, {} as Record<string, EquipmentItem>);
+
   return (
     <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full flex-grow flex flex-col">
       <CardHeader>
@@ -154,7 +163,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
              {personaje.inventario.equipamiento.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
-                        {personaje.inventario.equipamiento.map((item, index) => <EquipmentListItem key={`${item.id}-${index}`} item={item} index={index} />)}
+                        {personaje.inventario.equipamiento.map((item, index) => <EquipmentListItem key={`${item.id}-${index}`} item={item} />)}
                     </div>
                 </ScrollArea>
              ) : (
@@ -167,14 +176,14 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
           </TabsContent>
 
           <TabsContent value="excedentes" className="flex-grow min-h-0">
-             {personaje.inventario.otro.length > 0 ? (
+             {Object.keys(groupedBunkerItems).length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
-                        {personaje.inventario.otro.map((item, index) => (
+                        {Object.values(groupedBunkerItems).map((item) => (
                            <EquipmentListItem 
-                                key={`${item.id}-${index}`} 
+                                key={item.id} 
                                 item={item} 
-                                index={index}
+                                cantidad={item.cantidad}
                                 onDelete={onDeleteItem} 
                             />
                         ))}
