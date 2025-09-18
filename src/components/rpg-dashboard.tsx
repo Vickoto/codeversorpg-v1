@@ -249,76 +249,66 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         sanitizedData.codex = 0;
         wasChanged = true;
     }
-
-    const uniqueIds = new Set<string>();
-    const newEquipamiento: EquipmentItem[] = [];
-    const newOtro: EquipmentItem[] = [...sanitizedData.inventario.otro];
-
-    for (const item of sanitizedData.inventario.equipamiento) {
-        if (uniqueIds.has(item.id)) {
-            newOtro.push(item);
-            wasChanged = true;
-        } else {
-            uniqueIds.add(item.id);
-            newEquipamiento.push(item);
-        }
-    }
-
-    if (wasChanged) {
-        sanitizedData.inventario.equipamiento = newEquipamiento;
-        sanitizedData.inventario.otro = newOtro;
-    }
-
+    
     return { sanitizedData, wasChanged };
   }, []);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !personaje) return;
 
+    // Logic for Training Mode
     if (isTrainingMode) {
-      // Si la vista es de batalla, inicializa el modo de entrenamiento.
-      if (view === 'battle' && personaje) {
-        const tempPersonaje = getEmptyTrainingPersonaje(personaje);
-        setTrainingPersonaje(updateAndRecalculate(tempPersonaje));
+      const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
+      const savedBattleState = sessionStorage.getItem('trainingBattleState');
 
-        const lootPinata = {
-            id: 'loot-pinata-01',
-            name: 'Maniquí de Botín',
-            enemyType: 'Maniquí de Botín',
-            enemyMood: 'Inerte',
-            specialCharacteristics: ['Suelta mucho botín al ser derrotado.'],
-            suggestedStrategy: 'Golpéalo hasta que se rompa.',
-            hp: 1,
-            maxHp: 1,
-            avatarUrl: `https://picsum.photos/seed/loot-pinata/400/400`,
-            imageHint: "training dummy",
-            battleRewards: {
-                xpGained: 1,
-                codexGained: 1,
-                loot: [
-                    ...NoviceGear, // Todo el equipo de novato
-                    ...NoviceGear, // Duplicados intencionales para probar el saneamiento
-                ]
-            }
-        };
+      if (view === 'battle') {
+        // If we enter the battle screen, we prioritize loading a saved battle state.
+        if (savedBattleState && savedTrainingPersonaje) {
+            setTrainingPersonaje(JSON.parse(savedTrainingPersonaje));
+            setTrainingBattleState(JSON.parse(savedBattleState));
+        } else {
+            // If no state exists, create a new one (Mannequin battle)
+            const tempPersonaje = getEmptyTrainingPersonaje(personaje);
+            setTrainingPersonaje(updateAndRecalculate(tempPersonaje));
 
-        const battleState = {
-            enemy: lootPinata,
-            winner: null,
-            battleLog: [{ id: crypto.randomUUID(), message: `¡Has invocado un ${lootPinata.name}!` }],
-            isPlayerTurn: true,
-        };
-        setTrainingBattleState(battleState);
+            const lootPinata = {
+                id: 'loot-pinata-01',
+                name: 'Maniquí de Botín',
+                enemyType: 'Maniquí de Botín',
+                enemyMood: 'Inerte',
+                specialCharacteristics: ['Suelta mucho botín al ser derrotado.'],
+                suggestedStrategy: 'Golpéalo hasta que se rompa.',
+                hp: 1, maxHp: 1,
+                avatarUrl: `https://picsum.photos/seed/loot-pinata/400/400`,
+                imageHint: "training dummy",
+                battleRewards: {
+                    xpGained: 1,
+                    codexGained: 1,
+                    loot: [ ...NoviceGear, ...NoviceGear ]
+                }
+            };
+
+            const newBattleState = {
+                enemy: lootPinata,
+                winner: null,
+                battleLog: [{ id: crypto.randomUUID(), message: `¡Has invocado un ${lootPinata.name}!` }],
+                isPlayerTurn: true,
+            };
+            setTrainingBattleState(newBattleState);
+            sessionStorage.setItem('trainingBattleState', JSON.stringify(newBattleState));
+        }
       } else {
-        // Para otras vistas de entrenamiento, intenta cargar desde sessionStorage
-        const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
+        // For other training views (inventory/equipment), just load the character
         if (savedTrainingPersonaje) {
           const currentPersonaje = JSON.parse(savedTrainingPersonaje);
           setTrainingPersonaje(updateAndRecalculate(currentPersonaje));
+        } else {
+          // If no training character exists, redirect to training home to start a simulation
+          router.push('/training');
         }
       }
     }
-  }, [isTrainingMode, view, personaje, updateAndRecalculate]);
+  }, [isTrainingMode, view, personaje, updateAndRecalculate, router]);
   
   useEffect(() => {
     if (isTrainingMode && trainingPersonaje) {
@@ -650,47 +640,51 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         let leveledUp = false;
 
         updatePersonajeState(p => {
-            let levelledUpP = { ...p };
-            const newXp = p.xp + xpGained;
-            if (newXp >= p.xpSiguienteNivel) {
+            let p_copy = JSON.parse(JSON.stringify(p));
+
+            const newXp = p_copy.xp + xpGained;
+            if (newXp >= p_copy.xpSiguienteNivel) {
                 leveledUp = true;
-                levelledUpP.nivel += 1;
-                levelledUpP.xp = newXp - p.xpSiguienteNivel;
-                levelledUpP.xpSiguienteNivel = Math.floor(p.xpSiguienteNivel * 1.5);
-                levelledUpP.puntosDisponibles += 3;
-                const { stats: newMaxStats } = recalculateStats(levelledUpP);
-                levelledUpP.statsDerivadas.hpActual = newMaxStats.hpMax;
-                levelledUpP.statsDerivadas.energiaActual = newMaxStats.energiaMax;
-                levelledUpP.statsDerivadas.manaActual = newMaxStats.manaMax;
+                p_copy.nivel += 1;
+                p_copy.xp = newXp - p_copy.xpSiguienteNivel;
+                p_copy.xpSiguienteNivel = Math.floor(p_copy.xpSiguienteNivel * 1.5);
+                p_copy.puntosDisponibles += 3;
+                const { stats: newMaxStats } = recalculateStats(p_copy);
+                p_copy.statsDerivadas.hpActual = newMaxStats.hpMax;
+                p_copy.statsDerivadas.energiaActual = newMaxStats.energiaMax;
+                p_copy.statsDerivadas.manaActual = newMaxStats.manaMax;
             } else {
-                levelledUpP.xp = newXp;
+                p_copy.xp = newXp;
             }
             
-            levelledUpP.codex += codexGained;
+            p_copy.codex += codexGained;
 
+            const existingItemIds = new Set(p_copy.inventario.equipamiento.map(item => item.id));
             loot.forEach(item => {
                 const itemCopy = JSON.parse(JSON.stringify(item));
-                if ('stats' in itemCopy) {
-                    levelledUpP.inventario.equipamiento.push(itemCopy as EquipmentItem);
-                } else {
+                if ('stats' in itemCopy) { // It's an EquipmentItem
+                    if (existingItemIds.has(itemCopy.id)) {
+                        p_copy.inventario.otro.push(itemCopy as EquipmentItem);
+                    } else {
+                        p_copy.inventario.equipamiento.push(itemCopy as EquipmentItem);
+                        existingItemIds.add(itemCopy.id);
+                    }
+                } else { // It's an InventoryItem (consumable/material)
                     const category = itemCopy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
-                    const existing = levelledUpP.inventario[category].find(i => i.id === itemCopy.id);
+                    const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemCopy.id);
                     if (existing) {
                         existing.cantidad += (itemCopy as InventoryItem).cantidad;
                     } else {
-                        levelledUpP.inventario[category].push(itemCopy as InventoryItem);
+                        p_copy.inventario[category].push(itemCopy as InventoryItem);
                     }
                 }
             });
-            
-            const { sanitizedData } = sanitizeAndCleanupInventory(levelledUpP);
-            levelledUpP = sanitizedData;
 
             if (!hasAchievement && !isTrainingMode) {
-                 levelledUpP.logros = [...p.logros, LOGROS.PRIMERA_VICTORIA.id];
+                 p_copy.logros = [...p_copy.logros, LOGROS.PRIMERA_VICTORIA.id];
             }
             
-            return levelledUpP;
+            return p_copy;
         });
         
         if (xpGained > 0 || codexGained > 0) {
@@ -712,7 +706,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
          });
          toast({ variant: "destructive", title: "Has sido derrotado", description: isTrainingMode ? "Tus puntos de vida han sido restaurados completamente." : "Tus puntos de vida han sido restaurados parcialmente." });
     }
-  }, [activePersonaje, updatePersonajeState, isTrainingMode, toast, recalculateStats, sanitizeAndCleanupInventory, trainingBattleState.enemy]);
+  }, [activePersonaje, updatePersonajeState, isTrainingMode, toast, recalculateStats, trainingBattleState.enemy]);
 
    useEffect(() => {
     if (activePersonaje && activePersonaje.statsDerivadas.hpActual <= 0 && trainingBattleState.winner === null) {
