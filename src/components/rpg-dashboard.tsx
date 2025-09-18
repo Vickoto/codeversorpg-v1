@@ -251,6 +251,174 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     
     return { sanitizedData, wasChanged };
   }, []);
+  
+  const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
+      const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
+      
+      stateSetter(p => {
+          if (!p) return null;
+          let newPersonajeState = updater(p);
+          newPersonajeState = updateAndRecalculate(newPersonajeState);
+          
+          if (!isTrainingMode && user) {
+              updatePlayerData(user.uid, newPersonajeState);
+          }
+          return newPersonajeState;
+      });
+  }, [user, updateAndRecalculate, isTrainingMode]);
+
+
+  const handleBattleEnd = useCallback((result: BattleResult) => {
+    if (!activePersonaje || !trainingBattleState.enemy) return;
+
+    if (result.result === 'win') {
+        const { xpGained, codexGained, loot } = trainingBattleState.enemy.battleRewards || { xpGained: 0, codexGained: 0, loot: []};
+        
+        const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMERA_VICTORIA.id);
+        
+        let leveledUp = false;
+
+        updatePersonajeState(p => {
+            let p_copy = JSON.parse(JSON.stringify(p));
+
+            const newXp = p_copy.xp + xpGained;
+            if (newXp >= p_copy.xpSiguienteNivel) {
+                leveledUp = true;
+                p_copy.nivel += 1;
+                p_copy.xp = newXp - p_copy.xpSiguienteNivel;
+                p_copy.xpSiguienteNivel = Math.floor(p_copy.xpSiguienteNivel * 1.5);
+                p_copy.puntosDisponibles += 3;
+                const { stats: newMaxStats } = recalculateStats(p_copy);
+                p_copy.statsDerivadas.hpActual = newMaxStats.hpMax;
+                p_copy.statsDerivadas.energiaActual = newMaxStats.energiaMax;
+                p_copy.statsDerivadas.manaActual = newMaxStats.manaMax;
+            } else {
+                p_copy.xp = newXp;
+            }
+            
+            p_copy.codex += codexGained;
+
+            const existingEquipIds = new Set([
+              ...p_copy.inventario.equipamiento.map((item: EquipmentItem) => item.id),
+              ...p_copy.inventario.otro.map((item: EquipmentItem) => item.id),
+              ...Object.values(p_copy.equipo).filter(Boolean).map((item: any) => item!.id)
+            ]);
+
+            loot.forEach(item => {
+                const itemCopy = JSON.parse(JSON.stringify(item));
+                if ('stats' in itemCopy) { // It's an EquipmentItem
+                    if (existingEquipIds.has(itemCopy.id)) {
+                        p_copy.inventario.otro.push(itemCopy as EquipmentItem);
+                    } else {
+                        p_copy.inventario.equipamiento.push(itemCopy as EquipmentItem);
+                        existingEquipIds.add(itemCopy.id);
+                    }
+                } else { // It's an InventoryItem (consumable/material)
+                    const category = itemCopy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
+                    const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemCopy.id);
+                    if (existing) {
+                        existing.cantidad += (itemCopy as InventoryItem).cantidad;
+                    } else {
+                        p_copy.inventario[category].push(itemCopy as InventoryItem);
+                    }
+                }
+            });
+
+            if (!hasAchievement && !isTrainingMode) {
+                 p_copy.logros = [...p_copy.logros, LOGROS.PRIMERA_VICTORIA.id];
+            }
+            
+            return p_copy;
+        });
+        
+        if (xpGained > 0 || codexGained > 0) {
+            toast({ title: "Recompensas Obtenidas", description: `+${xpGained} XP | +${codexGained} Codex` });
+        }
+        loot.forEach(item => toast({ title: "Botín Encontrado", description: `Has obtenido: ${item.nombre}` }));
+        if(leveledUp) {
+            toast({ title: "¡Has Subido de Nivel!", description: `Alcanzaste el Nivel ${activePersonaje.nivel + 1}.` });
+        }
+        if (!hasAchievement && !isTrainingMode) {
+            toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion });
+        }
+
+    } else { // LOSE
+         updatePersonajeState(p => {
+            const { stats } = recalculateStats(p);
+            const hpRestored = isTrainingMode ? stats.hpMax : Math.floor(stats.hpMax * 0.1);
+            return { ...p, statsDerivadas: {...p.statsDerivadas, hpActual: hpRestored }};
+         });
+         toast({ variant: "destructive", title: "Has sido derrotado", description: isTrainingMode ? "Tus puntos de vida han sido restaurados completamente." : "Tus puntos de vida han sido restaurados parcialmente." });
+    }
+  }, [activePersonaje, updatePersonajeState, isTrainingMode, toast, recalculateStats, trainingBattleState.enemy]);
+
+  useEffect(() => {
+    async function loadPlayerData() {
+      if (user) {
+        setIsLoading(true);
+        let playerData = await getPlayerData(user.uid);
+        
+        if (!playerData) {
+          playerData = getInitialPersonaje(user.uid, user.displayName);
+          await updatePlayerData(user.uid, playerData);
+        }
+
+        const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
+        if (wasChanged) {
+            playerData = sanitizedData;
+            await updatePlayerData(user.uid, playerData);
+        }
+
+        setShowIntro(!playerData.haVistoIntro);
+        if (view === 'hub' && !playerData.haVistoGuiaHub) {
+            setShowWelcomeGuide(true);
+        }
+
+        const finalData = updateAndRecalculate(playerData);
+        setPersonaje(finalData);
+
+        setIsLoading(false);
+      } else {
+          setIsLoading(false);
+      }
+    }
+    loadPlayerData();
+  }, [user, view, updateAndRecalculate, sanitizeAndCleanupInventory]);
+
+  const addBattleLog = useCallback((message: string) => {
+    setTrainingBattleState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
+  }, []);
+  
+  const handlePlayerAttack = useCallback(() => {
+    if (!trainingBattleState.isPlayerTurn || !trainingBattleState.enemy || trainingBattleState.winner || !activePersonaje) return;
+    
+    const diceRoll = Math.floor(Math.random() * 7) + 1;
+    const baseDamage = activePersonaje.statsDerivadas.ataqueFisico; 
+    let damage = 0;
+    let attackType = '';
+
+    if (diceRoll <= 4) {
+      damage = baseDamage;
+      attackType = 'un golpe de prueba';
+    } else if (diceRoll <= 6) {
+      damage = Math.floor(baseDamage * 1.5);
+      attackType = 'un potente golpe de prueba';
+    } else {
+      damage = baseDamage * 2;
+      attackType = '¡un GOLPE CRÍTICO de prueba!';
+    }
+    
+    const newEnemyHp = Math.max(0, trainingBattleState.enemy.hp - damage);
+    addBattleLog(`> Atacas con ${attackType} e infliges ${damage} de daño a ${trainingBattleState.enemy.name}.`);
+
+    if (newEnemyHp <= 0) {
+      addBattleLog(`> ¡Has derrotado a ${trainingBattleState.enemy.name}! ¡VICTORIA!`);
+      setTrainingBattleState(prev => ({ ...prev, enemy: { ...prev.enemy!, hp: 0 }, winner: 'player', isPlayerTurn: false }));
+      handleBattleEnd({ result: 'win' });
+    } else {
+      setTrainingBattleState(prev => ({...prev, enemy: { ...prev.enemy!, hp: newEnemyHp }, isPlayerTurn: false }));
+    }
+  }, [trainingBattleState, activePersonaje, addBattleLog, handleBattleEnd]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !personaje) return;
@@ -302,174 +470,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       sessionStorage.setItem('trainingPersonaje', JSON.stringify(trainingPersonaje));
     }
   }, [isTrainingMode, trainingPersonaje, view]);
-
-  const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
-      const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
-      
-      stateSetter(p => {
-          if (!p) return null;
-          let newPersonajeState = updater(p);
-          newPersonajeState = updateAndRecalculate(newPersonajeState);
-          
-          if (!isTrainingMode && user) {
-              updatePlayerData(user.uid, newPersonajeState);
-          }
-          return newPersonajeState;
-      });
-  }, [user, updateAndRecalculate, isTrainingMode]);
-
-
-  useEffect(() => {
-    async function loadPlayerData() {
-      if (user) {
-        setIsLoading(true);
-        let playerData = await getPlayerData(user.uid);
-        
-        if (!playerData) {
-          playerData = getInitialPersonaje(user.uid, user.displayName);
-          await updatePlayerData(user.uid, playerData);
-        }
-
-        const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
-        if (wasChanged) {
-            playerData = sanitizedData;
-            await updatePlayerData(user.uid, playerData);
-        }
-
-        setShowIntro(!playerData.haVistoIntro);
-        if (view === 'hub' && !playerData.haVistoGuiaHub) {
-            setShowWelcomeGuide(true);
-        }
-
-        const finalData = updateAndRecalculate(playerData);
-        setPersonaje(finalData);
-
-        setIsLoading(false);
-      } else {
-          setIsLoading(false);
-      }
-    }
-    loadPlayerData();
-  }, [user, view, updateAndRecalculate, sanitizeAndCleanupInventory]);
-
-  const addBattleLog = useCallback((message: string) => {
-    setTrainingBattleState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
-  }, []);
-
-  const handleBattleEnd = useCallback((result: BattleResult) => {
-    if (!activePersonaje || !trainingBattleState.enemy) return;
-
-    if (result.result === 'win') {
-        const { xpGained, codexGained, loot } = trainingBattleState.enemy.battleRewards || { xpGained: 0, codexGained: 0, loot: []};
-        
-        const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMERA_VICTORIA.id);
-        
-        let leveledUp = false;
-
-        updatePersonajeState(p => {
-            let p_copy = JSON.parse(JSON.stringify(p));
-
-            const newXp = p_copy.xp + xpGained;
-            if (newXp >= p_copy.xpSiguienteNivel) {
-                leveledUp = true;
-                p_copy.nivel += 1;
-                p_copy.xp = newXp - p_copy.xpSiguienteNivel;
-                p_copy.xpSiguienteNivel = Math.floor(p_copy.xpSiguienteNivel * 1.5);
-                p_copy.puntosDisponibles += 3;
-                const { stats: newMaxStats } = recalculateStats(p_copy);
-                p_copy.statsDerivadas.hpActual = newMaxStats.hpMax;
-                p_copy.statsDerivadas.energiaActual = newMaxStats.energiaMax;
-                p_copy.statsDerivadas.manaActual = newMaxStats.manaMax;
-            } else {
-                p_copy.xp = newXp;
-            }
-            
-            p_copy.codex += codexGained;
-
-            const existingEquipIds = new Set([
-              ...p_copy.inventario.equipamiento.map((item: EquipmentItem) => item.id),
-              ...p_copy.inventario.otro.map((item: EquipmentItem) => item.id),
-              ...Object.values(p_copy.equipo).filter(Boolean).map((item: any) => item!.id)
-            ]);
-
-            loot.forEach(item => {
-                const itemCopy = JSON.parse(JSON.stringify(item));
-                if ('stats' in itemCopy) { // It's an EquipmentItem
-                    if (existingEquipIds.has(itemCopy.id)) {
-                        p_copy.inventario.otro.push(itemCopy as EquipmentItem);
-                    } else {
-                        p_copy.inventario.equipamiento.push(itemCopy as EquipmentItem);
-                        existingEquipIds.add(itemCopy.id); // Add to set to handle duplicates within the same loot drop
-                    }
-                } else { // It's an InventoryItem (consumable/material)
-                    const category = itemCopy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
-                    const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemCopy.id);
-                    if (existing) {
-                        existing.cantidad += (itemCopy as InventoryItem).cantidad;
-                    } else {
-                        p_copy.inventario[category].push(itemCopy as InventoryItem);
-                    }
-                }
-            });
-
-            if (!hasAchievement && !isTrainingMode) {
-                 p_copy.logros = [...p_copy.logros, LOGROS.PRIMERA_VICTORIA.id];
-            }
-            
-            return p_copy;
-        });
-        
-        if (xpGained > 0 || codexGained > 0) {
-            toast({ title: "Recompensas Obtenidas", description: `+${xpGained} XP | +${codexGained} Codex` });
-        }
-        loot.forEach(item => toast({ title: "Botín Encontrado", description: `Has obtenido: ${item.nombre}` }));
-        if(leveledUp) {
-            toast({ title: "¡Has Subido de Nivel!", description: `Alcanzaste el Nivel ${activePersonaje.nivel + 1}.` });
-        }
-        if (!hasAchievement && !isTrainingMode) {
-            toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion });
-        }
-
-    } else { // LOSE
-         updatePersonajeState(p => {
-            const { stats } = recalculateStats(p);
-            const hpRestored = isTrainingMode ? stats.hpMax : Math.floor(stats.hpMax * 0.1);
-            return { ...p, statsDerivadas: {...p.statsDerivadas, hpActual: hpRestored }};
-         });
-         toast({ variant: "destructive", title: "Has sido derrotado", description: isTrainingMode ? "Tus puntos de vida han sido restaurados completamente." : "Tus puntos de vida han sido restaurados parcialmente." });
-    }
-  }, [activePersonaje, updatePersonajeState, isTrainingMode, toast, recalculateStats, trainingBattleState.enemy]);
-
-  const handlePlayerAttack = useCallback(() => {
-    if (!trainingBattleState.isPlayerTurn || !trainingBattleState.enemy || trainingBattleState.winner || !activePersonaje) return;
-    
-    const diceRoll = Math.floor(Math.random() * 7) + 1;
-    const baseDamage = activePersonaje.statsDerivadas.ataqueFisico; 
-    let damage = 0;
-    let attackType = '';
-
-    if (diceRoll <= 4) {
-      damage = baseDamage;
-      attackType = 'un golpe de prueba';
-    } else if (diceRoll <= 6) {
-      damage = Math.floor(baseDamage * 1.5);
-      attackType = 'un potente golpe de prueba';
-    } else {
-      damage = baseDamage * 2;
-      attackType = '¡un GOLPE CRÍTICO de prueba!';
-    }
-    
-    const newEnemyHp = Math.max(0, trainingBattleState.enemy.hp - damage);
-    addBattleLog(`> Atacas con ${attackType} e infliges ${damage} de daño a ${trainingBattleState.enemy.name}.`);
-
-    if (newEnemyHp <= 0) {
-      addBattleLog(`> ¡Has derrotado a ${trainingBattleState.enemy.name}! ¡VICTORIA!`);
-      setTrainingBattleState(prev => ({ ...prev, enemy: { ...prev.enemy!, hp: 0 }, winner: 'player', isPlayerTurn: false }));
-      handleBattleEnd({ result: 'win' });
-    } else {
-      setTrainingBattleState(prev => ({...prev, enemy: { ...prev.enemy!, hp: newEnemyHp }, isPlayerTurn: false }));
-    }
-  }, [trainingBattleState, activePersonaje, addBattleLog, handleBattleEnd]);
   
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (!activePersonaje) return;
@@ -798,5 +798,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 }
 
 
+
+    
 
     
