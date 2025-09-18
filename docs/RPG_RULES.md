@@ -15,5 +15,13 @@ Arquitecto, este documento es la piedra angular de la lógica que gobierna los a
     - **Mago / Hechicero (Clases de Inteligencia):** Solo pueden usar armaduras de Tela.
 - **Impacto:** Refuerza la identidad de cada clase y crea un balance natural. Los magos son vulnerables físicamente pero poderosos a distancia, mientras que los guerreros pueden soportar más castigo en primera línea.
 
+### 1.2. Regla de Ocupación de Manos
+
+- **Principio:** Un aventurero tiene dos manos. La lógica de equipamiento debe reflejar esta limitación física para mantener la inmersión y el balance estratégico.
+- **Implementación:**
+    - **Armas a Dos Manos:** Si un aventurero equipa un arma que requiere dos manos (mandobles, arcos largos, bastones grandes), cualquier objeto en su mano principal (arma) o mano secundaria (escudo) se desequipará automáticamente y se moverá a la reserva del inventario.
+    - **Armas de Una Mano / Escudos:** Si un aventurero equipa un arma de una mano o un escudo, cualquier arma a dos manos que tuviera equipada se desequipará automáticamente y se moverá a la reserva.
+- **Impacto:** Obliga al jugador a tomar decisiones tácticas significativas sobre su estilo de combate: ¿maximizar el daño con un arma a dos manos o buscar un balance entre ofensa y defensa con un arma y escudo?
+
 ---
 *En espera de la directiva del Arquitecto para nuevas propuestas.*
