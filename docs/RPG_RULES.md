@@ -23,6 +23,15 @@ Arquitecto, este documento es la piedra angular de la lógica que gobierna los a
     - Las armas de **"Una mano"** (Espadas, Dagas, Mazas, Varas) permiten equipar un objeto en la ranura secundaria (un escudo, un grimorio, un orbe, etc.).
 - **Impacto:** Crea una decisión estratégica fundamental: ¿más poder ofensivo con un arma a dos manos o más versatilidad/defensa con un arma a una mano y un escudo/grimorio?
 
+### 1.3. Regla del Linaje de Clase (Novato vs. Avanzado)
+
+- **Principio:** El equipo es un reflejo del viaje del héroe. El equipo de "Novato" es una herramienta de aprendizaje que debe ser superada, no un arsenal para clases avanzadas. A su vez, un Novato no tiene la pericia para manejar artefactos forjados para especialistas.
+- **Implementación:**
+    - **Aislamiento del Novato:** Un personaje de clase "Novato" **solo** puede equipar objetos cuya restricción de clase sea `novice`. No puede equipar objetos de `warrior`, `mage`, etc.
+    - **El Legado Superado:** Cualquier personaje de una clase avanzada (Guerrero, Mago, etc.) **no puede** equipar objetos de clase `novice`.
+    - **Competencia Cruzada (Clases Avanzadas):** Sin embargo, las clases avanzadas **sí pueden** equipar objetos de otras clases avanzadas, siempre y cuando cumplan con otros requisitos (como los de atributos o competencia de armadura). Por ejemplo, un Guerrero podría equipar una túnica de Mago si así lo deseara, aunque no sería lo óptimo para su rol.
+- **Impacto:** Establece una barrera de progresión clara y significativa. Incentiva al jugador a dejar atrás su fase de aprendizaje y da más valor y exclusividad al equipo de las clases especializadas.
+
 ---
 
 ## 2. Propuestas de Reglas Adicionales (Aprobadas para Documentación)
