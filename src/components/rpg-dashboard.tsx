@@ -499,6 +499,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
           loot: [
               ...JSON.parse(JSON.stringify(NoviceGear)),
               ...JSON.parse(JSON.stringify(NoviceGear)),
+              { ...POCION_CURACION_PEQUENA, cantidad: 5 },
+              { ...PIEL_LOBO, cantidad: 3 },
           ]
       }
     };
@@ -683,7 +685,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
           }
         toast({ title: "Paquete de Novato Reclamado", description: "Pociones y materiales han sido añadidos a tu bolsa." });
 
-        return { ...p,
+        return { ...p, 
             inventario: { ...p.inventario, consumibles: newConsumables, materiales: newMaterials },
             haRecibidoPaqueteNovato: true,
             logros: (hasAchievement || isTrainingMode) ? p.logros : [...p.logros, LOGROS.PAQUETE_NOVATO_RECLAMADO.id]
