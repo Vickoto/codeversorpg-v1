@@ -22,31 +22,31 @@ Nuestra historia se construirá siguiendo tu metáfora de las "Cajas Rusas" para
     -   **Implementación:** La lógica de cada zona (mapa, eventos, monstruos específicos, NPCs) residirá en su propio archivo TypeScript (ej. `zone_debugging_fields.ts`).
     -   **Función:** Esta es la unidad de juego fundamental. Si un bug corrompe la `zona_debugging_fields`, el resto del capítulo y del juego permanecen intactos. Podemos reparar o reemplazar esta "caja pequeña" sin riesgo de una "Cascada de Corrupción".
 
-## 2. El Principio de "Definición vs. Instancia": La Resiliencia de los Datos
+## 2. El Principio de "Definición vs. Instancia": La Resiliencia Universal de los Datos
 
-Para asegurar que la corrupción de un elemento en una zona no afecte al resto del mundo, aplicaremos estrictamente la separación entre la "Definición" de un objeto (su plano) y su "Instancia" (su copia en el mundo).
+Para asegurar que la corrupción de un elemento no afecte al resto del mundo, aplicaremos estrictamente la separación entre la **"Definición"** de una entidad (su plano) y su **"Instancia"** (su copia en el mundo). Este principio se aplica a **TODAS** las entidades del juego: NPCs, monstruos, ítems de equipo, pociones, materiales de crafteo, objetos de misión y cualquier botín.
 
 ### Cómo Funciona:
 
 1.  **La Librería de Planos (Las Definiciones):**
-    -   **Ubicación:** `src/lib/data/{items|monsters|npcs}/`
-    -   **Implementación:** Crearemos archivos centrales que actúan como "bestiarios" o "armerías". Por ejemplo, `src/lib/data/monsters/goblins.ts` definirá el plano de todos los tipos de goblins: `const GOBLIN_SCOUT_BLUEPRINT = { ... }`.
-    -   **Función:** Estos archivos son la **fuente de verdad canónica**. No se usan directamente en el juego. Solo responden a la pregunta: "¿Qué *es* un Goblin Scout?".
+    -   **Ubicación:** `src/lib/data/{items|monsters|npcs|...}/`
+    -   **Implementación:** Crearemos archivos centrales que actúan como "bestiarios", "armerías" o "herbarios". Por ejemplo, `src/lib/data/monsters/goblins.ts` definirá el plano de `const GOBLIN_SCOUT_BLUEPRINT`, y `src/lib/data/items/consumables.ts` definirá el de `const POCION_CURACION_BLUEPRINT`.
+    -   **Función:** Estos archivos son la **fuente de verdad canónica**. No se usan directamente en el juego. Solo responden a la pregunta: "¿Qué *es* un Goblin Scout?" o "¿Qué *es* una Poción de Curación?".
 
 2.  **El Mundo Vivo (Las Instancias):**
-    -   **Implementación:** Cuando una zona necesite un Goblin Scout, su código no hará referencia al plano. En su lugar, creará una copia en memoria:
+    -   **Implementación:** Cuando una entidad necesita ser creada en el juego (un NPC en una ciudad, un monstruo en una batalla, un ítem de botín en un cofre), su código no hará referencia al plano. En su lugar, creará una **copia profunda** en memoria:
         ```typescript
-        // Dentro de zone_forest.ts
-        import { GOBLIN_SCOUT_BLUEPRINT } from '@/lib/data/monsters/goblins';
+        // Dentro de la lógica de botín de un monstruo
+        import { PIEL_LOBO_BLUEPRINT } from '@/lib/data/items/materials';
 
-        function spawnGoblin() {
-          // Se crea una copia única para esta batalla.
-          const goblinInThisBattle = JSON.parse(JSON.stringify(GOBLIN_SCOUT_BLUEPRINT));
-          return goblinInThisBattle;
+        function generarBotin() {
+          // Se crea una copia única para el inventario del jugador.
+          const botinLobo = JSON.parse(JSON.stringify(PIEL_LOBO_BLUEPRINT));
+          return botinLobo;
         }
         ```
-    -   **Función:** Cada monstruo en una batalla, cada NPC en una ciudad, y cada ítem en el inventario del jugador es una **instancia independiente**.
-    -   **Beneficio (Contención de Corrupción):** Si un hechizo extraño o un bug en la `zona_bosque_oscuro` corrompe la instancia `goblinInThisBattle` (ej. pone su HP en `null`), el `GOBLIN_SCOUT_BLUEPRINT` original y cualquier otro goblin en otras zonas permanecen completamente a salvo. El error muere con esa instancia.
+    -   **Función:** Cada monstruo en una batalla, cada NPC en una ciudad, y cada ítem en el inventario del jugador (sea una espada, una poción o un trozo de cuero) es una **instancia independiente**.
+    -   **Beneficio (Contención de Corrupción):** Si un hechizo extraño o un bug corrompe una instancia de un objeto, el plano original y cualquier otra instancia de ese mismo objeto en otras partes del mundo permanecen completamente a salvo. El error muere con esa instancia.
 
 ---
 
