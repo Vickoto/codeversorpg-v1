@@ -5,7 +5,7 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 ---
 
 ### **Fase I: El Núcleo del Mundo y del Héroe**
-- [x] **1. Forjar la Mitología:** Crear el lore fundamental. Definir la historia del Codeverso, el `Ritual de Invocación`, la `Reina-Oráculo` y el `Lord de la Ofuscación`.
+- [x] **1. Forjar la Mitología:** Crear el lore fundamental.
 - [x] **2. Diseño del Bestiario Inicial:** Crear una lista inicial de monstruos para la primera zona.
 - [ ] **3. La Lógica del Botín:** Establecer las tablas de drop para los monstruos iniciales y sus probabilidades.
 
@@ -17,9 +17,10 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 ### **Fase III: La Aventura y la Progresión**
 - [ ] **7. Las Misiones de Clase:** Diseñar las misiones para la especialización de clase, disponibles al nivel 10.
 - [ ] **8. El Mundo Interactivo:** Crear los sistemas para NPCs, diálogos con opciones y tiendas.
-- [ ] **9. La Arena de Ecos (PvP Asíncrono):** Construir la arena para combates contra "sombras" de otros jugadores.
-- [ ] **10. El Bestiario del Cronista:** Crear una sección en el Hub para visualizar los monstruos descubiertos, con su lore e ilustraciones.
+- [ ] **9. El Sistema de Compañeros del Gremio:** Implementar la contratación de hasta 2 mercenarios NPC controlados por IA, que suben de nivel con el jugador y se equipan automáticamente.
+- [ ] **10. La Arena de Ecos (PvP Asíncrono):** Construir la arena para combates contra "sombras" de otros jugadores.
+- [ ] **11. El Bestiario del Cronista:** Crear una sección en el Hub para visualizar los monstruos descubiertos, con su lore e ilustraciones.
 
 ### **Fase IV: El Futuro del Codeverso (Expansiones)**
-- [ ] **11. El Abismo del Algoritmo:** Diseñar el concepto para una mazmorra infinita generada proceduralmente.
-- [ ] **12. Mascotas de Código:** Diseñar el sistema de compañeros coleccionables basados en conceptos de programación.
+- [ ] **12. El Abismo del Algoritmo:** Diseñar el concepto para una mazmorra infinita generada proceduralmente.
+- [ ] **13. Mascotas de Código:** Diseñar el sistema de compañeros coleccionables basados en conceptos de programación.
