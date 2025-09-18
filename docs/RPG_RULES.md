@@ -23,5 +23,13 @@ Arquitecto, este documento es la piedra angular de la lógica que gobierna los a
     - **Armas de Una Mano / Escudos:** Si un aventurero equipa un arma de una mano o un escudo, cualquier arma a dos manos que tuviera equipada se desequipará automáticamente y se moverá a la reserva.
 - **Impacto:** Obliga al jugador a tomar decisiones tácticas significativas sobre su estilo de combate: ¿maximizar el daño con un arma a dos manos o buscar un balance entre ofensa y defensa con un arma y escudo?
 
+### 1.3. Regla del Linaje de Clase (Novato vs. Avanzado)
+
+- **Principio:** El equipo es un reflejo de la experiencia y el entrenamiento de un aventurero. Un novato no puede manejar la complejidad de un artefacto de maestro, y un maestro ha trascendido la necesidad de herramientas de aprendizaje.
+- **Implementación:**
+    - **Equipo de Novato:** Solo puede ser equipado por personajes de la clase "Novato".
+    - **Equipo Avanzado:** Solo puede ser equipado por personajes que hayan elegido una clase especializada (Guerrero, Mago, etc.). Un personaje de clase "Novato" no podrá equipar estos objetos, incluso si cumple los requisitos de nivel.
+- **Impacto:** Crea un muro de progresión claro y significativo. Subir de clase no solo desbloquea habilidades, sino también el acceso a un nuevo arsenal de poder, haciendo que la especialización sea un momento crucial y emocionante en el viaje del jugador.
+
 ---
 *En espera de la directiva del Arquitecto para nuevas propuestas.*
