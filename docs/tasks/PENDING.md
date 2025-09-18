@@ -5,8 +5,8 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 ---
 
 ### **Fase I: El Núcleo del Mundo y del Héroe**
-- [ ] **1. Forjar la Mitología:** Crear el lore fundamental. Definir la historia del Codeverso, el `Ritual de Invocación`, la `Reina-Oráculo` y el `Lord de la Ofuscación`.
-- [ ] **2. Diseño del Bestiario Inicial:** Crear una lista inicial de monstruos para la primera zona.
+- [x] **1. Forjar la Mitología:** Crear el lore fundamental. Definir la historia del Codeverso, el `Ritual de Invocación`, la `Reina-Oráculo` y el `Lord de la Ofuscación`.
+- [x] **2. Diseño del Bestiario Inicial:** Crear una lista inicial de monstruos para la primera zona.
 - [ ] **3. La Lógica del Botín:** Establecer las tablas de drop para los monstruos iniciales y sus probabilidades.
 
 ### **Fase II: Las Mecánicas Fundamentales del Juego**
@@ -23,4 +23,3 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 ### **Fase IV: El Futuro del Codeverso (Expansiones)**
 - [ ] **11. El Abismo del Algoritmo:** Diseñar el concepto para una mazmorra infinita generada proceduralmente.
 - [ ] **12. Mascotas de Código:** Diseñar el sistema de compañeros coleccionables basados en conceptos de programación.
-
