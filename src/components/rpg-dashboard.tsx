@@ -216,8 +216,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             setTrainingBattleState(JSON.parse(savedTrainingBattleState));
         }
     } else {
-        sessionStorage.removeItem('trainingPersonaje');
-        sessionStorage.removeItem('trainingBattleState');
+        // Clear session storage when not in training mode to ensure a fresh start next time
+        // sessionStorage.removeItem('trainingPersonaje');
+        // sessionStorage.removeItem('trainingBattleState');
     }
   }, [isTrainingMode, personaje, updateAndRecalculate]);
 
@@ -614,12 +615,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     if (result.result === 'win') {
         const xpGained = 50;
         const codexGained = Math.floor(Math.random() * 16) + 10;
-        const loot: (InventoryItem | EquipmentItem)[] = [];
-
-        // Guaranteed drops for training
-        loot.push({ ...POCION_CURACION_PEQUENA, cantidad: 1 });
-        loot.push({ ...PIEL_LOBO, cantidad: 1 });
-        loot.push({ ...NOVICE_DAGGER, id: `loot-${crypto.randomUUID()}`});
+        
+        const loot: (InventoryItem | EquipmentItem)[] = [
+            { ...POCION_CURACION_PEQUENA, cantidad: 1 },
+            { ...PIEL_LOBO, cantidad: 1 },
+            { ...NOVICE_DAGGER, id: `loot-${crypto.randomUUID()}`},
+        ];
         
         const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMERA_VICTORIA.id);
         
@@ -681,9 +682,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
          });
          toast({ variant: "destructive", title: "Has sido derrotado", description: isTrainingMode ? "Tus puntos de vida han sido restaurados completamente." : "Tus puntos de vida han sido restaurados parcialmente." });
     }
-     if (isTrainingMode) {
-        setTrainingBattleState(prev => ({ ...prev, winner: result.result }));
-    }
   }, [activePersonaje, updatePersonaje, isTrainingMode, toast, recalculateStats]);
   
   if (isLoading || !activePersonaje) {
@@ -716,7 +714,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                   personaje={activePersonaje} 
                   battleState={activeBattleState}
                   setBattleState={setTrainingBattleState}
-                  onBattleEnd={handleBattleEnd} 
+                  onBattleEnd={handleBattleEnd}
+                  onPlayerTakeDamage={handlePlayerTakeDamage}
                   isTrainingMode={isTrainingMode}
                 />
             </div>
@@ -786,5 +785,3 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </>
   );
 }
-
-

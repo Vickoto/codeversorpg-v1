@@ -4,7 +4,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { Swords, Shield, Backpack, Dices, Bot, BarChart3, CircleOff } from 'lucide-react';
+import { Swords, Shield, Backpack, Dices, Bot, BarChart3, CircleOff, ArrowLeft } from 'lucide-react';
 import type { Player, Enemy, BattleLogEntry, Personaje, InventoryItem, BattleResult, BattleRewards, EquipmentItem, EquipmentBonuses } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,6 +28,7 @@ type BattleArenaProps = {
     winner: 'player' | 'enemy' | null;
   }>>;
   onBattleEnd: (result: BattleResult) => void;
+  onPlayerTakeDamage: (damage: number) => void;
   isTrainingMode: boolean;
 };
 
@@ -87,6 +88,7 @@ export function BattleArena({
     battleState,
     setBattleState,
     onBattleEnd, 
+    onPlayerTakeDamage,
     isTrainingMode,
 }: BattleArenaProps) {
   const { enemy, battleLog, winner } = battleState;
@@ -134,6 +136,7 @@ export function BattleArena({
 
     if (newEnemyHp <= 0) {
       addLog(`> ¡Has derrotado a ${enemy.name}! ¡VICTORIA!`);
+      setBattleState(prev => ({ ...prev, winner: 'player' }));
       onBattleEnd({ result: 'win' });
     } else {
       setIsPlayerTurn(false);
@@ -157,24 +160,23 @@ export function BattleArena({
   useEffect(() => {
     if (!isPlayerTurn && !winner && enemy && personaje) {
       const enemyTurnTimeout = setTimeout(() => {
-        const damage = 1;
+        const damage = 10;
         addLog(`> ${enemy.name} te ataca e inflige ${damage} de daño.`);
-        // Note: This only works because we assume parent component handles HP update.
-        // For a more robust system, a callback `onPlayerTakeDamage` would be better.
-        // For now, let's just trigger the visual effect.
+        onPlayerTakeDamage(damage);
         triggerShake('player');
         setIsPlayerTurn(true);
       }, 1500);
       return () => clearTimeout(enemyTurnTimeout);
     }
-  }, [isPlayerTurn, winner, enemy, personaje, addLog]);
+  }, [isPlayerTurn, winner, enemy, personaje, addLog, onPlayerTakeDamage]);
 
   useEffect(() => {
     if (personaje.statsDerivadas.hpActual <= 0 && !winner) {
         addLog('> Has sido derrotado. Fin del juego.');
+        setBattleState(prev => ({ ...prev, winner: 'enemy' }));
         onBattleEnd({result: 'lose'});
     }
-  }, [personaje.statsDerivadas.hpActual, onBattleEnd, winner, addLog]);
+  }, [personaje.statsDerivadas.hpActual, onBattleEnd, winner, addLog, setBattleState]);
 
   if (!enemy) {
     return (
@@ -202,6 +204,8 @@ export function BattleArena({
       imageHint: personaje.imageHint,
   };
 
+  const inventoryLink = isTrainingMode ? "/training/inventory" : "/inventory";
+  const equipmentLink = isTrainingMode ? "/training/equipment" : "/equipment";
 
   return (
     <Card className="h-full flex flex-col bg-black/30 backdrop-blur-sm border-white/10">
@@ -219,7 +223,7 @@ export function BattleArena({
                         Ver Estrategia del Enemigo
                     </Button>
                 </CollapsibleTrigger>
-                <CollapsibleContent className='md:block'>
+                <CollapsibleContent className='hidden md:block'>
                     <Card className="bg-secondary/20 p-2 overflow-y-auto">
                         <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Bot className="text-accent size-3" /> Estrategia</h4>
                         <div className="space-y-1 my-2">
@@ -232,7 +236,7 @@ export function BattleArena({
                 </CollapsibleContent>
             </Collapsible>
 
-          <Card className="flex-grow md:col-span-3 bg-secondary/20 p-2 flex flex-col min-h-0 h-48 md:h-auto">
+          <Card className="flex-grow flex flex-col min-h-0 bg-secondary/20 p-2 h-48 md:h-auto">
             <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-1 flex-shrink-0">Registro de Combate</h4>
             <ScrollArea className="flex-grow">
               <div className="p-1 space-y-1">
@@ -246,12 +250,12 @@ export function BattleArena({
       <CardFooter className="p-2 border-t border-border mt-auto">
         {winner ? (
             <div className='w-full grid grid-cols-1 md:grid-cols-3 gap-2'>
-                 <Link href={isTrainingMode ? "/training/inventory" : "/inventory"} passHref>
+                 <Link href={inventoryLink} passHref>
                     <Button variant="secondary" className='w-full'>
                         <Backpack className="mr-2" /> Inventario
                     </Button>
                 </Link>
-                <Link href={isTrainingMode ? "/training/equipment" : "/equipment"} passHref>
+                <Link href={equipmentLink} passHref>
                     <Button variant="secondary" className='w-full'>
                         <BarChart3 className="mr-2" /> Equipamiento
                     </Button>
@@ -266,12 +270,12 @@ export function BattleArena({
                 <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
                 <Shield className="mr-2" /> Defender
                 </Button>
-                 <Link href={isTrainingMode ? "/training/inventory" : "/inventory"} passHref>
+                 <Link href={inventoryLink} passHref>
                     <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
                         <Backpack className="mr-2" /> Inventario
                     </Button>
                 </Link>
-                 <Link href={isTrainingMode ? "/training/equipment" : "/equipment"} passHref>
+                 <Link href={equipmentLink} passHref>
                     <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
                         <BarChart3 className="mr-2" /> Equipamiento
                     </Button>
@@ -282,4 +286,3 @@ export function BattleArena({
     </Card>
   );
 }
-
