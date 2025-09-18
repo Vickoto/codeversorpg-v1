@@ -3,40 +3,82 @@
 import { EncounterGenerator } from '@/components/encounter-generator';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Bot } from 'lucide-react';
+import { Bot, Package, Swords } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import type { GenerateChallangeMoodOutput } from '@/ai/schemas';
+import { Button } from '@/components/ui/button';
+import { NOVICE_DAGGER, NoviceGear } from '@/lib/data/items/equipment';
+import type { BattleResult } from '@/lib/types';
+
 
 export default function TrainingPage() {
     const router = useRouter();
 
     const handleEncounterGenerated = (encounterData: GenerateChallangeMoodOutput) => {
-        // La IA responde con características, nosotros construimos el objeto Enemigo completo.
         const enemyMaxHp = 50 + encounterData.specialCharacteristics.length * 10;
         const newEnemy = {
           ...encounterData,
-          id: crypto.randomUUID(), // ID único para esta instancia de batalla
+          id: crypto.randomUUID(),
           name: encounterData.enemyType,
           hp: enemyMaxHp,
           maxHp: enemyMaxHp,
           avatarUrl: `https://picsum.photos/seed/${encodeURIComponent(encounterData.enemyType)}/400/400`,
-          imageHint: "robot monster", // Placeholder, podría venir de la IA en el futuro
+          imageHint: "robot monster",
+          battleRewards: { // Botín para enemigos de IA
+            xpGained: 50,
+            codexGained: 20,
+            loot: [
+                {...NOVICE_DAGGER}, // Aseguramos que la daga de IA también tenga el ID correcto
+            ]
+          }
         };
         
-        // Estado inicial de la batalla
         const battleState = {
             enemy: newEnemy,
             winner: null,
             battleLog: [{ id: crypto.randomUUID(), message: `¡Un ${newEnemy.enemyType} (${newEnemy.enemyMood}) salvaje apareció!` }],
         };
 
-        // Guardamos todo en sessionStorage para que la página /battle pueda leerlo
         sessionStorage.setItem('trainingBattleState', JSON.stringify(battleState));
-        sessionStorage.removeItem('trainingPersonaje'); // Limpiamos datos de personaje de simulaciones anteriores
+        sessionStorage.removeItem('trainingPersonaje'); 
         
-        // Redirigimos a la página de batalla
         router.push('/battle');
     };
+
+    const handleSummonLootPinata = () => {
+        const lootPinata = {
+            id: 'loot-pinata-01',
+            name: 'Maniquí de Botín',
+            enemyType: 'Maniquí de Botín',
+            enemyMood: 'Inerte',
+            specialCharacteristics: ['Suelta mucho botín al ser derrotado.'],
+            suggestedStrategy: 'Golpéalo hasta que se rompa.',
+            hp: 1,
+            maxHp: 1,
+            avatarUrl: `https://picsum.photos/seed/loot-pinata/400/400`,
+            imageHint: "training dummy",
+            battleRewards: {
+                xpGained: 1,
+                codexGained: 1,
+                loot: [
+                    ...NoviceGear, // Todo el equipo de novato
+                    {...NOVICE_DAGGER}, // Un duplicado explícito
+                    {...NOVICE_DAGGER}, // Otro duplicado explícito
+                ]
+            }
+        };
+
+        const battleState = {
+            enemy: lootPinata,
+            winner: null,
+            battleLog: [{ id: crypto.randomUUID(), message: `¡Has invocado un ${lootPinata.name}!` }],
+        };
+
+        sessionStorage.setItem('trainingBattleState', JSON.stringify(battleState));
+        sessionStorage.removeItem('trainingPersonaje');
+        router.push('/battle');
+    };
+
 
     return (
         <div className="container mx-auto flex justify-center items-center h-full">
@@ -44,7 +86,7 @@ export default function TrainingPage() {
                 <CardHeader>
                     <CardTitle className="text-3xl text-glow-primary">Arena de Entrenamiento</CardTitle>
                     <CardDescription>
-                        Invoca un enemigo de simulación para poner a prueba tus habilidades y equipamiento. Tu progreso en la simulación se borrará al cerrar la pestaña.
+                        Selecciona un método para iniciar una simulación de combate.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -55,7 +97,20 @@ export default function TrainingPage() {
                         El estado de la batalla y el personaje de entrenamiento son temporales.
                         </AlertDescription>
                     </Alert>
-                    <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
+                    
+                    <div className='space-y-2'>
+                        <p className='text-sm text-center text-muted-foreground'>Opción 1: Generación por IA</p>
+                        <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
+                    </div>
+
+                     <div className='space-y-2'>
+                        <p className='text-sm text-center text-muted-foreground'>Opción 2: Prueba de Botín</p>
+                        <Button onClick={handleSummonLootPinata} className='w-full' variant='outline'>
+                            <Package className='mr-2'/>
+                            Invocar Maniquí de Botín
+                        </Button>
+                    </div>
+
                 </CardContent>
             </Card>
         </div>

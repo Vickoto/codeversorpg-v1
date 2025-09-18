@@ -13,12 +13,19 @@ export type Player = {
   imageHint: string;
 };
 
+export type BattleRewards = {
+    xpGained: number;
+    codexGained: number;
+    loot: (InventoryItem | EquipmentItem)[];
+};
+
 export interface Enemy extends GenerateChallangeMoodOutput {
   id: string;
   hp: number;
   maxHp: number;
   avatarUrl: string;
   imageHint: string;
+  battleRewards?: BattleRewards;
 }
 
 export type BattleLogEntry = {
@@ -44,15 +51,8 @@ export type InventoryItem = {
     cantidad: number;
 };
 
-export type BattleRewards = {
-    xpGained: number;
-    codexGained: number;
-    loot: (InventoryItem | EquipmentItem)[];
-};
-
 export type BattleResult = {
   result: 'win' | 'lose';
-  rewards?: BattleRewards;
 };
 
 

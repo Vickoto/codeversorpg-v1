@@ -81,13 +81,11 @@ const getInitialPersonaje = (userId: string, displayName: string | null): Person
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const trainingCopy = getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre);
     
-    // Preserve identity
     trainingCopy.nombre = `${basePersonaje.nombre} (Simulación)`;
     trainingCopy.avatarUrl = basePersonaje.avatarUrl;
     trainingCopy.bannerUrl = basePersonaje.bannerUrl;
     trainingCopy.imageHint = basePersonaje.imageHint;
     
-    // Ensure inventory and equipment are pristine
     trainingCopy.inventario = { consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [] };
     trainingCopy.equipo = { cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null, arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null, capa: null, aretes: null };
     trainingCopy.codex = 0;
@@ -175,7 +173,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   const isTrainingMode = view === 'battle' || view.startsWith('training-');
   
-  // State for training mode
   const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
   const [trainingBattleState, setTrainingBattleState] = useState<{ enemy: Enemy | null; battleLog: BattleLogEntry[]; winner: 'player' | 'enemy' | null }>({
     enemy: null,
@@ -273,44 +270,43 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     return { sanitizedData, wasChanged };
   }, []);
 
-  // SESSION STORAGE LOGIC FOR TRAINING
   useEffect(() => {
     if (typeof window === 'undefined') return;
-
-    if (isTrainingMode) {
-        const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
-        const savedTrainingBattleState = sessionStorage.getItem('trainingBattleState');
-        
-        let currentPersonaje = trainingPersonaje;
-
-        if (savedTrainingPersonaje) {
-            currentPersonaje = JSON.parse(savedTrainingPersonaje);
-        } else if (personaje) { // If no training char, create one from main char
-            currentPersonaje = getEmptyTrainingPersonaje(personaje);
-        }
-
-        if (currentPersonaje) {
-             setTrainingPersonaje(updateAndRecalculate(currentPersonaje));
-        }
-
-        if (savedTrainingBattleState) {
-            setTrainingBattleState(JSON.parse(savedTrainingBattleState));
-        } else if (view === 'battle') {
-            router.replace('/training');
-        }
-    }
-  }, [isTrainingMode, view, personaje, router, updateAndRecalculate]);
   
-
+    if (isTrainingMode) {
+      const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
+      const savedTrainingBattleState = sessionStorage.getItem('trainingBattleState');
+  
+      let currentPersonaje = trainingPersonaje;
+  
+      if (savedTrainingPersonaje) {
+        currentPersonaje = JSON.parse(savedTrainingPersonaje);
+      } else if (personaje) {
+        currentPersonaje = getEmptyTrainingPersonaje(personaje);
+      }
+  
+      if (currentPersonaje) {
+        const { sanitizedData } = sanitizeAndCleanupInventory(currentPersonaje);
+        setTrainingPersonaje(updateAndRecalculate(sanitizedData));
+      }
+  
+      if (savedTrainingBattleState) {
+        setTrainingBattleState(JSON.parse(savedTrainingBattleState));
+      } else if (view === 'battle') {
+        router.replace('/training');
+      }
+    }
+  }, [isTrainingMode, view, personaje, router, updateAndRecalculate, sanitizeAndCleanupInventory, trainingPersonaje]);
+  
   useEffect(() => {
     if (isTrainingMode && trainingPersonaje) {
-        sessionStorage.setItem('trainingPersonaje', JSON.stringify(trainingPersonaje));
+      sessionStorage.setItem('trainingPersonaje', JSON.stringify(trainingPersonaje));
     }
   }, [isTrainingMode, trainingPersonaje]);
 
   useEffect(() => {
     if (isTrainingMode) {
-        sessionStorage.setItem('trainingBattleState', JSON.stringify(trainingBattleState));
+      sessionStorage.setItem('trainingBattleState', JSON.stringify(trainingBattleState));
     }
   }, [isTrainingMode, trainingBattleState]);
 
@@ -586,17 +582,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleBattleEnd = useCallback((result: BattleResult) => {
-    if (!activePersonaje) return;
+    if (!activePersonaje || !trainingBattleState.enemy) return;
 
     if (result.result === 'win') {
-        const xpGained = 50;
-        const codexGained = Math.floor(Math.random() * 16) + 10;
-        
-        const loot: (InventoryItem | EquipmentItem)[] = [
-            { ...POCION_CURACION_PEQUENA, cantidad: 1 },
-            { ...PIEL_LOBO, cantidad: 1 },
-            { ...NOVICE_DAGGER },
-        ];
+        const { xpGained, codexGained, loot } = trainingBattleState.enemy.battleRewards || { xpGained: 0, codexGained: 0, loot: []};
         
         const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMERA_VICTORIA.id);
         
@@ -622,20 +611,20 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             levelledUpP.codex += codexGained;
 
             loot.forEach(item => {
-                if ('stats' in item) { // Es un EquipmentItem
-                    levelledUpP.inventario.equipamiento.push(item as EquipmentItem);
-                } else { // Es un InventoryItem
-                    const category = item.id.startsWith('consumable') ? 'consumibles' : 'materiales';
-                    const existing = levelledUpP.inventario[category].find(i => i.id === item.id);
+                const itemCopy = JSON.parse(JSON.stringify(item));
+                if ('stats' in itemCopy) {
+                    levelledUpP.inventario.equipamiento.push(itemCopy as EquipmentItem);
+                } else {
+                    const category = itemCopy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
+                    const existing = levelledUpP.inventario[category].find(i => i.id === itemCopy.id);
                     if (existing) {
-                        existing.cantidad += (item as InventoryItem).cantidad;
+                        existing.cantidad += (itemCopy as InventoryItem).cantidad;
                     } else {
-                        levelledUpP.inventario[category].push(item as InventoryItem);
+                        levelledUpP.inventario[category].push(itemCopy as InventoryItem);
                     }
                 }
             });
             
-            // Sanitizar inventario después de añadir botín
             const { sanitizedData } = sanitizeAndCleanupInventory(levelledUpP);
             levelledUpP = sanitizedData;
 
@@ -646,8 +635,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             return levelledUpP;
         });
         
-        // Side effects after state update
-        toast({ title: "Recompensas Obtenidas", description: `+${xpGained} XP | +${codexGained} Codex` });
+        if (xpGained > 0 || codexGained > 0) {
+            toast({ title: "Recompensas Obtenidas", description: `+${xpGained} XP | +${codexGained} Codex` });
+        }
         loot.forEach(item => toast({ title: "Botín Encontrado", description: `Has obtenido: ${item.nombre}` }));
         if(leveledUp) {
             toast({ title: "¡Has Subido de Nivel!", description: `Alcanzaste el Nivel ${activePersonaje.nivel + 1}.` });
@@ -655,7 +645,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         if (!hasAchievement && !isTrainingMode) {
             toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMERA_VICTORIA.descripcion });
         }
-
 
     } else { // LOSE
          updatePersonaje(p => {
@@ -665,7 +654,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
          });
          toast({ variant: "destructive", title: "Has sido derrotado", description: isTrainingMode ? "Tus puntos de vida han sido restaurados completamente." : "Tus puntos de vida han sido restaurados parcialmente." });
     }
-  }, [activePersonaje, updatePersonaje, isTrainingMode, toast, recalculateStats, sanitizeAndCleanupInventory]);
+  }, [activePersonaje, updatePersonaje, isTrainingMode, toast, recalculateStats, sanitizeAndCleanupInventory, trainingBattleState.enemy]);
   
   if (isLoading || !activePersonaje) {
      return (
