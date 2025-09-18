@@ -769,23 +769,29 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     });
   };
   
-  const handleDeleteItem = (itemId: string) => {
+  const handleDeleteItem = (itemId: string, quantity: number) => {
     updatePersonajeState(p => {
-        const itemIndexToDelete = p.inventario.otro.findIndex(item => item.id === itemId);
-        if(itemIndexToDelete === -1) return p;
-
-        const itemToDelete = p.inventario.otro[itemIndexToDelete];
-        
         const newOtro = [...p.inventario.otro];
-        newOtro.splice(itemIndexToDelete, 1);
+        let itemsRemovedCount = 0;
+        const itemsToKeep = [];
+        const itemToDelete = newOtro.find(item => item.id === itemId);
+        if (!itemToDelete) return p;
+
+        for (const item of newOtro) {
+            if (item.id === itemId && itemsRemovedCount < quantity) {
+                itemsRemovedCount++;
+            } else {
+                itemsToKeep.push(item);
+            }
+        }
         
-        toast({ title: 'Objeto Destruido', description: `Has destruido ${itemToDelete.nombre}.` });
+        toast({ title: 'Ítems Destruidos', description: `Has destruido ${itemsRemovedCount} x ${itemToDelete.nombre}.` });
         
         return {
             ...p,
             inventario: {
                 ...p.inventario,
-                otro: newOtro,
+                otro: itemsToKeep,
             }
         };
     });
