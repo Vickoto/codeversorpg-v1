@@ -8,12 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { ArrowLeft } from 'lucide-react';
-
-// Datos simulados
-const npc = {
-    name: 'Princesa Elara',
-    avatar: 'https://picsum.photos/seed/elara/150/150',
-};
+import { PRINCESS_ELARA as npc } from '@/lib/data/npcs/prologue/elara';
 
 const conversation = {
     start: {
@@ -69,7 +64,7 @@ export function DialogueSystem() {
         <div className="w-full max-w-4xl">
             <Card className="bg-black/30 backdrop-blur-sm border-white/10">
                 <CardHeader className="flex flex-row items-center gap-4">
-                    <Image src={npc.avatar} alt={npc.name} width={80} height={80} className="rounded-full border-2 border-primary" data-ai-hint="fantasy princess" />
+                    <Image src={npc.avatarUrl} alt={npc.name} width={80} height={80} className="rounded-full border-2 border-primary" data-ai-hint={npc.imageHint} />
                     <div>
                         <CardTitle className="text-2xl text-glow-primary">{npc.name}</CardTitle>
                     </div>

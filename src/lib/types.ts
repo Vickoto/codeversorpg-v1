@@ -1,5 +1,6 @@
 
 
+
 export type Player = {
   name: string;
   level: number;
@@ -30,6 +31,13 @@ export interface Enemy {
   imageHint: string;
   battleRewards?: BattleRewards;
 }
+
+export type NPC = {
+    id: string;
+    name: string;
+    avatarUrl: string;
+    imageHint: string;
+};
 
 export type BattleLogEntry = {
   id: string;
