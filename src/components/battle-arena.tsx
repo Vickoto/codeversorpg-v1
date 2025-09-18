@@ -186,7 +186,7 @@ export function BattleArena({
                         </CollapsibleContent>
                     </Collapsible>
 
-                <Card className="flex-grow flex flex-col min-h-0 bg-secondary/20 p-2">
+                <Card className="h-48 bg-secondary/20 p-2 flex flex-col min-h-0">
                     <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-1 flex-shrink-0">Registro de Combate</h4>
                     <ScrollArea className="flex-grow">
                     <div className="p-1 space-y-1">
