@@ -18,7 +18,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Avance de Nivel (1-4):** Por cada nivel que suba el personaje antes de la especialización, todas sus estadísticas base aumentan en **+1**.
 
 ### 1.3. Especialización de Clase
-- **Requisito:** Al alcanzar el **Nivel 5**, el jugador desbloquea la posibilidad de especializarse.
+- **Requisito:** Al alcanzar el **Nivel 10**, el jugador desbloquea la posibilidad de especializarse.
 - **Elección:** El jugador podrá elegir entre **5 clases avanzadas**:
     1.  **Guerrero:** Maestro del combate cuerpo a cuerpo (Fuerza/Vitalidad).
     2.  **Mago:** Erudito arcano que domina los elementos (Inteligencia).
@@ -67,22 +67,26 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Capitales:** Cada continente principal albergará una gran ciudad capital, que funcionará como un centro neurálgico para los jugadores (ej. Code Rune y Sintaxis).
 - **Continentes Menores:** Existirán **10 continentes más pequeños**, con sus propios pueblos, ciudades y secretos por descubrir.
 
-### 3.2. Sistema de Viaje
+### 3.2. Sistema de Viaje y Progresión de Zonas
 - **Viaje Rápido:** Los jugadores podrán viajar rápidamente entre las ciudades descubiertas a través de una red de monturas especiales: **Grifos** en un continente y **Dragones** en el otro. Este sistema se desbloqueará progresivamente a medida que avancen en la historia principal.
-- **Mapa del Mundo:** Existirá un mapa visual que mostrará las rutas entre zonas. Indicará los prerrequisitos para viajar, como "derrotar a los monstruos de la Frontera del Terror para acceder al Bosque Negro".
-- **Movimiento entre Zonas:**
+- **Mapa del Mundo:** Existirá un mapa visual que mostrará las rutas entre zonas como una red de nodos. Indicará los prerrequisitos para viajar, como "derrotar al Guardián de la Frontera del Terror para acceder al Bosque Negro".
+- **Movimiento entre Nodos (Protocolo de Avance):**
     - El avance se basará en una **tirada de dados simulada (1-3 pasos)**, más los bonos por el atributo CON.
-    - Cada zona requerirá un número acumulado de pasos para ser cruzada (ej. 7 pasos).
-    - Si el jugador no logra los pasos necesarios en una tirada, se enfrentará a un combate con monstruos de la zona.
-    - Una vez que una zona ha sido superada por primera vez, el jugador podrá elegir entre atravesarla instantáneamente o volver a jugar el sistema de pasos para ganar más experiencia (farmear).
+    - Cada ruta entre nodos requerirá un número acumulado de pasos para ser cruzada (ej. 7 pasos). Esta distancia está diseñada para permitir al jugador ganar la experiencia y recursos necesarios para el siguiente desafío.
+    - Si el jugador no logra los pasos necesarios en una tirada, se enfrentará a un combate con monstruos de la zona (encuentro aleatorio).
+    - Una vez que una ruta ha sido superada por primera vez, el jugador podrá elegir entre atravesarla instantáneamente o volver a jugar el sistema de pasos para ganar más experiencia (farmear).
 
-### 3.3. Encuentros Aleatorios: Cofres del Tesoro
+### 3.3. Jefes y Estructura de Progresión
+- **Miniboss de Zona:** Cada zona o ruta importante culminará con un enfrentamiento contra un **miniboss**. Derrotar a este guardián es necesario para desbloquear el siguiente nodo o ruta en el mapa.
+- **Jefe de Capítulo:** Un conjunto de zonas constituye un "Capítulo" de la historia. Para avanzar al siguiente capítulo, el jugador deberá derrotar a un **Jefe de Capítulo**, un enemigo significativamente más poderoso que el resto, que pondrá a prueba todo lo aprendido.
+
+### 3.4. Encuentros Aleatorios: Cofres del Tesoro
 - **Aparición:** Al viajar por el mapa, existe la posibilidad de encontrar un cofre del tesoro. Esto se determinará tras un número aleatorio de **pasos (entre 3 y 30)**.
 - **Reinicio del Contador:** Una vez que se encuentra un cofre, el contador de pasos para el siguiente cofre se reinicia con un nuevo valor aleatorio.
 - **Recompensas Escalables:** Los cofres contendrán **Mapples** y un **ítem de rango aleatorio**. La calidad y cantidad de estas recompensas aumentará en función del número de pasos que se necesitaron para encontrar el cofre (a más pasos, mejor botín).
 - **Comerciabilidad:** Todos los ítems obtenidos de los cofres son comerciables y pueden ser vendidos a los NPCs.
 
-### 3.4. Ciudades y Pueblos
+### 3.5. Ciudades y Pueblos
 - **NPCs (Personajes No Jugadores):** Los pueblos y ciudades estarán poblados por NPCs. Personajes clave como los **Taberneros** proporcionarán rumores e información sobre las misiones locales.
 - **Tablón de Anuncios:** Las tabernas contendrán un tablón con **1 misión principal** y **3 misiones secundarias** relacionadas con la trama de esa zona.
 - **Requisitos de Nivel:** Las diferentes zonas y sus ciudades tendrán un nivel mínimo requerido para poder acceder, garantizando una progresión natural y evitando que los jugadores entren en áreas demasiado peligrosas prematuramente.
@@ -91,7 +95,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Armería (Tienda):** Venderá armas y armaduras. El inventario se desbloqueará según el nivel del personaje y tendrá equipo restringido por clase y equipo universal.
 - **Refinador (NPC):** Un PNJ que podrá mejorar el equipo a cambio de Mapples y con un requisito de nivel.
 
-### 3.5. Sistema de Muerte
+### 3.6. Sistema de Muerte
 - El daño por turno de estados como "Veneno" o "Quemadura" se aplicará con cada "paso" en el mapa de viaje.
 - Si el HP del jugador llega a cero, perderá un pequeño porcentaje de XP (escalado por nivel) y reaparecerá en la última iglesia visitada.
 
@@ -128,8 +132,8 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Límite de Nivel Inicial:** El nivel máximo inicial será **70**.
 - **Ganancia de XP:**
     - **Monstruos:** Otorgan XP base según su nivel (ej. Lv 1 = 3 XP, Lv 2 = 6 XP).
-    - **Mini-Jefes:** Otorgan el doble de XP que un monstruo normal de su nivel.
-    - **Jefes:** Otorgan una cantidad significativamente mayor de XP. Los jefes de zona/mazmorra tendrán un nivel 2-3 niveles superior al de la zona.
+    - **Minibosses de Zona:** Otorgan el doble de XP que un monstruo normal de su nivel.
+    - **Jefes de Capítulo:** Otorgan una cantidad significativamente mayor de XP.
     - **Misiones:** Otorgan cantidades fijas de XP al ser completadas.
 
 ### 5.2. Sistema de Puntos de Poder (PP)
@@ -268,4 +272,4 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
 - **Ejemplo:** Encuentras una "Armadura de Placas con 2 ranuras". Puedes engarzar una "Gema de Vitalidad" (`+10 VIT`) y una "Runa de Fuego" (`+5 Resistencia al Fuego`).
 - **Impacto:** Ofrece un nivel de personalización de equipo muy profundo, permitiendo a los jugadores adaptar su armamento a desafíos específicos.
 
-    
+  
