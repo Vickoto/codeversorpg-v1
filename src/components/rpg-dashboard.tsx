@@ -3,7 +3,6 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { Player, Enemy, Personaje, EquipmentItem, EquipmentBonuses, RecalculatedStats, InventoryItem, BattleResult, BattleRewards, BattleLogEntry } from '@/lib/types';
-import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
@@ -271,7 +270,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             battleRewards: {
                 xpGained: 1,
                 codexGained: 1,
-                loot: [ ...NoviceGear, ...NoviceGear ]
+                loot: [
+                    ...JSON.parse(JSON.stringify(NoviceGear)),
+                    ...JSON.parse(JSON.stringify(NoviceGear))
+                ]
             }
         };
 
@@ -596,7 +598,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     } else {
       setTrainingBattleState(prev => ({...prev, enemy: { ...prev.enemy!, hp: newEnemyHp }, isPlayerTurn: false }));
     }
-  }, [trainingBattleState, activePersonaje, addBattleLog]);
+  }, [trainingBattleState, activePersonaje, addBattleLog, handleBattleEnd]);
 
   const handlePlayerDefend = () => {
     if (!trainingBattleState.isPlayerTurn || !trainingBattleState.enemy || trainingBattleState.winner) return;
@@ -639,9 +641,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             p_copy.codex += codexGained;
 
             const existingEquipIds = new Set([
-              ...p_copy.inventario.equipamiento.map(item => item.id),
-              ...p_copy.inventario.otro.map(item => item.id),
-              ...Object.values(p_copy.equipo).filter(Boolean).map(item => item!.id)
+              ...p_copy.inventario.equipamiento.map((item: EquipmentItem) => item.id),
+              ...p_copy.inventario.otro.map((item: EquipmentItem) => item.id),
+              ...Object.values(p_copy.equipo).filter(Boolean).map((item: any) => item!.id)
             ]);
 
             loot.forEach(item => {
@@ -651,7 +653,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                         p_copy.inventario.otro.push(itemCopy as EquipmentItem);
                     } else {
                         p_copy.inventario.equipamiento.push(itemCopy as EquipmentItem);
-                        existingEquipIds.add(itemCopy.id);
+                        existingEquipIds.add(itemCopy.id); // Add to set to handle duplicates within the same loot drop
                     }
                 } else { // It's an InventoryItem (consumable/material)
                     const category = itemCopy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
@@ -795,3 +797,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   );
 }
 
+
+
+    
