@@ -357,7 +357,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         if (!playerData) {
           playerData = getInitialPersonaje(user.uid, user.displayName);
         } else {
-            // Only apply defaults for fields that might be missing
             const defaults = getInitialPersonaje(user.uid, user.displayName);
             playerData = { ...defaults, ...playerData };
         }
@@ -420,7 +419,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   useEffect(() => {
     if (view === 'battle' && personaje) {
-        const tempPersonaje = getEmptyTrainingPersonaje(personaje);
+        const savedPersonajeString = sessionStorage.getItem('trainingPersonaje');
+        let tempPersonaje;
+
+        if (savedPersonajeString) {
+            tempPersonaje = JSON.parse(savedPersonajeString);
+        } else {
+            tempPersonaje = getEmptyTrainingPersonaje(personaje);
+        }
         
         const lootPinata = {
             id: 'loot-pinata-01',
@@ -429,7 +435,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             enemyMood: 'Inerte',
             specialCharacteristics: ['Suelta mucho botín al ser derrotado.'],
             suggestedStrategy: 'Golpéalo hasta que se rompa.',
-            hp: 1, maxHp: 1,
+            hp: 100, maxHp: 100,
             avatarUrl: `https://picsum.photos/seed/loot-pinata/400/400`,
             imageHint: "training dummy",
             battleRewards: {
@@ -464,7 +470,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             setTrainingBattleState(JSON.parse(savedBattleState));
         }
     }
-  }, [view, personaje, updateAndRecalculate, router, isTrainingMode]);
+  }, [view, personaje, updateAndRecalculate, isTrainingMode]);
   
   useEffect(() => {
     if (isTrainingMode && trainingPersonaje) {
