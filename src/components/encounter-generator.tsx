@@ -8,7 +8,7 @@ import { BrainCircuit, Loader2 } from 'lucide-react';
 import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
 import { generateEncounter } from '@/app/actions';
 import { Button } from '@/components/ui/button';
-import { Form } from '@/components/ui/form';
+import { Form, FormField, FormItem, FormLabel, FormControl, FormDescription, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
@@ -42,11 +42,12 @@ export function EncounterGenerator({ onEncounterGenerated }: EncounterGeneratorP
     } else {
       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: result.error,
+        title: 'Error de la IA',
+        description: result.error || 'No se pudo generar el encuentro.',
       });
+      setIsGenerating(false); // Reset on error
     }
-    setIsGenerating(false);
+    // No reseteamos isGenerating a false en caso de éxito porque la página redirigirá.
   }
 
   return (
