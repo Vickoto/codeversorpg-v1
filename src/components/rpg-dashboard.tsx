@@ -162,61 +162,27 @@ const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     return { stats: newStatsDerivadas, bonuses };
 };
 
-export function RpgDashboard({ view }: RpgDashboardProps) {
-  const { user } = useAuth();
-  const { toast } = useToast();
-  const router = useRouter();
-  const [personaje, setPersonaje] = useState<Personaje | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [showIntro, setShowIntro] = useState(false);
-  const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
+const isValidEquipmentItem = (item: any): item is EquipmentItem => {
+    return item && typeof item === 'object' && 'id' in item && 'stats' in item && typeof item.stats === 'object';
+}
 
-  const isTrainingMode = view === 'battle' || view.startsWith('training-');
-  
-  const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
-  const [trainingBattleState, setTrainingBattleState] = useState<{ enemy: Enemy | null; battleLog: BattleLogEntry[]; winner: 'player' | 'enemy' | null, isPlayerTurn: boolean }>({
-    enemy: null,
-    battleLog: [],
-    winner: null,
-    isPlayerTurn: true,
-  });
-
-  const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
-  
-  const [equipmentBonuses, setEquipmentBonuses] = useState<EquipmentBonuses>({
-    fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
-  });
-
-  const updateAndRecalculate = useCallback((p: Personaje): Personaje => {
-    const { stats, bonuses } = recalculateStats(p);
-    setEquipmentBonuses(bonuses);
-    return { ...p, statsDerivadas: stats };
-  }, []);
-  
-  const sanitizeAndCleanupInventory = useCallback((playerData: Personaje): { sanitizedData: Personaje, wasChanged: boolean } => {
+const sanitizeAndCleanupInventory = useCallback((playerData: Personaje): { sanitizedData: Personaje, wasChanged: boolean } => {
     let wasChanged = false;
-    
     const sanitizedData = JSON.parse(JSON.stringify(playerData));
 
-    if (!sanitizedData.inventario) {
-        sanitizedData.inventario = { consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [] };
-        wasChanged = true;
-    }
-    if (!sanitizedData.inventario.equipamiento) {
-        sanitizedData.inventario.equipamiento = [];
-        wasChanged = true;
-    }
-    if (!sanitizedData.inventario.otro) {
-        sanitizedData.inventario.otro = [];
-        wasChanged = true;
-    }
-    if (!sanitizedData.inventario.consumibles) {
-        sanitizedData.inventario.consumibles = [];
-        wasChanged = true;
-    }
-     if (!sanitizedData.inventario.materiales) {
-        sanitizedData.inventario.materiales = [];
-        wasChanged = true;
+    // Ensure all inventory arrays exist and filter out invalid items.
+    const arraysToSanitize: (keyof Personaje['inventario'])[] = ['equipamiento', 'otro', 'consumibles', 'materiales'];
+    for (const key of arraysToSanitize) {
+        if (!Array.isArray(sanitizedData.inventario[key])) {
+            sanitizedData.inventario[key] = [];
+            wasChanged = true;
+        } else {
+            const originalCount = sanitizedData.inventario[key].length;
+            sanitizedData.inventario[key] = sanitizedData.inventario[key].filter(isValidEquipmentItem);
+            if (sanitizedData.inventario[key].length !== originalCount) {
+                wasChanged = true;
+            }
+        }
     }
     
     if (sanitizedData.haRecibidoEquipoNovato === undefined) {
@@ -250,6 +216,37 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
     
     return { sanitizedData, wasChanged };
+  }, []);
+
+export function RpgDashboard({ view }: RpgDashboardProps) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const router = useRouter();
+  const [personaje, setPersonaje] = useState<Personaje | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [showIntro, setShowIntro] = useState(false);
+  const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
+
+  const isTrainingMode = view === 'battle' || view.startsWith('training-');
+  
+  const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
+  const [trainingBattleState, setTrainingBattleState] = useState<{ enemy: Enemy | null; battleLog: BattleLogEntry[]; winner: 'player' | 'enemy' | null, isPlayerTurn: boolean }>({
+    enemy: null,
+    battleLog: [],
+    winner: null,
+    isPlayerTurn: true,
+  });
+
+  const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
+  
+  const [equipmentBonuses, setEquipmentBonuses] = useState<EquipmentBonuses>({
+    fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
+  });
+
+  const updateAndRecalculate = useCallback((p: Personaje): Personaje => {
+    const { stats, bonuses } = recalculateStats(p);
+    setEquipmentBonuses(bonuses);
+    return { ...p, statsDerivadas: stats };
   }, []);
   
   const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
@@ -421,10 +418,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   }, [trainingBattleState, activePersonaje, addBattleLog, handleBattleEnd]);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !personaje) return;
-
     if (view === 'battle') {
+        if (!personaje) return;
         const tempPersonaje = getEmptyTrainingPersonaje(personaje);
+        
         const lootPinata = {
             id: 'loot-pinata-01',
             name: 'Maniquí de Botín',
@@ -796,9 +793,3 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </>
   );
 }
-
-
-
-    
-
-    

@@ -5,7 +5,7 @@
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft } from 'lucide-react';
+import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -18,18 +18,36 @@ type InventoryHubProps = {
     isTrainingMode?: boolean;
 };
 
-const EquipmentListItem = ({ item }: { item: EquipmentItem }) => (
-    <div className="flex justify-between items-center p-2 rounded-md bg-secondary/20 hover:bg-secondary/40">
-        <div className="flex-grow">
-            <p className="font-semibold">{item.nombre}</p>
+const isValidEquipmentItem = (item: any): item is EquipmentItem => {
+    return item && typeof item === 'object' && 'id' in item && 'stats' in item && typeof item.stats === 'object';
+}
+
+const EquipmentListItem = ({ item }: { item: EquipmentItem }) => {
+    if (!isValidEquipmentItem(item)) {
+        return (
+            <div className="flex justify-between items-center p-2 rounded-md bg-destructive/20 text-destructive-foreground">
+                <div className="flex items-center gap-2">
+                    <AlertTriangle className="size-4" />
+                    <span>Dato de ítem corrupto</span>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex justify-between items-center p-2 rounded-md bg-secondary/20 hover:bg-secondary/40">
+            <div className="flex-grow">
+                <p className="font-semibold">{item.nombre}</p>
+            </div>
+            <div className="flex gap-1 flex-wrap justify-end">
+                {Object.entries(item.stats).map(([stat, value]) => (
+                    <Badge key={stat} variant="secondary" className="text-xs">{stat}: {value}</Badge>
+                ))}
+            </div>
         </div>
-        <div className="flex gap-1 flex-wrap justify-end">
-            {Object.entries(item.stats).map(([stat, value]) => (
-                <Badge key={stat} variant="secondary" className="text-xs">{stat}: {value}</Badge>
-            ))}
-        </div>
-    </div>
-);
+    );
+};
+
 
 const ConsumableListItem = ({ item, onUseItem }: { item: InventoryItem, onUseItem: (itemId: string) => void }) => (
     <div className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
@@ -128,7 +146,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainin
              {personaje.inventario.equipamiento.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
-                        {personaje.inventario.equipamiento.map(item => <EquipmentListItem key={item.id + Math.random()} item={item} />)}
+                        {personaje.inventario.equipamiento.map((item, index) => <EquipmentListItem key={`${item.id}-${index}`} item={item} />)}
                     </div>
                 </ScrollArea>
              ) : (
@@ -144,7 +162,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, isTrainin
              {personaje.inventario.otro.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
-                        {personaje.inventario.otro.map(item => <EquipmentListItem key={item.id + Math.random()} item={item} />)}
+                        {personaje.inventario.otro.map((item, index) => <EquipmentListItem key={`${item.id}-${index}`} item={item} />)}
                     </div>
                 </ScrollArea>
              ) : (
