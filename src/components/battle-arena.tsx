@@ -1,11 +1,9 @@
-
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { Swords, Shield, Backpack, Dices, Bot, BarChart3, CircleOff, ArrowLeft } from 'lucide-react';
-import type { Player, Enemy, BattleLogEntry, Personaje, InventoryItem, BattleResult, BattleRewards, EquipmentItem, EquipmentBonuses } from '@/lib/types';
+import { Swords, Shield, Backpack, Bot, BarChart3, ArrowLeft } from 'lucide-react';
+import type { Personaje, Enemy, BattleLogEntry, BattleResult } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -14,6 +12,8 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Alert, AlertTitle, AlertDescription } from './ui/alert';
 
 type BattleArenaProps = {
   personaje: Personaje;
@@ -95,6 +95,7 @@ export function BattleArena({
   const [isPlayerTurn, setIsPlayerTurn] = useState(true);
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);
+  const router = useRouter();
 
   const addLog = useCallback((message: string) => {
     setBattleState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
@@ -150,11 +151,9 @@ export function BattleArena({
   };
 
   const handleFinishSimulation = () => {
-    setBattleState({
-      enemy: null,
-      battleLog: [],
-      winner: null
-    });
+    sessionStorage.removeItem('trainingBattleState');
+    sessionStorage.removeItem('trainingPersonaje');
+    router.push('/training');
   };
 
   useEffect(() => {
@@ -182,14 +181,16 @@ export function BattleArena({
     return (
       <Card className="h-full flex flex-col items-center justify-center border-dashed border-primary/50 text-center bg-black/30 backdrop-blur-sm border-white/10">
         <CardHeader>
-          <CardTitle className="text-2xl text-glow-primary">Arena de Batalla</CardTitle>
-          <CardDescription>Esperando a un oponente...</CardDescription>
+          <CardTitle className="text-2xl text-glow-primary">Arena de Batalla Vacía</CardTitle>
+          <CardDescription>No hay ningún desafío activo.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Dices className="size-16 animate-pulse text-primary" />
-          <p className="mt-4 text-muted-foreground">
-            {isTrainingMode ? 'Usa el generador para invocar un enemigo de simulación.' : 'Usa el generador para invocar un enemigo.'}
-          </p>
+            <Link href="/training" passHref>
+                <Button>
+                    <ArrowLeft className="mr-2" />
+                    Volver al Generador
+                </Button>
+            </Link>
         </CardContent>
       </Card>
     );
@@ -208,81 +209,92 @@ export function BattleArena({
   const equipmentLink = isTrainingMode ? "/training/equipment" : "/equipment";
 
   return (
-    <Card className="h-full flex flex-col bg-black/30 backdrop-blur-sm border-white/10">
-      <CardContent className="p-2 md:p-4 flex-grow flex flex-col gap-2 min-h-0">
-        <div className="flex flex-col md:flex-row gap-2 items-center justify-around">
-          <CharacterCard character={playerForCard} isPlayer={true} shake={playerShake} />
-          <CharacterCard character={enemy} isPlayer={false} shake={enemyShake} />
-        </div>
-
-        <div className="flex flex-col gap-2 flex-grow min-h-0">
-            <Collapsible>
-                <CollapsibleTrigger asChild>
-                     <Button variant="outline" className="w-full md:hidden mb-2">
-                        <Bot className="mr-2" />
-                        Ver Estrategia del Enemigo
-                    </Button>
-                </CollapsibleTrigger>
-                <CollapsibleContent className='hidden md:block'>
-                    <Card className="bg-secondary/20 p-2 overflow-y-auto">
-                        <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Bot className="text-accent size-3" /> Estrategia</h4>
-                        <div className="space-y-1 my-2">
-                        {enemy.specialCharacteristics.map((char, i) => (
-                            <Badge key={i} variant="secondary" className="mr-1 mb-1 text-[10px] p-1 leading-none h-auto">{char}</Badge>
-                        ))}
-                        </div>
-                        <p className="text-[11px] text-muted-foreground">{enemy.suggestedStrategy}</p>
-                    </Card>
-                </CollapsibleContent>
-            </Collapsible>
-
-          <Card className="flex-grow flex flex-col min-h-0 bg-secondary/20 p-2 h-48 md:h-auto">
-            <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-1 flex-shrink-0">Registro de Combate</h4>
-            <ScrollArea className="flex-grow">
-              <div className="p-1 space-y-1">
-                {battleLog.map((entry) => <p key={entry.id} className="font-mono text-[11px] leading-tight">{entry.message}</p>)}
-              </div>
-            </ScrollArea>
-          </Card>
-        </div>
-      </CardContent>
-
-      <CardFooter className="p-2 border-t border-border mt-auto">
-        {winner ? (
-            <div className='w-full grid grid-cols-1 md:grid-cols-3 gap-2'>
-                 <Link href={inventoryLink} passHref>
-                    <Button variant="secondary" className='w-full'>
-                        <Backpack className="mr-2" /> Inventario
-                    </Button>
-                </Link>
-                <Link href={equipmentLink} passHref>
-                    <Button variant="secondary" className='w-full'>
-                        <BarChart3 className="mr-2" /> Equipamiento
-                    </Button>
-                </Link>
-                <Button className="w-full md:col-start-3" onClick={handleFinishSimulation}>Finalizar Simulación</Button>
-            </div>
-        ) : (
-            <div className='w-full grid grid-cols-2 gap-2'>
-                <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
-                <Swords className="mr-2" /> Atacar
-                </Button>
-                <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
-                <Shield className="mr-2" /> Defender
-                </Button>
-                 <Link href={inventoryLink} passHref>
-                    <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
-                        <Backpack className="mr-2" /> Inventario
-                    </Button>
-                </Link>
-                 <Link href={equipmentLink} passHref>
-                    <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
-                        <BarChart3 className="mr-2" /> Equipamiento
-                    </Button>
-                </Link>
-            </div>
+    <div className="w-full flex-grow flex flex-col">
+        {isTrainingMode && (
+            <Alert className="mb-4 border-primary/50 bg-primary/10">
+                <Bot className="h-4 w-4" />
+                <AlertTitle>Modo Simulación Activo</AlertTitle>
+                <AlertDescription>
+                Estás en una batalla de entrenamiento. El estado persistirá mientras la pestaña esté abierta.
+                </AlertDescription>
+            </Alert>
         )}
-        </CardFooter>
-    </Card>
+        <Card className="flex-grow flex flex-col bg-black/30 backdrop-blur-sm border-white/10">
+            <CardContent className="p-2 md:p-4 flex-grow flex flex-col gap-2 min-h-0">
+                <div className="flex flex-col md:flex-row gap-2 items-center justify-around">
+                <CharacterCard character={playerForCard} isPlayer={true} shake={playerShake} />
+                <CharacterCard character={enemy} isPlayer={false} shake={enemyShake} />
+                </div>
+
+                <div className="flex flex-col gap-2 flex-grow min-h-0">
+                    <Collapsible>
+                        <CollapsibleTrigger asChild>
+                            <Button variant="outline" className="w-full md:hidden mb-2">
+                                <Bot className="mr-2" />
+                                Ver Estrategia del Enemigo
+                            </Button>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className='hidden md:block'>
+                            <Card className="bg-secondary/20 p-2 overflow-y-auto">
+                                <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Bot className="text-accent size-3" /> Estrategia</h4>
+                                <div className="space-y-1 my-2">
+                                {enemy.specialCharacteristics.map((char, i) => (
+                                    <Badge key={i} variant="secondary" className="mr-1 mb-1 text-[10px] p-1 leading-none h-auto">{char}</Badge>
+                                ))}
+                                </div>
+                                <p className="text-[11px] text-muted-foreground">{enemy.suggestedStrategy}</p>
+                            </Card>
+                        </CollapsibleContent>
+                    </Collapsible>
+
+                <Card className="flex-grow flex flex-col min-h-0 bg-secondary/20 p-2 h-48 md:h-auto">
+                    <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-1 flex-shrink-0">Registro de Combate</h4>
+                    <ScrollArea className="flex-grow">
+                    <div className="p-1 space-y-1">
+                        {battleLog.map((entry) => <p key={entry.id} className="font-mono text-[11px] leading-tight">{entry.message}</p>)}
+                    </div>
+                    </ScrollArea>
+                </Card>
+                </div>
+            </CardContent>
+
+            <CardFooter className="p-2 border-t border-border mt-auto">
+                {winner ? (
+                    <div className='w-full grid grid-cols-1 md:grid-cols-3 gap-2'>
+                        <Link href={inventoryLink} passHref>
+                            <Button variant="secondary" className='w-full'>
+                                <Backpack className="mr-2" /> Inventario
+                            </Button>
+                        </Link>
+                        <Link href={equipmentLink} passHref>
+                            <Button variant="secondary" className='w-full'>
+                                <BarChart3 className="mr-2" /> Equipamiento
+                            </Button>
+                        </Link>
+                        <Button className="w-full md:col-start-3" onClick={handleFinishSimulation}>Finalizar Simulación</Button>
+                    </div>
+                ) : (
+                    <div className='w-full grid grid-cols-2 gap-2'>
+                        <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
+                        <Swords className="mr-2" /> Atacar
+                        </Button>
+                        <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
+                        <Shield className="mr-2" /> Defender
+                        </Button>
+                        <Link href={inventoryLink} passHref>
+                            <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
+                                <Backpack className="mr-2" /> Inventario
+                            </Button>
+                        </Link>
+                        <Link href={equipmentLink} passHref>
+                            <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
+                                <BarChart3 className="mr-2" /> Equipamiento
+                            </Button>
+                        </Link>
+                    </div>
+                )}
+                </CardFooter>
+        </Card>
+    </div>
   );
 }

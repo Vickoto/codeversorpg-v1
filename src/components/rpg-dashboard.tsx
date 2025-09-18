@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -7,7 +5,6 @@ import type { Player, Enemy, Personaje, EquipmentItem, EquipmentBonuses, Recalcu
 import type { GenerateChallangeMoodOutput } from '@/ai/flows/generate-challange-mood';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
-import { EncounterGenerator } from '@/components/encounter-generator';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
@@ -22,9 +19,8 @@ import { HIERBA_COMUN, PIEL_LOBO } from '@/lib/data/items/materials';
 import { GameIntroduction } from './game-introduction';
 import { AnimatePresence, motion } from 'framer-motion';
 import { WelcomeGuide } from './welcome-guide';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import { Bot } from 'lucide-react';
 import { NoviceGear, NOVICE_DAGGER } from '@/lib/data/items/equipment';
+import { useRouter } from 'next/navigation';
 
 const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseAtributos = {
@@ -101,7 +97,7 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
 
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training' | 'training-inventory' | 'training-equipment';
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment';
 }
 
 const recalculateStats = (personaje: Personaje): RecalculatedStats => {
@@ -171,12 +167,13 @@ const recalculateStats = (personaje: Personaje): RecalculatedStats => {
 export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
   const [personaje, setPersonaje] = useState<Personaje | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
 
-  const isTrainingMode = view.startsWith('training');
+  const isTrainingMode = view === 'battle' || view.startsWith('training-');
   
   // State for training mode
   const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
@@ -187,7 +184,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   });
 
   const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
-  const activeBattleState = isTrainingMode ? trainingBattleState : { enemy: null, battleLog: [], winner: null }; // Simplified for now
   
   const [equipmentBonuses, setEquipmentBonuses] = useState<EquipmentBonuses>({
     fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
@@ -279,26 +275,26 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   // SESSION STORAGE LOGIC FOR TRAINING
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !isTrainingMode) return;
   
-    if (isTrainingMode) {
-      const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
-      const savedTrainingBattleState = sessionStorage.getItem('trainingBattleState');
+    const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
+    const savedTrainingBattleState = sessionStorage.getItem('trainingBattleState');
   
-      if (savedTrainingPersonaje) {
+    if (savedTrainingPersonaje) {
         const parsed = JSON.parse(savedTrainingPersonaje);
         setTrainingPersonaje(updateAndRecalculate(parsed));
-      } else if (personaje) {
+    } else if (personaje) {
         const emptyTraining = getEmptyTrainingPersonaje(personaje);
         setTrainingPersonaje(updateAndRecalculate(emptyTraining));
-        sessionStorage.setItem('trainingPersonaje', JSON.stringify(emptyTraining));
-      }
-  
-      if (savedTrainingBattleState) {
-        setTrainingBattleState(JSON.parse(savedTrainingBattleState));
-      }
     }
-  }, [isTrainingMode, personaje]);
+  
+    if (savedTrainingBattleState) {
+        setTrainingBattleState(JSON.parse(savedTrainingBattleState));
+    } else if (view === 'battle') {
+        // If we land on battle page with no state, redirect to training hub
+        router.replace('/training');
+    }
+  }, [isTrainingMode, personaje, view, router, updateAndRecalculate]);
   
 
   useEffect(() => {
@@ -555,26 +551,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     });
   };
 
-
-  const handleEncounterGenerated = (encounterData: GenerateChallangeMoodOutput) => {
-    const enemyMaxHp = 50 + encounterData.specialCharacteristics.length * 10;
-    const newEnemy = {
-      ...encounterData,
-      id: crypto.randomUUID(),
-      name: encounterData.enemyType,
-      hp: enemyMaxHp,
-      maxHp: enemyMaxHp,
-      avatarUrl: `https://picsum.photos/seed/${encounterData.enemyType}/400/400`,
-      imageHint: "robot monster",
-    };
-    
-    setTrainingBattleState({
-        enemy: newEnemy,
-        winner: null,
-        battleLog: [{ id: crypto.randomUUID(), message: `¡Un ${newEnemy.enemyType} (${newEnemy.enemyMood}) salvaje apareció!` }],
-    });
-  };
-
   const handleUseItem = (itemId: string) => {
     updatePersonaje(p => {
         const item = p.inventario.consumibles.find(i => i.id === itemId);
@@ -696,35 +672,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   }
 
   const renderView = () => {
-    const battleView = (
-        <>
-            {isTrainingMode && (
-            <Alert className="mb-8 border-primary/50 bg-primary/10">
-                <Bot className="h-4 w-4" />
-                <AlertTitle>Arena de Entrenamiento</AlertTitle>
-                <AlertDescription>
-                Estás en modo de simulación. Tu progreso aquí es temporal y persistirá solo mientras mantengas esta pestaña abierta.
-                </AlertDescription>
-            </Alert>
-            )}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <aside className="lg:col-span-1 flex flex-col gap-8">
-                <EncounterGenerator onEncounterGenerated={handleEncounterGenerated} />
-            </aside>
-            <div className="lg:col-span-2 flex flex-col gap-8">
-                <BattleArena 
-                  personaje={activePersonaje} 
-                  battleState={activeBattleState}
-                  setBattleState={setTrainingBattleState}
-                  onBattleEnd={handleBattleEnd}
-                  onPlayerTakeDamage={handlePlayerTakeDamage}
-                  isTrainingMode={isTrainingMode}
-                />
-            </div>
-            </div>
-        </>
-    );
-
     switch(view) {
         case 'character':
             return (
@@ -753,11 +700,19 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                     <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} />
                 </>
             );
-        case 'training':
-             return battleView;
         case 'battle':
+             return (
+                <BattleArena 
+                  personaje={activePersonaje} 
+                  battleState={trainingBattleState}
+                  setBattleState={setTrainingBattleState}
+                  onBattleEnd={handleBattleEnd}
+                  onPlayerTakeDamage={handlePlayerTakeDamage}
+                  isTrainingMode={isTrainingMode}
+                />
+            );
         default:
-            return battleView;
+            return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
     }
   }
 
@@ -780,7 +735,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
           onBannerChange={handleBannerChange}
           isTrainingMode={isTrainingMode}
         />
-        <main className="container mx-auto p-4 md:p-8 flex-grow">
+        <main className="container mx-auto p-4 md:p-8 flex-grow flex">
           {renderView()}
         </main>
       </motion.div>

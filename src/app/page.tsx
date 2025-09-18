@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useAuth } from '@/components/auth-provider';
@@ -19,7 +18,7 @@ export default function Home() {
   }
 
   return (
-    <main>
+    <main className="flex-grow flex flex-col">
       {user ? <RpgDashboard view="hub" /> : <LoginPage />}
     </main>
   );
