@@ -151,11 +151,13 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Reutilización (Cooldown):** Los Ultimates no usan PP, pero tendrán un tiempo de reutilización (cooldown) medido en turnos. Un Ultimate estándar podría requerir que pasen 3 turnos del personaje antes de poder usarse de nuevo.
 
 ### 5.5. Adquisición de Habilidades: Elección Estratégica
+- **Principio:** Este sistema se aplica a lo largo de toda la progresión del personaje, comenzando con la clase "Novato" para familiarizar al jugador con la mecánica de elección.
 - **Elección por Nivel:** En ciertos niveles clave (ej. cada 2 o 3 niveles), al personaje se le presentará una **elección entre dos o más habilidades nuevas**.
     - **Ejemplo (Guerrero):** Al llegar al nivel 7, se le podría ofrecer elegir entre "Corte Profundo" (una habilidad de daño alto con posible sangrado) o "Muro de Escudos" (una habilidad que aumenta la defensa de todo el grupo por un turno).
 - **Decisión Estratégica:** Esta elección es permanente para ese nivel. El jugador debe decidir cómo especializar su personaje basándose en su estilo de juego o necesidades actuales. La habilidad no elegida no estará disponible hasta, quizás, mucho más adelante en el juego.
 
 ### 5.6. Maestría de Habilidades: Puntos de Job
+- **Principio:** Este sistema de mejora se aplica a todas las clases, incluyendo la de "Novato", para que el jugador aprenda a gestionar sus recursos de progresión desde el inicio.
 - **Puntos de Job (PJ):** Con cada nivel que suba, además de los puntos de atributo, el jugador ganará una cantidad de "Puntos de Job".
 - **Mejora de Habilidades:** Estos puntos se podrán invertir en las habilidades ya aprendidas para aumentar su nivel de maestría (ej. de Nivel 1 a 10).
 - **Impacto de la Mejora:** Cada nivel de maestría aumentará la efectividad de la habilidad:
