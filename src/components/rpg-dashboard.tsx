@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Player, Enemy, Personaje, EquipmentItem, EquipmentBonuses, RecalculatedStats, InventoryItem, BattleResult, BattleRewards, BattleLogEntry } from '@/lib/types';
+import type { Player, Enemy, Personaje, EquipmentItem, EquipmentBonuses, RecalculatedStats, InventoryItem, BattleResult, BattleRewards, BattleLogEntry, JobProgression } from '@/lib/types';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
@@ -32,6 +32,14 @@ const getInitialPersonaje = (userId: string, displayName: string | null): Person
     constitucion: 5,
     suerte: 5,
   };
+  const initialJob: JobProgression = {
+      jobId: 'novice',
+      nombreJob: 'Novato',
+      nivelJob: 1,
+      xpJob: 0,
+      xpSiguienteNivelJob: 100,
+      puntosJob: 1,
+  };
   return {
     userId: userId,
     nombre: displayName || "Aventurero",
@@ -43,6 +51,7 @@ const getInitialPersonaje = (userId: string, displayName: string | null): Person
     xpSiguienteNivel: 100,
     puntosDisponibles: 5,
     codex: 0,
+    job: initialJob,
     atributos: baseAtributos,
     statsDerivadas: {
       hpActual: 80 + (baseAtributos.vitalidad * 10),
@@ -63,10 +72,12 @@ const getInitialPersonaje = (userId: string, displayName: string | null): Person
       cabeza: null, pecho: null, arma: null, hombros: null, capa: null, 
       guantes: null, piernas: null, pies: null, escudo: null, armaDosManos: null,
       amuleto: null, anillo1: null, aretes: null,
+      codex: null,
     },
     inventario: {
       consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [],
     },
+    habilidades: [],
     logros: [],
     avatarUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-avatar.png",
     bannerUrl: "https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/default-banner.png",
@@ -87,7 +98,7 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     trainingCopy.imageHint = basePersonaje.imageHint;
     
     trainingCopy.inventario = { consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [] };
-    trainingCopy.equipo = { cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null, arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null, capa: null, aretes: null };
+    trainingCopy.equipo = { cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null, arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null, capa: null, aretes: null, codex: null };
     trainingCopy.codex = 0;
     
     return trainingCopy;
@@ -142,6 +153,11 @@ const sanitizeAndCleanupInventory = (playerData: Personaje): { sanitizedData: Pe
 
     if (sanitizedData.codex === undefined) {
         sanitizedData.codex = 0;
+        wasChanged = true;
+    }
+
+    if (sanitizedData.job === undefined) {
+        sanitizedData.job = getInitialPersonaje('','').job;
         wasChanged = true;
     }
     

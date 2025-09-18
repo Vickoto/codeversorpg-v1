@@ -170,7 +170,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Decisión Estratégica:** Esta elección es permanente para ese nivel. El jugador debe decidir cómo especializar su personaje basándose en su estilo de juego o necesidades actuales. La habilidad no elegida no estará disponible hasta, quizás, mucho más adelante en el juego.
 
 ### 5.6. Maestría de Clase: Nivel y Puntos de Job
-- **Principio:** Este sistema de mejora se aplica a todas las clases. Representa la maestría del personaje en su rol actual, separado de su nivel de aventurero general.
+- **Principio:** Este sistema de mejora se aplica a todas las clases y está encapsulado dentro del módulo de `JobProgression` del personaje. Representa la maestría del personaje en su rol actual, separado de su nivel de aventurero general.
 - **Nivel y XP de Job:** Cada clase (Novato, Guerrero, Mago, etc.) tendrá su propio nivel y barra de experiencia (`nivelJob` y `xpJob`). La experiencia de job se gana al completar misiones y derrotar enemigos.
 - **Puntos de Job (PJ):** Con cada **Nivel de Personaje** que suba, el jugador ganará una cantidad de "Puntos de Job".
 - **Mejora de Habilidades:** Estos puntos se podrán invertir en las habilidades ya aprendidas para aumentar su nivel de maestría (ej. de Nivel 1 a 10).
@@ -275,7 +275,7 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
 
 ## 12. Mazmorras Generadas por Procedimiento (El Abismo del Algoritmo)
 - **Cómo sería:** Una mazmorra infinita donde cada piso es generado aleatoriamente por un algoritmo. El diseño del nivel, los tipos de monstruos y los tesoros cambian cada vez que entras.
-- **Funcionalidad:** El objetivo es llegar lo más profundo posible. Cada 5 pisos, habría un mini-jefe. Cada 10, un jefe principal. El "Abismo" podría tener modificadores diarios (ej: "Hoy, los ataques de tipo Fuego son más fuertes", "Los monstruos tienen el doble de agilidad"). Esto ofrecerá una rejugabilidad infinita para los jugadores de alto nivel.
+- **Funcionalidad:** El objetivo es llegar lo más profundo posible. Cada 5 pisos, habría un mini-jefe. Cada 10, un jefe principal. El "Abismo" podría tener modificadores diarios (ej: "Hoy, los ataques de tipo Fuego son más fuertes", "Los monstruos tienen el doble de agilidad"). Esto ofrecería una rejugabilidad infinita para los jugadores de alto nivel.
 
 ## 13. Engarce de Gemas/Runas (Sockets) - Expansión Futura
 - **Descripción:** Algunas piezas de equipo de alta calidad vienen con "ranuras" o "sockets" vacíos. El jugador puede encontrar o comprar gemas/runas y engarzarlas en estas ranuras para añadir estadísticas personalizadas.

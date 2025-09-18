@@ -77,20 +77,27 @@ export type BattleResult = {
   result: 'win' | 'lose';
 };
 
+export type JobProgression = {
+  jobId: string; // e.g., 'novice', 'warrior'
+  nombreJob: string; // 'Novato', 'Guerrero'
+  nivelJob: number;
+  xpJob: number;
+  xpSiguienteNivelJob: number;
+  puntosJob: number; // Puntos para mejorar habilidades
+};
 
 export type Personaje = {
   userId: string;
   nombre: string;
   apodo: string;
   raza: string;
-  clase: string;
+  clase: string; // Clase principal o rol
   nivel: number;
   xp: number;
   xpSiguienteNivel: number;
-  nivelJob: number;
-  xpJob: number;
-  puntosDisponibles: number;
+  puntosDisponibles: number; // Puntos para atributos
   codex: number;
+  job: JobProgression; // Módulo de progresión de la clase activa
   atributos: {
     fuerza: number;
     agilidad: number;
