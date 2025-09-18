@@ -16,10 +16,11 @@ export type Habilidad = {
     nombre: string;
     descripcion: string;
     costePP: number;
-    tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff';
+    tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff' | 'Ultimate';
     valor: number; // e.g., cantidad de daño, porcentaje de buff, cantidad de curación
-    objetivo: 'Enemigo' | 'Propio' | 'Aliado';
-    clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'any';
+    objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos';
+    clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
+    reutilizacionEnTurnos?: number; // Cooldown for Ultimates
 };
 
 export type BattleRewards = {

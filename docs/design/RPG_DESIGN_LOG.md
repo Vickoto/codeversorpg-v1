@@ -146,9 +146,9 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Habilidades en Reserva:** Las habilidades aprendidas que no estén equipadas se guardarán en una "reserva", permitiendo al jugador intercambiarlas fuera de combate.
 
 ### 5.4. Ataques "Ultimate"
-- **Desbloqueo:** El primer ataque "Ultimate" se desbloqueará al alcanzar el **Nivel 10**. Se desbloquearán nuevos Ultimates cada 5 niveles a partir de entonces.
+- **Desbloqueo:** El primer ataque "Ultimate" se desbloquea al alcanzar el **Nivel 10** para clases avanzadas, y al **Nivel 6** para la clase "Novato". Se desbloquearán nuevos Ultimates cada 5-10 niveles a partir de entonces.
 - **Equipamiento:** El jugador tendrá una ranura especial para equipar **un solo Ultimate** a la vez.
-- **Reutilización (Cooldown):** Los Ultimates no usan PP, pero tendrán un tiempo de reutilización (cooldown) medido en turnos. Un Ultimate estándar podría requerir que pasen 3 turnos del personaje antes de poder usarse de nuevo.
+- **Reutilización (Cooldown):** Los Ultimates no usan PP, Maná ni Energía, pero tendrán un tiempo de reutilización medido en turnos (ej. 3 o más).
 
 ### 5.5. Adquisición de Habilidades: Elección Estratégica
 - **Principio:** Este sistema se aplica a lo largo de toda la progresión del personaje, comenzando con la clase "Novato" para familiarizar al jugador con la mecánica de elección.
