@@ -91,6 +91,11 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     trainingCopy.bannerUrl = basePersonaje.bannerUrl;
     trainingCopy.imageHint = basePersonaje.imageHint;
     
+    // Ensure inventory and equipment are pristine
+    trainingCopy.inventario = { consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [] };
+    trainingCopy.equipo = { cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null, arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null, capa: null, aretes: null };
+    trainingCopy.codex = 0;
+    
     return trainingCopy;
 };
 
@@ -275,25 +280,26 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   // SESSION STORAGE LOGIC FOR TRAINING
   useEffect(() => {
     if (typeof window === 'undefined') return;
-
+  
     if (isTrainingMode) {
-        const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
-        const savedTrainingBattleState = sessionStorage.getItem('trainingBattleState');
-        
-        if (savedTrainingPersonaje) {
-            const parsed = JSON.parse(savedTrainingPersonaje);
-            setTrainingPersonaje(updateAndRecalculate(parsed));
-        } else if (personaje) {
-             const emptyTraining = getEmptyTrainingPersonaje(personaje);
-             setTrainingPersonaje(updateAndRecalculate(emptyTraining));
-             sessionStorage.setItem('trainingPersonaje', JSON.stringify(emptyTraining));
-        }
-
-        if (savedTrainingBattleState) {
-            setTrainingBattleState(JSON.parse(savedTrainingBattleState));
-        }
+      const savedTrainingPersonaje = sessionStorage.getItem('trainingPersonaje');
+      const savedTrainingBattleState = sessionStorage.getItem('trainingBattleState');
+  
+      if (savedTrainingPersonaje) {
+        const parsed = JSON.parse(savedTrainingPersonaje);
+        setTrainingPersonaje(updateAndRecalculate(parsed));
+      } else if (personaje) {
+        const emptyTraining = getEmptyTrainingPersonaje(personaje);
+        setTrainingPersonaje(updateAndRecalculate(emptyTraining));
+        sessionStorage.setItem('trainingPersonaje', JSON.stringify(emptyTraining));
+      }
+  
+      if (savedTrainingBattleState) {
+        setTrainingBattleState(JSON.parse(savedTrainingBattleState));
+      }
     }
-  }, [isTrainingMode, personaje, updateAndRecalculate]);
+  }, [isTrainingMode, personaje]);
+  
 
   useEffect(() => {
     if (isTrainingMode && trainingPersonaje) {
