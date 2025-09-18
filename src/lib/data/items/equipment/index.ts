@@ -12,6 +12,8 @@ import { NOVICE_SHIELD } from './weapons/one-handed/shields';
 import { NOVICE_SWORD } from './weapons/one-handed/swords';
 import { NOVICE_2H_SWORD } from './weapons/two-handed/greatswords';
 
+export * from './codex';
+
 export const NoviceGear = [
   ...StalwartRecruitSet, 
   ...VanguardRecruitSet, 

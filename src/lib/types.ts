@@ -1,6 +1,5 @@
 
 
-
 export type Player = {
   name: string;
   level: number;
@@ -10,6 +9,17 @@ export type Player = {
   maxMana: number;
   avatarUrl: string;
   imageHint: string;
+};
+
+export type Habilidad = {
+    id: string;
+    nombre: string;
+    descripcion: string;
+    costePP: number;
+    tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff';
+    valor: number; // e.g., cantidad de daño, porcentaje de buff, cantidad de curación
+    objetivo: 'Enemigo' | 'Propio' | 'Aliado';
+    clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'any';
 };
 
 export type BattleRewards = {
@@ -48,7 +58,7 @@ export type EquipmentItem = {
   id: string;
   nombre: string;
   stats: Record<string, string>;
-  type: 'cabeza' | 'pecho' | 'piernas' | 'pies' | 'arma' | 'escudo' | 'hombros' | 'guantes' | 'capa' | 'amuleto' | 'anillo' | 'aretes' | 'armaDosManos';
+  type: 'cabeza' | 'pecho' | 'piernas' | 'pies' | 'arma' | 'escudo' | 'hombros' | 'guantes' | 'capa' | 'amuleto' | 'anillo' | 'aretes' | 'armaDosManos' | 'codex';
   class: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
   rarity: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
   icon?: string;
@@ -121,6 +131,7 @@ export type Personaje = {
     anillo1: EquipmentItem | null;
     capa: EquipmentItem | null;
     aretes: EquipmentItem | null;
+    codex: EquipmentItem | null;
   };
   inventario: {
     consumibles: InventoryItem[];
@@ -129,6 +140,7 @@ export type Personaje = {
     equipamiento: EquipmentItem[];
     otro: EquipmentItem[];
   };
+  habilidades: string[]; // Array de IDs de habilidades aprendidas
   logros: string[]; // Array de IDs de logros y medallas
   avatarUrl: string;
   bannerUrl: string;
