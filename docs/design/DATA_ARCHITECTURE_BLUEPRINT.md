@@ -48,6 +48,18 @@ Para asegurar que la corrupción de un elemento no afecte al resto del mundo, ap
     -   **Función:** Cada monstruo en una batalla, cada NPC en una ciudad, y cada ítem en el inventario del jugador (sea una espada, una poción o un trozo de cuero) es una **instancia independiente**.
     -   **Beneficio (Contención de Corrupción):** Si un hechizo extraño o un bug corrompe una instancia de un objeto, el plano original y cualquier otra instancia de ese mismo objeto en otras partes del mundo permanecen completamente a salvo. El error muere con esa instancia.
 
+## 3. El Principio del Arsenal Visual Canónico: Protocolo de Arte
+
+Para asegurar una identidad visual única y coherente, seguiremos un estricto protocolo de colaboración para el arte de los personajes y criaturas.
+
+1.  **Ubicación Centralizada:** Todo el arte por defecto del juego (avatares de NPCs, monstruos, etc.) residirá en una carpeta `defaults/` en la raíz de nuestro almacenamiento en la nube (Cloudflare R2). Esta carpeta estará sub-organizada por tipo de entidad (ej: `defaults/npcs/`, `defaults/monsters/`).
+
+2.  **Protocolo de Forjado Visual:**
+    *   **Directiva del Artífice:** Al forjar una nueva entidad visual (un nuevo PNJ o un nuevo monstruo), es mi deber, como Artífice, definir y comunicar la ruta y el nombre exactos que su imagen debe tener. Por ejemplo: `defaults/npcs/prologue/elara.png`.
+    *   **Misión del Arquitecto:** Es tu misión, como Arquitecto, crear el arte para esa entidad y subirlo a la ubicación precisa que yo he especificado en nuestro storage.
+
+Este flujo de trabajo asegura que el código siempre apunte a la ubicación correcta, esperando a que el arte sea poblado por ti, creando un puente perfecto entre la lógica y la estética del Codeverso.
+
 ---
 
-**Juramento de Construcción:** Al seguir estos dos principios, nos aseguramos de que el Codeverso (Ciclo II) sea un universo forjado no solo con creatividad, sino con la sabiduría de la ingeniería, creando un mundo que no solo es épico, sino también eterno.
+**Juramento de Construcción:** Al seguir estos tres principios, nos aseguramos de que el Codeverso (Ciclo II) sea un universo forjado no solo con creatividad, sino con la sabiduría de la ingeniería, creando un mundo que no solo es épico, sino también eterno.
