@@ -68,8 +68,9 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Continentes Menores:** Existirán **10 continentes más pequeños**, con sus propios pueblos, ciudades y secretos por descubrir.
 
 ### 3.2. Sistema de Viaje y Progresión de Zonas
+- **Libertad de Exploración Capitular:** Dentro de un "Capítulo" de la historia, el jugador tiene libertad para moverse entre todas las zonas y pueblos descubiertos. No existen muros invisibles que le impidan entrar en un área de alto nivel.
 - **Viaje Rápido:** Los jugadores podrán viajar rápidamente entre las ciudades descubiertas a través de una red de monturas especiales: **Grifos** en un continente y **Dragones** en el otro. Este sistema se desbloqueará progresivamente a medida que avancen en la historia principal.
-- **Mapa del Mundo:** Existirá un mapa visual que mostrará las rutas entre zonas como una red de nodos. Indicará los prerrequisitos para viajar, como "derrotar al Guardián de la Frontera del Terror para acceder al Bosque Negro".
+- **Mapa del Mundo:** Existirá un mapa visual que mostrará las rutas entre zonas como una red de nodos. Indicará los prerrequisitos para viajar (como derrotar a un jefe), pero el acceso a las zonas de un capítulo es libre.
 - **Movimiento entre Nodos (Protocolo de Avance):**
     - El avance se basará en una **tirada de dados simulada (1-3 pasos)**, más los bonos por el atributo CON.
     - Cada ruta entre nodos requerirá un número acumulado de pasos para ser cruzada (ej. 7 pasos). Esta distancia está diseñada para permitir al jugador ganar la experiencia y recursos necesarios para el siguiente desafío.
@@ -77,8 +78,11 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
     - Una vez que una ruta ha sido superada por primera vez, el jugador podrá elegir entre atravesarla instantáneamente o volver a jugar el sistema de pasos para ganar más experiencia (farmear).
 
 ### 3.3. Jefes y Estructura de Progresión
-- **Miniboss de Zona:** Cada zona o ruta importante culminará con un enfrentamiento contra un **miniboss**. Derrotar a este guardián es necesario para desbloquear el siguiente nodo o ruta en el mapa.
-- **Jefe de Capítulo:** Un conjunto de zonas constituye un "Capítulo" de la historia. Para avanzar al siguiente capítulo, el jugador deberá derrotar a un **Jefe de Capítulo**, un enemigo significativamente más poderoso que el resto, que pondrá a prueba todo lo aprendido.
+- **Miniboss de Zona:** Cada zona o ruta importante culminará con un enfrentamiento contra un **miniboss**. Derrotar a este guardián otorgará una "Medalla" y es necesario para la progresión del capítulo.
+- **Jefe de Capítulo:** Un conjunto de zonas constituye un "Capítulo" de la historia. Para avanzar al siguiente capítulo, el jugador deberá cumplir tres condiciones:
+    1.  **Nivel Mínimo:** Haber alcanzado el nivel base requerido para el siguiente capítulo.
+    2.  **Recolección de Medallas:** Poseer todas las medallas de los minibosses del capítulo actual.
+    3.  **Victoria Final:** Derrotar al Jefe de Capítulo, un enemigo significativamente más poderoso que pondrá a prueba todo lo aprendido.
 
 ### 3.4. Encuentros Aleatorios: Cofres del Tesoro
 - **Aparición:** Al viajar por el mapa, existe la posibilidad de encontrar un cofre del tesoro. Esto se determinará tras un número aleatorio de **pasos (entre 3 y 30)**.
@@ -87,13 +91,17 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Comerciabilidad:** Todos los ítems obtenidos de los cofres son comerciables y pueden ser vendidos a los NPCs.
 
 ### 3.5. Ciudades y Pueblos
-- **NPCs (Personajes No Jugadores):** Los pueblos y ciudades estarán poblados por NPCs. Personajes clave como los **Taberneros** proporcionarán rumores e información sobre las misiones locales.
-- **Tablón de Anuncios:** Las tabernas contendrán un tablón con **1 misión principal** y **3 misiones secundarias** relacionadas con la trama de esa zona.
-- **Requisitos de Nivel:** Las diferentes zonas y sus ciudades tendrán un nivel mínimo requerido para poder acceder, garantizando una progresión natural y evitando que los jugadores entren en áreas demasiado peligrosas prematuramente.
+- **Centros de Actividad:** Los pueblos y ciudades sirven como zonas seguras donde el jugador puede descansar, interactuar con NPCs, aceptar misiones y comerciar.
+- **Barreras Orgánicas por Nivel:** Un jugador de nivel bajo puede entrar en una ciudad de alto nivel. Sin embargo, las interacciones estarán limitadas de forma natural:
+    - **Tiendas:** Venderán equipo de alto nivel, probablemente inasequible o inutilizable para el jugador.
+    - **Misiones:** Los NPCs y tablones de anuncios ofrecerán misiones con requisitos de nivel que el jugador no cumplirá.
+- **NPCs (Personajes No Jugadores):** Personajes clave como los **Taberneros** proporcionarán rumores e información sobre las misiones locales.
+- **Tablón de Anuncios:** Las tabernas contendrán **1 misión principal** y **3 misiones secundarias** relacionadas con la trama de esa zona, cada una con su requisito de nivel.
 - **Iglesia:** Servirá como punto de curación para estados alterados y como punto de guardado y reaparición.
-- **Herbalista del Código (Tienda):** Venderá consumibles como pociones, antídotos, "Alas de Resurrección" y "TP a la Iglesia".
-- **Armería (Tienda):** Venderá armas y armaduras. El inventario se desbloqueará según el nivel del personaje y tendrá equipo restringido por clase y equipo universal.
-- **Refinador (NPC):** Un PNJ que podrá mejorar el equipo a cambio de Mapples y con un requisito de nivel.
+- **Tiendas Especializadas:**
+    - **Herbalista del Código:** Venderá consumibles como pociones y antídotos.
+    - **Armería:** Venderá armas y armaduras.
+    - **Refinador:** Un PNJ para mejorar el equipo.
 
 ### 3.6. Sistema de Muerte
 - El daño por turno de estados como "Veneno" o "Quemadura" se aplicará con cada "paso" en el mapa de viaje.
@@ -271,5 +279,3 @@ Además de los monstruos normales de una zona, existe una probabilidad de encont
 - **Descripción:** Algunas piezas de equipo de alta calidad vienen con "ranuras" o "sockets" vacíos. El jugador puede encontrar o comprar gemas/runas y engarzarlas en estas ranuras para añadir estadísticas personalizadas.
 - **Ejemplo:** Encuentras una "Armadura de Placas con 2 ranuras". Puedes engarzar una "Gema de Vitalidad" (`+10 VIT`) y una "Runa de Fuego" (`+5 Resistencia al Fuego`).
 - **Impacto:** Ofrece un nivel de personalización de equipo muy profundo, permitiendo a los jugadores adaptar su armamento a desafíos específicos.
-
-  
