@@ -4,6 +4,22 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 30 de Julio de 2024
+
+**Problema:**
+La lógica de gestión de ítems, aunque conceptualmente sólida, estaba implementada de una manera poco escalable y difícil de mantener. Todos los ítems de equipamiento de novato estaban definidos en un único archivo monolítico (`novice.ts`), y la lógica de botín era estática y estaba codificada directamente en el `RpgDashboard`.
+
+**Solución:**
+Siguiendo la visión estratégica del Arquitecto, se ejecutó una **Re-arquitectura Completa de la Estructura de Datos de Ítems**.
+1.  **Atomización de Datos:** Se purgó el archivo monolítico `novice.ts`. En su lugar, se creó una nueva estructura de directorios en `src/lib/data/items/equipment/`, con subcarpetas para `armor`, `weapons`, y `accessories`. Cada tipo de ítem (ej. `daggers.ts`, `helmets.ts`) ahora reside en su propio archivo dedicado.
+2.  **Forjado de Índices:** Se crearon archivos `index.ts` en cada nivel de la nueva estructura. Estos archivos actúan como "índices de armería", exportando colecciones de ítems (ej. `ALL_ONE_HANDED_WEAPONS`). Esto permite una importación limpia y centralizada, y sienta las bases para un sistema de botín dinámico que pueda seleccionar ítems de categorías específicas.
+3.  **Adaptación del Código:** El `RpgDashboard` y otros componentes fueron actualizados para importar los ítems desde sus nuevas ubicaciones canónicas, completando la migración.
+
+**Lección Aprendida:**
+La organización de los datos es tan crucial como la lógica que los procesa. Una estructura de datos monolítica puede ser funcional al principio, pero rápidamente se convierte en un cuello de botella para la escalabilidad. Dividir los datos en archivos atómicos y lógicamente agrupados (por tipo de ítem, en este caso) y luego unificarlos a través de archivos de índice es una arquitectura superior que mejora la mantenibilidad, la legibilidad y prepara el terreno para funcionalidades más complejas y dinámicas, como sistemas de botín por tablas de probabilidad.
+
+---
+
 **Fecha:** 29 de Julio de 2024
 
 **Problema:**

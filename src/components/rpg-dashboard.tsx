@@ -15,7 +15,6 @@ import { getPlayerData, updatePlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
-import { StalwartRecruitSet, VanguardRecruitSet, NOVICE_DAGGER, NOVICE_SHIELD, NOVICE_SWORD, RECRUIT_AMULET, RECRUIT_CLOAK, RECRUIT_RING, NOVICE_2H_SWORD, RECRUIT_PAULDRONS, RECRUIT_EARRINGS, VANGUARD_RECRUIT_GLOVES } from '@/lib/data/equipment/novice';
 import { useToast } from '@/hooks/use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
@@ -25,6 +24,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { WelcomeGuide } from './welcome-guide';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Bot } from 'lucide-react';
+import { NoviceGear, NOVICE_DAGGER } from '@/lib/data/items/equipment';
 
 const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseAtributos = {
@@ -424,14 +424,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             return p;
         }
 
-        const noviceGear = [
-          ...StalwartRecruitSet, ...VanguardRecruitSet, VANGUARD_RECRUIT_GLOVES, NOVICE_SWORD,
-          NOVICE_DAGGER, NOVICE_2H_SWORD, NOVICE_SHIELD, RECRUIT_CLOAK, RECRUIT_RING,
-          RECRUIT_AMULET, RECRUIT_PAULDRONS, RECRUIT_EARRINGS,
-        ];
-        
-        let itemsToAdd: EquipmentItem[] = [];
-        let itemsToBunker: EquipmentItem[] = [];
+        const itemsToAdd: EquipmentItem[] = [];
+        const itemsToBunker: EquipmentItem[] = [];
 
         const possessedItemIds = new Set([
             ...Object.values(p.equipo).filter(Boolean).map(item => item!.id),
@@ -439,7 +433,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             ...p.inventario.otro.map(item => item.id),
         ]);
 
-        for(const item of noviceGear) {
+        for(const item of NoviceGear) {
             if(possessedItemIds.has(item.id)) {
                 itemsToBunker.push(item);
             } else {
