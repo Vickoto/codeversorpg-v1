@@ -150,15 +150,21 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Equipamiento:** El jugador tendrá una ranura especial para equipar **un solo Ultimate** a la vez.
 - **Reutilización (Cooldown):** Los Ultimates no usan PP, pero tendrán un tiempo de reutilización (cooldown) medido en turnos. Un Ultimate estándar podría requerir que pasen 3 turnos del personaje antes de poder usarse de nuevo.
 
-### 5.5. Adquisición de Habilidades
+### 5.5. Adquisición de Habilidades: Elección Estratégica
 - **Elección por Nivel:** En ciertos niveles clave (ej. cada 2 o 3 niveles), al personaje se le presentará una **elección entre dos o más habilidades nuevas**.
     - **Ejemplo (Guerrero):** Al llegar al nivel 7, se le podría ofrecer elegir entre "Corte Profundo" (una habilidad de daño alto con posible sangrado) o "Muro de Escudos" (una habilidad que aumenta la defensa de todo el grupo por un turno).
-    - **Ejemplo (Mago):** Al llegar a nivel 8, podría tener que elegir entre aprender "Lanza de Hielo" (daño y posible congelación) o "Ignición" (daño de fuego por turno).
-- **Decisión Estratégica:** Esta elección es permanente para ese nivel. El jugador debe decidir cómo especializar su personaje basándose en su estilo de juego o necesidades actuales. La habilidad no elegida no estará disponible hasta, quizás, mucho más adelante en el juego a través de un tutor especial o un objeto raro.
-- **Por Tutor:** Además de la elección por nivel, los jugadores podrán visitar a un **Tutor de Habilidades** para aprender habilidades adicionales (posiblemente más genéricas o de utilidad) a cambio de Mapples.
-- **Por Requisitos de Atributos:** Existirá un "pull" de habilidades generales que el jugador podrá desbloquear al alcanzar ciertos requisitos de nivel y de puntos de atributo (ej. Nivel 5, 20 INT, 10 VIT).
+- **Decisión Estratégica:** Esta elección es permanente para ese nivel. El jugador debe decidir cómo especializar su personaje basándose en su estilo de juego o necesidades actuales. La habilidad no elegida no estará disponible hasta, quizás, mucho más adelante en el juego.
 
-### 5.6. Progresión y Restauración
+### 5.6. Maestría de Habilidades: Puntos de Job
+- **Puntos de Job (PJ):** Con cada nivel que suba, además de los puntos de atributo, el jugador ganará una cantidad de "Puntos de Job".
+- **Mejora de Habilidades:** Estos puntos se podrán invertir en las habilidades ya aprendidas para aumentar su nivel de maestría (ej. de Nivel 1 a 10).
+- **Impacto de la Mejora:** Cada nivel de maestría aumentará la efectividad de la habilidad:
+    - **Habilidades de Daño:** Aumentan su daño base.
+    - **Habilidades de Curación:** Aumentan la cantidad de vida restaurada.
+    - **Habilidades de Buff/Debuff:** Aumentan su duración o su porcentaje de efecto.
+- **Personalización a Largo Plazo:** Este sistema permite a los jugadores especializarse no solo en una clase, sino en un conjunto específico de habilidades dentro de esa clase.
+
+### 5.7. Progresión y Restauración
 - **Restauración por Nivel:** Al subir de nivel, el HP y los PP del personaje se restaurarán completamente al 100%.
 
 ## 6. Sistema de Diálogo
