@@ -69,6 +69,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 
 ### 3.2. Sistema de Viaje y Progresión de Zonas
 - **Libertad de Exploración Capitular:** Dentro de un "Capítulo" de la historia, el jugador tiene libertad para moverse entre todas las zonas y pueblos descubiertos. No existen muros invisibles que le impidan entrar en un área de alto nivel.
+- **Libertad de Retorno entre Capítulos:** Una vez que un capítulo ha sido superado, el jugador conserva el acceso completo a todas sus zonas y pueblos. Puede volver libremente a capítulos anteriores para explorar, completar misiones secundarias, buscar objetos o ganar experiencia.
 - **Viaje Rápido:** Los jugadores podrán viajar rápidamente entre las ciudades descubiertas a través de una red de monturas especiales: **Grifos** en un continente y **Dragones** en el otro. Este sistema se desbloqueará progresivamente a medida que avancen en la historia principal.
 - **Mapa del Mundo:** Existirá un mapa visual que mostrará las rutas entre zonas como una red de nodos. Indicará los prerrequisitos para viajar (como derrotar a un jefe), pero el acceso a las zonas de un capítulo es libre.
 - **Movimiento entre Nodos (Protocolo de Avance):**
