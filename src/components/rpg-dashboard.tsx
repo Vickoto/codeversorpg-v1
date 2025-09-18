@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -94,75 +92,6 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     return trainingCopy;
 };
 
-
-type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment';
-}
-
-const recalculateStats = (personaje: Personaje): RecalculatedStats => {
-    const newPersonaje = JSON.parse(JSON.stringify(personaje));
-
-    const parseStat = (value: string | undefined): number => {
-        if (!value) return 0;
-        return parseInt(value.toString().replace('+', ''), 10) || 0;
-    };
-    
-    const bonuses: EquipmentBonuses = {
-        fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, 
-        vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
-    };
-
-    const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
-    for (const item of equipment) {
-        if (!item || !item.stats) continue;
-        for (const [stat, value] of Object.entries(item.stats)) {
-            const numericValue = parseStat(value as string);
-            const lowerStat = stat.toLowerCase();
-
-            if (lowerStat.includes('fuerza') || lowerStat.includes('str')) bonuses.fuerza += numericValue;
-            else if (lowerStat.includes('agilidad') || lowerStat.includes('agi')) bonuses.agilidad += numericValue;
-            else if (lowerStat.includes('destreza') || lowerStat.includes('dex')) bonuses.destreza += numericValue;
-            else if (lowerStat.includes('inteligencia') || lowerStat.includes('int')) bonuses.inteligencia += numericValue;
-            else if (lowerStat.includes('vitalidad') || lowerStat.includes('vit')) bonuses.vitalidad += numericValue;
-            else if (lowerStat.includes('constitucion') || lowerStat.includes('con')) bonuses.constitucion += numericValue;
-            else if (lowerStat.includes('suerte') || lowerStat.includes('luk')) bonuses.suerte += numericValue;
-            else if (lowerStat.includes('defensa')) bonuses.defensaFisica += numericValue;
-        }
-    }
-
-    const totalAtributos: { [key: string]: number } = {};
-    for (const key in newPersonaje.atributos) {
-        const attrKey = key as keyof Personaje['atributos'];
-        totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
-    }
-    
-    const newStatsDerivadas = { ...newPersonaje.statsDerivadas };
-
-    newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
-    if (newStatsDerivadas.hpActual > newStatsDerivadas.hpMax) {
-        newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;
-    }
-    newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5);
-    newStatsDerivadas.energiaMax = 90 + (totalAtributos.constitucion * 10);
-
-    newStatsDerivadas.ataqueFisico = 5 + Math.floor(totalAtributos.fuerza * 1.5);
-    newStatsDerivadas.ataqueMagico = 5 + Math.floor(totalAtributos.inteligencia * 1.5);
-    
-    newStatsDerivadas.defensaFisica = Math.floor(totalAtributos.constitucion * 0.5) + bonuses.defensaFisica;
-    newStatsDerivadas.defensaMagica = Math.floor(totalAtributos.inteligencia * 0.5);
-
-    newStatsDerivadas.precision = 90 + Math.floor(totalAtributos.destreza * 0.5);
-    newStatsDerivadas.evasion = 5 + Math.floor(totalAtributos.agilidad * 0.25);
-
-    newStatsDerivadas.probCritico = 5 + Math.floor(totalAtributos.destreza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
-    newStatsDerivadas.dañoCritico = 150 + Math.floor(totalAtributos.destreza * 0.5);
-
-    newStatsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
-    newStatsDerivadas.pasos = 1 + Math.floor(totalAtributos.agilidad / 15);
-
-    return { stats: newStatsDerivadas, bonuses };
-};
-
 const isValidEquipmentItem = (item: any): item is EquipmentItem => {
     return item && typeof item === 'object' && 'id' in item && 'stats' in item && typeof item.stats === 'object';
 }
@@ -218,6 +147,10 @@ const sanitizeAndCleanupInventory = (playerData: Personaje): { sanitizedData: Pe
     return { sanitizedData, wasChanged };
 };
 
+type RpgDashboardProps = {
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment';
+}
+
 export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -243,11 +176,75 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
   });
 
+  const recalculateStats = useCallback((personaje: Personaje): RecalculatedStats => {
+      const newPersonaje = JSON.parse(JSON.stringify(personaje));
+
+      const parseStat = (value: string | undefined): number => {
+          if (!value) return 0;
+          return parseInt(value.toString().replace('+', ''), 10) || 0;
+      };
+      
+      const bonuses: EquipmentBonuses = {
+          fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, 
+          vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
+      };
+
+      const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
+      for (const item of equipment) {
+          if (!item || !item.stats) continue;
+          for (const [stat, value] of Object.entries(item.stats)) {
+              const numericValue = parseStat(value as string);
+              const lowerStat = stat.toLowerCase();
+
+              if (lowerStat.includes('fuerza') || lowerStat.includes('str')) bonuses.fuerza += numericValue;
+              else if (lowerStat.includes('agilidad') || lowerStat.includes('agi')) bonuses.agilidad += numericValue;
+              else if (lowerStat.includes('destreza') || lowerStat.includes('dex')) bonuses.destreza += numericValue;
+              else if (lowerStat.includes('inteligencia') || lowerStat.includes('int')) bonuses.inteligencia += numericValue;
+              else if (lowerStat.includes('vitalidad') || lowerStat.includes('vit')) bonuses.vitalidad += numericValue;
+              else if (lowerStat.includes('constitucion') || lowerStat.includes('con')) bonuses.constitucion += numericValue;
+              else if (lowerStat.includes('suerte') || lowerStat.includes('luk')) bonuses.suerte += numericValue;
+              else if (lowerStat.includes('defensa')) bonuses.defensaFisica += numericValue;
+          }
+      }
+
+      const totalAtributos: { [key: string]: number } = {};
+      for (const key in newPersonaje.atributos) {
+          const attrKey = key as keyof Personaje['atributos'];
+          totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
+      }
+      
+      const newStatsDerivadas = { ...newPersonaje.statsDerivadas };
+
+      newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
+      if (newStatsDerivadas.hpActual > newStatsDerivadas.hpMax) {
+          newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;
+      }
+      newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5);
+      newStatsDerivadas.energiaMax = 90 + (totalAtributos.constitucion * 10);
+
+      newStatsDerivadas.ataqueFisico = 5 + Math.floor(totalAtributos.fuerza * 1.5);
+      newStatsDerivadas.ataqueMagico = 5 + Math.floor(totalAtributos.inteligencia * 1.5);
+      
+      newStatsDerivadas.defensaFisica = Math.floor(totalAtributos.constitucion * 0.5) + bonuses.defensaFisica;
+      newStatsDerivadas.defensaMagica = Math.floor(totalAtributos.inteligencia * 0.5);
+
+      newStatsDerivadas.precision = 90 + Math.floor(totalAtributos.destreza * 0.5);
+      newStatsDerivadas.evasion = 5 + Math.floor(totalAtributos.agilidad * 0.25);
+
+      newStatsDerivadas.probCritico = 5 + Math.floor(totalAtributos.destreza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
+      newStatsDerivadas.dañoCritico = 150 + Math.floor(totalAtributos.destreza * 0.5);
+
+      newStatsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
+      newStatsDerivadas.pasos = 1 + Math.floor(totalAtributos.agilidad / 15);
+
+      return { stats: newStatsDerivadas, bonuses };
+  }, []);
+
   const updateAndRecalculate = useCallback((p: Personaje): Personaje => {
     const { stats, bonuses } = recalculateStats(p);
     setEquipmentBonuses(bonuses);
     return { ...p, statsDerivadas: stats };
-  }, []);
+  }, [recalculateStats]);
   
   const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
       const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
@@ -346,41 +343,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
          });
          toast({ variant: "destructive", title: "Has sido derrotado", description: isTrainingMode ? "Tus puntos de vida han sido restaurados completamente." : "Tus puntos de vida han sido restaurados parcialmente." });
     }
-  }, [activePersonaje, updatePersonajeState, isTrainingMode, toast, trainingBattleState.enemy]);
-
-  useEffect(() => {
-    async function loadPlayerData() {
-      if (user) {
-        setIsLoading(true);
-        let playerData = await getPlayerData(user.uid);
-        
-        if (!playerData) {
-          playerData = getInitialPersonaje(user.uid, user.displayName);
-        } else {
-            const defaults = getInitialPersonaje(user.uid, user.displayName);
-            playerData = { ...defaults, ...playerData };
-        }
-        
-        const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
-        
-        const finalData = updateAndRecalculate(sanitizedData);
-        setPersonaje(finalData);
-
-        if (wasChanged) {
-            await updatePlayerData(user.uid, finalData);
-        }
-        
-        setShowIntro(!finalData.haVistoIntro);
-        if (view === 'hub' && !finalData.haVistoGuiaHub) {
-            setShowWelcomeGuide(true);
-        }
-        setIsLoading(false);
-      } else {
-          setIsLoading(false);
-      }
-    }
-    loadPlayerData();
-  }, [user, view, updateAndRecalculate]);
+  }, [activePersonaje, updatePersonajeState, isTrainingMode, toast, trainingBattleState.enemy, recalculateStats]);
 
   const addBattleLog = useCallback((message: string) => {
     setTrainingBattleState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
@@ -417,16 +380,85 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   }, [trainingBattleState, activePersonaje, addBattleLog, handleBattleEnd]);
 
+  const handlePlayerDefend = useCallback(() => {
+    if (!trainingBattleState.isPlayerTurn || !trainingBattleState.enemy || trainingBattleState.winner) return;
+    addBattleLog('> Te preparas para el siguiente ataque.');
+    setTrainingBattleState(prev => ({...prev, isPlayerTurn: false }));
+  }, [trainingBattleState, addBattleLog]);
+
+  const handlePlayerTakeDamage = useCallback((damage: number) => {
+    updatePersonajeState(p => ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - damage) }}));
+  }, [updatePersonajeState]);
+
+  useEffect(() => {
+    if (activePersonaje && activePersonaje.statsDerivadas.hpActual <= 0 && trainingBattleState.winner === null) {
+        addBattleLog('> Has sido derrotado. Fin de la simulación.');
+        setTrainingBattleState(prev => ({ ...prev, winner: 'enemy', isPlayerTurn: false }));
+        handleBattleEnd({result: 'lose'});
+    }
+  }, [activePersonaje, trainingBattleState.winner, addBattleLog, handleBattleEnd]);
+
+  useEffect(() => {
+    if (trainingBattleState.isPlayerTurn === false && trainingBattleState.winner === null && trainingBattleState.enemy) {
+      const enemyTurnTimeout = setTimeout(() => {
+        const damage = 10;
+        addBattleLog(`> ${trainingBattleState.enemy?.name} te ataca e inflige ${damage} de daño.`);
+        handlePlayerTakeDamage(damage);
+        setTrainingBattleState(prev => ({...prev, isPlayerTurn: true }));
+      }, 1500);
+      return () => clearTimeout(enemyTurnTimeout);
+    }
+  }, [trainingBattleState.isPlayerTurn, trainingBattleState.winner, trainingBattleState.enemy, addBattleLog, handlePlayerTakeDamage]);
+  
+  useEffect(() => {
+    async function loadPlayerData() {
+      if (user) {
+        setIsLoading(true);
+        let playerData = await getPlayerData(user.uid);
+        
+        if (!playerData) {
+          playerData = getInitialPersonaje(user.uid, user.displayName);
+        } else {
+            const defaults = getInitialPersonaje(user.uid, user.displayName);
+            playerData = { ...defaults, ...playerData };
+        }
+        
+        const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
+        
+        const finalData = updateAndRecalculate(sanitizedData);
+        setPersonaje(finalData);
+
+        if (wasChanged) {
+            await updatePlayerData(user.uid, finalData);
+        }
+        
+        setShowIntro(!finalData.haVistoIntro);
+        if (view === 'hub' && !finalData.haVistoGuiaHub) {
+            setShowWelcomeGuide(true);
+        }
+        setIsLoading(false);
+      } else {
+          setIsLoading(false);
+      }
+    }
+    loadPlayerData();
+  }, [user, view, updateAndRecalculate]);
+  
   useEffect(() => {
     if (view === 'battle' && personaje) {
-        const savedPersonajeString = sessionStorage.getItem('trainingPersonaje');
         let tempPersonaje;
+        const savedPersonajeString = sessionStorage.getItem('trainingPersonaje');
 
         if (savedPersonajeString) {
             tempPersonaje = JSON.parse(savedPersonajeString);
         } else {
             tempPersonaje = getEmptyTrainingPersonaje(personaje);
         }
+
+        let calculatedStats = recalculateStats(tempPersonaje).stats;
+        tempPersonaje.statsDerivadas.hpActual = calculatedStats.hpMax;
+        tempPersonaje.statsDerivadas.energiaActual = calculatedStats.energiaMax;
+        tempPersonaje.statsDerivadas.manaActual = calculatedStats.manaMax;
         
         const lootPinata = {
             id: 'loot-pinata-01',
@@ -457,6 +489,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         
         setTrainingPersonaje(updateAndRecalculate(tempPersonaje));
         setTrainingBattleState(newBattleState);
+
     } else if (isTrainingMode && view !== 'battle') {
         const savedPersonaje = sessionStorage.getItem('trainingPersonaje');
         if (savedPersonaje) {
@@ -470,7 +503,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             setTrainingBattleState(JSON.parse(savedBattleState));
         }
     }
-  }, [view, personaje, updateAndRecalculate, isTrainingMode]);
+  }, [view, personaje, updateAndRecalculate, isTrainingMode, recalculateStats]);
   
   useEffect(() => {
     if (isTrainingMode && trainingPersonaje) {
@@ -555,9 +588,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
         for(const item of NoviceGear) {
             if(possessedItemIds.has(item.id)) {
-                itemsToBunker.push(item);
+                itemsToBunker.push(JSON.parse(JSON.stringify(item)));
             } else {
-                itemsToAdd.push(item);
+                itemsToAdd.push(JSON.parse(JSON.stringify(item)));
             }
         }
         
@@ -712,36 +745,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         };
     });
   };
-
-  const handlePlayerDefend = () => {
-    if (!trainingBattleState.isPlayerTurn || !trainingBattleState.enemy || trainingBattleState.winner) return;
-    addBattleLog('> Te preparas para el siguiente ataque.');
-    setTrainingBattleState(prev => ({...prev, isPlayerTurn: false }));
-  };
-
-  const handlePlayerTakeDamage = (damage: number) => {
-    updatePersonajeState(p => ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - damage) }}));
-  };
-
-   useEffect(() => {
-    if (activePersonaje && activePersonaje.statsDerivadas.hpActual <= 0 && trainingBattleState.winner === null) {
-        addBattleLog('> Has sido derrotado. Fin de la simulación.');
-        setTrainingBattleState(prev => ({ ...prev, winner: 'enemy', isPlayerTurn: false }));
-        handleBattleEnd({result: 'lose'});
-    }
-  }, [activePersonaje, trainingBattleState.winner, addBattleLog, handleBattleEnd]);
-
-  useEffect(() => {
-    if (trainingBattleState.isPlayerTurn === false && trainingBattleState.winner === null && trainingBattleState.enemy) {
-      const enemyTurnTimeout = setTimeout(() => {
-        const damage = 10;
-        addBattleLog(`> ${trainingBattleState.enemy?.name} te ataca e inflige ${damage} de daño.`);
-        handlePlayerTakeDamage(damage);
-        setTrainingBattleState(prev => ({...prev, isPlayerTurn: true }));
-      }, 1500);
-      return () => clearTimeout(enemyTurnTimeout);
-    }
-  }, [trainingBattleState.isPlayerTurn, trainingBattleState.winner, trainingBattleState.enemy, addBattleLog, handlePlayerTakeDamage]);
   
   if (isLoading || !activePersonaje) {
      return (
