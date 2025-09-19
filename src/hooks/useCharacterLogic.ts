@@ -38,24 +38,20 @@ export function useCharacterLogic(
     baseRealPersonaje: Personaje | null
 ) {
     const [personaje, setPersonaje] = useState<Personaje | null>(initialPersonaje);
-    const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
+    const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(() => {
+        if (!isTrainingMode) return null;
+        const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
+        if (savedTrainingData) {
+            return JSON.parse(savedTrainingData);
+        }
+        if (baseRealPersonaje) {
+            return getEmptyTrainingPersonaje(baseRealPersonaje);
+        }
+        return null;
+    });
+
     const { toast } = useToast();
 
-    useEffect(() => {
-        if (isTrainingMode) {
-            const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
-            if (savedTrainingData) {
-                setTrainingPersonaje(JSON.parse(savedTrainingData));
-            } else if (baseRealPersonaje) {
-                setTrainingPersonaje(getEmptyTrainingPersonaje(baseRealPersonaje));
-            }
-        } else {
-             if (initialPersonaje && !personaje) {
-                setPersonaje(initialPersonaje);
-            }
-        }
-    }, [isTrainingMode, initialPersonaje, baseRealPersonaje, personaje]);
-    
     const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
 
     const equipmentBonuses = useMemo(() => {

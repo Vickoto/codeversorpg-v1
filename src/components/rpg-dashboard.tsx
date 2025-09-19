@@ -61,16 +61,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         setShowWelcomeGuide(true);
     }
     
-    // Protocolo de Purga: Limpia la sesión de entrenamiento al entrar a una nueva simulación de tienda.
-    if (view === 'merchant-test') {
+    // Protocolo de Purga: Limpia la sesión de entrenamiento al entrar a una nueva simulación.
+    if (view === 'merchant-test' || view === 'battle') {
         if (typeof window !== 'undefined') {
-            sessionStorage.removeItem('trainingPersonaje');
-        }
-    }
-    // Protocolo de Purga: Limpia la sesión de entrenamiento al entrar a una nueva simulación de batalla.
-    if (view === 'battle') {
-        if (typeof window !== 'undefined') {
-            sessionStorage.removeItem('trainingPersonaje');
+            const currentTrainingSession = sessionStorage.getItem('trainingSessionId');
+            if (currentTrainingSession !== view) {
+                sessionStorage.removeItem('trainingPersonaje');
+                sessionStorage.setItem('trainingSessionId', view);
+            }
         }
     }
   }, [initialPersonaje, view]);
@@ -99,6 +97,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     handleDeleteItem,
     handleTurnInQuestItems,
     handleAddCraftingMaterials,
+    handleBuyItem,
+    handleSellItem,
   } = useInventoryLogic(updatePersonajeState, isTrainingMode);
 
 
@@ -189,7 +189,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             )
         case 'merchant-test':
         case 'shop':
-            return <ShopHub personaje={personaje} updatePersonajeState={updatePersonajeState} isTrainingMode={isTrainingMode} />;
+            return <ShopHub personaje={personaje} updatePersonajeState={updatePersonajeState} isTrainingMode={isTrainingMode} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
         default:
             return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
     }

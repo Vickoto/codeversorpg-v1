@@ -15,7 +15,6 @@ import { Coins, Search, ShoppingCart, HandCoins, Minus, Plus, AlertCircle } from
 import { useState, useMemo } from 'react';
 import { ScrollArea } from './ui/scroll-area';
 import { ALL_CONSUMABLES, ALL_MATERIALS } from '@/lib/data/items';
-import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { NoviceGear } from '@/lib/data/items/equipment';
 import { Alert, AlertTitle, AlertDescription } from './ui/alert';
 import { Bot } from 'lucide-react';
@@ -120,11 +119,18 @@ const SellableItemStack = ({ item, count, onSell }: { item: EquipmentItem | Inve
     )
 }
 
+type ShopHubProps = {
+    personaje: Personaje;
+    updatePersonajeState: (updater: (p: Personaje) => Personaje) => void;
+    isTrainingMode: boolean;
+    handleBuyItem: (item: EquipmentItem | InventoryItem, quantity: number) => void;
+    handleSellItem: (item: EquipmentItem | InventoryItem, quantity: number) => void;
+};
 
-export function ShopHub({ personaje, updatePersonajeState, isTrainingMode }: { personaje: Personaje, updatePersonajeState: (updater: (p: Personaje) => Personaje) => void, isTrainingMode: boolean }) {
+
+export function ShopHub({ personaje, updatePersonajeState, isTrainingMode, handleBuyItem, handleSellItem }: ShopHubProps) {
     const [searchTerm, setSearchTerm] = useState('');
-    const { handleBuyItem, handleSellItem } = useInventoryLogic(updatePersonajeState, isTrainingMode);
-
+    
     const renderSubCategoryItems = (itemIds: string[]) => {
         const items = itemIds.map(findItemById).filter((item): item is EquipmentItem | InventoryItem => !!item);
         
