@@ -43,6 +43,8 @@ export function useInventoryLogic(
         }
         newEquipo[slot] = itemToEquip;
       }
+      
+      toast({ title: 'Objeto Equipado', description: `${itemToEquip.nombre} ha sido equipado.` });
 
       let unequipped: string[] = [];
       if (itemToEquip.type === 'armaDosManos') {
@@ -80,6 +82,8 @@ export function useInventoryLogic(
       const newInventory = [...p.inventario.equipamiento, itemToUnequip];
       
       let p_copy = { ...p, equipo: newEquipo, inventario: { ...p.inventario, equipamiento: newInventory }};
+      
+      toast({ title: 'Objeto Desequipado', description: `${itemToUnequip.nombre} ha sido movido a la reserva.` });
 
       if (itemToUnequip.type === 'codex') {
           p_copy.clase = 'Novato';
