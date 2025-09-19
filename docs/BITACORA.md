@@ -4,6 +4,23 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 1 de Agosto de 2024
+
+**Problema:**
+La mecánica de juego para que un jugador se especialice en una clase avanzada (Guerrero, Mago, etc.) era un concepto abstracto. No existía un camino narrativo o una prueba tangible que justificara esta importante transición de poder.
+
+**Solución:**
+Se ejecutó el **Forjado de las Sendas del Destino**, creando un plano narrativo detallado para las misiones de iniciación de cada una de las 5 clases avanzadas.
+1.  **Establecimiento del Patrón:** Se diseñó una estructura de misión de dos partes: una prueba de "recolección" para demostrar una cualidad clave de la clase (tenacidad para el Guerrero, sigilo para el Asesino) y una prueba de "poder" que implica derrotar a un mini-jefe de zona.
+2.  **Forjado de Ítems Clave:** Se introdujo el concepto de que el jefe suelta un componente de misión único (ej. `Fragmento del Alma de Acero`). Este ítem, combinado con los materiales de la primera prueba, es "forjado" por el PNJ maestro de la clase para crear el artefacto final.
+3.  **El "Codex del Alma":** Se consolidó el `Codex` como el ítem canónico que, al ser equipado, activa la transformación del personaje a su nueva clase, estableciendo una mecánica de juego clara y tangible.
+4.  **Creación de los Manuscritos de Misión:** Se crearon archivos de lore dedicados (`warrior_initiation.md`, `mage_initiation.md`, etc.) en una nueva estructura de carpetas (`docs/lore/quests/class_quests/`) para documentar cada una de estas aventuras épicas, preparando el terreno para su futura implementación lógica.
+
+**Lección Aprendida:**
+Una progresión de personaje significativa no puede ser un simple cambio en un menú. Debe ser una recompensa ganada a través de una prueba narrativa. Al diseñar misiones de clase únicas y temáticas, la elección de una especialización se convierte en un hito memorable en el viaje del jugador, no en una simple transacción de sistema. La mecánica y la narrativa deben estar entrelazadas para crear una experiencia verdaderamente inmersiva.
+
+---
+
 **Fecha:** 31 de Julio de 2024
 
 **Problema:**
