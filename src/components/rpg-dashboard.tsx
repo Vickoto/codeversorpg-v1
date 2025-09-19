@@ -22,10 +22,10 @@ import { ShopHub } from './shop-hub';
 
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'merchant-test';
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'merchant-test' | 'shop';
 }
 
-const RealModeDashboard = ({ view, initialPersonaje }: { view: RpgDashboardProps['view'], initialPersonaje: Personaje }) => {
+const RealModeDashboard = ({ initialPersonaje }: { initialPersonaje: Personaje }) => {
   const {
     personaje,
     updatePersonajeState,
@@ -55,7 +55,7 @@ const RealModeDashboard = ({ view, initialPersonaje }: { view: RpgDashboardProps
 
     if (!personaje) return null;
 
-    const renderView = () => {
+    const renderView = (view: RpgDashboardProps['view']) => {
         switch(view) {
             case 'character':
                 return <CharacterSheet personaje={personaje} equipmentBonuses={equipmentBonuses} onAttributeIncrease={handleAttributeIncrease} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />;
@@ -63,6 +63,8 @@ const RealModeDashboard = ({ view, initialPersonaje }: { view: RpgDashboardProps
                 return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
             case 'inventory':
                 return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} />;
+            case 'shop':
+                return <ShopHub personaje={personaje} isTrainingMode={false} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
             case 'hub':
                  return <GameHub onOpenGuide={() => {}} />;
              default:
@@ -70,11 +72,15 @@ const RealModeDashboard = ({ view, initialPersonaje }: { view: RpgDashboardProps
         }
     }
 
+    // This is a bit of a hack to determine the current view from the parent component props.
+    // In a larger app, this would be handled by a router.
+    const currentView = (document.location.pathname.split('/').pop() || 'hub') as RpgDashboardProps['view'];
+
     return (
          <>
           <Header personaje={personaje} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} />
           <main className="container mx-auto p-4 md:p-8 flex-grow flex">
-            {renderView()}
+            {renderView(currentView)}
           </main>
         </>
     );
@@ -90,13 +96,12 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     return trainingCopy;
 };
 
-const TrainingModeDashboard = ({ view, baseRealPersonaje }: { view: RpgDashboardProps['view'], baseRealPersonaje: Personaje }) => {
+const TrainingModeDashboard = ({ baseRealPersonaje }: { baseRealPersonaje: Personaje }) => {
     const getTrainingInitialState = () => {
         const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
         if (savedTrainingData) {
             try {
                 const parsed = JSON.parse(savedTrainingData);
-                // Simple validation to check if it's a personaje object
                 if (parsed && typeof parsed === 'object' && 'userId' in parsed) {
                     return parsed;
                 }
@@ -136,8 +141,12 @@ const TrainingModeDashboard = ({ view, baseRealPersonaje }: { view: RpgDashboard
 
     if (!personaje) return null;
 
+    // This is a bit of a hack to determine the current view from the parent component props.
+    // In a larger app, this would be handled by a router.
+    const currentView = (document.location.pathname.split('/').pop() || 'hub') as RpgDashboardProps['view'];
+
     const renderView = () => {
-        switch(view) {
+        switch(currentView) {
             case 'training-equipment':
                 return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={true} />;
             case 'training-inventory':
@@ -152,7 +161,7 @@ const TrainingModeDashboard = ({ view, baseRealPersonaje }: { view: RpgDashboard
                     </div>
                 );
             case 'merchant-test':
-                 return <ShopHub personaje={personaje} updatePersonajeState={updatePersonajeState} isTrainingMode={true} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
+                 return <ShopHub personaje={personaje} isTrainingMode={true} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
             default:
                 return null;
         }
@@ -174,26 +183,50 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const [initialPersonaje, setInitialPersonaje] = useState<Personaje | null>(null);
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function loadPlayerData() {
-      if (user && !initialPersonaje) {
+      if (user) {
         let playerData = await getPlayerData(user.uid);
+        let needsUpdate = false;
+        
         if (!playerData) {
             playerData = getBaseInitialPersonaje(user.uid, user.displayName);
-            await updatePlayerData(user.uid, playerData);
+            needsUpdate = true;
             setShowIntro(true);
+        } else {
+           if (!playerData.haVistoIntro) {
+                setShowIntro(true);
+            }
         }
         
-        if (!playerData.haVistoIntro) {
-            setShowIntro(true);
+        // Ritual de Purga y Estímulo Económico
+        const itemsToRemove = ['mission-golem-core', 'mission-steel-soul-fragment'];
+        const originalQuestItemCount = playerData.inventario.objetosClave.length;
+        playerData.inventario.objetosClave = playerData.inventario.objetosClave.filter(
+            item => !itemsToRemove.includes(item.id)
+        );
+        if (playerData.inventario.objetosClave.length < originalQuestItemCount) {
+            needsUpdate = true;
+        }
+
+        if (playerData.codex < 300) {
+            playerData.codex = 300;
+            needsUpdate = true;
+        }
+        // Fin del Ritual
+        
+        if (needsUpdate) {
+            await updatePlayerData(user.uid, playerData);
         }
 
         setInitialPersonaje(playerData);
+        setIsLoading(false);
       }
     }
     loadPlayerData();
-  }, [user, initialPersonaje]);
+  }, [user]);
 
   useEffect(() => {
     if (view === 'hub' && initialPersonaje && !initialPersonaje.haVistoGuiaHub) {
@@ -222,7 +255,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     setShowWelcomeGuide(false);
   };
   
-  if (!initialPersonaje) {
+  if (isLoading) {
      return (
       <div className="flex min-h-screen flex-col items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -230,8 +263,13 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       </div>
     );
   }
+  
+  if (!initialPersonaje) {
+      // This can happen if user is not logged in but a page tries to render the dashboard
+      return null;
+  }
 
-  const isTrainingMode = view === 'battle' || view.startsWith('training-') || view === 'merchant-test';
+  const isTrainingMode = view.startsWith('training-') || view === 'battle' || view === 'merchant-test';
 
   return (
     <>
@@ -246,9 +284,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       >
         <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} />
         {isTrainingMode ? (
-            <TrainingModeDashboard view={view} baseRealPersonaje={initialPersonaje} />
+            <TrainingModeDashboard baseRealPersonaje={initialPersonaje} />
         ) : (
-            <RealModeDashboard view={view} initialPersonaje={initialPersonaje} />
+            <RealModeDashboard initialPersonaje={initialPersonaje} />
         )}
       </motion.div>
     </>
