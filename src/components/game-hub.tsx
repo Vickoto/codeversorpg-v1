@@ -83,20 +83,20 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                     </Card>
                 </Link>
 
-                <Link href="/shop" passHref>
-                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-green-400 transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
+                 <div className="h-full">
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col opacity-50 cursor-not-allowed">
                         <CardHeader className="items-center text-center">
-                            <ShoppingCart className="size-16 text-green-400 mb-4" />
-                            <CardTitle className="text-3xl">Tienda (Real)</CardTitle>
+                            <ShoppingCart className="size-16 text-muted-foreground mb-4" />
+                            <CardTitle className="text-3xl text-muted-foreground">Tienda (Real)</CardTitle>
                             <CardDescription className="text-base">
                                 Comercia con Amarantha. Todas las transacciones son permanentes.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="flex-grow flex items-end justify-center">
-                             <p className="text-center text-green-400 font-bold">Entrar al Mercado</p>
+                             <p className="text-center text-muted-foreground font-bold">Próximamente...</p>
                         </CardContent>
                     </Card>
-                </Link>
+                </div>
             </div>
         </div>
     );
