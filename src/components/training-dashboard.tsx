@@ -377,7 +377,16 @@ export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test
             case 'shop-test':
                 return <ShopHub personaje={personaje} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} isTestMode={true} />;
             case 'battle':
-                return <BattleArena personaje={personaje} updatePersonajeState={updatePersonajeState} />;
+                return <BattleArena 
+                            personaje={personaje} 
+                            enemy={battleState.enemy}
+                            battleLog={battleState.battleLog}
+                            winner={battleState.winner}
+                            isPlayerTurn={battleState.isPlayerTurn}
+                            handlePlayerAttack={handlePlayerAttack}
+                            handlePlayerDefend={handlePlayerDefend}
+                            handleRestartBattle={handleRestartBattle}
+                        />;
             case 'equipment':
                 return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={true} />;
             case 'inventory':

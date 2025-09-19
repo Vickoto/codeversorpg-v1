@@ -5,7 +5,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Swords, Shield, Backpack, Bot, BarChart3, ArrowLeft, RotateCw } from 'lucide-react';
-import type { Personaje } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -16,7 +16,6 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collap
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Alert, AlertTitle, AlertDescription } from './ui/alert';
-import { useBattleLogic } from '@/hooks/useBattleLogic';
 
 type CharacterCardProps = {
   character: { name: string; hp: number; maxHp: number; level?: number, avatarUrl: string, imageHint:string };
@@ -72,13 +71,17 @@ const CharacterCard = ({
 
 type BattleArenaProps = {
     personaje: Personaje;
-    updatePersonajeState: (updater: (p: Personaje) => Personaje) => void;
+    enemy: Enemy | null;
+    battleLog: BattleLogEntry[];
+    winner: 'player' | 'enemy' | null;
+    isPlayerTurn: boolean;
+    handlePlayerAttack: () => void;
+    handlePlayerDefend: () => void;
+    handleRestartBattle: () => void;
 }
 
-export function BattleArena({ personaje, updatePersonajeState }: BattleArenaProps) {
-  const router = useRouter();
-  
-  const {
+export function BattleArena({ 
+    personaje, 
     enemy,
     battleLog,
     winner,
@@ -86,8 +89,8 @@ export function BattleArena({ personaje, updatePersonajeState }: BattleArenaProp
     handlePlayerAttack,
     handlePlayerDefend,
     handleRestartBattle,
-  } = useBattleLogic(personaje, updatePersonajeState);
-
+}: BattleArenaProps) {
+  const router = useRouter();
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);
 
