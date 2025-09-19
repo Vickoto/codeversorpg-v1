@@ -4,7 +4,7 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Swords, Shield, Bot, BarChart3, ArrowLeft, RotateCw, FlaskConical, Sparkles } from 'lucide-react';
+import { Swords, Shield, Bot, BarChart3, ArrowLeft, RotateCw, FlaskConical, Sparkles, Map } from 'lucide-react';
 import type { Personaje, Enemy, BattleLogEntry, InventoryItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -243,15 +243,18 @@ export function BattleArena({
             <CardFooter className="p-2 border-t border-border mt-auto">
                 {winner === 'player' ? (
                      <div className='w-full grid grid-cols-1 md:grid-cols-2 gap-2'>
-                        <Button variant="secondary" className='w-full' onClick={onReturnToHub}>
-                            Volver al Hub del Prólogo
-                        </Button>
-                         {isBossBattle && (
-                             <Button onClick={() => { setShowRestartButton(false); handleRestartBattle(); }} className="w-full">
-                                <RotateCw className="mr-2"/>
-                                Volver a Luchar
+                        <Link href="/prologue" passHref>
+                            <Button variant="secondary" className='w-full'>
+                                <ArrowLeft className="mr-2"/>
+                                Continuar Aventura
                             </Button>
-                         )}
+                        </Link>
+                        <Link href="/" passHref>
+                            <Button variant="outline" className='w-full'>
+                                <Map className="mr-2"/>
+                                Mapa del Mundo
+                            </Button>
+                        </Link>
                     </div>
                 ) : showRestartButton ? (
                     <div className='w-full grid grid-cols-1 gap-2'>
