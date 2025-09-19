@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
+import type { Personaje } from '@/lib/types';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
@@ -99,8 +99,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     handleDeleteItem,
     handleTurnInQuestItems,
     handleAddCraftingMaterials,
-    handleBuyItem,
-    handleSellItem,
   } = useInventoryLogic(updatePersonajeState, isTrainingMode);
 
 

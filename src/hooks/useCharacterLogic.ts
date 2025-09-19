@@ -20,6 +20,15 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     trainingCopy.imageHint = basePersonaje.imageHint;
     trainingCopy.codex = 10000;
     
+    // Inyección de botín para la simulación
+    const { NoviceGear } = require('@/lib/data/items/equipment');
+    const { POCION_CURACION_PEQUENA } = require('@/lib/data/items/consumables');
+    
+    trainingCopy.inventario.equipamiento.push(JSON.parse(JSON.stringify(NoviceGear.find((i:any) => i.id === 'novice-sword'))));
+    trainingCopy.inventario.otro.push(JSON.parse(JSON.stringify(NoviceGear.find((i:any) => i.id === 'novice-dagger'))));
+    trainingCopy.inventario.otro.push(JSON.parse(JSON.stringify(NoviceGear.find((i:any) => i.id === 'novice-dagger'))));
+    trainingCopy.inventario.consumibles.push({...POCION_CURACION_PEQUENA, cantidad: 5});
+
     return trainingCopy;
 };
 
