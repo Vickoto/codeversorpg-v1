@@ -1,9 +1,10 @@
+
 'use client';
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
-import { Hammer, Skull, Swords } from 'lucide-react';
+import { Hammer, Skull, Swords, Map } from 'lucide-react';
 import type { Zone } from '@/lib/types';
 
 interface ChapterZone extends Partial<Zone> {
@@ -24,8 +25,16 @@ type ChapterHubProps = {
 export function ChapterHub({ title, description, zones, isTrainingMode = false }: ChapterHubProps) {
 
     return (
-        <div className="w-full max-w-7xl mx-auto p-4 md:p-8">
-            <div className="text-center mb-12">
+        <div className="w-full max-w-7xl mx-auto p-4 md:p-8 relative">
+             <div className="absolute top-4 right-4 md:top-8 md:right-8">
+                <Link href="/" passHref>
+                    <Button variant="outline">
+                        <Map className="mr-2"/>
+                        Mapa del Mundo
+                    </Button>
+                </Link>
+            </div>
+            <div className="text-center mb-12 pt-16 md:pt-0">
                 <h1 className="text-5xl font-bold text-glow-primary tracking-wider">{title}</h1>
                 <p className="text-xl text-muted-foreground mt-2">{description}</p>
             </div>
