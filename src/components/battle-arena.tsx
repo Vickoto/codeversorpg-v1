@@ -120,10 +120,10 @@ export function BattleArena({
           <CardDescription>No hay ningún desafío activo. Vuelve a la página de entrenamiento.</CardDescription>
         </CardHeader>
         <CardContent>
-            <Link href="/training" passHref>
+            <Link href="/prologue" passHref>
                 <Button>
                     <ArrowLeft className="mr-2" />
-                    Volver a Entrenamiento
+                    Volver al Prólogo
                 </Button>
             </Link>
         </CardContent>
@@ -142,21 +142,6 @@ export function BattleArena({
 
   const inventoryLink = "/training/inventory";
   const equipmentLink = "/training/equipment";
-
-  const getActiveZoneId = () => {
-    try {
-        const progress = sessionStorage.getItem('travelProgress');
-        if (progress) {
-            return JSON.parse(progress).zoneId;
-        }
-    } catch (e) {
-        return null;
-    }
-    return null;
-  }
-
-  const travelLink = getActiveZoneId() ? `/training/prologue/${getActiveZoneId()}` : '/prologue';
-
 
   return (
     <div className="w-full flex-grow flex flex-col">

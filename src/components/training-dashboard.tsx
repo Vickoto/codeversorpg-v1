@@ -50,7 +50,7 @@ const getInitialBattleState = (enemy: Enemy) => {
 
 // --- The Self-Contained Training Dashboard ---
 
-export function TrainingDashboard({ view: initialView, activeZone }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' | 'travel', activeZone: Zone }) {
+export function TrainingDashboard({ view: initialView, activeZone }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' | 'travel', activeZone: Zone | null }) {
     const { user } = useAuth();
     const { notify } = useNotification();
     
@@ -471,7 +471,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             case 'inventory':
                 return <InventoryHub personaje={personaje} isTrainingMode={true} />;
             case 'travel':
-                if (!activeZone) return <div>Zona no encontrada.</div>;
+                if (!activeZone) return <div>Zona no encontrada. Vuelve al <a href="/prologue">hub del prólogo</a>.</div>;
                 return <TravelSystem 
                             personaje={personaje} 
                             zone={activeZone} 
