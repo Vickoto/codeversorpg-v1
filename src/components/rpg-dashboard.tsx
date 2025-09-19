@@ -2,14 +2,14 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import type { Personaje, EquipmentItem } from '@/lib/types';
+import { useState, useEffect } from 'react';
+import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
-import { getPlayerData, updatePlayerData } from '@/lib/player-data';
+import { getPlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
@@ -17,11 +17,10 @@ import { useToast } from '@/hooks/use-toast';
 import { GameIntroduction } from './game-introduction';
 import { AnimatePresence, motion } from 'framer-motion';
 import { WelcomeGuide } from './welcome-guide';
-import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
-import { recalculateStats } from '@/lib/stats';
+import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
 
 
 export const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
@@ -92,65 +91,6 @@ export const getInitialPersonaje = (userId: string, displayName: string | null):
   };
 };
 
-const isValidEquipmentItem = (item: any): item is EquipmentItem => {
-    return item && typeof item === 'object' && 'id' in item && 'stats' in item && typeof item.stats === 'object';
-}
-
-const sanitizeAndCleanupInventory = (playerData: Personaje): { sanitizedData: Personaje, wasChanged: boolean } => {
-    let wasChanged = false;
-    const sanitizedData = JSON.parse(JSON.stringify(playerData));
-
-    const arraysToSanitize: (keyof Personaje['inventario'])[] = ['equipamiento', 'otro'];
-    for (const key of arraysToSanitize) {
-        if (!Array.isArray(sanitizedData.inventario[key])) {
-            sanitizedData.inventario[key] = [];
-            wasChanged = true;
-        } else {
-            const originalCount = sanitizedData.inventario[key].length;
-            sanitizedData.inventario[key] = sanitizedData.inventario[key].filter(isValidEquipmentItem);
-            if (sanitizedData.inventario[key].length !== originalCount) {
-                wasChanged = true;
-            }
-        }
-    }
-    
-    const fieldsToDefault = [
-        'haRecibidoEquipoNovato',
-        'haRecibidoPaqueteNovato',
-        'haVistoIntro',
-        'haVistoGuiaHub',
-    ];
-
-    fieldsToDefault.forEach(field => {
-        if ((sanitizedData as any)[field] === undefined) {
-            (sanitizedData as any)[field] = false;
-            wasChanged = true;
-        }
-    });
-
-    if (sanitizedData.statsDerivadas.velocidadAtaque === undefined) {
-        sanitizedData.statsDerivadas.velocidadAtaque = 1.0;
-        wasChanged = true;
-    }
-
-    if (sanitizedData.codex === undefined) {
-        sanitizedData.codex = 0;
-        wasChanged = true;
-    }
-
-    if (sanitizedData.job === undefined) {
-        sanitizedData.job = getInitialPersonaje('','').job;
-        wasChanged = true;
-    }
-
-    if (sanitizedData.buildsGuardadas === undefined) {
-      sanitizedData.buildsGuardadas = {};
-      wasChanged = true;
-    }
-    
-    return { sanitizedData, wasChanged };
-};
-
 type RpgDashboardProps = {
     view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test';
 }
@@ -165,35 +105,19 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   const isTrainingMode = view === 'battle' || view.startsWith('training-');
   
+  // Carga de datos del jugador
   useEffect(() => {
     async function loadPlayerData() {
-      if (user) {
+      if (user && !initialPersonaje) { // Solo cargar una vez
         const playerData = await getPlayerData(user.uid);
-        
-        let finalData: Personaje;
-        if (!playerData) {
-          finalData = getInitialPersonaje(user.uid, user.displayName);
-        } else {
-            const defaults = getInitialPersonaje(user.uid, user.displayName);
-            const merged = { ...defaults, ...playerData };
-            const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(merged);
-            const { stats } = recalculateStats(sanitizedData);
-            finalData = { ...sanitizedData, statsDerivadas: stats };
-            
-            if (wasChanged) {
-                 await updatePlayerData(user.uid, finalData);
-            }
-        }
-        
+        let finalData = playerData || getInitialPersonaje(user.uid, user.displayName);
         setInitialPersonaje(finalData);
         setShowIntro(!finalData.haVistoIntro);
       }
     }
-    // Cargar los datos una sola vez cuando el usuario esté disponible.
-    if (user && !initialPersonaje) {
-        loadPlayerData();
-    }
+    loadPlayerData();
   }, [user, initialPersonaje]);
+
 
   useEffect(() => {
     if (initialPersonaje && view === 'hub' && !initialPersonaje.haVistoGuiaHub) {
@@ -210,8 +134,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       handleSaveBuild,
       handleLoadBuild,
   } = useCharacterLogic(
-      initialPersonaje,
-      isTrainingMode
+      isTrainingMode ? null : initialPersonaje, // Pasar null si es modo entrenamiento
+      isTrainingMode,
+      initialPersonaje // Siempre pasar el personaje base para crear simulaciones
   );
   
   const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;

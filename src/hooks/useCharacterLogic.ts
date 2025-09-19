@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Este hook encapsula toda la lógica de estado del personaje.
  */
@@ -12,7 +13,11 @@ import { getInitialPersonaje } from '@/components/rpg-dashboard';
 import { useToast } from './use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
 
-const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
+const getEmptyTrainingPersonaje = (basePersonaje: Personaje | null): Personaje => {
+    if (!basePersonaje) {
+        // Devuelve un personaje por defecto si el base no está disponible todavía
+        return getInitialPersonaje('training-user', 'Simulación');
+    }
     const trainingCopy = JSON.parse(JSON.stringify(getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre)));
     
     trainingCopy.nombre = `${basePersonaje.nombre} (Simulación)`;
@@ -34,29 +39,33 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
 export function useCharacterLogic(
     initialPersonaje: Personaje | null,
     isTrainingMode: boolean,
+    baseRealPersonaje: Personaje | null // El personaje real, siempre, para crear la simulación
 ) {
     const [personaje, setPersonaje] = useState<Personaje | null>(initialPersonaje);
     const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
     const { toast } = useToast();
 
-    // Sincronizar el estado interno con el personaje inicial cargado, solo una vez.
+    // Sincronizar el estado interno con el personaje inicial cargado.
     useEffect(() => {
-        if (initialPersonaje && !personaje) {
+        if (initialPersonaje && !isTrainingMode) {
             setPersonaje(initialPersonaje);
         }
-    }, [initialPersonaje, personaje]);
-
+    }, [initialPersonaje, isTrainingMode]);
+    
     // Lógica para el modo de entrenamiento
     useEffect(() => {
-        if (isTrainingMode && initialPersonaje) {
+        if (isTrainingMode) {
              const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
             if (savedTrainingData) {
                 setTrainingPersonaje(JSON.parse(savedTrainingData));
             } else {
-                setTrainingPersonaje(getEmptyTrainingPersonaje(initialPersonaje));
+                // Solo crea uno nuevo si el personaje real base está disponible
+                if (baseRealPersonaje) {
+                    setTrainingPersonaje(getEmptyTrainingPersonaje(baseRealPersonaje));
+                }
             }
         }
-    }, [isTrainingMode, initialPersonaje]);
+    }, [isTrainingMode, baseRealPersonaje]);
     
     const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
 
@@ -91,11 +100,9 @@ export function useCharacterLogic(
 
 
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
-        if (!activePersonaje) return;
-        const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id);
-
         updatePersonajeState(p => {
             if (!p || p.puntosDisponibles <= 0) return p;
+            const hasAchievement = p.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id);
             const newState = {
                 ...p,
                 puntosDisponibles: p.puntosDisponibles - 1,
@@ -110,10 +117,9 @@ export function useCharacterLogic(
             }
             return newState;
         });
-    }, [activePersonaje, isTrainingMode, toast, updatePersonajeState]);
+    }, [isTrainingMode, toast, updatePersonajeState]);
 
     const handleSaveBuild = useCallback(() => {
-        if (!activePersonaje) return;
         updatePersonajeState(p => {
             if (!p) return null;
             const currentBuild = {
@@ -132,10 +138,9 @@ export function useCharacterLogic(
                 }
             };
         });
-    }, [activePersonaje, toast, updatePersonajeState]);
+    }, [toast, updatePersonajeState]);
     
     const handleLoadBuild = useCallback(() => {
-        if (!activePersonaje) return;
         updatePersonajeState(p => {
             if (!p) return null;
             const savedBuild = p.buildsGuardadas[p.clase];
@@ -167,7 +172,7 @@ export function useCharacterLogic(
                 puntosDisponibles: newAvailablePoints
             };
         });
-    }, [activePersonaje, toast, updatePersonajeState]);
+    }, [toast, updatePersonajeState]);
 
     return { 
         personaje, 
