@@ -23,10 +23,11 @@ import { InventoryHub } from './inventory-hub';
 import { ShopHub } from './shop-hub';
 import { GameIntroduction } from './game-introduction';
 import { WelcomeGuide } from './welcome-guide';
+import { DialogueSystem } from './dialogue-system';
 
 
 type RpgDashboardProps = {
-    view: 'character' | 'equipment' | 'hub' | 'inventory' | 'shop';
+    view: 'character' | 'equipment' | 'hub' | 'inventory' | 'shop' | 'dialogue';
 }
 
 export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
@@ -119,6 +120,11 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   }
   
   const renderView = (currentView: RpgDashboardProps['view']) => {
+      // Forzar el diálogo inicial si es la primera misión
+    if (personaje && personaje.logros.length === 0 && initialView === 'hub') {
+        return <DialogueSystem />;
+    }
+
       switch(currentView) {
           case 'character':
               return <CharacterSheet personaje={personaje} equipmentBonuses={equipmentBonuses} onAttributeIncrease={handleAttributeIncrease} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />;
@@ -128,6 +134,8 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
               return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} />;
           case 'shop':
               return <ShopHub personaje={personaje} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
+          case 'dialogue':
+              return <DialogueSystem />;
           case 'hub':
                return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
            default:
@@ -149,7 +157,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
         <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} onOpenChange={setShowWelcomeGuide}/>
         <>
           <Header personaje={personaje} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} />
-          <main className="container mx-auto p-4 md:p-8 flex-grow flex">
+          <main className="container mx-auto p-4 md:p-8 flex-grow flex items-center justify-center">
             {renderView(initialView)}
           </main>
         </>

@@ -20,8 +20,9 @@ const conversation = {
         ],
     },
     accept: {
-        text: 'Sabía que podíamos contar contigo. Tu entrenamiento comienza ahora. Prepárate.',
+        text: 'Sabía que podíamos contar contigo. Tu primera prueba te espera en los Campos de Depuración. Prepárate.',
         options: [],
+        isEnd: true,
     },
     ask: {
         text: 'El "Gran Desbordamiento de Nulos" está borrando nuestro mundo. Solo tú, el Usuario, puedes reescribir el Código Fuente y salvarnos.',
@@ -78,20 +79,19 @@ export function DialogueSystem() {
                             {option.text}
                         </Button>
                     ))}
-                     <Button variant="secondary" onClick={handleGoBack} disabled={history.length <= 1}>
+                     <Button variant="secondary" onClick={handleGoBack} disabled={history.length <= 1 || node.options.length === 0}>
                         <ArrowLeft className="mr-2" />
                         Volver atrás
                     </Button>
+                    {(node as any).isEnd && (
+                         <Link href="/hub" passHref>
+                            <Button className="w-full">
+                                Ir al Hub de Aventura
+                            </Button>
+                        </Link>
+                    )}
                 </CardFooter>
             </Card>
-            <div className="mt-4 text-center">
-                 <Link href="/hub" passHref>
-                    <Button variant="ghost">
-                        <ArrowLeft className="mr-2" />
-                        Volver al Hub de Aventura
-                    </Button>
-                </Link>
-            </div>
         </div>
     );
 }
