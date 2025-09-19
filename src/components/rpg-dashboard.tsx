@@ -103,7 +103,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
 
-  // Carga de datos del jugador - UNA SOLA VEZ
   useEffect(() => {
     async function loadPlayerData() {
       if (user && !initialPersonaje) {
@@ -150,7 +149,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     handleTurnInQuestItems,
   } = useInventoryLogic(updatePersonajeState, toast, isTrainingMode);
 
-  // Este efecto es para añadir los materiales de la misión de forja en la página de prueba.
   useEffect(() => {
     if (view === 'crafting-test' && personaje && !isTrainingMode) {
         updatePersonajeState(p => {
@@ -246,7 +244,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 </>
             );
         case 'battle':
-             return <BattleArena />;
+             return <BattleArena personaje={personaje} updatePersonajeState={updatePersonajeState} />;
         case 'crafting-test':
             return (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">

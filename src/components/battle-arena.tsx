@@ -17,7 +17,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Alert, AlertTitle, AlertDescription } from './ui/alert';
 import { useBattleLogic } from '@/hooks/useBattleLogic';
-import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 
 type CharacterCardProps = {
   character: { name: string; hp: number; maxHp: number; level?: number, avatarUrl: string, imageHint:string };
@@ -71,16 +70,14 @@ const CharacterCard = ({
   );
 };
 
+type BattleArenaProps = {
+    personaje: Personaje | null;
+    updatePersonajeState: (updater: (p: Personaje) => Personaje | null) => void;
+}
 
-export function BattleArena() {
+export function BattleArena({ personaje, updatePersonajeState }: BattleArenaProps) {
   const router = useRouter();
   
-  // Como BattleArena es autónomo, obtiene su propio acceso a los datos del personaje.
-  // El `null` para `user` y `false` para `isTrainingMode` son correctos aquí,
-  // ya que el hook de lógica se encargará de cargar los datos desde `sessionStorage`.
-  const { trainingPersonaje, updatePersonajeState } = useCharacterLogic(null, true, null);
-  
-  // Ahora pasamos el personaje de entrenamiento (o nulo si aún no se ha cargado)
   const {
     enemy,
     battleLog,
@@ -88,7 +85,7 @@ export function BattleArena() {
     isPlayerTurn,
     handlePlayerAttack,
     handlePlayerDefend,
-  } = useBattleLogic(trainingPersonaje, updatePersonajeState);
+  } = useBattleLogic(personaje, updatePersonajeState);
 
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);
@@ -115,19 +112,18 @@ export function BattleArena() {
     router.push('/training');
   };
 
-  // Esperar a que se cargue el personaje de entrenamiento desde sessionStorage
-  if (!trainingPersonaje || !enemy) {
+  if (!personaje || !enemy) {
     return (
       <Card className="h-full flex flex-col items-center justify-center border-dashed border-primary/50 text-center bg-black/30 backdrop-blur-sm border-white/10">
         <CardHeader>
           <CardTitle className="text-2xl text-glow-primary">Arena de Batalla Vacía</CardTitle>
-          <CardDescription>No hay ningún desafío activo.</CardDescription>
+          <CardDescription>No hay ningún desafío activo. Vuelve a la página de entrenamiento.</CardDescription>
         </CardHeader>
         <CardContent>
             <Link href="/training" passHref>
                 <Button>
                     <ArrowLeft className="mr-2" />
-                    Volver al Generador
+                    Volver a Entrenamiento
                 </Button>
             </Link>
         </CardContent>
@@ -136,12 +132,12 @@ export function BattleArena() {
   }
 
   const playerForCard = {
-      name: trainingPersonaje.nombre,
-      hp: trainingPersonaje.statsDerivadas.hpActual,
-      maxHp: trainingPersonaje.statsDerivadas.hpMax,
-      level: trainingPersonaje.nivel,
-      avatarUrl: trainingPersonaje.avatarUrl,
-      imageHint: trainingPersonaje.imageHint,
+      name: personaje.nombre,
+      hp: personaje.statsDerivadas.hpActual,
+      maxHp: personaje.statsDerivadas.hpMax,
+      level: personaje.nivel,
+      avatarUrl: personaje.avatarUrl,
+      imageHint: personaje.imageHint,
   };
 
   const inventoryLink = "/training/inventory";
