@@ -50,7 +50,7 @@ export function DialogueSystem() {
         setHistory(prev => [...prev, nextNode]);
         toast({
             title: 'Decisión Tomada',
-            description: `Has elegido un camino. La historia reaccionará. (Opción -> ${nextNode})`,
+            description: `Has elegido un camino. La historia reaccionará.`,
         });
     };
 
