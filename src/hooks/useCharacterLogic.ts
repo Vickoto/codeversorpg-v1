@@ -10,9 +10,6 @@ import { updatePlayerData, getInitialPersonaje } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
 import { useToast } from './use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
-import { NoviceGear } from '@/lib/data/items/equipment';
-import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
-import { HIERBA_COMUN, PIEL_LOBO } from '@/lib/data/items/materials';
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const trainingCopy = JSON.parse(JSON.stringify(getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre)));
@@ -24,11 +21,11 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     
     // Simulación de inventario
     trainingCopy.inventario = { 
-        consumibles: [{...POCION_CURACION_PEQUENA, cantidad: 5}], 
+        consumibles: [], 
         materiales: [], 
         objetosClave: [], 
-        equipamiento: [NoviceGear[0], NoviceGear[1]], // Un par de items para vender
-        otro: [NoviceGear[2], NoviceGear[2], NoviceGear[3]] // Items duplicados en el bunker
+        equipamiento: [],
+        otro: []
     };
 
     trainingCopy.equipo = { cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null, arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null, capa: null, aretes: null, codex: null };
@@ -86,43 +83,47 @@ export function useCharacterLogic(
             const { stats: newStats } = recalculateStats(newState);
             const finalState = { ...newState, statsDerivadas: newStats };
             
-            // --- Lógica de Toast ---
-            if (finalState.xp > oldState.xp) {
-                toast({ title: "¡Experiencia Ganada!", description: `Has ganado ${finalState.xp - oldState.xp} puntos de experiencia.` });
-            }
-             if (finalState.codex > oldState.codex) {
-                toast({ title: "¡Codex Obtenido!", description: `Has obtenido ${finalState.codex - oldState.codex} Codex.` });
-            } else if (finalState.codex < oldState.codex) {
-                toast({ title: "Compra Realizada", description: `Has gastado ${oldState.codex - finalState.codex} Codex.` });
-            }
-
-            const oldInventoryMap = new Map<string, number>();
-            [...oldState.inventario.equipamiento, ...oldState.inventario.consumibles, ...oldState.inventario.materiales, ...oldState.inventario.otro].forEach((item: EquipmentItem | InventoryItem) => {
-                oldInventoryMap.set(item.id, (oldInventoryMap.get(item.id) || 0) + (item.cantidad || 1));
-            });
-
-            const newInventoryMap = new Map<string, {item: EquipmentItem | InventoryItem, count: number}>();
-             [...finalState.inventario.equipamiento, ...finalState.inventario.consumibles, ...finalState.inventario.materiales, ...finalState.inventario.otro].forEach((item: EquipmentItem | InventoryItem) => {
-                const existing = newInventoryMap.get(item.id);
-                if (existing) {
-                    existing.count += (item.cantidad || 1);
-                } else {
-                    newInventoryMap.set(item.id, { item, count: (item.cantidad || 1) });
+            if (isTrainingMode) {
+                 if (finalState.xp > oldState.xp) {
+                    toast({ title: "¡Experiencia Ganada!", description: `Has ganado ${finalState.xp - oldState.xp} puntos de experiencia.` });
                 }
-            });
-
-            newInventoryMap.forEach(({ item, count }, id) => {
-                const oldCount = oldInventoryMap.get(id) || 0;
-                if (count > oldCount) {
-                    toast({ title: "¡Objeto Adquirido!", description: `Has conseguido: ${item.nombre} (x${count - oldCount})` });
-                } else if (count < oldCount) {
-                     toast({ title: "Objeto Vendido", description: `Has vendido: ${item.nombre} (x${oldCount - count})` });
+                 if (finalState.codex > oldState.codex) {
+                    toast({ title: "Venta Realizada", description: `Has ganado ${finalState.codex - oldState.codex} Codex.` });
+                } else if (finalState.codex < oldState.codex) {
+                    toast({ title: "Compra Realizada", description: `Has gastado ${oldState.codex - finalState.codex} Codex.` });
                 }
-            });
 
+                const createInventoryMap = (inv: Personaje['inventario']) => {
+                    const map = new Map<string, {item: EquipmentItem | InventoryItem, count: number}>();
+                    [...inv.equipamiento, ...inv.consumibles, ...inv.materiales, ...inv.otro].forEach((item) => {
+                         const existing = map.get(item.id);
+                         const quantity = item.cantidad || 1;
+                         if(existing) {
+                             existing.count += quantity;
+                         } else {
+                             map.set(item.id, {item, count: quantity});
+                         }
+                    });
+                    return map;
+                };
 
-            // --- Fin Lógica de Toast ---
+                const oldInventoryMap = createInventoryMap(oldState.inventario);
+                const newInventoryMap = createInventoryMap(finalState.inventario);
 
+                newInventoryMap.forEach(({ item, count }, id) => {
+                    const oldCount = oldInventoryMap.get(id)?.count || 0;
+                    if (count > oldCount) {
+                        toast({ title: "¡Objeto Adquirido!", description: `Has conseguido: ${item.nombre} (x${count - oldCount})` });
+                    }
+                });
+
+                oldInventoryMap.forEach(({ item, count }, id) => {
+                    const newCount = newInventoryMap.get(id)?.count || 0;
+                    if (count > newCount) {
+                        toast({ title: "Objeto Vendido", description: `Has vendido: ${item.nombre} (x${count - newCount})` });
+                    }
+                });
+            }
 
             if (!isTrainingMode && finalState.userId) {
                 updatePlayerData(finalState.userId, finalState);
