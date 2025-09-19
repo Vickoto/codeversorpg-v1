@@ -13,6 +13,8 @@ import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
 import { CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment';
 import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Badge } from './ui/badge';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { Bot } from 'lucide-react';
 
 const requiredItems = [
     { ...NUCLEO_GOLEM, cantidad: 5 },
@@ -22,9 +24,10 @@ const requiredItems = [
 type QuestTurnInDialogProps = {
     personaje: Personaje;
     onTurnIn: (itemsToTurnIn: { id: string, cantidad: number }[], rewardItem: EquipmentItem) => void;
+    isTrainingMode?: boolean;
 };
 
-export function QuestTurnInDialog({ personaje, onTurnIn }: QuestTurnInDialogProps) {
+export function QuestTurnInDialog({ personaje, onTurnIn, isTrainingMode = false }: QuestTurnInDialogProps) {
     const { toast } = useToast();
 
     const checkHasMaterials = () => {
@@ -46,9 +49,22 @@ export function QuestTurnInDialog({ personaje, onTurnIn }: QuestTurnInDialogProp
             });
         }
     };
+    
+    const handleAddMaterials = () => {
+        onTurnIn([], {} as any); // Esto es un hack para usar la lógica de onTurnIn para añadir items
+    }
 
     return (
         <div className="w-full max-w-4xl">
+             {isTrainingMode && (
+                <Alert className="mb-4 border-primary/50 bg-primary/10">
+                    <Bot className="h-4 w-4" />
+                    <AlertTitle>Modo Simulación Activo</AlertTitle>
+                    <AlertDescription>
+                        Estás en la Forja de Simulación. Los cambios afectarán solo a tu personaje de entrenamiento.
+                    </AlertDescription>
+                </Alert>
+            )}
             <Card className="bg-black/30 backdrop-blur-sm border-white/10">
                 <CardHeader className="flex flex-row items-center gap-4">
                     <Image src={npc.avatarUrl} alt={npc.name} width={80} height={80} className="rounded-full border-2 border-primary" data-ai-hint={npc.imageHint} />
@@ -86,20 +102,15 @@ export function QuestTurnInDialog({ personaje, onTurnIn }: QuestTurnInDialogProp
 
                 </CardContent>
                 <CardFooter className="flex flex-col items-stretch gap-2">
-                    <Button onClick={handleTurnIn}>
+                    <Button onClick={handleTurnIn} disabled={!checkHasMaterials()}>
                         <Hammer className="mr-2" />
                         Forjar el Codex del Guerrero
                     </Button>
+                    {isTrainingMode && !checkHasMaterials() && (
+                         <Button onClick={handleAddMaterials} variant="secondary">Añadir Materiales de Prueba</Button>
+                    )}
                 </CardFooter>
             </Card>
-            <div className="mt-4 text-center">
-                 <Link href="/hub" passHref>
-                    <Button variant="ghost">
-                        <ArrowLeft className="mr-2" />
-                        Volver al Hub de Aventura
-                    </Button>
-                </Link>
-            </div>
         </div>
     );
 }

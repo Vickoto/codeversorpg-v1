@@ -1,11 +1,10 @@
 
-
 'use client';
 
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2, Minus, Plus } from 'lucide-react';
+import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2, Minus, Plus, Hammer } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -152,10 +151,10 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
             </div>
             <div className='flex flex-col sm:flex-row gap-2 w-full md:w-auto'>
                  {isTrainingMode && (
-                    <Link href="/battle" passHref>
+                    <Link href="/hub" passHref>
                         <Button variant="outline" className="w-full">
                             <ArrowLeft className="mr-2" />
-                            Volver a la Batalla
+                            Volver al Hub
                         </Button>
                     </Link>
                  )}
@@ -175,9 +174,10 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
       </CardHeader>
       <CardContent className="flex-grow flex flex-col min-h-0">
         <Tabs defaultValue="consumibles" className="w-full flex-grow flex flex-col">
-          <TabsList className="grid w-full grid-cols-4 bg-secondary/30 mb-4">
+          <TabsList className="grid w-full grid-cols-5 bg-secondary/30 mb-4">
             <TabsTrigger value="consumibles"><FlaskConical className="mr-2"/>Consumibles</TabsTrigger>
             <TabsTrigger value="materiales"><Gem className="mr-2"/>Materiales</TabsTrigger>
+            <TabsTrigger value="objetosClave"><KeyRound className="mr-2"/>Clave</TabsTrigger>
             <TabsTrigger value="equipamiento"><Package className="mr-2"/>Equipamiento</TabsTrigger>
             <TabsTrigger value="excedentes"><Inbox className="mr-2"/>Excedentes</TabsTrigger>
           </TabsList>
@@ -219,6 +219,27 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
                     <Gem className="size-16 text-muted-foreground" />
                     <h3 className="mt-4 text-xl font-semibold">Bolsa de Materiales Vacía</h3>
                     <p className="mt-2 text-muted-foreground">Aquí aparecerán los drops de monstruos, minerales y otros componentes de crafteo.</p>
+                </div>
+            )}
+          </TabsContent>
+          
+          <TabsContent value="objetosClave" className="flex-grow min-h-0">
+            {personaje.inventario.objetosClave.length > 0 ? (
+                <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
+                    <div className="space-y-2">
+                        {personaje.inventario.objetosClave.map(item => (
+                            <div key={item.id} className="p-2 rounded-md bg-secondary/20">
+                                <p className="font-semibold">{item.nombre} (x{item.cantidad})</p>
+                                <p className="text-xs text-muted-foreground">{item.descripcion}</p>
+                            </div>
+                        ))}
+                    </div>
+                </ScrollArea>
+            ) : (
+                <div className="flex h-full flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
+                    <KeyRound className="size-16 text-muted-foreground" />
+                    <h3 className="mt-4 text-xl font-semibold">Bolsa de Objetos Clave Vacía</h3>
+                    <p className="mt-2 text-muted-foreground">Aquí se guardarán los ítems cruciales para tu aventura.</p>
                 </div>
             )}
           </TabsContent>

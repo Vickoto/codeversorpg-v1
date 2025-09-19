@@ -53,13 +53,13 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                     </Card>
                 </Link>
                 
-                 <Link href="/crafting-test" passHref>
+                 <Link href="/training/crafting" passHref>
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
                             <Hammer className="size-16 text-primary mb-4" />
-                            <CardTitle className="text-3xl">Prueba de Forja</CardTitle>
+                            <CardTitle className="text-3xl">Forja de Simulación</CardTitle>
                             <CardDescription className="text-base">
-                                Prueba la entrega de objetos de misión para forjar el Codex del Guerrero.
+                                Entrega objetos de misión y forja artefactos en un entorno de prueba seguro.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="flex-grow flex items-end justify-center">
