@@ -120,11 +120,6 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   }
   
   const renderView = (currentView: RpgDashboardProps['view']) => {
-      // Forzar el diálogo inicial si es la primera misión
-    if (personaje && personaje.logros.length === 0 && initialView === 'hub') {
-        return <DialogueSystem />;
-    }
-
       switch(currentView) {
           case 'character':
               return <CharacterSheet personaje={personaje} equipmentBonuses={equipmentBonuses} onAttributeIncrease={handleAttributeIncrease} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />;

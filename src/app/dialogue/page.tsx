@@ -1,12 +1,10 @@
 
 'use client';
 
-import { DialogueSystem } from '@/components/dialogue-system';
+import { RpgDashboard } from '@/components/rpg-dashboard';
 
 export default function DialoguePage() {
-    return (
-        <div className="w-full h-full flex items-center justify-center">
-            <DialogueSystem />
-        </div>
-    );
+    // Esta página ahora renderiza el RpgDashboard en modo diálogo,
+    // convirtiéndola en el punto de entrada oficial para la aventura.
+    return <RpgDashboard view="dialogue" />;
 }
