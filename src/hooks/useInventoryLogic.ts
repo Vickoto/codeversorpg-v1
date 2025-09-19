@@ -14,9 +14,10 @@ import { HIERBA_COMUN, PIEL_LOBO } from '@/lib/data/items/materials';
 
 export function useInventoryLogic(
   updatePersonajeState: (updater: (p: Personaje) => Personaje) => void,
-  toast: ReturnType<typeof useToast>['toast'],
   isTrainingMode: boolean
 ) {
+  const { toast } = useToast();
+  
   const handleEquipItem = useCallback((itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
     updatePersonajeState(p => {
       const hasAchievement = p.logros.includes(LOGROS.PRIMER_EQUIPO.id);

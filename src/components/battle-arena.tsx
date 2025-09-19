@@ -61,7 +61,7 @@ const CharacterCard = ({
           <div className="relative">
             <Progress value={hpPercentage} className="h-3 md:h-4" />
             <span className="absolute inset-0 flex items-center justify-center text-[10px] md:text-xs font-mono text-white mix-blend-difference">
-              {character.hp} / {character.maxHp} HP
+              {Math.ceil(character.hp)} / {character.maxHp} HP
             </span>
           </div>
         </div>
@@ -72,7 +72,7 @@ const CharacterCard = ({
 
 type BattleArenaProps = {
     personaje: Personaje;
-    updatePersonajeState: (updater: (p: Personaje) => Personaje | null) => void;
+    updatePersonajeState: (updater: (p: Personaje) => Personaje) => void;
 }
 
 export function BattleArena({ personaje, updatePersonajeState }: BattleArenaProps) {
@@ -85,6 +85,7 @@ export function BattleArena({ personaje, updatePersonajeState }: BattleArenaProp
     isPlayerTurn,
     handlePlayerAttack,
     handlePlayerDefend,
+    handleRestartBattle,
   } = useBattleLogic(personaje, updatePersonajeState);
 
   const [playerShake, setPlayerShake] = useState(false);
@@ -107,7 +108,6 @@ export function BattleArena({ personaje, updatePersonajeState }: BattleArenaProp
   
 
   const handleFinishSimulation = () => {
-    sessionStorage.removeItem('trainingBattleState');
     sessionStorage.removeItem('trainingPersonaje');
     router.push('/training');
   };
@@ -149,7 +149,7 @@ export function BattleArena({ personaje, updatePersonajeState }: BattleArenaProp
             <Bot className="h-4 w-4" />
             <AlertTitle>Modo Simulación Activo</AlertTitle>
             <AlertDescription>
-            Estás en una batalla de entrenamiento. El estado persistirá mientras la pestaña esté abierta.
+            Estás en una batalla de entrenamiento. El botín ganado persistirá mientras la pestaña esté abierta.
             </AlertDescription>
         </Alert>
         <Card className="flex-grow flex flex-col bg-black/30 backdrop-blur-sm border-white/10">
@@ -199,13 +199,11 @@ export function BattleArena({ personaje, updatePersonajeState }: BattleArenaProp
                                 <Backpack className="mr-2" /> Inventario
                             </Button>
                         </Link>
-                        <Link href={equipmentLink} passHref>
-                            <Button variant="secondary" className='w-full'>
-                                <BarChart3 className="mr-2" /> Equipamiento
-                            </Button>
-                        </Link>
-                        <Button className="w-full md:col-start-3" onClick={handleFinishSimulation}>
+                         <Button onClick={handleRestartBattle} className="w-full">
                             <RotateCw className="mr-2"/>
+                            Nueva Batalla
+                        </Button>
+                        <Button className="w-full md:col-start-3" onClick={handleFinishSimulation} variant="destructive">
                             Finalizar Simulación
                         </Button>
                     </div>
