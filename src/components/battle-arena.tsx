@@ -71,11 +71,11 @@ const CharacterCard = ({
 };
 
 type BattleArenaProps = {
-    initialPersonaje: Personaje | null;
+    personaje: Personaje;
     updatePersonajeState: (updater: (p: Personaje) => Personaje | null) => void;
 }
 
-export function BattleArena({ initialPersonaje, updatePersonajeState }: BattleArenaProps) {
+export function BattleArena({ personaje, updatePersonajeState }: BattleArenaProps) {
   const router = useRouter();
   
   const {
@@ -83,10 +83,9 @@ export function BattleArena({ initialPersonaje, updatePersonajeState }: BattleAr
     battleLog,
     winner,
     isPlayerTurn,
-    personaje,
     handlePlayerAttack,
     handlePlayerDefend,
-  } = useBattleLogic(initialPersonaje, updatePersonajeState);
+  } = useBattleLogic(personaje, updatePersonajeState);
 
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);

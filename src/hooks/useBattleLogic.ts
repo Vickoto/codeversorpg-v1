@@ -13,29 +13,31 @@ import { recalculateStats } from '@/lib/stats';
 
 
 // Estado inicial para una batalla
-const getInitialBattleState = (initialPersonaje: Personaje | null) => {
-    if (!initialPersonaje) {
-        return { enemy: null, battleLog: [], winner: null, isPlayerTurn: true, personaje: null };
-    }
+const getInitialBattleState = (personaje: Personaje) => {
     const lootPinata: Enemy = SYNTAX_SLIME_KING;
 
-    const personajeCopy = JSON.parse(JSON.stringify(initialPersonaje));
-    const { stats: maxStats } = recalculateStats(personajeCopy);
-    personajeCopy.statsDerivadas.hpActual = maxStats.hpMax;
-    personajeCopy.statsDerivadas.energiaActual = maxStats.energiaMax;
-    personajeCopy.statsDerivadas.manaActual = maxStats.manaMax;
+    const { stats: maxStats } = recalculateStats(personaje);
+    const refreshedPersonaje = {
+        ...personaje,
+        statsDerivadas: {
+            ...personaje.statsDerivadas,
+            hpActual: maxStats.hpMax,
+            energiaActual: maxStats.energiaMax,
+            manaActual: maxStats.manaMax,
+        }
+    };
     
     return {
-        enemy: lootPinata,
+        enemy: {...lootPinata, hp: lootPinata.maxHp},
         winner: null,
         battleLog: [{ id: crypto.randomUUID(), message: `¡Has invocado un ${lootPinata.name}!` }],
         isPlayerTurn: true,
-        personaje: personajeCopy,
+        personaje: refreshedPersonaje,
     };
 };
 
 export function useBattleLogic(
-  initialPersonaje: Personaje | null,
+  personaje: Personaje,
   updatePersonajeState: (updater: (p: Personaje) => Personaje | null) => void,
 ) {
   const { toast } = useToast();
@@ -44,32 +46,27 @@ export function useBattleLogic(
     const savedState = typeof window !== 'undefined' ? sessionStorage.getItem('trainingBattleState') : null;
     if (savedState) {
         const parsed = JSON.parse(savedState);
-        // Si la batalla anterior terminó, empezamos una nueva.
-        // También verificamos si el personaje inicial está disponible para crear el nuevo estado.
-        if (parsed.winner && initialPersonaje) {
-            return getInitialBattleState(initialPersonaje);
+        if (parsed.winner) { // Si la batalla anterior terminó, empezamos una nueva.
+            return getInitialBattleState(personaje);
         }
-        return parsed;
+        return {...parsed, personaje: personaje}; // Usar siempre el personaje más reciente
     }
-    return getInitialBattleState(initialPersonaje);
+    return getInitialBattleState(personaje);
   });
 
-  const { enemy, battleLog, winner, isPlayerTurn, personaje } = battleState;
-  
-  useEffect(() => {
-    // Si no hay personaje en el estado de batalla, pero el personaje inicial ya está listo,
-    // es hora de inicializar el estado de la batalla.
-    if (!personaje && initialPersonaje) {
-        setBattleState(getInitialBattleState(initialPersonaje));
-    }
-  }, [initialPersonaje, personaje]);
+  const { enemy, battleLog, winner, isPlayerTurn } = battleState;
 
+  // Sincronizar el personaje del hook con el del RpgDashboard
   useEffect(() => {
-    // Guardar en sessionStorage solo si la batalla está en curso
-    if (personaje && enemy && winner === null) {
+    setBattleState(prev => ({...prev, personaje}));
+  }, [personaje]);
+
+   // Guardar en sessionStorage
+  useEffect(() => {
+    if (winner === null) {
         sessionStorage.setItem('trainingBattleState', JSON.stringify(battleState));
     }
-  }, [battleState, personaje, enemy, winner]);
+  }, [battleState, winner]);
 
   const addBattleLog = useCallback((message: string) => {
     setBattleState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
@@ -79,10 +76,9 @@ export function useBattleLogic(
     if (!personaje || !enemy) return;
 
     if (result.result === 'win') {
-        const { xpGained, codexGained, loot } = enemy.battleRewards || { xpGained: 0, codexGained: 0, loot: []};
-        
         updatePersonajeState(p => {
             if (!p) return p;
+            const { xpGained, codexGained, loot } = enemy.battleRewards || { xpGained: 0, codexGained: 0, loot: []};
             let p_copy = JSON.parse(JSON.stringify(p));
             const hasAchievement = p_copy.logros.includes(LOGROS.PRIMERA_VICTORIA.id);
             let leveledUp = false;
@@ -209,13 +205,23 @@ export function useBattleLogic(
       return () => clearTimeout(enemyTurnTimeout);
     }
   }, [isPlayerTurn, winner, enemy, personaje, addBattleLog]);
+  
+  // Reiniciar estado de batalla si se ha ganado y se vuelve a la página
+  useEffect(() => {
+    const savedState = typeof window !== 'undefined' ? sessionStorage.getItem('trainingBattleState') : null;
+    if (savedState) {
+        const parsed = JSON.parse(savedState);
+        if (parsed.winner && personaje) {
+            setBattleState(getInitialBattleState(personaje));
+        }
+    }
+}, [personaje]);
 
   return {
     enemy: battleState.enemy,
     battleLog: battleState.battleLog,
     winner: battleState.winner,
     isPlayerTurn: battleState.isPlayerTurn,
-    personaje: battleState.personaje,
     handlePlayerAttack,
     handlePlayerDefend,
   };
