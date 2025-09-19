@@ -208,3 +208,11 @@ export type RecalculatedStats = {
     stats: Personaje['statsDerivadas'];
     bonuses: EquipmentBonuses;
 };
+
+// Se añade el tipo Medalla para la progresión
+export type Medalla = {
+    id: string;
+    nombre: string;
+    descripcion: string;
+    zonaDesbloqueada: string;
+};

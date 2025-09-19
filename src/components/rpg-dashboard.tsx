@@ -74,9 +74,10 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
             let playerData = await getPlayerData(user.uid);
             if (!playerData) {
                 playerData = getCleanInitialPersonaje(user.uid, user.displayName);
-                await updatePlayerData(user.uid, playerData);
-                setShowIntro(true);
+                // La intro se mostrará la primera vez que se cree el personaje
+                setShowIntro(true); 
             } else if (!playerData.haVistoIntro) {
+                // O si no la ha visto aún
                 setShowIntro(true);
             }
             setInitialData(playerData);
@@ -92,19 +93,25 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   
   useEffect(() => {
     if (personaje && !isInitialLoading) {
+      // No guardar en cada cambio para evitar escrituras constantes,
+      // se guardará en puntos clave como al salir de una vista o al completar una misión.
+      // Por ahora, lo dejamos para persistir cambios como los de la intro.
       updatePlayerData(personaje.userId, personaje);
     }
   }, [personaje, isInitialLoading]);
 
-  const handleIntroComplete = () => {
-    if (personaje) {
-        updatePersonajeCallback(p => p ? ({ ...p, haVistoIntro: true }) : null);
+  const handleIntroComplete = useCallback(async () => {
+    if (user && personaje) {
+        // Se crea una copia actualizada para asegurar que el estado es el más reciente.
+        const updatedPersonaje = { ...personaje, haVistoIntro: true };
+        await updatePlayerData(user.uid, updatedPersonaje);
+        setPersonaje(updatedPersonaje); // Actualiza el estado local
         setShowIntro(false);
         if (initialView === 'hub' && !personaje.haVistoGuiaHub) {
             setShowWelcomeGuide(true);
         }
     }
-  };
+  }, [user, personaje, initialView]);
 
   const handleGuideComplete = () => {
     if (personaje && !personaje.haVistoGuiaHub) {
@@ -155,7 +162,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
                 return <TravelSystem personaje={personaje} zone={ZONE_DEBUGGING_FIELDS} onEncounter={handleEncounter} />;
           case 'battle':
             // Esta vista de batalla es para el modo real. Aún no se usa.
-            return <BattleArena personaje={personaje} enemy={activeEnemy} battleLog={[]} winner={null} isPlayerTurn={true} handlePlayerAttack={()=>{}} handlePlayerDefend={()=>{}} handleRestartBattle={()=>{}} />;
+            return <BattleArena personaje={personaje} enemy={activeEnemy} battleLog={[]} winner={null} isPlayerTurn={true} handlePlayerAttack={()=>{}} handlePlayerDefend={()=>{}} handleRestartBattle={()=>{}} isBossBattle={false} />;
            default:
               return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
       }
