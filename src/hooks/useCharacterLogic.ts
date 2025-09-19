@@ -11,7 +11,8 @@ import { recalculateStats } from '@/lib/stats';
 import { useToast } from './use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
 import { NoviceGear } from '@/lib/data/items/equipment';
-import { POCION_CURACION_PEQUENA } from '@/lib/data/items/consumables';
+import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
+import { HIERBA_COMUN, PIEL_LOBO } from '@/lib/data/items/materials';
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const trainingCopy = JSON.parse(JSON.stringify(getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre)));
@@ -89,25 +90,37 @@ export function useCharacterLogic(
             if (finalState.xp > oldState.xp) {
                 toast({ title: "¡Experiencia Ganada!", description: `Has ganado ${finalState.xp - oldState.xp} puntos de experiencia.` });
             }
-            if (finalState.codex > oldState.codex) {
+             if (finalState.codex > oldState.codex) {
                 toast({ title: "¡Codex Obtenido!", description: `Has obtenido ${finalState.codex - oldState.codex} Codex.` });
+            } else if (finalState.codex < oldState.codex) {
+                toast({ title: "Compra Realizada", description: `Has gastado ${oldState.codex - finalState.codex} Codex.` });
             }
 
-            const oldLootIds = new Set([
-                ...oldState.inventario.equipamiento.map((i: EquipmentItem) => i.id),
-                ...oldState.inventario.consumibles.map((i: InventoryItem) => i.id),
-                ...oldState.inventario.materiales.map((i: InventoryItem) => i.id)
-            ]);
-
-            const newLoot = [
-                ...finalState.inventario.equipamiento,
-                ...finalState.inventario.consumibles,
-                ...finalState.inventario.materiales
-            ].filter((i: EquipmentItem | InventoryItem) => !oldLootIds.has(i.id));
-
-            newLoot.forEach((item: EquipmentItem | InventoryItem) => {
-                toast({ title: "¡Botín Obtenido!", description: `Has conseguido: ${item.nombre}.` });
+            const oldInventoryMap = new Map<string, number>();
+            [...oldState.inventario.equipamiento, ...oldState.inventario.consumibles, ...oldState.inventario.materiales, ...oldState.inventario.otro].forEach((item: EquipmentItem | InventoryItem) => {
+                oldInventoryMap.set(item.id, (oldInventoryMap.get(item.id) || 0) + (item.cantidad || 1));
             });
+
+            const newInventoryMap = new Map<string, {item: EquipmentItem | InventoryItem, count: number}>();
+             [...finalState.inventario.equipamiento, ...finalState.inventario.consumibles, ...finalState.inventario.materiales, ...finalState.inventario.otro].forEach((item: EquipmentItem | InventoryItem) => {
+                const existing = newInventoryMap.get(item.id);
+                if (existing) {
+                    existing.count += (item.cantidad || 1);
+                } else {
+                    newInventoryMap.set(item.id, { item, count: (item.cantidad || 1) });
+                }
+            });
+
+            newInventoryMap.forEach(({ item, count }, id) => {
+                const oldCount = oldInventoryMap.get(id) || 0;
+                if (count > oldCount) {
+                    toast({ title: "¡Objeto Adquirido!", description: `Has conseguido: ${item.nombre} (x${count - oldCount})` });
+                } else if (count < oldCount) {
+                     toast({ title: "Objeto Vendido", description: `Has vendido: ${item.nombre} (x${oldCount - count})` });
+                }
+            });
+
+
             // --- Fin Lógica de Toast ---
 
 

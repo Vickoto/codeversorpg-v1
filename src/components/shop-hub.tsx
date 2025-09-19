@@ -113,11 +113,9 @@ export function ShopHub({ personaje, updatePersonajeState }: { personaje: Person
             p_copy.codex += itemToSell.precioVenta;
             
             if ('stats' in itemToSell) { // EquipmentItem
-                let foundInBunker = false;
                 let itemIndex = p_copy.inventario.otro.findIndex((i: EquipmentItem) => i.id === itemToSell.id);
 
                 if(itemIndex > -1) {
-                    foundInBunker = true;
                     p_copy.inventario.otro.splice(itemIndex, 1);
                 } else {
                     itemIndex = p_copy.inventario.equipamiento.findIndex((i: EquipmentItem) => i.id === itemToSell.id);
@@ -136,7 +134,6 @@ export function ShopHub({ personaje, updatePersonajeState }: { personaje: Person
                  }
             }
             
-            toast({ title: 'Venta Exitosa', description: `Has vendido ${itemToSell.nombre} por ${itemToSell.precioVenta} Codex.` });
             return p_copy;
         });
     };
