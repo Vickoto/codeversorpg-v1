@@ -6,6 +6,32 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 **Fecha:** 2 de Agosto de 2024
 
+**PROTOCOLO DE SEGURIDAD: La Arquitectura de "Muñecas Rusas" (Hooks) y la Purga de la Forja de Simulación**
+
+**Problema:**
+La implementación de la "Forja de Simulación" (el modo de entrenamiento) desencadenó una `Cascada de Corrupción` sistémica que amenazó la estabilidad del Codeverso. El problema se manifestó en múltiples fases, cada una más perversa que la anterior:
+1.  **La Paradoja del Bucle Infinito (`Maximum update depth exceeded`):** La arquitectura inicial de "Muñecas Rusas", donde `rpg-dashboard.tsx` orquestaba los hooks `useCharacterLogic` y `useInventoryLogic`, creó dependencias circulares. Un cambio en el estado del `user` provocaba una recreación en cadena de las funciones y estados, atrapando a React en un bucle de renderizado infinito del que no podía escapar.
+2.  **Contaminación de Reinos:** El estado del personaje "real" se filtraba en la simulación. El personaje de entrenamiento aparecía con todo el equipo e inventario del personaje principal, anulando el propósito de la forja.
+3.  **El Tiempo Congelado:** Tras un ataque, la interfaz de combate se congelaba. La lógica de turno estaba rota; el hook de batalla no podía comunicar eficazmente el fin de su turno al resto del sistema.
+4.  **La Arena Vacía:** En ciertos puntos, el Maniquí de entrenamiento se negaba a aparecer, dejando una arena de batalla desolada. Esto se debía a que el hook de batalla se inicializaba antes de que el estado del personaje de simulación (la "máscara") estuviera listo.
+5.  **El Eco del Combate Pasado:** Al reiniciar una batalla, el HP del enemigo y el registro de combate no se purgaban, persistiendo como fantasmas del enfrentamiento anterior.
+6.  **La Victoria Silenciosa:** Tras derrotar a un enemigo, el sistema no anunciaba la victoria ni mostraba la cascada de `toasts` con las recompensas obtenidas.
+
+**Solución:**
+Se ejecutó una **Reconstrucción Arquitectónica Completa de la Lógica de Hooks y el Ciclo de Vida del Estado**, siguiendo la metáfora del Arquitecto de una "máscara" para el modo simulación.
+1.  **Aislamiento Absoluto de la "Máscara":** Se re-forjó `useCharacterLogic` para crear y gestionar una "máscara" de personaje (`trainingPersonaje`) completamente aislada. Este personaje de simulación ahora reside únicamente en `sessionStorage` y se crea desde una plantilla limpia (`getEmptyTrainingPersonaje`), heredando solo lo esencial (nombre, avatar) del personaje real.
+2.  **Unificación del Flujo de Datos:** Se purgó la lógica de personaje duplicada en `battle-arena.tsx`. El `rpg-dashboard.tsx` se consolidó como el único "Orquestador" que invoca `useCharacterLogic` y pasa el estado del personaje (sea real o la máscara) hacia abajo como *props*. Esto eliminó las instancias conflictivas y aseguró una única fuente de verdad.
+3.  **Lógica de Combate Atómica:** Se reescribió `useBattleLogic.ts`. La lógica de intercambio de golpes (el ciclo de turno jugador-enemigo) se hizo autocontenida para evitar depender de funciones externas que causaban la desincronización. Ahora, el hook gestiona su ciclo de ataque internamente y solo se comunica con el exterior para eventos mayores como el final de la batalla.
+4.  **Implementación del Ciclo de Vida de la Batalla:** Se forjó una función `handleRestartBattle` explícita. El reinicio de un combate ya no es automático. Ahora, un botón "Nueva Batalla" le da al jugador el control, y al ser presionado, invoca un ritual que restaura la salud de ambos combatientes y purga el log de combate, pero preserva el inventario de la simulación.
+5.  **Restauración del Heraldo de la Victoria:** Se reforzó la lógica de `updatePersonajeState` en `useCharacterLogic.ts`. Ahora, al procesar las recompensas de `handleBattleEnd`, itera sobre cada pieza de botín, XP y Codex, invocando un `toast` individual para cada uno, restaurando la satisfactoria cascada de notificaciones.
+
+**Lección Aprendida:**
+La arquitectura de "Muñecas Rusas" (custom hooks) es poderosa, pero peligrosa si las dependencias no están claramente definidas. **Un hook no debe gestionar el mismo estado que otro hook en un nivel diferente; el estado debe fluir desde una única fuente de verdad hacia abajo.** La lógica de ciclo de vida (crear, actualizar, destruir) no puede ser implícita; debe ser manejada con funciones explícitas y controladas por el usuario (`handleRestartBattle`). Finalmente, la comunicación entre hooks debe ser deliberada; la lógica interna y de alta frecuencia (como un turno de combate) debe ser atómica y autocontenida para evitar desincronizaciones, mientras que la comunicación hacia el exterior se reserva para eventos de estado mayores.
+
+---
+
+**Fecha:** 2 de Agosto de 2024
+
 **PROTOCOLO DE SEGURIDAD: Depuración en la Arquitectura de "Muñecas Rusas" (Hooks)**
 
 **Problema:**
