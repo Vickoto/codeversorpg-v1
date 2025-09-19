@@ -9,13 +9,20 @@ import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { ArrowLeft, CheckCircle, Hammer, XCircle } from 'lucide-react';
 import { CAPTAIN_VALERIUS as npc } from '@/lib/data/npcs/capital/valerius';
-import { FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_MONTANA, LLAVE_CAPITULO_1 } from '@/lib/data/items/mission';
+import { 
+    FRAGMENTO_MEDALLA_CAMPO,
+    FRAGMENTO_MEDALLA_BOSQUE,
+    FRAGMENTO_MEDALLA_CUEVA,
+    FRAGMENTO_MEDALLA_MONTANA,
+    LLAVE_CAPITULO_1
+} from '@/lib/data/items/mission';
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Badge } from './ui/badge';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Bot } from 'lucide-react';
 
 const requiredItems: InventoryItem[] = [
+    { ...FRAGMENTO_MEDALLA_CAMPO, cantidad: 1 },
     { ...FRAGMENTO_MEDALLA_BOSQUE, cantidad: 1 },
     { ...FRAGMENTO_MEDALLA_CUEVA, cantidad: 1 },
     { ...FRAGMENTO_MEDALLA_MONTANA, cantidad: 1 },

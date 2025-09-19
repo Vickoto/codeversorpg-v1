@@ -3,14 +3,13 @@
  */
 
 import type { Enemy } from '@/lib/types';
-import { PIEL_LOBO } from '../../items/materials';
-import { CODEX_DEL_NOVATO } from '../../items/equipment';
+import { FRAGMENTO_MEDALLA_CAMPO } from '../../items/mission';
 import { POCION_CURACION_PEQUENA } from '../../items/consumables';
 
 export const SYNTAX_SLIME_KING: Enemy = {
     id: 'boss-syntax-slime-king',
     name: 'Rey Slime de Sintaxis',
-    enemyType: 'Aberración de Código',
+    enemyType: 'Jefe de Zona',
     enemyMood: 'Burbujeante y Agresivo',
     specialCharacteristics: [
         'Hecho de código gelatinoso.',
@@ -23,12 +22,11 @@ export const SYNTAX_SLIME_KING: Enemy = {
     avatarUrl: 'https://picsum.photos/seed/slimeking/400/400',
     imageHint: 'green slime monster',
     battleRewards: {
-        xpGained: 10,
-        codexGained: 10,
+        xpGained: 40,
+        codexGained: 20,
         loot: [
-            {...PIEL_LOBO, cantidad: 1},
-            {...POCION_CURACION_PEQUENA, cantidad: 1},
-            {...CODEX_DEL_NOVATO, cantidad: 1}
+            FRAGMENTO_MEDALLA_CAMPO,
+            {...POCION_CURACION_PEQUENA, cantidad: 1}
         ]
     }
 };

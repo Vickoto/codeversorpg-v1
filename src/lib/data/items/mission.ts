@@ -4,6 +4,15 @@
 
 import type { InventoryItem } from '@/lib/types';
 
+export const FRAGMENTO_MEDALLA_CAMPO: InventoryItem = {
+    id: 'mission-medal-fragment-field',
+    nombre: 'Fragmento de Medalla del Campo',
+    descripcion: 'Un trozo de una antigua medalla, recuperado del Rey Slime de Sintaxis. Vibra con una energía caótica pero estable.',
+    cantidad: 1,
+    precioCompra: 0,
+    precioVenta: 0,
+};
+
 export const FRAGMENTO_MEDALLA_BOSQUE: InventoryItem = {
     id: 'mission-medal-fragment-forest',
     nombre: 'Fragmento de Medalla del Bosque',
