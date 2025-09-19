@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/componen
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Swords } from 'lucide-react';
 import { PRINCESS_ELARA as npc } from '@/lib/data/npcs/prologue/elara';
 
 const conversation = {
@@ -20,7 +20,7 @@ const conversation = {
         ],
     },
     accept: {
-        text: 'Sabía que podíamos contar contigo. Tu primera prueba te espera en los Campos de Depuración. Prepárate.',
+        text: 'Sabía que podíamos contar contigo. Tu primera prueba te espera en los Campos de Depuración. Prepárate y derrota al Rey Slime de Sintaxis.',
         options: [],
         isEnd: true,
     },
@@ -84,9 +84,10 @@ export function DialogueSystem() {
                         Volver atrás
                     </Button>
                     {(node as any).isEnd && (
-                         <Link href="/hub" passHref>
+                         <Link href="/training" passHref>
                             <Button className="w-full">
-                                Ir al Hub de Aventura
+                                <Swords className="mr-2" />
+                                Ir a los Campos de Depuración
                             </Button>
                         </Link>
                     )}
