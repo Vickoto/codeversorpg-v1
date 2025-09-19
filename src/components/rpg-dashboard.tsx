@@ -54,6 +54,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     if (initialPersonaje && view === 'hub' && initialPersonaje.haVistoGuiaHub === false) {
         setShowWelcomeGuide(true);
     }
+    // Protocolo de Purga: Limpia la sesión de entrenamiento al entrar a una nueva simulación.
+    if (view === 'merchant-test' || view === 'battle') {
+        if (typeof window !== 'undefined') {
+            sessionStorage.removeItem('trainingPersonaje');
+        }
+    }
   }, [initialPersonaje, view]);
   
   const isTrainingMode = view === 'battle' || view.startsWith('training-') || view === 'merchant-test';
