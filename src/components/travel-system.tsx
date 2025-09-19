@@ -2,21 +2,49 @@
 
 'use client';
 
-import type { Personaje, Zone } from '@/lib/types';
+import type { Personaje, Zone, InventoryItem } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
-import { Footprints, Forward, Swords, Skull } from 'lucide-react';
+import { Footprints, Forward, Swords, Skull, Sparkles } from 'lucide-react';
 import { Progress } from './ui/progress';
+import { PlayerStatusCard } from './player-status-card';
+import { Separator } from './ui/separator';
+
+const ConsumableBelt = ({ items, onUseItem }: { items: InventoryItem[], onUseItem: (item: InventoryItem) => void }) => {
+    if (items.length === 0) {
+        return (
+            <p className="text-sm text-muted-foreground text-center">No tienes consumibles.</p>
+        )
+    }
+
+    return (
+        <div className='space-y-2'>
+            {items.map(item => (
+                 <div key={item.id} className="flex justify-between items-center p-2 rounded-md bg-secondary/30">
+                    <div>
+                        <p className="font-semibold">{item.nombre} (x{item.cantidad})</p>
+                    </div>
+                    <Button size="sm" onClick={() => onUseItem(item)}>
+                        <Sparkles className="mr-2"/> Usar
+                    </Button>
+                </div>
+            ))}
+        </div>
+    )
+}
 
 type TravelSystemProps = {
     personaje: Personaje;
     zone: Zone;
     steps: number;
     onAdvance: () => void;
+    onUseItem: (item: InventoryItem) => void;
 };
 
-export function TravelSystem({ personaje, zone, steps, onAdvance }: TravelSystemProps) {
+export function TravelSystem({ personaje, zone, steps, onAdvance, onUseItem }: TravelSystemProps) {
     const progressPercentage = (steps / zone.stepsRequired) * 100;
+
+    const healingConsumables = personaje.inventario.consumibles.filter(item => item.id.includes('hp-potion'));
 
     return (
         <Card className="w-full max-w-2xl bg-black/30 backdrop-blur-sm border-white/10">
@@ -51,6 +79,12 @@ export function TravelSystem({ personaje, zone, steps, onAdvance }: TravelSystem
                            <Skull className="size-8 text-destructive"/>
                         </div>
                     </div>
+                </div>
+                <Separator/>
+                <PlayerStatusCard personaje={personaje} />
+                 <div>
+                    <h4 className="font-bold text-center mb-2">Cinturón de Consumibles</h4>
+                    <ConsumableBelt items={healingConsumables} onUseItem={onUseItem} />
                 </div>
             </CardContent>
             <CardFooter>

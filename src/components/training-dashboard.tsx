@@ -86,9 +86,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                     trainingPersonaje = getEmptyTrainingPersonaje(playerData);
                 }
 
-                // Restaurar salud al iniciar CUALQUIER simulación
-                trainingPersonaje.statsDerivadas.hpActual = trainingPersonaje.statsDerivadas.hpMax;
-
                 setPersonaje(trainingPersonaje);
 
                  // Cargar progreso de viaje
@@ -306,7 +303,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             let effectApplied = false;
 
             // Lógica para poción de vida
-            if (itemToUse.id === 'consumable-hp-potion-small') {
+            if (itemToUse.id.includes('hp-potion')) {
                 if (p_copy.statsDerivadas.hpActual < p_copy.statsDerivadas.hpMax) {
                     const healAmount = 30;
                     p_copy.statsDerivadas.hpActual = Math.min(p_copy.statsDerivadas.hpMax, p_copy.statsDerivadas.hpActual + healAmount);
@@ -514,6 +511,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                             zone={activeZone} 
                             steps={travelSteps}
                             onAdvance={handleAdvance}
+                            onUseItem={handleUseItem}
                         />;
             default:
                 return null;
