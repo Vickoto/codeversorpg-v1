@@ -91,7 +91,8 @@ export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = fal
                     <Link href="/training" passHref>
                         <Button variant="outline" className="w-full">
                             <ArrowLeft className="mr-2" />
-                            Volver a la Arena
+                            <span className="md:hidden">Arena</span>
+                            <span className="hidden md:inline">Volver a la Arena</span>
                         </Button>
                     </Link>
                  ) : (
@@ -119,12 +120,12 @@ export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = fal
       <CardContent className="flex-grow flex flex-col min-h-0">
         <Tabs defaultValue="consumibles" className="w-full flex-grow flex flex-col">
           <TabsList className="grid w-full grid-cols-6 bg-secondary/30 mb-4">
-            <TabsTrigger value="consumibles"><FlaskConical className="mr-2"/>Consumibles</TabsTrigger>
-            <TabsTrigger value="materiales"><Gem className="mr-2"/>Materiales</TabsTrigger>
-            <TabsTrigger value="objetosClave"><KeyRound className="mr-2"/>Clave</TabsTrigger>
-            <TabsTrigger value="almas"><BookHeart className="mr-2"/>Almas</TabsTrigger>
-            <TabsTrigger value="equipamiento"><Package className="mr-2"/>Equipamiento</TabsTrigger>
-            <TabsTrigger value="excedentes"><Inbox className="mr-2"/>Excedentes</TabsTrigger>
+            <TabsTrigger value="consumibles"><FlaskConical className="md:mr-2"/><span className="hidden md:inline">Consumibles</span></TabsTrigger>
+            <TabsTrigger value="materiales"><Gem className="md:mr-2"/><span className="hidden md:inline">Materiales</span></TabsTrigger>
+            <TabsTrigger value="objetosClave"><KeyRound className="md:mr-2"/><span className="hidden md:inline">Clave</span></TabsTrigger>
+            <TabsTrigger value="almas"><BookHeart className="md:mr-2"/><span className="hidden md:inline">Almas</span></TabsTrigger>
+            <TabsTrigger value="equipamiento"><Package className="md:mr-2"/><span className="hidden md:inline">Equipo</span></TabsTrigger>
+            <TabsTrigger value="excedentes"><Inbox className="md:mr-2"/><span className="hidden md:inline">Excedentes</span></TabsTrigger>
           </TabsList>
           
           <TabsContent value="consumibles" className="flex-grow min-h-0">
