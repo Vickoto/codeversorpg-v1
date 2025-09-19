@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { Personaje, ShopInventory, EquipmentItem, InventoryItem } from '@/lib/types';
@@ -7,7 +8,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { AMARANTHA_THE_MERCHANT as npc } from '@/lib/data/npcs/merchants/amarantha';
 import { AMARANTHA_INVENTORY_CHAPTER_1 } from '@/lib/data/shops/amarantha';
-import { NoviceGear } from '@/lib/data/items/equipment';
 import Image from 'next/image';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -16,9 +16,11 @@ import { Coins, Search, ShoppingCart, HandCoins } from 'lucide-react';
 import { useState } from 'react';
 import { ScrollArea } from './ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
+import { NoviceGear } from '@/lib/data/items/equipment';
 import { ALL_CONSUMABLES, ALL_MATERIALS } from '@/lib/data/items';
 
-const ALL_ITEMS_DB = [...NoviceGear, ...ALL_CONSUMABLES, ...ALL_MATERIALS];
+const ALL_ITEMS_DB: (EquipmentItem | InventoryItem)[] = [...NoviceGear, ...ALL_CONSUMABLES, ...ALL_MATERIALS];
+
 
 const findItemById = (id: string): EquipmentItem | InventoryItem | undefined => {
     return ALL_ITEMS_DB.find(item => item.id === id);
@@ -92,11 +94,10 @@ export function ShopHub({ personaje, updatePersonajeState }: { personaje: Person
                 if (existing) {
                     existing.cantidad += 1;
                 } else {
-                    p_copy.inventario[category].push({ ...itemToBuy, cantidad: 1 });
+                    p_copy.inventario[category].push({ ...JSON.parse(JSON.stringify(itemToBuy)), cantidad: 1 });
                 }
             }
             
-            toast({ title: 'Compra Exitosa', description: `Has comprado ${itemToBuy.nombre}.` });
             return p_copy;
         });
     };
