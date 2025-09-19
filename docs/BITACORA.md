@@ -4,6 +4,31 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 2 de Agosto de 2024
+
+**PROTOCOLO DE SEGURIDAD: Depuración en la Arquitectura de "Muñecas Rusas" (Hooks)**
+
+**Problema:**
+Tras la masiva refactorización que transformó el monolítico `RpgDashboard` en una arquitectura modular de "Muñecas Rusas" (`useCharacterLogic`, `useInventoryLogic`, `useBattleLogic`), ha surgido un nuevo tipo de riesgo. Un error puede manifestarse en un componente visual (un botón que no funciona, datos que no se actualizan), pero su causa raíz ya no está en ese componente, sino en una desconexión en el flujo de datos entre los hooks.
+
+**Solución:**
+Se establece un **Protocolo de Verificación de Lógica de Hooks** como la directiva principal para la depuración de cualquier error de comportamiento en la aplicación. Esta entrada en la Bitácora sirve como recordatorio perpetuo de este nuevo paradigma de análisis.
+
+**Lección Aprendida (PROTOCOLO DE DEPURACIÓN OBLIGATORIO):**
+Si un componente se comporta de manera inesperada, el primer paso de la depuración **NO** es revisar el componente visual. El protocolo exige seguir el "camino del dato" a través de las "Muñecas Rusas" en este orden estricto:
+
+1.  **Verificar el Hook Raíz (`useCharacterLogic.ts`):** Este es el corazón. ¿El estado principal del `personaje` en este hook se está actualizando correctamente? Usa `console.log` para verificar el estado *antes* y *después* de una acción. Si el corazón no bombea los datos correctos, nada más funcionará.
+
+2.  **Verificar el Hook Especializado (`useInventoryLogic.ts`, `useBattleLogic.ts`):** ¿Está este hook recibiendo correctamente las funciones de actualización del hook raíz? ¿Está procesando la lógica como se espera y llamando a la función de actualización con los datos correctos?
+
+3.  **Verificar el Orquestador (`rpg-dashboard.tsx`):** ¿Está el dashboard invocando correctamente los hooks y pasando los datos y funciones resultantes al componente visual correcto? ¿Hay alguna prop faltante o incorrecta?
+
+4.  **Verificar el Componente Visual (La última capa):** Solo después de confirmar que los tres pasos anteriores son correctos, se debe inspeccionar el componente final. Lo más probable es que el error no esté aquí, sino en uno de los pasos anteriores.
+
+**Conclusión del Protocolo:** No confíes en lo que ves. Confía en el flujo de datos. Un botón roto es solo el humo; sigue el rastro del humo a través de las "muñecas" para encontrar el fuego.
+
+---
+
 **Fecha:** 1 de Agosto de 2024
 
 **Problema:**
