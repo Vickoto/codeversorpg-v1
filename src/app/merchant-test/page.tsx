@@ -3,10 +3,10 @@
 
 import { RpgDashboard } from '@/components/rpg-dashboard';
 
-export default function ShopPage() {
+export default function MerchantTestPage() {
     return (
         <div className="w-full h-full">
-            <RpgDashboard view="shop" />
+            <RpgDashboard view="merchant-test" />
         </div>
     );
 }

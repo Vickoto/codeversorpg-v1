@@ -68,11 +68,11 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                     </Card>
                 </Link>
 
-                <Link href="/shop" passHref>
+                <Link href="/merchant-test" passHref>
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
                             <ShoppingCart className="size-16 text-primary mb-4" />
-                            <CardTitle className="text-3xl">Mercado</CardTitle>
+                            <CardTitle className="text-3xl">Mercado (Prueba)</CardTitle>
                             <CardDescription className="text-base">
                                 Visita a Amarantha para comprar y vender tesoros.
                             </CardDescription>
