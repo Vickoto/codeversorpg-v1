@@ -5,14 +5,11 @@
 'use client';
 
 import { useState, useCallback, useEffect, useMemo } from 'react';
-import type { Personaje, EquipmentBonuses, AttributeBuildPreset, EquipmentItem, InventoryItem } from '@/lib/types';
-import { updatePlayerData } from '@/lib/player-data';
-import { getInitialPersonaje } from '@/lib/player-data';
+import type { Personaje, EquipmentBonuses, AttributeBuildPreset } from '@/lib/types';
+import { updatePlayerData, getInitialPersonaje } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
 import { useToast } from './use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
-import { PIEL_LOBO, HIERBA_COMUN } from '@/lib/data/items/materials';
-import { NoviceGear } from '@/lib/data/items/equipment';
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const trainingCopy = JSON.parse(JSON.stringify(getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre)));
@@ -21,24 +18,7 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     trainingCopy.avatarUrl = basePersonaje.avatarUrl;
     trainingCopy.bannerUrl = basePersonaje.bannerUrl;
     trainingCopy.imageHint = basePersonaje.imageHint;
-    
-    // Simulación de inventario
-    trainingCopy.inventario = { 
-        consumibles: [], 
-        materiales: [{...HIERBA_COMUN, cantidad: 5}], 
-        objetosClave: [], 
-        equipamiento: [...NoviceGear.filter(i => i.id.includes('novice-dagger'))],
-        otro: [JSON.parse(JSON.stringify(NoviceGear.find(i => i.id === 'novice-dagger'))), JSON.parse(JSON.stringify(NoviceGear.find(i => i.id === 'novice-dagger')))]
-    };
-
-    trainingCopy.equipo = { cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null, arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null, capa: null, aretes: null, codex: null };
     trainingCopy.codex = 10000;
-    trainingCopy.logros = [];
-    trainingCopy.haRecibidoEquipoNovato = false;
-    trainingCopy.haRecibidoPaqueteNovato = false;
-    
-    const { stats } = recalculateStats(trainingCopy);
-    trainingCopy.statsDerivadas = stats;
     
     return trainingCopy;
 };
