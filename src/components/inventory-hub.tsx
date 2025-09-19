@@ -5,7 +5,7 @@
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2, Minus, Plus, Shield } from 'lucide-react';
+import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2, Minus, Plus, Shield, BookUp, ShieldCheck } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -82,7 +82,7 @@ const DeleteConfirmationDialog = ({ item, count, onDelete }: { item: EquipmentIt
     );
 }
 
-const EquipmentListItem = ({ item, cantidad = 1, onDelete, onEquip }: { item: EquipmentItem; cantidad?: number; onDelete: (itemId: string, quantity: number) => void; onEquip?: () => void; }) => {
+const EquipmentListItem = ({ item, cantidad = 1, onDelete, onEquip, isEquipped }: { item: EquipmentItem; cantidad?: number; onDelete: (itemId: string, quantity: number) => void; onEquip?: () => void; isEquipped?: boolean; }) => {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
     if (!isValidEquipmentItem(item)) {
@@ -108,9 +108,15 @@ const EquipmentListItem = ({ item, cantidad = 1, onDelete, onEquip }: { item: Eq
                     ))}
                 </div>
                 {onEquip && (
-                    <Button variant="default" size="sm" onClick={onEquip}>
-                        <Shield className="mr-2 h-4 w-4"/>Equipar
-                    </Button>
+                    isEquipped ? (
+                        <Button variant="outline" size="sm" disabled>
+                            <ShieldCheck className="mr-2 h-4 w-4"/>Equipado
+                        </Button>
+                    ) : (
+                        <Button variant="default" size="sm" onClick={onEquip}>
+                            <BookUp className="mr-2 h-4 w-4"/>Equipar
+                        </Button>
+                    )
                 )}
                 {item.type !== 'codex' && (
                   <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -267,6 +273,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
                             item={item} 
                             onDelete={onDeleteItem}
                             onEquip={() => onEquipItem(item, 'codex')}
+                            isEquipped={personaje.equipo.codex?.id === item.id}
                           />
                         ))}
                         {codexItems.length > 0 && otherEquipment.length > 0 && <hr className="my-4 border-secondary"/>}
@@ -310,3 +317,5 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
     </Card>
   );
 }
+
+    
