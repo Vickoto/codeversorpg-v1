@@ -75,6 +75,7 @@ type BattleArenaProps = {
     battleLog: BattleLogEntry[];
     winner: 'player' | 'enemy' | null;
     isPlayerTurn: boolean;
+    isBossBattle: boolean;
     handlePlayerAttack: () => void;
     handlePlayerDefend: () => void;
     handleRestartBattle: () => void;
@@ -86,6 +87,7 @@ export function BattleArena({
     battleLog,
     winner,
     isPlayerTurn,
+    isBossBattle,
     handlePlayerAttack,
     handlePlayerDefend,
     handleRestartBattle,
@@ -112,7 +114,8 @@ export function BattleArena({
 
   const handleFinishSimulation = () => {
     sessionStorage.removeItem('trainingPersonaje');
-    router.push('/training');
+    sessionStorage.removeItem('travelProgress');
+    router.push('/hub');
   };
 
   if (!personaje || !enemy) {
@@ -202,10 +205,12 @@ export function BattleArena({
                                 <Backpack className="mr-2" /> Inventario
                             </Button>
                         </Link>
-                         <Button onClick={handleRestartBattle} className="w-full">
-                            <RotateCw className="mr-2"/>
-                            Nueva Batalla
-                        </Button>
+                         {isBossBattle && (
+                             <Button onClick={handleRestartBattle} className="w-full">
+                                <RotateCw className="mr-2"/>
+                                Nueva Batalla (Jefe)
+                            </Button>
+                         )}
                         <Button className="w-full md:col-start-3" onClick={handleFinishSimulation} variant="destructive">
                             Finalizar Simulación
                         </Button>

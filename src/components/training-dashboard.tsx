@@ -57,6 +57,7 @@ export function TrainingDashboard({ view: initialView }: { view: 'crafting-test'
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [currentView, setCurrentView] = useState(initialView);
+    const [activeZone, setActiveZone] = useState<Zone | null>(ZONE_DEBUGGING_FIELDS);
 
     // 1. Character Logic
     useEffect(() => {
@@ -306,8 +307,12 @@ export function TrainingDashboard({ view: initialView }: { view: 'crafting-test'
                 
                 return p_copy;
             });
+
+            if (battleState.enemy.id !== activeZone?.boss.id) {
+                setCurrentView('travel');
+            }
         }
-    }, [battleState.enemy, updatePersonajeState, notify]);
+    }, [battleState.enemy, updatePersonajeState, notify, activeZone]);
 
     const handlePlayerAttack = useCallback(() => {
         if (!battleState.isPlayerTurn || !battleState.enemy || battleState.winner || !personaje) return;
@@ -395,13 +400,15 @@ export function TrainingDashboard({ view: initialView }: { view: 'crafting-test'
                             handlePlayerAttack={handlePlayerAttack}
                             handlePlayerDefend={handlePlayerDefend}
                             handleRestartBattle={handleRestartBattle}
+                            isBossBattle={battleState.enemy?.id === activeZone?.boss.id}
                         />;
             case 'equipment':
                 return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={true} />;
             case 'inventory':
                 return <InventoryHub personaje={personaje} isTrainingMode={true} />;
             case 'travel':
-                return <TravelSystem personaje={personaje} zone={ZONE_DEBUGGING_FIELDS} onEncounter={handleEncounter} />;
+                if (!activeZone) return <div>Zona no encontrada.</div>;
+                return <TravelSystem personaje={personaje} zone={activeZone} onEncounter={handleEncounter} />;
             default:
                 return null;
         }

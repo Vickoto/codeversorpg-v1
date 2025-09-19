@@ -1,13 +1,15 @@
 
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Personaje, Zone } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
 import { Footprints, Forward, Swords, Skull } from 'lucide-react';
 import { Progress } from './ui/progress';
 import { useNotification } from '@/hooks/useNotification';
+import { useRouter } from 'next/navigation';
 
 type TravelSystemProps = {
     personaje: Personaje;
@@ -18,18 +20,32 @@ type TravelSystemProps = {
 export function TravelSystem({ personaje, zone, onEncounter }: TravelSystemProps) {
     const [steps, setSteps] = useState(0);
     const { notify } = useNotification();
+    const router = useRouter();
 
-    const progressPercentage = (steps / zone.stepsRequired) * 100;
+    useEffect(() => {
+        const savedProgress = sessionStorage.getItem('travelProgress');
+        if (savedProgress) {
+            const progress = JSON.parse(savedProgress);
+            if (progress.zoneId === zone.id) {
+                setSteps(progress.steps);
+            }
+        }
+    }, [zone.id]);
+
+    useEffect(() => {
+        const progress = { zoneId: zone.id, steps };
+        sessionStorage.setItem('travelProgress', JSON.stringify(progress));
+    }, [steps, zone.id]);
 
     const handleAdvance = () => {
         const diceRoll = Math.floor(Math.random() * 3) + 1;
-        const bonusSteps = Math.floor(personaje.statsDerivadas.pasos);
+        const bonusSteps = personaje.statsDerivadas.pasos > 1 ? personaje.statsDerivadas.pasos -1 : 0;
         const totalSteps = diceRoll + bonusSteps;
         const newTotal = steps + totalSteps;
 
         notify({
             title: "Tirada de Avance",
-            description: `Has sacado un ${diceRoll} + ${bonusSteps} de bono. Avanzas ${totalSteps} pasos.`,
+            description: `Has sacado un ${diceRoll} ${bonusSteps > 0 ? `+ ${bonusSteps} de bono` : ''}. Avanzas ${totalSteps} pasos.`,
         });
 
         if (newTotal >= zone.stepsRequired) {
@@ -50,6 +66,8 @@ export function TravelSystem({ personaje, zone, onEncounter }: TravelSystemProps
             setTimeout(() => onEncounter(randomMonster.id), 1000);
         }
     };
+    
+    const progressPercentage = (steps / zone.stepsRequired) * 100;
 
     return (
         <Card className="w-full max-w-2xl bg-black/30 backdrop-blur-sm border-white/10">
@@ -75,7 +93,7 @@ export function TravelSystem({ personaje, zone, onEncounter }: TravelSystemProps
                     </div>
                     <div>
                         <p className="text-sm text-muted-foreground">Bono Pasos</p>
-                        <p className="text-2xl font-bold">+{personaje.statsDerivadas.pasos}</p>
+                        <p className="text-2xl font-bold">+{personaje.statsDerivadas.pasos > 1 ? personaje.statsDerivadas.pasos -1 : 0}</p>
                     </div>
                     <div>
                         <p className="text-sm text-muted-foreground">Enemigos</p>
