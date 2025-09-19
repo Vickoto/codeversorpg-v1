@@ -11,6 +11,8 @@ import { recalculateStats } from '@/lib/stats';
 import { getInitialPersonaje } from '@/components/rpg-dashboard';
 import { useToast } from './use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
+import { NoviceGear } from '@/lib/data/items/equipment';
+import { POCION_CURACION_PEQUENA } from '@/lib/data/items/consumables';
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const trainingCopy = JSON.parse(JSON.stringify(getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre)));
@@ -20,9 +22,17 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     trainingCopy.bannerUrl = basePersonaje.bannerUrl;
     trainingCopy.imageHint = basePersonaje.imageHint;
     
-    trainingCopy.inventario = { consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [] };
+    // Simulación de inventario
+    trainingCopy.inventario = { 
+        consumibles: [{...POCION_CURACION_PEQUENA, cantidad: 5}], 
+        materiales: [], 
+        objetosClave: [], 
+        equipamiento: [NoviceGear[0], NoviceGear[1]], // Un par de items para vender
+        otro: [NoviceGear[2], NoviceGear[2], NoviceGear[3]] // Items duplicados en el bunker
+    };
+
     trainingCopy.equipo = { cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null, arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null, capa: null, aretes: null, codex: null };
-    trainingCopy.codex = 0;
+    trainingCopy.codex = 10000; // Fondos para la simulación
     trainingCopy.logros = [];
     trainingCopy.haRecibidoEquipoNovato = false;
     trainingCopy.haRecibidoPaqueteNovato = false;

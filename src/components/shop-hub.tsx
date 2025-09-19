@@ -16,7 +16,7 @@ import { Coins, Search, ShoppingCart, HandCoins } from 'lucide-react';
 import { useState } from 'react';
 import { ScrollArea } from './ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
-import { ALL_CONSUMABLES, ALL_MATERIALS } from '@/lib/data/items/index';
+import { ALL_CONSUMABLES, ALL_MATERIALS } from '@/lib/data/items';
 
 const ALL_ITEMS_DB = [...NoviceGear, ...ALL_CONSUMABLES, ...ALL_MATERIALS];
 
@@ -48,7 +48,7 @@ const ShopItem = ({ item, onBuy, canAfford }: { item: EquipmentItem | InventoryI
 const SellableItem = ({ item, onSell }: { item: EquipmentItem | InventoryItem, onSell: () => void }) => (
      <div className="flex justify-between items-center p-2 rounded-md bg-background/50 hover:bg-background">
         <div>
-            <p className="font-semibold">{item.nombre} {'cantidad' in item && `(x${item.cantidad})`}</p>
+            <p className="font-semibold">{item.nombre} {'cantidad' in item && item.cantidad > 1 && `(x${item.cantidad})`}</p>
             {'stats' in item && (
                 <div className="flex flex-wrap gap-1 mt-1">
                     {Object.entries(item.stats).map(([stat, value]) => (
@@ -85,7 +85,7 @@ export function ShopHub({ personaje, updatePersonajeState }: { personaje: Person
             p_copy.codex -= itemToBuy.precioCompra;
 
             if ('stats' in itemToBuy) { // Es EquipmentItem
-                p_copy.inventario.equipamiento.push(itemToBuy);
+                p_copy.inventario.equipamiento.push(JSON.parse(JSON.stringify(itemToBuy)));
             } else { // Es InventoryItem
                 const category = itemToBuy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
                 const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemToBuy.id);
@@ -101,7 +101,7 @@ export function ShopHub({ personaje, updatePersonajeState }: { personaje: Person
         });
     };
 
-    const handleSell = (itemToSell: EquipmentItem | InventoryItem, fromBunker: boolean = false) => {
+    const handleSell = (itemToSell: EquipmentItem | InventoryItem) => {
         if (itemToSell.precioVenta === 0) {
             toast({ variant: 'destructive', title: 'Objeto no Vendible', description: 'Este objeto es demasiado importante para venderlo.' });
             return;
@@ -112,10 +112,17 @@ export function ShopHub({ personaje, updatePersonajeState }: { personaje: Person
             p_copy.codex += itemToSell.precioVenta;
             
             if ('stats' in itemToSell) { // EquipmentItem
-                const targetArray = fromBunker ? p_copy.inventario.otro : p_copy.inventario.equipamiento;
-                const itemIndex = targetArray.findIndex((i: EquipmentItem) => i.id === itemToSell.id);
-                if (itemIndex > -1) {
-                    targetArray.splice(itemIndex, 1);
+                let foundInBunker = false;
+                let itemIndex = p_copy.inventario.otro.findIndex((i: EquipmentItem) => i.id === itemToSell.id);
+
+                if(itemIndex > -1) {
+                    foundInBunker = true;
+                    p_copy.inventario.otro.splice(itemIndex, 1);
+                } else {
+                    itemIndex = p_copy.inventario.equipamiento.findIndex((i: EquipmentItem) => i.id === itemToSell.id);
+                    if (itemIndex > -1) {
+                       p_copy.inventario.equipamiento.splice(itemIndex, 1);
+                    }
                 }
             } else { // InventoryItem
                  const category = itemToSell.id.startsWith('consumable') ? 'consumibles' : 'materiales';
@@ -223,9 +230,9 @@ export function ShopHub({ personaje, updatePersonajeState }: { personaje: Person
                                 <div className="space-y-2">
                                     {filteredSellableItems.map(item => (
                                         <SellableItem 
-                                            key={item.id + ('stats' in item ? 'eq' : 'inv')} 
+                                            key={item.id + ('stats' in item ? 'eq' : 'inv') + ('cantidad' in item ? item.cantidad : '')} 
                                             item={item} 
-                                            onSell={() => handleSell(item, 'stats' in item && personaje.inventario.otro.some(i => i.id === item.id))} 
+                                            onSell={() => handleSell(item)} 
                                         />
                                     ))}
                                 </div>
