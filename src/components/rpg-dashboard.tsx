@@ -8,7 +8,7 @@ import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
-import { getPlayerData, getInitialPersonaje } from '@/lib/player-data';
+import { getPlayerData, getInitialPersonaje, updatePlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
@@ -36,7 +36,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   useEffect(() => {
     async function loadPlayerData() {
       if (user && !dataLoaded) {
-        const playerData = await getPlayerData(user.uid);
+        let playerData = await getPlayerData(user.uid);
+        if (playerData) {
+            // Inyección de estímulo económico
+            if (playerData.codex < 300) {
+                playerData.codex = 300;
+                await updatePlayerData(user.uid, playerData);
+            }
+        }
         const finalData = playerData || getInitialPersonaje(user.uid, user.displayName);
         setInitialPersonaje(finalData);
         setDataLoaded(true);
@@ -54,12 +61,13 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         setShowWelcomeGuide(true);
     }
     
+    // Protocolo de Purga: Limpia la sesión de entrenamiento al entrar a una nueva simulación de tienda.
     if (view === 'merchant-test') {
         if (typeof window !== 'undefined') {
             sessionStorage.removeItem('trainingPersonaje');
         }
     }
-    // Protocolo de Purga: Limpia la sesión de entrenamiento al entrar a una nueva simulación.
+    // Protocolo de Purga: Limpia la sesión de entrenamiento al entrar a una nueva simulación de batalla.
     if (view === 'battle') {
         if (typeof window !== 'undefined') {
             sessionStorage.removeItem('trainingPersonaje');
