@@ -20,10 +20,11 @@ import { QuestTurnInDialog } from './quest-turn-in-dialog';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { getInitialPersonaje } from '@/lib/player-data';
+import { ShopHub } from './shop-hub';
 
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting';
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'merchant-test';
 }
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
@@ -168,6 +169,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                     <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} isTrainingMode={isTrainingMode}/>
                 </div>
             )
+        case 'merchant-test':
+            return <ShopHub personaje={personaje} />;
         default:
             return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
     }

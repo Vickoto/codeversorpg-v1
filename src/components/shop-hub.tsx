@@ -1,0 +1,126 @@
+
+'use client';
+
+import type { Personaje, ShopInventory, EquipmentItem } from '@/lib/types';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { AMARANTHA_THE_MERCHANT as npc } from '@/lib/data/npcs/merchants/amarantha';
+import { AMARANTHA_INVENTORY_CHAPTER_1 } from '@/lib/data/shops/amarantha';
+import { NoviceGear } from '@/lib/data/items/equipment';
+import Image from 'next/image';
+import { Input } from './ui/input';
+import { Button } from './ui/button';
+import { Badge } from './ui/badge';
+import { Coins, Search } from 'lucide-react';
+import { useState } from 'react';
+import { ScrollArea } from './ui/scroll-area';
+
+// Helper para encontrar un ítem por ID en nuestra base de datos simulada de ítems.
+const findItemById = (id: string): EquipmentItem | undefined => {
+    return NoviceGear.find(item => item.id === id);
+}
+
+const ShopItem = ({ item }: { item: EquipmentItem }) => (
+    <div className="flex justify-between items-center p-2 rounded-md bg-background/50 hover:bg-background">
+        <div>
+            <p className="font-semibold">{item.nombre}</p>
+            <div className="flex flex-wrap gap-1 mt-1">
+                {Object.entries(item.stats).map(([stat, value]) => (
+                    <Badge key={stat} variant="secondary">{stat}: {value}</Badge>
+                ))}
+            </div>
+        </div>
+        <div className="flex items-center gap-2">
+            <span className="font-bold text-lg text-yellow-400">100</span> 
+            <Button size="sm">Comprar</Button>
+        </div>
+    </div>
+);
+
+
+export function ShopHub({ personaje }: { personaje: Personaje }) {
+    const [searchTerm, setSearchTerm] = useState('');
+
+    const renderSubCategoryItems = (itemIds: string[]) => {
+        const items = itemIds.map(findItemById).filter((item): item is EquipmentItem => !!item);
+        
+        const filteredItems = items.filter(item => 
+            item.nombre.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+
+        if (filteredItems.length === 0) {
+            return <p className="text-sm text-muted-foreground text-center p-4">No se encontraron objetos que coincidan con la búsqueda.</p>;
+        }
+
+        return (
+            <div className="space-y-2">
+                {filteredItems.map(item => <ShopItem key={item.id} item={item} />)}
+            </div>
+        );
+    }
+
+    return (
+        <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full flex-grow flex flex-col">
+            <CardHeader>
+                 <div className="flex flex-row items-center gap-4">
+                    <Image src={npc.avatarUrl} alt={npc.name} width={80} height={80} className="rounded-full border-2 border-primary" data-ai-hint={npc.imageHint} />
+                    <div>
+                        <CardTitle className="text-3xl text-glow-primary">{npc.name}</CardTitle>
+                        <CardDescription>Curiosa coleccionista de artefactos y tesoros.</CardDescription>
+                    </div>
+                </div>
+                 <div className="flex items-center gap-4 pt-4">
+                    <div className="relative flex-grow">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                        <Input 
+                            placeholder="Buscar objeto por nombre..."
+                            className="pl-10"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                     <div className="flex items-center gap-2 justify-center p-2 rounded-md bg-secondary/30">
+                        <Coins className="text-yellow-400"/>
+                        <span className="text-lg font-bold">{personaje.codex}</span>
+                        <span className="text-sm text-muted-foreground">Codex</span>
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent className="flex-grow min-h-0">
+                 <Tabs defaultValue="comprar" className="w-full flex-grow flex flex-col">
+                    <TabsList className="grid w-full grid-cols-2 bg-secondary/30 mb-4">
+                        <TabsTrigger value="comprar">Comprar</TabsTrigger>
+                        <TabsTrigger value="vender">Vender</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="comprar" className="flex-grow min-h-0">
+                        <ScrollArea className="h-full pr-4">
+                            <Accordion type="multiple" defaultValue={['Equipo']} className="w-full">
+                                {AMARANTHA_INVENTORY_CHAPTER_1.map(category => (
+                                    <AccordionItem value={category.category} key={category.category}>
+                                        <AccordionTrigger className="text-xl font-bold">{category.category}</AccordionTrigger>
+                                        <AccordionContent>
+                                            <Accordion type="multiple" className="w-full pl-4">
+                                                {Object.entries(category.subCategories).map(([subCategory, itemIds]) => (
+                                                    <AccordionItem value={subCategory} key={subCategory}>
+                                                        <AccordionTrigger>{subCategory}</AccordionTrigger>
+                                                        <AccordionContent>
+                                                            {renderSubCategoryItems(itemIds)}
+                                                        </AccordionContent>
+                                                    </AccordionItem>
+                                                ))}
+                                            </Accordion>
+                                        </AccordionContent>
+                                    </AccordionItem>
+                                ))}
+                            </Accordion>
+                        </ScrollArea>
+                    </TabsContent>
+                    <TabsContent value="vender">
+                        <p>Aquí podrás vender tus objetos.</p>
+                    </TabsContent>
+                </Tabs>
+            </CardContent>
+        </Card>
+    );
+}
