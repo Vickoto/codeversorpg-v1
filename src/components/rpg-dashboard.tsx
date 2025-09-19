@@ -264,19 +264,21 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   }, []);
 
   const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
-      const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
-      
-      stateSetter(p => {
-          if (!p) return null;
-          let newPersonajeState = updater(p);
-          newPersonajeState = updateAndRecalculate(newPersonajeState);
-          
-          if (!isTrainingMode && user) {
-              updatePlayerData(user.uid, newPersonajeState);
-          }
-          return newPersonajeState;
-      });
-  }, [user, updateAndRecalculate, isTrainingMode]);
+    const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
+    
+    stateSetter(p => {
+        if (!p) return null;
+        let newPersonajeState = updater(p);
+        const { stats, bonuses } = recalculateStats(newPersonajeState);
+        newPersonajeState.statsDerivadas = stats;
+        setEquipmentBonuses(bonuses);
+        
+        if (!isTrainingMode && user) {
+            updatePlayerData(user.uid, newPersonajeState);
+        }
+        return newPersonajeState;
+    });
+}, [user, isTrainingMode, recalculateStats]);
 
 
   const handleBattleEnd = useCallback((result: BattleResult) => {
@@ -442,8 +444,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         
         const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
         
-        const finalData = updateAndRecalculate(sanitizedData);
+        const { stats, bonuses } = recalculateStats(sanitizedData);
+        const finalData = { ...sanitizedData, statsDerivadas: stats };
         setPersonaje(finalData);
+        setEquipmentBonuses(bonuses);
 
         if (wasChanged) {
             await updatePlayerData(user.uid, finalData);
@@ -459,7 +463,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       }
     }
     loadPlayerData();
-  }, [user, view, updateAndRecalculate]);
+  }, [user, view, recalculateStats]);
   
   const setupTrainingBattle = useCallback(() => {
     if (!personaje) return;
@@ -473,10 +477,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         tempPersonaje = getEmptyTrainingPersonaje(personaje);
     }
     
-    let calculatedStats = recalculateStats(tempPersonaje).stats;
-    tempPersonaje.statsDerivadas.hpActual = calculatedStats.hpMax;
-    tempPersonaje.statsDerivadas.energiaActual = calculatedStats.energiaMax;
-    tempPersonaje.statsDerivadas.manaActual = calculatedStats.manaMax;
+    let { stats, bonuses } = recalculateStats(tempPersonaje);
+    tempPersonaje.statsDerivadas = stats;
+    tempPersonaje.statsDerivadas.hpActual = stats.hpMax;
+    tempPersonaje.statsDerivadas.energiaActual = stats.energiaMax;
+    tempPersonaje.statsDerivadas.manaActual = stats.manaMax;
     
     const lootPinata: Enemy = SYNTAX_SLIME_KING;
 
@@ -487,9 +492,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         isPlayerTurn: true,
     };
     
-    setTrainingPersonaje(updateAndRecalculate(tempPersonaje));
+    setTrainingPersonaje(tempPersonaje);
+    setEquipmentBonuses(bonuses);
     setTrainingBattleState(newBattleState);
-  }, [personaje, recalculateStats, updateAndRecalculate]);
+  }, [personaje, recalculateStats]);
 
 
   useEffect(() => {
@@ -503,7 +509,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 setTrainingBattleState(parsedState);
                 const savedPersonaje = sessionStorage.getItem('trainingPersonaje');
                 if (savedPersonaje) {
-                    setTrainingPersonaje(updateAndRecalculate(JSON.parse(savedPersonaje)));
+                    const tempPersonaje = JSON.parse(savedPersonaje);
+                    const { stats, bonuses } = recalculateStats(tempPersonaje);
+                    setTrainingPersonaje({ ...tempPersonaje, statsDerivadas: stats });
+                    setEquipmentBonuses(bonuses);
                 }
             }
         } else {
@@ -531,12 +540,15 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     } else if (isTrainingMode) {
         const savedPersonaje = sessionStorage.getItem('trainingPersonaje');
         if (savedPersonaje) {
-            setTrainingPersonaje(updateAndRecalculate(JSON.parse(savedPersonaje)));
+            const tempPersonaje = JSON.parse(savedPersonaje);
+            const { stats, bonuses } = recalculateStats(tempPersonaje);
+            setTrainingPersonaje({ ...tempPersonaje, statsDerivadas: stats });
+            setEquipmentBonuses(bonuses);
         } else {
              if(personaje) setTrainingPersonaje(getEmptyTrainingPersonaje(personaje));
         }
     }
-  }, [view, personaje, isTrainingMode, setupTrainingBattle, updateAndRecalculate, updatePersonajeState]);
+  }, [view, personaje, isTrainingMode, setupTrainingBattle, recalculateStats, updatePersonajeState]);
   
   useEffect(() => {
     if (isTrainingMode && trainingPersonaje) {
