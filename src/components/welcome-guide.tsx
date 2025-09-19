@@ -11,15 +11,17 @@ import { Shield, Backpack, UserCircle, ArrowRight, Info } from 'lucide-react';
 type WelcomeGuideProps = {
   isOpen: boolean;
   onGuideComplete: () => void;
+  onOpenChange: (open: boolean) => void;
 };
 
-export function WelcomeGuide({ isOpen, onGuideComplete }: WelcomeGuideProps) {
+export function WelcomeGuide({ isOpen, onGuideComplete, onOpenChange }: WelcomeGuideProps) {
   const handleClose = () => {
     onGuideComplete();
+    onOpenChange(false);
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl bg-black/50 backdrop-blur-sm border-white/10">
         <DialogHeader>
             <DialogTitle className="text-3xl text-glow-primary text-center">¡Bienvenido al Codeverso, Héroe!</DialogTitle>

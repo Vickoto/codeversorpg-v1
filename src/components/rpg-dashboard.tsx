@@ -1,8 +1,9 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
-import type { Personaje } from '@/lib/types';
+import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
@@ -19,14 +20,36 @@ import { QuestTurnInDialog } from './quest-turn-in-dialog';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { ShopHub } from './shop-hub';
-import { CODEX_DEL_NOVATO } from '@/lib/data/items/equipment';
+import { CODEX_DEL_NOVATO, NoviceGear, NOVICE_DAGGER } from '@/lib/data/items/equipment';
+import { PIEL_LOBO } from '@/lib/data/items/materials';
+import { POCION_CURACION_PEQUENA } from '@/lib/data/items/consumables';
+
+const getCleanInitialPersonaje = (basePersonaje: Personaje): Personaje => {
+    let cleanPersonaje = getBaseInitialPersonaje(basePersonaje.userId, basePersonaje.nombre);
+    
+    cleanPersonaje.codex = 1000;
+    
+    // Añadir equipo de novato a la reserva
+    cleanPersonaje.inventario.equipamiento = NoviceGear.map(item => JSON.parse(JSON.stringify(item)));
+    
+    // Añadir pociones
+    cleanPersonaje.inventario.consumibles.push({ ...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10 });
+    
+    // Añadir pieles de lobo
+    cleanPersonaje.inventario.materiales.push({ ...JSON.parse(JSON.stringify(PIEL_LOBO)), cantidad: 5 });
+
+    // Añadir dagas duplicadas al búnker
+    cleanPersonaje.inventario.otro.push(JSON.parse(JSON.stringify(NOVICE_DAGGER)));
+    cleanPersonaje.inventario.otro.push(JSON.parse(JSON.stringify(NOVICE_DAGGER)));
+    
+    cleanPersonaje.haRecibidoEquipoNovato = true;
+    cleanPersonaje.haRecibidoPaqueteNovato = true;
+
+    return cleanPersonaje;
+};
 
 
-type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'merchant-test' | 'shop';
-}
-
-const RealModeDashboard = ({ initialPersonaje }: { initialPersonaje: Personaje }) => {
+const RealModeDashboard = ({ initialPersonaje, onDataLoaded }: { initialPersonaje: Personaje, onDataLoaded: (p: Personaje) => void }) => {
   const {
     personaje,
     updatePersonajeState,
@@ -53,6 +76,12 @@ const RealModeDashboard = ({ initialPersonaje }: { initialPersonaje: Personaje }
    const handleApodoChange = (newApodo: string) => updatePersonajeState(p => ({ ...p, apodo: newApodo }));
    const handleAvatarChange = (newUrl: string) => updatePersonajeState(p => ({ ...p, avatarUrl: newUrl }));
    const handleBannerChange = (newUrl: string) => updatePersonajeState(p => ({ ...p, bannerUrl: newUrl }));
+
+    useEffect(() => {
+        if (personaje) {
+            onDataLoaded(personaje);
+        }
+    }, [personaje, onDataLoaded]);
 
     if (!personaje) return null;
 
@@ -177,6 +206,9 @@ const TrainingModeDashboard = ({ baseRealPersonaje }: { baseRealPersonaje: Perso
     );
 };
 
+type RpgDashboardProps = {
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'merchant-test' | 'shop';
+}
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
@@ -191,8 +223,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         let playerData = await getPlayerData(user.uid);
         let needsUpdate = false;
         
-        if (!playerData) {
-            playerData = getBaseInitialPersonaje(user.uid, user.displayName);
+        if (!playerData || playerData.clase === 'Guerrero') { // Condición de purga
+            const basePersonaje = getBaseInitialPersonaje(user.uid, user.displayName);
+            playerData = getCleanInitialPersonaje(basePersonaje);
             needsUpdate = true;
             setShowIntro(true);
         } else {
@@ -200,43 +233,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 setShowIntro(true);
             }
         }
-        
-        // Ritual de Purga y Estímulo Económico
-        const itemsToRemove = ['mission-golem-core', 'mission-steel-soul-fragment'];
-        const originalQuestItemCount = playerData.inventario.objetosClave.length;
-        playerData.inventario.objetosClave = playerData.inventario.objetosClave.filter(
-            item => !itemsToRemove.includes(item.id)
-        );
-        if (playerData.inventario.objetosClave.length < originalQuestItemCount) {
-            needsUpdate = true;
-        }
-
-        if (playerData.clase !== 'Novato') {
-            // No hacer nada, el jugador ya es una clase avanzada.
-        } else {
-            const originalCodexCount = playerData.inventario.equipamiento.filter(i => i.type === 'codex').length + (playerData.equipo.codex ? 1 : 0);
-            
-            playerData.inventario.equipamiento = playerData.inventario.equipamiento.filter(i => i.type !== 'codex');
-            
-            if (playerData.equipo.codex && playerData.equipo.codex.id !== CODEX_DEL_NOVATO.id) {
-                playerData.equipo.codex = CODEX_DEL_NOVATO;
-            } else if (!playerData.equipo.codex) {
-                playerData.equipo.codex = CODEX_DEL_NOVATO;
-            }
-            
-            const newCodexCount = playerData.inventario.equipamiento.filter(i => i.type === 'codex').length + (playerData.equipo.codex ? 1 : 0);
-
-            if (originalCodexCount > newCodexCount || !playerData.equipo.codex) {
-                needsUpdate = true;
-            }
-        }
-
-
-        if (playerData.codex < 300) {
-            playerData.codex = 300;
-            needsUpdate = true;
-        }
-        // Fin del Ritual
         
         if (needsUpdate) {
             await updatePlayerData(user.uid, playerData);
@@ -248,6 +244,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
     loadPlayerData();
   }, [user]);
+
+  const handleDataLoaded = useCallback((personaje: Personaje) => {
+    setInitialPersonaje(personaje);
+  }, []);
 
   useEffect(() => {
     if (view === 'hub' && initialPersonaje && !initialPersonaje.haVistoGuiaHub) {
@@ -298,14 +298,13 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         transition={{ duration: 0.5, delay: showIntro ? 0 : 0.5 }}
         className="flex flex-col min-h-screen"
       >
-        <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} />
+        <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} onOpenChange={setShowWelcomeGuide}/>
         {isTrainingMode ? (
             <TrainingModeDashboard baseRealPersonaje={initialPersonaje} />
         ) : (
-            <RealModeDashboard initialPersonaje={initialPersonaje} />
+            <RealModeDashboard initialPersonaje={initialPersonaje} onDataLoaded={handleDataLoaded} />
         )}
       </motion.div>
     </>
   );
 }
-
