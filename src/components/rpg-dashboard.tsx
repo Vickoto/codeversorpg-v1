@@ -130,10 +130,10 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     );
   }
   
-  const handleNameChange = (newName: string) => setPersonaje(p => p ? ({ ...p, nombre: newName }) : null);
-  const handleApodoChange = (newApodo: string) => setPersonaje(p => p ? ({ ...p, apodo: newApodo }) : null);
-  const handleAvatarChange = (newUrl: string) => setPersonaje(p => p ? ({ ...p, avatarUrl: newUrl }) : null);
-  const handleBannerChange = (newUrl: string) => setPersonaje(p => p ? ({ ...p, bannerUrl: newUrl }) : null);
+  const handleNameChange = useCallback((newName: string) => setPersonaje(p => p ? ({ ...p, nombre: newName }) : null), [setPersonaje]);
+  const handleApodoChange = useCallback((newApodo: string) => setPersonaje(p => p ? ({ ...p, apodo: newApodo }) : null), [setPersonaje]);
+  const handleAvatarChange = useCallback((newUrl: string) => setPersonaje(p => p ? ({ ...p, avatarUrl: newUrl }) : null), [setPersonaje]);
+  const handleBannerChange = useCallback((newUrl: string) => setPersonaje(p => p ? ({ ...p, bannerUrl: newUrl }) : null), [setPersonaje]);
 
   const renderView = (currentView: RpgDashboardProps['view']) => {
       switch(currentView) {
@@ -179,6 +179,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     </>
   );
 }
+
 
 
 

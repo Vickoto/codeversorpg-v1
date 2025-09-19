@@ -17,17 +17,18 @@ import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
 
 
 export function useInventoryLogic(
-  updatePersonajeState: (updater: (p: Personaje) => Personaje) => void
+  updatePersonajeState: (updater: (p: Personaje | null) => Personaje | null) => void
 ) {
   const { toast } = useToast();
   
   const handleEquipItem = useCallback((itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
     updatePersonajeState(p => {
+      if (!p) return null;
       let p_copy = JSON.parse(JSON.stringify(p));
       const hasAchievement = p_copy.logros.includes(LOGROS.PRIMER_EQUIPO.id);
       
       let newEquipo = { ...p_copy.equipo };
-      const newInventory = [...p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== itemToEquip.id)];
+      const newInventory = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== itemToEquip.id);
       const currentEquippedItem = newEquipo[slot];
       
       if (itemToEquip.type === 'codex') {
@@ -63,11 +64,11 @@ export function useInventoryLogic(
       
       if (!hasAchievement) {
         toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_EQUIPO.descripcion });
+        p_copy.logros = [...p_copy.logros, LOGROS.PRIMER_EQUIPO.id];
       }
 
       p_copy.equipo = newEquipo;
       p_copy.inventario.equipamiento = newInventory;
-      p_copy.logros = hasAchievement ? p_copy.logros : [...p_copy.logros, LOGROS.PRIMER_EQUIPO.id];
       
       return p_copy;
     });
@@ -75,6 +76,7 @@ export function useInventoryLogic(
 
   const handleUnequipItem = useCallback((slot: keyof Personaje['equipo']) => {
     updatePersonajeState(p => {
+      if (!p) return null;
       const itemToUnequip = p.equipo[slot];
       if (!itemToUnequip) return p;
 
@@ -96,6 +98,7 @@ export function useInventoryLogic(
 
   const handleDropNoviceGear = useCallback(() => {
     updatePersonajeState(p => {
+      if (!p) return null;
       const hasAchievement = p.logros.includes(LOGROS.EQUIPO_NOVATO_FORJADO.id);
       if (p.haRecibidoEquipoNovato) {
           toast({ title: "Paquete ya reclamado", description: "Lo siento, aventurero, pero ya se te entregó el paquete inicial." });
@@ -145,6 +148,7 @@ export function useInventoryLogic(
   
   const handleDropNovicePack = useCallback(() => {
     updatePersonajeState(p => {
+        if (!p) return null;
         const hasAchievement = p.logros.includes(LOGROS.PAQUETE_NOVATO_RECLAMADO.id);
 
         if (p.haRecibidoPaqueteNovato) {
@@ -179,6 +183,7 @@ export function useInventoryLogic(
 
   const handleUseItem = useCallback((itemId: string) => {
     updatePersonajeState(p => {
+        if (!p) return null;
         const item = p.inventario.consumibles.find(i => i.id === itemId);
         if (!item || item.cantidad <= 0) return p;
 
@@ -204,6 +209,7 @@ export function useInventoryLogic(
 
   const handleDeleteItem = useCallback((itemId: string, quantity: number) => {
     updatePersonajeState(p => {
+        if (!p) return null;
         const newOtro = [...p.inventario.otro];
         let itemsRemovedCount = 0;
         const itemsToKeep = [];
@@ -232,6 +238,7 @@ export function useInventoryLogic(
   
   const handleBuyItem = useCallback((itemToBuy: EquipmentItem | InventoryItem, quantity: number) => {
     updatePersonajeState(p => {
+      if (!p) return null;
       const totalPrice = itemToBuy.precioCompra * quantity;
       if (p.codex < totalPrice) {
         toast({ variant: 'destructive', title: 'Fondos Insuficientes' });
@@ -261,6 +268,7 @@ export function useInventoryLogic(
 
   const handleSellItem = useCallback((itemToSell: EquipmentItem | InventoryItem, quantity: number) => {
     updatePersonajeState(p => {
+        if (!p) return null;
         const totalPrice = itemToSell.precioVenta * quantity;
         const p_copy = JSON.parse(JSON.stringify(p));
         p_copy.codex += totalPrice;
@@ -303,6 +311,7 @@ export function useInventoryLogic(
 
   const handleTurnInQuestItems = useCallback((itemsToTurnIn: InventoryItem[], rewardItem: EquipmentItem) => {
     updatePersonajeState(p => {
+        if (!p) return null;
         let p_copy = JSON.parse(JSON.stringify(p));
 
         for (const itemToTurnIn of itemsToTurnIn) {
@@ -328,6 +337,7 @@ export function useInventoryLogic(
 
   const handleAddCraftingMaterials = useCallback(() => {
     updatePersonajeState(p => {
+        if (!p) return null;
         let p_copy = { ...p };
         const requiredMaterials: InventoryItem[] = [
             { ...NUCLEO_GOLEM, cantidad: 5 },
