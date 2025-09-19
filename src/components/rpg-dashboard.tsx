@@ -25,6 +25,7 @@ import { useRouter } from 'next/navigation';
 import { SYNTAX_SLIME_KING } from '@/lib/data/monsters';
 import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
+import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 
 const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseAtributos = {
@@ -178,14 +179,13 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
-  const [personaje, setPersonaje] = useState<Personaje | null>(null);
+  
   const [isLoading, setIsLoading] = useState(true);
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
 
   const isTrainingMode = view === 'battle' || view.startsWith('training-');
   
-  const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
   const [trainingBattleState, setTrainingBattleState] = useState<{ enemy: Enemy | null; battleLog: BattleLogEntry[]; winner: 'player' | 'enemy' | null, isPlayerTurn: boolean }>({
     enemy: null,
     battleLog: [],
@@ -193,13 +193,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     isPlayerTurn: true,
   });
 
-  const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
-  
   const [equipmentBonuses, setEquipmentBonuses] = useState<EquipmentBonuses>({
     fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
   });
 
-  const recalculateStats = useCallback((personaje: Personaje): RecalculatedStats => {
+   const recalculateStats = useCallback((personaje: Personaje): RecalculatedStats => {
       const newPersonaje = JSON.parse(JSON.stringify(personaje));
 
       const parseStat = (value: string | undefined): number => {
@@ -263,23 +261,60 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       return { stats: newStatsDerivadas, bonuses };
   }, []);
 
-  const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
-    const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
-    
-    stateSetter(p => {
-        if (!p) return null;
-        let newPersonajeState = updater(p);
-        const { stats, bonuses } = recalculateStats(newPersonajeState);
-        newPersonajeState.statsDerivadas = stats;
-        setEquipmentBonuses(bonuses);
-        
-        if (!isTrainingMode && user) {
-            updatePlayerData(user.uid, newPersonajeState);
-        }
-        return newPersonajeState;
-    });
-}, [user, isTrainingMode, recalculateStats]);
+  const [initialPersonaje, setInitialPersonaje] = useState<Personaje | null>(null);
 
+  const {
+      personaje,
+      updatePersonajeState,
+      setPersonaje
+  } = useCharacterLogic(
+      initialPersonaje,
+      isTrainingMode,
+      recalculateStats,
+      setEquipmentBonuses,
+      user
+  );
+  
+  const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
+
+  useEffect(() => {
+    async function loadPlayerData() {
+      if (user) {
+        setIsLoading(true);
+        let playerData = await getPlayerData(user.uid);
+        
+        if (!playerData) {
+          playerData = getInitialPersonaje(user.uid, user.displayName);
+        } else {
+            const defaults = getInitialPersonaje(user.uid, user.displayName);
+            playerData = { ...defaults, ...playerData };
+        }
+        
+        const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
+        
+        const { stats, bonuses } = recalculateStats(sanitizedData);
+        const finalData = { ...sanitizedData, statsDerivadas: stats };
+        
+        setInitialPersonaje(finalData);
+        setEquipmentBonuses(bonuses);
+
+        if (wasChanged) {
+            await updatePlayerData(user.uid, finalData);
+        }
+        
+        setShowIntro(!finalData.haVistoIntro);
+        if (view === 'hub' && !finalData.haVistoGuiaHub) {
+            setShowWelcomeGuide(true);
+        }
+        setIsLoading(false);
+      } else {
+          setIsLoading(false);
+      }
+    }
+    loadPlayerData();
+  }, [user, view, recalculateStats]);
+  
+  const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
 
   const handleBattleEnd = useCallback((result: BattleResult) => {
     if (!activePersonaje || !trainingBattleState.enemy) return;
@@ -428,42 +463,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       return () => clearTimeout(enemyTurnTimeout);
     }
   }, [trainingBattleState.isPlayerTurn, trainingBattleState.winner, trainingBattleState.enemy, addBattleLog, handlePlayerTakeDamage]);
-  
-  useEffect(() => {
-    async function loadPlayerData() {
-      if (user) {
-        setIsLoading(true);
-        let playerData = await getPlayerData(user.uid);
-        
-        if (!playerData) {
-          playerData = getInitialPersonaje(user.uid, user.displayName);
-        } else {
-            const defaults = getInitialPersonaje(user.uid, user.displayName);
-            playerData = { ...defaults, ...playerData };
-        }
-        
-        const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
-        
-        const { stats, bonuses } = recalculateStats(sanitizedData);
-        const finalData = { ...sanitizedData, statsDerivadas: stats };
-        setPersonaje(finalData);
-        setEquipmentBonuses(bonuses);
-
-        if (wasChanged) {
-            await updatePlayerData(user.uid, finalData);
-        }
-        
-        setShowIntro(!finalData.haVistoIntro);
-        if (view === 'hub' && !finalData.haVistoGuiaHub) {
-            setShowWelcomeGuide(true);
-        }
-        setIsLoading(false);
-      } else {
-          setIsLoading(false);
-      }
-    }
-    loadPlayerData();
-  }, [user, view, recalculateStats]);
   
   const setupTrainingBattle = useCallback(() => {
     if (!personaje) return;
