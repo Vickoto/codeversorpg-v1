@@ -15,7 +15,7 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 - [x] **6. Exploración y Movimiento:** Crear el sistema de avance por zonas basado en tiradas de dados y encuentros.
 
 ### **Fase III: La Aventura y la Progresión**
-- [ ] **7. Las Misiones de Clase:** Diseñar las misiones para la especialización de clase, disponibles al nivel 10.
+- [ ] **7. Las Misiones de Clase [WIP]:** Diseñar las misiones para la especialización de clase, disponibles al nivel 10.
 - [ ] **8. El Mundo Interactivo:** Crear los sistemas para NPCs, diálogos con opciones y tiendas.
 - [ ] **9. El Sistema de Compañeros del Gremio:** Implementar la contratación de hasta 2 mercenarios NPC controlados por IA, que suben de nivel con el jugador y se equipan automáticamente.
 - [ ] **10. La Arena de Ecos (PvP Asíncrono):** Construir la arena para combates contra "sombras" de otros jugadores.
