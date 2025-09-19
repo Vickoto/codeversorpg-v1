@@ -33,10 +33,18 @@ import { DialogueSystem } from './dialogue-system';
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const clean = getCleanInitialPersonaje(basePersonaje.userId, `[MÁSCARA] ${basePersonaje.nombre}`);
+    
+    // Suministro de pociones para la simulación
+    const trainingConsumables = [{ ...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10 }];
+
     return {
         ...clean,
         avatarUrl: basePersonaje.avatarUrl,
         imageHint: basePersonaje.imageHint,
+        inventario: {
+            ...clean.inventario,
+            consumibles: trainingConsumables,
+        },
     };
 };
 
