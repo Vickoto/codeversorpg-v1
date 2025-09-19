@@ -4,6 +4,24 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 5 de Agosto de 2024
+
+**PROTOCOLO SANTUARIO DEL BARDO (REVISADO): La Aniquilación Final del Eco**
+
+**Problema:**
+A pesar de la creación de un hook `useNotification` para aislar al "Bardo" (nuestro sistema de `toast`), el "doble eco" persistía de forma errática, especialmente en acciones complejas como la forja de un Códex de clase. La notificación de "objeto forjado" era seguida inmediatamente por "clase cambiada", creando una cacofonía que rompía la inmersión. La lógica inicial, que intentaba prevenir duplicados comparando el contenido de los mensajes, era inútil contra dos mensajes legítimos pero casi simultáneos.
+
+**Solución:**
+Se abandonó el intento de analizar el *contenido* de las notificaciones y se adoptó una solución de fuerza bruta basada en el *tiempo*.
+
+1.  **Forja de la Memoria Temporal del Bardo (`useNotification.ts`):** Se re-forjó el hook `useNotification`. La lógica de comparación de mensajes fue purgada. En su lugar, el hook ahora utiliza un `useRef` para guardar únicamente la **marca de tiempo** de la última vez que cantó.
+2.  **Imposición del Silencio (Cooldown):** Se estableció una nueva ley inmutable: si se le pide al Bardo que cante, y la última vez que lo hizo fue hace menos de 100ms, la nueva petición es ignorada por completo, sin importar el mensaje. Esto crea un "cooldown" global que silencia cualquier ráfaga de notificaciones, permitiendo que solo la primera de una secuencia rápida sea escuchada.
+
+**Lección Aprendida:**
+Cuando múltiples actualizaciones de estado legítimas ocurren en una rápida sucesión, pueden desencadenar una cascada de efectos secundarios (notificaciones) que el usuario percibe como un error duplicado. Intentar prevenirlo con lógica de "debounce" basada en el contenido es frágil. La solución más robusta y simple es tratar el síntoma: imponer un **cooldown temporal** al propio sistema de efectos secundarios. A veces, la mejor manera de evitar que el Bardo tartamudee no es enseñarle a hablar mejor, sino a hacer una pausa para respirar.
+
+---
+
 **Fecha:** 4 de Agosto de 2024
 
 **PROTOCOLO SANTUARIO DEL BARDO: La Aniquilación del Eco Duplicado**
