@@ -1,4 +1,5 @@
 
+
 /**
  * @fileOverview Este es el Orquestador de Simulación.
  * Es una caja negra completamente aislada para gestionar todos los reinos de prueba.
@@ -60,7 +61,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     const [currentView, setCurrentView] = useState(initialView);
     const [travelSteps, setTravelSteps] = useState(0);
 
-    // Battle State must be initialized before useEffects that use it
     const [battleState, setBattleState] = useState(() => getInitialBattleState(ALL_PROLOGUE_MONSTERS[0]));
 
     // 1. Character and Battle State Logic
@@ -415,8 +415,16 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     }, [battleState, addBattleLog]);
 
     const handleRestartBattle = useCallback(() => {
+        if (!personaje) return;
+
+        setPersonaje(p => {
+            if (!p) return p;
+            const newStats = { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax };
+            return { ...p, statsDerivadas: newStats };
+        });
+
         setBattleState(getInitialBattleState(battleState.enemy));
-    }, [battleState.enemy]);
+    }, [battleState.enemy, personaje]);
 
     const handleEncounter = (enemyId: string) => {
         const enemyData = ALL_PROLOGUE_MONSTERS.find(m => m.id === enemyId);

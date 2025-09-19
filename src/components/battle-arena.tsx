@@ -97,6 +97,17 @@ export function BattleArena({
   const router = useRouter();
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);
+  const [showRestartButton, setShowRestartButton] = useState(false);
+
+
+  useEffect(() => {
+    if (winner === 'enemy') {
+        setShowRestartButton(true);
+    } else if (winner === 'player') {
+        setShowRestartButton(false);
+    }
+  }, [winner]);
+
 
   useEffect(() => {
     const lastLog = battleLog[0]?.message;
@@ -200,15 +211,15 @@ export function BattleArena({
                             Volver al Hub del Prólogo
                         </Button>
                          {isBossBattle && (
-                             <Button onClick={handleRestartBattle} className="w-full">
+                             <Button onClick={() => { setShowRestartButton(false); handleRestartBattle(); }} className="w-full">
                                 <RotateCw className="mr-2"/>
                                 Volver a Luchar
                             </Button>
                          )}
                     </div>
-                ) : winner === 'enemy' ? (
+                ) : showRestartButton ? (
                     <div className='w-full grid grid-cols-1 gap-2'>
-                         <Button onClick={handleRestartBattle} className="w-full">
+                         <Button onClick={() => { setShowRestartButton(false); handleRestartBattle(); }} className="w-full">
                             <RotateCw className="mr-2"/>
                             Intentarlo de Nuevo
                         </Button>
