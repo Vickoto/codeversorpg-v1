@@ -2,10 +2,10 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Swords, Shield, Backpack, Bot, BarChart3, ArrowLeft, RotateCw } from 'lucide-react';
-import type { Personaje, Enemy, BattleLogEntry, RecalculatedStats } from '@/lib/types';
+import type { Personaje } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -17,22 +17,19 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Alert, AlertTitle, AlertDescription } from './ui/alert';
 import { useBattleLogic } from '@/hooks/useBattleLogic';
-import { getInitialPersonaje } from './rpg-dashboard';
+import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 
-type BattleArenaProps = {
-  personaje: Personaje;
-  updatePersonaje: (updater: (p: Personaje) => Personaje) => void;
+type CharacterCardProps = {
+  character: { name: string; hp: number; maxHp: number; level?: number, avatarUrl: string, imageHint:string };
+  isPlayer: boolean;
+  shake: boolean;
 };
 
 const CharacterCard = ({
   character,
   isPlayer,
   shake,
-}: {
-  character: { name: string; hp: number; maxHp: number; level?: number, avatarUrl: string, imageHint:string };
-  isPlayer: boolean;
-  shake: boolean;
-}) => {
+}: CharacterCardProps) => {
   const hpPercentage = (character.hp / character.maxHp) * 100;
   return (
     <Card
@@ -75,12 +72,15 @@ const CharacterCard = ({
 };
 
 
-export function BattleArena({ 
-    personaje,
-    updatePersonaje,
-}: BattleArenaProps) {
+export function BattleArena() {
   const router = useRouter();
-
+  
+  // Como BattleArena es autónomo, obtiene su propio acceso a los datos del personaje.
+  // El `null` para `user` y `false` para `isTrainingMode` son correctos aquí,
+  // ya que el hook de lógica se encargará de cargar los datos desde `sessionStorage`.
+  const { trainingPersonaje, updatePersonajeState } = useCharacterLogic(null, true, null);
+  
+  // Ahora pasamos el personaje de entrenamiento (o nulo si aún no se ha cargado)
   const {
     enemy,
     battleLog,
@@ -88,8 +88,7 @@ export function BattleArena({
     isPlayerTurn,
     handlePlayerAttack,
     handlePlayerDefend,
-  } = useBattleLogic(personaje, updatePersonaje);
-
+  } = useBattleLogic(trainingPersonaje, updatePersonajeState);
 
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);
@@ -116,8 +115,8 @@ export function BattleArena({
     router.push('/training');
   };
 
-
-  if (!enemy) {
+  // Esperar a que se cargue el personaje de entrenamiento desde sessionStorage
+  if (!trainingPersonaje || !enemy) {
     return (
       <Card className="h-full flex flex-col items-center justify-center border-dashed border-primary/50 text-center bg-black/30 backdrop-blur-sm border-white/10">
         <CardHeader>
@@ -137,12 +136,12 @@ export function BattleArena({
   }
 
   const playerForCard = {
-      name: personaje.nombre,
-      hp: personaje.statsDerivadas.hpActual,
-      maxHp: personaje.statsDerivadas.hpMax,
-      level: personaje.nivel,
-      avatarUrl: personaje.avatarUrl,
-      imageHint: personaje.imageHint,
+      name: trainingPersonaje.nombre,
+      hp: trainingPersonaje.statsDerivadas.hpActual,
+      maxHp: trainingPersonaje.statsDerivadas.hpMax,
+      level: trainingPersonaje.nivel,
+      avatarUrl: trainingPersonaje.avatarUrl,
+      imageHint: trainingPersonaje.imageHint,
   };
 
   const inventoryLink = "/training/inventory";

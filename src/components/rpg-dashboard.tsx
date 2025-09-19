@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Personaje, RecalculatedStats, EquipmentBonuses } from '@/lib/types';
+import type { Personaje, EquipmentBonuses } from '@/lib/types';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
@@ -22,11 +22,10 @@ import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
-import { useBattleLogic } from '@/hooks/useBattleLogic';
 import { recalculateStats } from '@/lib/stats';
 
 
-const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
+export const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseAtributos = {
     fuerza: 5,
     agilidad: 5,
@@ -93,23 +92,6 @@ const getInitialPersonaje = (userId: string, displayName: string | null): Person
     haVistoGuiaHub: false,
   };
 };
-
-const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
-    const trainingCopy = JSON.parse(JSON.stringify(getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre)));
-    
-    trainingCopy.nombre = `${basePersonaje.nombre} (Simulación)`;
-    trainingCopy.avatarUrl = basePersonaje.avatarUrl;
-    trainingCopy.bannerUrl = basePersonaje.bannerUrl;
-    trainingCopy.imageHint = basePersonaje.imageHint;
-    
-    // For a truly clean slate for loot testing
-    trainingCopy.inventario = { consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [] };
-    trainingCopy.equipo = { cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null, arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null, capa: null, aretes: null, codex: null };
-    trainingCopy.codex = 0;
-    
-    return trainingCopy;
-};
-
 
 const isValidEquipmentItem = (item: any): item is EquipmentItem => {
     return item && typeof item === 'object' && 'id' in item && 'stats' in item && typeof item.stats === 'object';
@@ -361,10 +343,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             );
         case 'battle':
              return (
-                <BattleArena 
-                  personaje={activePersonaje} 
-                  updatePersonaje={updatePersonajeState}
-                />
+                <BattleArena />
             );
         case 'crafting-test':
             return (
