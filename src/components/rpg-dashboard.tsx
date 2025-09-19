@@ -244,7 +244,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 </>
             );
         case 'battle':
-             return <BattleArena personaje={personaje} updatePersonajeState={updatePersonajeState} />;
+             return <BattleArena initialPersonaje={personaje} updatePersonajeState={updatePersonajeState} />;
         case 'crafting-test':
             return (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
