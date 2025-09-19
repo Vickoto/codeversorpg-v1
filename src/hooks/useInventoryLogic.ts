@@ -195,6 +195,32 @@ export function useInventoryLogic(
     });
   }, [updatePersonajeState, notify]);
   
+  const handleTurnInQuestItems = useCallback((itemsToTurnIn: InventoryItem[], rewardItem: InventoryItem) => {
+    updatePersonajeState(p => {
+        if (!p) return null;
+        let p_copy = JSON.parse(JSON.stringify(p));
+
+        for (const itemToTurnIn of itemsToTurnIn) {
+            const existingQuestItem = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === itemToTurnIn.id);
+            if (existingQuestItem) existingQuestItem.cantidad -= itemToTurnIn.cantidad;
+        }
+        p_copy.inventario.objetosClave = p_copy.inventario.objetosClave.filter((i: InventoryItem) => i.cantidad > 0);
+
+        const rewardItemCopy = JSON.parse(JSON.stringify(rewardItem));
+        const existingReward = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === rewardItemCopy.id);
+        if (existingReward) {
+            existingReward.cantidad += rewardItemCopy.cantidad;
+        } else {
+            p_copy.inventario.objetosClave.push(rewardItemCopy);
+        }
+        
+        notify({ title: "¡Forja Completada!", description: `Has recibido: ${rewardItem.nombre}.` });
+        
+        return p_copy;
+    });
+  }, [updatePersonajeState, notify]);
+
+
   return {
     handleEquipItem,
     handleUnequipItem,
@@ -202,5 +228,6 @@ export function useInventoryLogic(
     handleDropNovicePack,
     handleBuyItem,
     handleSellItem,
+    handleTurnInQuestItems,
   };
 }

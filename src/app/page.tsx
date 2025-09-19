@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuth } from '@/components/auth-provider';
-import { RpgDashboard } from '@/components/rpg-dashboard';
+import { WorldMap } from '@/components/world-map';
 import { LoginPage } from '@/components/login-page';
 import { Loader2 } from 'lucide-react';
 
@@ -19,7 +19,7 @@ export default function Home() {
 
   return (
     <main className="flex-grow flex flex-col items-center justify-center">
-      {user ? <RpgDashboard view="hub" /> : <LoginPage />}
+      {user ? <WorldMap /> : <LoginPage />}
     </main>
   );
 }

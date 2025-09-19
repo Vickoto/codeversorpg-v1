@@ -6,14 +6,11 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Personaje, Zone, Enemy } from '@/lib/types';
+import type { Personaje, Zone, Enemy, InventoryItem } from '@/lib/types';
 import { useAuth } from './auth-provider';
 import { getPlayerData, updatePlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ZONE_DEBUGGING_FIELDS } from '@/lib/data/zones/prologue/zone_debugging_fields';
-import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters/prologue';
-
 
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
@@ -29,10 +26,10 @@ import { WelcomeGuide } from './welcome-guide';
 import { DialogueSystem } from './dialogue-system';
 import { TravelSystem } from './travel-system';
 import { BattleArena } from './battle-arena';
-
+import { QuestTurnInDialog } from './quest-turn-in-dialog';
 
 type RpgDashboardProps = {
-    view: 'character' | 'equipment' | 'hub' | 'inventory' | 'shop' | 'dialogue' | 'travel' | 'battle';
+    view: 'character' | 'equipment' | 'hub' | 'inventory' | 'shop' | 'dialogue' | 'travel' | 'battle' | 'crafting';
 }
 
 export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
@@ -65,6 +62,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     handleDropNovicePack,
     handleBuyItem,
     handleSellItem,
+    handleTurnInQuestItems,
   } = useInventoryLogic(updatePersonajeCallback);
 
   useEffect(() => {
@@ -74,10 +72,8 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
             let playerData = await getPlayerData(user.uid);
             if (!playerData) {
                 playerData = getCleanInitialPersonaje(user.uid, user.displayName);
-                // La intro se mostrará la primera vez que se cree el personaje
                 setShowIntro(true); 
             } else if (!playerData.haVistoIntro) {
-                // O si no la ha visto aún
                 setShowIntro(true);
             }
             setInitialData(playerData);
@@ -93,39 +89,29 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   
   useEffect(() => {
     if (personaje && !isInitialLoading) {
-      // No guardar en cada cambio para evitar escrituras constantes,
-      // se guardará en puntos clave como al salir de una vista o al completar una misión.
-      // Por ahora, lo dejamos para persistir cambios como los de la intro.
       updatePlayerData(personaje.userId, personaje);
     }
   }, [personaje, isInitialLoading]);
 
   const handleIntroComplete = useCallback(async () => {
-    if (user && personaje) {
-        // Se crea una copia actualizada para asegurar que el estado es el más reciente.
-        const updatedPersonaje = { ...personaje, haVistoIntro: true };
+    if (user) {
+        const currentData = await getPlayerData(user.uid);
+        const updatedPersonaje = { ...(currentData || getCleanInitialPersonaje(user.uid, user.displayName)), haVistoIntro: true };
         await updatePlayerData(user.uid, updatedPersonaje);
-        setPersonaje(updatedPersonaje); // Actualiza el estado local
+        setInitialData(updatedPersonaje);
+        setPersonaje(updatedPersonaje);
         setShowIntro(false);
-        if (initialView === 'hub' && !personaje.haVistoGuiaHub) {
+        if (initialView === 'hub' && !updatedPersonaje.haVistoGuiaHub) {
             setShowWelcomeGuide(true);
         }
     }
-  }, [user, personaje, initialView]);
+}, [user, initialView]);
 
   const handleGuideComplete = () => {
     if (personaje && !personaje.haVistoGuiaHub) {
         updatePersonajeCallback(p => p ? ({ ...p, haVistoGuiaHub: true }) : null);
     }
     setShowWelcomeGuide(false);
-  };
-
-  const handleEncounter = (enemyId: string) => {
-    const enemyData = ALL_PROLOGUE_MONSTERS.find(m => m.id === enemyId);
-    if (enemyData) {
-        setActiveEnemy({ ...enemyData, hp: enemyData.maxHp });
-        setCurrentView('battle');
-    }
   };
 
   const handleNameChange = (newName: string) => updatePersonajeCallback(p => p ? ({ ...p, nombre: newName }) : null);
@@ -154,15 +140,8 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
               return <ShopHub personaje={personaje} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
           case 'dialogue':
               return <DialogueSystem />;
-          case 'hub':
-               return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
-          case 'travel':
-                // Por ahora, forzamos la carga de la primera zona.
-                // En el futuro, esto sería dinámico.
-                return <TravelSystem personaje={personaje} zone={ZONE_DEBUGGING_FIELDS} onEncounter={handleEncounter} />;
-          case 'battle':
-            // Esta vista de batalla es para el modo real. Aún no se usa.
-            return <BattleArena personaje={personaje} enemy={activeEnemy} battleLog={[]} winner={null} isPlayerTurn={true} handlePlayerAttack={()=>{}} handlePlayerDefend={()=>{}} handleRestartBattle={()=>{}} isBossBattle={false} />;
+          case 'crafting':
+              return <QuestTurnInDialog personaje={personaje} onTurnIn={(items, reward) => handleTurnInQuestItems(items, reward as InventoryItem)} onAddTestItems={() => {}} />;
            default:
               return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
       }

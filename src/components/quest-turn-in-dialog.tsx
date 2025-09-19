@@ -9,21 +9,23 @@ import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { ArrowLeft, CheckCircle, Hammer, XCircle } from 'lucide-react';
 import { CAPTAIN_VALERIUS as npc } from '@/lib/data/npcs/capital/valerius';
-import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
-import { CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment';
+import { FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_MONTANA, LLAVE_CAPITULO_1 } from '@/lib/data/items/mission';
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Badge } from './ui/badge';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Bot } from 'lucide-react';
 
 const requiredItems: InventoryItem[] = [
-    { ...NUCLEO_GOLEM, cantidad: 5 },
-    { ...FRAGMENTO_ALMA_ACERO, cantidad: 1 },
+    { ...FRAGMENTO_MEDALLA_BOSQUE, cantidad: 1 },
+    { ...FRAGMENTO_MEDALLA_CUEVA, cantidad: 1 },
+    { ...FRAGMENTO_MEDALLA_MONTANA, cantidad: 1 },
 ];
+
+const rewardItem = LLAVE_CAPITULO_1;
 
 type QuestTurnInDialogProps = {
     personaje: Personaje;
-    onTurnIn: (itemsToTurnIn: InventoryItem[], rewardItem: EquipmentItem) => void;
+    onTurnIn: (itemsToTurnIn: InventoryItem[], rewardItem: InventoryItem) => void;
     onAddTestItems: () => void;
     isTrainingMode?: boolean;
 };
@@ -41,12 +43,12 @@ export function QuestTurnInDialog({ personaje, onTurnIn, onAddTestItems, isTrain
     const handleTurnIn = () => {
         const hasMaterials = checkHasMaterials();
         if (hasMaterials) {
-            onTurnIn(requiredItems, CODEX_DEL_GUERRERO);
+            onTurnIn(requiredItems, rewardItem);
         } else {
             toast({
                 variant: 'destructive',
                 title: 'Materiales Insuficientes',
-                description: 'No tienes todos los materiales necesarios para completar la forja.',
+                description: 'No tienes todos los fragmentos de medalla para la forja.',
             });
         }
     };
@@ -71,11 +73,11 @@ export function QuestTurnInDialog({ personaje, onTurnIn, onAddTestItems, isTrain
                     </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <p className="text-lg min-h-[50px]">"Has vuelto, novato. ¿Traes las pruebas de tu temple? Veamos si eres digno de la Senda del Acero."</p>
+                    <p className="text-lg min-h-[50px]">"Ah, el héroe regresa. Veo que has conquistado las tierras del Prólogo. Para avanzar, debes unir los ecos de tus victorias. Forja la llave que abrirá el siguiente capítulo."</p>
 
                     <Card className='bg-secondary/30'>
                         <CardHeader>
-                            <CardTitle>Materiales Requeridos</CardTitle>
+                            <CardTitle>Materiales para la Llave del Capítulo</CardTitle>
                         </CardHeader>
                         <CardContent className='space-y-3'>
                             {requiredItems.map(reqItem => {
@@ -101,10 +103,10 @@ export function QuestTurnInDialog({ personaje, onTurnIn, onAddTestItems, isTrain
                 <CardFooter className="flex flex-col items-stretch gap-2">
                     <Button onClick={handleTurnIn} disabled={!checkHasMaterials()}>
                         <Hammer className="mr-2" />
-                        Forjar el Codex del Guerrero
+                        Forjar la Llave del Capítulo 1
                     </Button>
                     {isTrainingMode && (
-                         <Button onClick={onAddTestItems} variant="secondary">Añadir Materiales de Prueba</Button>
+                         <Button onClick={onAddTestItems} variant="secondary">Añadir Fragmentos (Prueba)</Button>
                     )}
                 </CardFooter>
             </Card>

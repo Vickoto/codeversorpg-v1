@@ -1,8 +1,9 @@
 
 'use client';
 
-import { TrainingDashboard } from '@/components/training-dashboard';
+import { WorldMap } from '@/components/world-map';
 
 export default function TrainingPage() {
-  return <TrainingDashboard view="travel" />;
+  // El modo de entrenamiento ahora comienza en el mapa del mundo en modo simulación.
+  return <WorldMap isTrainingMode={true} />;
 }
