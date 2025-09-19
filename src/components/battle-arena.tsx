@@ -112,12 +112,6 @@ export function BattleArena({
   }, [battleLog]);
   
 
-  const handleFinishSimulation = () => {
-    sessionStorage.removeItem('trainingPersonaje');
-    sessionStorage.removeItem('travelProgress');
-    router.push('/hub');
-  };
-
   if (!personaje || !enemy) {
     return (
       <Card className="h-full flex flex-col items-center justify-center border-dashed border-primary/50 text-center bg-black/30 backdrop-blur-sm border-white/10">
@@ -148,6 +142,21 @@ export function BattleArena({
 
   const inventoryLink = "/training/inventory";
   const equipmentLink = "/training/equipment";
+
+  const getActiveZoneId = () => {
+    try {
+        const progress = sessionStorage.getItem('travelProgress');
+        if (progress) {
+            return JSON.parse(progress).zoneId;
+        }
+    } catch (e) {
+        return null;
+    }
+    return null;
+  }
+
+  const travelLink = getActiveZoneId() ? `/training/prologue/${getActiveZoneId()}` : '/prologue';
+
 
   return (
     <div className="w-full flex-grow flex flex-col">
@@ -198,38 +207,42 @@ export function BattleArena({
             </CardContent>
 
             <CardFooter className="p-2 border-t border-border mt-auto">
-                {winner ? (
-                    <div className='w-full grid grid-cols-1 md:grid-cols-3 gap-2'>
-                        <Link href={inventoryLink} passHref>
+                {winner === 'player' ? (
+                     <div className='w-full grid grid-cols-1 md:grid-cols-2 gap-2'>
+                        <Link href="/prologue" passHref>
                             <Button variant="secondary" className='w-full'>
-                                <Backpack className="mr-2" /> Inventario
+                                Volver al Hub del Prólogo
                             </Button>
                         </Link>
                          {isBossBattle && (
                              <Button onClick={handleRestartBattle} className="w-full">
                                 <RotateCw className="mr-2"/>
-                                Nueva Batalla (Jefe)
+                                Volver a Luchar
                             </Button>
                          )}
-                        <Button className="w-full md:col-start-3" onClick={handleFinishSimulation} variant="destructive">
-                            Finalizar Simulación
+                    </div>
+                ) : winner === 'enemy' ? (
+                    <div className='w-full grid grid-cols-1 gap-2'>
+                         <Button onClick={handleRestartBattle} className="w-full">
+                            <RotateCw className="mr-2"/>
+                            Intentarlo de Nuevo
                         </Button>
                     </div>
                 ) : (
                     <div className='w-full grid grid-cols-2 gap-2'>
-                        <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
+                        <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn} variant="destructive">
                         <Swords className="mr-2" /> Atacar
                         </Button>
-                        <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
+                        <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn} variant="outline">
                         <Shield className="mr-2" /> Defender
                         </Button>
                         <Link href={inventoryLink} passHref>
-                            <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
+                            <Button disabled={!isPlayerTurn} variant="secondary" className='w-full'>
                                 <Backpack className="mr-2" /> Inventario
                             </Button>
                         </Link>
                         <Link href={equipmentLink} passHref>
-                            <Button disabled={!isPlayerTurn || winner !== null} variant="secondary" className='w-full'>
+                            <Button disabled={!isPlayerTurn} variant="secondary" className='w-full'>
                                 <BarChart3 className="mr-2" /> Equipamiento
                             </Button>
                         </Link>

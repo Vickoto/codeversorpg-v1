@@ -6,12 +6,13 @@ import type { Personaje, EquipmentItem, EquipmentBonuses } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, User, Ear, Inbox, Sword, Box, CircleOff, BarChart3, ArrowLeft } from 'lucide-react';
+import { Gem, Shield, VenetianMask, Shirt, Hand, Footprints, BookOpen, Axe, User, Ear, Inbox, Sword, Box, CircleOff, BarChart3, ArrowLeft, Swords } from 'lucide-react';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { Badge } from './ui/badge';
 import { CharacterStatusModal } from './character-status-modal';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 type EquipmentHubProps = {
     personaje: Personaje;
@@ -139,6 +140,8 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem, onUneq
 };
 
 export function EquipmentHub({ personaje, equipmentBonuses, onEquipItem, onUnequipItem, onDropNoviceGear, isTrainingMode = false }: EquipmentHubProps) {
+    const router = useRouter();
+
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full flex-grow flex flex-col">
             <CardHeader>
@@ -148,11 +151,16 @@ export function EquipmentHub({ personaje, equipmentBonuses, onEquipItem, onUnequ
                         <CardDescription>Gestiona tu equipo. Haz clic en una ranura para cambiar la pieza.</CardDescription>
                     </div>
                      <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
-                         {isTrainingMode && (
-                            <Link href="/training" passHref>
+                         {isTrainingMode ? (
+                            <Button variant="outline" className="w-full" onClick={() => router.back()}>
+                                <Swords className="mr-2" />
+                                Volver a la Arena
+                            </Button>
+                         ) : (
+                            <Link href="/hub" passHref>
                                 <Button variant="outline" className="w-full">
                                     <ArrowLeft className="mr-2" />
-                                    Volver a la Batalla
+                                    Volver al Hub
                                 </Button>
                             </Link>
                          )}
@@ -190,5 +198,3 @@ export function EquipmentHub({ personaje, equipmentBonuses, onEquipItem, onUnequ
         </Card>
     );
 }
-
-    

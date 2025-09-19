@@ -5,11 +5,12 @@
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2, BookUp, ShieldCheck, BookHeart } from 'lucide-react';
+import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2, BookUp, ShieldCheck, BookHeart, Swords } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 const isValidEquipmentItem = (item: any): item is EquipmentItem => {
     return item && typeof item === 'object' && 'id' in item && 'stats' in item && typeof item.stats === 'object';
@@ -60,6 +61,7 @@ const ConsumableListItem = ({ item }: { item: InventoryItem }) => (
 
 
 export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = false }: { personaje: Personaje, onDropNovicePack?: () => void, isTrainingMode?: boolean }) {
+    const router = useRouter();
 
     const groupedBunkerItems = personaje.inventario.otro.reduce((acc, item) => {
         if (!isValidEquipmentItem(item)) return acc;
@@ -88,13 +90,11 @@ export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = fal
             </div>
             <div className='flex flex-col sm:flex-row gap-2 w-full md:w-auto'>
                  {isTrainingMode ? (
-                    <Link href="/training" passHref>
-                        <Button variant="outline" className="w-full">
-                            <ArrowLeft className="mr-2" />
-                            <span className="md:hidden">Arena</span>
-                            <span className="hidden md:inline">Volver a la Arena</span>
-                        </Button>
-                    </Link>
+                    <Button variant="outline" className="w-full" onClick={() => router.back()}>
+                        <Swords className="mr-2" />
+                        <span className="md:hidden">Arena</span>
+                        <span className="hidden md:inline">Volver a la Arena</span>
+                    </Button>
                  ) : (
                     <Link href="/hub" passHref>
                         <Button variant="outline" className="w-full">
