@@ -58,6 +58,7 @@ export function useInventoryLogic(
       }
       
       if (unequipped.length > 0) toast({ title: "Manos Ocupadas", description: `Se guardó ${unequipped.join(' y ')} en la reserva.` });
+      
       if (!hasAchievement) {
         toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_EQUIPO.descripcion });
       }

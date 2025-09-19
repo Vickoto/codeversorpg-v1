@@ -20,13 +20,8 @@ export function useCharacterLogic(
     const { toast } = useToast();
 
     useEffect(() => {
-        // Guardián Anti-Eco: Compara el estado actual con los datos iniciales antes de actualizar.
-        // Esto previene la doble ejecución de `setPersonaje` en modo estricto de React,
-        // que causaba la duplicación de toasts y otros efectos secundarios.
-        if (initialData && JSON.stringify(initialData) !== JSON.stringify(personaje)) {
-            setPersonaje(initialData);
-        }
-    }, [initialData, personaje]);
+        setPersonaje(initialData);
+    }, [initialData]);
 
     const equipmentBonuses = useMemo(() => {
         if (!personaje) return {} as EquipmentBonuses;
