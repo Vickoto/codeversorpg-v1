@@ -1,0 +1,241 @@
+/**
+ * @fileOverview Este hook encapsula toda la lógica de gestión de inventario y equipo.
+ */
+
+'use client';
+
+import { useCallback } from 'react';
+import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
+import { LOGROS } from '@/lib/data/logros/logros';
+import { NoviceGear } from '@/lib/data/items/equipment';
+import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
+import { HIERBA_COMUN, PIEL_LOBO } from '@/lib/data/items/materials';
+
+export function useInventoryLogic(
+  updatePersonajeState: (updater: (p: Personaje) => Personaje) => void,
+  toast: ReturnType<typeof useToast>['toast'],
+  isTrainingMode: boolean
+) {
+  const handleEquipItem = useCallback((itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
+    updatePersonajeState(p => {
+      const hasAchievement = p.logros.includes(LOGROS.PRIMER_EQUIPO.id);
+      
+      let newP = { ...p };
+      const newEquipo = { ...newP.equipo };
+      const newInventory = [...newP.inventario.equipamiento.filter(i => i.id !== itemToEquip.id)];
+      const currentEquippedItem = newP.equipo[slot];
+      
+      if (currentEquippedItem) newInventory.push(currentEquippedItem);
+      
+      newEquipo[slot] = itemToEquip;
+
+      let unequipped: string[] = [];
+      if (itemToEquip.type === 'armaDosManos') {
+          if (newEquipo.arma) { unequipped.push(newEquipo.arma.nombre); newInventory.push(newEquipo.arma); newEquipo.arma = null; }
+          if (newEquipo.escudo) { unequipped.push(newEquipo.escudo.nombre); newInventory.push(newEquipo.escudo); newEquipo.escudo = null; }
+      } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
+          if (newEquipo.armaDosManos) {
+              const unequippedName = newEquipo.armaDosManos.nombre;
+              toast({ title: "Arma a dos manos guardada", description: `Se guardó ${unequippedName} en la reserva.` });
+              newInventory.push(newEquipo.armaDosManos);
+              newEquipo.armaDosManos = null;
+          }
+      }
+      
+      if (unequipped.length > 0) toast({ title: "Manos Ocupadas", description: `Se guardó ${unequipped.join(' y ')} en la reserva.` });
+      if (!hasAchievement && !isTrainingMode) {
+        toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_EQUIPO.descripcion });
+      }
+
+      return { ...newP, 
+          equipo: newEquipo, 
+          inventario: { ...newP.inventario, equipamiento: newInventory },
+          logros: (hasAchievement || isTrainingMode) ? newP.logros : [...newP.logros, LOGROS.PRIMER_EQUIPO.id],
+      };
+    });
+  }, [updatePersonajeState, toast, isTrainingMode]);
+
+  const handleUnequipItem = useCallback((slot: keyof Personaje['equipo']) => {
+    updatePersonajeState(p => {
+      const itemToUnequip = p.equipo[slot];
+      if (!itemToUnequip) return p;
+
+      const newEquipo = { ...p.equipo, [slot]: null };
+      const newInventory = [...p.inventario.equipamiento, itemToUnequip];
+
+      return { ...p, equipo: newEquipo, inventario: { ...p.inventario, equipamiento: newInventory }};
+    });
+  }, [updatePersonajeState]);
+
+  const handleDropNoviceGear = useCallback(() => {
+    updatePersonajeState(p => {
+      const hasAchievement = p.logros.includes(LOGROS.EQUIPO_NOVATO_FORJADO.id);
+      if (p.haRecibidoEquipoNovato && !isTrainingMode) {
+          toast({ title: "Paquete ya reclamado", description: "Lo siento, aventurero, pero ya se te entregó el paquete inicial." });
+          return p;
+      }
+
+      const itemsToAdd: EquipmentItem[] = [];
+      const itemsToBunker: EquipmentItem[] = [];
+
+      const possessedItemIds = new Set([
+          ...Object.values(p.equipo).filter(Boolean).map(item => item!.id),
+          ...p.inventario.equipamiento.map(item => item.id),
+          ...p.inventario.otro.map(item => item.id),
+      ]);
+
+      for(const item of NoviceGear) {
+          const itemCopy = JSON.parse(JSON.stringify(item));
+          if(possessedItemIds.has(itemCopy.id)) {
+              itemsToBunker.push(itemCopy);
+          } else {
+              itemsToAdd.push(itemCopy);
+          }
+      }
+      
+      if (!hasAchievement && !isTrainingMode) {
+        toast({ title: "¡Logro Desbloqueado!", description: LOGROS.EQUIPO_NOVATO_FORJADO.descripcion });
+      }
+      if (itemsToAdd.length > 0) {
+          toast({ title: "¡Equipo Forjado!", description: `${itemsToAdd.length} nuevas piezas de equipo de novato añadidas a tu reserva.` });
+      }
+      if (itemsToBunker.length > 0) {
+          toast({ title: "Equipo Duplicado", description: `${itemsToBunker.length} piezas duplicadas enviadas al Búnker de Excedentes.` });
+      }
+      
+      return {
+          ...p,
+          inventario: {
+              ...p.inventario,
+              equipamiento: [...p.inventario.equipamiento, ...itemsToAdd],
+              otro: [...p.inventario.otro, ...itemsToBunker]
+          },
+          haRecibidoEquipoNovato: true,
+          logros: (hasAchievement || isTrainingMode) ? p.logros : [...p.logros, LOGROS.EQUIPO_NOVATO_FORJADO.id],
+      };
+    });
+  }, [updatePersonajeState, toast, isTrainingMode]);
+  
+  const handleDropNovicePack = useCallback(() => {
+    updatePersonajeState(p => {
+        const hasAchievement = p.logros.includes(LOGROS.PAQUETE_NOVATO_RECLAMADO.id);
+
+        if (p.haRecibidoPaqueteNovato && !isTrainingMode) {
+            toast({ title: "Paquete ya reclamado", description: "Ya has recibido tu paquete de supervivencia." });
+            return p;
+        }
+        
+        const noviceConsumables = [{...POCION_CURACION_PEQUENA, cantidad: 5}, {...POCION_MANA_PEQUENA, cantidad: 3}];
+        const noviceMaterials = [{...PIEL_LOBO, cantidad: 3}, {...HIERBA_COMUN, cantidad: 10}];
+        const newConsumables = [...p.inventario.consumibles];
+        const newMaterials = [...p.inventario.materiales];
+
+        [...noviceConsumables, ...noviceMaterials].forEach(item => {
+            const category = item.id.startsWith('consumable') ? newConsumables : newMaterials;
+            const existing = category.find(i => i.id === item.id);
+            if(existing) existing.cantidad += item.cantidad;
+            else category.push(item as any);
+        });
+        
+        if (!hasAchievement && !isTrainingMode) {
+              toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PAQUETE_NOVATO_RECLAMADO.descripcion });
+          }
+        toast({ title: "Paquete de Novato Reclamado", description: "Pociones y materiales han sido añadidos a tu bolsa." });
+
+        return { ...p, 
+            inventario: { ...p.inventario, consumibles: newConsumables, materiales: newMaterials },
+            haRecibidoPaqueteNovato: true,
+            logros: (hasAchievement || isTrainingMode) ? p.logros : [...p.logros, LOGROS.PAQUETE_NOVATO_RECLAMADO.id]
+        };
+    });
+  }, [updatePersonajeState, toast, isTrainingMode]);
+
+  const handleUseItem = useCallback((itemId: string) => {
+    updatePersonajeState(p => {
+        const item = p.inventario.consumibles.find(i => i.id === itemId);
+        if (!item || item.cantidad <= 0) return p;
+
+        let hpHealed = 0;
+        if (itemId === POCION_CURACION_PEQUENA.id) hpHealed = 50;
+        
+        const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + hpHealed);
+
+        const newConsumables = p.inventario.consumibles.map(i => 
+            i.id === itemId ? { ...i, cantidad: i.cantidad - 1 } : i
+        ).filter(i => i.cantidad > 0);
+        
+        if (newHp > p.statsDerivadas.hpActual) {
+            toast({ title: 'Objeto Usado', description: `Te has curado ${newHp - p.statsDerivadas.hpActual} puntos de vida.` });
+        }
+
+        return { ...p,
+            statsDerivadas: { ...p.statsDerivadas, hpActual: newHp },
+            inventario: { ...p.inventario, consumibles: newConsumables }
+        };
+    });
+  }, [updatePersonajeState, toast]);
+
+  const handleDeleteItem = useCallback((itemId: string, quantity: number) => {
+    updatePersonajeState(p => {
+        const newOtro = [...p.inventario.otro];
+        let itemsRemovedCount = 0;
+        const itemsToKeep = [];
+        const itemToDelete = newOtro.find(item => item.id === itemId);
+        if (!itemToDelete) return p;
+
+        for (const item of newOtro) {
+            if (item.id === itemId && itemsRemovedCount < quantity) {
+                itemsRemovedCount++;
+            } else {
+                itemsToKeep.push(item);
+            }
+        }
+        
+        toast({ title: 'Ítems Destruidos', description: `Has destruido ${itemsRemovedCount} x ${itemToDelete.nombre}.` });
+        
+        return {
+            ...p,
+            inventario: {
+                ...p.inventario,
+                otro: itemsToKeep,
+            }
+        };
+    });
+  }, [updatePersonajeState, toast]);
+
+  const handleTurnInQuestItems = useCallback((itemsToTurnIn: { id: string, cantidad: number }[], rewardItem: EquipmentItem) => {
+    updatePersonajeState(p => {
+        let p_copy = JSON.parse(JSON.stringify(p));
+
+        for (const itemToTurnIn of itemsToTurnIn) {
+            const existingMaterial = p_copy.inventario.materiales.find((i: InventoryItem) => i.id === itemToTurnIn.id);
+            if (existingMaterial) {
+                existingMaterial.cantidad -= itemToTurnIn.cantidad;
+            }
+        }
+
+        p_copy.inventario.materiales = p_copy.inventario.materiales.filter((i: InventoryItem) => i.cantidad > 0);
+        
+        const rewardItemCopy = JSON.parse(JSON.stringify(rewardItem));
+        p_copy.inventario.equipamiento.push(rewardItemCopy);
+        
+        return p_copy;
+    });
+    
+    toast({
+        title: "¡Misión Completada!",
+        description: `Has entregado los materiales y recibido: ${rewardItem.nombre}.`
+    });
+  }, [updatePersonajeState, toast]);
+
+  return {
+    handleEquipItem,
+    handleUnequipItem,
+    handleDropNoviceGear,
+    handleDropNovicePack,
+    handleUseItem,
+    handleDeleteItem,
+    handleTurnInQuestItems,
+  };
+}
