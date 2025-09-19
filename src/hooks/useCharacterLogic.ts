@@ -13,15 +13,42 @@ import { recalculateStats } from '@/lib/stats';
 import { LOGROS } from '@/lib/data/logros/logros';
 import { useNotification } from './useNotification';
 
+const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
+    const clean = getCleanInitialPersonaje(basePersonaje.userId, basePersonaje.nombre);
+    return {
+        ...clean,
+        nombre: basePersonaje.nombre,
+        avatarUrl: basePersonaje.avatarUrl,
+        imageHint: basePersonaje.imageHint,
+    };
+};
+
 export function useCharacterLogic(
-    initialData: Personaje | null
+    initialData: Personaje | null,
+    isTestMode: boolean = false,
 ) {
     const [personaje, setPersonaje] = useState<Personaje | null>(initialData);
     const { notify } = useNotification();
 
     useEffect(() => {
-        setPersonaje(initialData);
-    }, [initialData]);
+        if (isTestMode) {
+            try {
+                const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
+                if (savedTrainingData) {
+                    setPersonaje(JSON.parse(savedTrainingData));
+                } else if (initialData) {
+                    const emptyTrainingPersonaje = getEmptyTrainingPersonaje(initialData);
+                    setPersonaje(emptyTrainingPersonaje);
+                    sessionStorage.setItem('trainingPersonaje', JSON.stringify(emptyTrainingPersonaje));
+                }
+            } catch (error) {
+                console.error("Failed to parse training data from sessionStorage:", error);
+                if (initialData) setPersonaje(getEmptyTrainingPersonaje(initialData));
+            }
+        } else {
+            setPersonaje(initialData);
+        }
+    }, [initialData, isTestMode]);
 
     const equipmentBonuses = useMemo(() => {
         if (!personaje) return {} as EquipmentBonuses;
@@ -37,12 +64,14 @@ export function useCharacterLogic(
             const { stats: newStats } = recalculateStats(newState);
             const finalState = { ...newState, statsDerivadas: newStats };
             
-            if (finalState.userId) {
+            if (isTestMode) {
+                sessionStorage.setItem('trainingPersonaje', JSON.stringify(finalState));
+            } else if (finalState.userId) {
                 updatePlayerData(finalState.userId, finalState);
             }
             return finalState;
         });
-    }, []);
+    }, [isTestMode]);
     
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
         updatePersonajeState(p => {

@@ -26,12 +26,14 @@ type RpgDashboardProps = {
 
 export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   const { user } = useAuth();
-  const [initialPersonaje, setInitialPersonaje] = useState<Personaje | null>(null);
+  const [initialData, setInitialData] = useState<Personaje | null>(null);
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [currentView, setCurrentView] = useState(initialView);
-  
+
+  const isTestMode = initialView === 'shop-test' || initialView === 'battle' || initialView === 'crafting-test';
+
   const {
     personaje,
     setPersonaje,
@@ -39,7 +41,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     handleAttributeIncrease,
     handleSaveBuild,
     handleLoadBuild,
-  } = useCharacterLogic(initialPersonaje);
+  } = useCharacterLogic(initialData, isTestMode);
   
   const {
     handleEquipItem,
@@ -55,7 +57,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   } = useInventoryLogic(setPersonaje);
 
   const handleDataLoaded = useCallback((loadedPersonaje: Personaje) => {
-    setInitialPersonaje(loadedPersonaje);
+    setInitialData(loadedPersonaje);
     setIsLoading(false);
     if (initialView === 'hub' && !loadedPersonaje.haVistoGuiaHub) {
         setShowWelcomeGuide(true);
@@ -116,23 +118,21 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
       </div>
     );
   }
-
-  const isTestMode = initialView === 'shop-test' || initialView === 'battle' || initialView === 'crafting-test';
   
   const renderView = (currentView: RpgDashboardProps['view']) => {
       switch(currentView) {
           case 'character':
               return <CharacterSheet personaje={personaje} equipmentBonuses={equipmentBonuses} onAttributeIncrease={handleAttributeIncrease} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />;
           case 'equipment':
-              return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
+              return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={isTestMode} />;
           case 'inventory':
-              return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} />;
+              return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} isTrainingMode={isTestMode} />;
           case 'shop':
               return <ShopHub personaje={personaje} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
           case 'shop-test':
               return <ShopHub personaje={personaje} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} isTestMode={true} />;
           case 'crafting-test':
-              return <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} />;
+              return <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} isTrainingMode={true} />;
           case 'hub':
                return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
           case 'battle':
@@ -156,7 +156,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
       >
         <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} onOpenChange={setShowWelcomeGuide}/>
          <>
-          <Header personaje={personaje} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} />
+          <Header personaje={personaje} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} isTrainingMode={isTestMode} />
           <main className="container mx-auto p-4 md:p-8 flex-grow flex">
             {renderView(currentView)}
           </main>

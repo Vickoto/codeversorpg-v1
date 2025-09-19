@@ -52,7 +52,7 @@ export function QuestTurnInDialog({ personaje, onTurnIn, onAddTestItems, isTrain
     };
 
     return (
-        <div className="w-full max-w-4xl">
+        <div className="w-full max-w-4xl mx-auto">
              {isTrainingMode && (
                 <Alert className="mb-4 border-primary/50 bg-primary/10">
                     <Bot className="h-4 w-4" />
