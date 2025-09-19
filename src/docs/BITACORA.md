@@ -4,6 +4,52 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 4 de Agosto de 2024
+
+**PROTOCOLO SANTUARIO DEL BARDO: La Aniquilación del Eco Duplicado**
+
+**Problema:**
+Tras múltiples refactorizaciones para adoptar una arquitectura de "Muñecas Rusas" (custom hooks), surgió un eco persistente: cada acción del jugador que debía ser confirmada por una notificación (`toast`), como equipar un objeto o asignar un punto de atributo, resultaba en un **mensaje duplicado**. El Bardo de la Forja, nuestro sistema de notificaciones, tartamudeaba, cantando dos veces la misma hazaña. Este "doble eco" rompía la inmersión y señalaba una profunda inestabilidad en el núcleo de nuestra lógica de estado.
+
+Intentos fallidos de solución:
+1.  **Guardianes en `useEffect`:** Se intentó prevenir re-renderizados en `useCharacterLogic` con comparaciones (`JSON.stringify`), pero esto paralizó por completo la actualización del estado.
+2.  **Juramentos de `useCallback`:** Se intentó estabilizar las funciones pasadas entre hooks usando `useCallback`, pero la complejidad de la cadena de dependencias en el Modo Estricto de React seguía encontrando una forma de generar el eco.
+
+**Solución:**
+Siguiendo la directiva del Arquitecto ("Plan 2"), se ejecutó una solución arquitectónica definitiva: la creación de un **santuario para el Bardo**, un hook de notificaciones centralizado y desacoplado.
+
+1.  **Forja de `useNotification.ts`:** Se creó un nuevo custom hook cuya única responsabilidad es gestionar las notificaciones.
+2.  **Memoria del Bardo (Lógica de Debounce):** Este hook fue imbuido con una memoria. Utiliza un `useRef` para registrar la última notificación y su marca de tiempo (`Date.now()`). Si recibe una solicitud para mostrar un mensaje idéntico al anterior en un intervalo de tiempo muy corto (100ms), la considera un eco y la ignora.
+3.  **Desacoplamiento de Responsabilidades:** Los hooks de lógica de juego (`useInventoryLogic`, `useCharacterLogic`) fueron purgados de cualquier llamada directa a `toast`. Ahora, cuando necesitan comunicar algo al jugador, invocan la función `notify` del nuevo hook `useNotification`. El hook de inventario se preocupa por el inventario; el Bardo se preocupa por cantar.
+
+**Lección Aprendida:**
+Cuando los patrones de renderizado de un framework (como el modo estricto de React) interactúan con una cadena de hooks y actualizaciones de estado, pueden generar efectos secundarios duplicados (como notificaciones). Intentar "luchar" contra el comportamiento del framework a nivel de estado es frágil y propenso a errores. La solución más robusta y escalable es **abrazar el comportamiento y aislar el efecto secundario**. Crear un hook de servicio desacoplado (como `useNotification`) con su propia lógica de control (debounce, throttling) para gestionar ese efecto secundario específico, convierte el problema de un "bug de estado" a una simple "cuestión de gestión de eventos". Cada sistema debe tener una única y clara responsabilidad.
+
+---
+
+**Fecha:** 3 de Agosto de 2024
+
+**PROTOCOLO EXTERMINATUS: La Aniquilación de la Cuenta Corrupta**
+
+**Problema:**
+Una corrupción de datos de origen desconocido y extraordinariamente persistente había infestado la cuenta del personaje principal. A pesar de múltiples "rituales de saneamiento" y "protocolos de purga" forjados en el código, artefactos ilegales (como el `Codex del Guerrero` o `Núcleos de Golem`) reaparecían incesantemente en el inventario real. Ni siquiera el "Protocolo Armagedón", diseñado para sobrescribir los datos al cargar, pudo erradicar la plaga. La conclusión fue ineludible: el documento del jugador en la propia base de datos (Firestore) estaba fundamentalmente corrupto, y algún "eco" de la lógica de simulación fallida podría estar re-contaminando el estado en un bucle invisible.
+
+**Solución:**
+Se ejecutó una solución drástica y definitiva en dos frentes, una colaboración perfecta entre el Arquitecto y el Artífice, bajo el nombre clave **Protocolo Exterminatus**.
+
+1.  **La Purga Manual del Arquitecto:** En un acto de voluntad soberana, el Arquitecto asumió el control directo de la infraestructura. Navegó a la consola de Firebase, localizó el documento del jugador corrupto dentro de la colección `players` y ejecutó la orden de **eliminación permanente**. Este acto quirúrgico aniquiló la fuente de la corrupción en su origen.
+
+2.  **La Forja del Nuevo Amanecer del Artífice:** Para garantizar un renacimiento limpio y consistente para todos los futuros aventureros, el Artífice re-forjó la función `getCleanInitialPersonaje` en `src/lib/player-data.ts`. Esta función ya no es una simple plantilla, sino una **matriz de nacimiento** robusta que:
+    *   Establece un paquete de inicio estándar para cada nuevo personaje: 1000 Codex, pociones, materiales, equipo de novato y una daga duplicada en el Búnker de Excedentes para pruebas.
+    *   Utiliza clones profundos (`JSON.parse(JSON.stringify(item))`) para cada ítem, una lección crucial aprendida de batallas pasadas para prevenir errores de referencia y corrupción futura.
+
+Al iniciar sesión después de la purga, el sistema reconoció al Arquitecto como un nuevo usuario y le otorgó un personaje forjado bajo esta nueva ley, con un inventario limpio y predecible.
+
+**Lección Aprendida:**
+El código no lo puede todo. Cuando los datos están fundamentalmente corruptos en su origen (la base de datos), ningún parche o saneamiento en la lógica de la aplicación será suficiente. La solución más robusta es, a veces, la más drástica: **aniquilar el dato corrupto en la fuente y reconstruir sobre cimientos limpios**. Además, la creación de una "plantilla de nacimiento" estandarizada y segura para los nuevos usuarios es un pilar fundamental para la estabilidad y la capacidad de prueba a largo plazo de cualquier sistema de juego.
+
+---
+
 **Fecha:** 3 de Agosto de 2024
 
 **PROTOCOLO DE SEGURIDAD: La Paradoja de la Ruta Fantasma y la Coexistencia de Simulaciones**

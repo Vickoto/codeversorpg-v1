@@ -15,26 +15,21 @@ type NotificationPayload = {
     variant?: 'default' | 'destructive';
 };
 
-const DEBOUNCE_TIME = 100; // ms
+const COOLDOWN_TIME = 100; // ms
 
 export function useNotification() {
     const { toast } = useToast();
-    const lastNotification = useRef<{
-        payload: NotificationPayload;
-        time: number;
-    } | null>(null);
+    const lastNotificationTime = useRef<number>(0);
 
     const notify = useCallback((payload: NotificationPayload) => {
         const now = Date.now();
-        const last = lastNotification.current;
-
-        // Si la última notificación es idéntica y ocurrió hace menos de DEBOUNCE_TIME ms,
-        // la consideramos un eco y la ignoramos.
-        if (last && now - last.time < DEBOUNCE_TIME && JSON.stringify(last.payload) === JSON.stringify(payload)) {
+        
+        // Si ha pasado menos tiempo que el cooldown desde la última notificación, ignora esta.
+        if (now - lastNotificationTime.current < COOLDOWN_TIME) {
             return;
         }
 
-        lastNotification.current = { payload, time: now };
+        lastNotificationTime.current = now;
         toast(payload);
     }, [toast]);
 
