@@ -800,29 +800,29 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleTurnInQuestItems = (itemsToTurnIn: { id: string, cantidad: number }[], rewardItem: EquipmentItem) => {
-    updatePersonajeState(p => {
-        let p_copy = { ...p };
-        
-        for (const itemToTurnIn of itemsToTurnIn) {
-            const existingMaterial = p_copy.inventario.materiales.find(i => i.id === itemToTurnIn.id);
-            if (existingMaterial) {
-                existingMaterial.cantidad -= itemToTurnIn.cantidad;
-            }
-        }
-        
-        p_copy.inventario.materiales = p_copy.inventario.materiales.filter(i => i.cantidad > 0);
-        
-        const rewardItemCopy = JSON.parse(JSON.stringify(rewardItem));
-        p_copy.inventario.equipamiento.push(rewardItemCopy);
+        updatePersonajeState(p => {
+            let p_copy = JSON.parse(JSON.stringify(p));
 
+            for (const itemToTurnIn of itemsToTurnIn) {
+                const existingMaterial = p_copy.inventario.materiales.find((i: InventoryItem) => i.id === itemToTurnIn.id);
+                if (existingMaterial) {
+                    existingMaterial.cantidad -= itemToTurnIn.cantidad;
+                }
+            }
+
+            p_copy.inventario.materiales = p_copy.inventario.materiales.filter((i: InventoryItem) => i.cantidad > 0);
+            
+            const rewardItemCopy = JSON.parse(JSON.stringify(rewardItem));
+            p_copy.inventario.equipamiento.push(rewardItemCopy);
+            
+            return p_copy;
+        });
+        
         toast({
             title: "¡Misión Completada!",
             description: `Has entregado los materiales y recibido: ${rewardItem.nombre}.`
         });
-
-        return p_copy;
-    });
-};
+  };
   
   if (isLoading || !activePersonaje) {
      return (
