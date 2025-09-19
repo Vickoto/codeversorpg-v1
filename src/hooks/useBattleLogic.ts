@@ -7,6 +7,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import type { Personaje, Enemy, BattleLogEntry, BattleResult, EquipmentItem, InventoryItem } from '@/lib/types';
 import { SYNTAX_SLIME_KING } from '@/lib/data/monsters';
+import { recalculateStats } from '@/lib/stats';
 
 // Estado inicial para una batalla
 const getInitialBattleState = () => {
@@ -46,7 +47,8 @@ export function useBattleLogic(
             }
 
             if (needsUpdate) {
-                return { ...p, statsDerivadas: newStats };
+                const { stats } = recalculateStats({ ...p, statsDerivadas: newStats });
+                return { ...p, statsDerivadas: stats };
             }
             return p;
         });
@@ -99,8 +101,9 @@ export function useBattleLogic(
                         }
                     }
                 });
-
-                return p_copy;
+                
+                const { stats } = recalculateStats(p_copy);
+                return { ...p_copy, statsDerivadas: stats };
             });
         } 
     }, [enemy, updatePersonajeState]);
@@ -137,15 +140,16 @@ export function useBattleLogic(
 
     const handleRestartBattle = useCallback(() => {
         // Restaura la salud del personaje a su máximo
-        updatePersonajeState(p => ({
-            ...p,
-            statsDerivadas: {
+        updatePersonajeState(p => {
+             const restoredStats = {
                 ...p.statsDerivadas,
                 hpActual: p.statsDerivadas.hpMax,
                 manaActual: p.statsDerivadas.manaMax,
                 energiaActual: p.statsDerivadas.energiaMax,
-            }
-        }));
+            };
+            const { stats } = recalculateStats({ ...p, statsDerivadas: restoredStats });
+            return { ...p, statsDerivadas: stats };
+        });
 
         // Restaura el estado de la batalla (enemigo, log, etc.)
         setBattleState(getInitialBattleState());
@@ -168,13 +172,12 @@ export function useBattleLogic(
                         setBattleState(prev => ({ ...prev, isPlayerTurn: true }));
                     }
 
-                    return {
-                        ...p,
-                        statsDerivadas: {
-                            ...p.statsDerivadas,
-                            hpActual: newHp
-                        }
-                    }
+                     const newStats = {
+                        ...p.statsDerivadas,
+                        hpActual: newHp
+                    };
+                    const { stats } = recalculateStats({ ...p, statsDerivadas: newStats });
+                    return { ...p, statsDerivadas: stats };
                 });
 
                 addBattleLog(`> ${enemy.name} te ataca e inflige ${damage} de daño.`);

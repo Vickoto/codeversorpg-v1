@@ -8,7 +8,7 @@
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import type { Personaje, EquipmentBonuses, AttributeBuildPreset } from '@/lib/types';
-import { updatePlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
+import { getCleanInitialPersonaje } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
 import { LOGROS } from '@/lib/data/logros/logros';
 import { useNotification } from './useNotification';
@@ -27,33 +27,28 @@ export function useCharacterLogic(
     initialData: Personaje | null,
     isTestMode: boolean = false,
 ) {
-    const [personaje, setPersonaje] = useState<Personaje | null>(() => {
-        if (isTestMode) {
-             if (typeof window !== 'undefined') {
+    const [personaje, setPersonaje] = useState<Personaje | null>(null);
+    const { notify } = useNotification();
+    
+    useEffect(() => {
+        if (initialData) {
+            if (isTestMode) {
                 try {
                     const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
                     if (savedTrainingData) {
-                        return JSON.parse(savedTrainingData);
-                    } else if (initialData) {
+                        setPersonaje(JSON.parse(savedTrainingData));
+                    } else {
                         const emptyTrainingPersonaje = getEmptyTrainingPersonaje(initialData);
                         sessionStorage.setItem('trainingPersonaje', JSON.stringify(emptyTrainingPersonaje));
-                        return emptyTrainingPersonaje;
+                        setPersonaje(emptyTrainingPersonaje);
                     }
                 } catch (error) {
                     console.error("Failed to access sessionStorage or parse training data:", error);
+                    setPersonaje(getEmptyTrainingPersonaje(initialData));
                 }
+            } else {
+                setPersonaje(initialData);
             }
-            return initialData ? getEmptyTrainingPersonaje(initialData) : null;
-        }
-        return initialData;
-    });
-
-    const { notify } = useNotification();
-    
-    // Sincroniza el estado si los datos iniciales cambian (ej. login/logout)
-    useEffect(() => {
-        if (!isTestMode) {
-            setPersonaje(initialData);
         }
     }, [initialData, isTestMode]);
 
@@ -63,7 +58,7 @@ export function useCharacterLogic(
         return recalculateStats(personaje).bonuses;
     }, [personaje]);
 
-    const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje | null) => {
+    const updatePersonajeStateAndStats = useCallback((updater: (p: Personaje) => Personaje | null) => {
         setPersonaje(p => {
             if (!p) return null;
             const newState = updater(p);
@@ -72,17 +67,12 @@ export function useCharacterLogic(
             const { stats: newStats } = recalculateStats(newState);
             const finalState = { ...newState, statsDerivadas: newStats };
             
-            if (isTestMode) {
-                sessionStorage.setItem('trainingPersonaje', JSON.stringify(finalState));
-            } else if (finalState.userId) {
-                updatePlayerData(finalState.userId, finalState);
-            }
             return finalState;
         });
-    }, [isTestMode]);
+    }, []);
     
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
-        updatePersonajeState(p => {
+        updatePersonajeStateAndStats(p => {
             if (!p || p.puntosDisponibles <= 0) return p;
             const hasAchievement = p.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id);
             const newState = {
@@ -99,10 +89,10 @@ export function useCharacterLogic(
             }
             return newState;
         });
-    }, [notify, updatePersonajeState]);
+    }, [notify, updatePersonajeStateAndStats]);
 
     const handleSaveBuild = useCallback(() => {
-        updatePersonajeState(p => {
+        updatePersonajeStateAndStats(p => {
             if (!p) return null;
             const currentBuild: AttributeBuildPreset = {
                 nombre: `${p.clase} - ${new Date().toLocaleDateString()}`,
@@ -120,10 +110,10 @@ export function useCharacterLogic(
                 }
             };
         });
-    }, [notify, updatePersonajeState]);
+    }, [notify, updatePersonajeStateAndStats]);
     
     const handleLoadBuild = useCallback(() => {
-        updatePersonajeState(p => {
+        updatePersonajeStateAndStats(p => {
             if (!p) return null;
             const savedBuild = p.buildsGuardadas[p.clase];
             if (!savedBuild) {
@@ -154,11 +144,11 @@ export function useCharacterLogic(
                 puntosDisponibles: newAvailablePoints
             };
         });
-    }, [notify, updatePersonajeState]);
+    }, [notify, updatePersonajeStateAndStats]);
 
     return { 
         personaje,
-        setPersonaje: updatePersonajeState, 
+        setPersonaje: setPersonaje, 
         equipmentBonuses,
         handleAttributeIncrease,
         handleSaveBuild,

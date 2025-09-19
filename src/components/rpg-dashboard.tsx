@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -28,10 +27,9 @@ type RpgDashboardProps = {
 export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   const { user } = useAuth();
   const [initialData, setInitialData] = useState<Personaje | null>(null);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [currentView, setCurrentView] = useState(initialView);
 
   const isTestMode = initialView === 'shop-test' || initialView === 'battle' || initialView === 'crafting-test';
 
@@ -44,6 +42,21 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     handleLoadBuild,
   } = useCharacterLogic(initialData, isTestMode);
   
+  const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
+    setPersonaje(p => {
+        if (!p && !updater(p)) return null;
+        const newState = updater(p);
+        if (newState) {
+            if (isTestMode) {
+                sessionStorage.setItem('trainingPersonaje', JSON.stringify(newState));
+            } else {
+                updatePlayerData(newState.userId, newState);
+            }
+        }
+        return newState;
+    });
+  }, [setPersonaje, isTestMode]);
+
   const {
     handleEquipItem,
     handleUnequipItem,
@@ -55,20 +68,13 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     handleAddCraftingMaterials,
     handleBuyItem,
     handleSellItem,
-  } = useInventoryLogic(setPersonaje);
+  } = useInventoryLogic(updatePersonajeCallback);
 
-  const handleDataLoaded = useCallback((loadedPersonaje: Personaje) => {
-    setInitialData(loadedPersonaje);
-    setIsLoading(false);
-    if (initialView === 'hub' && !loadedPersonaje.haVistoGuiaHub) {
-        setShowWelcomeGuide(true);
-    }
-  }, [initialView]);
 
   useEffect(() => {
     if (user) {
         const loadInitialData = async () => {
-            setIsLoading(true);
+            setIsInitialLoading(true);
             let playerData = await getPlayerData(user.uid);
             if (!playerData) {
                 playerData = getCleanInitialPersonaje(user.uid, user.displayName);
@@ -77,11 +83,16 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
             } else if (!playerData.haVistoIntro) {
                 setShowIntro(true);
             }
-            handleDataLoaded(playerData);
+            setInitialData(playerData);
+            setIsInitialLoading(false);
+
+            if (initialView === 'hub' && !playerData.haVistoGuiaHub) {
+                setShowWelcomeGuide(true);
+            }
         };
         loadInitialData();
     }
-  }, [user, handleDataLoaded]);
+  }, [user, initialView]);
   
   
   const handleIntroComplete = () => {
@@ -105,12 +116,12 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     setShowWelcomeGuide(false);
   };
 
-  const handleNameChange = (newName: string) => setPersonaje(p => p ? ({ ...p, nombre: newName }) : null);
-  const handleApodoChange = (newApodo: string) => setPersonaje(p => p ? ({ ...p, apodo: newApodo }) : null);
-  const handleAvatarChange = (newUrl: string) => setPersonaje(p => p ? ({ ...p, avatarUrl: newUrl }) : null);
-  const handleBannerChange = (newUrl: string) => setPersonaje(p => p ? ({ ...p, bannerUrl: newUrl }) : null);
+  const handleNameChange = (newName: string) => updatePersonajeCallback(p => p ? ({ ...p, nombre: newName }) : null);
+  const handleApodoChange = (newApodo: string) => updatePersonajeCallback(p => p ? ({ ...p, apodo: newApodo }) : null);
+  const handleAvatarChange = (newUrl: string) => updatePersonajeCallback(p => p ? ({ ...p, avatarUrl: newUrl }) : null);
+  const handleBannerChange = (newUrl: string) => updatePersonajeCallback(p => p ? ({ ...p, bannerUrl: newUrl }) : null);
   
-  if (isLoading || !personaje) {
+  if (isInitialLoading || !personaje) {
      return (
       <div className="flex min-h-screen flex-col items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -136,7 +147,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
           case 'hub':
                return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
           case 'battle':
-                return <BattleArena personaje={personaje} updatePersonajeState={setPersonaje} />;
+                return <BattleArena personaje={personaje} updatePersonajeState={updatePersonajeCallback} />;
            default:
               return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
       }
@@ -158,7 +169,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
          <>
           <Header personaje={personaje} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} isTrainingMode={isTestMode} />
           <main className="container mx-auto p-4 md:p-8 flex-grow flex">
-            {renderView(currentView)}
+            {renderView(initialView)}
           </main>
         </>
       </motion.div>
