@@ -34,9 +34,8 @@ export function QuestTurnInDialog({ personaje, onTurnIn }: QuestTurnInDialogProp
         });
     };
 
-    const hasMaterials = checkHasMaterials();
-
     const handleTurnIn = () => {
+        const hasMaterials = checkHasMaterials();
         if (hasMaterials) {
             onTurnIn(requiredItems, CODEX_DEL_GUERRERO);
         } else {
@@ -87,7 +86,7 @@ export function QuestTurnInDialog({ personaje, onTurnIn }: QuestTurnInDialogProp
 
                 </CardContent>
                 <CardFooter className="flex flex-col items-stretch gap-2">
-                    <Button onClick={handleTurnIn} disabled={!hasMaterials}>
+                    <Button onClick={handleTurnIn}>
                         <Hammer className="mr-2" />
                         Forjar el Codex del Guerrero
                     </Button>
