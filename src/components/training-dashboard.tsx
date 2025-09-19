@@ -16,9 +16,8 @@ import { recalculateStats } from '@/lib/stats';
 import { LOGROS } from '@/lib/data/logros/logros';
 import { NoviceGear, CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
-import { HIERBA_COMUN, PIEL_LOBO, NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items';
+import { HIERBA_COMUN, PIEL_LOBO, NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_MONTANA } from '@/lib/data/items';
 import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters/prologue';
-import { ZONE_DEBUGGING_FIELDS } from '@/lib/data/zones/prologue/zone_debugging_fields';
 
 import { Header } from './header';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
@@ -51,14 +50,13 @@ const getInitialBattleState = (enemy: Enemy) => {
 
 // --- The Self-Contained Training Dashboard ---
 
-export function TrainingDashboard({ view: initialView }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' | 'travel' }) {
+export function TrainingDashboard({ view: initialView, activeZone }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' | 'travel', activeZone: Zone }) {
     const { user } = useAuth();
     const { notify } = useNotification();
     
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [currentView, setCurrentView] = useState(initialView);
-    const [activeZone, setActiveZone] = useState<Zone | null>(ZONE_DEBUGGING_FIELDS);
     const [travelSteps, setTravelSteps] = useState(0);
 
     // 1. Character Logic
@@ -228,14 +226,18 @@ export function TrainingDashboard({ view: initialView }: { view: 'crafting-test'
         updatePersonajeState(p => {
             if (!p) return null;
             let p_copy = JSON.parse(JSON.stringify(p));
-            const requiredMaterials: InventoryItem[] = [{ ...NUCLEO_GOLEM, cantidad: 5 }, { ...FRAGMENTO_ALMA_ACERO, cantidad: 1 }];
+            const requiredMaterials: InventoryItem[] = [
+                { ...FRAGMENTO_MEDALLA_BOSQUE, cantidad: 1 },
+                { ...FRAGMENTO_MEDALLA_CUEVA, cantidad: 1 },
+                { ...FRAGMENTO_MEDALLA_MONTANA, cantidad: 1 },
+            ];
             
             requiredMaterials.forEach(mat => {
                 const existing = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === mat.id);
                 if (!existing) p_copy.inventario.objetosClave.push(mat);
                 else if (existing.cantidad < mat.cantidad) existing.cantidad = mat.cantidad;
             });
-            notify({ title: 'Materiales de Prueba Añadidos', description: 'Objetos de misión añadidos a tu inventario.' });
+            notify({ title: 'Materiales de Prueba Añadidos', description: 'Fragmentos de medalla añadidos a tu inventario.' });
             return p_copy;
         });
     }, [updatePersonajeState, notify]);
@@ -314,10 +316,21 @@ export function TrainingDashboard({ view: initialView }: { view: 'crafting-test'
 
                 loot.forEach((item: EquipmentItem | InventoryItem) => {
                     const itemCopy = JSON.parse(JSON.stringify(item));
-                    if ('stats' in itemCopy) {
+                    const isEquipment = 'stats' in itemCopy;
+
+                    if (isEquipment) {
                          const possessedItemIds = new Set([...Object.values(p_copy.equipo).filter(Boolean).map((i: any) => i!.id), ...p_copy.inventario.equipamiento.map((i: any) => i.id), ...p_copy.inventario.otro.map((i: any) => i.id)]);
                         if (possessedItemIds.has(itemCopy.id)) p_copy.inventario.otro.push(itemCopy);
                         else p_copy.inventario.equipamiento.push(itemCopy);
+                    } else {
+                        // Es InventoryItem (material, objeto clave, consumible)
+                        const category = itemCopy.id.startsWith('consumable') ? 'consumibles' : (itemCopy.id.startsWith('mission') ? 'objetosClave' : 'materiales');
+                        const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemCopy.id);
+                        if(existing) {
+                            existing.cantidad += itemCopy.cantidad;
+                        } else {
+                            p_copy.inventario[category].push(itemCopy);
+                        }
                     }
                 });
                 
@@ -458,10 +471,6 @@ export function TrainingDashboard({ view: initialView }: { view: 'crafting-test'
             case 'inventory':
                 return <InventoryHub personaje={personaje} isTrainingMode={true} />;
             case 'travel':
-                 // La lógica de diálogo ahora vive aquí en el modo de entrenamiento.
-                if (personaje && personaje.logros.length === 0) {
-                    return <DialogueSystem />;
-                }
                 if (!activeZone) return <div>Zona no encontrada.</div>;
                 return <TravelSystem 
                             personaje={personaje} 
