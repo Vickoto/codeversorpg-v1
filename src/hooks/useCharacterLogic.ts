@@ -19,8 +19,10 @@ export function useCharacterLogic(
     const [personaje, setPersonaje] = useState<Personaje | null>(initialData);
     const { toast } = useToast();
 
+    // Este useEffect ahora solo actualiza el estado si el initialData cambia externamente (post-carga inicial)
+    // El seteo inicial lo maneja el RpgDashboard
     useEffect(() => {
-        setPersonaje(initialData);
+      setPersonaje(initialData);
     }, [initialData]);
 
     const equipmentBonuses = useMemo(() => {
@@ -121,7 +123,7 @@ export function useCharacterLogic(
 
     return { 
         personaje,
-        updatePersonajeState, 
+        setPersonaje: updatePersonajeState, 
         equipmentBonuses,
         handleAttributeIncrease,
         handleSaveBuild,

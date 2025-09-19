@@ -20,42 +20,23 @@ import { QuestTurnInDialog } from './quest-turn-in-dialog';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { ShopHub } from './shop-hub';
-import { CODEX_DEL_NOVATO, NoviceGear, NOVICE_DAGGER } from '@/lib/data/items/equipment';
-import { PIEL_LOBO } from '@/lib/data/items/materials';
-import { POCION_CURACION_PEQUENA } from '@/lib/data/items/consumables';
-
-const getCleanInitialPersonaje = (basePersonaje: Personaje): Personaje => {
-    let cleanPersonaje = getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre);
-    
-    cleanPersonaje.codex = 1000;
-    
-    cleanPersonaje.inventario.equipamiento = NoviceGear.map(item => JSON.parse(JSON.stringify(item)));
-    cleanPersonaje.inventario.consumibles.push({ ...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10 });
-    cleanPersonaje.inventario.materiales.push({ ...JSON.parse(JSON.stringify(PIEL_LOBO)), cantidad: 5 });
-    cleanPersonaje.inventario.otro.push(JSON.parse(JSON.stringify(NOVICE_DAGGER)));
-    cleanPersonaje.inventario.otro.push(JSON.parse(JSON.stringify(NOVICE_DAGGER)));
-    
-    cleanPersonaje.haRecibidoEquipoNovato = true;
-    cleanPersonaje.haRecibidoPaqueteNovato = true;
-
-    return cleanPersonaje;
-};
-
+import { CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment';
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'shop';
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'shop' | 'crafting-test';
 }
 
-export function RpgDashboard({ view }: RpgDashboardProps) {
+export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   const { user } = useAuth();
   const [initialPersonaje, setInitialPersonaje] = useState<Personaje | null>(null);
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-
+  const [currentView, setCurrentView] = useState(initialView);
+  
   const {
     personaje,
-    updatePersonajeState,
+    setPersonaje,
     equipmentBonuses,
     handleAttributeIncrease,
     handleSaveBuild,
@@ -73,42 +54,57 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     handleAddCraftingMaterials,
     handleBuyItem,
     handleSellItem,
-  } = useInventoryLogic(updatePersonajeState);
+  } = useInventoryLogic(setPersonaje);
+
+  const handleDataLoaded = useCallback((personaje: Personaje) => {
+    setInitialPersonaje(personaje);
+    setIsLoading(false);
+    if (view === 'hub' && !personaje.haVistoGuiaHub) {
+        setShowWelcomeGuide(true);
+    }
+  }, [view]);
 
   useEffect(() => {
     async function loadPlayerData() {
       if (user) {
         let playerData = await getPlayerData(user.uid);
         
-        if (!playerData || playerData.clase === 'Guerrero') {
-            const basePersonaje = getInitialPersonaje(user.uid, user.displayName);
-            playerData = getCleanInitialPersonaje(basePersonaje);
+        if (!playerData) {
+            playerData = getInitialPersonaje(user.uid, user.displayName);
             await updatePlayerData(user.uid, playerData);
             setShowIntro(true);
         } else {
+            // Saneamiento de datos al cargar
+            let needsUpdate = false;
+            if (playerData.clase === 'Novato') {
+                const hasIllegalCodex = playerData.equipo.codex?.id === CODEX_DEL_GUERRERO.id || playerData.inventario.equipamiento.some(i => i.id === CODEX_DEL_GUERRERO.id);
+                if (hasIllegalCodex) {
+                    playerData.equipo.codex = null;
+                    playerData.inventario.equipamiento = playerData.inventario.equipamiento.filter(i => i.id !== CODEX_DEL_GUERRERO.id);
+                    needsUpdate = true;
+                }
+            }
+
+            if (needsUpdate) {
+                await updatePlayerData(user.uid, playerData);
+            }
+
            if (!playerData.haVistoIntro) {
                 setShowIntro(true);
             }
         }
-        
-        setInitialPersonaje(playerData);
-        setIsLoading(false);
+        handleDataLoaded(playerData);
       }
     }
     loadPlayerData();
-  }, [user]);
+  }, [user, handleDataLoaded]);
   
-  useEffect(() => {
-    if (view === 'hub' && initialPersonaje && !initialPersonaje.haVistoGuiaHub) {
-        setShowWelcomeGuide(true);
-    }
-  }, [initialPersonaje, view]);
 
   const handleIntroComplete = () => {
-    if (initialPersonaje) {
-        const updated = { ...initialPersonaje, haVistoIntro: true };
-        setInitialPersonaje(updated);
-        updatePlayerData(initialPersonaje.userId, updated);
+    if (personaje) {
+        const updated = { ...personaje, haVistoIntro: true };
+        setPersonaje(updated);
+        updatePlayerData(personaje.userId, updated);
         setShowIntro(false);
         if (view === 'hub' && !updated.haVistoGuiaHub) {
             setShowWelcomeGuide(true);
@@ -117,10 +113,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   };
 
   const handleGuideComplete = () => {
-    if (initialPersonaje && !initialPersonaje.haVistoGuiaHub) {
-        const updated = { ...initialPersonaje, haVistoGuiaHub: true };
-        setInitialPersonaje(updated);
-        updatePlayerData(initialPersonaje.userId, updated);
+    if (personaje && !personaje.haVistoGuiaHub) {
+        const updated = { ...personaje, haVistoGuiaHub: true };
+        setPersonaje(updated);
+        updatePlayerData(personaje.userId, updated);
     }
     setShowWelcomeGuide(false);
   };
@@ -134,10 +130,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     );
   }
   
-  const handleNameChange = (newName: string) => updatePersonajeState(p => ({ ...p, nombre: newName }));
-  const handleApodoChange = (newApodo: string) => updatePersonajeState(p => ({ ...p, apodo: newApodo }));
-  const handleAvatarChange = (newUrl: string) => updatePersonajeState(p => ({ ...p, avatarUrl: newUrl }));
-  const handleBannerChange = (newUrl: string) => updatePersonajeState(p => ({ ...p, bannerUrl: newUrl }));
+  const handleNameChange = (newName: string) => setPersonaje(p => p ? ({ ...p, nombre: newName }) : null);
+  const handleApodoChange = (newApodo: string) => setPersonaje(p => p ? ({ ...p, apodo: newApodo }) : null);
+  const handleAvatarChange = (newUrl: string) => setPersonaje(p => p ? ({ ...p, avatarUrl: newUrl }) : null);
+  const handleBannerChange = (newUrl: string) => setPersonaje(p => p ? ({ ...p, bannerUrl: newUrl }) : null);
 
   const renderView = (currentView: RpgDashboardProps['view']) => {
       switch(currentView) {
@@ -149,10 +145,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
               return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} />;
           case 'shop':
               return <ShopHub personaje={personaje} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
+          case 'crafting-test':
+              return <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} />;
           case 'hub':
                return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
           case 'battle':
-                return <BattleArena personaje={personaje} updatePersonajeState={updatePersonajeState} />;
+                return <BattleArena personaje={personaje} updatePersonajeState={setPersonaje} />;
            default:
               return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
       }
@@ -174,10 +172,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
          <>
           <Header personaje={personaje} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} />
           <main className="container mx-auto p-4 md:p-8 flex-grow flex">
-            {renderView(view)}
+            {renderView(currentView)}
           </main>
         </>
       </motion.div>
     </>
   );
 }
+
