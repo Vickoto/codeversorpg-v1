@@ -87,7 +87,14 @@ export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = fal
                 <CardDescription>Tus posesiones, tesoros y herramientas.</CardDescription>
             </div>
             <div className='flex flex-col sm:flex-row gap-2 w-full md:w-auto'>
-                 {isTrainingMode && (
+                 {isTrainingMode ? (
+                    <Link href="/training" passHref>
+                        <Button variant="outline" className="w-full">
+                            <ArrowLeft className="mr-2" />
+                            Volver a la Arena
+                        </Button>
+                    </Link>
+                 ) : (
                     <Link href="/hub" passHref>
                         <Button variant="outline" className="w-full">
                             <ArrowLeft className="mr-2" />

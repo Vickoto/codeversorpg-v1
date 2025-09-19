@@ -64,23 +64,30 @@ export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test
                     playerData = getCleanInitialPersonaje(user.uid, user.displayName);
                 }
                 
+                let trainingPersonaje: Personaje;
                 try {
                     const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
                     if (savedTrainingData) {
                         const parsedData = JSON.parse(savedTrainingData);
+                        // Detectar y purgar máscaras corruptas sin el prefijo correcto
                         if (parsedData.nombre?.startsWith('[MÁSCARA]')) {
-                            setPersonaje(parsedData);
+                            trainingPersonaje = parsedData;
                         } else {
-                            throw new Error("Máscara corrupta detectada.");
+                            throw new Error("Máscara corrupta detectada. Creando una nueva.");
                         }
                     } else {
-                        throw new Error("No hay datos de sesión.");
+                        throw new Error("No hay datos de sesión. Creando una nueva.");
                     }
                 } catch (error) {
-                    const emptyTrainingPersonaje = getEmptyTrainingPersonaje(playerData);
-                    sessionStorage.setItem('trainingPersonaje', JSON.stringify(emptyTrainingPersonaje));
-                    setPersonaje(emptyTrainingPersonaje);
+                    console.warn(error);
+                    trainingPersonaje = getEmptyTrainingPersonaje(playerData);
+                    sessionStorage.setItem('trainingPersonaje', JSON.stringify(trainingPersonaje));
                 }
+
+                // Restaurar salud al iniciar la simulación
+                trainingPersonaje.statsDerivadas.hpActual = trainingPersonaje.statsDerivadas.hpMax;
+
+                setPersonaje(trainingPersonaje);
                 setIsLoading(false);
             });
         }
