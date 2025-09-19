@@ -4,7 +4,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { Swords, Shield, Backpack, Bot, BarChart3, ArrowLeft, RotateCw } from 'lucide-react';
-import type { Personaje, Enemy, BattleLogEntry, BattleResult } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, RecalculatedStats } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -15,16 +15,12 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collap
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Alert, AlertTitle, AlertDescription } from './ui/alert';
+import { useBattleLogic } from '@/hooks/useBattleLogic';
 
 type BattleArenaProps = {
   personaje: Personaje;
-  enemy: Enemy | null;
-  battleLog: BattleLogEntry[];
-  winner: 'player' | 'enemy' | null;
-  isPlayerTurn: boolean;
-  onPlayerAttack: () => void;
-  onPlayerDefend: () => void;
-  isTrainingMode: boolean;
+  updatePersonaje: (updater: (p: Personaje) => Personaje) => void;
+  recalculateStats: (p: Personaje) => RecalculatedStats;
 };
 
 const CharacterCard = ({
@@ -79,16 +75,21 @@ const CharacterCard = ({
 
 
 export function BattleArena({ 
-    personaje, 
+    personaje,
+    updatePersonaje,
+    recalculateStats
+}: BattleArenaProps) {
+  const router = useRouter();
+
+  const {
     enemy,
     battleLog,
     winner,
     isPlayerTurn,
-    onPlayerAttack,
-    onPlayerDefend,
-    isTrainingMode,
-}: BattleArenaProps) {
-  const router = useRouter();
+    handlePlayerAttack,
+    handlePlayerDefend,
+  } = useBattleLogic(personaje, updatePersonaje, recalculateStats);
+
 
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);
@@ -144,20 +145,18 @@ export function BattleArena({
       imageHint: personaje.imageHint,
   };
 
-  const inventoryLink = isTrainingMode ? "/training/inventory" : "/inventory";
-  const equipmentLink = isTrainingMode ? "/training/equipment" : "/equipment";
+  const inventoryLink = "/training/inventory";
+  const equipmentLink = "/training/equipment";
 
   return (
     <div className="w-full flex-grow flex flex-col">
-        {isTrainingMode && (
-            <Alert className="mb-4 border-primary/50 bg-primary/10">
-                <Bot className="h-4 w-4" />
-                <AlertTitle>Modo Simulación Activo</AlertTitle>
-                <AlertDescription>
-                Estás en una batalla de entrenamiento. El estado persistirá mientras la pestaña esté abierta.
-                </AlertDescription>
-            </Alert>
-        )}
+        <Alert className="mb-4 border-primary/50 bg-primary/10">
+            <Bot className="h-4 w-4" />
+            <AlertTitle>Modo Simulación Activo</AlertTitle>
+            <AlertDescription>
+            Estás en una batalla de entrenamiento. El estado persistirá mientras la pestaña esté abierta.
+            </AlertDescription>
+        </Alert>
         <Card className="flex-grow flex flex-col bg-black/30 backdrop-blur-sm border-white/10">
             <CardContent className="p-2 md:p-4 flex-grow flex flex-col gap-2 min-h-0">
                 <div className="flex flex-col md:flex-row gap-2 items-center justify-around">
@@ -217,10 +216,10 @@ export function BattleArena({
                     </div>
                 ) : (
                     <div className='w-full grid grid-cols-2 gap-2'>
-                        <Button onClick={onPlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
+                        <Button onClick={handlePlayerAttack} disabled={!isPlayerTurn || winner !== null} variant="destructive">
                         <Swords className="mr-2" /> Atacar
                         </Button>
-                        <Button onClick={onPlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
+                        <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn || winner !== null} variant="outline">
                         <Shield className="mr-2" /> Defender
                         </Button>
                         <Link href={inventoryLink} passHref>
