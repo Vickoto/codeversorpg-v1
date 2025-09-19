@@ -68,7 +68,7 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                     </Card>
                 </Link>
 
-                <Link href="/merchant-test" passHref>
+                <Link href="/shop" passHref>
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
                             <ShoppingCart className="size-16 text-primary mb-4" />

@@ -23,7 +23,7 @@ import { ShopHub } from './shop-hub';
 
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'merchant-test';
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'shop';
 }
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
@@ -55,14 +55,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         setShowWelcomeGuide(true);
     }
     // Protocolo de Purga: Limpia la sesión de entrenamiento al entrar a una nueva simulación.
-    if (view === 'merchant-test' || view === 'battle') {
+    if (view === 'battle') {
         if (typeof window !== 'undefined') {
             sessionStorage.removeItem('trainingPersonaje');
         }
     }
   }, [initialPersonaje, view]);
   
-  const isTrainingMode = view === 'battle' || view.startsWith('training-') || view === 'merchant-test';
+  const isTrainingMode = view === 'battle' || view.startsWith('training-');
 
   const {
       personaje,
@@ -174,7 +174,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                     <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} isTrainingMode={isTrainingMode}/>
                 </div>
             )
-        case 'merchant-test':
+        case 'shop':
             return <ShopHub personaje={personaje} updatePersonajeState={updatePersonajeState} />;
         default:
             return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
