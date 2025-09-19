@@ -1,23 +1,29 @@
-
+/**
+ * @fileOverview Este es el Orquestador del Mundo Real.
+ * Gestiona el estado persistente del personaje que se guarda en Firestore.
+ */
 
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import type { Personaje } from '@/lib/types';
-import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
-import { Header } from './header';
-import { EquipmentHub } from './equipment-hub';
 import { getPlayerData, updatePlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
-import { GameHub } from './game-hub';
-import { InventoryHub } from './inventory-hub';
-import { GameIntroduction } from './game-introduction';
 import { AnimatePresence, motion } from 'framer-motion';
-import { WelcomeGuide } from './welcome-guide';
+
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
+
+import { Header } from './header';
+import { CharacterSheet } from './character-sheet';
+import { EquipmentHub } from './equipment-hub';
+import { GameHub } from './game-hub';
+import { InventoryHub } from './inventory-hub';
 import { ShopHub } from './shop-hub';
+import { GameIntroduction } from './game-introduction';
+import { WelcomeGuide } from './welcome-guide';
+
 
 type RpgDashboardProps = {
     view: 'character' | 'equipment' | 'hub' | 'inventory' | 'shop';
@@ -29,6 +35,28 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
+  
+  const {
+    personaje,
+    setPersonaje,
+    equipmentBonuses,
+    handleAttributeIncrease,
+    handleSaveBuild,
+    handleLoadBuild,
+  } = useCharacterLogic(initialData);
+
+  const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
+    setPersonaje(updater);
+  }, [setPersonaje]);
+
+  const {
+    handleEquipItem,
+    handleUnequipItem,
+    handleDropNoviceGear,
+    handleDropNovicePack,
+    handleBuyItem,
+    handleSellItem,
+  } = useInventoryLogic(updatePersonajeCallback);
 
   useEffect(() => {
     if (user && !initialData) {
@@ -52,48 +80,18 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
         loadInitialData();
     }
   }, [user, initialView, initialData]);
-
-  const {
-    personaje,
-    setPersonaje,
-    equipmentBonuses,
-    handleAttributeIncrease,
-    handleSaveBuild,
-    handleLoadBuild,
-  } = useCharacterLogic(initialData, false); // isTestMode = false
-
-  const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
-    setPersonaje(p => {
-        const newState = updater(p);
-        if (newState) {
-          updatePlayerData(newState.userId, newState);
-        }
-        return newState;
-    });
-  }, [setPersonaje]);
-  
-  const {
-    handleEquipItem,
-    handleUnequipItem,
-    handleDropNoviceGear,
-    handleDropNovicePack,
-    handleBuyItem,
-    handleSellItem,
-  } = useInventoryLogic(updatePersonajeCallback);
   
   useEffect(() => {
-    if (personaje) {
+    if (personaje && !isInitialLoading) {
       updatePlayerData(personaje.userId, personaje);
     }
-  }, [personaje]);
+  }, [personaje, isInitialLoading]);
 
   const handleIntroComplete = () => {
     if (personaje) {
-        const updated = { ...personaje, haVistoIntro: true };
-        setPersonaje(updated);
-        updatePlayerData(personaje.userId, updated);
+        updatePersonajeCallback(p => p ? ({ ...p, haVistoIntro: true }) : null);
         setShowIntro(false);
-        if (initialView === 'hub' && !updated.haVistoGuiaHub) {
+        if (initialView === 'hub' && !personaje.haVistoGuiaHub) {
             setShowWelcomeGuide(true);
         }
     }
@@ -101,9 +99,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
 
   const handleGuideComplete = () => {
     if (personaje && !personaje.haVistoGuiaHub) {
-        const updated = { ...personaje, haVistoGuiaHub: true };
-        setPersonaje(updated);
-        updatePlayerData(personaje.userId, updated);
+        updatePersonajeCallback(p => p ? ({ ...p, haVistoGuiaHub: true }) : null);
     }
     setShowWelcomeGuide(false);
   };
@@ -138,7 +134,6 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
               return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
       }
   }
-  
 
   return (
     <>
@@ -152,7 +147,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
         className="flex flex-col min-h-screen"
       >
         <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} onOpenChange={setShowWelcomeGuide}/>
-         <>
+        <>
           <Header personaje={personaje} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} />
           <main className="container mx-auto p-4 md:p-8 flex-grow flex">
             {renderView(initialView)}

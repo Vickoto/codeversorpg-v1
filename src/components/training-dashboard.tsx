@@ -1,68 +1,372 @@
 /**
  * @fileOverview Este es el Orquestador de Simulación.
  * Es una caja negra completamente aislada para gestionar todos los reinos de prueba.
- * Utiliza sus propios hooks que operan exclusivamente sobre sessionStorage.
+ * Toda la lógica de hooks y gestión de estado para la simulación reside aquí.
  */
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import type { Personaje } from '@/lib/types';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import type { Personaje, Enemy, BattleLogEntry, BattleResult, EquipmentItem, InventoryItem, EquipmentBonuses } from '@/lib/types';
 import { useAuth } from './auth-provider';
 import { Loader2 } from 'lucide-react';
-import { useCharacterLogic } from '@/hooks/useCharacterLogic';
-import { useInventoryLogic } from '@/hooks/useInventoryLogic';
+import { useNotification } from '@/hooks/useNotification';
+import { getPlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
+import { recalculateStats } from '@/lib/stats';
+import { LOGROS } from '@/lib/data/logros/logros';
+import { NoviceGear, CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment';
+import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
+import { HIERBA_COMUN, PIEL_LOBO, NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items';
+import { SYNTAX_SLIME_KING } from '@/lib/data/monsters';
+
+import { Header } from './header';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
 import { InventoryHub } from './inventory-hub';
 import { ShopHub } from './shop-hub';
 import { BattleArena } from './battle-arena';
-import { getPlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
-import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
 
-type TrainingDashboardProps = {
-    view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory';
-}
 
-const TrainingDashboardContent = ({ view, initialData }: TrainingDashboardProps & { initialData: Personaje }) => {
-    const {
-        personaje,
-        equipmentBonuses,
-    } = useCharacterLogic(initialData, true); // isTestMode = true
+const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
+    const clean = getCleanInitialPersonaje(basePersonaje.userId, `[MÁSCARA] ${basePersonaje.nombre}`);
+    return {
+        ...clean,
+        avatarUrl: basePersonaje.avatarUrl,
+        imageHint: basePersonaje.imageHint,
+    };
+};
 
-    const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
-        // En modo prueba, la lógica de actualización ya está dentro de useCharacterLogic,
-        // que escribe en sessionStorage. El hook de inventario solo necesita la función.
+const getInitialBattleState = () => {
+    const lootPinata: Enemy = { ...SYNTAX_SLIME_KING };
+    return {
+        enemy: { ...lootPinata, hp: lootPinata.maxHp },
+        winner: null,
+        battleLog: [{ id: crypto.randomUUID(), message: `¡Has invocado un ${lootPinata.name}!` }],
+        isPlayerTurn: true,
+    };
+};
+
+
+// --- The Self-Contained Training Dashboard ---
+
+export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' }) {
+    const { user } = useAuth();
+    const { notify } = useNotification();
+    
+    const [personaje, setPersonaje] = useState<Personaje | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+
+    // 1. Character Logic Hook (local to this component)
+    useEffect(() => {
+        if (user && !personaje) {
+            getPlayerData(user.uid).then(playerData => {
+                if (!playerData) {
+                    playerData = getCleanInitialPersonaje(user.uid, user.displayName);
+                }
+                
+                try {
+                    const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
+                    if (savedTrainingData) {
+                        const parsedData = JSON.parse(savedTrainingData);
+                        if (parsedData.nombre?.startsWith('[MÁSCARA]')) {
+                            setPersonaje(parsedData);
+                        } else {
+                            throw new Error("Máscara corrupta detectada.");
+                        }
+                    } else {
+                        throw new Error("No hay datos de sesión.");
+                    }
+                } catch (error) {
+                    const emptyTrainingPersonaje = getEmptyTrainingPersonaje(playerData);
+                    sessionStorage.setItem('trainingPersonaje', JSON.stringify(emptyTrainingPersonaje));
+                    setPersonaje(emptyTrainingPersonaje);
+                }
+                setIsLoading(false);
+            });
+        }
+    }, [user, personaje]);
+
+    useEffect(() => {
+        if (personaje) {
+            sessionStorage.setItem('trainingPersonaje', JSON.stringify(personaje));
+        }
+    }, [personaje]);
+
+    const equipmentBonuses = useMemo(() => {
+        if (!personaje) return {} as EquipmentBonuses;
+        return recalculateStats(personaje).bonuses;
+    }, [personaje]);
+
+
+    // 2. Inventory Logic Hook (local to this component)
+    const updatePersonajeState = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
+        setPersonaje(updater);
     }, []);
 
-    const {
-        handleEquipItem,
-        handleUnequipItem,
-        handleDropNoviceGear,
-        handleTurnInQuestItems,
-        handleAddCraftingMaterials,
-        handleBuyItem,
-        handleSellItem,
-    } = useInventoryLogic(updatePersonajeCallback);
+    const handleTurnInQuestItems = useCallback((itemsToTurnIn: InventoryItem[], rewardItem: EquipmentItem) => {
+        updatePersonajeState(p => {
+            if (!p) return null;
+            let p_copy = JSON.parse(JSON.stringify(p));
 
-    if (!personaje) {
+            for (const itemToTurnIn of itemsToTurnIn) {
+                const existingQuestItem = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === itemToTurnIn.id);
+                if (existingQuestItem) existingQuestItem.cantidad -= itemToTurnIn.cantidad;
+            }
+            p_copy.inventario.objetosClave = p_copy.inventario.objetosClave.filter((i: InventoryItem) => i.cantidad > 0);
+
+            const rewardItemCopy = JSON.parse(JSON.stringify(rewardItem));
+            
+            // Auto-equip logic
+            let newEquipo = { ...p_copy.equipo };
+            const newInventory = [...p_copy.inventario.equipamiento];
+            if (newEquipo.codex) newInventory.push(newEquipo.codex);
+            newEquipo.codex = rewardItemCopy;
+            p_copy.clase = rewardItemCopy.class === 'any' ? p_copy.clase : rewardItemCopy.class;
+
+            notify({ title: "¡Misión Completada!", description: `Has recibido y equipado: ${rewardItem.nombre}.` });
+            notify({ title: `Clase Cambiada a ${p_copy.clase}`, description: "Tu alma resuena con un nuevo poder." });
+            
+            p_copy.equipo = newEquipo;
+            p_copy.inventario.equipamiento = newInventory;
+            return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
+    
+    const handleEquipItem = useCallback((itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
+        updatePersonajeState(p => {
+          if (!p) return null;
+          let p_copy = JSON.parse(JSON.stringify(p));
+          
+          let newEquipo = { ...p_copy.equipo };
+          const newInventory = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== itemToEquip.id);
+          const currentEquippedItem = newEquipo[slot];
+          
+          if (currentEquippedItem) newInventory.push(currentEquippedItem);
+          newEquipo[slot] = itemToEquip;
+          
+          notify({ title: 'Objeto Equipado', description: `${itemToEquip.nombre} ha sido equipado.` });
+
+          if (itemToEquip.type === 'armaDosManos') {
+              if (newEquipo.arma) { newInventory.push(newEquipo.arma); newEquipo.arma = null; }
+              if (newEquipo.escudo) { newInventory.push(newEquipo.escudo); newEquipo.escudo = null; }
+          } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
+              if (newEquipo.armaDosManos) {
+                  notify({ title: "Arma a dos manos guardada", description: `Se guardó ${newEquipo.armaDosManos.nombre} en la reserva.` });
+                  newInventory.push(newEquipo.armaDosManos);
+                  newEquipo.armaDosManos = null;
+              }
+          }
+          
+          p_copy.equipo = newEquipo;
+          p_copy.inventario.equipamiento = newInventory;
+          return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
+
+    const handleUnequipItem = useCallback((slot: keyof Personaje['equipo']) => {
+        updatePersonajeState(p => {
+          if (!p) return null;
+          const itemToUnequip = p.equipo[slot];
+          if (!itemToUnequip) return p;
+
+          const newEquipo = { ...p.equipo, [slot]: null };
+          const newInventory = [...p.inventario.equipamiento, itemToUnequip];
+          
+          notify({ title: 'Objeto Desequipado', description: `${itemToUnequip.nombre} ha sido movido a la reserva.` });
+
+          return { ...p, equipo: newEquipo, inventario: { ...p.inventario, equipamiento: newInventory }};
+        });
+    }, [updatePersonajeState, notify]);
+
+    const handleDropNoviceGear = useCallback(() => {
+        updatePersonajeState(p => {
+          if (!p) return null;
+          const itemsToAdd: EquipmentItem[] = [];
+          const itemsToBunker: EquipmentItem[] = [];
+          const possessedItemIds = new Set([...Object.values(p.equipo).filter(Boolean).map(item => item!.id), ...p.inventario.equipamiento.map(item => item.id), ...p.inventario.otro.map(item => item.id)]);
+
+          for(const item of NoviceGear) {
+              const itemCopy = JSON.parse(JSON.stringify(item));
+              if(possessedItemIds.has(itemCopy.id)) itemsToBunker.push(itemCopy);
+              else itemsToAdd.push(itemCopy);
+          }
+          
+          if (itemsToAdd.length > 0) notify({ title: "¡Equipo Forjado!", description: `${itemsToAdd.length} piezas añadidas a tu reserva.` });
+          if (itemsToBunker.length > 0) notify({ title: "Equipo Duplicado", description: `${itemsToBunker.length} piezas enviadas al Búnker.` });
+          
+          return { ...p, inventario: { ...p.inventario, equipamiento: [...p.inventario.equipamiento, ...itemsToAdd], otro: [...p.inventario.otro, ...itemsToBunker] } };
+        });
+    }, [updatePersonajeState, notify]);
+    
+     const handleAddCraftingMaterials = useCallback(() => {
+        updatePersonajeState(p => {
+            if (!p) return null;
+            let p_copy = JSON.parse(JSON.stringify(p));
+            const requiredMaterials: InventoryItem[] = [{ ...NUCLEO_GOLEM, cantidad: 5 }, { ...FRAGMENTO_ALMA_ACERO, cantidad: 1 }];
+            
+            requiredMaterials.forEach(mat => {
+                const existing = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === mat.id);
+                if (!existing) p_copy.inventario.objetosClave.push(mat);
+                else if (existing.cantidad < mat.cantidad) existing.cantidad = mat.cantidad;
+            });
+            notify({ title: 'Materiales de Prueba Añadidos', description: 'Objetos de misión añadidos a tu inventario.' });
+            return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
+
+    const handleBuyItem = useCallback((itemToBuy: EquipmentItem | InventoryItem, quantity: number) => {
+        updatePersonajeState(p => {
+          if (!p) return null;
+          const totalPrice = itemToBuy.precioCompra * quantity;
+          if (p.codex < totalPrice) {
+            notify({ variant: 'destructive', title: 'Fondos Insuficientes' });
+            return p;
+          }
+          
+          const p_copy = JSON.parse(JSON.stringify(p));
+          p_copy.codex -= totalPrice;
+
+          if ('stats' in itemToBuy) {
+            for (let i = 0; i < quantity; i++) p_copy.inventario.equipamiento.push(JSON.parse(JSON.stringify(itemToBuy)));
+          } else {
+            const category = itemToBuy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
+            const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemToBuy.id);
+            if (existing) existing.cantidad += quantity;
+            else p_copy.inventario[category].push({ ...JSON.parse(JSON.stringify(itemToBuy)), cantidad: quantity });
+          }
+          notify({ title: 'Compra Exitosa', description: `Has comprado ${quantity}x ${itemToBuy.nombre} por ${totalPrice} Codex.` });
+          return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
+
+    const handleSellItem = useCallback((itemToSell: EquipmentItem | InventoryItem, quantity: number) => {
+        updatePersonajeState(p => {
+            if (!p) return null;
+            const totalPrice = itemToSell.precioVenta * quantity;
+            const p_copy = JSON.parse(JSON.stringify(p));
+            p_copy.codex += totalPrice;
+
+            if ('stats' in itemToSell) {
+                let soldCount = 0;
+                p_copy.inventario.equipamiento = p_copy.inventario.equipamiento.filter((item: EquipmentItem) => {
+                    if (item.id === itemToSell.id && soldCount < quantity) { soldCount++; return false; }
+                    return true;
+                });
+                p_copy.inventario.otro = p_copy.inventario.otro.filter((item: EquipmentItem) => {
+                     if (item.id === itemToSell.id && soldCount < quantity) { soldCount++; return false; }
+                    return true;
+                });
+            } else {
+                const category = itemToSell.id.startsWith('consumable') ? 'consumibles' : 'materiales';
+                const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemToSell.id);
+                if (existing) {
+                    existing.cantidad -= quantity;
+                    if (existing.cantidad <= 0) p_copy.inventario[category] = p_copy.inventario[category].filter((i: InventoryItem) => i.id !== itemToSell.id);
+                }
+            }
+            notify({ title: 'Venta Exitosa', description: `Has vendido ${quantity}x ${itemToSell.nombre} por ${totalPrice} Codex.` });
+            return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
+
+
+    // 3. Battle Logic (local to this component)
+    const [battleState, setBattleState] = useState(() => getInitialBattleState());
+    
+    const addBattleLog = useCallback((message: string) => {
+        setBattleState(prev => ({ ...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog] }));
+    }, []);
+
+    const handleBattleEnd = useCallback((result: BattleResult) => {
+        if (result.result === 'win' && battleState.enemy?.battleRewards) {
+            updatePersonajeState(p => {
+                if (!p || !battleState.enemy) return p;
+                const { xpGained, codexGained, loot } = battleState.enemy.battleRewards;
+                const p_copy = JSON.parse(JSON.stringify(p));
+                p_copy.xp += xpGained;
+                p_copy.codex += codexGained;
+
+                loot.forEach((item: EquipmentItem | InventoryItem) => {
+                    const itemCopy = JSON.parse(JSON.stringify(item));
+                    if ('stats' in itemCopy) {
+                         const possessedItemIds = new Set([...Object.values(p_copy.equipo).filter(Boolean).map((i: any) => i!.id), ...p_copy.inventario.equipamiento.map((i: any) => i.id), ...p_copy.inventario.otro.map((i: any) => i.id)]);
+                        if (possessedItemIds.has(itemCopy.id)) p_copy.inventario.otro.push(itemCopy);
+                        else p_copy.inventario.equipamiento.push(itemCopy);
+                    }
+                });
+                
+                notify({ title: `¡Victoria!`, description: `Has ganado ${xpGained} XP y ${codexGained} Codex.` });
+                loot.forEach(item => notify({ title: `Botín Obtenido`, description: `${item.nombre}` }));
+                
+                return p_copy;
+            });
+        }
+    }, [battleState.enemy, updatePersonajeState, notify]);
+
+    const handlePlayerAttack = useCallback(() => {
+        if (!battleState.isPlayerTurn || !battleState.enemy || battleState.winner || !personaje) return;
+        const damage = 25;
+        const newEnemyHp = Math.max(0, battleState.enemy.hp - damage);
+        addBattleLog(`> Atacas e infliges ${damage} de daño a ${battleState.enemy.name}.`);
+
+        if (newEnemyHp <= 0) {
+            addBattleLog(`> ¡Has derrotado a ${battleState.enemy.name}!`);
+            setBattleState(prev => ({ ...prev, enemy: { ...prev.enemy!, hp: 0 }, winner: 'player' }));
+            handleBattleEnd({ result: 'win' });
+        } else {
+            setBattleState(prev => ({ ...prev, enemy: { ...prev.enemy!, hp: newEnemyHp }, isPlayerTurn: false }));
+        }
+    }, [battleState, personaje, addBattleLog, handleBattleEnd]);
+
+    const handlePlayerDefend = useCallback(() => {
+        if (!battleState.isPlayerTurn || !battleState.enemy || battleState.winner) return;
+        addBattleLog('> Te preparas para el siguiente ataque.');
+        setBattleState(prev => ({ ...prev, isPlayerTurn: false }));
+    }, [battleState, addBattleLog]);
+
+    const handleRestartBattle = useCallback(() => {
+        updatePersonajeState(p => {
+             if(!p) return null;
+             const restoredStats = { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax };
+             return { ...p, statsDerivadas: restoredStats };
+        });
+        setBattleState(getInitialBattleState());
+    }, [updatePersonajeState]);
+
+    useEffect(() => {
+        if (battleState.isPlayerTurn === false && battleState.winner === null && battleState.enemy && personaje) {
+            const timeout = setTimeout(() => {
+                const damage = 10;
+                updatePersonajeState(p => {
+                    if (!p) return p;
+                    const newHp = Math.max(0, p.statsDerivadas.hpActual - damage);
+                    if (newHp <= 0) {
+                        addBattleLog('> Has sido derrotado.');
+                        setBattleState(prev => ({ ...prev, winner: 'enemy' }));
+                    } else {
+                        setBattleState(prev => ({ ...prev, isPlayerTurn: true }));
+                    }
+                    return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
+                });
+                addBattleLog(`> ${battleState.enemy.name} te ataca e inflige ${damage} de daño.`);
+            }, 1500);
+            return () => clearTimeout(timeout);
+        }
+    }, [battleState, personaje, addBattleLog, updatePersonajeState]);
+    
+
+    if (isLoading || !personaje) {
         return (
             <div className="flex min-h-screen flex-col items-center justify-center">
                 <Loader2 className="h-16 w-16 animate-spin text-primary" />
-                <p className="mt-4 text-lg">Forjando Máscara de Simulación...</p>
+                <p className="mt-4 text-lg">Cargando Simulación...</p>
             </div>
         );
     }
     
-    // Las funciones de cambio de nombre/avatar no son necesarias en la simulación por ahora
-    const handleNameChange = () => {};
-    const handleApodoChange = () => {};
-    const handleAvatarChange = () => {};
-    const handleBannerChange = () => {};
-
-
-    const renderView = (currentView: TrainingDashboardProps['view']) => {
-        switch (currentView) {
+    // The render logic
+    const renderView = () => {
+        switch (view) {
             case 'crafting-test':
                 return (
                     <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
@@ -73,7 +377,7 @@ const TrainingDashboardContent = ({ view, initialData }: TrainingDashboardProps 
             case 'shop-test':
                 return <ShopHub personaje={personaje} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} isTestMode={true} />;
             case 'battle':
-                return <BattleArena personaje={personaje} updatePersonajeState={updatePersonajeCallback} />;
+                return <BattleArena personaje={personaje} updatePersonajeState={updatePersonajeState} />;
             case 'equipment':
                 return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={true} />;
             case 'inventory':
@@ -85,43 +389,10 @@ const TrainingDashboardContent = ({ view, initialData }: TrainingDashboardProps 
 
     return (
         <>
-            <Header personaje={personaje} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} isTrainingMode={true} />
+            <Header personaje={personaje} onNameChange={()=>{}} onApodoChange={()=>{}} onAvatarChange={()=>{}} onBannerChange={()=>{}} isTrainingMode={true} />
             <main className="container mx-auto p-4 md:p-8 flex-grow flex">
-                {renderView(view)}
+                {renderView()}
             </main>
         </>
     );
-};
-
-
-export function TrainingDashboard({ view }: TrainingDashboardProps) {
-    const { user } = useAuth();
-    const [initialData, setInitialData] = useState<Personaje | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-
-    useEffect(() => {
-        if (user && !initialData) {
-            setIsLoading(true);
-            getPlayerData(user.uid).then(playerData => {
-                if (playerData) {
-                    setInitialData(playerData);
-                } else {
-                    const cleanTemplate = getCleanInitialPersonaje(user.uid, user.displayName);
-                    setInitialData(cleanTemplate);
-                }
-                setIsLoading(false);
-            });
-        }
-    }, [user, initialData]);
-
-    if (isLoading || !initialData) {
-        return (
-            <div className="flex min-h-screen flex-col items-center justify-center">
-                <Loader2 className="h-16 w-16 animate-spin text-primary" />
-                <p className="mt-4 text-lg">Cargando datos del aventurero...</p>
-            </div>
-        );
-    }
-    
-    return <TrainingDashboardContent view={view} initialData={initialData} />
 }
