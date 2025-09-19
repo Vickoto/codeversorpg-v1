@@ -17,8 +17,7 @@ import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
 
 
 export function useInventoryLogic(
-  updatePersonajeState: (updater: (p: Personaje) => Personaje) => void,
-  isTrainingMode: boolean
+  updatePersonajeState: (updater: (p: Personaje) => Personaje) => void
 ) {
   const { toast } = useToast();
   
@@ -59,17 +58,17 @@ export function useInventoryLogic(
       }
       
       if (unequipped.length > 0) toast({ title: "Manos Ocupadas", description: `Se guardó ${unequipped.join(' y ')} en la reserva.` });
-      if (!hasAchievement && !isTrainingMode) {
+      if (!hasAchievement) {
         toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_EQUIPO.descripcion });
       }
 
       p_copy.equipo = newEquipo;
       p_copy.inventario.equipamiento = newInventory;
-      p_copy.logros = (hasAchievement || isTrainingMode) ? p_copy.logros : [...p_copy.logros, LOGROS.PRIMER_EQUIPO.id];
+      p_copy.logros = hasAchievement ? p_copy.logros : [...p_copy.logros, LOGROS.PRIMER_EQUIPO.id];
       
       return p_copy;
     });
-  }, [updatePersonajeState, toast, isTrainingMode]);
+  }, [updatePersonajeState, toast]);
 
   const handleUnequipItem = useCallback((slot: keyof Personaje['equipo']) => {
     updatePersonajeState(p => {
@@ -93,7 +92,7 @@ export function useInventoryLogic(
   const handleDropNoviceGear = useCallback(() => {
     updatePersonajeState(p => {
       const hasAchievement = p.logros.includes(LOGROS.EQUIPO_NOVATO_FORJADO.id);
-      if (p.haRecibidoEquipoNovato && !isTrainingMode) {
+      if (p.haRecibidoEquipoNovato) {
           toast({ title: "Paquete ya reclamado", description: "Lo siento, aventurero, pero ya se te entregó el paquete inicial." });
           return p;
       }
@@ -116,7 +115,7 @@ export function useInventoryLogic(
           }
       }
       
-      if (!hasAchievement && !isTrainingMode) {
+      if (!hasAchievement) {
         toast({ title: "¡Logro Desbloqueado!", description: LOGROS.EQUIPO_NOVATO_FORJADO.descripcion });
       }
       if (itemsToAdd.length > 0) {
@@ -134,16 +133,16 @@ export function useInventoryLogic(
               otro: [...p.inventario.otro, ...itemsToBunker]
           },
           haRecibidoEquipoNovato: true,
-          logros: (hasAchievement || isTrainingMode) ? p.logros : [...p.logros, LOGROS.EQUIPO_NOVATO_FORJADO.id],
+          logros: hasAchievement ? p.logros : [...p.logros, LOGROS.EQUIPO_NOVATO_FORJADO.id],
       };
     });
-  }, [updatePersonajeState, toast, isTrainingMode]);
+  }, [updatePersonajeState, toast]);
   
   const handleDropNovicePack = useCallback(() => {
     updatePersonajeState(p => {
         const hasAchievement = p.logros.includes(LOGROS.PAQUETE_NOVATO_RECLAMADO.id);
 
-        if (p.haRecibidoPaqueteNovato && !isTrainingMode) {
+        if (p.haRecibidoPaqueteNovato) {
             toast({ title: "Paquete ya reclamado", description: "Ya has recibido tu paquete de supervivencia." });
             return p;
         }
@@ -160,7 +159,7 @@ export function useInventoryLogic(
             else category.push(item as any);
         });
         
-        if (!hasAchievement && !isTrainingMode) {
+        if (!hasAchievement) {
               toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PAQUETE_NOVATO_RECLAMADO.descripcion });
           }
         toast({ title: "Paquete de Novato Reclamado", description: "Pociones y materiales han sido añadidos a tu bolsa." });
@@ -168,10 +167,10 @@ export function useInventoryLogic(
         return { ...p, 
             inventario: { ...p.inventario, consumibles: newConsumables, materiales: newMaterials },
             haRecibidoPaqueteNovato: true,
-            logros: (hasAchievement || isTrainingMode) ? p.logros : [...p.logros, LOGROS.PAQUETE_NOVATO_RECLAMADO.id]
+            logros: hasAchievement ? p.logros : [...p.logros, LOGROS.PAQUETE_NOVATO_RECLAMADO.id]
         };
     });
-  }, [updatePersonajeState, toast, isTrainingMode]);
+  }, [updatePersonajeState, toast]);
 
   const handleUseItem = useCallback((itemId: string) => {
     updatePersonajeState(p => {
@@ -323,7 +322,6 @@ export function useInventoryLogic(
   }, [updatePersonajeState, toast]);
 
   const handleAddCraftingMaterials = useCallback(() => {
-    if (!isTrainingMode) return;
     updatePersonajeState(p => {
         let p_copy = { ...p };
         const requiredMaterials: InventoryItem[] = [
@@ -339,10 +337,10 @@ export function useInventoryLogic(
                 existing.cantidad = mat.cantidad;
             }
         });
-        toast({ title: 'Materiales de Prueba Añadidos', description: 'Se han añadido los objetos de misión a tu inventario de simulación.' });
+        toast({ title: 'Materiales de Prueba Añadidos', description: 'Se han añadido los objetos de misión a tu inventario.' });
         return p_copy;
     });
-  }, [isTrainingMode, updatePersonajeState, toast]);
+  }, [updatePersonajeState, toast]);
 
   return {
     handleEquipItem,

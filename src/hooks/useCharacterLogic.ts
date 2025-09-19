@@ -1,11 +1,12 @@
 
+
 /**
  * @fileOverview Este hook encapsula toda la lógica de estado del personaje.
  */
 
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import type { Personaje, EquipmentBonuses, AttributeBuildPreset } from '@/lib/types';
 import { updatePlayerData, getInitialPersonaje } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
@@ -13,11 +14,14 @@ import { useToast } from './use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
 
 export function useCharacterLogic(
-    initialData: Personaje | null,
-    isTrainingMode: boolean
+    initialData: Personaje | null
 ) {
     const [personaje, setPersonaje] = useState<Personaje | null>(initialData);
     const { toast } = useToast();
+
+    useEffect(() => {
+        setPersonaje(initialData);
+    }, [initialData]);
 
     const equipmentBonuses = useMemo(() => {
         if (!personaje) return {} as EquipmentBonuses;
@@ -33,14 +37,12 @@ export function useCharacterLogic(
             const { stats: newStats } = recalculateStats(newState);
             const finalState = { ...newState, statsDerivadas: newStats };
             
-            if (!isTrainingMode && finalState.userId) {
+            if (finalState.userId) {
                 updatePlayerData(finalState.userId, finalState);
-            } else if (isTrainingMode) {
-                sessionStorage.setItem('trainingPersonaje', JSON.stringify(finalState));
             }
             return finalState;
         });
-    }, [isTrainingMode]);
+    }, []);
     
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
         updatePersonajeState(p => {
@@ -53,14 +55,14 @@ export function useCharacterLogic(
                   ...p.atributos,
                   [attr]: p.atributos[attr] + 1,
                 },
-                logros: (hasAchievement || isTrainingMode) ? p.logros : [...p.logros, LOGROS.PRIMER_PUNTO_ASIGNADO.id],
+                logros: hasAchievement ? p.logros : [...p.logros, LOGROS.PRIMER_PUNTO_ASIGNADO.id],
             };
-            if (!hasAchievement && !isTrainingMode) {
+            if (!hasAchievement) {
                 toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_PUNTO_ASIGNADO.descripcion });
             }
             return newState;
         });
-    }, [isTrainingMode, toast, updatePersonajeState]);
+    }, [toast, updatePersonajeState]);
 
     const handleSaveBuild = useCallback(() => {
         updatePersonajeState(p => {

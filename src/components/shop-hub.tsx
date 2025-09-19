@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
@@ -121,14 +122,12 @@ const SellableItemStack = ({ item, count, onSell }: { item: EquipmentItem | Inve
 
 type ShopHubProps = {
     personaje: Personaje;
-    updatePersonajeState: (updater: (p: Personaje) => Personaje) => void;
-    isTrainingMode: boolean;
     handleBuyItem: (item: EquipmentItem | InventoryItem, quantity: number) => void;
     handleSellItem: (item: EquipmentItem | InventoryItem, quantity: number) => void;
 };
 
 
-export function ShopHub({ personaje, updatePersonajeState, isTrainingMode, handleBuyItem, handleSellItem }: ShopHubProps) {
+export function ShopHub({ personaje, handleBuyItem, handleSellItem }: ShopHubProps) {
     const [searchTerm, setSearchTerm] = useState('');
     
     const renderSubCategoryItems = (itemIds: string[]) => {
@@ -198,24 +197,13 @@ export function ShopHub({ personaje, updatePersonajeState, isTrainingMode, handl
                         <span className="text-sm text-muted-foreground">Codex</span>
                     </div>
                 </div>
-                 {isTrainingMode && (
-                    <Alert className="mt-4 border-blue-500/50 bg-blue-500/10 text-blue-300">
-                        <Bot className="h-4 w-4 text-blue-400" />
-                        <AlertTitle>Modo Simulación</AlertTitle>
-                        <AlertDescription>
-                        Estás en la tienda de prueba. Tus Codex y tu inventario se reiniciarán al salir.
-                        </AlertDescription>
-                    </Alert>
-                 )}
-                 {!isTrainingMode && (
-                     <Alert className="mt-4 border-green-500/50 bg-green-500/10 text-green-300">
-                        <AlertCircle className="h-4 w-4 text-green-400" />
-                        <AlertTitle>Modo Real</AlertTitle>
-                        <AlertDescription>
-                        Todas las transacciones son permanentes y se guardarán en tu personaje.
-                        </AlertDescription>
-                    </Alert>
-                 )}
+                 <Alert className="mt-4 border-green-500/50 bg-green-500/10 text-green-300">
+                    <AlertCircle className="h-4 w-4 text-green-400" />
+                    <AlertTitle>Modo Real</AlertTitle>
+                    <AlertDescription>
+                    Todas las transacciones son permanentes y se guardarán en tu personaje.
+                    </AlertDescription>
+                </Alert>
             </CardHeader>
             <CardContent className="flex-grow min-h-0">
                  <Tabs defaultValue="comprar" className="w-full flex-grow flex flex-col">
