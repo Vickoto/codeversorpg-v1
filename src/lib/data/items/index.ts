@@ -1,0 +1,5 @@
+import { PIEL_LOBO, HIERBA_COMUN } from './materials';
+import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from './consumables';
+
+export const ALL_MATERIALS = [PIEL_LOBO, HIERBA_COMUN];
+export const ALL_CONSUMABLES = [POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA];

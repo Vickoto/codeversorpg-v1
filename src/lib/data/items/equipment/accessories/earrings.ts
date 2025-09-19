@@ -12,6 +12,8 @@ export const RECRUIT_EARRINGS: EquipmentItem = {
     type: 'aretes',
     class: 'novice',
     rarity: 'common',
+    precioCompra: 80,
+    precioVenta: 20,
 };
 
 export const ALL_EARRINGS = [RECRUIT_EARRINGS];

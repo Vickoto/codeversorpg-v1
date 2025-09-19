@@ -9,7 +9,7 @@ import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
-import { getPlayerData } from '@/lib/player-data';
+import { getPlayerData, getInitialPersonaje } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
@@ -19,7 +19,6 @@ import { WelcomeGuide } from './welcome-guide';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
-import { getInitialPersonaje } from '@/lib/player-data';
 import { ShopHub } from './shop-hub';
 
 
@@ -57,7 +56,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   }, [initialPersonaje, view]);
   
-  const isTrainingMode = view === 'battle' || view.startsWith('training-');
+  const isTrainingMode = view === 'battle' || view.startsWith('training-') || view === 'merchant-test';
 
   const {
       personaje,
@@ -170,7 +169,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 </div>
             )
         case 'merchant-test':
-            return <ShopHub personaje={personaje} />;
+            return <ShopHub personaje={personaje} updatePersonajeState={updatePersonajeState} />;
         default:
             return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
     }

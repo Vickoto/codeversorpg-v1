@@ -9,6 +9,8 @@ export const NUCLEO_GOLEM: InventoryItem = {
     nombre: 'Núcleo de Golem',
     descripcion: 'Un núcleo de piedra que pulsa con una energía sorda. Prueba de la derrota de un Golem de Roca Dura.',
     cantidad: 1,
+    precioCompra: 0,
+    precioVenta: 0,
 };
 
 export const FRAGMENTO_ALMA_ACERO: InventoryItem = {
@@ -16,4 +18,6 @@ export const FRAGMENTO_ALMA_ACERO: InventoryItem = {
     nombre: 'Fragmento del Alma de Acero',
     descripcion: 'La esencia del poder de Gargantúa, el Puño de Granito. Irradia una fuerza inquebrantable.',
     cantidad: 1,
+    precioCompra: 0,
+    precioVenta: 0,
 };

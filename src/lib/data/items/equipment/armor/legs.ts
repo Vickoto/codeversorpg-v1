@@ -12,6 +12,8 @@ export const STALWART_RECRUIT_GREAVES: EquipmentItem = {
   type: 'piernas',
   class: 'novice',
   rarity: 'common',
+  precioCompra: 180,
+  precioVenta: 45,
 };
 
 export const VANGUARD_RECRUIT_LEGGINGS: EquipmentItem = {
@@ -24,6 +26,8 @@ export const VANGUARD_RECRUIT_LEGGINGS: EquipmentItem = {
     type: 'piernas',
     class: 'novice',
     rarity: 'common',
+    precioCompra: 170,
+    precioVenta: 42,
 };
 
 export const ALL_LEGS_ARMOR = [STALWART_RECRUIT_GREAVES, VANGUARD_RECRUIT_LEGGINGS];

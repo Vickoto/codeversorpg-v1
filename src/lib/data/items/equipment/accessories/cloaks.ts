@@ -12,6 +12,8 @@ export const RECRUIT_CLOAK: EquipmentItem = {
     type: 'capa',
     class: 'novice',
     rarity: 'common',
+    precioCompra: 100,
+    precioVenta: 25,
 };
 
 export const ALL_CLOAKS = [RECRUIT_CLOAK];

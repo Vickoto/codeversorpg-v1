@@ -12,6 +12,8 @@ export const NOVICE_SHIELD: EquipmentItem = {
     type: 'escudo',
     class: 'novice',
     rarity: 'common',
+    precioCompra: 100,
+    precioVenta: 25,
 };
 
 export const ALL_SHIELDS = [NOVICE_SHIELD];

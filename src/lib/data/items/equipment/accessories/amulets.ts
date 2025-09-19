@@ -12,6 +12,8 @@ export const RECRUIT_AMULET: EquipmentItem = {
     type: 'amuleto',
     class: 'novice',
     rarity: 'common',
+    precioCompra: 120,
+    precioVenta: 30,
 };
 
 export const ALL_AMULETS = [RECRUIT_AMULET];

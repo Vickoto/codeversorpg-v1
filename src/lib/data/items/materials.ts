@@ -9,6 +9,8 @@ export const PIEL_LOBO: InventoryItem = {
     nombre: 'Piel de Lobo',
     descripcion: 'Una piel de lobo común, útil para sastrería básica.',
     cantidad: 1,
+    precioCompra: 20,
+    precioVenta: 5,
 };
 
 export const HIERBA_COMUN: InventoryItem = {
@@ -16,4 +18,6 @@ export const HIERBA_COMUN: InventoryItem = {
     nombre: 'Hierba Común',
     descripcion: 'Una hierba que se encuentra en casi todas partes. Ingrediente básico para alquimia.',
     cantidad: 1,
+    precioCompra: 10,
+    precioVenta: 2,
 };

@@ -9,6 +9,8 @@ export const POCION_CURACION_PEQUENA: InventoryItem = {
     nombre: 'Poción de Curación Pequeña',
     descripcion: 'Una poción simple que restaura una pequeña cantidad de HP.',
     cantidad: 1,
+    precioCompra: 50,
+    precioVenta: 12,
 };
 
 export const POCION_MANA_PEQUENA: InventoryItem = {
@@ -16,4 +18,6 @@ export const POCION_MANA_PEQUENA: InventoryItem = {
     nombre: 'Poción de Maná Pequeña',
     descripcion: 'Una poción simple que restaura una pequeña cantidad de Maná.',
     cantidad: 1,
+    precioCompra: 75,
+    precioVenta: 18,
 };

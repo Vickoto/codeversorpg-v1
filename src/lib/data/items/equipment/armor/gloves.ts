@@ -12,6 +12,8 @@ export const VANGUARD_RECRUIT_GLOVES: EquipmentItem = {
     type: 'guantes',
     class: 'novice',
     rarity: 'common',
+    precioCompra: 110,
+    precioVenta: 27,
 };
 
 export const ALL_GLOVES_ARMOR = [VANGUARD_RECRUIT_GLOVES];

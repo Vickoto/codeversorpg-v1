@@ -1,7 +1,7 @@
 
 'use client';
 
-import type { Personaje, ShopInventory, EquipmentItem } from '@/lib/types';
+import type { Personaje, ShopInventory, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -12,38 +12,129 @@ import Image from 'next/image';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { Coins, Search } from 'lucide-react';
+import { Coins, Search, ShoppingCart, HandCoins } from 'lucide-react';
 import { useState } from 'react';
 import { ScrollArea } from './ui/scroll-area';
+import { useToast } from '@/hooks/use-toast';
+import { ALL_CONSUMABLES, ALL_MATERIALS } from '@/lib/data/items/index';
 
-// Helper para encontrar un ítem por ID en nuestra base de datos simulada de ítems.
-const findItemById = (id: string): EquipmentItem | undefined => {
-    return NoviceGear.find(item => item.id === id);
+const ALL_ITEMS_DB = [...NoviceGear, ...ALL_CONSUMABLES, ...ALL_MATERIALS];
+
+const findItemById = (id: string): EquipmentItem | InventoryItem | undefined => {
+    return ALL_ITEMS_DB.find(item => item.id === id);
 }
 
-const ShopItem = ({ item }: { item: EquipmentItem }) => (
+const ShopItem = ({ item, onBuy, canAfford }: { item: EquipmentItem | InventoryItem, onBuy: () => void, canAfford: boolean }) => (
     <div className="flex justify-between items-center p-2 rounded-md bg-background/50 hover:bg-background">
         <div>
             <p className="font-semibold">{item.nombre}</p>
-            <div className="flex flex-wrap gap-1 mt-1">
-                {Object.entries(item.stats).map(([stat, value]) => (
-                    <Badge key={stat} variant="secondary">{stat}: {value}</Badge>
-                ))}
-            </div>
+            {'stats' in item && (
+                <div className="flex flex-wrap gap-1 mt-1">
+                    {Object.entries(item.stats).map(([stat, value]) => (
+                        <Badge key={stat} variant="secondary">{stat}: {value}</Badge>
+                    ))}
+                </div>
+            )}
         </div>
         <div className="flex items-center gap-2">
-            <span className="font-bold text-lg text-yellow-400">100</span> 
-            <Button size="sm">Comprar</Button>
+            <span className="font-bold text-lg text-yellow-400 flex items-center gap-1">
+                <Coins className="size-4" /> {item.precioCompra}
+            </span> 
+            <Button size="sm" onClick={onBuy} disabled={!canAfford}>Comprar</Button>
         </div>
     </div>
 );
 
+const SellableItem = ({ item, onSell }: { item: EquipmentItem | InventoryItem, onSell: () => void }) => (
+     <div className="flex justify-between items-center p-2 rounded-md bg-background/50 hover:bg-background">
+        <div>
+            <p className="font-semibold">{item.nombre} {'cantidad' in item && `(x${item.cantidad})`}</p>
+            {'stats' in item && (
+                <div className="flex flex-wrap gap-1 mt-1">
+                    {Object.entries(item.stats).map(([stat, value]) => (
+                        <Badge key={stat} variant="secondary">{stat}: {value}</Badge>
+                    ))}
+                </div>
+            )}
+        </div>
+        <div className="flex items-center gap-2">
+            <span className="font-bold text-lg text-green-400 flex items-center gap-1">
+                 <Coins className="size-4" /> {item.precioVenta}
+            </span> 
+            <Button size="sm" variant="secondary" onClick={onSell} disabled={item.precioVenta === 0}>Vender</Button>
+        </div>
+    </div>
+)
 
-export function ShopHub({ personaje }: { personaje: Personaje }) {
+
+export function ShopHub({ personaje, updatePersonajeState }: { personaje: Personaje, updatePersonajeState: (updater: (p: Personaje) => Personaje) => void }) {
     const [searchTerm, setSearchTerm] = useState('');
+    const { toast } = useToast();
+
+    const handleBuy = (itemId: string) => {
+        const itemToBuy = findItemById(itemId);
+        if (!itemToBuy) return;
+
+        if (personaje.codex < itemToBuy.precioCompra) {
+            toast({ variant: 'destructive', title: 'Fondos Insuficientes', description: 'No tienes suficientes Codex para comprar este objeto.' });
+            return;
+        }
+
+        updatePersonajeState(p => {
+            const p_copy = JSON.parse(JSON.stringify(p));
+            p_copy.codex -= itemToBuy.precioCompra;
+
+            if ('stats' in itemToBuy) { // Es EquipmentItem
+                p_copy.inventario.equipamiento.push(itemToBuy);
+            } else { // Es InventoryItem
+                const category = itemToBuy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
+                const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemToBuy.id);
+                if (existing) {
+                    existing.cantidad += 1;
+                } else {
+                    p_copy.inventario[category].push({ ...itemToBuy, cantidad: 1 });
+                }
+            }
+            
+            toast({ title: 'Compra Exitosa', description: `Has comprado ${itemToBuy.nombre}.` });
+            return p_copy;
+        });
+    };
+
+    const handleSell = (itemToSell: EquipmentItem | InventoryItem, fromBunker: boolean = false) => {
+        if (itemToSell.precioVenta === 0) {
+            toast({ variant: 'destructive', title: 'Objeto no Vendible', description: 'Este objeto es demasiado importante para venderlo.' });
+            return;
+        }
+
+        updatePersonajeState(p => {
+            const p_copy = JSON.parse(JSON.stringify(p));
+            p_copy.codex += itemToSell.precioVenta;
+            
+            if ('stats' in itemToSell) { // EquipmentItem
+                const targetArray = fromBunker ? p_copy.inventario.otro : p_copy.inventario.equipamiento;
+                const itemIndex = targetArray.findIndex((i: EquipmentItem) => i.id === itemToSell.id);
+                if (itemIndex > -1) {
+                    targetArray.splice(itemIndex, 1);
+                }
+            } else { // InventoryItem
+                 const category = itemToSell.id.startsWith('consumable') ? 'consumibles' : 'materiales';
+                 const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemToSell.id);
+                 if (existing) {
+                     existing.cantidad -= 1;
+                     if (existing.cantidad <= 0) {
+                         p_copy.inventario[category] = p_copy.inventario[category].filter((i: InventoryItem) => i.id !== itemToSell.id);
+                     }
+                 }
+            }
+            
+            toast({ title: 'Venta Exitosa', description: `Has vendido ${itemToSell.nombre} por ${itemToSell.precioVenta} Codex.` });
+            return p_copy;
+        });
+    };
 
     const renderSubCategoryItems = (itemIds: string[]) => {
-        const items = itemIds.map(findItemById).filter((item): item is EquipmentItem => !!item);
+        const items = itemIds.map(findItemById).filter((item): item is EquipmentItem | InventoryItem => !!item);
         
         const filteredItems = items.filter(item => 
             item.nombre.toLowerCase().includes(searchTerm.toLowerCase())
@@ -55,10 +146,20 @@ export function ShopHub({ personaje }: { personaje: Personaje }) {
 
         return (
             <div className="space-y-2">
-                {filteredItems.map(item => <ShopItem key={item.id} item={item} />)}
+                {filteredItems.map(item => <ShopItem key={item.id} item={item} onBuy={() => handleBuy(item.id)} canAfford={personaje.codex >= item.precioCompra} />)}
             </div>
         );
     }
+
+    const allSellableItems = [
+        ...personaje.inventario.equipamiento,
+        ...personaje.inventario.otro,
+        ...personaje.inventario.consumibles,
+        ...personaje.inventario.materiales,
+    ].filter(item => item.precioVenta > 0);
+
+    const filteredSellableItems = allSellableItems.filter(item => item.nombre.toLowerCase().includes(searchTerm.toLowerCase()));
+
 
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full flex-grow flex flex-col">
@@ -90,8 +191,8 @@ export function ShopHub({ personaje }: { personaje: Personaje }) {
             <CardContent className="flex-grow min-h-0">
                  <Tabs defaultValue="comprar" className="w-full flex-grow flex flex-col">
                     <TabsList className="grid w-full grid-cols-2 bg-secondary/30 mb-4">
-                        <TabsTrigger value="comprar">Comprar</TabsTrigger>
-                        <TabsTrigger value="vender">Vender</TabsTrigger>
+                        <TabsTrigger value="comprar"><ShoppingCart className="mr-2"/>Comprar</TabsTrigger>
+                        <TabsTrigger value="vender"><HandCoins className="mr-2"/>Vender</TabsTrigger>
                     </TabsList>
                     <TabsContent value="comprar" className="flex-grow min-h-0">
                         <ScrollArea className="h-full pr-4">
@@ -116,8 +217,22 @@ export function ShopHub({ personaje }: { personaje: Personaje }) {
                             </Accordion>
                         </ScrollArea>
                     </TabsContent>
-                    <TabsContent value="vender">
-                        <p>Aquí podrás vender tus objetos.</p>
+                    <TabsContent value="vender" className="flex-grow min-h-0">
+                         <ScrollArea className="h-full pr-4">
+                            {filteredSellableItems.length > 0 ? (
+                                <div className="space-y-2">
+                                    {filteredSellableItems.map(item => (
+                                        <SellableItem 
+                                            key={item.id + ('stats' in item ? 'eq' : 'inv')} 
+                                            item={item} 
+                                            onSell={() => handleSell(item, 'stats' in item && personaje.inventario.otro.some(i => i.id === item.id))} 
+                                        />
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="text-sm text-muted-foreground text-center p-8">No tienes objetos vendibles o que coincidan con la búsqueda.</p>
+                            )}
+                        </ScrollArea>
                     </TabsContent>
                 </Tabs>
             </CardContent>

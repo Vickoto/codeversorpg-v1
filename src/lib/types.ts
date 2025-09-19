@@ -72,6 +72,8 @@ export type EquipmentItem = {
   type: 'cabeza' | 'pecho' | 'piernas' | 'pies' | 'arma' | 'escudo' | 'hombros' | 'guantes' | 'capa' | 'amuleto' | 'anillo' | 'aretes' | 'armaDosManos' | 'codex';
   class: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
   rarity: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
+  precioCompra: number;
+  precioVenta: number;
   icon?: string;
   cantidad?: number;
 };
@@ -81,6 +83,8 @@ export type InventoryItem = {
     nombre: string;
     descripcion: string;
     cantidad: number;
+    precioCompra: number;
+    precioVenta: number;
 };
 
 export type BattleResult = {

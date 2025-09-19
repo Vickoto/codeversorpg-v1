@@ -13,6 +13,8 @@ export const CODEX_DEL_NOVATO: EquipmentItem = {
     type: 'codex',
     class: 'any',
     rarity: 'common',
+    precioCompra: 0,
+    precioVenta: 0,
 };
 
 export const CODEX_DEL_GUERRERO: EquipmentItem = {
@@ -24,6 +26,8 @@ export const CODEX_DEL_GUERRERO: EquipmentItem = {
     type: 'codex',
     class: 'warrior',
     rarity: 'uncommon',
+    precioCompra: 0,
+    precioVenta: 0,
 };
 
 // Y así sucesivamente para las otras clases...

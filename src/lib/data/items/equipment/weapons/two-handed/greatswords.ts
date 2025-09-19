@@ -12,6 +12,8 @@ export const NOVICE_2H_SWORD: EquipmentItem = {
     type: 'armaDosManos',
     class: 'novice',
     rarity: 'common',
+    precioCompra: 200,
+    precioVenta: 50,
 };
 
 export const ALL_GREATSWORDS = [NOVICE_2H_SWORD];

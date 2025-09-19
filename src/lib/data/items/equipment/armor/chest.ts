@@ -13,6 +13,8 @@ export const STALWART_RECRUIT_ARMOR: EquipmentItem = {
   type: 'pecho',
   class: 'novice',
   rarity: 'common',
+  precioCompra: 250,
+  precioVenta: 62,
 };
 
 export const VANGUARD_RECRUIT_GARB: EquipmentItem = {
@@ -24,6 +26,8 @@ export const VANGUARD_RECRUIT_GARB: EquipmentItem = {
     type: 'pecho',
     class: 'novice',
     rarity: 'common',
+    precioCompra: 220,
+    precioVenta: 55,
 };
 
 

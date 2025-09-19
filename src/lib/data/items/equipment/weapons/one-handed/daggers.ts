@@ -13,6 +13,8 @@ export const NOVICE_DAGGER: EquipmentItem = {
     type: 'arma',
     class: 'novice',
     rarity: 'common',
+    precioCompra: 80,
+    precioVenta: 20,
 };
 
 export const ALL_DAGGERS = [NOVICE_DAGGER];

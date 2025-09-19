@@ -12,6 +12,8 @@ export const RECRUIT_PAULDRONS: EquipmentItem = {
     type: 'hombros',
     class: 'novice',
     rarity: 'common',
+    precioCompra: 120,
+    precioVenta: 30,
 };
 
 export const ALL_SHOULDERS_ARMOR = [RECRUIT_PAULDRONS];

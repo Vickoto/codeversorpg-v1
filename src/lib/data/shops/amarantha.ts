@@ -4,8 +4,9 @@
 
 import type { ShopInventory } from '@/lib/types';
 import { NoviceGear } from '@/lib/data/items/equipment';
+import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '../items/consumables';
+import { PIEL_LOBO } from '../items/materials';
 
-// Extraemos los IDs de todo el equipo de novato.
 const noviceGearIds = NoviceGear.map(item => item.id);
 
 export const AMARANTHA_INVENTORY_CHAPTER_1: ShopInventory = [
@@ -15,5 +16,16 @@ export const AMARANTHA_INVENTORY_CHAPTER_1: ShopInventory = [
             'Equipo de Novato': noviceGearIds,
         }
     },
-    // Aquí se añadirían futuras categorías como "Consumibles" o "Materiales".
+    {
+        category: 'Consumibles',
+        subCategories: {
+            'Pociones': [POCION_CURACION_PEQUENA.id, POCION_MANA_PEQUENA.id],
+        }
+    },
+    {
+        category: 'Materiales',
+        subCategories: {
+            'Drops de Monstruos': [PIEL_LOBO.id],
+        }
+    }
 ];

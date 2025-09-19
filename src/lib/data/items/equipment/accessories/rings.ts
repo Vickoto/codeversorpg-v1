@@ -12,6 +12,8 @@ export const RECRUIT_RING: EquipmentItem = {
     type: 'anillo',
     class: 'novice',
     rarity: 'common',
+    precioCompra: 120,
+    precioVenta: 30,
 };
 
 export const ALL_RINGS = [RECRUIT_RING];

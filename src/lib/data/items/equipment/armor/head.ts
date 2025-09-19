@@ -12,6 +12,8 @@ export const STALWART_RECRUIT_HELM: EquipmentItem = {
   type: 'cabeza',
   class: 'novice',
   rarity: 'common',
+  precioCompra: 150,
+  precioVenta: 37,
 };
 
 export const VANGUARD_RECRUIT_HOOD: EquipmentItem = {
@@ -23,6 +25,8 @@ export const VANGUARD_RECRUIT_HOOD: EquipmentItem = {
     type: 'cabeza',
     class: 'novice',
     rarity: 'common',
+    precioCompra: 130,
+    precioVenta: 32,
 };
 
 export const ALL_HEAD_ARMOR = [STALWART_RECRUIT_HELM, VANGUARD_RECRUIT_HOOD];
