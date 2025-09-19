@@ -9,7 +9,7 @@ import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
-import { getPlayerData, updatePlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
+import { getPlayerData, updatePlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
@@ -42,9 +42,37 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     handleSaveBuild,
     handleLoadBuild,
   } = useCharacterLogic(initialData, isTestMode);
+
+  const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
+    setPersonaje(p => {
+        if (!p && !updater(p)) return null;
+        const newState = updater(p);
+        if (newState) {
+            if (isTestMode) {
+                sessionStorage.setItem('trainingPersonaje', JSON.stringify(newState));
+            } else {
+                updatePlayerData(newState.userId, newState);
+            }
+        }
+        return newState;
+    });
+  }, [setPersonaje, isTestMode]);
   
+  const {
+    handleEquipItem,
+    handleUnequipItem,
+    handleDropNoviceGear,
+    handleDropNovicePack,
+    handleUseItem,
+    handleDeleteItem,
+    handleTurnInQuestItems,
+    handleAddCraftingMaterials,
+    handleBuyItem,
+    handleSellItem,
+  } = useInventoryLogic(updatePersonajeCallback);
+
   useEffect(() => {
-    if (user && !personaje) {
+    if (user && !initialData) {
         const loadInitialData = async () => {
             setIsInitialLoading(true);
             let playerData = await getPlayerData(user.uid);
@@ -67,36 +95,13 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
       setInitialData(null);
       setPersonaje(null);
     }
-  }, [user, initialView]);
+  }, [user, initialView, initialData]);
   
-  const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
-    setPersonaje(p => {
-        if (!p && !updater(p)) return null;
-        const newState = updater(p);
-        if (newState) {
-            if (isTestMode) {
-                sessionStorage.setItem('trainingPersonaje', JSON.stringify(newState));
-            } else {
-                updatePlayerData(newState.userId, newState);
-            }
-        }
-        return newState;
-    });
-  }, [setPersonaje, isTestMode]);
-
-  const {
-    handleEquipItem,
-    handleUnequipItem,
-    handleDropNoviceGear,
-    handleDropNovicePack,
-    handleUseItem,
-    handleDeleteItem,
-    handleTurnInQuestItems,
-    handleAddCraftingMaterials,
-    handleBuyItem,
-    handleSellItem,
-  } = useInventoryLogic(updatePersonajeCallback);
-
+  useEffect(() => {
+    if (personaje && !isTestMode) {
+      updatePlayerData(personaje.userId, personaje);
+    }
+  }, [personaje, isTestMode]);
 
   const handleIntroComplete = () => {
     if (personaje) {
@@ -146,7 +151,12 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
           case 'shop-test':
               return <ShopHub personaje={personaje} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} isTestMode={true} />;
           case 'crafting-test':
-              return <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} isTrainingMode={true} />;
+              return (
+                <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                    <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} isTrainingMode={true} />
+                    <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} isTrainingMode={true} />
+                </div>
+              );
           case 'hub':
                return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
           case 'battle':
