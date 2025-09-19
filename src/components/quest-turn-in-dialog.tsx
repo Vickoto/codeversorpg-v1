@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -113,7 +114,7 @@ export function QuestTurnInDialog({ personaje, onTurnIn, onAddTestItems, isTrain
                         Forjar la Llave del Capítulo 1
                     </Button>
                     {isTrainingMode && (
-                         <Button onClick={onAddTestItems} variant="secondary">Añadir Fragmentos (Prueba)</Button>
+                         <Button onClick={onAddTestItems} variant="secondary">Añadir Materiales de Prueba</Button>
                     )}
                 </CardFooter>
             </Card>

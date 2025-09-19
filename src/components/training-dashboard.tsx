@@ -69,7 +69,17 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     const [currentView, setCurrentView] = useState(initialView);
     const [travelSteps, setTravelSteps] = useState(0);
 
-    const [battleState, setBattleState] = useState(() => getInitialBattleState(ALL_PROLOGUE_MONSTERS[0]));
+    const [battleState, setBattleState] = useState(() => {
+        try {
+            const savedBattleData = sessionStorage.getItem('trainingBattleState');
+            if (savedBattleData) {
+                return JSON.parse(savedBattleData);
+            }
+        } catch (error) {
+            console.warn("Error al cargar estado de batalla, reiniciando:", error);
+        }
+        return getInitialBattleState(ALL_PROLOGUE_MONSTERS[0]);
+    });
 
     // 1. Character and Battle State Logic
     useEffect(() => {
@@ -91,16 +101,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 } catch (error) {
                     console.warn("Creando nueva máscara de personaje:", error);
                     setPersonaje(getEmptyTrainingPersonaje(playerData));
-                }
-
-                // Cargar estado de batalla
-                try {
-                    const savedBattleData = sessionStorage.getItem('trainingBattleState');
-                     if (savedBattleData && initialView === 'battle') {
-                        setBattleState(JSON.parse(savedBattleData));
-                    }
-                } catch(error) {
-                    console.warn("Error al cargar estado de batalla:", error);
                 }
 
                 // Cargar progreso de viaje
@@ -256,7 +256,16 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 if (!existing) p_copy.inventario.objetosClave.push(mat);
                 else if (existing.cantidad < mat.cantidad) existing.cantidad = mat.cantidad;
             });
-            notify({ title: 'Materiales de Prueba Añadidos', description: 'Fragmentos de medalla añadidos a tu inventario.' });
+            
+            const potion = {...POCION_CURACION_PEQUENA, cantidad: 10};
+            const existingPotion = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === potion.id);
+            if(existingPotion) {
+                existingPotion.cantidad += 10;
+            } else {
+                p_copy.inventario.consumibles.push(potion);
+            }
+
+            notify({ title: 'Materiales de Prueba Añadidos', description: 'Fragmentos de medalla y 10 pociones han sido añadidos a tu inventario.' });
             return p_copy;
         });
     }, [updatePersonajeState, notify]);
