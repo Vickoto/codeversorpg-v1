@@ -484,27 +484,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     tempPersonaje.statsDerivadas.energiaActual = calculatedStats.energiaMax;
     tempPersonaje.statsDerivadas.manaActual = calculatedStats.manaMax;
     
-    // Maniquí de Botín
-    const lootPinata: Enemy = {
-      id: 'loot-pinata-01',
-      name: 'Maniquí de Botín',
-      enemyType: 'Maniquí de Botín',
-      enemyMood: 'Inerte',
-      specialCharacteristics: ['Suelta mucho botín al ser derrotado.'],
-      suggestedStrategy: 'Golpéalo hasta que se rompa.',
-      hp: 100, maxHp: 100,
-      avatarUrl: `https://picsum.photos/seed/loot-pinata/400/400`,
-      imageHint: "training dummy",
-      battleRewards: {
-          xpGained: 10,
-          codexGained: 5,
-          loot: [
-              ...JSON.parse(JSON.stringify(NoviceGear)),
-              { ...POCION_CURACION_PEQUENA, cantidad: 5 },
-              { ...PIEL_LOBO, cantidad: 3 },
-          ]
-      }
-    };
+    const lootPinata: Enemy = SYNTAX_SLIME_KING;
 
     const newBattleState = {
         enemy: lootPinata,
@@ -523,7 +503,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         const savedBattleState = sessionStorage.getItem('trainingBattleState');
         if (savedBattleState) {
             const parsedState = JSON.parse(savedBattleState);
-             // Si la batalla anterior terminó, iniciar una nueva
             if (parsedState.winner) {
                 setupTrainingBattle();
             } else {
@@ -537,13 +516,13 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             setupTrainingBattle();
         }
     } else if (view === 'crafting-test') {
-        if(personaje) {
+        if(personaje && !personaje.inventario.materiales.some(m => m.id === NUCLEO_GOLEM.id)) {
             updatePersonajeState(p => {
                 let p_copy = { ...p };
-                // Ensure materials are present for testing
                 const requiredMaterials = [
                     { ...NUCLEO_GOLEM, cantidad: 5 },
-                    { ...FRAGMENTO_ALMA_ACERO, cantidad: 1 }
+                    { ...FRAGMENTO_ALMA_ACERO, cantidad: 1 },
+                    { ...PIEL_LOBO, cantidad: 10 } 
                 ];
                 requiredMaterials.forEach(mat => {
                     const existing = p_copy.inventario.materiales.find(i => i.id === mat.id);
@@ -897,7 +876,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 />
             );
         case 'crafting-test':
-            return <QuestTurnInDialog personaje={activePersonaje} onTurnIn={handleTurnInQuestItems} />
+            return (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
+                    <QuestTurnInDialog personaje={activePersonaje} onTurnIn={handleTurnInQuestItems} />
+                    <InventoryHub personaje={activePersonaje} onDropNovicePack={() => {}} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} />
+                </div>
+            )
         default:
             return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
     }
