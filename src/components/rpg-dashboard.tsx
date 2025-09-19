@@ -6,11 +6,14 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Personaje } from '@/lib/types';
+import type { Personaje, Zone, Enemy } from '@/lib/types';
 import { useAuth } from './auth-provider';
 import { getPlayerData, updatePlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { ZONE_DEBUGGING_FIELDS } from '@/lib/data/zones/prologue/zone_debugging_fields';
+import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters/prologue';
+
 
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
@@ -24,18 +27,23 @@ import { ShopHub } from './shop-hub';
 import { GameIntroduction } from './game-introduction';
 import { WelcomeGuide } from './welcome-guide';
 import { DialogueSystem } from './dialogue-system';
+import { TravelSystem } from './travel-system';
+import { BattleArena } from './battle-arena';
 
 
 type RpgDashboardProps = {
-    view: 'character' | 'equipment' | 'hub' | 'inventory' | 'shop' | 'dialogue';
+    view: 'character' | 'equipment' | 'hub' | 'inventory' | 'shop' | 'dialogue' | 'travel' | 'battle';
 }
 
 export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   const { user } = useAuth();
+  const [currentView, setCurrentView] = useState(initialView);
   const [initialData, setInitialData] = useState<Personaje | null>(null);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
+  const [activeZone, setActiveZone] = useState<Zone | null>(null);
+  const [activeEnemy, setActiveEnemy] = useState<Enemy | null>(null);
   
   const {
     personaje,
@@ -105,6 +113,14 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     setShowWelcomeGuide(false);
   };
 
+  const handleEncounter = (enemyId: string) => {
+    const enemyData = ALL_PROLOGUE_MONSTERS.find(m => m.id === enemyId);
+    if (enemyData) {
+        setActiveEnemy({ ...enemyData, hp: enemyData.maxHp });
+        setCurrentView('battle');
+    }
+  };
+
   const handleNameChange = (newName: string) => updatePersonajeCallback(p => p ? ({ ...p, nombre: newName }) : null);
   const handleApodoChange = (newApodo: string) => updatePersonajeCallback(p => p ? ({ ...p, apodo: newApodo }) : null);
   const handleAvatarChange = (newUrl: string) => updatePersonajeCallback(p => p ? ({ ...p, avatarUrl: newUrl }) : null);
@@ -133,6 +149,13 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
               return <DialogueSystem />;
           case 'hub':
                return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
+          case 'travel':
+                // Por ahora, forzamos la carga de la primera zona.
+                // En el futuro, esto sería dinámico.
+                return <TravelSystem personaje={personaje} zone={ZONE_DEBUGGING_FIELDS} onEncounter={handleEncounter} />;
+          case 'battle':
+            // Esta vista de batalla es para el modo real. Aún no se usa.
+            return <BattleArena personaje={personaje} enemy={activeEnemy} battleLog={[]} winner={null} isPlayerTurn={true} handlePlayerAttack={()=>{}} handlePlayerDefend={()=>{}} handleRestartBattle={()=>{}} />;
            default:
               return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
       }
@@ -153,7 +176,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
         <>
           <Header personaje={personaje} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} />
           <main className="container mx-auto p-4 md:p-8 flex-grow flex items-center justify-center">
-            {renderView(initialView)}
+            {renderView(currentView)}
           </main>
         </>
       </motion.div>

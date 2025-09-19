@@ -4,5 +4,5 @@
 import { TrainingDashboard } from '@/components/training-dashboard';
 
 export default function TrainingPage() {
-  return <TrainingDashboard view="battle" />;
+  return <TrainingDashboard view="travel" />;
 }

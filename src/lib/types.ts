@@ -43,6 +43,15 @@ export interface Enemy {
   battleRewards?: BattleRewards;
 }
 
+export type Zone = {
+    id: string;
+    nombre: string;
+    descripcion: string;
+    stepsRequired: number;
+    monsters: Enemy[];
+    boss: Enemy;
+}
+
 export type NPC = {
     id: string;
     name: string;

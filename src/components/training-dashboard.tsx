@@ -7,7 +7,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import type { Personaje, Enemy, BattleLogEntry, BattleResult, EquipmentItem, InventoryItem, EquipmentBonuses } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, BattleResult, EquipmentItem, InventoryItem, EquipmentBonuses, Zone } from '@/lib/types';
 import { useAuth } from './auth-provider';
 import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
@@ -17,7 +17,8 @@ import { LOGROS } from '@/lib/data/logros/logros';
 import { NoviceGear, CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
 import { HIERBA_COMUN, PIEL_LOBO, NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items';
-import { SYNTAX_SLIME_KING } from '@/lib/data/monsters';
+import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters/prologue';
+import { ZONE_DEBUGGING_FIELDS } from '@/lib/data/zones/prologue/zone_debugging_fields';
 
 import { Header } from './header';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
@@ -25,6 +26,7 @@ import { InventoryHub } from './inventory-hub';
 import { ShopHub } from './shop-hub';
 import { BattleArena } from './battle-arena';
 import { EquipmentHub } from './equipment-hub';
+import { TravelSystem } from './travel-system';
 
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
@@ -36,12 +38,11 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     };
 };
 
-const getInitialBattleState = () => {
-    const lootPinata: Enemy = { ...SYNTAX_SLIME_KING };
+const getInitialBattleState = (enemy: Enemy) => {
     return {
-        enemy: { ...lootPinata, hp: lootPinata.maxHp },
+        enemy: { ...enemy, hp: enemy.maxHp },
         winner: null,
-        battleLog: [{ id: crypto.randomUUID(), message: `¡Has invocado un ${lootPinata.name}!` }],
+        battleLog: [{ id: crypto.randomUUID(), message: `¡Has invocado un ${enemy.name}!` }],
         isPlayerTurn: true,
     };
 };
@@ -49,14 +50,15 @@ const getInitialBattleState = () => {
 
 // --- The Self-Contained Training Dashboard ---
 
-export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' }) {
+export function TrainingDashboard({ view: initialView }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' | 'travel' }) {
     const { user } = useAuth();
     const { notify } = useNotification();
     
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [currentView, setCurrentView] = useState(initialView);
 
-    // 1. Character Logic Hook (local to this component)
+    // 1. Character Logic
     useEffect(() => {
         if (user && !personaje) {
             getPlayerData(user.uid).then(playerData => {
@@ -69,7 +71,6 @@ export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test
                     const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
                     if (savedTrainingData) {
                         const parsedData = JSON.parse(savedTrainingData);
-                        // Detectar y purgar máscaras corruptas sin el prefijo correcto
                         if (parsedData.nombre?.startsWith('[MÁSCARA]')) {
                             trainingPersonaje = parsedData;
                         } else {
@@ -81,10 +82,9 @@ export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test
                 } catch (error) {
                     console.warn(error);
                     trainingPersonaje = getEmptyTrainingPersonaje(playerData);
-                    sessionStorage.setItem('trainingPersonaje', JSON.stringify(trainingPersonaje));
                 }
 
-                // Restaurar salud al iniciar la simulación
+                // Restaurar salud al iniciar CUALQUIER simulación
                 trainingPersonaje.statsDerivadas.hpActual = trainingPersonaje.statsDerivadas.hpMax;
 
                 setPersonaje(trainingPersonaje);
@@ -105,7 +105,7 @@ export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test
     }, [personaje]);
 
 
-    // 2. Inventory Logic Hook (local to this component)
+    // 2. Inventory Logic
     const updatePersonajeState = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
         setPersonaje(updater);
     }, []);
@@ -123,7 +123,6 @@ export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test
 
             const rewardItemCopy = JSON.parse(JSON.stringify(rewardItem));
             
-            // Auto-equip logic
             let newEquipo = { ...p_copy.equipo };
             const newInventory = [...p_copy.inventario.equipamiento];
             if (newEquipo.codex) newInventory.push(newEquipo.codex);
@@ -277,8 +276,8 @@ export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test
     }, [updatePersonajeState, notify]);
 
 
-    // 3. Battle Logic (local to this component)
-    const [battleState, setBattleState] = useState(() => getInitialBattleState());
+    // 3. Battle Logic
+    const [battleState, setBattleState] = useState(() => getInitialBattleState(ALL_PROLOGUE_MONSTERS[0]));
     
     const addBattleLog = useCallback((message: string) => {
         setBattleState(prev => ({ ...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog] }));
@@ -332,13 +331,16 @@ export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test
     }, [battleState, addBattleLog]);
 
     const handleRestartBattle = useCallback(() => {
-        updatePersonajeState(p => {
-             if(!p) return null;
-             const restoredStats = { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax };
-             return { ...p, statsDerivadas: restoredStats };
-        });
-        setBattleState(getInitialBattleState());
-    }, [updatePersonajeState]);
+        setBattleState(getInitialBattleState(battleState.enemy));
+    }, [battleState.enemy]);
+
+    const handleEncounter = (enemyId: string) => {
+        const enemyData = ALL_PROLOGUE_MONSTERS.find(m => m.id === enemyId);
+        if (enemyData) {
+            setBattleState(getInitialBattleState(enemyData));
+            setCurrentView('battle');
+        }
+    };
 
     useEffect(() => {
         if (battleState.isPlayerTurn === false && battleState.winner === null && battleState.enemy && personaje) {
@@ -373,7 +375,7 @@ export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test
     
     // The render logic
     const renderView = () => {
-        switch (view) {
+        switch (currentView) {
             case 'crafting-test':
                 return (
                     <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
@@ -398,6 +400,8 @@ export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test
                 return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={true} />;
             case 'inventory':
                 return <InventoryHub personaje={personaje} isTrainingMode={true} />;
+            case 'travel':
+                return <TravelSystem personaje={personaje} zone={ZONE_DEBUGGING_FIELDS} onEncounter={handleEncounter} />;
             default:
                 return null;
         }
@@ -406,7 +410,7 @@ export function TrainingDashboard({ view }: { view: 'crafting-test' | 'shop-test
     return (
         <>
             <Header personaje={personaje} onNameChange={()=>{}} onApodoChange={()=>{}} onAvatarChange={()=>{}} onBannerChange={()=>{}} isTrainingMode={true} />
-            <main className="container mx-auto p-4 md:p-8 flex-grow flex">
+            <main className="container mx-auto p-4 md:p-8 flex-grow flex items-center justify-center">
                 {renderView()}
             </main>
         </>
