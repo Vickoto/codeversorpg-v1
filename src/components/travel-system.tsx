@@ -2,71 +2,20 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
 import type { Personaje, Zone } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
 import { Footprints, Forward, Swords, Skull } from 'lucide-react';
 import { Progress } from './ui/progress';
-import { useNotification } from '@/hooks/useNotification';
-import { useRouter } from 'next/navigation';
 
 type TravelSystemProps = {
     personaje: Personaje;
     zone: Zone;
-    onEncounter: (enemyId: string) => void;
+    steps: number;
+    onAdvance: () => void;
 };
 
-export function TravelSystem({ personaje, zone, onEncounter }: TravelSystemProps) {
-    const [steps, setSteps] = useState(0);
-    const { notify } = useNotification();
-    const router = useRouter();
-
-    useEffect(() => {
-        const savedProgress = sessionStorage.getItem('travelProgress');
-        if (savedProgress) {
-            const progress = JSON.parse(savedProgress);
-            if (progress.zoneId === zone.id) {
-                setSteps(progress.steps);
-            }
-        }
-    }, [zone.id]);
-
-    useEffect(() => {
-        const progress = { zoneId: zone.id, steps };
-        sessionStorage.setItem('travelProgress', JSON.stringify(progress));
-    }, [steps, zone.id]);
-
-    const handleAdvance = () => {
-        const diceRoll = Math.floor(Math.random() * 3) + 1;
-        const bonusSteps = personaje.statsDerivadas.pasos > 1 ? personaje.statsDerivadas.pasos -1 : 0;
-        const totalSteps = diceRoll + bonusSteps;
-        const newTotal = steps + totalSteps;
-
-        notify({
-            title: "Tirada de Avance",
-            description: `Has sacado un ${diceRoll} ${bonusSteps > 0 ? `+ ${bonusSteps} de bono` : ''}. Avanzas ${totalSteps} pasos.`,
-        });
-
-        if (newTotal >= zone.stepsRequired) {
-            setSteps(zone.stepsRequired);
-            notify({
-                title: "¡Destino Alcanzado!",
-                description: `Has cruzado los ${zone.nombre}. ¡Prepárate para el desafío final!`,
-            });
-            setTimeout(() => onEncounter(zone.boss.id), 1000);
-        } else {
-            setSteps(newTotal);
-             notify({
-                title: "¡Amenaza a la Vista!",
-                description: `Un monstruo te corta el paso.`,
-                variant: 'destructive',
-            });
-            const randomMonster = zone.monsters[Math.floor(Math.random() * zone.monsters.length)];
-            setTimeout(() => onEncounter(randomMonster.id), 1000);
-        }
-    };
-    
+export function TravelSystem({ personaje, zone, steps, onAdvance }: TravelSystemProps) {
     const progressPercentage = (steps / zone.stepsRequired) * 100;
 
     return (
@@ -105,7 +54,7 @@ export function TravelSystem({ personaje, zone, onEncounter }: TravelSystemProps
                 </div>
             </CardContent>
             <CardFooter>
-                <Button className="w-full" onClick={handleAdvance}>
+                <Button className="w-full" onClick={onAdvance}>
                     <Forward className="mr-2" />
                     Avanzar
                 </Button>

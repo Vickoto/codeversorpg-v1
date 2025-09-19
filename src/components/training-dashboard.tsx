@@ -58,6 +58,7 @@ export function TrainingDashboard({ view: initialView }: { view: 'crafting-test'
     const [isLoading, setIsLoading] = useState(true);
     const [currentView, setCurrentView] = useState(initialView);
     const [activeZone, setActiveZone] = useState<Zone | null>(ZONE_DEBUGGING_FIELDS);
+    const [travelSteps, setTravelSteps] = useState(0);
 
     // 1. Character Logic
     useEffect(() => {
@@ -89,16 +90,33 @@ export function TrainingDashboard({ view: initialView }: { view: 'crafting-test'
                 trainingPersonaje.statsDerivadas.hpActual = trainingPersonaje.statsDerivadas.hpMax;
 
                 setPersonaje(trainingPersonaje);
+
+                 // Cargar progreso de viaje
+                const savedTravelProgress = sessionStorage.getItem('travelProgress');
+                if (savedTravelProgress && activeZone) {
+                    const progress = JSON.parse(savedTravelProgress);
+                    if (progress.zoneId === activeZone.id) {
+                        setTravelSteps(progress.steps);
+                    }
+                }
+
                 setIsLoading(false);
             });
         }
-    }, [user, personaje]);
+    }, [user, personaje, activeZone]);
 
     useEffect(() => {
         if (personaje) {
             sessionStorage.setItem('trainingPersonaje', JSON.stringify(personaje));
         }
     }, [personaje]);
+
+    useEffect(() => {
+        if (activeZone) {
+            const progress = { zoneId: activeZone.id, steps: travelSteps };
+            sessionStorage.setItem('travelProgress', JSON.stringify(progress));
+        }
+    }, [travelSteps, activeZone]);
 
     const equipmentBonuses = useMemo(() => {
         if (!personaje) return {} as EquipmentBonuses;
@@ -347,6 +365,38 @@ export function TrainingDashboard({ view: initialView }: { view: 'crafting-test'
         }
     };
 
+    const handleAdvance = () => {
+        if (!personaje || !activeZone) return;
+    
+        const diceRoll = Math.floor(Math.random() * 3) + 1;
+        const bonusSteps = personaje.statsDerivadas.pasos > 1 ? personaje.statsDerivadas.pasos - 1 : 0;
+        const totalSteps = diceRoll + bonusSteps;
+        const newTotal = travelSteps + totalSteps;
+    
+        notify({
+            title: "Tirada de Avance",
+            description: `Has sacado un ${diceRoll} ${bonusSteps > 0 ? `+ ${bonusSteps} de bono` : ''}. Avanzas ${totalSteps} pasos.`,
+        });
+    
+        if (newTotal >= activeZone.stepsRequired) {
+            setTravelSteps(activeZone.stepsRequired);
+            notify({
+                title: "¡Destino Alcanzado!",
+                description: `Has cruzado los ${activeZone.nombre}. ¡Prepárate para el desafío final!`,
+            });
+            setTimeout(() => handleEncounter(activeZone.boss.id), 1000);
+        } else {
+            setTravelSteps(newTotal);
+            notify({
+                title: "¡Amenaza a la Vista!",
+                description: `Un monstruo te corta el paso.`,
+                variant: 'destructive',
+            });
+            const randomMonster = activeZone.monsters[Math.floor(Math.random() * activeZone.monsters.length)];
+            setTimeout(() => handleEncounter(randomMonster.id), 1000);
+        }
+    };
+
     useEffect(() => {
         if (battleState.isPlayerTurn === false && battleState.winner === null && battleState.enemy && personaje) {
             const timeout = setTimeout(() => {
@@ -408,7 +458,12 @@ export function TrainingDashboard({ view: initialView }: { view: 'crafting-test'
                 return <InventoryHub personaje={personaje} isTrainingMode={true} />;
             case 'travel':
                 if (!activeZone) return <div>Zona no encontrada.</div>;
-                return <TravelSystem personaje={personaje} zone={activeZone} onEncounter={handleEncounter} />;
+                return <TravelSystem 
+                            personaje={personaje} 
+                            zone={activeZone} 
+                            steps={travelSteps}
+                            onAdvance={handleAdvance}
+                        />;
             default:
                 return null;
         }
