@@ -37,23 +37,17 @@ export function useCharacterLogic(
     user: any | null
 ) {
     const [personaje, setPersonaje] = useState<Personaje | null>(initialPersonaje);
-    const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
-    const { toast } = useToast();
-
-    // Carga los datos iniciales cuando el personaje base está listo.
-    useEffect(() => {
-        if (initialPersonaje) {
-            setPersonaje(initialPersonaje);
-            if (isTrainingMode) {
-                const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
-                if (savedTrainingData) {
-                    setTrainingPersonaje(JSON.parse(savedTrainingData));
-                } else {
-                    setTrainingPersonaje(getEmptyTrainingPersonaje(initialPersonaje));
-                }
+    const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(() => {
+        if (isTrainingMode && initialPersonaje) {
+             const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
+            if (savedTrainingData) {
+                return JSON.parse(savedTrainingData);
             }
+            return getEmptyTrainingPersonaje(initialPersonaje);
         }
-    }, [initialPersonaje, isTrainingMode]);
+        return null;
+    });
+    const { toast } = useToast();
     
     const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
 
