@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -23,7 +22,7 @@ import { ShopHub } from './shop-hub';
 
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'merchant-test' | 'shop';
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'merchant-test';
 }
 
 const RealModeDashboard = ({ view, initialPersonaje }: { view: RpgDashboardProps['view'], initialPersonaje: Personaje }) => {
@@ -66,8 +65,6 @@ const RealModeDashboard = ({ view, initialPersonaje }: { view: RpgDashboardProps
                 return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} />;
             case 'hub':
                  return <GameHub onOpenGuide={() => {}} />;
-            case 'shop':
-                return <ShopHub personaje={personaje} updatePersonajeState={updatePersonajeState} isTrainingMode={false} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
              default:
                 return <GameHub onOpenGuide={() => {}} />;
         }
@@ -186,11 +183,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             playerData = getBaseInitialPersonaje(user.uid, user.displayName);
             await updatePlayerData(user.uid, playerData);
             setShowIntro(true);
-        } else {
-            if (playerData.codex < 300) {
-                playerData.codex = 300;
-                await updatePlayerData(user.uid, playerData);
-            }
         }
         
         if (!playerData.haVistoIntro) {
@@ -262,4 +254,3 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </>
   );
 }
-

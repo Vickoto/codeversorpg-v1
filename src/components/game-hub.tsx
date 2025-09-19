@@ -69,7 +69,7 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                 </Link>
 
                 <Link href="/merchant-test" passHref>
-                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-blue-400 transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
                             <ShoppingCart className="size-16 text-blue-400 mb-4" />
                             <CardTitle className="text-3xl">Tienda (Simulación)</CardTitle>
@@ -79,21 +79,6 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                         </CardHeader>
                         <CardContent className="flex-grow flex items-end justify-center">
                              <p className="text-center text-blue-400 font-bold">Visitar Tienda</p>
-                        </CardContent>
-                    </Card>
-                </Link>
-
-                 <Link href="/shop" passHref>
-                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-green-400 transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
-                        <CardHeader className="items-center text-center">
-                            <ShoppingCart className="size-16 text-green-400 mb-4" />
-                            <CardTitle className="text-3xl">Tienda (Real)</CardTitle>
-                            <CardDescription className="text-base">
-                                El mercado real. Tus transacciones son permanentes y afectarán a tu personaje.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="flex-grow flex items-end justify-center">
-                             <p className="text-center text-green-400 font-bold">Entrar al Mercado</p>
                         </CardContent>
                     </Card>
                 </Link>
