@@ -20,9 +20,11 @@ import { HIERBA_COMUN, PIEL_LOBO } from '@/lib/data/items/materials';
 import { GameIntroduction } from './game-introduction';
 import { AnimatePresence, motion } from 'framer-motion';
 import { WelcomeGuide } from './welcome-guide';
-import { NoviceGear, NOVICE_DAGGER } from '@/lib/data/items/equipment';
+import { NoviceGear, NOVICE_DAGGER, CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment';
 import { useRouter } from 'next/navigation';
 import { SYNTAX_SLIME_KING } from '@/lib/data/monsters';
+import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
+import { QuestTurnInDialog } from './quest-turn-in-dialog';
 
 const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseAtributos = {
@@ -169,7 +171,7 @@ const sanitizeAndCleanupInventory = (playerData: Personaje): { sanitizedData: Pe
 };
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment';
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test';
 }
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
@@ -534,6 +536,26 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         } else {
             setupTrainingBattle();
         }
+    } else if (view === 'crafting-test') {
+        if(personaje) {
+            updatePersonajeState(p => {
+                let p_copy = { ...p };
+                // Ensure materials are present for testing
+                const requiredMaterials = [
+                    { ...NUCLEO_GOLEM, cantidad: 5 },
+                    { ...FRAGMENTO_ALMA_ACERO, cantidad: 1 }
+                ];
+                requiredMaterials.forEach(mat => {
+                    const existing = p_copy.inventario.materiales.find(i => i.id === mat.id);
+                    if (existing) {
+                        existing.cantidad = Math.max(existing.cantidad, mat.cantidad);
+                    } else {
+                        p_copy.inventario.materiales.push(mat);
+                    }
+                });
+                return p_copy;
+            });
+        }
     } else if (isTrainingMode) {
         const savedPersonaje = sessionStorage.getItem('trainingPersonaje');
         if (savedPersonaje) {
@@ -542,7 +564,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
              if(personaje) setTrainingPersonaje(getEmptyTrainingPersonaje(personaje));
         }
     }
-  }, [view, personaje, isTrainingMode, setupTrainingBattle, updateAndRecalculate]);
+  }, [view, personaje, isTrainingMode, setupTrainingBattle, updateAndRecalculate, updatePersonajeState]);
   
   useEffect(() => {
     if (isTrainingMode && trainingPersonaje) {
@@ -797,6 +819,31 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         };
     });
   };
+
+  const handleTurnInQuestItems = (itemsToTurnIn: { id: string, cantidad: number }[], rewardItem: EquipmentItem) => {
+    updatePersonajeState(p => {
+        let p_copy = { ...p };
+        
+        for (const itemToTurnIn of itemsToTurnIn) {
+            const existingMaterial = p_copy.inventario.materiales.find(i => i.id === itemToTurnIn.id);
+            if (existingMaterial) {
+                existingMaterial.cantidad -= itemToTurnIn.cantidad;
+            }
+        }
+        
+        p_copy.inventario.materiales = p_copy.inventario.materiales.filter(i => i.cantidad > 0);
+        
+        const rewardItemCopy = JSON.parse(JSON.stringify(rewardItem));
+        p_copy.inventario.equipamiento.push(rewardItemCopy);
+
+        toast({
+            title: "¡Misión Completada!",
+            description: `Has entregado los materiales y recibido: ${rewardItem.nombre}.`
+        });
+
+        return p_copy;
+    });
+};
   
   if (isLoading || !activePersonaje) {
      return (
@@ -849,6 +896,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                   isTrainingMode={isTrainingMode}
                 />
             );
+        case 'crafting-test':
+            return <QuestTurnInDialog personaje={activePersonaje} onTurnIn={handleTurnInQuestItems} />
         default:
             return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
     }

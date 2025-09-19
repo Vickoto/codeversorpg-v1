@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Swords, BookHeart, MessageCircle, HelpCircle } from 'lucide-react';
+import { Swords, BookHeart, MessageCircle, HelpCircle, Hammer } from 'lucide-react';
 import { Button } from './ui/button';
 
 export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
@@ -22,7 +22,7 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
             </div>
             
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
                 <Link href="/training" passHref>
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
@@ -53,18 +53,20 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                     </Card>
                 </Link>
                 
-                 <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
-                    <CardHeader className="items-center text-center">
-                        <MessageCircle className="size-16 text-primary mb-4" />
-                        <CardTitle className="text-3xl">Gremio de Aventureros</CardTitle>
-                        <CardDescription className="text-base">
-                            Acepta misiones, sube de rango y comercia con otros aventureros.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-grow flex items-end justify-center">
-                         <p className="text-center text-muted-foreground font-bold">En Desarrollo</p>
-                    </CardContent>
-                </Card>
+                 <Link href="/crafting-test" passHref>
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
+                        <CardHeader className="items-center text-center">
+                            <Hammer className="size-16 text-primary mb-4" />
+                            <CardTitle className="text-3xl">Prueba de Forja</CardTitle>
+                            <CardDescription className="text-base">
+                                Prueba la entrega de objetos de misión para forjar el Codex del Guerrero.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex-grow flex items-end justify-center">
+                             <p className="text-center text-primary font-bold">Probar Forja</p>
+                        </CardContent>
+                    </Card>
+                </Link>
             </div>
         </div>
     );
