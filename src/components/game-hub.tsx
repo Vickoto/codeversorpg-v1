@@ -42,9 +42,9 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
                             <BookHeart className="size-16 text-primary mb-4" />
-                            <CardTitle className="text-3xl">Modo Historia</CardTitle>
+                            <CardTitle className="text-3xl">Prólogo de la Aventura</CardTitle>
                             <CardDescription className="text-base">
-                                Embárcate en una aventura épica para salvar el Codeverso.
+                                Comienza tu viaje y responde a la llamada de la Princesa Elara.
                             </CardDescription>
                         </CardHeader>
                          <CardContent className="flex-grow flex items-end justify-center">
@@ -56,13 +56,13 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                  <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                     <CardHeader className="items-center text-center">
                         <MessageCircle className="size-16 text-primary mb-4" />
-                        <CardTitle className="text-3xl">Sala de Diálogos</CardTitle>
+                        <CardTitle className="text-3xl">Gremio de Aventureros</CardTitle>
                         <CardDescription className="text-base">
-                            Interactúa con los personajes y da forma a la historia del Codeverso.
+                            Acepta misiones, sube de rango y comercia con otros aventureros.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex-grow flex items-end justify-center">
-                         <p className="text-center text-primary font-bold">En Desarrollo</p>
+                         <p className="text-center text-muted-foreground font-bold">En Desarrollo</p>
                     </CardContent>
                 </Card>
             </div>
