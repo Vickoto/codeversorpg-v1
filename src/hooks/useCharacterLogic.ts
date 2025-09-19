@@ -35,7 +35,16 @@ export function useCharacterLogic(
                 try {
                     const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
                     if (savedTrainingData) {
-                        setPersonaje(JSON.parse(savedTrainingData));
+                        const parsedData = JSON.parse(savedTrainingData);
+                        // Protocolo de Purga: si la máscara no tiene el nombre correcto, se considera corrupta.
+                        if (parsedData.nombre?.startsWith('[MÁSCARA]')) {
+                             setPersonaje(parsedData);
+                        } else {
+                            // Purga la data corrupta y crea una nueva.
+                            const emptyTrainingPersonaje = getEmptyTrainingPersonaje(initialData);
+                            sessionStorage.setItem('trainingPersonaje', JSON.stringify(emptyTrainingPersonaje));
+                            setPersonaje(emptyTrainingPersonaje);
+                        }
                     } else {
                         const emptyTrainingPersonaje = getEmptyTrainingPersonaje(initialData);
                         sessionStorage.setItem('trainingPersonaje', JSON.stringify(emptyTrainingPersonaje));
@@ -43,11 +52,14 @@ export function useCharacterLogic(
                     }
                 } catch (error) {
                     console.error("Failed to access sessionStorage or parse training data:", error);
-                    setPersonaje(getEmptyTrainingPersonaje(initialData));
+                    const emptyTrainingPersonaje = getEmptyTrainingPersonaje(initialData);
+                    setPersonaje(emptyTrainingPersonaje);
                 }
             } else {
                 setPersonaje(initialData);
             }
+        } else if (!isTestMode) {
+            setPersonaje(null);
         }
     }, [initialData, isTestMode]);
 
