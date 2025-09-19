@@ -44,10 +44,12 @@ export function useBattleLogic(
     const savedState = typeof window !== 'undefined' ? sessionStorage.getItem('trainingBattleState') : null;
     if (savedState) {
         const parsed = JSON.parse(savedState);
-        if (parsed.winner) { // Si la batalla anterior terminó, empezamos una nueva
+        // Si la batalla anterior terminó, empezamos una nueva.
+        // También verificamos si el personaje inicial está disponible para crear el nuevo estado.
+        if (parsed.winner && initialPersonaje) {
             return getInitialBattleState(initialPersonaje);
         }
-        return parsed; // Si no, reanudamos
+        return parsed;
     }
     return getInitialBattleState(initialPersonaje);
   });
@@ -55,7 +57,8 @@ export function useBattleLogic(
   const { enemy, battleLog, winner, isPlayerTurn, personaje } = battleState;
   
   useEffect(() => {
-    // Si no hay personaje en el estado, es que estamos esperando al inicial
+    // Si no hay personaje en el estado de batalla, pero el personaje inicial ya está listo,
+    // es hora de inicializar el estado de la batalla.
     if (!personaje && initialPersonaje) {
         setBattleState(getInitialBattleState(initialPersonaje));
     }
@@ -123,7 +126,6 @@ export function useBattleLogic(
 
             if (!hasAchievement) p_copy.logros = [...p_copy.logros, LOGROS.PRIMERA_VICTORIA.id];
             
-            // Al ganar, las recompensas se aplican al personaje real
             if (xpGained > 0 || codexGained > 0) toast({ title: "Recompensas Obtenidas", description: `+${xpGained} XP | +${codexGained} Codex` });
             loot.forEach(item => toast({ title: "Botín Encontrado", description: `Has obtenido: ${item.nombre}` }));
             if(leveledUp) toast({ title: "¡Has Subido de Nivel!", description: `Alcanzaste el Nivel ${p_copy.nivel}.` });
@@ -199,7 +201,7 @@ export function useBattleLogic(
             return {
                 ...prev,
                 personaje: newPersonajeState,
-                isPlayerTurn: true // Devuelve el control al jugador
+                isPlayerTurn: true
             };
         });
 

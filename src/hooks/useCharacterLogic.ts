@@ -1,5 +1,3 @@
-
-
 /**
  * @fileOverview Este hook encapsula toda la lógica de estado del personaje.
  */
@@ -7,18 +5,14 @@
 'use client';
 
 import { useState, useCallback, useEffect, useMemo } from 'react';
-import type { Personaje, EquipmentBonuses } from '@/lib/types';
+import type { Personaje, EquipmentBonuses, AttributeBuildPreset } from '@/lib/types';
 import { updatePlayerData } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
 import { getInitialPersonaje } from '@/components/rpg-dashboard';
 import { useToast } from './use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
 
-const getEmptyTrainingPersonaje = (basePersonaje: Personaje | null): Personaje => {
-    if (!basePersonaje) {
-        // Devuelve un personaje por defecto si el base no está disponible todavía
-        return getInitialPersonaje('training-user', 'Simulación');
-    }
+const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const trainingCopy = JSON.parse(JSON.stringify(getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre)));
     
     trainingCopy.nombre = `${basePersonaje.nombre} (Simulación)`;
@@ -26,9 +20,13 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje | null): Personaje =
     trainingCopy.bannerUrl = basePersonaje.bannerUrl;
     trainingCopy.imageHint = basePersonaje.imageHint;
     
+    // Reinicia inventario y equipo a un estado completamente vacío
     trainingCopy.inventario = { consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [] };
     trainingCopy.equipo = { cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null, arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null, capa: null, aretes: null, codex: null };
     trainingCopy.codex = 0;
+    trainingCopy.logros = []; // Los logros no se comparten en simulación
+    trainingCopy.haRecibidoEquipoNovato = false;
+    trainingCopy.haRecibidoPaqueteNovato = false;
     
     const { stats } = recalculateStats(trainingCopy);
     trainingCopy.statsDerivadas = stats;
@@ -40,28 +38,26 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje | null): Personaje =
 export function useCharacterLogic(
     initialPersonaje: Personaje | null,
     isTrainingMode: boolean,
-    baseRealPersonaje: Personaje | null // El personaje real, siempre, para crear la simulación
+    baseRealPersonaje: Personaje | null
 ) {
     const [personaje, setPersonaje] = useState<Personaje | null>(initialPersonaje);
     const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
     const { toast } = useToast();
 
     useEffect(() => {
-        if (!isTrainingMode && initialPersonaje) {
-            setPersonaje(initialPersonaje);
-        }
-    }, [initialPersonaje, isTrainingMode]);
-    
-    useEffect(() => {
         if (isTrainingMode) {
-             const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
+            const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
             if (savedTrainingData) {
                 setTrainingPersonaje(JSON.parse(savedTrainingData));
             } else if (baseRealPersonaje) {
                 setTrainingPersonaje(getEmptyTrainingPersonaje(baseRealPersonaje));
             }
+        } else {
+             if (initialPersonaje && !personaje) {
+                setPersonaje(initialPersonaje);
+            }
         }
-    }, [isTrainingMode, baseRealPersonaje]);
+    }, [isTrainingMode, initialPersonaje, baseRealPersonaje, personaje]);
     
     const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
 
@@ -70,12 +66,13 @@ export function useCharacterLogic(
         return recalculateStats(activePersonaje).bonuses;
     }, [activePersonaje]);
 
-    const updatePersonajeState = (updater: (p: Personaje | null) => Personaje | null) => {
+    const updatePersonajeState = (updater: (p: Personaje) => Personaje | null) => {
         const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
 
         stateSetter(p => {
+            if (!p) return null; // No actualizar si el estado base no existe
             const newState = updater(p);
-            if (!newState) return null;
+            if (!newState) return p; // Si el updater no devuelve nada, no cambiar
 
             const { stats: newStats } = recalculateStats(newState);
             const finalState = { ...newState, statsDerivadas: newStats };
@@ -112,7 +109,7 @@ export function useCharacterLogic(
     const handleSaveBuild = useCallback(() => {
         updatePersonajeState(p => {
             if (!p) return null;
-            const currentBuild = {
+            const currentBuild: AttributeBuildPreset = {
                 nombre: `${p.clase} - ${new Date().toLocaleDateString()}`,
                 puntos: p.atributos,
             };
@@ -173,5 +170,3 @@ export function useCharacterLogic(
         handleLoadBuild
     };
 }
-
-    
