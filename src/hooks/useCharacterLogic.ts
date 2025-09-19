@@ -6,9 +6,8 @@
 
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import type { Personaje, EquipmentBonuses, AttributeBuildPreset, EquipmentItem, InventoryItem } from '@/lib/types';
-import { updatePlayerData } from '@/lib/player-data';
+import { updatePlayerData, getInitialPersonaje } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
-import { getInitialPersonaje } from '@/components/rpg-dashboard';
 import { useToast } from './use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
 import { NoviceGear } from '@/lib/data/items/equipment';
