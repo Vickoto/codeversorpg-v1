@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -42,6 +43,32 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     handleLoadBuild,
   } = useCharacterLogic(initialData, isTestMode);
   
+  useEffect(() => {
+    if (user && !personaje) {
+        const loadInitialData = async () => {
+            setIsInitialLoading(true);
+            let playerData = await getPlayerData(user.uid);
+            if (!playerData) {
+                playerData = getCleanInitialPersonaje(user.uid, user.displayName);
+                await updatePlayerData(user.uid, playerData);
+                setShowIntro(true);
+            } else if (!playerData.haVistoIntro) {
+                setShowIntro(true);
+            }
+            setInitialData(playerData);
+            setIsInitialLoading(false);
+
+            if (initialView === 'hub' && !playerData.haVistoGuiaHub) {
+                setShowWelcomeGuide(true);
+            }
+        };
+        loadInitialData();
+    } else if (!user) {
+      setInitialData(null);
+      setPersonaje(null);
+    }
+  }, [user, initialView]);
+  
   const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
     setPersonaje(p => {
         if (!p && !updater(p)) return null;
@@ -71,30 +98,6 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   } = useInventoryLogic(updatePersonajeCallback);
 
 
-  useEffect(() => {
-    if (user) {
-        const loadInitialData = async () => {
-            setIsInitialLoading(true);
-            let playerData = await getPlayerData(user.uid);
-            if (!playerData) {
-                playerData = getCleanInitialPersonaje(user.uid, user.displayName);
-                await updatePlayerData(user.uid, playerData);
-                setShowIntro(true);
-            } else if (!playerData.haVistoIntro) {
-                setShowIntro(true);
-            }
-            setInitialData(playerData);
-            setIsInitialLoading(false);
-
-            if (initialView === 'hub' && !playerData.haVistoGuiaHub) {
-                setShowWelcomeGuide(true);
-            }
-        };
-        loadInitialData();
-    }
-  }, [user, initialView]);
-  
-  
   const handleIntroComplete = () => {
     if (personaje) {
         const updated = { ...personaje, haVistoIntro: true };

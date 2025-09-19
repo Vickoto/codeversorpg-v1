@@ -14,10 +14,9 @@ import { LOGROS } from '@/lib/data/logros/logros';
 import { useNotification } from './useNotification';
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
-    const clean = getCleanInitialPersonaje(basePersonaje.userId, basePersonaje.nombre);
+    const clean = getCleanInitialPersonaje(basePersonaje.userId, `[MÁSCARA] ${basePersonaje.nombre}`);
     return {
         ...clean,
-        nombre: basePersonaje.nombre,
         avatarUrl: basePersonaje.avatarUrl,
         imageHint: basePersonaje.imageHint,
     };
@@ -148,7 +147,7 @@ export function useCharacterLogic(
 
     return { 
         personaje,
-        setPersonaje: setPersonaje, 
+        setPersonaje, 
         equipmentBonuses,
         handleAttributeIncrease,
         handleSaveBuild,
