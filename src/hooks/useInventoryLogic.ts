@@ -1,4 +1,5 @@
 
+
 /**
  * @fileOverview Este hook encapsula toda la lógica de gestión de inventario y equipo.
  */
@@ -23,16 +24,24 @@ export function useInventoryLogic(
   
   const handleEquipItem = useCallback((itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
     updatePersonajeState(p => {
-      const hasAchievement = p.logros.includes(LOGROS.PRIMER_EQUIPO.id);
+      let p_copy = JSON.parse(JSON.stringify(p));
+      const hasAchievement = p_copy.logros.includes(LOGROS.PRIMER_EQUIPO.id);
       
-      let newP = { ...p };
-      const newEquipo = { ...newP.equipo };
-      const newInventory = [...newP.inventario.equipamiento.filter(i => i.id !== itemToEquip.id)];
-      const currentEquippedItem = newP.equipo[slot];
+      let newEquipo = { ...p_copy.equipo };
+      const newInventory = [...p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== itemToEquip.id)];
+      const currentEquippedItem = newEquipo[slot];
       
-      if (currentEquippedItem) newInventory.push(currentEquippedItem);
+      if (currentEquippedItem) {
+          newInventory.push(currentEquippedItem);
+      }
       
       newEquipo[slot] = itemToEquip;
+
+      // Si el item es un Codex, desequipa el antiguo y actualiza la clase.
+      if (itemToEquip.type === 'codex') {
+          p_copy.clase = itemToEquip.class === 'any' ? p_copy.clase : itemToEquip.class;
+          toast({ title: `Clase Cambiada a ${p_copy.clase}`, description: "Tu alma resuena con un nuevo poder." });
+      }
 
       let unequipped: string[] = [];
       if (itemToEquip.type === 'armaDosManos') {
@@ -52,11 +61,11 @@ export function useInventoryLogic(
         toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_EQUIPO.descripcion });
       }
 
-      return { ...newP, 
-          equipo: newEquipo, 
-          inventario: { ...newP.inventario, equipamiento: newInventory },
-          logros: (hasAchievement || isTrainingMode) ? newP.logros : [...newP.logros, LOGROS.PRIMER_EQUIPO.id],
-      };
+      p_copy.equipo = newEquipo;
+      p_copy.inventario.equipamiento = newInventory;
+      p_copy.logros = (hasAchievement || isTrainingMode) ? p_copy.logros : [...p_copy.logros, LOGROS.PRIMER_EQUIPO.id];
+      
+      return p_copy;
     });
   }, [updatePersonajeState, toast, isTrainingMode]);
 
@@ -67,10 +76,17 @@ export function useInventoryLogic(
 
       const newEquipo = { ...p.equipo, [slot]: null };
       const newInventory = [...p.inventario.equipamiento, itemToUnequip];
+      
+      let p_copy = { ...p, equipo: newEquipo, inventario: { ...p.inventario, equipamiento: newInventory }};
 
-      return { ...p, equipo: newEquipo, inventario: { ...p.inventario, equipamiento: newInventory }};
+      if (itemToUnequip.type === 'codex') {
+          p_copy.clase = 'Novato';
+          toast({ title: 'Alma Reseteada', description: 'Has vuelto a la senda del Novato.' });
+      }
+
+      return p_copy;
     });
-  }, [updatePersonajeState]);
+  }, [updatePersonajeState, toast]);
 
   const handleDropNoviceGear = useCallback(() => {
     updatePersonajeState(p => {
@@ -243,9 +259,9 @@ export function useInventoryLogic(
         ];
         
         requiredMaterials.forEach(mat => {
-            const existing = p_copy.inventario.objetosClave.find(i => i.id === mat.id);
+            const existing = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === mat.id);
             if (!existing) {
-                p_copy.inventario.objetosClave.push(mat);
+                p_copy.inventario.objetosClave.push(JSON.parse(JSON.stringify(mat)));
             } else if (existing.cantidad < mat.cantidad) {
                 existing.cantidad = mat.cantidad;
             }

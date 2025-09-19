@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -143,7 +144,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={isTrainingMode} />;
         case 'inventory':
         case 'training-inventory':
-            return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} isTrainingMode={isTrainingMode} />;
+            return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} isTrainingMode={isTrainingMode} />;
         case 'hub':
             return (
                 <>
@@ -157,14 +158,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
              return (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
                     <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={() => {}} />
-                    <InventoryHub personaje={personaje} onDropNovicePack={() => {}} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} />
+                    <InventoryHub personaje={personaje} onDropNovicePack={() => {}} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} />
                 </div>
             )
         case 'training-crafting': // Vista de simulación
             return (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
                     <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} isTrainingMode={isTrainingMode} />
-                    <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} isTrainingMode={isTrainingMode}/>
+                    <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} isTrainingMode={isTrainingMode}/>
                 </div>
             )
         default:

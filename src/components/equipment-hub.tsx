@@ -42,6 +42,7 @@ const equipmentSlotsConfig: EquipmentSlotConfig[] = [
     { slot: 'amuleto', label: 'Amuleto', icon: <Gem /> },
     { slot: 'anillo1', label: 'Anillo', icon: <Gem /> },
     { slot: 'aretes', label: 'Aretes', icon: <Ear /> },
+    { slot: 'codex', label: 'Codex del Alma', icon: <BookOpen /> },
 ];
 
 const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem, onUnequipItem }: { item: EquipmentItem | null, label:string, icon: React.ReactNode, slot: keyof Personaje['equipo'], personaje: Personaje, onEquipItem: (item: EquipmentItem, slot: keyof Personaje['equipo']) => void; onUnequipItem: (slot: keyof Personaje['equipo']) => void; }) => {
@@ -49,6 +50,7 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem, onUneq
     
     const inventoryItems = personaje.inventario?.equipamiento?.filter(i => {
         if (slot === 'anillo1') return i.type === 'anillo';
+        if (slot === 'codex') return i.type === 'codex';
         if (slot === 'arma') return i.type === 'arma';
         if (slot === 'armaDosManos') return i.type === 'armaDosManos';
         return i.type === slot;
