@@ -263,12 +263,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       return { stats: newStatsDerivadas, bonuses };
   }, []);
 
-  const updateAndRecalculate = useCallback((p: Personaje): Personaje => {
-    const { stats, bonuses } = recalculateStats(p);
-    setEquipmentBonuses(bonuses);
-    return { ...p, statsDerivadas: stats };
-  }, [recalculateStats]);
-  
   const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
       const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
       
@@ -516,20 +510,19 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             setupTrainingBattle();
         }
     } else if (view === 'crafting-test') {
-        if(personaje && !personaje.inventario.materiales.some(m => m.id === NUCLEO_GOLEM.id)) {
+        if(personaje) {
             updatePersonajeState(p => {
                 let p_copy = { ...p };
-                const requiredMaterials = [
+                 const requiredMaterials = [
                     { ...NUCLEO_GOLEM, cantidad: 5 },
                     { ...FRAGMENTO_ALMA_ACERO, cantidad: 1 },
-                    { ...PIEL_LOBO, cantidad: 10 } 
                 ];
                 requiredMaterials.forEach(mat => {
                     const existing = p_copy.inventario.materiales.find(i => i.id === mat.id);
-                    if (existing) {
-                        existing.cantidad = Math.max(existing.cantidad, mat.cantidad);
-                    } else {
+                    if (!existing) {
                         p_copy.inventario.materiales.push(mat);
+                    } else {
+                        existing.cantidad = Math.max(existing.cantidad, mat.cantidad);
                     }
                 });
                 return p_copy;
