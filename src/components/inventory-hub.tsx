@@ -5,14 +5,13 @@
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2, Minus, Plus, Shield, BookUp, ShieldCheck, BookHeart } from 'lucide-react';
+import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2, BookUp, ShieldCheck, BookHeart } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import Link from 'next/link';
 import { useState } from 'react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './ui/alert-dialog';
-import { Input } from './ui/input';
 
 type InventoryHubProps = {
     personaje: Personaje;
@@ -27,62 +26,24 @@ const isValidEquipmentItem = (item: any): item is EquipmentItem => {
     return item && typeof item === 'object' && 'id' in item && 'stats' in item && typeof item.stats === 'object';
 }
 
-const DeleteConfirmationDialog = ({ item, count, onDelete }: { item: EquipmentItem; count: number; onDelete: (itemId: string, quantity: number) => void }) => {
-    const [quantity, setQuantity] = useState(1);
-
-    const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = parseInt(e.target.value, 10);
-        if (isNaN(value)) {
-            setQuantity(1);
-        } else if (value > count) {
-            setQuantity(count);
-        } else if (value < 1) {
-            setQuantity(1);
-        } else {
-            setQuantity(value);
-        }
-    };
-
-    const increment = () => setQuantity(q => Math.min(count, q + 1));
-    const decrement = () => setQuantity(q => Math.max(1, q - 1));
-
-    const handleDelete = () => {
-        onDelete(item.id, quantity);
-    };
-
+const DeleteConfirmationDialog = ({ item, onDelete }: { item: EquipmentItem; onDelete: () => void }) => {
     return (
         <AlertDialogContent>
             <AlertDialogHeader>
-                <AlertDialogTitle>Destruir Ítems Excedentes</AlertDialogTitle>
+                <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
                 <AlertDialogDescription>
-                    Vas a destruir <strong className='text-primary'>{item.nombre}</strong>. Posees un total de <strong className='text-primary'>{count}</strong>. Selecciona cuántos quieres destruir. Esta acción es irreversible.
+                    Vas a destruir permanentemente <strong className='text-primary'>{item.nombre}</strong>. Esta acción no se puede deshacer.
                 </AlertDialogDescription>
             </AlertDialogHeader>
-            <div className="flex items-center justify-center gap-2 py-4">
-                <Button variant="outline" size="icon" onClick={decrement} disabled={quantity <= 1}>
-                    <Minus className="h-4 w-4" />
-                </Button>
-                <Input
-                    type="number"
-                    className="w-24 text-center text-lg"
-                    value={quantity}
-                    onChange={handleQuantityChange}
-                    min={1}
-                    max={count}
-                />
-                <Button variant="outline" size="icon" onClick={increment} disabled={quantity >= count}>
-                    <Plus className="h-4 w-4" />
-                </Button>
-            </div>
             <AlertDialogFooter>
                 <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDelete} className='bg-destructive text-destructive-foreground hover:bg-destructive/90'>Destruir {quantity} {quantity > 1 ? 'ítems' : 'ítem'}</AlertDialogAction>
+                <AlertDialogAction onClick={onDelete} className='bg-destructive text-destructive-foreground hover:bg-destructive/90'>Destruir</AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>
     );
 }
 
-const EquipmentListItem = ({ item, cantidad = 1, onDelete, onEquip, isEquipped }: { item: EquipmentItem; cantidad?: number; onDelete: (itemId: string, quantity: number) => void; onEquip?: () => void; isEquipped?: boolean; }) => {
+const EquipmentListItem = ({ item, onDelete, onEquip, isEquipped }: { item: EquipmentItem; onDelete: (itemId: string, quantity: number) => void; onEquip?: () => void; isEquipped?: boolean; }) => {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
     if (!isValidEquipmentItem(item)) {
@@ -99,7 +60,7 @@ const EquipmentListItem = ({ item, cantidad = 1, onDelete, onEquip, isEquipped }
     return (
         <div className="flex justify-between items-center p-2 rounded-md bg-secondary/20 hover:bg-secondary/40">
             <div className="flex-grow">
-                <p className="font-semibold">{item.nombre} {cantidad > 1 && <span className='text-muted-foreground'>(x{cantidad})</span>}</p>
+                <p className="font-semibold">{item.nombre}</p>
             </div>
             <div className="flex gap-2 items-center">
                 <div className="flex gap-1 flex-wrap justify-end">
@@ -125,7 +86,7 @@ const EquipmentListItem = ({ item, cantidad = 1, onDelete, onEquip, isEquipped }
                               <Trash2 className="h-4 w-4" />
                           </Button>
                       </AlertDialogTrigger>
-                     <DeleteConfirmationDialog item={item} count={cantidad} onDelete={(id, quant) => { onDelete(id, quant); setIsDialogOpen(false); }} />
+                     <DeleteConfirmationDialog item={item} onDelete={() => { onDelete(item.id, 1); setIsDialogOpen(false); }} />
                   </AlertDialog>
                 )}
             </div>
@@ -318,8 +279,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
                            <EquipmentListItem 
                                 key={item.id} 
                                 item={item} 
-                                cantidad={item.cantidad}
-                                onDelete={onDeleteItem} 
+                                onDelete={() => {}}
                             />
                         ))}
                     </div>

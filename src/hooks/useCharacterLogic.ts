@@ -6,10 +6,13 @@
 
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import type { Personaje, EquipmentBonuses, AttributeBuildPreset, EquipmentItem, InventoryItem } from '@/lib/types';
-import { updatePlayerData, getInitialPersonaje } from '@/lib/player-data';
+import { updatePlayerData } from '@/lib/player-data';
+import { getInitialPersonaje } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
 import { useToast } from './use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
+import { PIEL_LOBO, HIERBA_COMUN } from '@/lib/data/items/materials';
+import { NoviceGear } from '@/lib/data/items/equipment';
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const trainingCopy = JSON.parse(JSON.stringify(getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre)));
@@ -22,14 +25,14 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     // Simulación de inventario
     trainingCopy.inventario = { 
         consumibles: [], 
-        materiales: [], 
+        materiales: [{...HIERBA_COMUN, cantidad: 5}], 
         objetosClave: [], 
-        equipamiento: [],
-        otro: []
+        equipamiento: [...NoviceGear.filter(i => i.id.includes('novice-dagger'))],
+        otro: [JSON.parse(JSON.stringify(NoviceGear.find(i => i.id === 'novice-dagger'))), JSON.parse(JSON.stringify(NoviceGear.find(i => i.id === 'novice-dagger')))]
     };
 
     trainingCopy.equipo = { cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null, arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null, capa: null, aretes: null, codex: null };
-    trainingCopy.codex = 10000; // Fondos para la simulación
+    trainingCopy.codex = 10000;
     trainingCopy.logros = [];
     trainingCopy.haRecibidoEquipoNovato = false;
     trainingCopy.haRecibidoPaqueteNovato = false;
@@ -76,55 +79,12 @@ export function useCharacterLogic(
 
         stateSetter(p => {
             if (!p) return null;
-            const oldState = JSON.parse(JSON.stringify(p));
             const newState = updater(p);
             if (!newState) return p;
 
             const { stats: newStats } = recalculateStats(newState);
             const finalState = { ...newState, statsDerivadas: newStats };
             
-            if (isTrainingMode) {
-                 if (finalState.xp > oldState.xp) {
-                    toast({ title: "¡Experiencia Ganada!", description: `Has ganado ${finalState.xp - oldState.xp} puntos de experiencia.` });
-                }
-                 if (finalState.codex > oldState.codex) {
-                    toast({ title: "Venta Realizada", description: `Has ganado ${finalState.codex - oldState.codex} Codex.` });
-                } else if (finalState.codex < oldState.codex) {
-                    toast({ title: "Compra Realizada", description: `Has gastado ${oldState.codex - finalState.codex} Codex.` });
-                }
-
-                const createInventoryMap = (inv: Personaje['inventario']) => {
-                    const map = new Map<string, {item: EquipmentItem | InventoryItem, count: number}>();
-                    [...inv.equipamiento, ...inv.consumibles, ...inv.materiales, ...inv.otro].forEach((item) => {
-                         const existing = map.get(item.id);
-                         const quantity = item.cantidad || 1;
-                         if(existing) {
-                             existing.count += quantity;
-                         } else {
-                             map.set(item.id, {item, count: quantity});
-                         }
-                    });
-                    return map;
-                };
-
-                const oldInventoryMap = createInventoryMap(oldState.inventario);
-                const newInventoryMap = createInventoryMap(finalState.inventario);
-
-                newInventoryMap.forEach(({ item, count }, id) => {
-                    const oldCount = oldInventoryMap.get(id)?.count || 0;
-                    if (count > oldCount) {
-                        toast({ title: "¡Objeto Adquirido!", description: `Has conseguido: ${item.nombre} (x${count - oldCount})` });
-                    }
-                });
-
-                oldInventoryMap.forEach(({ item, count }, id) => {
-                    const newCount = newInventoryMap.get(id)?.count || 0;
-                    if (count > newCount) {
-                        toast({ title: "Objeto Vendido", description: `Has vendido: ${item.nombre} (x${count - newCount})` });
-                    }
-                });
-            }
-
             if (!isTrainingMode && finalState.userId) {
                 updatePlayerData(finalState.userId, finalState);
             } else if (isTrainingMode) {
@@ -132,7 +92,7 @@ export function useCharacterLogic(
             }
             return finalState;
         });
-    }, [isTrainingMode, toast]);
+    }, [isTrainingMode]);
     
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
         updatePersonajeState(p => {

@@ -31,9 +31,7 @@ export function useInventoryLogic(
       const newInventory = [...p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== itemToEquip.id)];
       const currentEquippedItem = newEquipo[slot];
       
-      // Lógica de intercambio específica para el Codex
       if (itemToEquip.type === 'codex') {
-          // Si ya hay un Codex equipado, devuélvelo al inventario.
           if (newEquipo.codex) {
               newInventory.push(newEquipo.codex);
           }
@@ -227,6 +225,77 @@ export function useInventoryLogic(
         };
     });
   }, [updatePersonajeState, toast]);
+  
+  const handleBuyItem = useCallback((itemToBuy: EquipmentItem | InventoryItem, quantity: number) => {
+    updatePersonajeState(p => {
+      const totalPrice = itemToBuy.precioCompra * quantity;
+      if (p.codex < totalPrice) {
+        toast({ variant: 'destructive', title: 'Fondos Insuficientes' });
+        return p;
+      }
+      
+      const p_copy = JSON.parse(JSON.stringify(p));
+      p_copy.codex -= totalPrice;
+
+      if ('stats' in itemToBuy) { // EquipmentItem
+        for (let i = 0; i < quantity; i++) {
+          p_copy.inventario.equipamiento.push(JSON.parse(JSON.stringify(itemToBuy)));
+        }
+      } else { // InventoryItem
+        const category = itemToBuy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
+        const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemToBuy.id);
+        if (existing) {
+          existing.cantidad += quantity;
+        } else {
+          p_copy.inventario[category].push({ ...JSON.parse(JSON.stringify(itemToBuy)), cantidad: quantity });
+        }
+      }
+      toast({ title: 'Compra Exitosa', description: `Has comprado ${quantity}x ${itemToBuy.nombre} por ${totalPrice} Codex.` });
+      return p_copy;
+    });
+  }, [updatePersonajeState, toast]);
+
+  const handleSellItem = useCallback((itemToSell: EquipmentItem | InventoryItem, quantity: number) => {
+    updatePersonajeState(p => {
+        const totalPrice = itemToSell.precioVenta * quantity;
+        const p_copy = JSON.parse(JSON.stringify(p));
+        p_copy.codex += totalPrice;
+
+        if ('stats' in itemToSell) { // EquipmentItem
+            let soldCount = 0;
+            const newEquipamiento = [];
+            for (const item of p_copy.inventario.equipamiento) {
+                if (item.id === itemToSell.id && soldCount < quantity) {
+                    soldCount++;
+                } else {
+                    newEquipamiento.push(item);
+                }
+            }
+            p_copy.inventario.equipamiento = newEquipamiento;
+
+            const newOtro = [];
+            for (const item of p_copy.inventario.otro) {
+                 if (item.id === itemToSell.id && soldCount < quantity) {
+                    soldCount++;
+                } else {
+                    newOtro.push(item);
+                }
+            }
+            p_copy.inventario.otro = newOtro;
+        } else { // InventoryItem
+            const category = itemToSell.id.startsWith('consumable') ? 'consumibles' : 'materiales';
+            const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemToSell.id);
+            if (existing) {
+                existing.cantidad -= quantity;
+                if (existing.cantidad <= 0) {
+                    p_copy.inventario[category] = p_copy.inventario[category].filter((i: InventoryItem) => i.id !== itemToSell.id);
+                }
+            }
+        }
+        toast({ title: 'Venta Exitosa', description: `Has vendido ${quantity}x ${itemToSell.nombre} por ${totalPrice} Codex.` });
+        return p_copy;
+    });
+  }, [updatePersonajeState, toast]);
 
   const handleTurnInQuestItems = useCallback((itemsToTurnIn: InventoryItem[], rewardItem: EquipmentItem) => {
     updatePersonajeState(p => {
@@ -284,5 +353,7 @@ export function useInventoryLogic(
     handleDeleteItem,
     handleTurnInQuestItems,
     handleAddCraftingMaterials,
+    handleBuyItem,
+    handleSellItem,
   };
 }

@@ -2,7 +2,7 @@
 
 'use client';
 
-import type { Personaje, ShopInventory, EquipmentItem, InventoryItem } from '@/lib/types';
+import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -12,131 +12,113 @@ import Image from 'next/image';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { Coins, Search, ShoppingCart, HandCoins } from 'lucide-react';
-import { useState } from 'react';
+import { Coins, Search, ShoppingCart, HandCoins, Minus, Plus } from 'lucide-react';
+import { useState, useMemo } from 'react';
 import { ScrollArea } from './ui/scroll-area';
-import { useToast } from '@/hooks/use-toast';
 import { NoviceGear } from '@/lib/data/items/equipment';
 import { ALL_CONSUMABLES, ALL_MATERIALS } from '@/lib/data/items';
+import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 
 const ALL_ITEMS_DB: (EquipmentItem | InventoryItem)[] = [...NoviceGear, ...ALL_CONSUMABLES, ...ALL_MATERIALS];
-
 
 const findItemById = (id: string): EquipmentItem | InventoryItem | undefined => {
     return ALL_ITEMS_DB.find(item => item.id === id);
 }
 
-const ShopItem = ({ item, onBuy, canAfford }: { item: EquipmentItem | InventoryItem, onBuy: () => void, canAfford: boolean }) => (
-    <div className="flex justify-between items-center p-2 rounded-md bg-background/50 hover:bg-background">
-        <div>
-            <p className="font-semibold">{item.nombre}</p>
-            {'stats' in item && (
-                <div className="flex flex-wrap gap-1 mt-1">
-                    {Object.entries(item.stats).map(([stat, value]) => (
-                        <Badge key={stat} variant="secondary">{stat}: {value}</Badge>
-                    ))}
-                </div>
-            )}
-        </div>
-        <div className="flex items-center gap-2">
-            <span className="font-bold text-lg text-yellow-400 flex items-center gap-1">
-                <Coins className="size-4" /> {item.precioCompra}
-            </span> 
-            <Button size="sm" onClick={onBuy} disabled={!canAfford}>Comprar</Button>
-        </div>
-    </div>
-);
+const QuantitySelector = ({ quantity, setQuantity, max }: { quantity: number; setQuantity: (q: number) => void; max?: number }) => {
+    const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = parseInt(e.target.value, 10);
+        if (isNaN(value) || value < 1) {
+            setQuantity(1);
+        } else if (max && value > max) {
+            setQuantity(max);
+        } else {
+            setQuantity(value);
+        }
+    };
+    const increment = () => setQuantity(Math.min(max || 99, quantity + 1));
+    const decrement = () => setQuantity(Math.max(1, quantity - 1));
 
-const SellableItem = ({ item, onSell }: { item: EquipmentItem | InventoryItem, onSell: () => void }) => (
-     <div className="flex justify-between items-center p-2 rounded-md bg-background/50 hover:bg-background">
-        <div>
-            <p className="font-semibold">{item.nombre} {'cantidad' in item && item.cantidad > 1 && `(x${item.cantidad})`}</p>
-            {'stats' in item && (
-                <div className="flex flex-wrap gap-1 mt-1">
-                    {Object.entries(item.stats).map(([stat, value]) => (
-                        <Badge key={stat} variant="secondary">{stat}: {value}</Badge>
-                    ))}
-                </div>
-            )}
+    return (
+        <div className="flex items-center justify-center gap-1">
+            <Button variant="outline" size="icon" className="size-7" onClick={decrement} disabled={quantity <= 1}>
+                <Minus className="h-4 w-4" />
+            </Button>
+            <Input
+                type="number"
+                className="w-14 h-7 text-center text-base"
+                value={quantity}
+                onChange={handleQuantityChange}
+                min={1}
+                max={max || 99}
+            />
+            <Button variant="outline" size="icon" className="size-7" onClick={increment} disabled={max ? quantity >= max : false}>
+                <Plus className="h-4 w-4" />
+            </Button>
         </div>
-        <div className="flex items-center gap-2">
-            <span className="font-bold text-lg text-green-400 flex items-center gap-1">
-                 <Coins className="size-4" /> {item.precioVenta}
-            </span> 
-            <Button size="sm" variant="secondary" onClick={onSell} disabled={item.precioVenta === 0}>Vender</Button>
+    );
+};
+
+
+const ShopItem = ({ item, onBuy, canAfford, balance }: { item: EquipmentItem | InventoryItem, onBuy: (quantity: number) => void, canAfford: boolean, balance: number }) => {
+    const [quantity, setQuantity] = useState(1);
+    const totalPrice = item.precioCompra * quantity;
+    const isAffordable = balance >= totalPrice;
+
+    return (
+        <div className="flex justify-between items-center p-2 rounded-md bg-background/50 hover:bg-background">
+            <div>
+                <p className="font-semibold">{item.nombre}</p>
+                 {'stats' in item && (
+                    <div className="flex flex-wrap gap-1 mt-1">
+                        {Object.entries(item.stats).map(([stat, value]) => (
+                            <Badge key={stat} variant="secondary">{stat}: {value}</Badge>
+                        ))}
+                    </div>
+                )}
+            </div>
+            <div className="flex items-center gap-2">
+                <QuantitySelector quantity={quantity} setQuantity={setQuantity} />
+                <span className="font-bold text-lg text-yellow-400 flex items-center gap-1 w-24 justify-end">
+                    <Coins className="size-4" /> {totalPrice}
+                </span> 
+                <Button size="sm" onClick={() => onBuy(quantity)} disabled={!isAffordable} className="w-24">Comprar</Button>
+            </div>
         </div>
-    </div>
-)
+    );
+};
+
+const SellableItemStack = ({ item, count, onSell }: { item: EquipmentItem | InventoryItem, count: number, onSell: (quantity: number) => void }) => {
+    const [quantity, setQuantity] = useState(1);
+    const totalPrice = item.precioVenta * quantity;
+    
+    return (
+         <div className="flex justify-between items-center p-2 rounded-md bg-background/50 hover:bg-background">
+            <div>
+                <p className="font-semibold">{item.nombre} <span className="text-muted-foreground">(x{count})</span></p>
+                 {'stats' in item && (
+                    <div className="flex flex-wrap gap-1 mt-1">
+                        {Object.entries(item.stats).map(([stat, value]) => (
+                            <Badge key={stat} variant="secondary">{stat}: {value}</Badge>
+                        ))}
+                    </div>
+                )}
+            </div>
+            <div className="flex items-center gap-2">
+                <QuantitySelector quantity={quantity} setQuantity={setQuantity} max={count} />
+                <span className="font-bold text-lg text-green-400 flex items-center gap-1 w-24 justify-end">
+                     <Coins className="size-4" /> {totalPrice}
+                </span> 
+                <Button size="sm" variant="secondary" onClick={() => onSell(quantity)} disabled={item.precioVenta === 0} className="w-24">Vender</Button>
+            </div>
+        </div>
+    )
+}
 
 
 export function ShopHub({ personaje, updatePersonajeState }: { personaje: Personaje, updatePersonajeState: (updater: (p: Personaje) => Personaje) => void }) {
     const [searchTerm, setSearchTerm] = useState('');
-    const { toast } = useToast();
-
-    const handleBuy = (itemId: string) => {
-        const itemToBuy = findItemById(itemId);
-        if (!itemToBuy) return;
-
-        if (personaje.codex < itemToBuy.precioCompra) {
-            toast({ variant: 'destructive', title: 'Fondos Insuficientes', description: 'No tienes suficientes Codex para comprar este objeto.' });
-            return;
-        }
-
-        updatePersonajeState(p => {
-            const p_copy = JSON.parse(JSON.stringify(p));
-            p_copy.codex -= itemToBuy.precioCompra;
-
-            if ('stats' in itemToBuy) { // Es EquipmentItem
-                p_copy.inventario.equipamiento.push(JSON.parse(JSON.stringify(itemToBuy)));
-            } else { // Es InventoryItem
-                const category = itemToBuy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
-                const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemToBuy.id);
-                if (existing) {
-                    existing.cantidad += 1;
-                } else {
-                    p_copy.inventario[category].push({ ...JSON.parse(JSON.stringify(itemToBuy)), cantidad: 1 });
-                }
-            }
-            
-            return p_copy;
-        });
-    };
-
-    const handleSell = (itemToSell: EquipmentItem | InventoryItem) => {
-        if (itemToSell.precioVenta === 0) {
-            toast({ variant: 'destructive', title: 'Objeto no Vendible', description: 'Este objeto es demasiado importante para venderlo.' });
-            return;
-        }
-
-        updatePersonajeState(p => {
-            const p_copy = JSON.parse(JSON.stringify(p));
-            p_copy.codex += itemToSell.precioVenta;
-            
-            if ('stats' in itemToSell) { // EquipmentItem
-                let itemIndex = p_copy.inventario.otro.findIndex((i: EquipmentItem) => i.id === itemToSell.id);
-
-                if(itemIndex > -1) {
-                    p_copy.inventario.otro.splice(itemIndex, 1);
-                } else {
-                    itemIndex = p_copy.inventario.equipamiento.findIndex((i: EquipmentItem) => i.id === itemToSell.id);
-                    if (itemIndex > -1) {
-                       p_copy.inventario.equipamiento.splice(itemIndex, 1);
-                    }
-                }
-            } else { // InventoryItem
-                 const category = itemToSell.id.startsWith('consumable') ? 'consumibles' : 'materiales';
-                 const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemToSell.id);
-                 if (existing) {
-                     existing.cantidad -= 1;
-                     if (existing.cantidad <= 0) {
-                         p_copy.inventario[category] = p_copy.inventario[category].filter((i: InventoryItem) => i.id !== itemToSell.id);
-                     }
-                 }
-            }
-            
-            return p_copy;
-        });
-    };
+    const { handleBuyItem, handleSellItem } = useInventoryLogic(updatePersonajeState, true);
 
     const renderSubCategoryItems = (itemIds: string[]) => {
         const items = itemIds.map(findItemById).filter((item): item is EquipmentItem | InventoryItem => !!item);
@@ -151,19 +133,33 @@ export function ShopHub({ personaje, updatePersonajeState }: { personaje: Person
 
         return (
             <div className="space-y-2">
-                {filteredItems.map(item => <ShopItem key={item.id} item={item} onBuy={() => handleBuy(item.id)} canAfford={personaje.codex >= item.precioCompra} />)}
+                {filteredItems.map(item => <ShopItem key={item.id} item={item} onBuy={(q) => handleBuyItem(item, q)} canAfford={personaje.codex >= item.precioCompra} balance={personaje.codex} />)}
             </div>
         );
     }
 
-    const allSellableItems = [
-        ...personaje.inventario.equipamiento,
-        ...personaje.inventario.otro,
-        ...personaje.inventario.consumibles,
-        ...personaje.inventario.materiales,
-    ].filter(item => item.precioVenta > 0);
+    const sellableItemsGrouped = useMemo(() => {
+        const allSellable = [
+            ...personaje.inventario.equipamiento,
+            ...personaje.inventario.otro,
+            ...personaje.inventario.consumibles,
+            ...personaje.inventario.materiales,
+        ];
 
-    const filteredSellableItems = allSellableItems.filter(item => item.nombre.toLowerCase().includes(searchTerm.toLowerCase()));
+        const grouped = allSellable.reduce((acc, item) => {
+            if (item.precioVenta <= 0) return acc;
+            if (!acc[item.id]) {
+                acc[item.id] = { ...item, count: 0 };
+            }
+            acc[item.id].count += ('cantidad' in item ? item.cantidad : 1);
+            return acc;
+        }, {} as Record<string, (EquipmentItem | InventoryItem) & { count: number }>);
+        
+        return Object.values(grouped);
+    }, [personaje.inventario]);
+
+
+    const filteredSellableItems = sellableItemsGrouped.filter(item => item.nombre.toLowerCase().includes(searchTerm.toLowerCase()));
 
 
     return (
@@ -227,11 +223,12 @@ export function ShopHub({ personaje, updatePersonajeState }: { personaje: Person
                             {filteredSellableItems.length > 0 ? (
                                 <div className="space-y-2">
                                     {filteredSellableItems.map(item => (
-                                        <SellableItem 
-                                            key={item.id + ('stats' in item ? 'eq' : 'inv') + ('cantidad' in item ? item.cantidad : '')} 
-                                            item={item} 
-                                            onSell={() => handleSell(item)} 
-                                        />
+                                       <SellableItemStack
+                                            key={item.id}
+                                            item={item}
+                                            count={item.count}
+                                            onSell={(q) => handleSellItem(item, q)}
+                                       />
                                     ))}
                                 </div>
                             ) : (
