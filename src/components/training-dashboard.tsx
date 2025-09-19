@@ -314,7 +314,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
         });
     }, [updatePersonajeState, notify]);
     
-    const handleUseItem = useCallback((itemToUse: InventoryItem) => {
+    const handleUseItem = useCallback((itemToUse: InventoryItem, inBattle: boolean = false) => {
         updatePersonajeState(p => {
             if (!p) return null;
 
@@ -322,7 +322,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             let itemUsed = false;
             let effectApplied = false;
 
-            // Lógica para poción de vida
             if (itemToUse.id.includes('hp-potion')) {
                 if (p_copy.statsDerivadas.hpActual < p_copy.statsDerivadas.hpMax) {
                     const healAmount = 30;
@@ -334,7 +333,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 }
             }
             
-            // Si el efecto se aplicó, se consume el item.
             if (effectApplied) {
                 const existing = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === itemToUse.id);
                 if (existing && existing.cantidad > 0) {
@@ -345,6 +343,10 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
 
             if (itemUsed) {
                 p_copy.inventario.consumibles = p_copy.inventario.consumibles.filter((i: InventoryItem) => i.cantidad > 0);
+                if (inBattle) {
+                     addBattleLog(`> Has usado ${itemToUse.nombre} y recuperas salud.`);
+                     setBattleState(prev => ({ ...prev, isPlayerTurn: false }));
+                }
             }
 
             return p_copy;
@@ -378,7 +380,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                         if (possessedItemIds.has(itemCopy.id)) p_copy.inventario.otro.push(itemCopy);
                         else p_copy.inventario.equipamiento.push(itemCopy);
                     } else {
-                        // Es InventoryItem (material, objeto clave, consumible)
                         const category = itemCopy.id.startsWith('consumable') ? 'consumibles' : (itemCopy.id.startsWith('mission') ? 'objetosClave' : 'materiales');
                         const existing = p_copy.inventario[category].find((i: InventoryItem) => i.id === itemCopy.id);
                         if(existing) {
@@ -510,7 +511,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 return (
                     <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                         <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} isTrainingMode={true} />
-                        <InventoryHub personaje={personaje} isTrainingMode={true} onUseItem={handleUseItem}/>
+                        <InventoryHub personaje={personaje} isTrainingMode={true} onUseItem={(item) => handleUseItem(item)} />
                     </div>
                 );
             case 'shop-test':
@@ -524,6 +525,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                             isPlayerTurn={battleState.isPlayerTurn}
                             handlePlayerAttack={handlePlayerAttack}
                             handlePlayerDefend={handlePlayerDefend}
+                            handleUseItemInBattle={(item) => handleUseItem(item, true)}
                             handleRestartBattle={handleRestartBattle}
                             isBossBattle={battleState.enemy?.id.includes('boss-')}
                             onReturnToHub={() => setCurrentView('travel')}
@@ -531,7 +533,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             case 'equipment':
                 return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={true} />;
             case 'inventory':
-                return <InventoryHub personaje={personaje} isTrainingMode={true} onUseItem={handleUseItem}/>;
+                return <InventoryHub personaje={personaje} isTrainingMode={true} onUseItem={(item) => handleUseItem(item)} />;
             case 'travel':
                 if (!activeZone) return <div>Zona no encontrada. Vuelve al <a href="/prologue">hub del prólogo</a>.</div>;
                 return <TravelSystem 
@@ -539,7 +541,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                             zone={activeZone} 
                             steps={travelSteps}
                             onAdvance={handleAdvance}
-                            onUseItem={handleUseItem}
+                            onUseItem={(item) => handleUseItem(item)}
                             onAddTestItems={handleAddCraftingMaterials}
                         />;
             default:

@@ -4,8 +4,8 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Swords, Shield, Backpack, Bot, BarChart3, ArrowLeft, RotateCw } from 'lucide-react';
-import type { Personaje, Enemy, BattleLogEntry } from '@/lib/types';
+import { Swords, Shield, Bot, BarChart3, ArrowLeft, RotateCw, FlaskConical, Sparkles } from 'lucide-react';
+import type { Personaje, Enemy, BattleLogEntry, InventoryItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -14,8 +14,8 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Alert, AlertTitle, AlertDescription } from './ui/alert';
+import { Separator } from './ui/separator';
 
 type CharacterCardProps = {
   character: { name: string; hp: number; maxHp: number; level?: number, avatarUrl: string, imageHint:string };
@@ -69,6 +69,31 @@ const CharacterCard = ({
   );
 };
 
+const ConsumableBelt = ({ items, onUseItem, disabled }: { items: InventoryItem[], onUseItem: (item: InventoryItem) => void, disabled: boolean }) => {
+    if (items.length === 0) {
+        return (
+            <div className="text-center p-2">
+                <p className="text-sm text-muted-foreground">Sin consumibles</p>
+            </div>
+        )
+    }
+
+    return (
+        <div className='space-y-1'>
+            {items.map(item => (
+                 <div key={item.id} className="flex justify-between items-center p-1 rounded-md bg-background/50">
+                    <div>
+                        <p className="font-semibold text-xs">{item.nombre} (x{item.cantidad})</p>
+                    </div>
+                    <Button size="sm" onClick={() => onUseItem(item)} disabled={disabled} className='h-7'>
+                        <Sparkles className="mr-1 size-3"/> Usar
+                    </Button>
+                </div>
+            ))}
+        </div>
+    )
+}
+
 type BattleArenaProps = {
     personaje: Personaje;
     enemy: Enemy | null;
@@ -78,6 +103,7 @@ type BattleArenaProps = {
     isBossBattle: boolean;
     handlePlayerAttack: () => void;
     handlePlayerDefend: () => void;
+    handleUseItemInBattle: (item: InventoryItem) => void;
     handleRestartBattle: () => void;
     onReturnToHub: () => void;
 }
@@ -91,10 +117,10 @@ export function BattleArena({
     isBossBattle,
     handlePlayerAttack,
     handlePlayerDefend,
+    handleUseItemInBattle,
     handleRestartBattle,
     onReturnToHub,
 }: BattleArenaProps) {
-  const router = useRouter();
   const [playerShake, setPlayerShake] = useState(false);
   const [enemyShake, setEnemyShake] = useState(false);
   const [showRestartButton, setShowRestartButton] = useState(false);
@@ -153,8 +179,7 @@ export function BattleArena({
       imageHint: personaje.imageHint,
   };
 
-  const inventoryLink = "/training/inventory";
-  const equipmentLink = "/training/equipment";
+  const healingConsumables = personaje.inventario.consumibles.filter(item => item.id.includes('hp-potion'));
 
   return (
     <div className="w-full flex-grow flex flex-col">
@@ -172,35 +197,46 @@ export function BattleArena({
                 <CharacterCard character={enemy} isPlayer={false} shake={enemyShake} />
                 </div>
 
-                <div className="flex flex-col gap-2 flex-grow min-h-0">
-                    <Collapsible>
-                        <CollapsibleTrigger asChild>
-                            <Button variant="outline" className="w-full md:hidden mb-2">
-                                <Bot className="mr-2" />
-                                Ver Estrategia del Enemigo
-                            </Button>
-                        </CollapsibleTrigger>
-                        <CollapsibleContent className='md:block'>
-                            <Card className="bg-secondary/20 p-2 overflow-y-auto">
-                                <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Bot className="text-accent size-3" /> Estrategia</h4>
-                                <div className="space-y-1 my-2">
-                                {enemy.specialCharacteristics.map((char, i) => (
-                                    <Badge key={i} variant="secondary" className="mr-1 mb-1 text-[10px] p-1 leading-none h-auto">{char}</Badge>
-                                ))}
-                                </div>
-                                <p className="text-[11px] text-muted-foreground">{enemy.suggestedStrategy}</p>
-                            </Card>
-                        </CollapsibleContent>
-                    </Collapsible>
+                <div className="flex flex-col md:flex-row gap-2 flex-grow min-h-0">
+                    <div className='flex-grow flex flex-col gap-2 min-h-0'>
+                        <Collapsible>
+                            <CollapsibleTrigger asChild>
+                                <Button variant="outline" className="w-full md:hidden mb-2">
+                                    <Bot className="mr-2" />
+                                    Ver Estrategia del Enemigo
+                                </Button>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent className='md:block'>
+                                <Card className="bg-secondary/20 p-2 overflow-y-auto">
+                                    <h4 className="text-xs font-bold flex items-center gap-1 mb-1 border-b pb-1 border-primary/20"><Bot className="text-accent size-3" /> Estrategia</h4>
+                                    <div className="space-y-1 my-2">
+                                    {enemy.specialCharacteristics.map((char, i) => (
+                                        <Badge key={i} variant="secondary" className="mr-1 mb-1 text-[10px] p-1 leading-none h-auto">{char}</Badge>
+                                    ))}
+                                    </div>
+                                    <p className="text-[11px] text-muted-foreground">{enemy.suggestedStrategy}</p>
+                                </Card>
+                            </CollapsibleContent>
+                        </Collapsible>
 
-                <Card className="h-48 bg-secondary/20 p-2 flex flex-col min-h-0">
-                    <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-1 flex-shrink-0">Registro de Combate</h4>
-                    <ScrollArea className="flex-grow">
-                    <div className="p-1 space-y-1">
-                        {battleLog.map((entry) => <p key={entry.id} className="font-mono text-[11px] leading-tight">{entry.message}</p>)}
+                        <Card className="h-48 bg-secondary/20 p-2 flex flex-col min-h-0">
+                            <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-1 flex-shrink-0">Registro de Combate</h4>
+                            <ScrollArea className="flex-grow">
+                            <div className="p-1 space-y-1">
+                                {battleLog.map((entry) => <p key={entry.id} className="font-mono text-[11px] leading-tight">{entry.message}</p>)}
+                            </div>
+                            </ScrollArea>
+                        </Card>
                     </div>
-                    </ScrollArea>
-                </Card>
+
+                    <div className='w-full md:w-56 flex-shrink-0'>
+                         <Card className="bg-secondary/20 p-2 flex flex-col h-full">
+                             <h4 className="text-xs font-bold border-b pb-1 border-primary/20 mb-2 flex-shrink-0 flex items-center gap-1"><FlaskConical className='size-3'/>Cinturón</h4>
+                              <ScrollArea className="flex-grow">
+                                <ConsumableBelt items={healingConsumables} onUseItem={handleUseItemInBattle} disabled={!isPlayerTurn || !!winner} />
+                              </ScrollArea>
+                         </Card>
+                    </div>
                 </div>
             </CardContent>
 
@@ -232,16 +268,6 @@ export function BattleArena({
                         <Button onClick={handlePlayerDefend} disabled={!isPlayerTurn} variant="outline">
                         <Shield className="mr-2" /> Defender
                         </Button>
-                        <Link href={inventoryLink} passHref>
-                            <Button disabled={!isPlayerTurn} variant="secondary" className='w-full'>
-                                <Backpack className="mr-2" /> Inventario
-                            </Button>
-                        </Link>
-                        <Link href={equipmentLink} passHref>
-                            <Button disabled={!isPlayerTurn} variant="secondary" className='w-full'>
-                                <BarChart3 className="mr-2" /> Equipamiento
-                            </Button>
-                        </Link>
                     </div>
                 )}
                 </CardFooter>
