@@ -5,7 +5,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useMemo } from 'react';
-import type { Personaje, EquipmentBonuses, AttributeBuildPreset } from '@/lib/types';
+import type { Personaje, EquipmentBonuses, AttributeBuildPreset, EquipmentItem, InventoryItem } from '@/lib/types';
 import { updatePlayerData } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
 import { getInitialPersonaje } from '@/components/rpg-dashboard';
@@ -20,11 +20,10 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     trainingCopy.bannerUrl = basePersonaje.bannerUrl;
     trainingCopy.imageHint = basePersonaje.imageHint;
     
-    // Reinicia inventario y equipo a un estado completamente vacío
     trainingCopy.inventario = { consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [] };
     trainingCopy.equipo = { cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null, arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null, capa: null, aretes: null, codex: null };
     trainingCopy.codex = 0;
-    trainingCopy.logros = []; // Los logros no se comparten en simulación
+    trainingCopy.logros = [];
     trainingCopy.haRecibidoEquipoNovato = false;
     trainingCopy.haRecibidoPaqueteNovato = false;
     
@@ -33,7 +32,6 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     
     return trainingCopy;
 };
-
 
 export function useCharacterLogic(
     initialPersonaje: Personaje | null,
@@ -66,16 +64,43 @@ export function useCharacterLogic(
         return recalculateStats(activePersonaje).bonuses;
     }, [activePersonaje]);
 
-    const updatePersonajeState = (updater: (p: Personaje) => Personaje | null) => {
+    const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje | null) => {
         const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
 
         stateSetter(p => {
-            if (!p) return null; // No actualizar si el estado base no existe
+            if (!p) return null;
+            const oldState = JSON.parse(JSON.stringify(p));
             const newState = updater(p);
-            if (!newState) return p; // Si el updater no devuelve nada, no cambiar
+            if (!newState) return p;
 
             const { stats: newStats } = recalculateStats(newState);
             const finalState = { ...newState, statsDerivadas: newStats };
+            
+            // --- Lógica de Toast ---
+            if (finalState.xp > oldState.xp) {
+                toast({ title: "¡Experiencia Ganada!", description: `Has ganado ${finalState.xp - oldState.xp} puntos de experiencia.` });
+            }
+            if (finalState.codex > oldState.codex) {
+                toast({ title: "¡Codex Obtenido!", description: `Has obtenido ${finalState.codex - oldState.codex} Codex.` });
+            }
+
+            const oldLootIds = new Set([
+                ...oldState.inventario.equipamiento.map((i: EquipmentItem) => i.id),
+                ...oldState.inventario.consumibles.map((i: InventoryItem) => i.id),
+                ...oldState.inventario.materiales.map((i: InventoryItem) => i.id)
+            ]);
+
+            const newLoot = [
+                ...finalState.inventario.equipamiento,
+                ...finalState.inventario.consumibles,
+                ...finalState.inventario.materiales
+            ].filter((i: EquipmentItem | InventoryItem) => !oldLootIds.has(i.id));
+
+            newLoot.forEach((item: EquipmentItem | InventoryItem) => {
+                toast({ title: "¡Botín Obtenido!", description: `Has conseguido: ${item.nombre}.` });
+            });
+            // --- Fin Lógica de Toast ---
+
 
             if (!isTrainingMode && finalState.userId) {
                 updatePlayerData(finalState.userId, finalState);
@@ -84,7 +109,7 @@ export function useCharacterLogic(
             }
             return finalState;
         });
-    };
+    }, [isTrainingMode, toast]);
     
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
         updatePersonajeState(p => {
