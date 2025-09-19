@@ -19,6 +19,7 @@ import { WelcomeGuide } from './welcome-guide';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
+import { getInitialPersonaje } from '@/lib/player-data';
 
 
 type RpgDashboardProps = {
@@ -64,7 +65,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       handleAttributeIncrease,
       handleSaveBuild,
       handleLoadBuild,
-      getInitialPersonaje,
   } = useCharacterLogic(
       isTrainingMode ? null : initialPersonaje,
       isTrainingMode,
@@ -84,23 +84,23 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
 
   const handleNameChange = (newName: string) => {
-    updatePersonajeState(p => p ? ({ ...p, nombre: newName }) : null);
+    updatePersonajeState(p => ({ ...p, nombre: newName }));
   };
 
   const handleApodoChange = (newApodo: string) => {
-    updatePersonajeState(p => p ? ({ ...p, apodo: newApodo }) : null);
+    updatePersonajeState(p => ({ ...p, apodo: newApodo }));
   };
 
   const handleAvatarChange = (newUrl: string) => {
-    updatePersonajeState(p => p ? ({ ...p, avatarUrl: newUrl }) : null);
+    updatePersonajeState(p => ({ ...p, avatarUrl: newUrl }));
   }
 
   const handleBannerChange = (newUrl: string) => {
-    updatePersonajeState(p => p ? ({ ...p, bannerUrl: newUrl }) : null);
+    updatePersonajeState(p => ({ ...p, bannerUrl: newUrl }));
   }
 
   const handleIntroComplete = () => {
-    updatePersonajeState(p => p ? ({ ...p, haVistoIntro: true }) : null);
+    updatePersonajeState(p => ({ ...p, haVistoIntro: true }));
     setShowIntro(false);
     if (view === 'hub' && personaje && !personaje.haVistoGuiaHub) {
         setShowWelcomeGuide(true);
@@ -109,7 +109,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   const handleGuideComplete = () => {
     if (personaje && !personaje.haVistoGuiaHub) {
-        updatePersonajeState(p => p ? ({ ...p, haVistoGuiaHub: true }) : null);
+        updatePersonajeState(p => ({ ...p, haVistoGuiaHub: true }));
     }
     setShowWelcomeGuide(false);
   };

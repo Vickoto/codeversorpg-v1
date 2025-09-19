@@ -5,7 +5,7 @@
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2, Minus, Plus, Shield, BookUp, ShieldCheck } from 'lucide-react';
+import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2, Minus, Plus, Shield, BookUp, ShieldCheck, BookHeart } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -107,7 +107,7 @@ const EquipmentListItem = ({ item, cantidad = 1, onDelete, onEquip, isEquipped }
                         <Badge key={stat} variant="secondary" className="text-xs">{stat}: {value}</Badge>
                     ))}
                 </div>
-                {onEquip && (
+                 {onEquip && (
                     isEquipped ? (
                         <Button variant="outline" size="sm" disabled>
                             <ShieldCheck className="mr-2 h-4 w-4"/>Equipado
@@ -118,7 +118,7 @@ const EquipmentListItem = ({ item, cantidad = 1, onDelete, onEquip, isEquipped }
                         </Button>
                     )
                 )}
-                {item.type !== 'codex' && (
+                 {item.type !== 'codex' && (
                   <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                       <AlertDialogTrigger asChild>
                            <Button variant="destructive" size="icon" className="h-8 w-8">
@@ -192,10 +192,11 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
       </CardHeader>
       <CardContent className="flex-grow flex flex-col min-h-0">
         <Tabs defaultValue="consumibles" className="w-full flex-grow flex flex-col">
-          <TabsList className="grid w-full grid-cols-5 bg-secondary/30 mb-4">
+          <TabsList className="grid w-full grid-cols-6 bg-secondary/30 mb-4">
             <TabsTrigger value="consumibles"><FlaskConical className="mr-2"/>Consumibles</TabsTrigger>
             <TabsTrigger value="materiales"><Gem className="mr-2"/>Materiales</TabsTrigger>
             <TabsTrigger value="objetosClave"><KeyRound className="mr-2"/>Clave</TabsTrigger>
+            <TabsTrigger value="almas"><BookHeart className="mr-2"/>Almas</TabsTrigger>
             <TabsTrigger value="equipamiento"><Package className="mr-2"/>Equipamiento</TabsTrigger>
             <TabsTrigger value="excedentes"><Inbox className="mr-2"/>Excedentes</TabsTrigger>
           </TabsList>
@@ -261,9 +262,9 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
                 </div>
             )}
           </TabsContent>
-          
-          <TabsContent value="equipamiento" className="flex-grow min-h-0">
-             {personaje.inventario.equipamiento.length > 0 ? (
+
+          <TabsContent value="almas" className="flex-grow min-h-0">
+             {codexItems.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
                          {codexItems.length > 0 && <h4 className="font-bold text-lg text-primary">Códices del Alma</h4>}
@@ -276,8 +277,21 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
                             isEquipped={personaje.equipo.codex?.id === item.id}
                           />
                         ))}
-                        {codexItems.length > 0 && otherEquipment.length > 0 && <hr className="my-4 border-secondary"/>}
-                        {otherEquipment.length > 0 && <h4 className="font-bold text-lg text-primary">Reserva de Equipo</h4>}
+                    </div>
+                </ScrollArea>
+             ) : (
+                <div className="flex h-full flex-col items-center justify-center text-center p-8 border-2 border-dashed border-secondary rounded-lg">
+                    <BookHeart className="size-16 text-muted-foreground" />
+                    <h3 className="mt-4 text-xl font-semibold">Santuario de Almas Vacío</h3>
+                    <p className="mt-2 text-muted-foreground">Aquí aparecerán los Códices que te permiten cambiar de clase.</p>
+                </div>
+             )}
+          </TabsContent>
+          
+          <TabsContent value="equipamiento" className="flex-grow min-h-0">
+             {otherEquipment.length > 0 ? (
+                <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
+                    <div className="space-y-2">
                         {otherEquipment.map((item, index) => <EquipmentListItem key={`${item.id}-${index}`} item={item} onDelete={onDeleteItem} />)}
                     </div>
                 </ScrollArea>
@@ -317,5 +331,3 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
     </Card>
   );
 }
-
-    
