@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Este hook encapsula toda la lógica de gestión de inventario y equipo para el MUNDO REAL.
  * Ya no contiene lógica de simulación.
@@ -219,6 +220,43 @@ export function useInventoryLogic(
         return p_copy;
     });
   }, [updatePersonajeState, notify]);
+  
+  const handleUseItem = useCallback((itemToUse: InventoryItem) => {
+    updatePersonajeState(p => {
+      if (!p) return null;
+
+      let p_copy = JSON.parse(JSON.stringify(p));
+      let itemUsed = false;
+      let effectApplied = false;
+
+      // Lógica para poción de vida
+      if (itemToUse.id.includes('hp-potion')) {
+        if (p_copy.statsDerivadas.hpActual < p_copy.statsDerivadas.hpMax) {
+          const healAmount = 30; // Valor harcodeado por ahora
+          p_copy.statsDerivadas.hpActual = Math.min(p_copy.statsDerivadas.hpMax, p_copy.statsDerivadas.hpActual + healAmount);
+          notify({ title: '¡Salud restaurada!', description: `Has recuperado ${healAmount} HP.` });
+          effectApplied = true;
+        } else {
+          notify({ variant: 'destructive', title: 'Salud al Máximo', description: 'No puedes usar esta poción ahora.' });
+        }
+      }
+      // Aquí se podrían añadir más lógicas para otros tipos de pociones (maná, energía, etc.)
+      
+      if (effectApplied) {
+        const existing = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === itemToUse.id);
+        if (existing && existing.cantidad > 0) {
+          existing.cantidad -= 1;
+          itemUsed = true;
+        }
+      }
+
+      if (itemUsed) {
+        p_copy.inventario.consumibles = p_copy.inventario.consumibles.filter((i: InventoryItem) => i.cantidad > 0);
+      }
+
+      return p_copy;
+    });
+  }, [updatePersonajeState, notify]);
 
 
   return {
@@ -229,5 +267,6 @@ export function useInventoryLogic(
     handleBuyItem,
     handleSellItem,
     handleTurnInQuestItems,
+    handleUseItem,
   };
 }

@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Este es el Orquestador de Simulación.
  * Es una caja negra completamente aislada para gestionar todos los reinos de prueba.
@@ -16,7 +17,7 @@ import { recalculateStats } from '@/lib/stats';
 import { LOGROS } from '@/lib/data/logros/logros';
 import { NoviceGear, CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
-import { HIERBA_COMUN, PIEL_LOBO, NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_MONTANA } from '@/lib/data/items';
+import { HIERBA_COMUN, PIEL_LOBO, NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO, FRAGMENTO_MEDALLA_CAMPO, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_MONTANA } from '@/lib/data/items';
 import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters/prologue';
 
 import { Header } from './header';
@@ -141,17 +142,15 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
 
             const rewardItemCopy = JSON.parse(JSON.stringify(rewardItem));
             
-            let newEquipo = { ...p_copy.equipo };
-            const newInventory = [...p_copy.inventario.equipamiento];
-            if (newEquipo.codex) newInventory.push(newEquipo.codex);
-            newEquipo.codex = rewardItemCopy;
-            p_copy.clase = rewardItemCopy.class === 'any' ? p_copy.clase : rewardItemCopy.class;
-
-            notify({ title: "¡Misión Completada!", description: `Has recibido y equipado: ${rewardItem.nombre}.` });
-            notify({ title: `Clase Cambiada a ${p_copy.clase}`, description: "Tu alma resuena con un nuevo poder." });
+            const existingReward = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === rewardItemCopy.id);
+            if (existingReward) {
+                existingReward.cantidad += rewardItemCopy.cantidad;
+            } else {
+                p_copy.inventario.objetosClave.push(rewardItemCopy);
+            }
+        
+            notify({ title: "¡Forja Completada!", description: `Has recibido: ${rewardItem.nombre}.` });
             
-            p_copy.equipo = newEquipo;
-            p_copy.inventario.equipamiento = newInventory;
             return p_copy;
         });
     }, [updatePersonajeState, notify]);
@@ -227,6 +226,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             if (!p) return null;
             let p_copy = JSON.parse(JSON.stringify(p));
             const requiredMaterials: InventoryItem[] = [
+                { ...FRAGMENTO_MEDALLA_CAMPO, cantidad: 1 },
                 { ...FRAGMENTO_MEDALLA_BOSQUE, cantidad: 1 },
                 { ...FRAGMENTO_MEDALLA_CUEVA, cantidad: 1 },
                 { ...FRAGMENTO_MEDALLA_MONTANA, cantidad: 1 },
@@ -293,6 +293,43 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 }
             }
             notify({ title: 'Venta Exitosa', description: `Has vendido ${quantity}x ${itemToSell.nombre} por ${totalPrice} Codex.` });
+            return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
+    
+    const handleUseItem = useCallback((itemToUse: InventoryItem) => {
+        updatePersonajeState(p => {
+            if (!p) return null;
+
+            const p_copy = JSON.parse(JSON.stringify(p));
+            let itemUsed = false;
+            let effectApplied = false;
+
+            // Lógica para poción de vida
+            if (itemToUse.id === 'consumable-hp-potion-small') {
+                if (p_copy.statsDerivadas.hpActual < p_copy.statsDerivadas.hpMax) {
+                    const healAmount = 30;
+                    p_copy.statsDerivadas.hpActual = Math.min(p_copy.statsDerivadas.hpMax, p_copy.statsDerivadas.hpActual + healAmount);
+                    notify({ title: '¡Salud restaurada!', description: `Has recuperado ${healAmount} HP.` });
+                    effectApplied = true;
+                } else {
+                    notify({ variant: 'destructive', title: 'Salud al Máximo', description: 'No puedes usar esta poción ahora.' });
+                }
+            }
+            
+            // Si el efecto se aplicó, se consume el item.
+            if (effectApplied) {
+                const existing = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === itemToUse.id);
+                if (existing && existing.cantidad > 0) {
+                    existing.cantidad -= 1;
+                    itemUsed = true;
+                }
+            }
+
+            if (itemUsed) {
+                p_copy.inventario.consumibles = p_copy.inventario.consumibles.filter((i: InventoryItem) => i.cantidad > 0);
+            }
+
             return p_copy;
         });
     }, [updatePersonajeState, notify]);
@@ -449,7 +486,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 return (
                     <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                         <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} isTrainingMode={true} />
-                        <InventoryHub personaje={personaje} isTrainingMode={true} />
+                        <InventoryHub personaje={personaje} isTrainingMode={true} onUseItem={handleUseItem}/>
                     </div>
                 );
             case 'shop-test':
@@ -469,7 +506,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             case 'equipment':
                 return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={true} />;
             case 'inventory':
-                return <InventoryHub personaje={personaje} isTrainingMode={true} />;
+                return <InventoryHub personaje={personaje} isTrainingMode={true} onUseItem={handleUseItem}/>;
             case 'travel':
                 if (!activeZone) return <div>Zona no encontrada. Vuelve al <a href="/prologue">hub del prólogo</a>.</div>;
                 return <TravelSystem 

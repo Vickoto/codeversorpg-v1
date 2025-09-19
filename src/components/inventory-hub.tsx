@@ -5,12 +5,13 @@
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2, BookUp, ShieldCheck, BookHeart, Swords } from 'lucide-react';
+import { FlaskConical, Gem, KeyRound, Inbox, Package, Gift, Coins, ArrowLeft, AlertTriangle, Trash2, BookUp, ShieldCheck, BookHeart, Swords, Sparkles } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { PlayerStatusCard } from './player-status-card';
 
 const isValidEquipmentItem = (item: any): item is EquipmentItem => {
     return item && typeof item === 'object' && 'id' in item && 'stats' in item && typeof item.stats === 'object';
@@ -50,17 +51,31 @@ const EquipmentListItem = ({ item, isEquipped }: { item: EquipmentItem; isEquipp
 };
 
 
-const ConsumableListItem = ({ item }: { item: InventoryItem }) => (
+const ConsumableListItem = ({ item, onUse, canUse }: { item: InventoryItem; onUse: () => void; canUse: boolean; }) => (
     <div className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
         <div>
             <p className="font-semibold">{item.nombre} (x{item.cantidad})</p>
             <p className="text-xs text-muted-foreground">{item.descripcion}</p>
         </div>
+        <Button size="sm" onClick={onUse} disabled={!canUse}>
+            <Sparkles className='mr-2' />
+            Usar
+        </Button>
     </div>
 );
 
 
-export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = false }: { personaje: Personaje, onDropNovicePack?: () => void, isTrainingMode?: boolean }) {
+export function InventoryHub({ 
+    personaje, 
+    onDropNovicePack, 
+    onUseItem,
+    isTrainingMode = false 
+}: { 
+    personaje: Personaje, 
+    onDropNovicePack?: () => void, 
+    onUseItem?: (item: InventoryItem) => void,
+    isTrainingMode?: boolean 
+}) {
     const router = useRouter();
 
     const groupedBunkerItems = personaje.inventario.otro.reduce((acc, item) => {
@@ -92,8 +107,8 @@ export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = fal
                  {isTrainingMode ? (
                     <Button variant="outline" className="w-full" onClick={() => router.back()}>
                         <Swords className="mr-2" />
-                        <span className="md:hidden">Arena</span>
-                        <span className="hidden md:inline">Volver a la Arena</span>
+                        <span className="md:hidden">Volver</span>
+                        <span className="hidden md:inline">Volver a la Aventura</span>
                     </Button>
                  ) : (
                     <Link href="/hub" passHref>
@@ -118,6 +133,7 @@ export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = fal
         </div>
       </CardHeader>
       <CardContent className="flex-grow flex flex-col min-h-0">
+        <PlayerStatusCard personaje={personaje} />
         <Tabs defaultValue="consumibles" className="w-full flex-grow flex flex-col">
           <TabsList className="grid w-full grid-cols-6 bg-secondary/30 mb-4">
             <TabsTrigger value="consumibles"><FlaskConical className="md:mr-2"/><span className="hidden md:inline">Consumibles</span></TabsTrigger>
@@ -132,9 +148,17 @@ export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = fal
             {personaje.inventario.consumibles.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
-                        {personaje.inventario.consumibles.map(item => (
-                             <ConsumableListItem key={item.id} item={item} />
-                        ))}
+                        {personaje.inventario.consumibles.map(item => {
+                            const canUse = onUseItem ? personaje.statsDerivadas.hpActual < personaje.statsDerivadas.hpMax : false;
+                            return (
+                                <ConsumableListItem 
+                                    key={item.id} 
+                                    item={item}
+                                    onUse={() => onUseItem?.(item)}
+                                    canUse={canUse}
+                                />
+                            )
+                        })}
                     </div>
                 </ScrollArea>
             ) : (

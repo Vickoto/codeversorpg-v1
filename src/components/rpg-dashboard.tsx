@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Este es el Orquestador del Mundo Real.
  * Gestiona el estado persistente del personaje que se guarda en Firestore.
@@ -63,6 +64,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     handleBuyItem,
     handleSellItem,
     handleTurnInQuestItems,
+    handleUseItem,
   } = useInventoryLogic(updatePersonajeCallback);
 
   useEffect(() => {
@@ -135,7 +137,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
           case 'equipment':
               return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
           case 'inventory':
-              return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} />;
+              return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} />;
           case 'shop':
               return <ShopHub personaje={personaje} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
           case 'dialogue':
