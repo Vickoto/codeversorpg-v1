@@ -124,10 +124,11 @@ type ShopHubProps = {
     personaje: Personaje;
     handleBuyItem: (item: EquipmentItem | InventoryItem, quantity: number) => void;
     handleSellItem: (item: EquipmentItem | InventoryItem, quantity: number) => void;
+    isTestMode?: boolean;
 };
 
 
-export function ShopHub({ personaje, handleBuyItem, handleSellItem }: ShopHubProps) {
+export function ShopHub({ personaje, handleBuyItem, handleSellItem, isTestMode = false }: ShopHubProps) {
     const [searchTerm, setSearchTerm] = useState('');
     
     const renderSubCategoryItems = (itemIds: string[]) => {
@@ -197,13 +198,23 @@ export function ShopHub({ personaje, handleBuyItem, handleSellItem }: ShopHubPro
                         <span className="text-sm text-muted-foreground">Codex</span>
                     </div>
                 </div>
-                 <Alert className="mt-4 border-green-500/50 bg-green-500/10 text-green-300">
-                    <AlertCircle className="h-4 w-4 text-green-400" />
-                    <AlertTitle>Modo Real</AlertTitle>
-                    <AlertDescription>
-                    Todas las transacciones son permanentes y se guardarán en tu personaje.
-                    </AlertDescription>
-                </Alert>
+                {isTestMode ? (
+                     <Alert className="mt-4 border-blue-500/50 bg-blue-500/10 text-blue-300">
+                        <Bot className="h-4 w-4 text-blue-400" />
+                        <AlertTitle>Modo Simulación</AlertTitle>
+                        <AlertDescription>
+                        Las transacciones no son permanentes y no afectarán a tu personaje principal.
+                        </AlertDescription>
+                    </Alert>
+                ) : (
+                     <Alert className="mt-4 border-green-500/50 bg-green-500/10 text-green-300">
+                        <AlertCircle className="h-4 w-4 text-green-400" />
+                        <AlertTitle>Modo Real</AlertTitle>
+                        <AlertDescription>
+                        Todas las transacciones son permanentes y se guardarán en tu personaje.
+                        </AlertDescription>
+                    </Alert>
+                )}
             </CardHeader>
             <CardContent className="flex-grow min-h-0">
                  <Tabs defaultValue="comprar" className="w-full flex-grow flex flex-col">

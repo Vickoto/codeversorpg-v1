@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -20,10 +19,9 @@ import { QuestTurnInDialog } from './quest-turn-in-dialog';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { ShopHub } from './shop-hub';
-import { CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment';
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'shop' | 'crafting-test';
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'shop' | 'crafting-test' | 'shop-test';
 }
 
 export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
@@ -64,40 +62,25 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     }
   }, [initialView]);
 
-  useEffect(() => {
-    async function loadPlayerData() {
-      if (user) {
+  const loadInitialData = useCallback(async () => {
+    if (user) {
         let playerData = await getPlayerData(user.uid);
-        
         if (!playerData) {
             playerData = getCleanInitialPersonaje(user.uid, user.displayName);
             await updatePlayerData(user.uid, playerData);
-setShowIntro(true);
-        } else {
-            // Saneamiento de datos al cargar
-            let needsUpdate = false;
-            if (playerData.clase === 'Novato') {
-                const hasIllegalCodex = playerData.equipo.codex?.id === CODEX_DEL_GUERRERO.id || playerData.inventario.equipamiento.some(i => i.id === CODEX_DEL_GUERRERO.id);
-                if (hasIllegalCodex) {
-                    playerData.equipo.codex = null;
-                    playerData.inventario.equipamiento = playerData.inventario.equipamiento.filter(i => i.id !== CODEX_DEL_GUERRERO.id);
-                    needsUpdate = true;
-                }
-            }
-
-            if (needsUpdate) {
-                await updatePlayerData(user.uid, playerData);
-            }
-
-           if (!playerData.haVistoIntro) {
-                setShowIntro(true);
-            }
+            setShowIntro(true);
+        } else if (!playerData.haVistoIntro) {
+            setShowIntro(true);
         }
         handleDataLoaded(playerData);
-      }
     }
-    loadPlayerData();
   }, [user, handleDataLoaded]);
+
+
+  useEffect(() => {
+    loadInitialData();
+  }, [loadInitialData]);
+  
   
   const handleIntroComplete = () => {
     if (personaje) {
@@ -134,6 +117,8 @@ setShowIntro(true);
     );
   }
 
+  const isTestMode = initialView === 'shop-test' || initialView === 'battle' || initialView === 'crafting-test';
+  
   const renderView = (currentView: RpgDashboardProps['view']) => {
       switch(currentView) {
           case 'character':
@@ -144,6 +129,8 @@ setShowIntro(true);
               return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} />;
           case 'shop':
               return <ShopHub personaje={personaje} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
+          case 'shop-test':
+              return <ShopHub personaje={personaje} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} isTestMode={true} />;
           case 'crafting-test':
               return <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} />;
           case 'hub':
