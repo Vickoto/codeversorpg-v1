@@ -15,10 +15,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 
 type InventoryHubProps = {
     personaje: Personaje;
-    onDropNovicePack: () => void;
-    onUseItem: (itemId: string) => void;
-    onDeleteItem: (itemId: string, quantity: number) => void;
-    onEquipItem: (item: EquipmentItem, slot: keyof Personaje['equipo']) => void;
+    onDropNovicePack?: () => void;
     isTrainingMode?: boolean;
 };
 
@@ -43,9 +40,7 @@ const DeleteConfirmationDialog = ({ item, onDelete }: { item: EquipmentItem; onD
     );
 }
 
-const EquipmentListItem = ({ item, onDelete, onEquip, isEquipped }: { item: EquipmentItem; onDelete: (itemId: string, quantity: number) => void; onEquip?: () => void; isEquipped?: boolean; }) => {
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
-
+const EquipmentListItem = ({ item, isEquipped }: { item: EquipmentItem; isEquipped?: boolean; }) => {
     if (!isValidEquipmentItem(item)) {
         return (
             <div className="flex justify-between items-center p-2 rounded-md bg-destructive/20 text-destructive-foreground">
@@ -68,26 +63,10 @@ const EquipmentListItem = ({ item, onDelete, onEquip, isEquipped }: { item: Equi
                         <Badge key={stat} variant="secondary" className="text-xs">{stat}: {value}</Badge>
                     ))}
                 </div>
-                 {onEquip && (
-                    isEquipped ? (
-                        <Button variant="outline" size="sm" disabled>
-                            <ShieldCheck className="mr-2 h-4 w-4"/>Equipado
-                        </Button>
-                    ) : (
-                        <Button variant="default" size="sm" onClick={onEquip}>
-                            <BookUp className="mr-2 h-4 w-4"/>Equipar
-                        </Button>
-                    )
-                )}
-                 {item.type !== 'codex' && (
-                  <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                      <AlertDialogTrigger asChild>
-                           <Button variant="destructive" size="icon" className="h-8 w-8">
-                              <Trash2 className="h-4 w-4" />
-                          </Button>
-                      </AlertDialogTrigger>
-                     <DeleteConfirmationDialog item={item} onDelete={() => { onDelete(item.id, 1); setIsDialogOpen(false); }} />
-                  </AlertDialog>
+                 {isEquipped && (
+                    <Button variant="outline" size="sm" disabled>
+                        <ShieldCheck className="mr-2 h-4 w-4"/>Equipado
+                    </Button>
                 )}
             </div>
         </div>
@@ -95,18 +74,17 @@ const EquipmentListItem = ({ item, onDelete, onEquip, isEquipped }: { item: Equi
 };
 
 
-const ConsumableListItem = ({ item, onUseItem }: { item: InventoryItem, onUseItem: (itemId: string) => void }) => (
+const ConsumableListItem = ({ item }: { item: InventoryItem }) => (
     <div className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
         <div>
             <p className="font-semibold">{item.nombre} (x{item.cantidad})</p>
             <p className="text-xs text-muted-foreground">{item.descripcion}</p>
         </div>
-        <Button size="sm" onClick={() => onUseItem(item.id)}>Usar</Button>
     </div>
 );
 
 
-export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteItem, onEquipItem, isTrainingMode = false }: InventoryHubProps) {
+export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = false }: InventoryHubProps) {
 
     const groupedBunkerItems = personaje.inventario.otro.reduce((acc, item) => {
         if (!isValidEquipmentItem(item)) return acc;
@@ -149,7 +127,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
                     <span className="text-lg font-bold">{personaje.codex}</span>
                     <span className="text-sm text-muted-foreground">Codex</span>
                 </div>
-                {!personaje.haRecibidoPaqueteNovato && !isTrainingMode && (
+                {onDropNovicePack && !personaje.haRecibidoPaqueteNovato && !isTrainingMode && (
                     <Button onClick={onDropNovicePack} className="w-full">
                         <Gift className="mr-2"/>
                         Reclamar Paquete de Novato
@@ -174,7 +152,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
                         {personaje.inventario.consumibles.map(item => (
-                             <ConsumableListItem key={item.id} item={item} onUseItem={onUseItem} />
+                             <ConsumableListItem key={item.id} item={item} />
                         ))}
                     </div>
                 </ScrollArea>
@@ -239,8 +217,6 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
                           <EquipmentListItem 
                             key={item.id} 
                             item={item} 
-                            onDelete={onDeleteItem}
-                            onEquip={() => onEquipItem(item, 'codex')}
                             isEquipped={personaje.equipo.codex?.id === item.id}
                           />
                         ))}
@@ -259,7 +235,7 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
              {otherEquipment.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
-                        {otherEquipment.map((item, index) => <EquipmentListItem key={`${item.id}-${index}`} item={item} onDelete={onDeleteItem} />)}
+                        {otherEquipment.map((item, index) => <EquipmentListItem key={`${item.id}-${index}`} item={item} />)}
                     </div>
                 </ScrollArea>
              ) : (
@@ -279,7 +255,6 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
                            <EquipmentListItem 
                                 key={item.id} 
                                 item={item} 
-                                onDelete={() => {}}
                             />
                         ))}
                     </div>

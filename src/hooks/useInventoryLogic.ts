@@ -314,15 +314,16 @@ export function useInventoryLogic(
         if (!p) return null;
         let p_copy = JSON.parse(JSON.stringify(p));
 
+        // 1. Remove quest items
         for (const itemToTurnIn of itemsToTurnIn) {
             const existingQuestItem = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === itemToTurnIn.id);
             if (existingQuestItem) {
                 existingQuestItem.cantidad -= itemToTurnIn.cantidad;
             }
         }
-
         p_copy.inventario.objetosClave = p_copy.inventario.objetosClave.filter((i: InventoryItem) => i.cantidad > 0);
-        
+
+        // 2. Add reward item
         const rewardItemCopy = JSON.parse(JSON.stringify(rewardItem));
         p_copy.inventario.equipamiento.push(rewardItemCopy);
         
@@ -330,10 +331,25 @@ export function useInventoryLogic(
             title: "¡Misión Completada!",
             description: `Has entregado los materiales y recibido: ${rewardItem.nombre}.`
         });
-
+        
+        // 3. Automatically equip the new codex
+        const itemToEquip = rewardItemCopy;
+        let newEquipo = { ...p_copy.equipo };
+        const newInventory = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== itemToEquip.id);
+      
+        if (newEquipo.codex) {
+            newInventory.push(newEquipo.codex);
+        }
+        newEquipo.codex = itemToEquip;
+        p_copy.clase = itemToEquip.class === 'any' ? p_copy.clase : itemToEquip.class;
+        notify({ title: `Clase Cambiada a ${p_copy.clase}`, description: "Tu alma resuena con un nuevo poder." });
+        
+        p_copy.equipo = newEquipo;
+        p_copy.inventario.equipamiento = newInventory;
+        
         return p_copy;
     });
-  }, [updatePersonajeState, notify]);
+}, [updatePersonajeState, notify]);
 
   const handleAddCraftingMaterials = useCallback(() => {
     updatePersonajeState(p => {
