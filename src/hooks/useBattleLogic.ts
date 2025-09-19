@@ -8,7 +8,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
 import { SYNTAX_SLIME_KING } from '@/lib/data/monsters';
-import type { Personaje, Enemy, BattleLogEntry, BattleResult, EquipmentItem, InventoryItem, RecalculatedStats } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, BattleResult, EquipmentItem, InventoryItem } from '@/lib/types';
+import { recalculateStats } from '@/lib/stats';
 
 
 // Estado inicial para una batalla
@@ -28,7 +29,6 @@ const getInitialBattleState = (initialPersonaje: Personaje | null) => {
 export function useBattleLogic(
   personaje: Personaje,
   updatePersonajeState: (updater: (p: Personaje) => Personaje) => void,
-  recalculateStats: (p: Personaje) => RecalculatedStats,
 ) {
   const { toast } = useToast();
   
@@ -122,7 +122,7 @@ export function useBattleLogic(
          });
          toast({ variant: "destructive", title: "Has sido derrotado", description: "Tus puntos de vida han sido restaurados completamente." });
     }
-  }, [personaje, enemy, updatePersonajeState, recalculateStats, toast]);
+  }, [personaje, enemy, updatePersonajeState, toast]);
 
 
   const handlePlayerAttack = useCallback(() => {

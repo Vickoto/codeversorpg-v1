@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Personaje, EquipmentBonuses, RecalculatedStats, EquipmentItem, InventoryItem } from '@/lib/types';
+import type { Personaje, RecalculatedStats, EquipmentBonuses } from '@/lib/types';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
@@ -22,6 +22,9 @@ import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
+import { useBattleLogic } from '@/hooks/useBattleLogic';
+import { recalculateStats } from '@/lib/stats';
+
 
 const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseAtributos = {
@@ -181,90 +184,19 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   const isTrainingMode = view === 'battle' || view.startsWith('training-');
   
-  const [equipmentBonuses, setEquipmentBonuses] = useState<EquipmentBonuses>({
-    fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
-  });
-
-   const recalculateStats = useCallback((personaje: Personaje): RecalculatedStats => {
-      const newPersonaje = JSON.parse(JSON.stringify(personaje));
-
-      const parseStat = (value: string | undefined): number => {
-          if (!value) return 0;
-          return parseInt(value.toString().replace('+', ''), 10) || 0;
-      };
-      
-      const bonuses: EquipmentBonuses = {
-          fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, 
-          vitalidad: 0, constitucion: 0, suerte: 0, defensaFisica: 0, defensaMagica: 0
-      };
-
-      const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
-      for (const item of equipment) {
-          if (!item || !item.stats) continue;
-          for (const [stat, value] of Object.entries(item.stats)) {
-              const numericValue = parseStat(value as string);
-              const lowerStat = stat.toLowerCase();
-
-              if (lowerStat.includes('fuerza') || lowerStat.includes('str')) bonuses.fuerza += numericValue;
-              else if (lowerStat.includes('agilidad') || lowerStat.includes('agi')) bonuses.agilidad += numericValue;
-              else if (lowerStat.includes('destreza') || lowerStat.includes('dex')) bonuses.destreza += numericValue;
-              else if (lowerStat.includes('inteligencia') || lowerStat.includes('int')) bonuses.inteligencia += numericValue;
-              else if (lowerStat.includes('vitalidad') || lowerStat.includes('vit')) bonuses.vitalidad += numericValue;
-              else if (lowerStat.includes('constitucion') || lowerStat.includes('con')) bonuses.constitucion += numericValue;
-              else if (lowerStat.includes('suerte') || lowerStat.includes('luk')) bonuses.suerte += numericValue;
-              else if (lowerStat.includes('defensa')) bonuses.defensaFisica += numericValue;
-          }
-      }
-
-      const totalAtributos: { [key: string]: number } = {};
-      for (const key in newPersonaje.atributos) {
-          const attrKey = key as keyof Personaje['atributos'];
-          totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
-      }
-      
-      const newStatsDerivadas = { ...newPersonaje.statsDerivadas };
-
-      newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
-      if (newStatsDerivadas.hpActual > newStatsDerivadas.hpMax) {
-          newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;
-      }
-      newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5);
-      newStatsDerivadas.energiaMax = 90 + (totalAtributos.constitucion * 10);
-
-      newStatsDerivadas.ataqueFisico = 5 + Math.floor(totalAtributos.fuerza * 1.5);
-      newStatsDerivadas.ataqueMagico = 5 + Math.floor(totalAtributos.inteligencia * 1.5);
-      
-      newStatsDerivadas.defensaFisica = Math.floor(totalAtributos.constitucion * 0.5) + bonuses.defensaFisica;
-      newStatsDerivadas.defensaMagica = Math.floor(totalAtributos.inteligencia * 0.5);
-
-      newStatsDerivadas.precision = 90 + Math.floor(totalAtributos.destreza * 0.5);
-      newStatsDerivadas.evasion = 5 + Math.floor(totalAtributos.agilidad * 0.25);
-
-      newStatsDerivadas.probCritico = 5 + Math.floor(totalAtributos.destreza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
-      newStatsDerivadas.dañoCritico = 150 + Math.floor(totalAtributos.destreza * 0.5);
-
-      newStatsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
-      newStatsDerivadas.pasos = 1 + Math.floor(totalAtributos.agilidad / 15);
-
-      return { stats: newStatsDerivadas, bonuses };
-  }, []);
-
   const [initialPersonaje, setInitialPersonaje] = useState<Personaje | null>(null);
 
   const {
       personaje,
       updatePersonajeState,
-      setPersonaje
+      equipmentBonuses,
+      trainingPersonaje,
   } = useCharacterLogic(
       initialPersonaje,
       isTrainingMode,
-      recalculateStats,
-      setEquipmentBonuses,
       user
   );
   
-  const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
-
   useEffect(() => {
     async function loadPlayerData() {
       if (user) {
@@ -280,11 +212,10 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         
         const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
         
-        const { stats, bonuses } = recalculateStats(sanitizedData);
+        const { stats } = recalculateStats(sanitizedData);
         const finalData = { ...sanitizedData, statsDerivadas: stats };
         
         setInitialPersonaje(finalData);
-        setEquipmentBonuses(bonuses);
 
         if (wasChanged) {
             await updatePlayerData(user.uid, finalData);
@@ -300,7 +231,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       }
     }
     loadPlayerData();
-  }, [user, view, recalculateStats]);
+  }, [user, view]);
   
   const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
 
@@ -314,7 +245,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     handleTurnInQuestItems,
   } = useInventoryLogic(updatePersonajeState, toast, isTrainingMode);
 
-
   useEffect(() => {
     if (view === 'crafting-test') {
         if(personaje) {
@@ -327,7 +257,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 requiredMaterials.forEach(mat => {
                     const existing = p_copy.inventario.materiales.find(i => i.id === mat.id);
                     if (!existing) {
-                        p_copy.inventario.materiales.push(mat as InventoryItem);
+                        p_copy.inventario.materiales.push(mat as any);
                     } else {
                         existing.cantidad = Math.max(existing.cantidad, mat.cantidad);
                     }
@@ -335,25 +265,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 return p_copy;
             });
         }
-    } else if (isTrainingMode) {
-        const savedPersonaje = sessionStorage.getItem('trainingPersonaje');
-        if (savedPersonaje) {
-            const tempPersonaje = JSON.parse(savedPersonaje);
-            const { stats, bonuses } = recalculateStats(tempPersonaje);
-            setTrainingPersonaje({ ...tempPersonaje, statsDerivadas: stats });
-            setEquipmentBonuses(bonuses);
-        } else {
-             if(personaje) setTrainingPersonaje(getEmptyTrainingPersonaje(personaje));
-        }
     }
-  }, [view, personaje, isTrainingMode, recalculateStats, updatePersonajeState]);
-  
-  useEffect(() => {
-    if (isTrainingMode && trainingPersonaje) {
-      sessionStorage.setItem('trainingPersonaje', JSON.stringify(trainingPersonaje));
-    }
-  }, [isTrainingMode, trainingPersonaje]);
-  
+  }, [view, personaje, updatePersonajeState]);
+
   const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
     if (!activePersonaje) return;
     const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id);
@@ -450,7 +364,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 <BattleArena 
                   personaje={activePersonaje} 
                   updatePersonaje={updatePersonajeState}
-                  recalculateStats={recalculateStats}
                 />
             );
         case 'crafting-test':

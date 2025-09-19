@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -16,11 +17,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Alert, AlertTitle, AlertDescription } from './ui/alert';
 import { useBattleLogic } from '@/hooks/useBattleLogic';
+import { getInitialPersonaje } from './rpg-dashboard';
 
 type BattleArenaProps = {
   personaje: Personaje;
   updatePersonaje: (updater: (p: Personaje) => Personaje) => void;
-  recalculateStats: (p: Personaje) => RecalculatedStats;
 };
 
 const CharacterCard = ({
@@ -77,7 +78,6 @@ const CharacterCard = ({
 export function BattleArena({ 
     personaje,
     updatePersonaje,
-    recalculateStats
 }: BattleArenaProps) {
   const router = useRouter();
 
@@ -88,7 +88,7 @@ export function BattleArena({
     isPlayerTurn,
     handlePlayerAttack,
     handlePlayerDefend,
-  } = useBattleLogic(personaje, updatePersonaje, recalculateStats);
+  } = useBattleLogic(personaje, updatePersonaje);
 
 
   const [playerShake, setPlayerShake] = useState(false);
