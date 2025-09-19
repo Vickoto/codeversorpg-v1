@@ -9,7 +9,7 @@ import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
-import { getPlayerData } from '@/lib/player-data';
+import { getPlayerData, updatePlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
@@ -103,16 +103,16 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
 
-  const isTrainingMode = view === 'battle' || view.startsWith('training-');
-  
-  // Carga de datos del jugador
+  // Carga de datos del jugador - UNA SOLA VEZ
   useEffect(() => {
     async function loadPlayerData() {
-      if (user && !initialPersonaje) { // Solo cargar una vez
+      if (user && !initialPersonaje) {
         const playerData = await getPlayerData(user.uid);
-        let finalData = playerData || getInitialPersonaje(user.uid, user.displayName);
+        const finalData = playerData || getInitialPersonaje(user.uid, user.displayName);
         setInitialPersonaje(finalData);
-        setShowIntro(!finalData.haVistoIntro);
+        if (!finalData.haVistoIntro) {
+            setShowIntro(true);
+        }
       }
     }
     loadPlayerData();
@@ -125,22 +125,21 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   }, [initialPersonaje, view]);
   
+  const isTrainingMode = view === 'battle' || view.startsWith('training-');
+
   const {
       personaje,
-      trainingPersonaje,
       updatePersonajeState,
       equipmentBonuses,
       handleAttributeIncrease,
       handleSaveBuild,
       handleLoadBuild,
   } = useCharacterLogic(
-      isTrainingMode ? null : initialPersonaje, // Pasar null si es modo entrenamiento
+      isTrainingMode ? null : initialPersonaje,
       isTrainingMode,
-      initialPersonaje // Siempre pasar el personaje base para crear simulaciones
+      initialPersonaje
   );
   
-  const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
-
   const {
     handleEquipItem,
     handleUnequipItem,
@@ -151,29 +150,31 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     handleTurnInQuestItems,
   } = useInventoryLogic(updatePersonajeState, toast, isTrainingMode);
 
+  // Este efecto es para añadir los materiales de la misión de forja en la página de prueba.
   useEffect(() => {
-    if (view === 'crafting-test') {
-        if(personaje) {
-            updatePersonajeState(p => {
-                if (!p) return null;
-                let p_copy = { ...p };
-                 const requiredMaterials = [
-                    { ...NUCLEO_GOLEM, cantidad: 5 },
-                    { ...FRAGMENTO_ALMA_ACERO, cantidad: 1 },
-                ];
-                requiredMaterials.forEach(mat => {
-                    const existing = p_copy.inventario.materiales.find(i => i.id === mat.id);
-                    if (!existing) {
-                        p_copy.inventario.materiales.push(mat as any);
-                    } else {
-                        existing.cantidad = Math.max(existing.cantidad, mat.cantidad);
-                    }
-                });
-                return p_copy;
+    if (view === 'crafting-test' && personaje && !isTrainingMode) {
+        updatePersonajeState(p => {
+            if (!p) return null;
+            let p_copy = { ...p };
+             const requiredMaterials = [
+                { ...NUCLEO_GOLEM, cantidad: 5 },
+                { ...FRAGMENTO_ALMA_ACERO, cantidad: 1 },
+            ];
+            let needsUpdate = false;
+            requiredMaterials.forEach(mat => {
+                const existing = p_copy.inventario.materiales.find(i => i.id === mat.id);
+                if (!existing) {
+                    p_copy.inventario.materiales.push(mat as any);
+                    needsUpdate = true;
+                } else if (existing.cantidad < mat.cantidad) {
+                    existing.cantidad = mat.cantidad;
+                    needsUpdate = true;
+                }
             });
-        }
+            return needsUpdate ? p_copy : p;
+        });
     }
-  }, [view, personaje, updatePersonajeState]);
+  }, [view, personaje, isTrainingMode, updatePersonajeState]);
 
   const handleNameChange = (newName: string) => {
     updatePersonajeState(p => p ? ({ ...p, nombre: newName }) : null);
@@ -206,7 +207,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     setShowWelcomeGuide(false);
   };
   
-  if (!activePersonaje) {
+  if (!personaje) {
      return (
       <div className="flex min-h-screen flex-col items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -220,7 +221,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         case 'character':
             return (
               <CharacterSheet 
-                personaje={activePersonaje}
+                personaje={personaje}
                 equipmentBonuses={equipmentBonuses}
                 onAttributeIncrease={handleAttributeIncrease}
                 onAvatarChange={handleAvatarChange}
@@ -232,13 +233,11 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
               />
             );
         case 'equipment':
-            return <EquipmentHub personaje={activePersonaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
-        case 'inventory':
-            return <InventoryHub personaje={activePersonaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} />;
         case 'training-equipment':
-            return <EquipmentHub personaje={activePersonaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode />;
+            return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={isTrainingMode} />;
+        case 'inventory':
         case 'training-inventory':
-            return <InventoryHub personaje={activePersonaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} isTrainingMode />;
+            return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} isTrainingMode={isTrainingMode} />;
         case 'hub':
             return (
                 <>
@@ -251,8 +250,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         case 'crafting-test':
             return (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
-                    <QuestTurnInDialog personaje={activePersonaje} onTurnIn={handleTurnInQuestItems} />
-                    <InventoryHub personaje={activePersonaje} onDropNovicePack={() => {}} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} />
+                    <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} />
+                    <InventoryHub personaje={personaje} onDropNovicePack={() => {}} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} />
                 </div>
             )
         default:
@@ -272,7 +271,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         className="flex flex-col min-h-screen"
       >
         <Header 
-          personaje={activePersonaje}
+          personaje={personaje}
           onNameChange={handleNameChange}
           onApodoChange={handleApodoChange}
           onAvatarChange={handleAvatarChange}

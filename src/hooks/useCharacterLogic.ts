@@ -45,24 +45,19 @@ export function useCharacterLogic(
     const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
     const { toast } = useToast();
 
-    // Sincronizar el estado interno con el personaje inicial cargado.
     useEffect(() => {
-        if (initialPersonaje && !isTrainingMode) {
+        if (!isTrainingMode && initialPersonaje) {
             setPersonaje(initialPersonaje);
         }
     }, [initialPersonaje, isTrainingMode]);
     
-    // Lógica para el modo de entrenamiento
     useEffect(() => {
         if (isTrainingMode) {
              const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
             if (savedTrainingData) {
                 setTrainingPersonaje(JSON.parse(savedTrainingData));
-            } else {
-                // Solo crea uno nuevo si el personaje real base está disponible
-                if (baseRealPersonaje) {
-                    setTrainingPersonaje(getEmptyTrainingPersonaje(baseRealPersonaje));
-                }
+            } else if (baseRealPersonaje) {
+                setTrainingPersonaje(getEmptyTrainingPersonaje(baseRealPersonaje));
             }
         }
     }, [isTrainingMode, baseRealPersonaje]);
@@ -81,7 +76,7 @@ export function useCharacterLogic(
             const newState = updater(p);
             if (!newState) return null;
 
-            const { stats: newStats } = recalculateStats(newState);
+            const { stats: newStats, bonuses: newBonuses } = recalculateStats(newState);
             const finalState = { ...newState, statsDerivadas: newStats };
 
             if (!isTrainingMode && finalState.userId) {
@@ -91,7 +86,6 @@ export function useCharacterLogic(
         });
     }, [isTrainingMode]);
     
-    // Guardar el personaje de entrenamiento en sessionStorage
     useEffect(() => {
         if (isTrainingMode && trainingPersonaje) {
             sessionStorage.setItem('trainingPersonaje', JSON.stringify(trainingPersonaje));
@@ -175,8 +169,8 @@ export function useCharacterLogic(
     }, [toast, updatePersonajeState]);
 
     return { 
-        personaje, 
-        trainingPersonaje, 
+        personaje: activePersonaje,
+        trainingPersonaje: activePersonaje,
         updatePersonajeState, 
         equipmentBonuses,
         handleAttributeIncrease,

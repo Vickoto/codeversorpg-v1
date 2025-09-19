@@ -35,12 +35,11 @@ const getInitialBattleState = (initialPersonaje: Personaje | null) => {
 
 export function useBattleLogic(
   personaje: Personaje | null,
-  updatePersonajeState: (updater: (p: Personaje) => Personaje) => void,
+  updatePersonajeState: (updater: (p: Personaje) => Personaje | null) => void,
 ) {
   const { toast } = useToast();
   
   const [battleState, setBattleState] = useState(() => {
-    // No cargar desde sessionStorage aquí directamente, esperar al useEffect
     return getInitialBattleState(personaje);
   });
 
@@ -48,23 +47,25 @@ export function useBattleLogic(
   
   // Cargar estado solo una vez cuando el personaje esté disponible
   useEffect(() => {
-    const savedState = typeof window !== 'undefined' ? sessionStorage.getItem('trainingBattleState') : null;
-    if (savedState) {
-        const parsed = JSON.parse(savedState);
-        // Si la batalla anterior terminó o el enemigo no coincide, empezar una nueva.
-        if (parsed.winner || !personaje) {
-             setBattleState(getInitialBattleState(personaje));
-        } else {
-            setBattleState(parsed);
-        }
-    } else if (personaje) {
-        setBattleState(getInitialBattleState(personaje));
-    }
-  }, [personaje]); // Depender solo de `personaje` para la carga inicial
+      if (!personaje) return; // Guardia de seguridad
+      const savedState = typeof window !== 'undefined' ? sessionStorage.getItem('trainingBattleState') : null;
+      if (savedState) {
+          const parsed = JSON.parse(savedState);
+          // Si la batalla anterior terminó, empezar una nueva.
+          if (parsed.winner) {
+               setBattleState(getInitialBattleState(personaje));
+          } else {
+              setBattleState(parsed);
+          }
+      } else {
+          setBattleState(getInitialBattleState(personaje));
+      }
+  }, [personaje]);
 
   useEffect(() => {
+    if (winner !== null) return;
     sessionStorage.setItem('trainingBattleState', JSON.stringify(battleState));
-  }, [battleState]);
+  }, [battleState, winner]);
 
   const addBattleLog = useCallback((message: string) => {
     setBattleState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
@@ -79,6 +80,7 @@ export function useBattleLogic(
         let leveledUp = false;
 
         updatePersonajeState(p => {
+            if (!p) return p;
             let p_copy = JSON.parse(JSON.stringify(p));
             const newXp = p_copy.xp + xpGained;
             if (newXp >= p_copy.xpSiguienteNivel) {
@@ -133,6 +135,7 @@ export function useBattleLogic(
 
     } else { // LOSE
          updatePersonajeState(p => {
+            if(!p) return null;
             const { stats } = recalculateStats(p);
             return { ...p, statsDerivadas: {...p.statsDerivadas, hpActual: stats.hpMax }};
          });
@@ -170,7 +173,7 @@ export function useBattleLogic(
     } else {
       setBattleState(prev => ({...prev, enemy: { ...prev.enemy!, hp: newEnemyHp }, isPlayerTurn: false }));
     }
-  }, [battleState, personaje, addBattleLog, handleBattleEnd]);
+  }, [isPlayerTurn, winner, personaje, enemy, addBattleLog, handleBattleEnd]);
 
   const handlePlayerDefend = useCallback(() => {
     if (!isPlayerTurn || !enemy || winner) return;
@@ -187,22 +190,25 @@ export function useBattleLogic(
   }, [personaje, winner, addBattleLog, handleBattleEnd]);
 
   useEffect(() => {
-    if (isPlayerTurn === false && winner === null && enemy) {
+    if (isPlayerTurn === false && winner === null && enemy && personaje) {
       const enemyTurnTimeout = setTimeout(() => {
         const damage = 10;
         addBattleLog(`> ${enemy.name} te ataca e inflige ${damage} de daño.`);
-        updatePersonajeState(p => ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - damage) }}));
+        updatePersonajeState(p => {
+          if (!p) return null;
+          return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - damage) }};
+        });
         setBattleState(prev => ({...prev, isPlayerTurn: true }));
       }, 1500);
       return () => clearTimeout(enemyTurnTimeout);
     }
-  }, [isPlayerTurn, winner, enemy, addBattleLog, updatePersonajeState]);
+  }, [isPlayerTurn, winner, enemy, personaje, addBattleLog, updatePersonajeState]);
 
   return {
-    enemy,
-    battleLog,
-    winner,
-    isPlayerTurn,
+    enemy: battleState.enemy,
+    battleLog: battleState.battleLog,
+    winner: battleState.winner,
+    isPlayerTurn: battleState.isPlayerTurn,
     handlePlayerAttack,
     handlePlayerDefend,
   };
