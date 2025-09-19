@@ -60,6 +60,9 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     const [currentView, setCurrentView] = useState(initialView);
     const [travelSteps, setTravelSteps] = useState(0);
 
+    // Battle State must be initialized before useEffects that use it
+    const [battleState, setBattleState] = useState(() => getInitialBattleState(ALL_PROLOGUE_MONSTERS[0]));
+
     // 1. Character and Battle State Logic
     useEffect(() => {
         if (user && !personaje) {
@@ -104,7 +107,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 setIsLoading(false);
             });
         }
-    }, [user, initialView, activeZone]);
+    }, [user, initialView, activeZone, personaje]);
 
     useEffect(() => {
         if (personaje) {
@@ -344,7 +347,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
 
 
     // 3. Battle Logic
-    const [battleState, setBattleState] = useState(() => getInitialBattleState(ALL_PROLOGUE_MONSTERS[0]));
     
     const addBattleLog = useCallback((message: string) => {
         setBattleState(prev => ({ ...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog] }));
