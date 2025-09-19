@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
-import { Hammer, Skull, Swords, Map } from 'lucide-react';
+import { Hammer, Skull, Swords, Map, Backpack, Shield } from 'lucide-react';
 import type { Zone } from '@/lib/types';
 import { Separator } from './ui/separator';
 
@@ -26,6 +26,17 @@ type ChapterHubProps = {
 
 export function ChapterHub({ title, description, zones, specialZones = [], isTrainingMode = false }: ChapterHubProps) {
 
+    const getIcon = (zone: ChapterZone) => {
+        if (zone.isSpecial) {
+            if (zone.id.includes('forge')) return <Hammer />;
+            if (zone.id.includes('inventory')) return <Backpack />;
+            if (zone.id.includes('equipment')) return <Shield />;
+            return <Hammer />;
+        }
+        if (zone.boss) return <Skull />;
+        return <Swords />;
+    }
+
     const renderZoneCard = (zone: ChapterZone) => {
         const link = zone.isSpecial 
             ? zone.link
@@ -38,7 +49,7 @@ export function ChapterHub({ title, description, zones, specialZones = [], isTra
                 <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                     <CardHeader>
                         <CardTitle className="text-2xl flex items-center gap-2">
-                            {zone.isSpecial ? <Hammer/> : (zone.boss ? <Skull/> : <Swords/>)}
+                            {getIcon(zone)}
                             {zone.nombre}
                         </CardTitle>
                         <CardDescription>{zone.descripcion}</CardDescription>
@@ -55,7 +66,7 @@ export function ChapterHub({ title, description, zones, specialZones = [], isTra
                     </CardContent>
                     <CardFooter>
                         <Button variant="outline" className="w-full">
-                            {zone.isSpecial ? 'Entrar a la Forja' : 'Iniciar Aventura'}
+                            {zone.isSpecial ? `Ir a ${zone.nombre}` : 'Iniciar Aventura'}
                         </Button>
                     </CardFooter>
                 </Card>
