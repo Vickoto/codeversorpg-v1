@@ -27,28 +27,36 @@ export function useCharacterLogic(
     initialData: Personaje | null,
     isTestMode: boolean = false,
 ) {
-    const [personaje, setPersonaje] = useState<Personaje | null>(initialData);
-    const { notify } = useNotification();
-
-    useEffect(() => {
+    const [personaje, setPersonaje] = useState<Personaje | null>(() => {
         if (isTestMode) {
-            try {
-                const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
-                if (savedTrainingData) {
-                    setPersonaje(JSON.parse(savedTrainingData));
-                } else if (initialData) {
-                    const emptyTrainingPersonaje = getEmptyTrainingPersonaje(initialData);
-                    setPersonaje(emptyTrainingPersonaje);
-                    sessionStorage.setItem('trainingPersonaje', JSON.stringify(emptyTrainingPersonaje));
+             if (typeof window !== 'undefined') {
+                try {
+                    const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
+                    if (savedTrainingData) {
+                        return JSON.parse(savedTrainingData);
+                    } else if (initialData) {
+                        const emptyTrainingPersonaje = getEmptyTrainingPersonaje(initialData);
+                        sessionStorage.setItem('trainingPersonaje', JSON.stringify(emptyTrainingPersonaje));
+                        return emptyTrainingPersonaje;
+                    }
+                } catch (error) {
+                    console.error("Failed to access sessionStorage or parse training data:", error);
                 }
-            } catch (error) {
-                console.error("Failed to parse training data from sessionStorage:", error);
-                if (initialData) setPersonaje(getEmptyTrainingPersonaje(initialData));
             }
-        } else {
+            return initialData ? getEmptyTrainingPersonaje(initialData) : null;
+        }
+        return initialData;
+    });
+
+    const { notify } = useNotification();
+    
+    // Sincroniza el estado si los datos iniciales cambian (ej. login/logout)
+    useEffect(() => {
+        if (!isTestMode) {
             setPersonaje(initialData);
         }
     }, [initialData, isTestMode]);
+
 
     const equipmentBonuses = useMemo(() => {
         if (!personaje) return {} as EquipmentBonuses;

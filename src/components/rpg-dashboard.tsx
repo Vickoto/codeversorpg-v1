@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -64,24 +65,23 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     }
   }, [initialView]);
 
-  const loadInitialData = useCallback(async () => {
+  useEffect(() => {
     if (user) {
-        let playerData = await getPlayerData(user.uid);
-        if (!playerData) {
-            playerData = getCleanInitialPersonaje(user.uid, user.displayName);
-            await updatePlayerData(user.uid, playerData);
-            setShowIntro(true);
-        } else if (!playerData.haVistoIntro) {
-            setShowIntro(true);
-        }
-        handleDataLoaded(playerData);
+        const loadInitialData = async () => {
+            setIsLoading(true);
+            let playerData = await getPlayerData(user.uid);
+            if (!playerData) {
+                playerData = getCleanInitialPersonaje(user.uid, user.displayName);
+                await updatePlayerData(user.uid, playerData);
+                setShowIntro(true);
+            } else if (!playerData.haVistoIntro) {
+                setShowIntro(true);
+            }
+            handleDataLoaded(playerData);
+        };
+        loadInitialData();
     }
   }, [user, handleDataLoaded]);
-
-
-  useEffect(() => {
-    loadInitialData();
-  }, [loadInitialData]);
   
   
   const handleIntroComplete = () => {
@@ -105,10 +105,10 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     setShowWelcomeGuide(false);
   };
 
-  const handleNameChange = useCallback((newName: string) => setPersonaje(p => p ? ({ ...p, nombre: newName }) : null), [setPersonaje]);
-  const handleApodoChange = useCallback((newApodo: string) => setPersonaje(p => p ? ({ ...p, apodo: newApodo }) : null), [setPersonaje]);
-  const handleAvatarChange = useCallback((newUrl: string) => setPersonaje(p => p ? ({ ...p, avatarUrl: newUrl }) : null), [setPersonaje]);
-  const handleBannerChange = useCallback((newUrl: string) => setPersonaje(p => p ? ({ ...p, bannerUrl: newUrl }) : null), [setPersonaje]);
+  const handleNameChange = (newName: string) => setPersonaje(p => p ? ({ ...p, nombre: newName }) : null);
+  const handleApodoChange = (newApodo: string) => setPersonaje(p => p ? ({ ...p, apodo: newApodo }) : null);
+  const handleAvatarChange = (newUrl: string) => setPersonaje(p => p ? ({ ...p, avatarUrl: newUrl }) : null);
+  const handleBannerChange = (newUrl: string) => setPersonaje(p => p ? ({ ...p, bannerUrl: newUrl }) : null);
   
   if (isLoading || !personaje) {
      return (
