@@ -9,7 +9,7 @@ import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
-import { getPlayerData } from '@/lib/player-data';
+import { getPlayerData, updatePlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
@@ -159,32 +159,15 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   
-  const [isLoading, setIsLoading] = useState(true);
+  const [initialPersonaje, setInitialPersonaje] = useState<Personaje | null>(null);
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
 
   const isTrainingMode = view === 'battle' || view.startsWith('training-');
   
-  const [initialPersonaje, setInitialPersonaje] = useState<Personaje | null>(null);
-
-  const {
-      personaje,
-      trainingPersonaje,
-      updatePersonajeState,
-      equipmentBonuses,
-      handleAttributeIncrease,
-      handleSaveBuild,
-      handleLoadBuild,
-  } = useCharacterLogic(
-      initialPersonaje,
-      isTrainingMode,
-      user
-  );
-  
   useEffect(() => {
     async function loadPlayerData() {
       if (user) {
-        setIsLoading(true);
         const playerData = await getPlayerData(user.uid);
         
         let finalData: Personaje;
@@ -198,23 +181,37 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             finalData = { ...sanitizedData, statsDerivadas: stats };
             
             if (wasChanged) {
-                 await getPlayerData(user.uid); // This seems to be a bug, it should be updatePlayerData
+                 await updatePlayerData(user.uid, finalData);
             }
         }
         
         setInitialPersonaje(finalData);
         
         setShowIntro(!finalData.haVistoIntro);
-        if (view === 'hub' && !finalData.haVistoGuiaHub) {
-            setShowWelcomeGuide(true);
-        }
-        setIsLoading(false);
-      } else {
-          setIsLoading(false);
       }
     }
     loadPlayerData();
-  }, [user, view]);
+  }, [user]);
+
+  useEffect(() => {
+    if (initialPersonaje && view === 'hub' && !initialPersonaje.haVistoGuiaHub) {
+        setShowWelcomeGuide(true);
+    }
+  }, [initialPersonaje, view]);
+  
+  const {
+      personaje,
+      trainingPersonaje,
+      updatePersonajeState,
+      equipmentBonuses,
+      handleAttributeIncrease,
+      handleSaveBuild,
+      handleLoadBuild,
+  } = useCharacterLogic(
+      initialPersonaje,
+      isTrainingMode,
+      user
+  );
   
   const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
 
@@ -282,7 +279,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     setShowWelcomeGuide(false);
   };
   
-  if (isLoading || !activePersonaje) {
+  if (!activePersonaje) {
      return (
       <div className="flex min-h-screen flex-col items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />

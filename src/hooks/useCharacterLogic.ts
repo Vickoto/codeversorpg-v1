@@ -37,17 +37,23 @@ export function useCharacterLogic(
     user: any | null
 ) {
     const [personaje, setPersonaje] = useState<Personaje | null>(initialPersonaje);
-    const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(() => {
+    const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
+    const { toast } = useToast();
+
+    useEffect(() => {
+        setPersonaje(initialPersonaje);
+    }, [initialPersonaje]);
+
+    useEffect(() => {
         if (isTrainingMode && initialPersonaje) {
              const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
             if (savedTrainingData) {
-                return JSON.parse(savedTrainingData);
+                setTrainingPersonaje(JSON.parse(savedTrainingData));
+            } else {
+                setTrainingPersonaje(getEmptyTrainingPersonaje(initialPersonaje));
             }
-            return getEmptyTrainingPersonaje(initialPersonaje);
         }
-        return null;
-    });
-    const { toast } = useToast();
+    }, [isTrainingMode, initialPersonaje]);
     
     const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
 
