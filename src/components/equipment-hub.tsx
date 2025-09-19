@@ -190,3 +190,5 @@ export function EquipmentHub({ personaje, equipmentBonuses, onEquipItem, onUnequ
         </Card>
     );
 }
+
+    
