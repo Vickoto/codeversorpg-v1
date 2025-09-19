@@ -26,6 +26,7 @@ const equipmentSlotsConfig: EquipmentSlotConfig[] = [
     { slot: 'amuleto', label: 'Amuleto', icon: <Gem className="size-4" /> },
     { slot: 'anillo1', label: 'Anillo', icon: <Gem className="size-4" /> },
     { slot: 'aretes', label: 'Aretes', icon: <Ear className="size-4" /> },
+    { slot: 'codex', label: 'Codex del Alma', icon: <BookOpen className="size-4" /> },
 ];
 
 export function EquippedItems({ equipo }: { equipo: Personaje['equipo'] }) {
