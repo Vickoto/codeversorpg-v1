@@ -34,16 +34,17 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
 export function useCharacterLogic(
     initialPersonaje: Personaje | null,
     isTrainingMode: boolean,
-    user: any | null
 ) {
     const [personaje, setPersonaje] = useState<Personaje | null>(initialPersonaje);
     const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
     const { toast } = useToast();
 
-    // Sincronizar el estado interno con el personaje inicial cargado.
+    // Sincronizar el estado interno con el personaje inicial cargado, solo una vez.
     useEffect(() => {
-        setPersonaje(initialPersonaje);
-    }, [initialPersonaje]);
+        if (initialPersonaje && !personaje) {
+            setPersonaje(initialPersonaje);
+        }
+    }, [initialPersonaje, personaje]);
 
     // Lógica para el modo de entrenamiento
     useEffect(() => {
@@ -59,18 +60,18 @@ export function useCharacterLogic(
     
     const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
 
-    const { bonuses: equipmentBonuses } = useMemo(() => {
-        if (!activePersonaje) return { stats: null, bonuses: {} };
-        return recalculateStats(activePersonaje);
+    const equipmentBonuses = useMemo(() => {
+        if (!activePersonaje) return {} as EquipmentBonuses;
+        return recalculateStats(activePersonaje).bonuses;
     }, [activePersonaje]);
 
-    const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
+    const updatePersonajeState = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
         const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
 
         stateSetter(p => {
-            if (!p) return null;
             const newState = updater(p);
-            
+            if (!newState) return null;
+
             const { stats: newStats } = recalculateStats(newState);
             const finalState = { ...newState, statsDerivadas: newStats };
 
@@ -94,7 +95,7 @@ export function useCharacterLogic(
         const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id);
 
         updatePersonajeState(p => {
-            if (p.puntosDisponibles <= 0) return p;
+            if (!p || p.puntosDisponibles <= 0) return p;
             const newState = {
                 ...p,
                 puntosDisponibles: p.puntosDisponibles - 1,
@@ -114,6 +115,7 @@ export function useCharacterLogic(
     const handleSaveBuild = useCallback(() => {
         if (!activePersonaje) return;
         updatePersonajeState(p => {
+            if (!p) return null;
             const currentBuild = {
                 nombre: `${p.clase} - ${new Date().toLocaleDateString()}`,
                 puntos: p.atributos,
@@ -135,6 +137,7 @@ export function useCharacterLogic(
     const handleLoadBuild = useCallback(() => {
         if (!activePersonaje) return;
         updatePersonajeState(p => {
+            if (!p) return null;
             const savedBuild = p.buildsGuardadas[p.clase];
             if (!savedBuild) {
                 toast({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build guardada para la clase ${p.clase}.` });

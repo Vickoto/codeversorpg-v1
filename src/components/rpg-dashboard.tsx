@@ -186,12 +186,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         }
         
         setInitialPersonaje(finalData);
-        
         setShowIntro(!finalData.haVistoIntro);
       }
     }
-    loadPlayerData();
-  }, [user]);
+    // Cargar los datos una sola vez cuando el usuario esté disponible.
+    if (user && !initialPersonaje) {
+        loadPlayerData();
+    }
+  }, [user, initialPersonaje]);
 
   useEffect(() => {
     if (initialPersonaje && view === 'hub' && !initialPersonaje.haVistoGuiaHub) {
@@ -209,8 +211,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       handleLoadBuild,
   } = useCharacterLogic(
       initialPersonaje,
-      isTrainingMode,
-      user
+      isTrainingMode
   );
   
   const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
@@ -229,6 +230,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     if (view === 'crafting-test') {
         if(personaje) {
             updatePersonajeState(p => {
+                if (!p) return null;
                 let p_copy = { ...p };
                  const requiredMaterials = [
                     { ...NUCLEO_GOLEM, cantidad: 5 },
@@ -249,23 +251,23 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
   }, [view, personaje, updatePersonajeState]);
 
   const handleNameChange = (newName: string) => {
-    updatePersonajeState(p => ({ ...p, nombre: newName }));
+    updatePersonajeState(p => p ? ({ ...p, nombre: newName }) : null);
   };
 
   const handleApodoChange = (newApodo: string) => {
-    updatePersonajeState(p => ({ ...p, apodo: newApodo }));
+    updatePersonajeState(p => p ? ({ ...p, apodo: newApodo }) : null);
   };
 
   const handleAvatarChange = (newUrl: string) => {
-    updatePersonajeState(p => ({ ...p, avatarUrl: newUrl }));
+    updatePersonajeState(p => p ? ({ ...p, avatarUrl: newUrl }) : null);
   }
 
   const handleBannerChange = (newUrl: string) => {
-    updatePersonajeState(p => ({ ...p, bannerUrl: newUrl }));
+    updatePersonajeState(p => p ? ({ ...p, bannerUrl: newUrl }) : null);
   }
 
   const handleIntroComplete = () => {
-    updatePersonajeState(p => ({ ...p, haVistoIntro: true }));
+    updatePersonajeState(p => p ? ({ ...p, haVistoIntro: true }) : null);
     setShowIntro(false);
     if (view === 'hub' && personaje && !personaje.haVistoGuiaHub) {
         setShowWelcomeGuide(true);
@@ -274,7 +276,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   const handleGuideComplete = () => {
     if (personaje && !personaje.haVistoGuiaHub) {
-        updatePersonajeState(p => ({ ...p, haVistoGuiaHub: true }));
+        updatePersonajeState(p => p ? ({ ...p, haVistoGuiaHub: true }) : null);
     }
     setShowWelcomeGuide(false);
   };
