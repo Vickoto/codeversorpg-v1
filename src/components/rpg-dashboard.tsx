@@ -19,6 +19,7 @@ import { QuestTurnInDialog } from './quest-turn-in-dialog';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { ShopHub } from './shop-hub';
+import { CODEX_DEL_NOVATO } from '@/lib/data/items/equipment';
 
 
 type RpgDashboardProps = {
@@ -72,9 +73,9 @@ const RealModeDashboard = ({ initialPersonaje }: { initialPersonaje: Personaje }
         }
     }
 
-    // This is a bit of a hack to determine the current view from the parent component props.
-    // In a larger app, this would be handled by a router.
-    const currentView = (document.location.pathname.split('/').pop() || 'hub') as RpgDashboardProps['view'];
+    const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
+    const currentView = (currentPath.split('/').pop() || 'hub') as RpgDashboardProps['view'];
+
 
     return (
          <>
@@ -141,9 +142,8 @@ const TrainingModeDashboard = ({ baseRealPersonaje }: { baseRealPersonaje: Perso
 
     if (!personaje) return null;
 
-    // This is a bit of a hack to determine the current view from the parent component props.
-    // In a larger app, this would be handled by a router.
-    const currentView = (document.location.pathname.split('/').pop() || 'hub') as RpgDashboardProps['view'];
+    const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
+    const currentView = (currentPath.split('/').pop() || 'hub') as RpgDashboardProps['view'];
 
     const renderView = () => {
         switch(currentView) {
@@ -211,6 +211,27 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             needsUpdate = true;
         }
 
+        if (playerData.clase !== 'Novato') {
+            // No hacer nada, el jugador ya es una clase avanzada.
+        } else {
+            const originalCodexCount = playerData.inventario.equipamiento.filter(i => i.type === 'codex').length + (playerData.equipo.codex ? 1 : 0);
+            
+            playerData.inventario.equipamiento = playerData.inventario.equipamiento.filter(i => i.type !== 'codex');
+            
+            if (playerData.equipo.codex && playerData.equipo.codex.id !== CODEX_DEL_NOVATO.id) {
+                playerData.equipo.codex = CODEX_DEL_NOVATO;
+            } else if (!playerData.equipo.codex) {
+                playerData.equipo.codex = CODEX_DEL_NOVATO;
+            }
+            
+            const newCodexCount = playerData.inventario.equipamiento.filter(i => i.type === 'codex').length + (playerData.equipo.codex ? 1 : 0);
+
+            if (originalCodexCount > newCodexCount || !playerData.equipo.codex) {
+                needsUpdate = true;
+            }
+        }
+
+
         if (playerData.codex < 300) {
             playerData.codex = 300;
             needsUpdate = true;
@@ -255,18 +276,13 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     setShowWelcomeGuide(false);
   };
   
-  if (isLoading) {
+  if (isLoading || !initialPersonaje) {
      return (
       <div className="flex min-h-screen flex-col items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
         <p className="mt-4 text-lg">Cargando datos del aventurero...</p>
       </div>
     );
-  }
-  
-  if (!initialPersonaje) {
-      // This can happen if user is not logged in but a page tries to render the dashboard
-      return null;
   }
 
   const isTrainingMode = view.startsWith('training-') || view === 'battle' || view === 'merchant-test';
@@ -292,3 +308,4 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </>
   );
 }
+
