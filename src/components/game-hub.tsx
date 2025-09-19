@@ -27,13 +27,13 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
                             <Swords className="size-16 text-primary mb-4" />
-                            <CardTitle className="text-3xl">Arena de Combate</CardTitle>
+                            <CardTitle className="text-3xl">Prólogo (Simulación)</CardTitle>
                             <CardDescription className="text-base">
-                                Pon a prueba tu poder y enfréntate a enemigos en la simulación.
+                                Juega el capítulo del prólogo en un entorno seguro para probar la progresión.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="flex-grow flex items-end justify-center">
-                             <p className="text-center text-primary font-bold">Disponible</p>
+                             <p className="text-center text-primary font-bold">Comenzar Simulación</p>
                         </CardContent>
                     </Card>
                 </Link>
@@ -42,13 +42,13 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
                             <BookHeart className="size-16 text-primary mb-4" />
-                            <CardTitle className="text-3xl">Prólogo de la Aventura</CardTitle>
+                            <CardTitle className="text-3xl">Modo Historia</CardTitle>
                             <CardDescription className="text-base">
-                                Comienza tu viaje y responde a la llamada de la Princesa Elara.
+                                Comienza tu verdadera aventura. El progreso se guardará permanentemente.
                             </CardDescription>
                         </CardHeader>
                          <CardContent className="flex-grow flex items-end justify-center">
-                            <p className="text-center text-primary font-bold">Comenzar Aventura</p>
+                            <p className="text-center text-muted-foreground font-bold">Próximamente...</p>
                         </CardContent>
                     </Card>
                 </Link>

@@ -27,6 +27,7 @@ import { ShopHub } from './shop-hub';
 import { BattleArena } from './battle-arena';
 import { EquipmentHub } from './equipment-hub';
 import { TravelSystem } from './travel-system';
+import { DialogueSystem } from './dialogue-system';
 
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
@@ -457,6 +458,10 @@ export function TrainingDashboard({ view: initialView }: { view: 'crafting-test'
             case 'inventory':
                 return <InventoryHub personaje={personaje} isTrainingMode={true} />;
             case 'travel':
+                 // La lógica de diálogo ahora vive aquí en el modo de entrenamiento.
+                if (personaje && personaje.logros.length === 0) {
+                    return <DialogueSystem />;
+                }
                 if (!activeZone) return <div>Zona no encontrada.</div>;
                 return <TravelSystem 
                             personaje={personaje} 
