@@ -4,6 +4,7 @@
 
 import type { Enemy } from '@/lib/types';
 import { PIEL_LOBO } from '../../items/materials';
+import { CODEX_DEL_NOVATO } from '../../items/equipment';
 
 export const SYNTAX_SLIME_KING: Enemy = {
     id: 'boss-syntax-slime-king',
@@ -24,7 +25,8 @@ export const SYNTAX_SLIME_KING: Enemy = {
         xpGained: 50,
         codexGained: 25,
         loot: [
-            {...PIEL_LOBO, cantidad: 2}
+            {...PIEL_LOBO, cantidad: 2},
+            {...CODEX_DEL_NOVATO, cantidad: 1}
         ]
     }
 };

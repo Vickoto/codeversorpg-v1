@@ -494,10 +494,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       avatarUrl: `https://picsum.photos/seed/loot-pinata/400/400`,
       imageHint: "training dummy",
       battleRewards: {
-          xpGained: 1,
-          codexGained: 1,
+          xpGained: 10,
+          codexGained: 5,
           loot: [
-              ...JSON.parse(JSON.stringify(NoviceGear)),
               ...JSON.parse(JSON.stringify(NoviceGear)),
               { ...POCION_CURACION_PEQUENA, cantidad: 5 },
               { ...PIEL_LOBO, cantidad: 3 },
