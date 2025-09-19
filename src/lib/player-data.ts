@@ -1,8 +1,11 @@
 
+
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { getFirebaseInstances } from '@/lib/firebase';
 import type { Personaje } from './types';
-import { CODEX_DEL_NOVATO } from './data/items/equipment';
+import { CODEX_DEL_NOVATO, NOVICE_DAGGER, NoviceGear } from './data/items/equipment';
+import { POCION_CURACION_PEQUENA } from './data/items/consumables';
+import { PIEL_LOBO } from './data/items/materials';
 
 export const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseStats = {
@@ -36,17 +39,23 @@ export const getInitialPersonaje = (userId: string, displayName: string | null):
       pasos: 1,
   };
 
+  // Prepara el inventario inicial asegurando copias profundas.
+  const initialEquipment = NoviceGear.map(item => JSON.parse(JSON.stringify(item)));
+  const initialConsumables = [{...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10}];
+  const initialMaterials = [{...JSON.parse(JSON.stringify(PIEL_LOBO)), cantidad: 10}];
+  const initialBunkerItem = JSON.parse(JSON.stringify(NOVICE_DAGGER));
+
   return {
     userId,
     nombre: displayName || 'Aventurero',
-    apodo: 'Novato del Código',
+    apodo: 'Novato Renacido',
     raza: 'Humano',
     clase: 'Novato',
     nivel: 1,
     xp: 0,
     xpSiguienteNivel: 100,
     puntosDisponibles: 5,
-    codex: 300,
+    codex: 1000,
     job: {
       jobId: 'novice',
       nombreJob: 'Novato',
@@ -74,11 +83,11 @@ export const getInitialPersonaje = (userId: string, displayName: string | null):
       codex: CODEX_DEL_NOVATO,
     },
     inventario: {
-      consumibles: [],
-      materiales: [],
+      consumibles: initialConsumables,
+      materiales: initialMaterials,
       objetosClave: [],
-      equipamiento: [],
-      otro: [],
+      equipamiento: initialEquipment,
+      otro: [initialBunkerItem],
     },
     habilidades: [],
     logros: [],
@@ -86,8 +95,8 @@ export const getInitialPersonaje = (userId: string, displayName: string | null):
     avatarUrl: 'https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/avatars/default-avatar.png',
     bannerUrl: 'https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/banners/default-banner.jpg',
     imageHint: 'pixel art character',
-    haRecibidoEquipoNovato: false,
-    haRecibidoPaqueteNovato: false,
+    haRecibidoEquipoNovato: true,
+    haRecibidoPaqueteNovato: true,
     haVistoIntro: false,
     haVistoGuiaHub: false,
   };
