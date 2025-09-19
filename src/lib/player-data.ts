@@ -46,7 +46,7 @@ export const getInitialPersonaje = (userId: string, displayName: string | null):
     xp: 0,
     xpSiguienteNivel: 100,
     puntosDisponibles: 5,
-    codex: 5,
+    codex: 300,
     job: {
       jobId: 'novice',
       nombreJob: 'Novato',

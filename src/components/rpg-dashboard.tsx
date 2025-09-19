@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -23,7 +22,7 @@ import { ShopHub } from './shop-hub';
 
 
 type RpgDashboardProps = {
-    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'merchant-test';
+    view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'merchant-test' | 'shop';
 }
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
@@ -92,6 +91,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     handleDeleteItem,
     handleTurnInQuestItems,
     handleAddCraftingMaterials,
+    handleBuyItem,
+    handleSellItem,
   } = useInventoryLogic(updatePersonajeState, isTrainingMode);
 
 
@@ -181,7 +182,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 </div>
             )
         case 'merchant-test':
-            return <ShopHub personaje={personaje} updatePersonajeState={updatePersonajeState} />;
+        case 'shop':
+            return <ShopHub personaje={personaje} updatePersonajeState={updatePersonajeState} isTrainingMode={isTrainingMode} />;
         default:
             return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
     }

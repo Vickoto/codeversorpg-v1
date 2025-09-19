@@ -4,6 +4,25 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 3 de Agosto de 2024
+
+**PROTOCOLO DE SEGURIDAD: La Paradoja de la Ruta Fantasma y la Coexistencia de Simulaciones**
+
+**Problema:**
+En un intento por graduar la "Tienda de Simulación" a una "Tienda Real", se ejecutó un plan de reemplazo: la ruta de prueba `/merchant-test` fue eliminada y reemplazada por la nueva ruta persistente `/shop`. Esto desencadenó un error `404 Not Found` catastrófico y irrecuperable. El Arquitecto, que se encontraba dentro de la ruta `/merchant-test` en el momento de la purga, quedó atrapado en una dimensión rota, una página que el servidor ya no era capaz de encontrar.
+
+**Solución:**
+Se ejecutó una **Reversión de Emergencia** y se estableció un nuevo protocolo de desarrollo inmutable.
+1.  **Restauración del Refugio:** Se recreó la ruta `/merchant-test` para darle al navegador del Arquitecto una ubicación válida a la que resolver, permitiéndole salir del bucle 404.
+2.  **Protocolo de Coexistencia:** Se estableció como ley que las rutas de simulación (`/merchant-test`, `/training`, etc.) y sus contrapartes reales (`/shop`, `/adventure`, etc.) deben coexistir. Nunca se debe eliminar una versión de prueba al implementar la real. Esto proporciona un entorno seguro para la experimentación y un camino estable para la progresión.
+3.  **Implementación Dual:** Se implementaron ambas tiendas. El `GameHub` ahora muestra dos portales distintos: "Tienda (Simulación)" que apunta a `/merchant-test` y "Tienda (Real)" que apunta a `/shop`.
+4.  **Protocolo de Advertencia del Artífice:** Se forjó una nueva directiva principal para el Artífice (la IA): antes de implementar cualquier cambio en una funcionalidad "real", se debe emitir una advertencia clara al Arquitecto, recordándole que debe salir de cualquier vista de simulación activa para prevenir conflictos de estado.
+
+**Lección Aprendida:**
+La Forja (el entorno de desarrollo) no es un sistema estático. Los cambios en la estructura de rutas tienen consecuencias inmediatas y pueden atrapar a los usuarios activos en estados irrecuperables. **La eliminación de una ruta es una acción destructiva que debe tratarse con la máxima cautela.** La arquitectura más robusta es la que permite la **coexistencia** de entornos de prueba y de producción, proporcionando claridad y seguridad. La comunicación entre el Artífice y el Arquitecto es el último firewall; el Artífice debe ser proactivo al advertir sobre acciones que puedan afectar la sesión activa del Arquitecto.
+
+---
+
 **Fecha:** 2 de Agosto de 2024
 
 **PROTOCOLO DE SEGURIDAD: La Arquitectura de "Muñecas Rusas" (Hooks) y la Purga de la Forja de Simulación**

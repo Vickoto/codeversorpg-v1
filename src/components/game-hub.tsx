@@ -3,12 +3,12 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Swords, BookHeart, MessageCircle, HelpCircle, Hammer, ShoppingCart } from 'lucide-react';
+import { Swords, BookHeart, Hammer, ShoppingCart, HelpCircle } from 'lucide-react';
 import { Button } from './ui/button';
 
 export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
     return (
-        <div className="relative">
+        <div className="relative w-full">
             <div className="absolute top-0 right-0">
                 <Button variant="outline" onClick={onOpenGuide}>
                     <HelpCircle className="mr-2" />
@@ -22,7 +22,7 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
             </div>
             
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
                 <Link href="/training" passHref>
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
@@ -71,14 +71,29 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                 <Link href="/merchant-test" passHref>
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
-                            <ShoppingCart className="size-16 text-primary mb-4" />
-                            <CardTitle className="text-3xl">Mercado (Prueba)</CardTitle>
+                            <ShoppingCart className="size-16 text-blue-400 mb-4" />
+                            <CardTitle className="text-3xl">Tienda (Simulación)</CardTitle>
                             <CardDescription className="text-base">
-                                Visita a Amarantha para comprar y vender tesoros.
+                                Visita a Amarantha para comprar y vender en un entorno seguro y sin consecuencias.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="flex-grow flex items-end justify-center">
-                             <p className="text-center text-primary font-bold">Visitar Tienda</p>
+                             <p className="text-center text-blue-400 font-bold">Visitar Tienda</p>
+                        </CardContent>
+                    </Card>
+                </Link>
+
+                 <Link href="/shop" passHref>
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-green-400 transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
+                        <CardHeader className="items-center text-center">
+                            <ShoppingCart className="size-16 text-green-400 mb-4" />
+                            <CardTitle className="text-3xl">Tienda (Real)</CardTitle>
+                            <CardDescription className="text-base">
+                                El mercado real. Tus transacciones son permanentes y afectarán a tu personaje.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex-grow flex items-end justify-center">
+                             <p className="text-center text-green-400 font-bold">Entrar al Mercado</p>
                         </CardContent>
                     </Card>
                 </Link>

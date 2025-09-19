@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
@@ -12,12 +11,15 @@ import Image from 'next/image';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { Coins, Search, ShoppingCart, HandCoins, Minus, Plus } from 'lucide-react';
+import { Coins, Search, ShoppingCart, HandCoins, Minus, Plus, AlertCircle } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { ScrollArea } from './ui/scroll-area';
-import { NoviceGear } from '@/lib/data/items/equipment';
 import { ALL_CONSUMABLES, ALL_MATERIALS } from '@/lib/data/items';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
+import { NoviceGear } from '@/lib/data/items/equipment';
+import { Alert, AlertTitle, AlertDescription } from './ui/alert';
+import { Bot } from 'lucide-react';
+
 
 const ALL_ITEMS_DB: (EquipmentItem | InventoryItem)[] = [...NoviceGear, ...ALL_CONSUMABLES, ...ALL_MATERIALS];
 
@@ -60,7 +62,7 @@ const QuantitySelector = ({ quantity, setQuantity, max }: { quantity: number; se
 };
 
 
-const ShopItem = ({ item, onBuy, canAfford, balance }: { item: EquipmentItem | InventoryItem, onBuy: (quantity: number) => void, canAfford: boolean, balance: number }) => {
+const ShopItem = ({ item, onBuy, balance }: { item: EquipmentItem | InventoryItem, onBuy: (quantity: number) => void, balance: number }) => {
     const [quantity, setQuantity] = useState(1);
     const totalPrice = item.precioCompra * quantity;
     const isAffordable = balance >= totalPrice;
@@ -91,6 +93,7 @@ const ShopItem = ({ item, onBuy, canAfford, balance }: { item: EquipmentItem | I
 const SellableItemStack = ({ item, count, onSell }: { item: EquipmentItem | InventoryItem, count: number, onSell: (quantity: number) => void }) => {
     const [quantity, setQuantity] = useState(1);
     const totalPrice = item.precioVenta * quantity;
+    const isSellable = item.precioVenta > 0;
     
     return (
          <div className="flex justify-between items-center p-2 rounded-md bg-background/50 hover:bg-background">
@@ -109,16 +112,18 @@ const SellableItemStack = ({ item, count, onSell }: { item: EquipmentItem | Inve
                 <span className="font-bold text-lg text-green-400 flex items-center gap-1 w-24 justify-end">
                      <Coins className="size-4" /> {totalPrice}
                 </span> 
-                <Button size="sm" variant="secondary" onClick={() => onSell(quantity)} disabled={item.precioVenta === 0} className="w-24">Vender</Button>
+                <Button size="sm" variant="secondary" onClick={() => onSell(quantity)} disabled={!isSellable} className="w-24">
+                  {isSellable ? 'Vender' : 'Invendible'}
+                </Button>
             </div>
         </div>
     )
 }
 
 
-export function ShopHub({ personaje, updatePersonajeState }: { personaje: Personaje, updatePersonajeState: (updater: (p: Personaje) => Personaje) => void }) {
+export function ShopHub({ personaje, updatePersonajeState, isTrainingMode }: { personaje: Personaje, updatePersonajeState: (updater: (p: Personaje) => Personaje) => void, isTrainingMode: boolean }) {
     const [searchTerm, setSearchTerm] = useState('');
-    const { handleBuyItem, handleSellItem } = useInventoryLogic(updatePersonajeState, true);
+    const { handleBuyItem, handleSellItem } = useInventoryLogic(updatePersonajeState, isTrainingMode);
 
     const renderSubCategoryItems = (itemIds: string[]) => {
         const items = itemIds.map(findItemById).filter((item): item is EquipmentItem | InventoryItem => !!item);
@@ -133,7 +138,7 @@ export function ShopHub({ personaje, updatePersonajeState }: { personaje: Person
 
         return (
             <div className="space-y-2">
-                {filteredItems.map(item => <ShopItem key={item.id} item={item} onBuy={(q) => handleBuyItem(item, q)} canAfford={personaje.codex >= item.precioCompra} balance={personaje.codex} />)}
+                {filteredItems.map(item => <ShopItem key={item.id} item={item} onBuy={(q) => handleBuyItem(item, q)} balance={personaje.codex} />)}
             </div>
         );
     }
@@ -147,7 +152,6 @@ export function ShopHub({ personaje, updatePersonajeState }: { personaje: Person
         ];
 
         const grouped = allSellable.reduce((acc, item) => {
-            if (item.precioVenta <= 0) return acc;
             if (!acc[item.id]) {
                 acc[item.id] = { ...item, count: 0 };
             }
@@ -188,6 +192,24 @@ export function ShopHub({ personaje, updatePersonajeState }: { personaje: Person
                         <span className="text-sm text-muted-foreground">Codex</span>
                     </div>
                 </div>
+                 {isTrainingMode && (
+                    <Alert className="mt-4 border-blue-500/50 bg-blue-500/10 text-blue-300">
+                        <Bot className="h-4 w-4 text-blue-400" />
+                        <AlertTitle>Modo Simulación</AlertTitle>
+                        <AlertDescription>
+                        Estás en la tienda de prueba. Tus Codex y tu inventario se reiniciarán al salir.
+                        </AlertDescription>
+                    </Alert>
+                 )}
+                 {!isTrainingMode && (
+                     <Alert className="mt-4 border-green-500/50 bg-green-500/10 text-green-300">
+                        <AlertCircle className="h-4 w-4 text-green-400" />
+                        <AlertTitle>Modo Real</AlertTitle>
+                        <AlertDescription>
+                        Todas las transacciones son permanentes y se guardarán en tu personaje.
+                        </AlertDescription>
+                    </Alert>
+                 )}
             </CardHeader>
             <CardContent className="flex-grow min-h-0">
                  <Tabs defaultValue="comprar" className="w-full flex-grow flex flex-col">
