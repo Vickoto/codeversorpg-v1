@@ -18,6 +18,13 @@ const getInitialBattleState = (initialPersonaje: Personaje | null) => {
         return { enemy: null, battleLog: [], winner: null, isPlayerTurn: true };
     }
     const lootPinata: Enemy = SYNTAX_SLIME_KING;
+    
+    // Restaurar HP/Energía/Maná al máximo para el inicio de la simulación
+    const { stats: maxStats } = recalculateStats(initialPersonaje);
+    initialPersonaje.statsDerivadas.hpActual = maxStats.hpMax;
+    initialPersonaje.statsDerivadas.energiaActual = maxStats.energiaMax;
+    initialPersonaje.statsDerivadas.manaActual = maxStats.manaMax;
+
     return {
         enemy: lootPinata,
         winner: null,
@@ -27,24 +34,33 @@ const getInitialBattleState = (initialPersonaje: Personaje | null) => {
 };
 
 export function useBattleLogic(
-  personaje: Personaje,
+  personaje: Personaje | null,
   updatePersonajeState: (updater: (p: Personaje) => Personaje) => void,
 ) {
   const { toast } = useToast();
   
   const [battleState, setBattleState] = useState(() => {
-    const savedState = typeof window !== 'undefined' ? sessionStorage.getItem('trainingBattleState') : null;
-    if (savedState) {
-        const parsed = JSON.parse(savedState);
-        if (parsed.winner) { // Si la batalla anterior terminó, empezar una nueva.
-             return getInitialBattleState(personaje);
-        }
-        return parsed;
-    }
+    // No cargar desde sessionStorage aquí directamente, esperar al useEffect
     return getInitialBattleState(personaje);
   });
 
   const { enemy, battleLog, winner, isPlayerTurn } = battleState;
+  
+  // Cargar estado solo una vez cuando el personaje esté disponible
+  useEffect(() => {
+    const savedState = typeof window !== 'undefined' ? sessionStorage.getItem('trainingBattleState') : null;
+    if (savedState) {
+        const parsed = JSON.parse(savedState);
+        // Si la batalla anterior terminó o el enemigo no coincide, empezar una nueva.
+        if (parsed.winner || !personaje) {
+             setBattleState(getInitialBattleState(personaje));
+        } else {
+            setBattleState(parsed);
+        }
+    } else if (personaje) {
+        setBattleState(getInitialBattleState(personaje));
+    }
+  }, [personaje]); // Depender solo de `personaje` para la carga inicial
 
   useEffect(() => {
     sessionStorage.setItem('trainingBattleState', JSON.stringify(battleState));

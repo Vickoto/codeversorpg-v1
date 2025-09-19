@@ -24,6 +24,9 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     trainingCopy.equipo = { cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null, arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null, capa: null, aretes: null, codex: null };
     trainingCopy.codex = 0;
     
+    const { stats } = recalculateStats(trainingCopy);
+    trainingCopy.statsDerivadas = stats;
+    
     return trainingCopy;
 };
 
@@ -37,15 +40,17 @@ export function useCharacterLogic(
     const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
     const { toast } = useToast();
 
-    // Load initial data for both real and training characters
+    // Carga los datos iniciales cuando el personaje base está listo.
     useEffect(() => {
-        setPersonaje(initialPersonaje);
-        if (isTrainingMode) {
-            const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
-            if (savedTrainingData) {
-                setTrainingPersonaje(JSON.parse(savedTrainingData));
-            } else if (initialPersonaje) {
-                setTrainingPersonaje(getEmptyTrainingPersonaje(initialPersonaje));
+        if (initialPersonaje) {
+            setPersonaje(initialPersonaje);
+            if (isTrainingMode) {
+                const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
+                if (savedTrainingData) {
+                    setTrainingPersonaje(JSON.parse(savedTrainingData));
+                } else {
+                    setTrainingPersonaje(getEmptyTrainingPersonaje(initialPersonaje));
+                }
             }
         }
     }, [initialPersonaje, isTrainingMode]);
