@@ -1,4 +1,5 @@
 
+
 /**
  * @fileOverview Este hook encapsula toda la lógica de estado del personaje.
  */
@@ -69,30 +70,25 @@ export function useCharacterLogic(
         return recalculateStats(activePersonaje).bonuses;
     }, [activePersonaje]);
 
-    const updatePersonajeState = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
+    const updatePersonajeState = (updater: (p: Personaje | null) => Personaje | null) => {
         const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
 
         stateSetter(p => {
             const newState = updater(p);
             if (!newState) return null;
 
-            const { stats: newStats, bonuses: newBonuses } = recalculateStats(newState);
+            const { stats: newStats } = recalculateStats(newState);
             const finalState = { ...newState, statsDerivadas: newStats };
 
             if (!isTrainingMode && finalState.userId) {
                 updatePlayerData(finalState.userId, finalState);
+            } else if (isTrainingMode) {
+                sessionStorage.setItem('trainingPersonaje', JSON.stringify(finalState));
             }
             return finalState;
         });
-    }, [isTrainingMode]);
+    };
     
-    useEffect(() => {
-        if (isTrainingMode && trainingPersonaje) {
-            sessionStorage.setItem('trainingPersonaje', JSON.stringify(trainingPersonaje));
-        }
-    }, [trainingPersonaje, isTrainingMode]);
-
-
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
         updatePersonajeState(p => {
             if (!p || p.puntosDisponibles <= 0) return p;
@@ -170,7 +166,6 @@ export function useCharacterLogic(
 
     return { 
         personaje: activePersonaje,
-        trainingPersonaje: activePersonaje,
         updatePersonajeState, 
         equipmentBonuses,
         handleAttributeIncrease,
@@ -178,3 +173,5 @@ export function useCharacterLogic(
         handleLoadBuild
     };
 }
+
+    

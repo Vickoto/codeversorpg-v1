@@ -19,12 +19,6 @@ const getInitialBattleState = (initialPersonaje: Personaje | null) => {
     }
     const lootPinata: Enemy = SYNTAX_SLIME_KING;
     
-    // Restaurar HP/Energía/Maná al máximo para el inicio de la simulación
-    const { stats: maxStats } = recalculateStats(initialPersonaje);
-    initialPersonaje.statsDerivadas.hpActual = maxStats.hpMax;
-    initialPersonaje.statsDerivadas.energiaActual = maxStats.energiaMax;
-    initialPersonaje.statsDerivadas.manaActual = maxStats.manaMax;
-
     return {
         enemy: lootPinata,
         winner: null,
@@ -40,18 +34,23 @@ export function useBattleLogic(
   const { toast } = useToast();
   
   const [battleState, setBattleState] = useState(() => {
-    return getInitialBattleState(personaje);
+    const initialState = getInitialBattleState(personaje);
+    if (personaje) {
+        const { stats: maxStats } = recalculateStats(personaje);
+        personaje.statsDerivadas.hpActual = maxStats.hpMax;
+        personaje.statsDerivadas.energiaActual = maxStats.energiaMax;
+        personaje.statsDerivadas.manaActual = maxStats.manaMax;
+    }
+    return initialState;
   });
 
   const { enemy, battleLog, winner, isPlayerTurn } = battleState;
   
-  // Cargar estado solo una vez cuando el personaje esté disponible
   useEffect(() => {
-      if (!personaje) return; // Guardia de seguridad
+      if (!personaje) return;
       const savedState = typeof window !== 'undefined' ? sessionStorage.getItem('trainingBattleState') : null;
       if (savedState) {
           const parsed = JSON.parse(savedState);
-          // Si la batalla anterior terminó, empezar una nueva.
           if (parsed.winner) {
                setBattleState(getInitialBattleState(personaje));
           } else {
@@ -64,8 +63,10 @@ export function useBattleLogic(
 
   useEffect(() => {
     if (winner !== null) return;
-    sessionStorage.setItem('trainingBattleState', JSON.stringify(battleState));
-  }, [battleState, winner]);
+    if(personaje && enemy) {
+        sessionStorage.setItem('trainingBattleState', JSON.stringify(battleState));
+    }
+  }, [battleState, winner, personaje, enemy]);
 
   const addBattleLog = useCallback((message: string) => {
     setBattleState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
@@ -196,7 +197,8 @@ export function useBattleLogic(
         addBattleLog(`> ${enemy.name} te ataca e inflige ${damage} de daño.`);
         updatePersonajeState(p => {
           if (!p) return null;
-          return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - damage) }};
+          const newHp = Math.max(0, p.statsDerivadas.hpActual - damage)
+          return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp }};
         });
         setBattleState(prev => ({...prev, isPlayerTurn: true }));
       }, 1500);
@@ -213,3 +215,5 @@ export function useBattleLogic(
     handlePlayerDefend,
   };
 }
+
+    
