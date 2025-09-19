@@ -1,11 +1,12 @@
+
 'use client';
 
-import { RpgDashboard } from '@/components/rpg-dashboard';
+import { TrainingDashboard } from '@/components/training-dashboard';
 
 export default function MerchantTestPage() {
     return (
         <div className="w-full h-full">
-            <RpgDashboard view="shop-test" />
+            <TrainingDashboard view="shop-test" />
         </div>
     );
 }

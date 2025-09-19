@@ -1,7 +1,8 @@
+
 'use client';
 
-import { RpgDashboard } from '@/components/rpg-dashboard';
+import { TrainingDashboard } from '@/components/training-dashboard';
 
 export default function TrainingPage() {
-  return <RpgDashboard view="battle" />;
+  return <TrainingDashboard view="battle" />;
 }

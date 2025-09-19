@@ -10,34 +10,9 @@ import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import Link from 'next/link';
-import { useState } from 'react';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './ui/alert-dialog';
-
-type InventoryHubProps = {
-    personaje: Personaje;
-    onDropNovicePack?: () => void;
-    isTrainingMode?: boolean;
-};
 
 const isValidEquipmentItem = (item: any): item is EquipmentItem => {
     return item && typeof item === 'object' && 'id' in item && 'stats' in item && typeof item.stats === 'object';
-}
-
-const DeleteConfirmationDialog = ({ item, onDelete }: { item: EquipmentItem; onDelete: () => void }) => {
-    return (
-        <AlertDialogContent>
-            <AlertDialogHeader>
-                <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
-                <AlertDialogDescription>
-                    Vas a destruir permanentemente <strong className='text-primary'>{item.nombre}</strong>. Esta acción no se puede deshacer.
-                </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                <AlertDialogAction onClick={onDelete} className='bg-destructive text-destructive-foreground hover:bg-destructive/90'>Destruir</AlertDialogAction>
-            </AlertDialogFooter>
-        </AlertDialogContent>
-    );
 }
 
 const EquipmentListItem = ({ item, isEquipped }: { item: EquipmentItem; isEquipped?: boolean; }) => {
@@ -84,7 +59,7 @@ const ConsumableListItem = ({ item }: { item: InventoryItem }) => (
 );
 
 
-export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = false }: InventoryHubProps) {
+export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = false }: { personaje: Personaje, onDropNovicePack?: () => void, isTrainingMode?: boolean }) {
 
     const groupedBunkerItems = personaje.inventario.otro.reduce((acc, item) => {
         if (!isValidEquipmentItem(item)) return acc;
@@ -95,12 +70,10 @@ export function InventoryHub({ personaje, onDropNovicePack, isTrainingMode = fal
         return acc;
     }, {} as Record<string, EquipmentItem>);
     
-    // Lista completa de todos los codex que posee el personaje
     const allPlayerCodex = [
         ...personaje.inventario.equipamiento.filter(i => i.type === 'codex'),
         ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])
     ];
-    // Eliminar duplicados por si acaso
     const uniqueCodex = Array.from(new Map(allPlayerCodex.map(item => [item.id, item])).values());
 
     const otherEquipment = personaje.inventario.equipamiento.filter(i => i.type !== 'codex');
