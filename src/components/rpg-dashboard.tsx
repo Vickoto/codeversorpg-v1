@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -8,7 +9,7 @@ import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
-import { getPlayerData, getInitialPersonaje, updatePlayerData } from '@/lib/player-data';
+import { getPlayerData, getInitialPersonaje as getBaseInitialPersonaje, updatePlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
@@ -25,9 +26,7 @@ type RpgDashboardProps = {
     view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'merchant-test' | 'shop';
 }
 
-function DashboardContent({ view, initialPersonaje }: RpgDashboardProps & { initialPersonaje: Personaje }) {
-  const isTrainingMode = view === 'battle' || view.startsWith('training-') || view === 'merchant-test';
-  
+const RealModeDashboard = ({ view, initialPersonaje }: { view: RpgDashboardProps['view'], initialPersonaje: Personaje }) => {
   const {
     personaje,
     updatePersonajeState,
@@ -35,7 +34,7 @@ function DashboardContent({ view, initialPersonaje }: RpgDashboardProps & { init
     handleAttributeIncrease,
     handleSaveBuild,
     handleLoadBuild,
-  } = useCharacterLogic(initialPersonaje, isTrainingMode);
+  } = useCharacterLogic(initialPersonaje, false);
   
   const {
     handleEquipItem,
@@ -48,113 +47,143 @@ function DashboardContent({ view, initialPersonaje }: RpgDashboardProps & { init
     handleAddCraftingMaterials,
     handleBuyItem,
     handleSellItem,
-  } = useInventoryLogic(updatePersonajeState, isTrainingMode);
-  
-  const handleNameChange = (newName: string) => {
-    updatePersonajeState(p => ({ ...p, nombre: newName }));
-  };
+  } = useInventoryLogic(updatePersonajeState, false);
 
-  const handleApodoChange = (newApodo: string) => {
-    updatePersonajeState(p => ({ ...p, apodo: newApodo }));
-  };
+   const handleNameChange = (newName: string) => updatePersonajeState(p => ({ ...p, nombre: newName }));
+   const handleApodoChange = (newApodo: string) => updatePersonajeState(p => ({ ...p, apodo: newApodo }));
+   const handleAvatarChange = (newUrl: string) => updatePersonajeState(p => ({ ...p, avatarUrl: newUrl }));
+   const handleBannerChange = (newUrl: string) => updatePersonajeState(p => ({ ...p, bannerUrl: newUrl }));
 
-  const handleAvatarChange = (newUrl: string) => {
-    updatePersonajeState(p => ({ ...p, avatarUrl: newUrl }));
-  }
+    if (!personaje) return null;
 
-  const handleBannerChange = (newUrl: string) => {
-    updatePersonajeState(p => ({ ...p, bannerUrl: newUrl }));
-  }
-
-  if (!personaje) {
-     return (
-      <div className="flex min-h-screen flex-col items-center justify-center">
-        <Loader2 className="h-16 w-16 animate-spin text-primary" />
-        <p className="mt-4 text-lg">Cargando datos del aventurero...</p>
-      </div>
-    );
-  }
-
-  const renderView = () => {
-    switch(view) {
-        case 'character':
-            return (
-              <CharacterSheet 
-                personaje={personaje}
-                equipmentBonuses={equipmentBonuses}
-                onAttributeIncrease={handleAttributeIncrease}
-                onAvatarChange={handleAvatarChange}
-                onBannerChange={handleBannerChange}
-                onNameChange={handleNameChange}
-                onApodoChange={handleApodoChange}
-                onSaveBuild={handleSaveBuild}
-                onLoadBuild={handleLoadBuild}
-              />
-            );
-        case 'equipment':
-        case 'training-equipment':
-            return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={isTrainingMode} />;
-        case 'inventory':
-        case 'training-inventory':
-            return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} isTrainingMode={isTrainingMode} />;
-        case 'hub':
-            return <GameHub onOpenGuide={() => {}} />;
-        case 'battle':
-             return <BattleArena personaje={personaje} updatePersonajeState={updatePersonajeState} />;
-        case 'crafting-test':
-             return (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
-                    <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={() => {}} />
-                    <InventoryHub personaje={personaje} onDropNovicePack={() => {}} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} />
-                </div>
-            )
-        case 'training-crafting':
-            return (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
-                    <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} isTrainingMode={isTrainingMode} />
-                    <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} isTrainingMode={isTrainingMode}/>
-                </div>
-            )
-        case 'merchant-test':
-        case 'shop':
-            return <ShopHub personaje={personaje} updatePersonajeState={updatePersonajeState} isTrainingMode={isTrainingMode} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
-        default:
-            return <GameHub onOpenGuide={() => {}} />;
+    const renderView = () => {
+        switch(view) {
+            case 'character':
+                return <CharacterSheet personaje={personaje} equipmentBonuses={equipmentBonuses} onAttributeIncrease={handleAttributeIncrease} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />;
+            case 'equipment':
+                return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
+            case 'inventory':
+                return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} />;
+            case 'hub':
+                 return <GameHub onOpenGuide={() => {}} />;
+            case 'shop':
+                return <ShopHub personaje={personaje} updatePersonajeState={updatePersonajeState} isTrainingMode={false} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
+             default:
+                return <GameHub onOpenGuide={() => {}} />;
+        }
     }
-  }
 
-  return (
-    <>
-      <Header 
-        personaje={personaje}
-        onNameChange={handleNameChange}
-        onApodoChange={handleApodoChange}
-        onAvatarChange={handleAvatarChange}
-        onBannerChange={handleBannerChange}
-        isTrainingMode={isTrainingMode}
-      />
-      <main className="container mx-auto p-4 md:p-8 flex-grow flex">
-        {renderView()}
-      </main>
-    </>
-  );
-}
+    return (
+         <>
+          <Header personaje={personaje} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} />
+          <main className="container mx-auto p-4 md:p-8 flex-grow flex">
+            {renderView()}
+          </main>
+        </>
+    );
+};
+
+const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
+    const trainingCopy = JSON.parse(JSON.stringify(getBaseInitialPersonaje(basePersonaje.userId, basePersonaje.nombre)));
+    trainingCopy.nombre = `${basePersonaje.nombre} (Simulación)`;
+    trainingCopy.avatarUrl = basePersonaje.avatarUrl;
+    trainingCopy.bannerUrl = basePersonaje.bannerUrl;
+    trainingCopy.imageHint = basePersonaje.imageHint;
+    trainingCopy.codex = 10000;
+    return trainingCopy;
+};
+
+const TrainingModeDashboard = ({ view, baseRealPersonaje }: { view: RpgDashboardProps['view'], baseRealPersonaje: Personaje }) => {
+    const getTrainingInitialState = () => {
+        const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
+        if (savedTrainingData) {
+            try {
+                const parsed = JSON.parse(savedTrainingData);
+                // Simple validation to check if it's a personaje object
+                if (parsed && typeof parsed === 'object' && 'userId' in parsed) {
+                    return parsed;
+                }
+            } catch (e) {
+                console.error("Failed to parse training data from sessionStorage", e);
+            }
+        }
+        return getEmptyTrainingPersonaje(baseRealPersonaje);
+    };
+    
+    const {
+        personaje,
+        updatePersonajeState,
+        equipmentBonuses,
+        handleAttributeIncrease,
+        handleSaveBuild,
+        handleLoadBuild,
+    } = useCharacterLogic(getTrainingInitialState(), true);
+
+    const {
+        handleEquipItem,
+        handleUnequipItem,
+        handleDropNoviceGear,
+        handleDropNovicePack,
+        handleUseItem,
+        handleDeleteItem,
+        handleTurnInQuestItems,
+        handleAddCraftingMaterials,
+        handleBuyItem,
+        handleSellItem,
+    } = useInventoryLogic(updatePersonajeState, true);
+    
+    const handleNameChange = (newName: string) => updatePersonajeState(p => ({ ...p, nombre: newName }));
+    const handleApodoChange = (newApodo: string) => updatePersonajeState(p => ({ ...p, apodo: newApodo }));
+    const handleAvatarChange = (newUrl: string) => updatePersonajeState(p => ({ ...p, avatarUrl: newUrl }));
+    const handleBannerChange = (newUrl: string) => updatePersonajeState(p => ({ ...p, bannerUrl: newUrl }));
+
+    if (!personaje) return null;
+
+    const renderView = () => {
+        switch(view) {
+            case 'training-equipment':
+                return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={true} />;
+            case 'training-inventory':
+                return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} isTrainingMode={true} />;
+            case 'battle':
+                return <BattleArena personaje={personaje} updatePersonajeState={updatePersonajeState} />;
+            case 'training-crafting':
+                return (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
+                        <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} isTrainingMode={true} />
+                        <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} isTrainingMode={true} />
+                    </div>
+                );
+            case 'merchant-test':
+                 return <ShopHub personaje={personaje} updatePersonajeState={updatePersonajeState} isTrainingMode={true} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
+            default:
+                return null;
+        }
+    }
+
+     return (
+         <>
+          <Header personaje={personaje} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} isTrainingMode={true}/>
+          <main className="container mx-auto p-4 md:p-8 flex-grow flex">
+            {renderView()}
+          </main>
+        </>
+    );
+};
 
 
 export function RpgDashboard({ view }: RpgDashboardProps) {
   const { user } = useAuth();
-  
   const [initialPersonaje, setInitialPersonaje] = useState<Personaje | null>(null);
-  const [dataLoaded, setDataLoaded] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
 
   useEffect(() => {
     async function loadPlayerData() {
-      if (user && !dataLoaded) {
+      if (user && !initialPersonaje) {
         let playerData = await getPlayerData(user.uid);
         if (!playerData) {
-            playerData = getInitialPersonaje(user.uid, user.displayName);
+            playerData = getBaseInitialPersonaje(user.uid, user.displayName);
             await updatePlayerData(user.uid, playerData);
             setShowIntro(true);
         } else {
@@ -164,30 +193,19 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
             }
         }
         
-        setInitialPersonaje(playerData);
-        setDataLoaded(true);
-
         if (!playerData.haVistoIntro) {
             setShowIntro(true);
         }
+
+        setInitialPersonaje(playerData);
       }
     }
     loadPlayerData();
-  }, [user, dataLoaded]);
+  }, [user, initialPersonaje]);
 
   useEffect(() => {
     if (view === 'hub' && initialPersonaje && !initialPersonaje.haVistoGuiaHub) {
         setShowWelcomeGuide(true);
-    }
-    
-    if (view === 'merchant-test' || view === 'battle') {
-        if (typeof window !== 'undefined') {
-            const currentTrainingSession = sessionStorage.getItem('trainingSessionId');
-            if (currentTrainingSession !== view) {
-                sessionStorage.removeItem('trainingPersonaje');
-                sessionStorage.setItem('trainingSessionId', view);
-            }
-        }
     }
   }, [initialPersonaje, view]);
 
@@ -221,6 +239,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     );
   }
 
+  const isTrainingMode = view === 'battle' || view.startsWith('training-') || view === 'merchant-test';
+
   return (
     <>
       <AnimatePresence>
@@ -233,8 +253,13 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         className="flex flex-col min-h-screen"
       >
         <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} />
-        <DashboardContent view={view} initialPersonaje={initialPersonaje} />
+        {isTrainingMode ? (
+            <TrainingModeDashboard view={view} baseRealPersonaje={initialPersonaje} />
+        ) : (
+            <RealModeDashboard view={view} initialPersonaje={initialPersonaje} />
+        )}
       </motion.div>
     </>
   );
 }
+

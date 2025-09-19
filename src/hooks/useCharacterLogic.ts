@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Este hook encapsula toda la lógica de estado del personaje.
  */
@@ -11,42 +12,11 @@ import { recalculateStats } from '@/lib/stats';
 import { useToast } from './use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
 
-const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
-    const trainingCopy = JSON.parse(JSON.stringify(getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre)));
-    
-    trainingCopy.nombre = `${basePersonaje.nombre} (Simulación)`;
-    trainingCopy.avatarUrl = basePersonaje.avatarUrl;
-    trainingCopy.bannerUrl = basePersonaje.bannerUrl;
-    trainingCopy.imageHint = basePersonaje.imageHint;
-    trainingCopy.codex = 10000;
-    
-    const { NoviceGear } = require('@/lib/data/items/equipment');
-    const { POCION_CURACION_PEQUENA } = require('@/lib/data/items/consumables');
-    
-    trainingCopy.inventario.equipamiento.push(JSON.parse(JSON.stringify(NoviceGear.find((i:any) => i.id === 'novice-sword'))));
-    trainingCopy.inventario.otro.push(JSON.parse(JSON.stringify(NoviceGear.find((i:any) => i.id === 'novice-dagger'))));
-    trainingCopy.inventario.otro.push(JSON.parse(JSON.stringify(NoviceGear.find((i:any) => i.id === 'novice-dagger'))));
-    trainingCopy.inventario.consumibles.push({...POCION_CURACION_PEQUENA, cantidad: 5});
-
-    return trainingCopy;
-};
-
 export function useCharacterLogic(
-    initialData: Personaje,
+    initialData: Personaje | null,
     isTrainingMode: boolean
 ) {
-    const getInitialState = () => {
-        if (isTrainingMode) {
-            const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
-            if (savedTrainingData) {
-                return JSON.parse(savedTrainingData);
-            }
-            return getEmptyTrainingPersonaje(initialData);
-        }
-        return initialData;
-    }
-
-    const [personaje, setPersonaje] = useState<Personaje>(getInitialState);
+    const [personaje, setPersonaje] = useState<Personaje | null>(initialData);
     const { toast } = useToast();
 
     const equipmentBonuses = useMemo(() => {
