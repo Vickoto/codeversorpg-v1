@@ -50,6 +50,16 @@ export type NPC = {
     imageHint: string;
 };
 
+export type ShopCategory = {
+    category: string;
+    subCategories: {
+        [subCategoryName: string]: string[]; // Array de IDs de ítems
+    };
+};
+
+export type ShopInventory = ShopCategory[];
+
+
 export type BattleLogEntry = {
   id: string;
   message: string;

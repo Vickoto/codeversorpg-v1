@@ -219,6 +219,16 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Moneda Principal:** La moneda utilizada dentro del modo "Code RPG Verso" será el **"Mapple"**. Esta moneda será independiente de las "Fichas Míticas" del sistema general de Codeverse.
 - **Obtención:** Los Mapples se obtendrán al completar misiones, derrotar monstruos y vender objetos. El valor de los Mapples obtenidos se escalará con el nivel del monstruo o la dificultad de la misión.
 
+### 7.2. Sistema de Mercader
+- **PNJ Mercader:** Existirán PNJ mercaderes en las ciudades y pueblos, como Amarantha la Elfa Mercader.
+- **Funcionalidad Dual:** Los mercaderes podrán tanto **vender** objetos al jugador como **comprar** el botín que el jugador no necesite.
+- **Inventario Dinámico:** El inventario de los mercaderes evolucionará con la progresión del jugador y los capítulos de la historia, ofreciendo siempre equipo relevante y desafiante.
+- **Especialización y Organización:**
+    - La mercancía estará organizada jerárquicamente (ej. Armas -> Espadas -> Espadas de una mano).
+    - Existirá un filtro por rango de nivel (ej. Nivel 1-5, 6-10), impidiendo que el jugador compre equipo de un nivel que aún no ha alcanzado.
+    - Una función de búsqueda por nombre permitirá encontrar ítems específicos rápidamente.
+- **Materiales a la Venta:** Los mercaderes venderán materiales de crafteo (drops de monstruos) a un precio elevado (el doble de su valor de venta), ofreciendo una alternativa al farmeo para los jugadores que necesiten completar una receta.
+
 ## 8. Sistema de Gremio y Misiones
 
 Esta sección se activa una vez que el jugador completa su línea de historia de origen y se une formalmente al gremio de aventureros.
