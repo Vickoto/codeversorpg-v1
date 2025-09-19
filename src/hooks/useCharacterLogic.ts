@@ -8,21 +8,19 @@
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import type { Personaje, EquipmentBonuses, AttributeBuildPreset } from '@/lib/types';
-import { updatePlayerData, getInitialPersonaje } from '@/lib/player-data';
+import { updatePlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
-import { useToast } from './use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
+import { useNotification } from './useNotification';
 
 export function useCharacterLogic(
     initialData: Personaje | null
 ) {
     const [personaje, setPersonaje] = useState<Personaje | null>(initialData);
-    const { toast } = useToast();
+    const { notify } = useNotification();
 
-    // Este useEffect ahora solo actualiza el estado si el initialData cambia externamente (post-carga inicial)
-    // El seteo inicial lo maneja el RpgDashboard
     useEffect(() => {
-      setPersonaje(initialData);
+        setPersonaje(initialData);
     }, [initialData]);
 
     const equipmentBonuses = useMemo(() => {
@@ -60,11 +58,11 @@ export function useCharacterLogic(
                 logros: hasAchievement ? p.logros : [...p.logros, LOGROS.PRIMER_PUNTO_ASIGNADO.id],
             };
             if (!hasAchievement) {
-                toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_PUNTO_ASIGNADO.descripcion });
+                notify({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_PUNTO_ASIGNADO.descripcion });
             }
             return newState;
         });
-    }, [toast, updatePersonajeState]);
+    }, [notify, updatePersonajeState]);
 
     const handleSaveBuild = useCallback(() => {
         updatePersonajeState(p => {
@@ -73,7 +71,7 @@ export function useCharacterLogic(
                 nombre: `${p.clase} - ${new Date().toLocaleDateString()}`,
                 puntos: p.atributos,
             };
-            toast({
+            notify({
                 title: "Build Guardada",
                 description: `Tu distribución de atributos para la clase ${p.clase} ha sido guardada.`
             });
@@ -85,24 +83,24 @@ export function useCharacterLogic(
                 }
             };
         });
-    }, [toast, updatePersonajeState]);
+    }, [notify, updatePersonajeState]);
     
     const handleLoadBuild = useCallback(() => {
         updatePersonajeState(p => {
             if (!p) return null;
             const savedBuild = p.buildsGuardadas[p.clase];
             if (!savedBuild) {
-                toast({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build guardada para la clase ${p.clase}.` });
+                notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build guardada para la clase ${p.clase}.` });
                 return p;
             }
 
             const totalPointsInBuild = Object.values(savedBuild.puntos).reduce((sum, val) => sum + val, 0);
-            const basePoints = Object.values(getInitialPersonaje('','').atributos).reduce((sum, val) => sum + val, 0);
+            const basePoints = Object.values(getCleanInitialPersonaje('','').atributos).reduce((sum, val) => sum + val, 0);
             const pointsFromLevels = (p.nivel - 1) * 5; // Asumiendo 5 puntos por nivel
             const totalAvailablePoints = basePoints + pointsFromLevels + p.puntosDisponibles;
             
             if (totalPointsInBuild > totalAvailablePoints) {
-                 toast({ variant: 'destructive', title: "Puntos Insuficientes", description: `No tienes los puntos de atributo necesarios para cargar esta build.` });
+                 notify({ variant: 'destructive', title: "Puntos Insuficientes", description: `No tienes los puntos de atributo necesarios para cargar esta build.` });
                  return p;
             }
             
@@ -111,7 +109,7 @@ export function useCharacterLogic(
             
             const newAvailablePoints = p.puntosDisponibles + (currentSpentPoints - newSpentPoints);
 
-            toast({ title: "Build Cargada", description: `Tus atributos han sido reasignados a la build guardada.` });
+            notify({ title: "Build Cargada", description: `Tus atributos han sido reasignados a la build guardada.` });
 
             return {
                 ...p,
@@ -119,7 +117,7 @@ export function useCharacterLogic(
                 puntosDisponibles: newAvailablePoints
             };
         });
-    }, [toast, updatePersonajeState]);
+    }, [notify, updatePersonajeState]);
 
     return { 
         personaje,

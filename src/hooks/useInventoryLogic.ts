@@ -8,18 +8,18 @@
 
 import { useCallback } from 'react';
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
-import { useToast } from '@/hooks/use-toast';
 import { LOGROS } from '@/lib/data/logros/logros';
 import { NoviceGear } from '@/lib/data/items/equipment';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
 import { HIERBA_COMUN, PIEL_LOBO } from '@/lib/data/items/materials';
 import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
+import { useNotification } from './useNotification';
 
 
 export function useInventoryLogic(
   updatePersonajeState: (updater: (p: Personaje | null) => Personaje | null) => void
 ) {
-  const { toast } = useToast();
+  const { notify } = useNotification();
   
   const handleEquipItem = useCallback((itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
     updatePersonajeState(p => {
@@ -37,7 +37,7 @@ export function useInventoryLogic(
           }
           newEquipo.codex = itemToEquip;
           p_copy.clase = itemToEquip.class === 'any' ? p_copy.clase : itemToEquip.class;
-          toast({ title: `Clase Cambiada a ${p_copy.clase}`, description: "Tu alma resuena con un nuevo poder." });
+          notify({ title: `Clase Cambiada a ${p_copy.clase}`, description: "Tu alma resuena con un nuevo poder." });
       } else {
         if (currentEquippedItem) {
             newInventory.push(currentEquippedItem);
@@ -45,7 +45,7 @@ export function useInventoryLogic(
         newEquipo[slot] = itemToEquip;
       }
       
-      toast({ title: 'Objeto Equipado', description: `${itemToEquip.nombre} ha sido equipado.` });
+      notify({ title: 'Objeto Equipado', description: `${itemToEquip.nombre} ha sido equipado.` });
 
       let unequipped: string[] = [];
       if (itemToEquip.type === 'armaDosManos') {
@@ -54,17 +54,17 @@ export function useInventoryLogic(
       } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
           if (newEquipo.armaDosManos) {
               const unequippedName = newEquipo.armaDosManos.nombre;
-              toast({ title: "Arma a dos manos guardada", description: `Se guardó ${unequippedName} en la reserva.` });
+              notify({ title: "Arma a dos manos guardada", description: `Se guardó ${unequippedName} en la reserva.` });
               newInventory.push(newEquipo.armaDosManos);
               newEquipo.armaDosManos = null;
           }
       }
       
-      if (unequipped.length > 0) toast({ title: "Manos Ocupadas", description: `Se guardó ${unequipped.join(' y ')} en la reserva.` });
+      if (unequipped.length > 0) notify({ title: "Manos Ocupadas", description: `Se guardó ${unequipped.join(' y ')} en la reserva.` });
       
       if (!hasAchievement) {
-        toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_EQUIPO.descripcion });
-        p_copy.logros = [...p_copy.logros, LOGROS.PRIMER_EQUIPO.id];
+        notify({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_EQUIPO.descripcion });
+        p_copy.logros.push(LOGROS.PRIMER_EQUIPO.id);
       }
 
       p_copy.equipo = newEquipo;
@@ -72,7 +72,7 @@ export function useInventoryLogic(
       
       return p_copy;
     });
-  }, [updatePersonajeState, toast]);
+  }, [updatePersonajeState, notify]);
 
   const handleUnequipItem = useCallback((slot: keyof Personaje['equipo']) => {
     updatePersonajeState(p => {
@@ -85,23 +85,23 @@ export function useInventoryLogic(
       
       let p_copy = { ...p, equipo: newEquipo, inventario: { ...p.inventario, equipamiento: newInventory }};
       
-      toast({ title: 'Objeto Desequipado', description: `${itemToUnequip.nombre} ha sido movido a la reserva.` });
+      notify({ title: 'Objeto Desequipado', description: `${itemToUnequip.nombre} ha sido movido a la reserva.` });
 
       if (itemToUnequip.type === 'codex') {
           p_copy.clase = 'Novato';
-          toast({ title: 'Alma Reseteada', description: 'Has vuelto a la senda del Novato.' });
+          notify({ title: 'Alma Reseteada', description: 'Has vuelto a la senda del Novato.' });
       }
 
       return p_copy;
     });
-  }, [updatePersonajeState, toast]);
+  }, [updatePersonajeState, notify]);
 
   const handleDropNoviceGear = useCallback(() => {
     updatePersonajeState(p => {
       if (!p) return null;
       const hasAchievement = p.logros.includes(LOGROS.EQUIPO_NOVATO_FORJADO.id);
       if (p.haRecibidoEquipoNovato) {
-          toast({ title: "Paquete ya reclamado", description: "Lo siento, aventurero, pero ya se te entregó el paquete inicial." });
+          notify({ title: "Paquete ya reclamado", description: "Lo siento, aventurero, pero ya se te entregó el paquete inicial." });
           return p;
       }
 
@@ -124,13 +124,13 @@ export function useInventoryLogic(
       }
       
       if (!hasAchievement) {
-        toast({ title: "¡Logro Desbloqueado!", description: LOGROS.EQUIPO_NOVATO_FORJADO.descripcion });
+        notify({ title: "¡Logro Desbloqueado!", description: LOGROS.EQUIPO_NOVATO_FORJADO.descripcion });
       }
       if (itemsToAdd.length > 0) {
-          toast({ title: "¡Equipo Forjado!", description: `${itemsToAdd.length} nuevas piezas de equipo de novato añadidas a tu reserva.` });
+          notify({ title: "¡Equipo Forjado!", description: `${itemsToAdd.length} nuevas piezas de equipo de novato añadidas a tu reserva.` });
       }
       if (itemsToBunker.length > 0) {
-          toast({ title: "Equipo Duplicado", description: `${itemsToBunker.length} piezas duplicadas enviadas al Búnker de Excedentes.` });
+          notify({ title: "Equipo Duplicado", description: `${itemsToBunker.length} piezas duplicadas enviadas al Búnker de Excedentes.` });
       }
       
       return {
@@ -144,7 +144,7 @@ export function useInventoryLogic(
           logros: hasAchievement ? p.logros : [...p.logros, LOGROS.EQUIPO_NOVATO_FORJADO.id],
       };
     });
-  }, [updatePersonajeState, toast]);
+  }, [updatePersonajeState, notify]);
   
   const handleDropNovicePack = useCallback(() => {
     updatePersonajeState(p => {
@@ -152,7 +152,7 @@ export function useInventoryLogic(
         const hasAchievement = p.logros.includes(LOGROS.PAQUETE_NOVATO_RECLAMADO.id);
 
         if (p.haRecibidoPaqueteNovato) {
-            toast({ title: "Paquete ya reclamado", description: "Ya has recibido tu paquete de supervivencia." });
+            notify({ title: "Paquete ya reclamado", description: "Ya has recibido tu paquete de supervivencia." });
             return p;
         }
         
@@ -169,9 +169,9 @@ export function useInventoryLogic(
         });
         
         if (!hasAchievement) {
-              toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PAQUETE_NOVATO_RECLAMADO.descripcion });
+              notify({ title: "¡Logro Desbloqueado!", description: LOGROS.PAQUETE_NOVATO_RECLAMADO.descripcion });
           }
-        toast({ title: "Paquete de Novato Reclamado", description: "Pociones y materiales han sido añadidos a tu bolsa." });
+        notify({ title: "Paquete de Novato Reclamado", description: "Pociones y materiales han sido añadidos a tu bolsa." });
 
         return { ...p, 
             inventario: { ...p.inventario, consumibles: newConsumables, materiales: newMaterials },
@@ -179,7 +179,7 @@ export function useInventoryLogic(
             logros: hasAchievement ? p.logros : [...p.logros, LOGROS.PAQUETE_NOVATO_RECLAMADO.id]
         };
     });
-  }, [updatePersonajeState, toast]);
+  }, [updatePersonajeState, notify]);
 
   const handleUseItem = useCallback((itemId: string) => {
     updatePersonajeState(p => {
@@ -197,7 +197,7 @@ export function useInventoryLogic(
         ).filter(i => i.cantidad > 0);
         
         if (newHp > p.statsDerivadas.hpActual) {
-            toast({ title: 'Objeto Usado', description: `Te has curado ${newHp - p.statsDerivadas.hpActual} puntos de vida.` });
+            notify({ title: 'Objeto Usado', description: `Te has curado ${newHp - p.statsDerivadas.hpActual} puntos de vida.` });
         }
 
         return { ...p,
@@ -205,7 +205,7 @@ export function useInventoryLogic(
             inventario: { ...p.inventario, consumibles: newConsumables }
         };
     });
-  }, [updatePersonajeState, toast]);
+  }, [updatePersonajeState, notify]);
 
   const handleDeleteItem = useCallback((itemId: string, quantity: number) => {
     updatePersonajeState(p => {
@@ -224,7 +224,7 @@ export function useInventoryLogic(
             }
         }
         
-        toast({ title: 'Ítems Destruidos', description: `Has destruido ${itemsRemovedCount} x ${itemToDelete.nombre}.` });
+        notify({ title: 'Ítems Destruidos', description: `Has destruido ${itemsRemovedCount} x ${itemToDelete.nombre}.` });
         
         return {
             ...p,
@@ -234,14 +234,14 @@ export function useInventoryLogic(
             }
         };
     });
-  }, [updatePersonajeState, toast]);
+  }, [updatePersonajeState, notify]);
   
   const handleBuyItem = useCallback((itemToBuy: EquipmentItem | InventoryItem, quantity: number) => {
     updatePersonajeState(p => {
       if (!p) return null;
       const totalPrice = itemToBuy.precioCompra * quantity;
       if (p.codex < totalPrice) {
-        toast({ variant: 'destructive', title: 'Fondos Insuficientes' });
+        notify({ variant: 'destructive', title: 'Fondos Insuficientes' });
         return p;
       }
       
@@ -261,10 +261,10 @@ export function useInventoryLogic(
           p_copy.inventario[category].push({ ...JSON.parse(JSON.stringify(itemToBuy)), cantidad: quantity });
         }
       }
-      toast({ title: 'Compra Exitosa', description: `Has comprado ${quantity}x ${itemToBuy.nombre} por ${totalPrice} Codex.` });
+      notify({ title: 'Compra Exitosa', description: `Has comprado ${quantity}x ${itemToBuy.nombre} por ${totalPrice} Codex.` });
       return p_copy;
     });
-  }, [updatePersonajeState, toast]);
+  }, [updatePersonajeState, notify]);
 
   const handleSellItem = useCallback((itemToSell: EquipmentItem | InventoryItem, quantity: number) => {
     updatePersonajeState(p => {
@@ -304,10 +304,10 @@ export function useInventoryLogic(
                 }
             }
         }
-        toast({ title: 'Venta Exitosa', description: `Has vendido ${quantity}x ${itemToSell.nombre} por ${totalPrice} Codex.` });
+        notify({ title: 'Venta Exitosa', description: `Has vendido ${quantity}x ${itemToSell.nombre} por ${totalPrice} Codex.` });
         return p_copy;
     });
-  }, [updatePersonajeState, toast]);
+  }, [updatePersonajeState, notify]);
 
   const handleTurnInQuestItems = useCallback((itemsToTurnIn: InventoryItem[], rewardItem: EquipmentItem) => {
     updatePersonajeState(p => {
@@ -326,14 +326,14 @@ export function useInventoryLogic(
         const rewardItemCopy = JSON.parse(JSON.stringify(rewardItem));
         p_copy.inventario.equipamiento.push(rewardItemCopy);
         
-        toast({
+        notify({
             title: "¡Misión Completada!",
             description: `Has entregado los materiales y recibido: ${rewardItem.nombre}.`
         });
 
         return p_copy;
     });
-  }, [updatePersonajeState, toast]);
+  }, [updatePersonajeState, notify]);
 
   const handleAddCraftingMaterials = useCallback(() => {
     updatePersonajeState(p => {
@@ -352,10 +352,10 @@ export function useInventoryLogic(
                 existing.cantidad = mat.cantidad;
             }
         });
-        toast({ title: 'Materiales de Prueba Añadidos', description: 'Se han añadido los objetos de misión a tu inventario.' });
+        notify({ title: 'Materiales de Prueba Añadidos', description: 'Se han añadido los objetos de misión a tu inventario.' });
         return p_copy;
     });
-  }, [updatePersonajeState, toast]);
+  }, [updatePersonajeState, notify]);
 
   return {
     handleEquipItem,
