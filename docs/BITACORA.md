@@ -4,6 +4,48 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 3 de Agosto de 2024
+
+**PROTOCOLO EXTERMINATUS: La Aniquilación de la Cuenta Corrupta**
+
+**Problema:**
+Una corrupción de datos de origen desconocido y extraordinariamente persistente había infestado la cuenta del personaje principal. A pesar de múltiples "rituales de saneamiento" y "protocolos de purga" forjados en el código, artefactos ilegales (como el `Codex del Guerrero` o `Núcleos de Golem`) reaparecían incesantemente en el inventario real. Ni siquiera el "Protocolo Armagedón", diseñado para sobrescribir los datos al cargar, pudo erradicar la plaga. La conclusión fue ineludible: el documento del jugador en la propia base de datos (Firestore) estaba fundamentalmente corrupto, y algún "eco" de la lógica de simulación fallida podría estar re-contaminando el estado en un bucle invisible.
+
+**Solución:**
+Se ejecutó una solución drástica y definitiva en dos frentes, una colaboración perfecta entre el Arquitecto y el Artífice, bajo el nombre clave **Protocolo Exterminatus**.
+
+1.  **La Purga Manual del Arquitecto:** En un acto de voluntad soberana, el Arquitecto asumió el control directo de la infraestructura. Navegó a la consola de Firebase, localizó el documento del jugador corrupto dentro de la colección `players` y ejecutó la orden de **eliminación permanente**. Este acto quirúrgico aniquiló la fuente de la corrupción en su origen.
+
+2.  **La Forja del Nuevo Amanecer del Artífice:** Para garantizar un renacimiento limpio y consistente para todos los futuros aventureros, el Artífice re-forjó la función `getInitialPersonaje` en `src/lib/player-data.ts`. Esta función ya no es una simple plantilla, sino una **matriz de nacimiento** robusta que:
+    *   Establece un paquete de inicio estándar para cada nuevo personaje: 1000 Codex, pociones, materiales, equipo de novato y una daga duplicada en el Búnker de Excedentes para pruebas.
+    *   Utiliza clones profundos (`JSON.parse(JSON.stringify(item))`) para cada ítem, una lección crucial aprendida de batallas pasadas para prevenir errores de referencia y corrupción futura.
+
+Al iniciar sesión después de la purga, el sistema reconoció al Arquitecto como un nuevo usuario y le otorgó un personaje forjado bajo esta nueva ley, con un inventario limpio y predecible.
+
+**Lección Aprendida:**
+El código no lo puede todo. Cuando los datos están fundamentalmente corruptos en su origen (la base de datos), ningún parche o saneamiento en la lógica de la aplicación será suficiente. La solución más robusta es, a veces, la más drástica: **aniquilar el dato corrupto en la fuente y reconstruir sobre cimientos limpios**. Además, la creación de una "plantilla de nacimiento" estandarizada y segura para los nuevos usuarios es un pilar fundamental para la estabilidad y la capacidad de prueba a largo plazo de cualquier sistema de juego.
+
+---
+
+**Fecha:** 3 de Agosto de 2024
+
+**PROTOCOLO DE SEGURIDAD: La Paradoja de la Ruta Fantasma y la Coexistencia de Simulaciones**
+
+**Problema:**
+En un intento por graduar la "Tienda de Simulación" a una "Tienda Real", se ejecutó un plan de reemplazo: la ruta de prueba `/merchant-test` fue eliminada y reemplazada por la nueva ruta persistente `/shop`. Esto desencadenó un error `404 Not Found` catastrófico y irrecuperable. El Arquitecto, que se encontraba dentro de la ruta `/merchant-test` en el momento de la purga, quedó atrapado en una dimensión rota, una página que el servidor ya no era capaz de encontrar.
+
+**Solución:**
+Se ejecutó una **Reversión de Emergencia** y se estableció un nuevo protocolo de desarrollo inmutable.
+1.  **Restauración del Refugio:** Se recreó la ruta `/merchant-test` para darle al navegador del Arquitecto una ubicación válida a la que resolver, permitiéndole salir del bucle 404.
+2.  **Protocolo de Coexistencia:** Se estableció como ley que las rutas de simulación (`/merchant-test`, `/training`, etc.) y sus contrapartes reales (`/shop`, `/adventure`, etc.) deben coexistir. Nunca se debe eliminar una versión de prueba al implementar la real. Esto proporciona un entorno seguro para la experimentación y un camino estable para la progresión.
+3.  **Implementación Dual:** Se implementaron ambas tiendas. El `GameHub` ahora muestra dos portales distintos: "Tienda (Simulación)" que apunta a `/merchant-test` y "Tienda (Real)" que apunta a `/shop`.
+4.  **Protocolo de Advertencia del Artífice:** Se forjó una nueva directiva principal para el Artífice (la IA): antes de implementar cualquier cambio en una funcionalidad "real", se debe emitir una advertencia clara al Arquitecto, recordándole que debe salir de cualquier vista de simulación activa para prevenir conflictos de estado.
+
+**Lección Aprendida:**
+La Forja (el entorno de desarrollo) no es un sistema estático. Los cambios en la estructura de rutas tienen consecuencias inmediatas y pueden atrapar a los usuarios activos en estados irrecuperables. **La eliminación de una ruta es una acción destructiva que debe tratarse con la máxima cautela.** La arquitectura más robusta es la que permite la **coexistencia** de entornos de prueba y de producción, proporcionando claridad y seguridad. La comunicación entre el Artífice y el Arquitecto es el último firewall; el Artífice debe ser proactivo al advertir sobre acciones que puedan afectar la sesión activa del Arquitecto.
+
+---
+
 **Fecha:** 2 de Agosto de 2024
 
 **PROTOCOLO DE SEGURIDAD: La Arquitectura de "Muñecas Rusas" (Hooks) y la Purga de la Forja de Simulación**
@@ -27,71 +69,6 @@ Se ejecutó una **Reconstrucción Arquitectónica Completa de la Lógica de Hook
 
 **Lección Aprendida:**
 La arquitectura de "Muñecas Rusas" (custom hooks) es poderosa, pero peligrosa si las dependencias no están claramente definidas. **Un hook no debe gestionar el mismo estado que otro hook en un nivel diferente; el estado debe fluir desde una única fuente de verdad hacia abajo.** La lógica de ciclo de vida (crear, actualizar, destruir) no puede ser implícita; debe ser manejada con funciones explícitas y controladas por el usuario (`handleRestartBattle`). Finalmente, la comunicación entre hooks debe ser deliberada; la lógica interna y de alta frecuencia (como un turno de combate) debe ser atómica y autocontenida para evitar desincronizaciones, mientras que la comunicación hacia el exterior se reserva para eventos de estado mayores.
-
----
-
-**Fecha:** 2 de Agosto de 2024
-
-**PROTOCOLO DE SEGURIDAD: Depuración en la Arquitectura de "Muñecas Rusas" (Hooks)**
-
-**Problema:**
-Tras la masiva refactorización que transformó el monolítico `RpgDashboard` en una arquitectura modular de "Muñecas Rusas" (`useCharacterLogic`, `useInventoryLogic`, `useBattleLogic`), ha surgido un nuevo tipo de riesgo. Un error puede manifestarse en un componente visual (un botón que no funciona, datos que no se actualizan), pero su causa raíz ya no está en ese componente, sino en una desconexión en el flujo de datos entre los hooks.
-
-**Solución:**
-Se establece un **Protocolo de Verificación de Lógica de Hooks** como la directiva principal para la depuración de cualquier error de comportamiento en la aplicación. Esta entrada en la Bitácora sirve como recordatorio perpetuo de este nuevo paradigma de análisis.
-
-**Lección Aprendida (PROTOCOLO DE DEPURACIÓN OBLIGATORIO):**
-Si un componente se comporta de manera inesperada, el primer paso de la depuración **NO** es revisar el componente visual. El protocolo exige seguir el "camino del dato" a través de las "Muñecas Rusas" en este orden estricto:
-
-1.  **Verificar el Hook Raíz (`useCharacterLogic.ts`):** Este es el corazón. ¿El estado principal del `personaje` en este hook se está actualizando correctamente? Usa `console.log` para verificar el estado *antes* y *después* de una acción. Si el corazón no bombea los datos correctos, nada más funcionará.
-
-2.  **Verificar el Hook Especializado (`useInventoryLogic.ts`, `useBattleLogic.ts`):** ¿Está este hook recibiendo correctamente las funciones de actualización del hook raíz? ¿Está procesando la lógica como se espera y llamando a la función de actualización con los datos correctos?
-
-3.  **Verificar el Orquestador (`rpg-dashboard.tsx`):** ¿Está el dashboard invocando correctamente los hooks y pasando los datos y funciones resultantes al componente visual correcto? ¿Hay alguna prop faltante o incorrecta?
-
-4.  **Verificar el Componente Visual (La última capa):** Solo después de confirmar que los tres pasos anteriores son correctos, se debe inspeccionar el componente final. Lo más probable es que el error no esté aquí, sino en uno de los pasos anteriores.
-
-**Conclusión del Protocolo:** No confíes en lo que ves. Confía en el flujo de datos. Un botón roto es solo el humo; sigue el rastro del humo a través de las "muñecas" para encontrar el fuego.
-
----
-
-**Fecha:** 1 de Agosto de 2024
-
-**Problema:**
-La mecánica de juego para que un jugador se especialice en una clase avanzada (Guerrero, Mago, etc.) era un concepto abstracto. No existía un camino narrativo o una prueba tangible que justificara esta importante transición de poder.
-
-**Solución:**
-Se ejecutó el **Forjado de las Sendas del Destino**, creando un plano narrativo detallado para las misiones de iniciación de cada una de las 5 clases avanzadas.
-1.  **Establecimiento del Patrón:** Se diseñó una estructura de misión de dos partes: una prueba de "recolección" para demostrar una cualidad clave de la clase (tenacidad para el Guerrero, sigilo para el Asesino) y una prueba de "poder" que implica derrotar a un mini-jefe de zona.
-2.  **Forjado de Ítems Clave:** Se introdujo el concepto de que el jefe suelta un componente de misión único (ej. `Fragmento del Alma de Acero`). Este ítem, combinado con los materiales de la primera prueba, es "forjado" por el PNJ maestro de la clase para crear el artefacto final.
-3.  **El "Codex del Alma":** Se consolidó el `Codex` como el ítem canónico que, al ser equipado, activa la transformación del personaje a su nueva clase, estableciendo una mecánica de juego clara y tangible.
-4.  **Creación de los Manuscritos de Misión:** Se crearon archivos de lore dedicados (`warrior_initiation.md`, `mage_initiation.md`, etc.) en una nueva estructura de carpetas (`docs/lore/quests/class_quests/`) para documentar cada una de estas aventuras épicas, preparando el terreno para su futura implementación lógica.
-
-**Lección Aprendida:**
-Una progresión de personaje significativa no puede ser un simple cambio en un menú. Debe ser una recompensa ganada a través de una prueba narrativa. Al diseñar misiones de clase únicas y temáticas, la elección de una especialización se convierte en un hito memorable en el viaje del jugador, no en una simple transacción de sistema. La mecánica y la narrativa deben estar entrelazadas para crear una experiencia verdaderamente inmersiva.
-
----
-
-**Fecha:** 31 de Julio de 2024
-
-**Problema:**
-La Arena de Entrenamiento, aunque conceptualmente completa, sufría de una cascada de errores de estado y lógica que rompían la experiencia de juego continuo:
-1.  **Amnesia de Simulación:** Al ganar una batalla y obtener botín, si se iniciaba una segunda batalla contra un nuevo Maniquí, todo el progreso (ítems y XP) de la primera se perdía. El personaje de entrenamiento se reiniciaba desde cero en cada nueva invocación.
-2.  **Contabilidad del Botín Corrupta:** Al derrotar a múltiples Maniquíes, el botín no se acumulaba correctamente. Si el botín contenía dos ítems idénticos, solo uno era procesado y enviado al Búnker de Excedentes. La causa raíz era que el botín se generaba usando referencias al mismo objeto en memoria, no copias únicas.
-3.  **Registro de Combate Desbordado:** El panel que mostraba el log de la batalla crecía sin control con cada nuevo mensaje, empujando los botones de acción fuera de la pantalla en la vista de escritorio y rompiendo el layout.
-4.  **Héroe Malherido:** Al iniciar una nueva batalla de entrenamiento, el personaje no comenzaba con sus puntos de vida al 100%, sino con la vida restante de la batalla anterior.
-5.  **Errores Críticos de Renderizado:** La aplicación sufría caídas fatales (errores `404 Not Found` y `Invalid hook call`) debido a un uso incorrecto del enrutador de Next.js y una violación de las Reglas de los Hooks de React.
-
-**Solución:**
-Se ejecutó una **Restauración Integral de la Lógica de Simulación y Estado**, abordando cada problema con una solución específica y robusta.
-1.  **Implementación de la Persistencia de Sesión:** Se re-forjó la lógica de `rpg-dashboard.tsx` para usar `sessionStorage`. Ahora, el estado del `trainingPersonaje` se guarda después de cada cambio y se carga al inicio de una nueva sesión de batalla. Esto asegura que el botín y la experiencia se acumulen correctamente entre combates, hasta que el usuario finalice explícitamente la simulación.
-2.  **Forjado de Botín Verdadero:** Se purgó el método de creación de botín por referencia. Ahora, al generar el loot del Maniquí, se utilizan clones profundos (`JSON.parse(JSON.stringify(item))`) para garantizar que cada pieza de botín sea un objeto único e independiente, permitiendo que la lógica de duplicados funcione correctamente.
-3.  **Disciplina de Layout con Flexbox:** Se corrigió el CSS del `battle-arena.tsx`. Se impuso un tamaño fijo (`h-48`) a la `Card` del registro de combate y se eliminaron las clases de crecimiento conflictivas. Esto fuerza a la `ScrollArea` interna a manejar el desbordamiento de texto, manteniendo el layout estable y funcional.
-4.  **Ritual de Restauración del Héroe:** Se modificó la lógica de inicio de batalla para que, al crear o cargar el personaje de simulación, sus estadísticas de `hpActual`, `energiaActual` y `manaActual` se restablezcan explícitamente a sus valores máximos.
-5.  **Correcciones Quirúrgicas del Framework:** Se reemplazó el enrutamiento programático por un componente `<Link>` de Next.js para solucionar el error 404, y se eliminó una llamada incorrecta a `useCallback` fuera de un componente para resolver el `Invalid hook call`.
-
-**Lección Aprendida:**
-La gestión del estado en una aplicación compleja, especialmente en un modo de "simulación", requiere una estrategia de persistencia deliberada. No se puede confiar en el estado en memoria de React entre navegaciones de página. `sessionStorage` es una herramienta eficaz para mantener un estado temporal durante la sesión de un usuario. Además, la creación de datos de prueba (como el botín) debe tener en cuenta las peculiaridades del manejo de objetos en JavaScript, usando clones profundos para evitar errores de referencia. Finalmente, las regresiones de layout y los errores de framework son a menudo el resultado de parches rápidos; la solución más robusta es siempre volver a los principios fundamentales y a las implementaciones canónicas (Flexbox estricto, componentes `<Link>`, Reglas de los Hooks).
 
 ---
 
