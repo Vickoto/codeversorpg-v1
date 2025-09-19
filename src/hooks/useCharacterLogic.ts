@@ -40,10 +40,12 @@ export function useCharacterLogic(
     const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
     const { toast } = useToast();
 
+    // Sincronizar el estado interno con el personaje inicial cargado.
     useEffect(() => {
         setPersonaje(initialPersonaje);
     }, [initialPersonaje]);
 
+    // Lógica para el modo de entrenamiento
     useEffect(() => {
         if (isTrainingMode && initialPersonaje) {
              const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
@@ -72,19 +74,20 @@ export function useCharacterLogic(
             const { stats: newStats } = recalculateStats(newState);
             const finalState = { ...newState, statsDerivadas: newStats };
 
-            if (!isTrainingMode && user) {
-                updatePlayerData(user.uid, finalState);
+            if (!isTrainingMode && finalState.userId) {
+                updatePlayerData(finalState.userId, finalState);
             }
             return finalState;
         });
-
-    }, [user, isTrainingMode]);
+    }, [isTrainingMode]);
     
+    // Guardar el personaje de entrenamiento en sessionStorage
     useEffect(() => {
         if (isTrainingMode && trainingPersonaje) {
             sessionStorage.setItem('trainingPersonaje', JSON.stringify(trainingPersonaje));
         }
     }, [trainingPersonaje, isTrainingMode]);
+
 
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
         if (!activePersonaje) return;
