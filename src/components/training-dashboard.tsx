@@ -60,7 +60,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     const [currentView, setCurrentView] = useState(initialView);
     const [travelSteps, setTravelSteps] = useState(0);
 
-    // 1. Character Logic
+    // 1. Character and Battle State Logic
     useEffect(() => {
         if (user && !personaje) {
             getPlayerData(user.uid).then(playerData => {
@@ -68,27 +68,31 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                     playerData = getCleanInitialPersonaje(user.uid, user.displayName);
                 }
                 
-                let trainingPersonaje: Personaje;
+                // Cargar personaje de simulación
                 try {
                     const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
                     if (savedTrainingData) {
                         const parsedData = JSON.parse(savedTrainingData);
-                        if (parsedData.nombre?.startsWith('[MÁSCARA]')) {
-                            trainingPersonaje = parsedData;
-                        } else {
-                            throw new Error("Máscara corrupta detectada. Creando una nueva.");
-                        }
+                        setPersonaje(parsedData);
                     } else {
                         throw new Error("No hay datos de sesión. Creando una nueva.");
                     }
                 } catch (error) {
-                    console.warn(error);
-                    trainingPersonaje = getEmptyTrainingPersonaje(playerData);
+                    console.warn("Creando nueva máscara de personaje:", error);
+                    setPersonaje(getEmptyTrainingPersonaje(playerData));
                 }
 
-                setPersonaje(trainingPersonaje);
+                // Cargar estado de batalla
+                try {
+                    const savedBattleData = sessionStorage.getItem('trainingBattleState');
+                     if (savedBattleData && initialView === 'battle') {
+                        setBattleState(JSON.parse(savedBattleData));
+                    }
+                } catch(error) {
+                    console.warn("Error al cargar estado de batalla:", error);
+                }
 
-                 // Cargar progreso de viaje
+                // Cargar progreso de viaje
                 const savedTravelProgress = sessionStorage.getItem('travelProgress');
                 if (savedTravelProgress && activeZone) {
                     const progress = JSON.parse(savedTravelProgress);
@@ -100,7 +104,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 setIsLoading(false);
             });
         }
-    }, [user, personaje, activeZone]);
+    }, [user, initialView, activeZone]);
 
     useEffect(() => {
         if (personaje) {
@@ -114,6 +118,13 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             sessionStorage.setItem('travelProgress', JSON.stringify(progress));
         }
     }, [travelSteps, activeZone]);
+    
+     useEffect(() => {
+        if (currentView === 'battle') {
+            sessionStorage.setItem('trainingBattleState', JSON.stringify(battleState));
+        }
+    }, [battleState, currentView]);
+
 
     const equipmentBonuses = useMemo(() => {
         if (!personaje) return {} as EquipmentBonuses;
@@ -374,7 +385,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 return p_copy;
             });
 
-            if (battleState.enemy.id !== activeZone?.boss.id) {
+            if (!battleState.enemy.id.includes('boss-')) {
                 setCurrentView('travel');
             }
         }
@@ -498,7 +509,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                             handlePlayerAttack={handlePlayerAttack}
                             handlePlayerDefend={handlePlayerDefend}
                             handleRestartBattle={handleRestartBattle}
-                            isBossBattle={battleState.enemy?.id === activeZone?.boss.id}
+                            isBossBattle={battleState.enemy?.id.includes('boss-')}
+                            onReturnToHub={() => setCurrentView('travel')}
                         />;
             case 'equipment':
                 return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={true} />;

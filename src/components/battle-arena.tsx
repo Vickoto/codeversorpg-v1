@@ -79,6 +79,7 @@ type BattleArenaProps = {
     handlePlayerAttack: () => void;
     handlePlayerDefend: () => void;
     handleRestartBattle: () => void;
+    onReturnToHub: () => void;
 }
 
 export function BattleArena({ 
@@ -91,6 +92,7 @@ export function BattleArena({
     handlePlayerAttack,
     handlePlayerDefend,
     handleRestartBattle,
+    onReturnToHub,
 }: BattleArenaProps) {
   const router = useRouter();
   const [playerShake, setPlayerShake] = useState(false);
@@ -194,11 +196,9 @@ export function BattleArena({
             <CardFooter className="p-2 border-t border-border mt-auto">
                 {winner === 'player' ? (
                      <div className='w-full grid grid-cols-1 md:grid-cols-2 gap-2'>
-                        <Link href="/prologue" passHref>
-                            <Button variant="secondary" className='w-full'>
-                                Volver al Hub del Prólogo
-                            </Button>
-                        </Link>
+                        <Button variant="secondary" className='w-full' onClick={onReturnToHub}>
+                            Volver al Hub del Prólogo
+                        </Button>
                          {isBossBattle && (
                              <Button onClick={handleRestartBattle} className="w-full">
                                 <RotateCw className="mr-2"/>
