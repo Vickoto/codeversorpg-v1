@@ -244,18 +244,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
         updatePersonajeState(p => {
             if (!p) return null;
             let p_copy = JSON.parse(JSON.stringify(p));
-            const requiredMaterials: InventoryItem[] = [
-                { ...FRAGMENTO_MEDALLA_CAMPO, cantidad: 1 },
-                { ...FRAGMENTO_MEDALLA_BOSQUE, cantidad: 1 },
-                { ...FRAGMENTO_MEDALLA_CUEVA, cantidad: 1 },
-                { ...FRAGMENTO_MEDALLA_MONTANA, cantidad: 1 },
-            ];
-            
-            requiredMaterials.forEach(mat => {
-                const existing = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === mat.id);
-                if (!existing) p_copy.inventario.objetosClave.push(mat);
-                else if (existing.cantidad < mat.cantidad) existing.cantidad = mat.cantidad;
-            });
             
             const potion = {...POCION_CURACION_PEQUENA, cantidad: 10};
             const existingPotion = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === potion.id);
@@ -265,7 +253,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 p_copy.inventario.consumibles.push(potion);
             }
 
-            notify({ title: 'Materiales de Prueba Añadidos', description: 'Fragmentos de medalla y 10 pociones han sido añadidos a tu inventario.' });
+            notify({ title: 'Suministros de Prueba Añadidos', description: '10 pociones de curación han sido añadidas a tu inventario.' });
             return p_copy;
         });
     }, [updatePersonajeState, notify]);
@@ -378,6 +366,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 p_copy.xp += xpGained;
                 p_copy.codex += codexGained;
 
+                notify({ title: `¡Victoria!`, description: `Has ganado ${xpGained} XP y ${codexGained} Codex.` });
+
                 loot.forEach((item: EquipmentItem | InventoryItem) => {
                     const itemCopy = JSON.parse(JSON.stringify(item));
                     const isEquipment = 'stats' in itemCopy;
@@ -396,10 +386,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                             p_copy.inventario[category].push(itemCopy);
                         }
                     }
+                    notify({ title: `Botín Obtenido`, description: `Has recibido: ${item.nombre}.` });
                 });
-                
-                notify({ title: `¡Victoria!`, description: `Has ganado ${xpGained} XP y ${codexGained} Codex.` });
-                loot.forEach(item => notify({ title: `Botín Obtenido`, description: `${item.nombre}` }));
                 
                 return p_copy;
             });
