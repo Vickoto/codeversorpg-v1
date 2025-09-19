@@ -9,7 +9,7 @@ import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
-import { getPlayerData, getInitialPersonaje, updatePlayerData } from '@/lib/player-data';
+import { getPlayerData, updatePlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
@@ -59,10 +59,10 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   const handleDataLoaded = useCallback((personaje: Personaje) => {
     setInitialPersonaje(personaje);
     setIsLoading(false);
-    if (view === 'hub' && !personaje.haVistoGuiaHub) {
+    if (initialView === 'hub' && !personaje.haVistoGuiaHub) {
         setShowWelcomeGuide(true);
     }
-  }, [view]);
+  }, [initialView]);
 
   useEffect(() => {
     async function loadPlayerData() {
@@ -70,7 +70,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
         let playerData = await getPlayerData(user.uid);
         
         if (!playerData) {
-            playerData = getInitialPersonaje(user.uid, user.displayName);
+            playerData = getCleanInitialPersonaje(user.uid, user.displayName);
             await updatePlayerData(user.uid, playerData);
             setShowIntro(true);
         } else {
@@ -106,7 +106,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
         setPersonaje(updated);
         updatePlayerData(personaje.userId, updated);
         setShowIntro(false);
-        if (view === 'hub' && !updated.haVistoGuiaHub) {
+        if (initialView === 'hub' && !updated.haVistoGuiaHub) {
             setShowWelcomeGuide(true);
         }
     }
@@ -179,4 +179,6 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     </>
   );
 }
+
+
 

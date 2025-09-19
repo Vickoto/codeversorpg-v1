@@ -7,7 +7,7 @@ import { CODEX_DEL_NOVATO, NOVICE_DAGGER, NoviceGear } from './data/items/equipm
 import { POCION_CURACION_PEQUENA } from './data/items/consumables';
 import { PIEL_LOBO } from './data/items/materials';
 
-export const getInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
+export const getCleanInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseStats = {
     fuerza: 5,
     agilidad: 5,
