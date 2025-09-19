@@ -78,7 +78,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
         } catch (error) {
             console.warn("Error al cargar estado de batalla, reiniciando:", error);
         }
-        return getInitialBattleState(ALL_PROLOGUE_MONSTERS[0]);
+        const firstMonster = activeZone?.monsters[0] || ALL_PROLOGUE_MONSTERS[0];
+        return getInitialBattleState(firstMonster);
     });
 
     // 1. Character and Battle State Logic
@@ -539,6 +540,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                             steps={travelSteps}
                             onAdvance={handleAdvance}
                             onUseItem={handleUseItem}
+                            onAddTestItems={handleAddCraftingMaterials}
                         />;
             default:
                 return null;

@@ -5,7 +5,7 @@
 import type { Personaje, Zone, InventoryItem } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
-import { Footprints, Forward, Swords, Skull, Sparkles } from 'lucide-react';
+import { Footprints, Forward, Swords, Skull, Sparkles, Gift } from 'lucide-react';
 import { Progress } from './ui/progress';
 import { PlayerStatusCard } from './player-status-card';
 import { Separator } from './ui/separator';
@@ -39,9 +39,10 @@ type TravelSystemProps = {
     steps: number;
     onAdvance: () => void;
     onUseItem: (item: InventoryItem) => void;
+    onAddTestItems: () => void;
 };
 
-export function TravelSystem({ personaje, zone, steps, onAdvance, onUseItem }: TravelSystemProps) {
+export function TravelSystem({ personaje, zone, steps, onAdvance, onUseItem, onAddTestItems }: TravelSystemProps) {
     const progressPercentage = (steps / zone.stepsRequired) * 100;
 
     const healingConsumables = personaje.inventario.consumibles.filter(item => item.id.includes('hp-potion'));
@@ -85,6 +86,12 @@ export function TravelSystem({ personaje, zone, steps, onAdvance, onUseItem }: T
                  <div>
                     <h4 className="font-bold text-center mb-2">Cinturón de Consumibles</h4>
                     <ConsumableBelt items={healingConsumables} onUseItem={onUseItem} />
+                    {healingConsumables.length === 0 && (
+                        <Button variant="secondary" size="sm" className="w-full mt-2" onClick={onAddTestItems}>
+                            <Gift className="mr-2"/>
+                            Añadir Pociones de Prueba
+                        </Button>
+                    )}
                 </div>
             </CardContent>
             <CardFooter>
