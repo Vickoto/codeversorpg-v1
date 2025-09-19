@@ -155,8 +155,15 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
         acc[item.id].cantidad! += 1;
         return acc;
     }, {} as Record<string, EquipmentItem>);
+    
+    // Lista completa de todos los codex que posee el personaje
+    const allPlayerCodex = [
+        ...personaje.inventario.equipamiento.filter(i => i.type === 'codex'),
+        ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])
+    ];
+    // Eliminar duplicados por si acaso
+    const uniqueCodex = Array.from(new Map(allPlayerCodex.map(item => [item.id, item])).values());
 
-    const codexItems = personaje.inventario.equipamiento.filter(i => i.type === 'codex');
     const otherEquipment = personaje.inventario.equipamiento.filter(i => i.type !== 'codex');
 
   return (
@@ -264,13 +271,12 @@ export function InventoryHub({ personaje, onDropNovicePack, onUseItem, onDeleteI
           </TabsContent>
 
           <TabsContent value="almas" className="flex-grow min-h-0">
-             {codexItems.length > 0 ? (
+             {uniqueCodex.length > 0 ? (
                 <ScrollArea className="h-full p-4 border-2 border-dashed border-secondary rounded-lg">
                     <div className="space-y-2">
-                         {codexItems.length > 0 && <h4 className="font-bold text-lg text-primary">Códices del Alma</h4>}
-                        {codexItems.map((item, index) => (
+                        {uniqueCodex.map((item) => (
                           <EquipmentListItem 
-                            key={`${item.id}-${index}`} 
+                            key={item.id} 
                             item={item} 
                             onDelete={onDeleteItem}
                             onEquip={() => onEquipItem(item, 'codex')}

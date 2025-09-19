@@ -31,16 +31,20 @@ export function useInventoryLogic(
       const newInventory = [...p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== itemToEquip.id)];
       const currentEquippedItem = newEquipo[slot];
       
-      if (currentEquippedItem) {
-          newInventory.push(currentEquippedItem);
-      }
-      
-      newEquipo[slot] = itemToEquip;
-
-      // Si el item es un Codex, desequipa el antiguo y actualiza la clase.
+      // Lógica de intercambio específica para el Codex
       if (itemToEquip.type === 'codex') {
+          // Si ya hay un Codex equipado, devuélvelo al inventario.
+          if (newEquipo.codex) {
+              newInventory.push(newEquipo.codex);
+          }
+          newEquipo.codex = itemToEquip;
           p_copy.clase = itemToEquip.class === 'any' ? p_copy.clase : itemToEquip.class;
           toast({ title: `Clase Cambiada a ${p_copy.clase}`, description: "Tu alma resuena con un nuevo poder." });
+      } else {
+        if (currentEquippedItem) {
+            newInventory.push(currentEquippedItem);
+        }
+        newEquipo[slot] = itemToEquip;
       }
 
       let unequipped: string[] = [];
