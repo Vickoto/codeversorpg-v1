@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
@@ -23,6 +23,8 @@ import { ShopHub } from './shop-hub';
 import { CODEX_DEL_NOVATO, NoviceGear, NOVICE_DAGGER } from '@/lib/data/items/equipment';
 import { PIEL_LOBO } from '@/lib/data/items/materials';
 import { POCION_CURACION_PEQUENA } from '@/lib/data/items/consumables';
+import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
+import { CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment/codex';
 
 const getCleanInitialPersonaje = (basePersonaje: Personaje): Personaje => {
     let cleanPersonaje = getBaseInitialPersonaje(basePersonaje.userId, basePersonaje.nombre);
@@ -47,7 +49,6 @@ const getCleanInitialPersonaje = (basePersonaje: Personaje): Personaje => {
 
     return cleanPersonaje;
 };
-
 
 const RealModeDashboard = ({ initialPersonaje, onDataLoaded }: { initialPersonaje: Personaje, onDataLoaded: (p: Personaje) => void }) => {
   const {
@@ -96,7 +97,7 @@ const RealModeDashboard = ({ initialPersonaje, onDataLoaded }: { initialPersonaj
             case 'shop':
                 return <ShopHub personaje={personaje} isTrainingMode={false} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
             case 'hub':
-                 return <GameHub onOpenGuide={() => {}} />;
+                 return <GameHub onOpenGuide={() => {}} />; // Guía manejada en el componente padre
              default:
                 return <GameHub onOpenGuide={() => {}} />;
         }
@@ -226,6 +227,17 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         if (!playerData || playerData.clase === 'Guerrero') { // Condición de purga
             const basePersonaje = getBaseInitialPersonaje(user.uid, user.displayName);
             playerData = getCleanInitialPersonaje(basePersonaje);
+            
+            // Saneamiento de objetos de misión
+            playerData.inventario.objetosClave = [];
+            // Saneamiento de códices ilegales
+            if (playerData.clase === 'Novato') {
+                playerData.inventario.equipamiento = playerData.inventario.equipamiento.filter(item => item.type !== 'codex' || item.id === CODEX_DEL_NOVATO.id);
+                if (playerData.equipo.codex && playerData.equipo.codex.id !== CODEX_DEL_NOVATO.id) {
+                    playerData.equipo.codex = CODEX_DEL_NOVATO;
+                }
+            }
+            
             needsUpdate = true;
             setShowIntro(true);
         } else {
@@ -308,3 +320,4 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     </>
   );
 }
+
