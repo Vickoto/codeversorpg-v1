@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ChapterHub } from '@/components/chapter-hub';
@@ -32,8 +33,10 @@ export default function ProloguePage() {
         <ChapterHub
             title="Prólogo: El Eco en los Campos de Depuración"
             description="Tu viaje comienza aquí. Supera las zonas corruptas para forjar la llave que abrirá el camino al mundo real."
-            zones={[...prologueZones, craftingZone]}
+            zones={prologueZones}
+            specialZones={[craftingZone]}
             isTrainingMode={true}
         />
     );
 }
+
