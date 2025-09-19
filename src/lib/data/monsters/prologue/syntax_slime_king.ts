@@ -5,6 +5,7 @@
 import type { Enemy } from '@/lib/types';
 import { PIEL_LOBO } from '../../items/materials';
 import { CODEX_DEL_NOVATO } from '../../items/equipment';
+import { POCION_CURACION_PEQUENA } from '../../items/consumables';
 
 export const SYNTAX_SLIME_KING: Enemy = {
     id: 'boss-syntax-slime-king',
@@ -22,10 +23,11 @@ export const SYNTAX_SLIME_KING: Enemy = {
     avatarUrl: 'https://picsum.photos/seed/slimeking/400/400',
     imageHint: 'green slime monster',
     battleRewards: {
-        xpGained: 50,
-        codexGained: 25,
+        xpGained: 10,
+        codexGained: 10,
         loot: [
-            {...PIEL_LOBO, cantidad: 2},
+            {...PIEL_LOBO, cantidad: 1},
+            {...POCION_CURACION_PEQUENA, cantidad: 1},
             {...CODEX_DEL_NOVATO, cantidad: 1}
         ]
     }

@@ -7,7 +7,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import type { Personaje, Enemy, BattleLogEntry, BattleResult, EquipmentItem, InventoryItem } from '@/lib/types';
 import { SYNTAX_SLIME_KING } from '@/lib/data/monsters';
-import { useToast } from './use-toast';
 
 // Estado inicial para una batalla
 const getInitialBattleState = () => {
@@ -24,9 +23,45 @@ export function useBattleLogic(
     personaje: Personaje,
     updatePersonajeState: (updater: (p: Personaje) => Personaje) => void
 ) {
-    const { toast } = useToast();
     const [battleState, setBattleState] = useState(() => getInitialBattleState());
     const { enemy, battleLog, winner, isPlayerTurn } = battleState;
+    
+    // Ritual de Restauración: Asegura que cada batalla nueva comience con HP completo.
+    useEffect(() => {
+        updatePersonajeState(p => {
+            let needsUpdate = false;
+            const newStats = { ...p.statsDerivadas };
+
+            if (newStats.hpActual < newStats.hpMax) {
+                newStats.hpActual = newStats.hpMax;
+                needsUpdate = true;
+            }
+             if (newStats.manaActual < newStats.manaMax) {
+                newStats.manaActual = newStats.manaMax;
+                needsUpdate = true;
+            }
+            if (newStats.energiaActual < newStats.energiaMax) {
+                newStats.energiaActual = newStats.energiaMax;
+                needsUpdate = true;
+            }
+
+            if (needsUpdate) {
+                return { ...p, statsDerivadas: newStats };
+            }
+            return p;
+        });
+
+        setBattleState(prev => {
+            if (prev.enemy && prev.enemy.hp < prev.enemy.maxHp) {
+                return {
+                    ...prev,
+                    enemy: { ...prev.enemy, hp: prev.enemy.maxHp }
+                };
+            }
+            return prev;
+        });
+
+    }, []); // Se ejecuta una sola vez cuando el componente se monta.
 
     const addBattleLog = useCallback((message: string) => {
         setBattleState(prev => ({ ...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog] }));
@@ -34,7 +69,6 @@ export function useBattleLogic(
     
     const handleBattleEnd = useCallback((result: BattleResult) => {
         if (result.result === 'win' && enemy?.battleRewards) {
-            toast({ title: "¡VICTORIA!", description: "Has derrotado al enemigo." });
             updatePersonajeState(p => {
                 const { xpGained, codexGained, loot } = enemy.battleRewards;
                 let p_copy = JSON.parse(JSON.stringify(p));
@@ -42,12 +76,10 @@ export function useBattleLogic(
                 p_copy.xp += xpGained;
                 p_copy.codex += codexGained;
 
-                toast({ title: "Recompensas", description: `Has ganado ${xpGained} XP y ${codexGained} Codex.` });
-
                 loot.forEach((item: EquipmentItem | InventoryItem) => {
                     const itemCopy = JSON.parse(JSON.stringify(item));
-                    if ('stats' in itemCopy) { // Es un EquipmentItem
-                        const possessedItemIds = new Set([
+                    if ('stats' in itemCopy) {
+                         const possessedItemIds = new Set([
                             ...Object.values(p_copy.equipo).filter(Boolean).map((i: any) => i!.id),
                             ...p_copy.inventario.equipamiento.map((i: any) => i.id),
                             ...p_copy.inventario.otro.map((i: any) => i.id)
@@ -57,8 +89,7 @@ export function useBattleLogic(
                         } else {
                             p_copy.inventario.equipamiento.push(itemCopy);
                         }
-                        toast({ title: "Botín Obtenido", description: `Has conseguido: ${itemCopy.nombre}` });
-                    } else { // Es un InventoryItem
+                    } else { 
                         const category = itemCopy.id.startsWith('consumable') ? 'consumibles' : 'materiales';
                         const existing = p_copy.inventario[category].find((i: any) => i.id === itemCopy.id);
                         if (existing) {
@@ -66,16 +97,13 @@ export function useBattleLogic(
                         } else {
                             p_copy.inventario[category].push(itemCopy);
                         }
-                        toast({ title: "Botín Obtenido", description: `Has conseguido: ${itemCopy.nombre} (x${itemCopy.cantidad})` });
                     }
                 });
 
                 return p_copy;
             });
-        } else if (result.result === 'lose') {
-             toast({ variant: 'destructive', title: "DERROTA", description: "Has sido vencido en combate." });
-        }
-    }, [enemy, updatePersonajeState, toast]);
+        } 
+    }, [enemy, updatePersonajeState]);
 
     const handlePlayerAttack = useCallback(() => {
         if (!isPlayerTurn || !enemy || winner || !personaje) return;
@@ -94,7 +122,7 @@ export function useBattleLogic(
 
         if (newEnemyHp <= 0) {
             addBattleLog(`> ¡Has derrotado a ${enemy.name}!`);
-            setBattleState(prev => ({ ...prev, enemy: { ...prev.enemy!, hp: 0 }, winner: 'player', isPlayerTurn: false }));
+            setBattleState(prev => ({ ...prev, enemy: { ...prev.enemy!, hp: 0 }, winner: 'player' }));
             handleBattleEnd({ result: 'win' });
         } else {
             setBattleState(prev => ({ ...prev, enemy: { ...prev.enemy!, hp: newEnemyHp }, isPlayerTurn: false }));
@@ -108,6 +136,7 @@ export function useBattleLogic(
     }, [isPlayerTurn, enemy, winner, addBattleLog]);
 
     const handleRestartBattle = useCallback(() => {
+        // Restaura la salud del personaje a su máximo
         updatePersonajeState(p => ({
             ...p,
             statsDerivadas: {
@@ -117,6 +146,8 @@ export function useBattleLogic(
                 energiaActual: p.statsDerivadas.energiaMax,
             }
         }));
+
+        // Restaura el estado de la batalla (enemigo, log, etc.)
         setBattleState(getInitialBattleState());
     }, [updatePersonajeState]);
     
@@ -126,28 +157,27 @@ export function useBattleLogic(
             const enemyTurnTimeout = setTimeout(() => {
                 const damage = 10;
                 
-                let newHp = Math.max(0, personaje.statsDerivadas.hpActual - damage);
-                
                 updatePersonajeState(p => {
                     if (!p) return p;
+                     const newHp = Math.max(0, p.statsDerivadas.hpActual - damage);
+                    if (newHp <= 0) {
+                        addBattleLog('> Has sido derrotado. Fin de la simulación.');
+                        setBattleState(prev => ({ ...prev, winner: 'enemy' }));
+                        handleBattleEnd({ result: 'lose' });
+                    } else {
+                        setBattleState(prev => ({ ...prev, isPlayerTurn: true }));
+                    }
+
                     return {
                         ...p,
                         statsDerivadas: {
                             ...p.statsDerivadas,
-                            hpActual: Math.max(0, p.statsDerivadas.hpActual - damage)
+                            hpActual: newHp
                         }
                     }
                 });
 
                 addBattleLog(`> ${enemy.name} te ataca e inflige ${damage} de daño.`);
-
-                if (newHp <= 0) {
-                    addBattleLog('> Has sido derrotado. Fin de la simulación.');
-                    setBattleState(prev => ({ ...prev, winner: 'enemy' }));
-                    handleBattleEnd({ result: 'lose' });
-                } else {
-                     setBattleState(prev => ({ ...prev, isPlayerTurn: true }));
-                }
 
             }, 1500);
             return () => clearTimeout(enemyTurnTimeout);
