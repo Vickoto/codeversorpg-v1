@@ -25,68 +25,17 @@ type RpgDashboardProps = {
     view: 'battle' | 'character' | 'equipment' | 'hub' | 'inventory' | 'training-inventory' | 'training-equipment' | 'crafting-test' | 'training-crafting' | 'merchant-test' | 'shop';
 }
 
-export function RpgDashboard({ view }: RpgDashboardProps) {
-  const { user } = useAuth();
-  
-  const [initialPersonaje, setInitialPersonaje] = useState<Personaje | null>(null);
-  const [dataLoaded, setDataLoaded] = useState(false);
-  const [showIntro, setShowIntro] = useState(false);
-  const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
-
-  useEffect(() => {
-    async function loadPlayerData() {
-      if (user && !dataLoaded) {
-        let playerData = await getPlayerData(user.uid);
-        if (playerData) {
-            // Inyección de estímulo económico
-            if (playerData.codex < 300) {
-                playerData.codex = 300;
-                await updatePlayerData(user.uid, playerData);
-            }
-        }
-        const finalData = playerData || getInitialPersonaje(user.uid, user.displayName);
-        setInitialPersonaje(finalData);
-        setDataLoaded(true);
-        if (!finalData.haVistoIntro) {
-            setShowIntro(true);
-        }
-      }
-    }
-    loadPlayerData();
-  }, [user, dataLoaded]);
-
-
-  useEffect(() => {
-    if (initialPersonaje && view === 'hub' && initialPersonaje.haVistoGuiaHub === false) {
-        setShowWelcomeGuide(true);
-    }
-    
-    // Protocolo de Purga: Limpia la sesión de entrenamiento al entrar a una nueva simulación.
-    if (view === 'merchant-test' || view === 'battle') {
-        if (typeof window !== 'undefined') {
-            const currentTrainingSession = sessionStorage.getItem('trainingSessionId');
-            if (currentTrainingSession !== view) {
-                sessionStorage.removeItem('trainingPersonaje');
-                sessionStorage.setItem('trainingSessionId', view);
-            }
-        }
-    }
-  }, [initialPersonaje, view]);
-  
+function DashboardContent({ view, initialPersonaje }: RpgDashboardProps & { initialPersonaje: Personaje }) {
   const isTrainingMode = view === 'battle' || view.startsWith('training-') || view === 'merchant-test';
-
+  
   const {
-      personaje,
-      updatePersonajeState,
-      equipmentBonuses,
-      handleAttributeIncrease,
-      handleSaveBuild,
-      handleLoadBuild,
-  } = useCharacterLogic(
-      isTrainingMode ? null : initialPersonaje,
-      isTrainingMode,
-      initialPersonaje
-  );
+    personaje,
+    updatePersonajeState,
+    equipmentBonuses,
+    handleAttributeIncrease,
+    handleSaveBuild,
+    handleLoadBuild,
+  } = useCharacterLogic(initialPersonaje, isTrainingMode);
   
   const {
     handleEquipItem,
@@ -100,8 +49,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     handleBuyItem,
     handleSellItem,
   } = useInventoryLogic(updatePersonajeState, isTrainingMode);
-
-
+  
   const handleNameChange = (newName: string) => {
     updatePersonajeState(p => ({ ...p, nombre: newName }));
   };
@@ -118,21 +66,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     updatePersonajeState(p => ({ ...p, bannerUrl: newUrl }));
   }
 
-  const handleIntroComplete = () => {
-    updatePersonajeState(p => ({ ...p, haVistoIntro: true }));
-    setShowIntro(false);
-    if (view === 'hub' && personaje && !personaje.haVistoGuiaHub) {
-        setShowWelcomeGuide(true);
-    }
-  };
-
-  const handleGuideComplete = () => {
-    if (personaje && !personaje.haVistoGuiaHub) {
-        updatePersonajeState(p => ({ ...p, haVistoGuiaHub: true }));
-    }
-    setShowWelcomeGuide(false);
-  };
-  
   if (!personaje) {
      return (
       <div className="flex min-h-screen flex-col items-center justify-center">
@@ -165,22 +98,17 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         case 'training-inventory':
             return <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} isTrainingMode={isTrainingMode} />;
         case 'hub':
-            return (
-                <>
-                    <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />
-                    <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} />
-                </>
-            );
+            return <GameHub onOpenGuide={() => {}} />;
         case 'battle':
              return <BattleArena personaje={personaje} updatePersonajeState={updatePersonajeState} />;
-        case 'crafting-test': // Vista real
+        case 'crafting-test':
              return (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
                     <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={() => {}} />
                     <InventoryHub personaje={personaje} onDropNovicePack={() => {}} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} onEquipItem={handleEquipItem} />
                 </div>
             )
-        case 'training-crafting': // Vista de simulación
+        case 'training-crafting':
             return (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
                     <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} isTrainingMode={isTrainingMode} />
@@ -191,8 +119,106 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         case 'shop':
             return <ShopHub personaje={personaje} updatePersonajeState={updatePersonajeState} isTrainingMode={isTrainingMode} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} />;
         default:
-            return <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} />;
+            return <GameHub onOpenGuide={() => {}} />;
     }
+  }
+
+  return (
+    <>
+      <Header 
+        personaje={personaje}
+        onNameChange={handleNameChange}
+        onApodoChange={handleApodoChange}
+        onAvatarChange={handleAvatarChange}
+        onBannerChange={handleBannerChange}
+        isTrainingMode={isTrainingMode}
+      />
+      <main className="container mx-auto p-4 md:p-8 flex-grow flex">
+        {renderView()}
+      </main>
+    </>
+  );
+}
+
+
+export function RpgDashboard({ view }: RpgDashboardProps) {
+  const { user } = useAuth();
+  
+  const [initialPersonaje, setInitialPersonaje] = useState<Personaje | null>(null);
+  const [dataLoaded, setDataLoaded] = useState(false);
+  const [showIntro, setShowIntro] = useState(false);
+  const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
+
+  useEffect(() => {
+    async function loadPlayerData() {
+      if (user && !dataLoaded) {
+        let playerData = await getPlayerData(user.uid);
+        if (!playerData) {
+            playerData = getInitialPersonaje(user.uid, user.displayName);
+            await updatePlayerData(user.uid, playerData);
+            setShowIntro(true);
+        } else {
+            if (playerData.codex < 300) {
+                playerData.codex = 300;
+                await updatePlayerData(user.uid, playerData);
+            }
+        }
+        
+        setInitialPersonaje(playerData);
+        setDataLoaded(true);
+
+        if (!playerData.haVistoIntro) {
+            setShowIntro(true);
+        }
+      }
+    }
+    loadPlayerData();
+  }, [user, dataLoaded]);
+
+  useEffect(() => {
+    if (view === 'hub' && initialPersonaje && !initialPersonaje.haVistoGuiaHub) {
+        setShowWelcomeGuide(true);
+    }
+    
+    if (view === 'merchant-test' || view === 'battle') {
+        if (typeof window !== 'undefined') {
+            const currentTrainingSession = sessionStorage.getItem('trainingSessionId');
+            if (currentTrainingSession !== view) {
+                sessionStorage.removeItem('trainingPersonaje');
+                sessionStorage.setItem('trainingSessionId', view);
+            }
+        }
+    }
+  }, [initialPersonaje, view]);
+
+  const handleIntroComplete = () => {
+    if (initialPersonaje) {
+        const updated = { ...initialPersonaje, haVistoIntro: true };
+        setInitialPersonaje(updated);
+        updatePlayerData(initialPersonaje.userId, updated);
+        setShowIntro(false);
+        if (view === 'hub' && !updated.haVistoGuiaHub) {
+            setShowWelcomeGuide(true);
+        }
+    }
+  };
+
+  const handleGuideComplete = () => {
+    if (initialPersonaje && !initialPersonaje.haVistoGuiaHub) {
+        const updated = { ...initialPersonaje, haVistoGuiaHub: true };
+        setInitialPersonaje(updated);
+        updatePlayerData(initialPersonaje.userId, updated);
+    }
+    setShowWelcomeGuide(false);
+  };
+  
+  if (!initialPersonaje) {
+     return (
+      <div className="flex min-h-screen flex-col items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        <p className="mt-4 text-lg">Cargando datos del aventurero...</p>
+      </div>
+    );
   }
 
   return (
@@ -206,17 +232,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         transition={{ duration: 0.5, delay: showIntro ? 0 : 0.5 }}
         className="flex flex-col min-h-screen"
       >
-        <Header 
-          personaje={personaje}
-          onNameChange={handleNameChange}
-          onApodoChange={handleApodoChange}
-          onAvatarChange={handleAvatarChange}
-          onBannerChange={handleBannerChange}
-          isTrainingMode={isTrainingMode}
-        />
-        <main className="container mx-auto p-4 md:p-8 flex-grow flex">
-          {renderView()}
-        </main>
+        <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} />
+        <DashboardContent view={view} initialPersonaje={initialPersonaje} />
       </motion.div>
     </>
   );

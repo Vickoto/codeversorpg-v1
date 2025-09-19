@@ -4,7 +4,7 @@
 
 'use client';
 
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import type { Personaje, EquipmentBonuses, AttributeBuildPreset } from '@/lib/types';
 import { updatePlayerData, getInitialPersonaje } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
@@ -20,7 +20,6 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     trainingCopy.imageHint = basePersonaje.imageHint;
     trainingCopy.codex = 10000;
     
-    // Inyección de botín para la simulación
     const { NoviceGear } = require('@/lib/data/items/equipment');
     const { POCION_CURACION_PEQUENA } = require('@/lib/data/items/consumables');
     
@@ -33,36 +32,30 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
 };
 
 export function useCharacterLogic(
-    initialPersonaje: Personaje | null,
-    isTrainingMode: boolean,
-    baseRealPersonaje: Personaje | null
+    initialData: Personaje,
+    isTrainingMode: boolean
 ) {
-    const [personaje, setPersonaje] = useState<Personaje | null>(initialPersonaje);
-    const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(() => {
-        if (!isTrainingMode) return null;
-        const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
-        if (savedTrainingData) {
-            return JSON.parse(savedTrainingData);
+    const getInitialState = () => {
+        if (isTrainingMode) {
+            const savedTrainingData = typeof window !== 'undefined' ? sessionStorage.getItem('trainingPersonaje') : null;
+            if (savedTrainingData) {
+                return JSON.parse(savedTrainingData);
+            }
+            return getEmptyTrainingPersonaje(initialData);
         }
-        if (baseRealPersonaje) {
-            return getEmptyTrainingPersonaje(baseRealPersonaje);
-        }
-        return null;
-    });
+        return initialData;
+    }
 
+    const [personaje, setPersonaje] = useState<Personaje>(getInitialState);
     const { toast } = useToast();
 
-    const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
-
     const equipmentBonuses = useMemo(() => {
-        if (!activePersonaje) return {} as EquipmentBonuses;
-        return recalculateStats(activePersonaje).bonuses;
-    }, [activePersonaje]);
+        if (!personaje) return {} as EquipmentBonuses;
+        return recalculateStats(personaje).bonuses;
+    }, [personaje]);
 
     const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje | null) => {
-        const stateSetter = isTrainingMode ? setTrainingPersonaje : setPersonaje;
-
-        stateSetter(p => {
+        setPersonaje(p => {
             if (!p) return null;
             const newState = updater(p);
             if (!newState) return p;
@@ -155,7 +148,7 @@ export function useCharacterLogic(
     }, [toast, updatePersonajeState]);
 
     return { 
-        personaje: activePersonaje,
+        personaje,
         updatePersonajeState, 
         equipmentBonuses,
         handleAttributeIncrease,
