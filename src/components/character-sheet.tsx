@@ -6,7 +6,7 @@ import { useState } from 'react';
 import type { Personaje, EquipmentBonuses } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Pencil, Shield, Save, Trophy } from 'lucide-react';
+import { PlusCircle, Pencil, Shield, Save, Trophy, HardDrive, Download } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import Image from 'next/image';
 import { Separator } from './ui/separator';
@@ -25,6 +25,8 @@ type CharacterSheetProps = {
     onBannerChange: (newUrl: string) => void;
     onNameChange: (newName: string) => void;
     onApodoChange: (newApodo: string) => void;
+    onSaveBuild: () => void;
+    onLoadBuild: () => void;
 };
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
@@ -37,7 +39,17 @@ const atributosCanónicos: (keyof Personaje['atributos'])[] = [
     'suerte',
 ];
 
-export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncrease, onAvatarChange, onBannerChange, onNameChange, onApodoChange }: CharacterSheetProps) {
+export function CharacterSheet({ 
+    personaje, 
+    equipmentBonuses, 
+    onAttributeIncrease, 
+    onAvatarChange, 
+    onBannerChange, 
+    onNameChange, 
+    onApodoChange,
+    onSaveBuild,
+    onLoadBuild,
+}: CharacterSheetProps) {
   const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
   const energiaPercentage = (personaje.statsDerivadas.energiaActual / personaje.statsDerivadas.energiaMax) * 100;
   const manaPercentage = (personaje.statsDerivadas.manaActual / personaje.statsDerivadas.manaMax) * 100;
@@ -176,7 +188,13 @@ export function CharacterSheet({ personaje, equipmentBonuses, onAttributeIncreas
                     {/* Columna de Atributos */}
                     <div className="space-y-3">
                          <CardTitle>Atributos Primarios</CardTitle>
-                         <CardDescription>Puntos para Asignar: {personaje.puntosDisponibles}</CardDescription>
+                        <div className="flex justify-between items-center">
+                            <CardDescription>Puntos para Asignar: {personaje.puntosDisponibles}</CardDescription>
+                            <div className="flex gap-2">
+                                <Button onClick={onSaveBuild} size="sm" variant="outline"><HardDrive className='mr-2'/> Guardar Build</Button>
+                                <Button onClick={onLoadBuild} size="sm"><Download className='mr-2'/> Cargar Build</Button>
+                            </div>
+                        </div>
                          {atributosCanónicos.map((attr) => (
                             <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-secondary/30">
                             <span className="font-semibold capitalize">{attr}</span>

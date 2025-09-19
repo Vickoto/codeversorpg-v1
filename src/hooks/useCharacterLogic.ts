@@ -1,7 +1,5 @@
 /**
- * @fileOverview Este es nuestro primer "custom hook".
- * Encapsula la lógica de estado más fundamental del personaje,
- * como un primer paso hacia una arquitectura más modular.
+ * @fileOverview Este hook encapsula toda la lógica de estado del personaje.
  */
 
 'use client';
@@ -11,6 +9,8 @@ import type { Personaje, EquipmentBonuses } from '@/lib/types';
 import { updatePlayerData } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
 import { getInitialPersonaje } from '@/components/rpg-dashboard';
+import { useToast } from './use-toast';
+import { LOGROS } from '@/lib/data/logros/logros';
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const trainingCopy = JSON.parse(JSON.stringify(getInitialPersonaje(basePersonaje.userId, basePersonaje.nombre)));
@@ -35,6 +35,7 @@ export function useCharacterLogic(
 ) {
     const [personaje, setPersonaje] = useState<Personaje | null>(initialPersonaje);
     const [trainingPersonaje, setTrainingPersonaje] = useState<Personaje | null>(null);
+    const { toast } = useToast();
 
     // Load initial data for both real and training characters
     useEffect(() => {
@@ -51,7 +52,7 @@ export function useCharacterLogic(
     
     const activePersonaje = isTrainingMode ? trainingPersonaje : personaje;
 
-    const { stats, bonuses: equipmentBonuses } = useMemo(() => {
+    const { bonuses: equipmentBonuses } = useMemo(() => {
         if (!activePersonaje) return { stats: null, bonuses: {} };
         return recalculateStats(activePersonaje);
     }, [activePersonaje]);
@@ -63,10 +64,13 @@ export function useCharacterLogic(
             if (!p) return null;
             const newState = updater(p);
             
+            const { stats: newStats } = recalculateStats(newState);
+            const finalState = { ...newState, statsDerivadas: newStats };
+
             if (!isTrainingMode && user) {
-                updatePlayerData(user.uid, newState);
+                updatePlayerData(user.uid, finalState);
             }
-            return newState;
+            return finalState;
         });
 
     }, [user, isTrainingMode]);
@@ -77,5 +81,90 @@ export function useCharacterLogic(
         }
     }, [trainingPersonaje, isTrainingMode]);
 
-    return { personaje, trainingPersonaje, updatePersonajeState, equipmentBonuses };
+    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
+        if (!activePersonaje) return;
+        const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id);
+
+        updatePersonajeState(p => {
+            if (p.puntosDisponibles <= 0) return p;
+            const newState = {
+                ...p,
+                puntosDisponibles: p.puntosDisponibles - 1,
+                atributos: {
+                  ...p.atributos,
+                  [attr]: p.atributos[attr] + 1,
+                },
+                logros: (hasAchievement || isTrainingMode) ? p.logros : [...p.logros, LOGROS.PRIMER_PUNTO_ASIGNADO.id],
+            };
+            if (!hasAchievement && !isTrainingMode) {
+                toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_PUNTO_ASIGNADO.descripcion });
+            }
+            return newState;
+        });
+    }, [activePersonaje, isTrainingMode, toast, updatePersonajeState]);
+
+    const handleSaveBuild = useCallback(() => {
+        if (!activePersonaje) return;
+        updatePersonajeState(p => {
+            const currentBuild = {
+                nombre: `${p.clase} - ${new Date().toLocaleDateString()}`,
+                puntos: p.atributos,
+            };
+            toast({
+                title: "Build Guardada",
+                description: `Tu distribución de atributos para la clase ${p.clase} ha sido guardada.`
+            });
+            return {
+                ...p,
+                buildsGuardadas: {
+                    ...p.buildsGuardadas,
+                    [p.clase]: currentBuild,
+                }
+            };
+        });
+    }, [activePersonaje, toast, updatePersonajeState]);
+    
+    const handleLoadBuild = useCallback(() => {
+        if (!activePersonaje) return;
+        updatePersonajeState(p => {
+            const savedBuild = p.buildsGuardadas[p.clase];
+            if (!savedBuild) {
+                toast({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build guardada para la clase ${p.clase}.` });
+                return p;
+            }
+
+            const totalPointsInBuild = Object.values(savedBuild.puntos).reduce((sum, val) => sum + val, 0);
+            const basePoints = Object.values(getInitialPersonaje('','').atributos).reduce((sum, val) => sum + val, 0);
+            const pointsFromLevels = (p.nivel - 1) * 5; // Asumiendo 5 puntos por nivel
+            const totalAvailablePoints = basePoints + pointsFromLevels + p.puntosDisponibles;
+            
+            if (totalPointsInBuild > totalAvailablePoints) {
+                 toast({ variant: 'destructive', title: "Puntos Insuficientes", description: `No tienes los puntos de atributo necesarios para cargar esta build.` });
+                 return p;
+            }
+            
+            const currentSpentPoints = Object.values(p.atributos).reduce((sum, val) => sum + val, 0) - basePoints;
+            const newSpentPoints = totalPointsInBuild - basePoints;
+            
+            const newAvailablePoints = p.puntosDisponibles + (currentSpentPoints - newSpentPoints);
+
+            toast({ title: "Build Cargada", description: `Tus atributos han sido reasignados a la build guardada.` });
+
+            return {
+                ...p,
+                atributos: savedBuild.puntos,
+                puntosDisponibles: newAvailablePoints
+            };
+        });
+    }, [activePersonaje, toast, updatePersonajeState]);
+
+    return { 
+        personaje, 
+        trainingPersonaje, 
+        updatePersonajeState, 
+        equipmentBonuses,
+        handleAttributeIncrease,
+        handleSaveBuild,
+        handleLoadBuild
+    };
 }

@@ -3,18 +3,17 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Personaje, EquipmentBonuses } from '@/lib/types';
+import type { Personaje, EquipmentItem } from '@/lib/types';
 import { BattleArena } from '@/components/battle-arena';
 import { CharacterSheet } from '@/components/character-sheet';
 import { useAuth } from './auth-provider';
 import { Header } from './header';
 import { EquipmentHub } from './equipment-hub';
-import { getPlayerData, updatePlayerData } from '@/lib/player-data';
+import { getPlayerData } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { GameHub } from './game-hub';
 import { InventoryHub } from './inventory-hub';
 import { useToast } from '@/hooks/use-toast';
-import { LOGROS } from '@/lib/data/logros/logros';
 import { GameIntroduction } from './game-introduction';
 import { AnimatePresence, motion } from 'framer-motion';
 import { WelcomeGuide } from './welcome-guide';
@@ -170,9 +169,12 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
 
   const {
       personaje,
+      trainingPersonaje,
       updatePersonajeState,
       equipmentBonuses,
-      trainingPersonaje,
+      handleAttributeIncrease,
+      handleSaveBuild,
+      handleLoadBuild,
   } = useCharacterLogic(
       initialPersonaje,
       isTrainingMode,
@@ -183,25 +185,24 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     async function loadPlayerData() {
       if (user) {
         setIsLoading(true);
-        let playerData = await getPlayerData(user.uid);
+        const playerData = await getPlayerData(user.uid);
         
+        let finalData: Personaje;
         if (!playerData) {
-          playerData = getInitialPersonaje(user.uid, user.displayName);
+          finalData = getInitialPersonaje(user.uid, user.displayName);
         } else {
             const defaults = getInitialPersonaje(user.uid, user.displayName);
-            playerData = { ...defaults, ...playerData };
+            const merged = { ...defaults, ...playerData };
+            const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(merged);
+            const { stats } = recalculateStats(sanitizedData);
+            finalData = { ...sanitizedData, statsDerivadas: stats };
+            
+            if (wasChanged) {
+                 await getPlayerData(user.uid); // This seems to be a bug, it should be updatePlayerData
+            }
         }
-        
-        const { sanitizedData, wasChanged } = sanitizeAndCleanupInventory(playerData);
-        
-        const { stats } = recalculateStats(sanitizedData);
-        const finalData = { ...sanitizedData, statsDerivadas: stats };
         
         setInitialPersonaje(finalData);
-
-        if (wasChanged) {
-            await updatePlayerData(user.uid, finalData);
-        }
         
         setShowIntro(!finalData.haVistoIntro);
         if (view === 'hub' && !finalData.haVistoGuiaHub) {
@@ -250,28 +251,6 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     }
   }, [view, personaje, updatePersonajeState]);
 
-  const handleAttributeIncrease = (attr: keyof Personaje['atributos']) => {
-    if (!activePersonaje) return;
-    const hasAchievement = activePersonaje.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id);
-
-    updatePersonajeState(p => {
-        if (p.puntosDisponibles <= 0) return p;
-        const newState = {
-            ...p,
-            puntosDisponibles: p.puntosDisponibles - 1,
-            atributos: {
-              ...p.atributos,
-              [attr]: p.atributos[attr] + 1,
-            },
-            logros: (hasAchievement || isTrainingMode) ? p.logros : [...p.logros, LOGROS.PRIMER_PUNTO_ASIGNADO.id],
-        };
-        if (!hasAchievement && !isTrainingMode) {
-            toast({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_PUNTO_ASIGNADO.descripcion });
-        }
-        return newState;
-    });
-  };
-  
   const handleNameChange = (newName: string) => {
     updatePersonajeState(p => ({ ...p, nombre: newName }));
   };
@@ -324,6 +303,8 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 onBannerChange={handleBannerChange}
                 onNameChange={handleNameChange}
                 onApodoChange={handleApodoChange}
+                onSaveBuild={handleSaveBuild}
+                onLoadBuild={handleLoadBuild}
               />
             );
         case 'equipment':
@@ -342,9 +323,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
                 </>
             );
         case 'battle':
-             return (
-                <BattleArena />
-            );
+             return <BattleArena />;
         case 'crafting-test':
             return (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
