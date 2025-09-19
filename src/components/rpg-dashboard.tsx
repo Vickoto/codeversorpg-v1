@@ -16,9 +16,8 @@ import { GameIntroduction } from './game-introduction';
 import { AnimatePresence, motion } from 'framer-motion';
 import { WelcomeGuide } from './welcome-guide';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
-import { useCharacterLogic, getInitialPersonaje } from '@/hooks/useCharacterLogic';
+import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
-import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
 
 
 type RpgDashboardProps = {
@@ -64,6 +63,7 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
       handleAttributeIncrease,
       handleSaveBuild,
       handleLoadBuild,
+      getInitialPersonaje,
   } = useCharacterLogic(
       isTrainingMode ? null : initialPersonaje,
       isTrainingMode,
@@ -78,33 +78,9 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
     handleUseItem,
     handleDeleteItem,
     handleTurnInQuestItems,
+    handleAddCraftingMaterials,
   } = useInventoryLogic(updatePersonajeState, isTrainingMode);
 
-  // Hook para añadir materiales de crafteo en modo simulación
-  const useCraftingTestLogic = (updateFn: any, isTraining: boolean) => {
-    return () => {
-        if (!isTraining) return;
-        updateFn((p: Personaje | null) => {
-            if (!p) return null;
-            let p_copy = { ...p };
-             const requiredMaterials = [
-                { ...NUCLEO_GOLEM, cantidad: 5 },
-                { ...FRAGMENTO_ALMA_ACERO, cantidad: 1 },
-            ];
-            requiredMaterials.forEach(mat => {
-                const existing = p_copy.inventario.materiales.find(i => i.id === mat.id);
-                if (!existing) {
-                    p_copy.inventario.materiales.push(mat as any);
-                } else if (existing.cantidad < mat.cantidad) {
-                    existing.cantidad = mat.cantidad;
-                }
-            });
-            return p_copy;
-        });
-    }
-  };
-  
-  const handleAddCraftingMaterials = useCraftingTestLogic(updatePersonajeState, isTrainingMode);
 
   const handleNameChange = (newName: string) => {
     updatePersonajeState(p => p ? ({ ...p, nombre: newName }) : null);
@@ -180,14 +156,14 @@ export function RpgDashboard({ view }: RpgDashboardProps) {
         case 'crafting-test': // Vista real
              return (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
-                    <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} />
+                    <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={() => {}} />
                     <InventoryHub personaje={personaje} onDropNovicePack={() => {}} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} />
                 </div>
             )
         case 'training-crafting': // Vista de simulación
             return (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start">
-                    <QuestTurnInDialog personaje={personaje} onTurnIn={isTrainingMode ? handleAddCraftingMaterials : handleTurnInQuestItems} isTrainingMode={isTrainingMode} />
+                    <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} isTrainingMode={isTrainingMode} />
                     <InventoryHub personaje={personaje} onDropNovicePack={handleDropNovicePack} onUseItem={handleUseItem} onDeleteItem={handleDeleteItem} isTrainingMode={isTrainingMode}/>
                 </div>
             )

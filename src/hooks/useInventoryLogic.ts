@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Este hook encapsula toda la lógica de gestión de inventario y equipo.
  */
@@ -11,6 +12,8 @@ import { LOGROS } from '@/lib/data/logros/logros';
 import { NoviceGear } from '@/lib/data/items/equipment';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
 import { HIERBA_COMUN, PIEL_LOBO } from '@/lib/data/items/materials';
+import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
+
 
 export function useInventoryLogic(
   updatePersonajeState: (updater: (p: Personaje) => Personaje) => void,
@@ -205,30 +208,52 @@ export function useInventoryLogic(
     });
   }, [updatePersonajeState, toast]);
 
-  const handleTurnInQuestItems = useCallback((itemsToTurnIn: { id: string, cantidad: number }[], rewardItem: EquipmentItem) => {
+  const handleTurnInQuestItems = useCallback((itemsToTurnIn: InventoryItem[], rewardItem: EquipmentItem) => {
     updatePersonajeState(p => {
         let p_copy = JSON.parse(JSON.stringify(p));
 
         for (const itemToTurnIn of itemsToTurnIn) {
-            const existingMaterial = p_copy.inventario.materiales.find((i: InventoryItem) => i.id === itemToTurnIn.id);
-            if (existingMaterial) {
-                existingMaterial.cantidad -= itemToTurnIn.cantidad;
+            const existingQuestItem = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === itemToTurnIn.id);
+            if (existingQuestItem) {
+                existingQuestItem.cantidad -= itemToTurnIn.cantidad;
             }
         }
 
-        p_copy.inventario.materiales = p_copy.inventario.materiales.filter((i: InventoryItem) => i.cantidad > 0);
+        p_copy.inventario.objetosClave = p_copy.inventario.objetosClave.filter((i: InventoryItem) => i.cantidad > 0);
         
         const rewardItemCopy = JSON.parse(JSON.stringify(rewardItem));
         p_copy.inventario.equipamiento.push(rewardItemCopy);
         
+        toast({
+            title: "¡Misión Completada!",
+            description: `Has entregado los materiales y recibido: ${rewardItem.nombre}.`
+        });
+
         return p_copy;
     });
-    
-    toast({
-        title: "¡Misión Completada!",
-        description: `Has entregado los materiales y recibido: ${rewardItem.nombre}.`
-    });
   }, [updatePersonajeState, toast]);
+
+  const handleAddCraftingMaterials = useCallback(() => {
+    if (!isTrainingMode) return;
+    updatePersonajeState(p => {
+        let p_copy = { ...p };
+        const requiredMaterials: InventoryItem[] = [
+            { ...NUCLEO_GOLEM, cantidad: 5 },
+            { ...FRAGMENTO_ALMA_ACERO, cantidad: 1 },
+        ];
+        
+        requiredMaterials.forEach(mat => {
+            const existing = p_copy.inventario.objetosClave.find(i => i.id === mat.id);
+            if (!existing) {
+                p_copy.inventario.objetosClave.push(mat);
+            } else if (existing.cantidad < mat.cantidad) {
+                existing.cantidad = mat.cantidad;
+            }
+        });
+        toast({ title: 'Materiales de Prueba Añadidos', description: 'Se han añadido los objetos de misión a tu inventario de simulación.' });
+        return p_copy;
+    });
+  }, [isTrainingMode, updatePersonajeState, toast]);
 
   return {
     handleEquipItem,
@@ -238,5 +263,6 @@ export function useInventoryLogic(
     handleUseItem,
     handleDeleteItem,
     handleTurnInQuestItems,
+    handleAddCraftingMaterials,
   };
 }

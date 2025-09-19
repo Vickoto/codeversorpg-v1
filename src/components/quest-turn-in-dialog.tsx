@@ -11,28 +11,29 @@ import { ArrowLeft, CheckCircle, Hammer, XCircle } from 'lucide-react';
 import { CAPTAIN_VALERIUS as npc } from '@/lib/data/npcs/capital/valerius';
 import { NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO } from '@/lib/data/items/mission';
 import { CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment';
-import type { Personaje, EquipmentItem } from '@/lib/types';
+import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Badge } from './ui/badge';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Bot } from 'lucide-react';
 
-const requiredItems = [
+const requiredItems: InventoryItem[] = [
     { ...NUCLEO_GOLEM, cantidad: 5 },
     { ...FRAGMENTO_ALMA_ACERO, cantidad: 1 },
 ];
 
 type QuestTurnInDialogProps = {
     personaje: Personaje;
-    onTurnIn: (itemsToTurnIn: { id: string, cantidad: number }[], rewardItem: EquipmentItem) => void;
+    onTurnIn: (itemsToTurnIn: InventoryItem[], rewardItem: EquipmentItem) => void;
+    onAddTestItems: () => void;
     isTrainingMode?: boolean;
 };
 
-export function QuestTurnInDialog({ personaje, onTurnIn, isTrainingMode = false }: QuestTurnInDialogProps) {
+export function QuestTurnInDialog({ personaje, onTurnIn, onAddTestItems, isTrainingMode = false }: QuestTurnInDialogProps) {
     const { toast } = useToast();
 
     const checkHasMaterials = () => {
         return requiredItems.every(reqItem => {
-            const playerItem = personaje.inventario.materiales.find(pItem => pItem.id === reqItem.id);
+            const playerItem = personaje.inventario.objetosClave.find(pItem => pItem.id === reqItem.id);
             return playerItem && playerItem.cantidad >= reqItem.cantidad;
         });
     };
@@ -49,10 +50,6 @@ export function QuestTurnInDialog({ personaje, onTurnIn, isTrainingMode = false 
             });
         }
     };
-    
-    const handleAddMaterials = () => {
-        onTurnIn([], {} as any); // Esto es un hack para usar la lógica de onTurnIn para añadir items
-    }
 
     return (
         <div className="w-full max-w-4xl">
@@ -82,7 +79,7 @@ export function QuestTurnInDialog({ personaje, onTurnIn, isTrainingMode = false 
                         </CardHeader>
                         <CardContent className='space-y-3'>
                             {requiredItems.map(reqItem => {
-                                const playerItem = personaje.inventario.materiales.find(pItem => pItem.id === reqItem.id);
+                                const playerItem = personaje.inventario.objetosClave.find(pItem => pItem.id === reqItem.id);
                                 const possessed = playerItem ? playerItem.cantidad : 0;
                                 const hasEnough = possessed >= reqItem.cantidad;
                                 return (
@@ -106,8 +103,8 @@ export function QuestTurnInDialog({ personaje, onTurnIn, isTrainingMode = false 
                         <Hammer className="mr-2" />
                         Forjar el Codex del Guerrero
                     </Button>
-                    {isTrainingMode && !checkHasMaterials() && (
-                         <Button onClick={handleAddMaterials} variant="secondary">Añadir Materiales de Prueba</Button>
+                    {isTrainingMode && (
+                         <Button onClick={onAddTestItems} variant="secondary">Añadir Materiales de Prueba</Button>
                     )}
                 </CardFooter>
             </Card>
