@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio del Mago (Versión 3.0).
- * Contiene el conjunto de habilidades completo para la progresión de prueba hasta nivel 22,
- * incluyendo la regla de evolución y el segundo Ultimate.
+ * @fileOverview Grimorio del Mago (Versión 3.1).
+ * Actualizado para incluir coste de maná.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -32,6 +31,7 @@ export const MENTE_ARCANISTA: Habilidad = {
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 1,
+    costeMana: 0,
     maestria: {
       nivel: 1,
       costeMejora: [1, 2, 2, 3, 3],
@@ -133,6 +133,7 @@ export const CONOCIMIENTO_ANTIGUO: Habilidad = {
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 8,
+    costeMana: 0,
     maestria: {
       nivel: 1,
       costeMejora: [3, 3, 4, 4, 5],
@@ -150,6 +151,7 @@ export const LLUVIA_DE_METEOROS: Habilidad = {
     objetivo: 'Todos los Enemigos',
     clase: 'mage',
     nivelRequerido: 10,
+    costeMana: 0,
     reutilizacionEnTurnos: 7,
     maestria: {
       nivel: 1,
@@ -238,6 +240,7 @@ export const INTELECTO_SUPERIOR: Habilidad = {
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 18,
+    costeMana: 0,
     maestria: {
       nivel: 1,
       costeMejora: [5, 6, 7],
@@ -271,6 +274,7 @@ export const SINGULARIDAD_NEGRA: Habilidad = {
     objetivo: 'Todos los Enemigos',
     clase: 'mage',
     nivelRequerido: 20,
+    costeMana: 0,
     reutilizacionEnTurnos: 10,
     maestria: {
       nivel: 1,

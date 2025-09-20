@@ -204,7 +204,13 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onForget, onDowngrade }: {
                                         return (
                                              <Card key={skill.id} className="bg-background/40">
                                                 <CardHeader>
-                                                    <CardTitle className="text-base flex justify-between items-center">{skill.nombre} {skill.tipo === 'Pasiva' ? <BrainCircuit className="text-accent"/>: <HelpCircle className="text-muted-foreground"/>}</CardTitle>
+                                                    <CardTitle className="text-base flex justify-between items-center">
+                                                        <span>{skill.nombre}</span>
+                                                        <div className="flex items-center gap-2">
+                                                            {skill.costeMana && skill.costeMana > 0 && <Badge variant="outline" className="text-blue-400 border-blue-400/50">{skill.costeMana} Mana</Badge>}
+                                                            {skill.tipo === 'Pasiva' ? <BrainCircuit className="text-accent"/>: <HelpCircle className="text-muted-foreground"/>}
+                                                        </div>
+                                                    </CardTitle>
                                                      <CardDescription className="text-xs h-10">{skill.descripcion}</CardDescription>
                                                 </CardHeader>
                                                 <CardContent>
