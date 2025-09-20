@@ -5,7 +5,7 @@ import { useAuth } from '@/components/auth-provider';
 import { GameHub } from '@/components/game-hub';
 import { LoginPage } from '@/components/login-page';
 import { Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { WelcomeGuide } from '@/components/welcome-guide';
 import { getPlayerData, getCleanInitialPersonaje, updatePlayerData } from '@/lib/player-data';
 
@@ -14,7 +14,7 @@ export default function Home() {
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
   const [initialPersonajeLoaded, setInitialPersonajeLoaded] = useState(false);
 
-  useState(() => {
+  useEffect(() => {
     if (user && !initialPersonajeLoaded) {
       const unsubscribe = getPlayerData(user.uid, (data) => {
         if (data && !data.haVistoGuiaHub) {
@@ -23,14 +23,17 @@ export default function Home() {
         setInitialPersonajeLoaded(true);
         if (unsubscribe) unsubscribe();
       }, () => {
-        // Personaje no existe, no hacemos nada especial aquí.
         setInitialPersonajeLoaded(true);
         if (unsubscribe) unsubscribe();
       });
+      // La función de limpieza se devuelve para que se llame al desmontar.
+      return () => {
+        if(unsubscribe) unsubscribe();
+      }
     } else if (!user && !loading) {
-        setInitialPersonajeLoaded(true);
+      setInitialPersonajeLoaded(true);
     }
-  });
+  }, [user, loading, initialPersonajeLoaded]);
 
 
   const handleGuideComplete = () => {
