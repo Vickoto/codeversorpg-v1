@@ -30,11 +30,36 @@ import { EquipmentHub } from './equipment-hub';
 import { TravelSystem } from './travel-system';
 import { DialogueSystem } from './dialogue-system';
 
+// --- Arsenal del Arquitecto (Solo para Simulación) ---
+const ARCANE_TRAINER_ARMOR: EquipmentItem = {
+    id: 'trainer-armor',
+    nombre: 'Armadura de Entrenador Arcano',
+    stats: { 'vitalidad': '+50' },
+    type: 'pecho', class: 'any', rarity: 'legendary', precioCompra: 0, precioVenta: 0
+};
+const ARCANE_TRAINER_SWORD: EquipmentItem = {
+    id: 'trainer-sword',
+    nombre: 'Espada de Entrenador Arcano',
+    stats: { 'Daño': '50-75' },
+    type: 'arma', class: 'any', rarity: 'legendary', precioCompra: 0, precioVenta: 0
+};
+const ARCANE_TRAINER_SHIELD: EquipmentItem = {
+    id: 'trainer-shield',
+    nombre: 'Escudo de Entrenador Arcano',
+    stats: { 'defensa': '+100' },
+    type: 'escudo', class: 'any', rarity: 'legendary', precioCompra: 0, precioVenta: 0
+};
+// --- Fin del Arsenal del Arquitecto ---
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const clean = getCleanInitialPersonaje(basePersonaje.userId, `[MÁSCARA] ${basePersonaje.nombre}`);
     
     const trainingConsumables = [{ ...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10 }];
+
+    // Equipar el set de entrenamiento
+    clean.equipo.pecho = ARCANE_TRAINER_ARMOR;
+    clean.equipo.arma = ARCANE_TRAINER_SWORD;
+    clean.equipo.escudo = ARCANE_TRAINER_SHIELD;
 
     return {
         ...clean,
