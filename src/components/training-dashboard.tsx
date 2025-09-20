@@ -44,7 +44,7 @@ const getEmptyTrainingPersonaje = (): Personaje => {
 
 export function TrainingDashboard({ view: initialView, activeZone }: { 
     view: 'class-builder' | 'equipment' | 'inventory' | 'battle' | 'travel' | 'shop-test' | 'crafting-test' | 'skill-academy', 
-    activeZone: Zone | null 
+    activeZone?: Zone | null 
 }) {
     const { user } = useAuth();
     const { notify } = useNotification();
