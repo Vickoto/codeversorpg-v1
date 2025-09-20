@@ -64,14 +64,13 @@ const EquippedSkills = ({ personaje, learnedSkills, onEquip, onUnequip }: {
     };
 
     const slots = [
-        { key: 0, level: 1 }, { key: 1, level: 5 }, { key: 2, level: 10 },
-        { key: 3, level: 15 }, { key: 4, level: 10 }
+        { key: 0, level: 1 }, { key: 1, level: 1 }, { key: 2, level: 1 },
+        { key: 3, level: 1 }, { key: 4, level: 5 } // Ultimate slot
     ] as const;
 
     const availableToEquip = learnedSkills.filter(ls => {
         const skillInfo = getSkillById(ls.habilidadId);
         if (!skillInfo) return false;
-        // Excluir habilidades ya equipadas
         const isEquipped = personaje.habilidadesEquipadas.some(equipped => equipped?.habilidadId === ls.habilidadId);
         return skillInfo.tipo !== 'Pasiva' && !isEquipped;
     });
@@ -80,14 +79,14 @@ const EquippedSkills = ({ personaje, learnedSkills, onEquip, onUnequip }: {
         <Card className="bg-secondary/30 h-full">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Swords />Habilidades Equipadas</CardTitle>
-                <CardDescription>Tu arsenal para el combate.</CardDescription>
+                <CardDescription>Tu arsenal para el combate. Todas las ranuras están abiertas.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
                 {slots.map(({ key: index, level }) => {
                     const isUltimateSlot = index === 4;
                     const habilidadEquipada = personaje.habilidadesEquipadas[index];
                     const habilidad = habilidadEquipada ? getSkillById(habilidadEquipada.habilidadId) : null;
-                    const isLocked = personaje.job.nivelJob < level;
+                    const isLocked = personaje.clase !== 'Novato' && personaje.job.nivelJob < level;
 
                     if (isLocked) {
                         return (
@@ -156,7 +155,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onForget, onDowngrade }: {
 }) => {
     const isNovice = personaje.clase === 'Novato';
     const SKILL_CHOICES = isNovice ? NOVICE_SKILL_CHOICES : (WARRIOR_SKILL_CHOICES || {});
-    const ALL_SKILLS_FOR_CLASS = isNovice ? ALL_NOVICE_SKILLS : (ALL_WARRIOR_SKILLS || []);
+    const ALL_SKILLS_FOR_CLASS = isNovice ? ALL_NOVICE_SKILLS : (WARRIOR_SKILLS || []);
 
     const learnedSkillIds = new Set(personaje.habilidadesAprendidas.map(h => h.habilidadId));
 
@@ -192,7 +191,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onForget, onDowngrade }: {
                                         const isLearned = learnedSkillIds.has(skill.id);
                                         const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
                                         
-                                        const costForNextLevel = learnedInfo ? skill.maestria.costeMejora[learnedInfo.nivelMaestria -1] : 0;
+                                        const costForNextLevel = learnedInfo ? (skill.maestria.costeMejora[learnedInfo.nivelMaestria -1] ?? Infinity) : 0;
                                         const canAfford = personaje.job.puntosJob >= costForNextLevel;
 
                                         const isMaxLevel = learnedInfo && skill.maestria.efectosPorNivel.valor && learnedInfo.nivelMaestria >= skill.maestria.efectosPorNivel.valor.length;

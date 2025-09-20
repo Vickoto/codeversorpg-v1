@@ -1,13 +1,12 @@
 /**
- * @fileOverview Grimorio del Novato (Versión 2.0).
+ * @fileOverview Grimorio del Novato (Versión 3.0).
  * Forjado bajo la directiva del Arquitecto para ser coherente, lógico y seguir
- * las reglas fundamentales del Codeverso.
+ * las reglas fundamentales del Codeverso, incluyendo la dualidad activa/pasiva.
  */
 
 import type { Habilidad } from '@/lib/types';
 
-// --- Habilidades Activas ---
-
+// --- Habilidades Nivel 1 (Automáticas) ---
 export const PRIMEROS_PASOS: Habilidad = {
     id: 'skill-novice-first-steps',
     nombre: 'Primeros Pasos',
@@ -16,7 +15,6 @@ export const PRIMEROS_PASOS: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'novice',
     nivelRequerido: 1,
-    valor: 15,
     maestria: {
       nivel: 1,
       costeMejora: [1, 1, 2, 2, 3],
@@ -24,6 +22,22 @@ export const PRIMEROS_PASOS: Habilidad = {
     }
 };
 
+export const DETERMINACION_DEL_NOVATO: Habilidad = {
+    id: 'skill-novice-passive-determination',
+    nombre: 'Determinación del Novato',
+    descripcion: 'Tu voluntad de aprender te fortalece. Aumenta tu Vitalidad máxima permanentemente.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'novice',
+    nivelRequerido: 1,
+    maestria: {
+        nivel: 1,
+        costeMejora: [1, 1, 2, 2, 3],
+        efectosPorNivel: { valor: [2, 3, 4, 5, 6] }
+    }
+};
+
+// --- Elección Nivel 2 ---
 export const VENDAJE_RAPIDO: Habilidad = {
     id: 'skill-novice-quick-bandage',
     nombre: 'Vendaje Rápido',
@@ -32,7 +46,6 @@ export const VENDAJE_RAPIDO: Habilidad = {
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 2,
-    valor: 25,
     maestria: {
       nivel: 1,
       costeMejora: [1, 2, 2, 3, 3],
@@ -40,57 +53,54 @@ export const VENDAJE_RAPIDO: Habilidad = {
     }
 };
 
-export const CONCENTRACION_DE_APRENDIZ: Habilidad = {
-    id: 'skill-novice-focus',
-    nombre: 'Concentración de Aprendiz',
-    descripcion: 'Te concentras en tu técnica, aumentando tu Destreza durante 3 turnos.',
-    tipo: 'Buff',
+export const MENTE_AGIL: Habilidad = {
+    id: 'skill-novice-passive-agile-mind',
+    nombre: 'Mente Ágil',
+    descripcion: 'Aprendes a anticipar los problemas. Aumenta tu Agilidad permanentemente.',
+    tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'novice',
-    nivelRequerido: 4,
-    valor: 10, // 10% de aumento
+    nivelRequerido: 2,
     maestria: {
-      nivel: 1,
-      costeMejora: [1, 2, 2, 3],
-      efectosPorNivel: { valor: [10, 12, 15, 18, 22] }
+        nivel: 1,
+        costeMejora: [1, 2, 2, 3, 3],
+        efectosPorNivel: { valor: [1, 2, 3, 4, 5] }
     }
 };
 
+// --- Elección Nivel 4 ---
 export const OBSERVAR_AL_ENEMIGO: Habilidad = {
     id: 'skill-novice-observe',
     nombre: 'Observar al Enemigo',
-    descripcion: 'Estudias los movimientos de tu oponente, encontrando un punto débil y reduciendo su Defensa Física durante 3 turnos.',
+    descripcion: 'Estudias a tu oponente, encontrando un punto débil y reduciendo su Defensa Física por 3 turnos.',
     tipo: 'Debuff',
     objetivo: 'Enemigo',
     clase: 'novice',
     nivelRequerido: 4,
-    valor: 15, // 15% de reducción
     maestria: {
       nivel: 1,
       costeMejora: [1, 2, 2, 3],
-      efectosPorNivel: { valor: [15, 18, 22, 26, 30] }
+      efectosPorNivel: { valor: [15, 18, 22, 26, 30] } // % de reducción
     }
 };
 
-// --- Habilidad Pasiva ---
-
-export const ESQUIVA_INSTINTIVA: Habilidad = {
-    id: 'skill-novice-passive-dodge',
-    nombre: 'Esquiva Instintiva',
-    descripcion: 'Tu instinto de supervivencia se agudiza, aumentando permanentemente tu Agilidad.',
+export const MANOS_HABILES: Habilidad = {
+    id: 'skill-novice-passive-skilled-hands',
+    nombre: 'Manos Hábiles',
+    descripcion: 'Tu práctica constante mejora tu precisión. Aumenta tu Destreza permanentemente.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'novice',
-    nivelRequerido: 8,
-    valor: 2, // +2 de Agilidad base
+    nivelRequerido: 4,
     maestria: {
-      nivel: 1,
-      costeMejora: [2, 3, 4, 5],
-      efectosPorNivel: { valor: [2, 3, 4, 5, 6] }
+        nivel: 1,
+        costeMejora: [1, 2, 2, 3],
+        efectosPorNivel: { valor: [1, 2, 3, 4, 5] }
     }
 };
 
-// --- Habilidad Ultimate ---
+
+// --- Habilidad Ultimate (Nivel 5) ---
 export const GOLPE_DE_SUERTE: Habilidad = {
     id: 'skill-novice-ultimate-lucky-strike',
     nombre: 'Golpe de Suerte',
@@ -99,13 +109,11 @@ export const GOLPE_DE_SUERTE: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'novice',
     reutilizacionEnTurnos: 6,
-    nivelRequerido: 10,
-    valor: 100, // No aplica directamente, la lógica de crítico se encarga
+    nivelRequerido: 5, // Cambiado según directiva
     maestria: {
       nivel: 1,
       costeMejora: [3, 5],
       efectosPorNivel: { 
-        // Reduce el cooldown en lugar de aumentar el daño
         valor: ["6 turnos", "5 turnos", "4 turnos"]
       }
     }
@@ -114,19 +122,19 @@ export const GOLPE_DE_SUERTE: Habilidad = {
 
 // --- Estructura de Elección de Habilidades ---
 export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
-    1: [PRIMEROS_PASOS], // Se aprende automáticamente
-    2: [VENDAJE_RAPIDO], // Se aprende automáticamente
-    4: [CONCENTRACION_DE_APRENDIZ, OBSERVAR_AL_ENEMIGO],
-    8: [ESQUIVA_INSTINTIVA], // Pasiva automática
+    1: [PRIMEROS_PASOS, DETERMINACION_DEL_NOVATO], // Ambas se aprenden automáticamente
+    2: [VENDAJE_RAPIDO, MENTE_AGIL],
+    4: [OBSERVAR_AL_ENEMIGO, MANOS_HABILES],
 };
 
 
 // --- Exportación de todas las habilidades ---
 export const ALL_NOVICE_SKILLS: Habilidad[] = [
     PRIMEROS_PASOS,
+    DETERMINACION_DEL_NOVATO,
     VENDAJE_RAPIDO,
-    CONCENTRACION_DE_APRENDIZ,
+    MENTE_AGIL,
     OBSERVAR_AL_ENEMIGO,
-    ESQUIVA_INSTINTIVA,
+    MANOS_HABILES,
     GOLPE_DE_SUERTE,
 ];

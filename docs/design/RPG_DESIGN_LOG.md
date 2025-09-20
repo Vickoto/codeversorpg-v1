@@ -26,7 +26,6 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
     4.  **Guardabosques:** Tirador experto y superviviente (Agilidad/Destreza).
     5.  **Asesino:** Maestro del sigilo y los golpes letales (Agilidad/Fuerza).
 - **Mecanismo de Especialización:** La especialización se logra al completar una misión de clase y equipar el **"Codex del Alma"** correspondiente a la clase elegida.
-- **Impacto en Estadísticas:** Al completar la misión y obtener la clase, las estadísticas del personaje se sustituirán por las estadísticas base de la clase elegida. La progresión de estadísticas a partir de este punto será específica de la clase (ej. un Mago ganará más Inteligencia por nivel).
 - **Ritual de Re-especialización:** Si un jugador cambia de una clase avanzada a otra, se activa un ritual:
     1.  **Reembolso de Puntos:** El sistema calcula todos los puntos de atributo que el jugador ha asignado manually.
     2.  **Restablecimiento a la Base:** Los atributos del personaje se reinician a los valores base de la **nueva** clase.
@@ -191,7 +190,13 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Impacto de la Mejora:** Cada nivel de maestría aumentará la efectividad de la habilidad (daño, curación, duración de buff/debuff).
 - **Personalización a Largo Plazo:** Este sistema permite a los jugadores especializarse no solo en una clase, sino en un conjunto específico de habilidades dentro de esa clase.
 
-### 5.7. Progresión y Restauración
+### 5.7. Reglas Especiales de la Clase Novato
+- **Progresión Acelerada:** La clase Novato gana el **doble de Puntos de Job** por nivel, permitiendo una maestría más rápida de sus habilidades.
+- **Elección Dual:** En cada nivel de elección de habilidad, al Novato se le presentará una opción entre una habilidad **Activa** y una **Pasiva**, fomentando la toma de decisiones estratégicas desde el principio.
+- **Arsenal Desbloqueado:** Todas las ranuras de habilidades del Novato están desbloqueadas desde el Nivel de Job 1, permitiendo una personalización táctica completa desde el inicio de la aventura.
+- **Ultimate Anticipado:** El Novato desbloquea su primera habilidad Ultimate en el **Nivel de Job 5**, demostrando su potencial latente.
+
+### 5.8. Progresión y Restauración
 - **Restauración por Nivel:** Al subir de nivel (tanto de personaje como de job), el HP y los PP del personaje se restaurarán completamente al 100%.
 
 ## 6. Sistema de Diálogo
