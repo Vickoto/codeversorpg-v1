@@ -158,7 +158,9 @@ export function EquipmentHub({ personaje, equipmentBonuses, onEquipItem, onUnequ
                             </DialogTrigger>
                             <CharacterStatusModal personaje={personaje} equipmentBonuses={equipmentBonuses} />
                         </Dialog>
-                        {(!personaje.haRecibidoEquipoNovato || isTrainingMode) && (
+                        {isTrainingMode ? (
+                             <Button onClick={onDropNoviceGear} className="w-full">Forjar Equipo de Práctica</Button>
+                        ) : !personaje.haRecibidoEquipoNovato && (
                             <Button onClick={onDropNoviceGear} className="w-full">Forjar Equipo de Novato</Button>
                         )}
                     </div>

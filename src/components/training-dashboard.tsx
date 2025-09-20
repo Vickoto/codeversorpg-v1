@@ -49,6 +49,7 @@ const ARCANE_TRAINER_SHIELD: EquipmentItem = {
     stats: { 'defensa': '+100' },
     type: 'escudo', class: 'any', rarity: 'legendary', precioCompra: 0, precioVenta: 0
 };
+const ARCANE_TRAINER_SET = [ARCANE_TRAINER_ARMOR, ARCANE_TRAINER_SWORD, ARCANE_TRAINER_SHIELD];
 // --- Fin del Arsenal del Arquitecto ---
 
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
@@ -253,21 +254,21 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
         });
     }, [updatePersonajeState, notify]);
 
-    const handleDropNoviceGear = useCallback(() => {
+    const handleDropPracticeGear = useCallback(() => {
         updatePersonajeState(p => {
           if (!p) return null;
           const itemsToAdd: EquipmentItem[] = [];
           const itemsToBunker: EquipmentItem[] = [];
           const possessedItemIds = new Set([...Object.values(p.equipo).filter(Boolean).map(item => item!.id), ...p.inventario.equipamiento.map(item => item.id), ...p.inventario.otro.map(item => item.id)]);
 
-          for(const item of NoviceGear) {
+          for(const item of ARCANE_TRAINER_SET) {
               const itemCopy = JSON.parse(JSON.stringify(item));
               if(possessedItemIds.has(itemCopy.id)) itemsToBunker.push(itemCopy);
               else itemsToAdd.push(itemCopy);
           }
           
-          if (itemsToAdd.length > 0) notify({ title: "¡Equipo Forjado!", description: `${itemsToAdd.length} piezas añadidas a tu reserva.` });
-          if (itemsToBunker.length > 0) notify({ title: "Equipo Duplicado", description: `${itemsToBunker.length} piezas enviadas al Búnker.` });
+          if (itemsToAdd.length > 0) notify({ title: "¡Equipo de Práctica Forjado!", description: `${itemsToAdd.length} piezas de poder arcano añadidas a tu reserva.` });
+          if (itemsToBunker.length > 0) notify({ title: "Equipo Duplicado", description: `${itemsToBunker.length} piezas duplicadas enviadas al Búnker.` });
           
           return { ...p, inventario: { ...p.inventario, equipamiento: [...p.inventario.equipamiento, ...itemsToAdd], otro: [...p.inventario.otro, ...itemsToBunker] } };
         });
@@ -570,7 +571,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                             onReturnToHub={() => setCurrentView('travel')}
                         />;
             case 'equipment':
-                return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} isTrainingMode={true} />;
+                return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropPracticeGear} isTrainingMode={true} />;
             case 'inventory':
                 return <InventoryHub personaje={personaje} isTrainingMode={true} onUseItem={(item) => handleUseItem(item)} />;
             case 'travel':
