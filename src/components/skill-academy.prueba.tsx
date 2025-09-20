@@ -24,6 +24,8 @@ import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/war
 import { ALL_MAGE_SKILLS, MAGE_SKILL_CHOICES } from '@/lib/data/skills/mage';
 import { ALL_PRIEST_SKILLS, PRIEST_SKILL_CHOICES } from '@/lib/data/skills/priest';
 import { ALL_RANGER_SKILLS, RANGER_SKILL_CHOICES } from '@/lib/data/skills/ranger';
+import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
+
 
 // --- Sub-componentes (Sin cambios en su lógica interna) ---
 
@@ -62,7 +64,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
     onUnequip: (slot: number) => void;
 }) => {
     const getSkillById = (id: string) => {
-        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS];
+        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS];
         return allSkills.find(s => s.id === id);
     };
 
@@ -91,7 +93,8 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
                     const habilidad = habilidadEquipada ? getSkillById(habilidadEquipada.habilidadId) : null;
                     
                     return (
-                         <Tooltip key={index}>
+                         <TooltipProvider key={index}>
+                         <Tooltip>
                             <DropdownMenu>
                                 <TooltipTrigger asChild>
                                     <DropdownMenuTrigger asChild>
@@ -134,6 +137,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
                                 </TooltipContent>
                             )}
                         </Tooltip>
+                        </TooltipProvider>
                     )
                 })}
             </CardContent>
@@ -265,6 +269,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
             SKILL_CHOICES = RANGER_SKILL_CHOICES;
             ALL_SKILLS_FOR_CLASS = ALL_RANGER_SKILLS;
             break;
+        // Asesino y otras clases se añadirían aquí
     }
 
     const learnedSkillIds = new Set(personaje.habilidadesAprendidas.map(h => h.habilidadId));
@@ -315,6 +320,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
                      <Separator className="my-6" />
                     {/* Habilidades Ultimate */}
                     <h4 className="text-lg font-semibold mb-2 border-b border-primary/20 pb-1">Habilidades Ultimate</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {ALL_SKILLS_FOR_CLASS.filter(s => s.tipo === 'Ultimate').map(skill => {
                          const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
                          const isLearned = !!learnedInfo;
@@ -323,12 +329,15 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
                          const costForNextLevel = learnedInfo && skill.maestria.costeMejora.length > learnedInfo.nivelMaestria -1 ? (skill.maestria.costeMejora[learnedInfo.nivelMaestria -1] ?? Infinity) : 0;
                          const canUpgrade = personaje.job.puntosJob >= costForNextLevel;
                          
-                         const isMaxLevel = learnedInfo && skill.maestria.efectosPorNivel.valor && learnedInfo.nivelMaestria >= skill.maestria.efectosPorNivel.valor.length;
+                         const isMaxLevel = learnedInfo && learnedInfo.nivelMaestria >= (skill.maestria.efectosPorNivel.valor?.length || 1);
+
+                        if (!isLearned && !canLearn) return null;
 
                         return(
-                             <SkillCard key={skill.id} {...{skill, personaje, learnedInfo, isLearned, canUpgrade, costForNextLevel, isMaxLevel, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: isLearned }} />
+                             <SkillCard key={skill.id} {...{skill, personaje, learnedInfo, isLearned: isLearned, canUpgrade, costForNextLevel, isMaxLevel: isMaxLevel || false, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: isLearned }} />
                         )
                     })}
+                    </div>
                 </ScrollArea>
             </CardContent>
         </Card>
@@ -338,7 +347,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
 
 const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
     const getSkillById = (id: string) => {
-        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS];
+        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS];
         return allSkills.find(s => s.id === id);
     };
 
