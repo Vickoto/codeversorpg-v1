@@ -79,14 +79,14 @@ function SavedBuildsViewer({ builds }: { builds: { [claseId: string]: AttributeB
         <Card className='bg-secondary/30'>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Database/> Builds Guardadas (Sim)</CardTitle>
-                 <CardDescription>Aquí se mostrarán las configuraciones de atributos que guardes para cada clase durante esta sesión de prueba.</CardDescription>
+                 <CardDescription>Configuraciones de atributos guardadas para cada clase durante esta sesión.</CardDescription>
             </CardHeader>
             <CardContent>
                  <ScrollArea className="h-48 pr-4">
                     {savedBuildsArray.length > 0 ? (
                         savedBuildsArray.map(([claseId, build]) => (
                             <div key={claseId} className="mb-4 p-2 rounded-md bg-background/30">
-                                <h4 className="font-bold text-primary">{claseId}</h4>
+                                <h4 className="font-bold text-primary">{build.nombre}</h4>
                                 <div className="flex flex-wrap gap-2 mt-2">
                                     {atributosCanónicos.map(attr => (
                                         <Badge key={attr} variant="outline">
@@ -113,8 +113,14 @@ export function ClassBuilder({ personaje, onEquipCodex, onAttributeIncrease, onR
     onSaveBuild: () => void;
     onLoadBuild: () => void;
 }) {
+    // Lógica corregida: Se muestran todos los códices que el personaje posee, equipados o no.
+    const allPlayerCodex = [
+        ...personaje.inventario.equipamiento.filter(i => i.type === 'codex'),
+        ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])
+    ];
+    // Se eliminan duplicados por si acaso, asegurando una lista limpia.
+    const uniqueCodex = Array.from(new Map(allPlayerCodex.map(item => [item.id, item])).values());
 
-    const availableCodex = personaje.inventario.equipamiento.filter(item => item.type === 'codex');
 
     return (
         <div className="w-full max-w-6xl mx-auto">
@@ -135,21 +141,25 @@ export function ClassBuilder({ personaje, onEquipCodex, onAttributeIncrease, onR
                         <PlayerStatusCard personaje={personaje} />
                          <Card className="bg-secondary/30">
                              <CardHeader>
-                                <CardTitle className="flex items-center gap-2"><BookOpen/> Códices Disponibles</CardTitle>
+                                <CardTitle className="flex items-center gap-2"><BookOpen/> Santuario de Almas</CardTitle>
                              </CardHeader>
                              <CardContent>
-                                {availableCodex.length > 0 ? (
-                                    availableCodex.map(codex => (
+                                <ScrollArea className="h-24 pr-2">
+                                {uniqueCodex.length > 0 ? (
+                                    <div className="space-y-2">
+                                    {uniqueCodex.map(codex => (
                                         <div key={codex.id} className="flex justify-between items-center p-2 bg-background/50 rounded-md">
                                             <p className="font-bold">{codex.nombre}</p>
                                             <Button size="sm" onClick={() => onEquipCodex(codex)} disabled={personaje.equipo.codex?.id === codex.id}>
                                                 {personaje.equipo.codex?.id === codex.id ? 'Equipado' : 'Equipar'}
                                             </Button>
                                         </div>
-                                    ))
+                                    ))}
+                                    </div>
                                 ) : (
                                     <p className="text-muted-foreground text-center">No hay Códices en la bolsa de pruebas.</p>
                                 )}
+                                </ScrollArea>
                              </CardContent>
                          </Card>
                     </div>
