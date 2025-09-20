@@ -18,7 +18,7 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     apodo: 'El Sujeto 01',
     raza: 'Humano',
     clase: 'Novato',
-    nivel: 22, // Nivel de personaje ajustado
+    nivel: 22,
     xp: 0,
     xpSiguienteNivel: 3000,
     puntosDisponibles: 22,
