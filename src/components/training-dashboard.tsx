@@ -17,13 +17,14 @@ import { MAGE_SOUL } from '@/lib/data/test/personajes/mage_soul';
 import { WARRIOR_SOUL } from '@/lib/data/test/personajes/warrior_soul';
 import { PRIEST_SOUL } from '@/lib/data/test/personajes/priest_soul';
 import { RANGER_SOUL } from '@/lib/data/test/personajes/ranger_soul';
+import { ASSASSIN_SOUL } from '@/lib/data/test/personajes/assassin_soul';
 import { CODEX_NOVATO_PRUEBA, CODEX_MAGO_PRUEBA, CODEX_GUERRERO_PRUEBA, CODEX_SACERDOTE_PRUEBA, CODEX_GUARDABOSQUES_PRUEBA, CODEX_ASESINO_PRUEBA } from '@/lib/data/test/codex_test';
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
 import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
 import { ALL_MAGE_SKILLS, MAGE_SKILL_CHOICES } from '@/lib/data/skills/mage';
 import { ALL_PRIEST_SKILLS, PRIEST_SKILL_CHOICES } from '@/lib/data/skills/priest';
 import { ALL_RANGER_SKILLS, RANGER_SKILL_CHOICES } from '@/lib/data/skills/ranger';
-import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
+import { ALL_ASSASSIN_SKILLS, ASSASSIN_SKILL_CHOICES } from '@/lib/data/skills/assassin';
 
 
 import { Header } from './header';
@@ -37,6 +38,7 @@ const SOUL_MAP: Record<string, Partial<Personaje>> = {
     [CODEX_GUERRERO_PRUEBA.id]: WARRIOR_SOUL,
     [CODEX_SACERDOTE_PRUEBA.id]: PRIEST_SOUL,
     [CODEX_GUARDABOSQUES_PRUEBA.id]: RANGER_SOUL,
+    [CODEX_ASESINO_PRUEBA.id]: ASSASSIN_SOUL,
 };
 
 

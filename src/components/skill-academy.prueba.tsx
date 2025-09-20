@@ -24,7 +24,7 @@ import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/war
 import { ALL_MAGE_SKILLS, MAGE_SKILL_CHOICES } from '@/lib/data/skills/mage';
 import { ALL_PRIEST_SKILLS, PRIEST_SKILL_CHOICES } from '@/lib/data/skills/priest';
 import { ALL_RANGER_SKILLS, RANGER_SKILL_CHOICES } from '@/lib/data/skills/ranger';
-import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
+import { ALL_ASSASSIN_SKILLS, ASSASSIN_SKILL_CHOICES } from '@/lib/data/skills/assassin';
 
 
 // --- Sub-componentes (Sin cambios en su lógica interna) ---
@@ -269,7 +269,10 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
             SKILL_CHOICES = RANGER_SKILL_CHOICES;
             ALL_SKILLS_FOR_CLASS = ALL_RANGER_SKILLS;
             break;
-        // Asesino y otras clases se añadirían aquí
+        case 'Asesino':
+            SKILL_CHOICES = ASSASSIN_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_ASSASSIN_SKILLS;
+            break;
     }
 
     const learnedSkillIds = new Set(personaje.habilidadesAprendidas.map(h => h.habilidadId));
