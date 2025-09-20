@@ -71,19 +71,20 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
     }, []);
     
      const handleClassChange = useCallback((newClassCodex: EquipmentItem) => {
-        let newClassName = 'Novato';
-        if (newClassCodex.id === 'codex-warrior-test') newClassName = 'Guerrero';
-        if (newClassCodex.id === 'codex-mage-test') newClassName = 'Mago';
+        let newClassName: string;
+        let newBlueprint: Personaje;
 
-        let newBlueprint;
-        switch (newClassName) {
-            case 'Guerrero':
+        switch (newClassCodex.id) {
+            case CODEX_GUERRERO_PRUEBA.id:
+                newClassName = 'Guerrero';
                 newBlueprint = JSON.parse(JSON.stringify(WARRIOR_TEST_BLUEPRINT));
                 break;
-            case 'Mago':
+            case CODEX_MAGO_PRUEBA.id:
+                newClassName = 'Mago';
                 newBlueprint = JSON.parse(JSON.stringify(MAGE_TEST_BLUEPRINT));
                 break;
             default:
+                newClassName = 'Novato';
                 newBlueprint = JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
                 break;
         }
@@ -233,7 +234,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             const skillInfo = ALL_SKILLS.find(s => s.id === skillToEquip.habilidadId);
             if (!skillInfo || skillInfo.tipo === 'Pasiva') return p;
 
-            let newEquipped = [...p.habilidadesEquipadas];
+            let newEquipped = [...p.habilidadesEquipadas] as (HabilidadAprendida | null)[];
 
             // Prevenir equipar la misma habilidad dos veces
             if (newEquipped.some(s => s?.habilidadId === skillToEquip.habilidadId)) {
