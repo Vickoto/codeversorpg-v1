@@ -16,11 +16,13 @@ import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
 import { MAGE_SOUL } from '@/lib/data/test/personajes/mage_soul';
 import { WARRIOR_SOUL } from '@/lib/data/test/personajes/warrior_soul';
 import { PRIEST_SOUL } from '@/lib/data/test/personajes/priest_soul';
-import { CODEX_NOVATO_PRUEBA, CODEX_MAGO_PRUEBA, CODEX_GUERRERO_PRUEBA, CODEX_SACERDOTE_PRUEBA } from '@/lib/data/test/codex_test';
+import { RANGER_SOUL } from '@/lib/data/test/personajes/ranger_soul';
+import { CODEX_NOVATO_PRUEBA, CODEX_MAGO_PRUEBA, CODEX_GUERRERO_PRUEBA, CODEX_SACERDOTE_PRUEBA, CODEX_GUARDABOSQUES_PRUEBA, CODEX_ASESINO_PRUEBA } from '@/lib/data/test/codex_test';
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
 import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
 import { ALL_MAGE_SKILLS, MAGE_SKILL_CHOICES } from '@/lib/data/skills/mage';
 import { ALL_PRIEST_SKILLS, PRIEST_SKILL_CHOICES } from '@/lib/data/skills/priest';
+import { ALL_RANGER_SKILLS, RANGER_SKILL_CHOICES } from '@/lib/data/skills/ranger';
 
 
 import { Header } from './header';
@@ -33,6 +35,7 @@ const SOUL_MAP: Record<string, Partial<Personaje>> = {
     [CODEX_MAGO_PRUEBA.id]: MAGE_SOUL,
     [CODEX_GUERRERO_PRUEBA.id]: WARRIOR_SOUL,
     [CODEX_SACERDOTE_PRUEBA.id]: PRIEST_SOUL,
+    [CODEX_GUARDABOSQUES_PRUEBA.id]: RANGER_SOUL,
 };
 
 
@@ -104,7 +107,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             if (!p) return null;
             const p_copy = JSON.parse(JSON.stringify(p));
             const skillToUpgrade = p_copy.habilidadesAprendidas.find((s: HabilidadAprendida) => s.habilidadId === skillId);
-            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS].find(s => s.id === skillId);
+            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS].find(s => s.id === skillId);
 
             if (!skillToUpgrade || !skillInfo) return p;
 
@@ -142,7 +145,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             if (!p) return null;
             const p_copy = JSON.parse(JSON.stringify(p));
             const skillToDowngrade = p_copy.habilidadesAprendidas.find((s: HabilidadAprendida) => s.habilidadId === skillId);
-            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS].find(s => s.id === skillId);
+            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS].find(s => s.id === skillId);
 
             if (!skillToDowngrade || !skillInfo || skillToDowngrade.nivelMaestria <= 1) return p;
             
@@ -170,7 +173,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             if (!p) return null;
             const p_copy = JSON.parse(JSON.stringify(p));
             const skillToForget = p_copy.habilidadesAprendidas.find((s: HabilidadAprendida) => s.habilidadId === skillId);
-            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS].find(s => s.id === skillId);
+            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS].find(s => s.id === skillId);
 
             if (!skillToForget || !skillInfo) return p;
 
@@ -202,7 +205,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
 
             p_copy.habilidadesEquipadas[slot] = skillToEquip;
 
-            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS].find(s => s.id === skillToEquip.habilidadId);
+            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS].find(s => s.id === skillToEquip.habilidadId);
             notify({ title: `Habilidad Equipada: ${skillInfo?.nombre}` });
             return p_copy;
         });
@@ -212,7 +215,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         setPersonaje(p => {
             if (!p || !p.habilidadesEquipadas[slot]) return p;
             const p_copy = JSON.parse(JSON.stringify(p));
-            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS].find(s => s.id === p_copy.habilidadesEquipadas[slot].habilidadId);
+            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS].find(s => s.id === p_copy.habilidadesEquipadas[slot].habilidadId);
 
             p_copy.habilidadesEquipadas[slot] = null;
             

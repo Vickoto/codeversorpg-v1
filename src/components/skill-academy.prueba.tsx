@@ -23,6 +23,7 @@ import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novic
 import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
 import { ALL_MAGE_SKILLS, MAGE_SKILL_CHOICES } from '@/lib/data/skills/mage';
 import { ALL_PRIEST_SKILLS, PRIEST_SKILL_CHOICES } from '@/lib/data/skills/priest';
+import { ALL_RANGER_SKILLS, RANGER_SKILL_CHOICES } from '@/lib/data/skills/ranger';
 
 // --- Sub-componentes (Sin cambios en su lógica interna) ---
 
@@ -61,7 +62,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
     onUnequip: (slot: number) => void;
 }) => {
     const getSkillById = (id: string) => {
-        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS];
+        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS];
         return allSkills.find(s => s.id === id);
     };
 
@@ -260,6 +261,10 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
             SKILL_CHOICES = PRIEST_SKILL_CHOICES;
             ALL_SKILLS_FOR_CLASS = ALL_PRIEST_SKILLS;
             break;
+        case 'Guardabosques':
+            SKILL_CHOICES = RANGER_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_RANGER_SKILLS;
+            break;
     }
 
     const learnedSkillIds = new Set(personaje.habilidadesAprendidas.map(h => h.habilidadId));
@@ -333,7 +338,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
 
 const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
     const getSkillById = (id: string) => {
-        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS];
+        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS];
         return allSkills.find(s => s.id === id);
     };
 

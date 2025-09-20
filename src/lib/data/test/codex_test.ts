@@ -48,10 +48,34 @@ export const CODEX_SACERDOTE_PRUEBA: EquipmentItem = {
     precioVenta: 0,
 };
 
+export const CODEX_GUARDABOSQUES_PRUEBA: EquipmentItem = {
+    id: 'codex-ranger-test',
+    nombre: 'Codex del Guardabosques (Prueba)',
+    stats: { info: 'El alma de un cazador silencioso y letal.' },
+    type: 'codex',
+    class: 'ranger',
+    rarity: 'uncommon',
+    precioCompra: 0,
+    precioVenta: 0,
+};
+
+export const CODEX_ASESINO_PRUEBA: EquipmentItem = {
+    id: 'codex-assassin-test',
+    nombre: 'Codex del Asesino (Prueba)',
+    stats: { info: 'El alma de quien camina entre las sombras.' },
+    type: 'codex',
+    class: 'assassin',
+    rarity: 'uncommon',
+    precioCompra: 0,
+    precioVenta: 0,
+};
+
 
 export const ALL_TEST_CODEX = [
     CODEX_NOVATO_PRUEBA,
     CODEX_GUERRERO_PRUEBA,
     CODEX_MAGO_PRUEBA,
     CODEX_SACERDOTE_PRUEBA,
+    CODEX_GUARDABOSQUES_PRUEBA,
+    CODEX_ASESINO_PRUEBA,
 ];
