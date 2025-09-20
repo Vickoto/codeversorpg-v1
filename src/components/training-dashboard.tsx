@@ -34,7 +34,6 @@ import { DialogueSystem } from './dialogue-system';
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const clean = getCleanInitialPersonaje(basePersonaje.userId, `[MÁSCARA] ${basePersonaje.nombre}`);
     
-    // Suministro de pociones para la simulación
     const trainingConsumables = [{ ...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10 }];
 
     return {
@@ -496,6 +495,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                     if (newHp <= 0) {
                         addBattleLog('> Has sido derrotado.');
                         setBattleState(prev => ({ ...prev, winner: 'enemy' }));
+                        // Restaurar HP al ser derrotado
+                        return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax } };
                     } else {
                         setBattleState(prev => ({ ...prev, isPlayerTurn: true }));
                     }
