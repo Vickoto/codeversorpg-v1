@@ -154,12 +154,12 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
             ALL_SKILLS_FOR_CLASS = ALL_NOVICE_SKILLS;
             break;
         case 'Mago':
-            SKILL_CHOICES = MAGE_SKILL_CHOICES || {};
-            ALL_SKILLS_FOR_CLASS = ALL_MAGE_SKILLS || [];
+            SKILL_CHOICES = MAGE_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_MAGE_SKILLS;
             break;
         case 'Guerrero':
-            SKILL_CHOICES = WARRIOR_SKILL_CHOICES || {};
-            ALL_SKILLS_FOR_CLASS = ALL_WARRIOR_SKILLS || [];
+            SKILL_CHOICES = WARRIOR_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_WARRIOR_SKILLS;
             break;
     }
 
@@ -209,6 +209,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
                                                         <span>{skill.nombre}</span>
                                                         <div className="flex items-center gap-2 shrink-0">
                                                             {skill.costeMana && skill.costeMana > 0 && <Badge variant="outline" className="text-blue-400 border-blue-400/50">{skill.costeMana} Mana</Badge>}
+                                                            {skill.costeEnergia && skill.costeEnergia > 0 && <Badge variant="outline" className="text-yellow-400 border-yellow-400/50">{skill.costeEnergia} Energía</Badge>}
                                                             {skill.tipo === 'Pasiva' ? <BrainCircuit className="text-accent"/>: <HelpCircle className="text-muted-foreground"/>}
                                                         </div>
                                                     </CardTitle>
