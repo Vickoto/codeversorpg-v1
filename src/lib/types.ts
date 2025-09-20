@@ -21,7 +21,22 @@ export type Habilidad = {
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
     clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
     reutilizacionEnTurnos?: number; // Cooldown for Ultimates
+    nivelRequerido: number; // Nivel de Job para desbloquear
+    maestria: {
+      nivel: number; // Nivel actual de la habilidad (1-5)
+      costeMejora: number[]; // Coste en Puntos de Job para cada nivel
+      efectosPorNivel: {
+        costePP?: number[];
+        valor?: (string | number)[];
+      };
+    };
 };
+
+export type HabilidadAprendida = {
+  habilidadId: string;
+  nivelMaestria: number;
+};
+
 
 export type BattleRewards = {
     xpGained: number;
@@ -51,7 +66,7 @@ export type Zone = {
     stepsRequired: number;
     monsters: Enemy[];
     boss: Enemy;
-}
+};
 
 export type NPC = {
     id: string;
@@ -113,6 +128,14 @@ export type JobProgression = {
 export type AttributeBuildPreset = {
   nombre: string; // "Build de Agilidad", "Tanque Equilibrado"
   puntos: Personaje['atributos'];
+};
+
+export type HabilidadesEquipadas = {
+  slot1: HabilidadAprendida | null;
+  slot2: HabilidadAprendida | null;
+  slot3: HabilidadAprendida | null;
+  slot4: HabilidadAprendida | null;
+  ultimate: HabilidadAprendida | null;
 };
 
 export type Personaje = {
@@ -181,7 +204,8 @@ export type Personaje = {
     equipamiento: EquipmentItem[];
     otro: EquipmentItem[];
   };
-  habilidades: string[]; // Array de IDs de habilidades aprendidas
+  habilidadesAprendidas: HabilidadAprendida[]; // Array de IDs de habilidades aprendidas
+  habilidadesEquipadas: HabilidadesEquipadas;
   logros: string[]; // Array de IDs de logros y medallas
   buildsGuardadas: {
     [claseId: string]: AttributeBuildPreset;

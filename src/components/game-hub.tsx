@@ -4,7 +4,7 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { BookHeart, ShoppingCart, HelpCircle, Map, UserCheck } from 'lucide-react';
+import { BookHeart, ShoppingCart, HelpCircle, Map, UserCheck, Swords } from 'lucide-react';
 import { Button } from './ui/button';
 
 export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
@@ -29,13 +29,13 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-                <Link href="/training/class-builder" passHref>
+                <Link href="/training/skill-academy" passHref>
                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
-                            <UserCheck className="size-16 text-primary mb-4" />
-                            <CardTitle className="text-3xl text-glow-primary">Banco de Clases</CardTitle>
+                            <Swords className="size-16 text-primary mb-4" />
+                            <CardTitle className="text-3xl text-glow-primary">Academia de Habilidades</CardTitle>
                             <CardDescription className="text-base">
-                                Experimenta con el cambio de clase y la asignación de atributos.
+                                Aprende, mejora y equipa habilidades para tu clase.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="flex-grow flex items-end justify-center">
