@@ -110,10 +110,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     // 1. Character and Battle State Logic
     useEffect(() => {
         if (user && !personaje) {
-            getPlayerData(user.uid).then(playerData => {
-                if (!playerData) {
-                    playerData = getCleanInitialPersonaje(user.uid, user.displayName);
-                }
+            const unsubscribe = getPlayerData(user.uid, (playerData) => {
+                const baseData = playerData || getCleanInitialPersonaje(user.uid, user.displayName);
                 
                 // Cargar personaje de simulación
                 try {
@@ -126,7 +124,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                     }
                 } catch (error) {
                     console.warn("Creando nueva máscara de personaje:", error);
-                    setPersonaje(getEmptyTrainingPersonaje(playerData));
+                    setPersonaje(getEmptyTrainingPersonaje(baseData));
                 }
 
                 // Cargar progreso de viaje
@@ -139,7 +137,13 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 }
 
                 setIsLoading(false);
+            }, () => {
+                // Si el jugador no existe en la DB
+                 const baseData = getCleanInitialPersonaje(user.uid, user.displayName);
+                 setPersonaje(getEmptyTrainingPersonaje(baseData));
+                 setIsLoading(false);
             });
+            return () => unsubscribe();
         }
     }, [user, initialView, activeZone, personaje]);
 
