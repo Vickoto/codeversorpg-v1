@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import Link from 'next/link';
@@ -29,6 +28,7 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+                {/* 
                 <Link href="/training/class-builder" passHref>
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
@@ -43,6 +43,7 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                         </CardContent>
                     </Card>
                 </Link>
+                */}
 
                  <Link href="/training/skill-academy" passHref>
                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
