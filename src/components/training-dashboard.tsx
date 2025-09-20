@@ -14,20 +14,25 @@ import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
-import { CODEX_NOVATO_PRUEBA } from '@/lib/data/test/codex_test';
+import { CODEX_NOVATO_PRUEBA, CODEX_GUERRERO_PRUEBA, CODEX_MAGO_PRUEBA } from '@/lib/data/test/codex_test';
+import { WARRIOR_SOUL } from '@/lib/data/test/personajes/warrior_soul';
+import { MAGE_SOUL } from '@/lib/data/test/personajes/mage_soul';
+
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
 import { SkillAcademy } from './skill-academy.prueba';
 
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/test/skills/novice_skills';
-import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
+import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/test/skills/warrior_skills';
 import { ALL_MAGE_TEST_SKILLS, MAGE_TEST_SKILL_CHOICES } from '@/lib/data/test/skills/mage_skills';
+import { GameHub } from './game-hub';
 
 
 // Mapa de Almas: Asocia un ID de Códex a los datos de una clase.
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
     [CODEX_NOVATO_PRUEBA.id]: NOVICE_SOUL,
-    // Aquí se añadirán las almas del Guerrero y Mago en el futuro.
+    [CODEX_GUERRERO_PRUEBA.id]: WARRIOR_SOUL,
+    [CODEX_MAGO_PRUEBA.id]: MAGE_SOUL,
 };
 
 // Mapa de Grimorios de Elecciones
@@ -44,8 +49,9 @@ const ALL_SKILLS_MAP: Record<string, Habilidad[]> = {
     'mage': ALL_MAGE_TEST_SKILLS,
 };
 
-export function TrainingDashboard({ view: initialView }: { 
-    view: 'class-builder' | 'skill-academy' | 'equipment' | 'inventory' | 'battle' | 'travel' | 'shop-test' | 'crafting-test', 
+export function TrainingDashboard({ view: initialView, activeZone }: { 
+    view: 'class-builder' | 'skill-academy' | 'equipment' | 'inventory' | 'battle' | 'travel' | 'shop-test' | 'crafting-test',
+    activeZone?: any;
 }) {
     const { user } = useAuth();
     const { notify } = useNotification();
@@ -80,6 +86,10 @@ export function TrainingDashboard({ view: initialView }: {
 
         setPersonaje(currentMannequin => {
             if (!currentMannequin) return null;
+            
+            // Salva las builds guardadas antes de cambiar de clase
+            const savedBuilds = currentMannequin.buildsGuardadas;
+
             const possessedMannequin = {
                 ...JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT)),
                 ...soulData,
@@ -89,6 +99,8 @@ export function TrainingDashboard({ view: initialView }: {
                 apodo: currentMannequin.apodo,
                 avatarUrl: soulData.avatarUrl || currentMannequin.avatarUrl,
                 imageHint: soulData.imageHint || currentMannequin.imageHint,
+                 // Restaura las builds guardadas
+                buildsGuardadas: savedBuilds,
             };
             
             const { stats } = recalculateStats(possessedMannequin as Personaje);
@@ -142,8 +154,9 @@ export function TrainingDashboard({ view: initialView }: {
             if(skillInfo.tipo === 'Pasiva') {
                 p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.map(h => h.habilidadId === skillId ? { ...h, nivelMaestria: h.nivelMaestria + 1 } : h);
             }
-
-            notify({ title: 'Habilidad Mejorada', description: `${skillInfo.nombre} ha subido de nivel.` });
+            
+            const remainingPoints = p_copy.job.puntosJob;
+            notify({ title: 'Habilidad Mejorada', description: `${skillInfo.nombre} ha subido de nivel. Te quedan ${remainingPoints} PJ.` });
             return p_copy;
         });
     }, [updatePersonajeState, notify]);
@@ -164,7 +177,8 @@ export function TrainingDashboard({ view: initialView }: {
                 p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.map(h => h.habilidadId === skillId ? { ...h, nivelMaestria: h.nivelMaestria - 1 } : h);
             }
             
-            notify({ title: 'Mejora Revertida', description: `Has recuperado ${refund} PJ.` });
+            const remainingPoints = p_copy.job.puntosJob;
+            notify({ title: 'Mejora Revertida', description: `Has recuperado ${refund} PJ. Ahora tienes ${remainingPoints} PJ.` });
             return p_copy;
         })
     }, [updatePersonajeState, notify]);
@@ -188,7 +202,8 @@ export function TrainingDashboard({ view: initialView }: {
                 p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter(h => h.habilidadId !== skillId);
             }
             
-            notify({ title: 'Habilidad Olvidada', description: `Has olvidado ${skillInfo.nombre} y recuperado ${refund} PJ.` });
+            const remainingPoints = p_copy.job.puntosJob;
+            notify({ title: 'Habilidad Olvidada', description: `Has olvidado ${skillInfo.nombre} y recuperado ${refund} PJ. Ahora tienes ${remainingPoints} PJ.` });
             return p_copy;
         });
     }, [updatePersonajeState, notify]);
@@ -244,6 +259,8 @@ export function TrainingDashboard({ view: initialView }: {
                     onEquipSkill={handleEquipSkill}
                     onUnequipSkill={handleUnequipSkill}
                 />
+            case 'hub':
+                 return <GameHub onOpenGuide={() => {}} />;
             default:
                 return (
                     <div className="text-center">
