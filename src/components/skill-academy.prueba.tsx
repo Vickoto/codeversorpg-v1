@@ -155,8 +155,8 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onForget, onDowngrade }: {
     onForget: (skillId: string, choiceLevel: number) => void;
 }) => {
     const isNovice = personaje.clase === 'Novato';
-    const SKILL_CHOICES = isNovice ? NOVICE_SKILL_CHOICES : WARRIOR_SKILL_CHOICES;
-    const ALL_SKILLS_FOR_CLASS = isNovice ? ALL_NOVICE_SKILLS : ALL_WARRIOR_SKILLS;
+    const SKILL_CHOICES = isNovice ? NOVICE_SKILL_CHOICES : (WARRIOR_SKILL_CHOICES || {});
+    const ALL_SKILLS_FOR_CLASS = isNovice ? ALL_NOVICE_SKILLS : (ALL_WARRIOR_SKILLS || []);
 
     const learnedSkillIds = new Set(personaje.habilidadesAprendidas.map(h => h.habilidadId));
 
