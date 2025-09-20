@@ -257,11 +257,17 @@ export function BattleArena({
                         </Link>
                     </div>
                 ) : showRestartButton ? (
-                    <div className='w-full grid grid-cols-1 gap-2'>
+                    <div className='w-full grid grid-cols-1 md:grid-cols-2 gap-2'>
                          <Button onClick={() => { setShowRestartButton(false); handleRestartBattle(); }} className="w-full">
                             <RotateCw className="mr-2"/>
                             Intentarlo de Nuevo
                         </Button>
+                        <Link href="/prologue" passHref>
+                            <Button variant="outline" className='w-full'>
+                                <ArrowLeft className="mr-2"/>
+                                Volver al Prólogo
+                            </Button>
+                        </Link>
                     </div>
                 ) : (
                     <div className='w-full grid grid-cols-2 gap-2'>
