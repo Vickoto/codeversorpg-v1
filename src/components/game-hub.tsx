@@ -11,10 +11,10 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
     return (
         <div className="relative w-full">
             <div className="absolute top-0 right-0 -mt-12 flex gap-2">
-                 <Link href="/" passHref>
+                 <Link href="/training" passHref>
                     <Button variant="outline">
                         <Map className="mr-2" />
-                        Mapa del Mundo
+                        Mapa del Mundo (Sim)
                     </Button>
                 </Link>
                 <Button variant="outline" onClick={onOpenGuide}>
