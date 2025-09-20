@@ -4,15 +4,19 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Lock, Map, PlayCircle, Key } from 'lucide-react';
+import { Lock, Map, PlayCircle, Key, Hammer, Gift } from 'lucide-react';
 import Link from 'next/link';
 import type { Personaje, InventoryItem } from '@/lib/types';
 import { useAuth } from '@/components/auth-provider';
 import { getPlayerData, updatePlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
-import { LoginPage } from '@/components/login-page';
+import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { useNotification } from '@/hooks/useNotification';
 import { LOGROS } from '@/lib/data/logros/logros';
+import { QuestTurnInDialog } from '@/components/quest-turn-in-dialog';
+import { Separator } from '@/components/ui/separator';
+import { FRAGMENTO_MEDALLA_CAMPO, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_MONTANA, CORAZON_DEL_COMPILADOR } from '@/lib/data/items';
+
 
 const chapters = [
   {
@@ -39,31 +43,38 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
   const { user } = useAuth();
   const [personaje, setPersonaje] = useState<Personaje | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const { notify } = useNotification();
+
+  const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
+    setPersonaje(updater);
+  }, []);
+
+  const { handleUnlockChapter, handleTurnInQuestItems } = useInventoryLogic(updatePersonajeCallback);
   
-  const handleUnlockChapter = useCallback((keyId: string, achievementId: string) => {
-    setPersonaje(p => {
-      if (!p) return null;
+  const handleAddTestItems = useCallback(() => {
+    updatePersonajeCallback(p => {
+        if (!p) return null;
+        let p_copy = JSON.parse(JSON.stringify(p));
 
-      const keyItem = p.inventario.objetosClave.find(item => item.id === keyId);
+        const testItems: InventoryItem[] = [
+            FRAGMENTO_MEDALLA_CAMPO,
+            FRAGMENTO_MEDALLA_BOSQUE,
+            FRAGMENTO_MEDALLA_CUEVA,
+            FRAGMENTO_MEDALLA_MONTANA,
+            CORAZON_DEL_COMPILADOR,
+        ];
 
-      if (!keyItem) {
-        notify({ variant: 'destructive', title: 'Llave Requerida', description: 'No posees la llave para abrir este camino.' });
-        return p;
-      }
-      
-      const p_copy = JSON.parse(JSON.stringify(p));
-      p_copy.inventario.objetosClave = p_copy.inventario.objetosClave.filter((item: InventoryItem) => item.id !== keyId);
-      
-      if (!p_copy.logros.includes(achievementId)) {
-          p_copy.logros.push(achievementId);
-      }
-      
-      notify({ title: "¡Camino Desbloqueado!", description: "La llave ha sido consumida y un nuevo capítulo de tu aventura comienza." });
-      
-      return p_copy;
+        for (const testItem of testItems) {
+             const itemCopy = { ...JSON.parse(JSON.stringify(testItem)), cantidad: 1 };
+             const existingItem = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === itemCopy.id);
+             if (!existingItem) {
+                 p_copy.inventario.objetosClave.push(itemCopy);
+             }
+        }
+        
+        return p_copy;
     });
-  }, [notify]);
+  }, [updatePersonajeCallback]);
+
 
   useEffect(() => {
     if (user) {
@@ -74,7 +85,6 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
           if (savedTrainingData) {
             setPersonaje(JSON.parse(savedTrainingData));
           } else {
-            // Si no hay datos de simulación, cargamos los reales como base para crear una máscara
             getPlayerData(user.uid, (baseData) => {
                const clean = getCleanInitialPersonaje(user.uid, baseData?.nombre || user.displayName);
                setPersonaje(clean);
@@ -91,7 +101,6 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
         const unsubscribe = getPlayerData(user.uid, setPersonaje, () => {
             const clean = getCleanInitialPersonaje(user.uid, user.displayName);
             setPersonaje(clean);
-            setIsLoading(false);
         });
         setIsLoading(false);
         return () => unsubscribe();
@@ -142,7 +151,7 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
 
       <div className="space-y-8">
         {chapters.map(chapter => {
-          const isChapterUnlocked = isTrainingMode || !chapter.unlockAchievement || personaje.logros.includes(chapter.unlockAchievement);
+          const isChapterUnlocked = isTrainingMode || (chapter.unlockAchievement && personaje.logros.includes(chapter.unlockAchievement));
           const hasKey = chapter.requiredKeyId && personaje.inventario.objetosClave.some(item => item.id === chapter.requiredKeyId);
 
           const renderButton = () => {
@@ -190,6 +199,25 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
           );
         })}
       </div>
+      
+      <Separator className="my-12 bg-white/20"/>
+      
+      <div className="mt-8">
+          <div className="text-center mb-8">
+            <h2 className="text-4xl font-bold text-glow-primary tracking-wider flex items-center justify-center gap-4">
+                <Hammer /> Forja del Nexo
+            </h2>
+            <p className="text-lg text-muted-foreground mt-2">Forja aquí los artefactos para desbloquear nuevos caminos.</p>
+          </div>
+          <div className="max-w-2xl mx-auto">
+            <QuestTurnInDialog 
+                personaje={personaje}
+                onTurnIn={handleTurnInQuestItems}
+                onAddTestItems={handleAddTestItems}
+                isTrainingMode={isTrainingMode}
+            />
+          </div>
+      </div>
     </div>
   );
 }
@@ -207,7 +235,7 @@ export default function Home() {
   }
 
   return (
-    <main className="flex-grow flex flex-col items-center justify-center">
+    <main className="flex-grow flex flex-col items-center justify-center p-4">
       {user ? <WorldMap /> : <LoginPage />}
     </main>
   );

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState } from 'react';
@@ -8,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription }
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
-import { ArrowLeft, CheckCircle, Hammer, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Hammer, XCircle, Gift } from 'lucide-react';
 import { CAPTAIN_VALERIUS as npc } from '@/lib/data/npcs/capital/valerius';
 import { 
     FRAGMENTO_MEDALLA_CAMPO,
@@ -22,6 +21,7 @@ import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { Badge } from './ui/badge';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Bot } from 'lucide-react';
+import { useNotification } from '@/hooks/useNotification';
 
 const requiredItems: InventoryItem[] = [
     { ...FRAGMENTO_MEDALLA_CAMPO, cantidad: 1 },
@@ -41,7 +41,7 @@ type QuestTurnInDialogProps = {
 };
 
 export function QuestTurnInDialog({ personaje, onTurnIn, onAddTestItems, isTrainingMode = false }: QuestTurnInDialogProps) {
-    const { toast } = useToast();
+    const { notify } = useNotification();
 
     const checkHasMaterials = () => {
         return requiredItems.every(reqItem => {
@@ -55,7 +55,7 @@ export function QuestTurnInDialog({ personaje, onTurnIn, onAddTestItems, isTrain
         if (hasMaterials) {
             onTurnIn(requiredItems, rewardItem);
         } else {
-            toast({
+            notify({
                 variant: 'destructive',
                 title: 'Materiales Insuficientes',
                 description: 'No tienes todos los componentes para la forja.',
@@ -64,7 +64,7 @@ export function QuestTurnInDialog({ personaje, onTurnIn, onAddTestItems, isTrain
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto">
+        <div className="w-full">
              {isTrainingMode && (
                 <Alert className="mb-4 border-primary/50 bg-primary/10">
                     <Bot className="h-4 w-4" />
@@ -116,7 +116,10 @@ export function QuestTurnInDialog({ personaje, onTurnIn, onAddTestItems, isTrain
                         Forjar la Llave del Capítulo 1
                     </Button>
                     {isTrainingMode && (
-                         <Button onClick={onAddTestItems} variant="secondary">Añadir Materiales de Prueba</Button>
+                         <Button onClick={onAddTestItems} variant="secondary">
+                            <Gift className='mr-2'/>
+                            Añadir Materiales de Prueba
+                         </Button>
                     )}
                 </CardFooter>
             </Card>
