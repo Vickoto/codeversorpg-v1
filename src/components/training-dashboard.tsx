@@ -19,6 +19,8 @@ import { CODEX_GUERRERO_PRUEBA, CODEX_MAGO_PRUEBA } from '@/lib/data/test/codex_
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
 import { SkillAcademy } from './skill-academy.prueba';
+
+// Importación de todos los conjuntos de habilidades de prueba
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
 import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
 import { ALL_MAGE_TEST_SKILLS, MAGE_TEST_SKILL_CHOICES } from '@/lib/data/test/skills/mage_skills';
@@ -41,6 +43,20 @@ const getEmptyTrainingPersonaje = (): Personaje => {
     const noviceBlueprint = JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
     return noviceBlueprint;
 }
+
+// --- Mapas de Habilidades por Llave Primaria (jobId) ---
+const SKILL_CHOICE_MAP: Record<string, Record<number, Habilidad[]>> = {
+    'novice': NOVICE_SKILL_CHOICES,
+    'warrior': WARRIOR_SKILL_CHOICES,
+    'mage': MAGE_TEST_SKILL_CHOICES,
+};
+
+const ALL_SKILLS_MAP: Record<string, Habilidad[]> = {
+    'novice': ALL_NOVICE_SKILLS,
+    'warrior': ALL_WARRIOR_SKILLS,
+    'mage': ALL_MAGE_TEST_SKILLS,
+};
+
 
 export function TrainingDashboard({ view: initialView, activeZone }: { 
     view: 'class-builder' | 'equipment' | 'inventory' | 'battle' | 'travel' | 'shop-test' | 'crafting-test' | 'skill-academy', 
@@ -70,32 +86,27 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
     }, []);
     
      const handleClassChange = useCallback((newClassCodex: EquipmentItem) => {
-        let newClassName: string;
         let newBlueprint: Personaje;
 
         switch (newClassCodex.id) {
             case CODEX_GUERRERO_PRUEBA.id:
-                newClassName = 'Guerrero';
                 newBlueprint = JSON.parse(JSON.stringify(WARRIOR_TEST_BLUEPRINT));
                 break;
             case CODEX_MAGO_PRUEBA.id:
-                newClassName = 'Mago';
                 newBlueprint = JSON.parse(JSON.stringify(MAGE_TEST_BLUEPRINT));
                 break;
             default:
-                newClassName = 'Novato';
                 newBlueprint = JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
                 break;
         }
 
-        // Transferencia de la memoria de builds
         setPersonaje(p => {
-            if (!p) return newBlueprint; // Si no hay personaje anterior, carga el plano limpio
-            newBlueprint.buildsGuardadas = p.buildsGuardadas; // Hereda la biblioteca de builds
+            if (!p) return newBlueprint; 
+            newBlueprint.buildsGuardadas = p.buildsGuardadas; 
             return newBlueprint;
         });
 
-        notify({ title: `Clase Cambiada`, description: `Has cambiado al plano de ${newClassName}.` });
+        notify({ title: `Clase Cambiada`, description: `Has cambiado al plano de ${newBlueprint.clase}.` });
     }, [notify, setPersonaje]);
 
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
@@ -165,12 +176,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         updatePersonajeState(p => {
             if (!p) return p;
             
-            let SKILL_CHOICES: Record<number, Habilidad[]>;
-            switch(p.clase) {
-                case 'Guerrero': SKILL_CHOICES = WARRIOR_SKILL_CHOICES; break;
-                case 'Mago': SKILL_CHOICES = MAGE_TEST_SKILL_CHOICES; break;
-                default: SKILL_CHOICES = NOVICE_SKILL_CHOICES;
-            }
+            const SKILL_CHOICES = SKILL_CHOICE_MAP[p.job.jobId];
+            if (!SKILL_CHOICES) return p;
 
             const choicesForLevel = SKILL_CHOICES[choiceLevel] || [];
             const hasLearnedFromChoice = choicesForLevel.some(c => p.habilidadesAprendidas.some(h => h.habilidadId === c.id));
@@ -201,12 +208,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         updatePersonajeState(p => {
             if (!p) return p;
 
-            let ALL_SKILLS: Habilidad[];
-            switch(p.clase) {
-                case 'Guerrero': ALL_SKILLS = ALL_WARRIOR_SKILLS; break;
-                case 'Mago': ALL_SKILLS = ALL_MAGE_TEST_SKILLS; break;
-                default: ALL_SKILLS = ALL_NOVICE_SKILLS;
-            }
+            const ALL_SKILLS = ALL_SKILLS_MAP[p.job.jobId];
+            if (!ALL_SKILLS) return p;
 
             const skillInfo = ALL_SKILLS.find(s => s.id === skillId);
             const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
@@ -218,7 +221,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
                 notify({ variant: 'destructive', title: 'Puntos Insuficientes', description: `Necesitas ${cost} PJ para mejorar esta habilidad.` });
                 return p;
             }
-            if (learnedSkill.nivelMaestria >= skillInfo.maestria.efectosPorNivel.valor!.length) {
+            if (skillInfo.maestria.efectosPorNivel.valor && learnedSkill.nivelMaestria >= skillInfo.maestria.efectosPorNivel.valor.length) {
                 notify({ variant: 'destructive', title: 'Nivel Máximo', description: 'Esta habilidad ya ha alcanzado su máximo nivel de maestría.' });
                 return p;
             }
@@ -235,12 +238,9 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         updatePersonajeState(p => {
             if (!p) return null;
 
-            let ALL_SKILLS: Habilidad[];
-            switch(p.clase) {
-                case 'Guerrero': ALL_SKILLS = ALL_WARRIOR_SKILLS; break;
-                case 'Mago': ALL_SKILLS = ALL_MAGE_TEST_SKILLS; break;
-                default: ALL_SKILLS = ALL_NOVICE_SKILLS;
-            }
+            const ALL_SKILLS = ALL_SKILLS_MAP[p.job.jobId];
+            if (!ALL_SKILLS) return p;
+
             const skillInfo = ALL_SKILLS.find(s => s.id === skillToEquip.habilidadId);
             if (!skillInfo || skillInfo.tipo === 'Pasiva') return p;
 
@@ -268,12 +268,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         updatePersonajeState(p => {
             if (!p || !p.habilidadesEquipadas[slotIndex]) return p;
 
-            let ALL_SKILLS: Habilidad[];
-            switch(p.clase) {
-                case 'Guerrero': ALL_SKILLS = ALL_WARRIOR_SKILLS; break;
-                case 'Mago': ALL_SKILLS = ALL_MAGE_TEST_SKILLS; break;
-                default: ALL_SKILLS = ALL_NOVICE_SKILLS;
-            }
+            const ALL_SKILLS = ALL_SKILLS_MAP[p.job.jobId];
+            if (!ALL_SKILLS) return p;
             
             const newEquipped = [...p.habilidadesEquipadas] as (HabilidadAprendida | null)[];
             const skillInfo = ALL_SKILLS.find(s => s.id === newEquipped[slotIndex]!.habilidadId);
@@ -292,18 +288,17 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             const skillToForget = p.habilidadesAprendidas.find(h => h.habilidadId === skillIdToForget);
             if (!skillToForget) return p;
 
-            let ALL_SKILLS: Habilidad[];
-            switch(p.clase) {
-                case 'Guerrero': ALL_SKILLS = ALL_WARRIOR_SKILLS; break;
-                case 'Mago': ALL_SKILLS = ALL_MAGE_TEST_SKILLS; break;
-                default: ALL_SKILLS = ALL_NOVICE_SKILLS;
-            }
+            const ALL_SKILLS = ALL_SKILLS_MAP[p.job.jobId];
+            if (!ALL_SKILLS) return p;
+
             const skillInfo = ALL_SKILLS.find(s => s.id === skillIdToForget);
             if (!skillInfo) return p;
             
             let pointsToRefund = 0;
-            for (let i = 0; i < skillToForget.nivelMaestria - 1; i++) {
-                pointsToRefund += skillInfo.maestria.costeMejora[i] || 0;
+            if (skillInfo.maestria.costeMejora) {
+                for (let i = 0; i < skillToForget.nivelMaestria - 1; i++) {
+                    pointsToRefund += skillInfo.maestria.costeMejora[i] || 0;
+                }
             }
 
             const newLearnedSkills = p.habilidadesAprendidas.filter(h => h.habilidadId !== skillIdToForget);
@@ -328,14 +323,11 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             const skillToDowngrade = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
             if (!skillToDowngrade || skillToDowngrade.nivelMaestria <= 1) return p;
 
-            let ALL_SKILLS: Habilidad[];
-            switch(p.clase) {
-                case 'Guerrero': ALL_SKILLS = ALL_WARRIOR_SKILLS; break;
-                case 'Mago': ALL_SKILLS = ALL_MAGE_TEST_SKILLS; break;
-                default: ALL_SKILLS = ALL_NOVICE_SKILLS;
-            }
+            const ALL_SKILLS = ALL_SKILLS_MAP[p.job.jobId];
+            if (!ALL_SKILLS) return p;
+
             const skillInfo = ALL_SKILLS.find(s => s.id === skillId);
-            if (!skillInfo) return p;
+            if (!skillInfo || !skillInfo.maestria.costeMejora) return p;
             
             const pointsToRefund = skillInfo.maestria.costeMejora[skillToDowngrade.nivelMaestria - 2];
             
