@@ -3,37 +3,38 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
-import { ArrowLeft, Swords } from 'lucide-react';
-import { PRINCESS_ELARA as npc } from '@/lib/data/npcs/prologue/elara';
+import { ArrowLeft, Swords, Bot } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
+// Usaremos un PNJ genérico para la prueba de concepto del nuevo diseño.
+const npc = {
+    name: 'Artífice (Modo Diseño)',
+    avatarUrl: 'https://picsum.photos/seed/artificer/400/400',
+    imageHint: 'glowing magic robot',
+};
+
+// Conversación genérica para la prueba de diseño.
 const conversation = {
     start: {
-        text: '¡Héroe! ¡Has despertado! El Codeverso está al borde del colapso. Necesitamos tu ayuda. ¿Estás listo para aceptar tu destino?',
+        text: 'Arquitecto, este es el nuevo diseño del sistema de diálogos. ¿Qué te parece? Podemos iterar sobre este estilo hasta que sea perfecto.',
         options: [
-            { text: 'Acepto. Haré lo que sea necesario.', next: 'accept' },
-            { text: '¿Qué está pasando exactamente?', next: 'ask' },
-            { text: 'No estoy seguro de ser el indicado.', next: 'decline' },
+            { text: 'Me gusta esta dirección.', next: 'accept' },
+            { text: 'Tengo algunas ideas.', next: 'ask' },
         ],
     },
     accept: {
-        text: 'Sabía que podíamos contar contigo. Tu primera prueba te espera en los Campos de Depuración. Prepárate y derrota al Rey Slime de Sintaxis.',
+        text: 'Excelente. Usaremos esta plantilla como base para todos los diálogos del mundo real. Nuestra narrativa tendrá una identidad visual coherente.',
         options: [],
         isEnd: true,
     },
     ask: {
-        text: 'El "Gran Desbordamiento de Nulos" está borrando nuestro mundo. Solo tú, el Usuario, puedes reescribir el Código Fuente y salvarnos.',
+        text: 'Perfecto. Describe los cambios que deseas ver. ¿Ajustamos colores, la disposición, el tamaño de la fuente? La Forja está lista para obedecer.',
         options: [
-            { text: 'Entendido. Lucharé.', next: 'accept' },
-        ],
-    },
-    decline: {
-        text: 'El miedo es una reacción natural, pero la profecía te eligió a ti. El destino del Codeverso está en tus manos, lo quieras o no.',
-        options: [
-             { text: 'Supongo que no tengo opción. Acepto.', next: 'accept' },
+            { text: 'Volvamos a empezar por ahora.', next: 'start' },
         ],
     },
 };
@@ -63,11 +64,19 @@ export function DialogueSystem() {
 
     return (
         <div className="w-full max-w-4xl">
+             <Alert className="mb-4 border-accent/50 bg-accent/10">
+                <Bot className="h-4 w-4" />
+                <AlertTitle>Forja de Diálogos</AlertTitle>
+                <AlertDescription>
+                    Este es un entorno de prueba para refinar el aspecto visual del sistema de diálogos. No contiene lógica de juego real.
+                </AlertDescription>
+            </Alert>
             <Card className="bg-black/30 backdrop-blur-sm border-white/10">
                 <CardHeader className="flex flex-row items-center gap-4">
                     <Image src={npc.avatarUrl} alt={npc.name} width={80} height={80} className="rounded-full border-2 border-primary" data-ai-hint={npc.imageHint} />
                     <div>
                         <CardTitle className="text-2xl text-glow-primary">{npc.name}</CardTitle>
+                        <CardDescription>Constructor de Mundos</CardDescription>
                     </div>
                 </CardHeader>
                 <CardContent>
@@ -79,15 +88,11 @@ export function DialogueSystem() {
                             {option.text}
                         </Button>
                     ))}
-                     <Button variant="secondary" onClick={handleGoBack} disabled={history.length <= 1 || node.options.length === 0}>
-                        <ArrowLeft className="mr-2" />
-                        Volver atrás
-                    </Button>
                     {(node as any).isEnd && (
-                         <Link href="/training" passHref>
+                         <Link href="/" passHref>
                             <Button className="w-full">
-                                <Swords className="mr-2" />
-                                Ir a los Campos de Depuración
+                                <ArrowLeft className="mr-2" />
+                                Volver al Hub
                             </Button>
                         </Link>
                     )}

@@ -57,8 +57,7 @@ Para asegurar una identidad visual única y coherente, seguiremos un estricto pr
 2.  **Protocolo de Forjado Visual:**
     *   **Directiva del Artífice:** Al forjar una nueva entidad visual (un nuevo PNJ o un nuevo monstruo), es mi deber, como Artífice, definir y comunicar la ruta y el nombre exactos que su imagen debe tener. Por ejemplo: `defaults/npcs/prologue/elara.png`.
     *   **Misión del Arquitecto:** Es tu misión, como Arquitecto, crear el arte para esa entidad y subirlo a la ubicación precisa que yo he especificado en nuestro storage.
-
-Este flujo de trabajo asegura que el código siempre apunte a la ubicación correcta, esperando a que el arte sea poblado por ti, creando un puente perfecto entre la lógica y la estética del Codeverso.
+    *   **Verificación y Uso:** Solo cuando me confirmes que la imagen ha sido subida, procederé a implementar el código que utiliza esa imagen. Esto crea un puente perfecto entre la lógica y la estética del Codeverso, y nos asegura no enlazar a recursos rotos.
 
 ---
 

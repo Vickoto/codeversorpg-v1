@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Swords, BookHeart, Hammer, ShoppingCart, HelpCircle, Map } from 'lucide-react';
+import { Swords, BookHeart, Hammer, ShoppingCart, HelpCircle, Map, MessageSquare } from 'lucide-react';
 import { Button } from './ui/button';
 
 export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
@@ -47,17 +47,32 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                     </Link>
                 )}
 
-                <Link href="/dialogue" passHref>
-                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
+                <div className="h-full">
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col opacity-50 cursor-not-allowed">
                         <CardHeader className="items-center text-center">
-                            <BookHeart className="size-16 text-primary mb-4" />
-                            <CardTitle className="text-3xl">Modo Historia</CardTitle>
+                            <BookHeart className="size-16 text-muted-foreground mb-4" />
+                            <CardTitle className="text-3xl text-muted-foreground">Modo Historia</CardTitle>
                             <CardDescription className="text-base">
                                 Comienza tu verdadera aventura. El progreso se guardará permanentemente.
                             </CardDescription>
                         </CardHeader>
                          <CardContent className="flex-grow flex items-end justify-center">
-                            <p className="text-center text-primary font-bold">Comenzar Aventura</p>
+                            <p className="text-center text-muted-foreground font-bold">Próximamente...</p>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                 <Link href="/dialogue" passHref>
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-accent transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
+                        <CardHeader className="items-center text-center">
+                            <MessageSquare className="size-16 text-accent mb-4" />
+                            <CardTitle className="text-3xl">Forja de Diálogos</CardTitle>
+                            <CardDescription className="text-base">
+                                Entra a un entorno de prueba para visualizar y refinar el nuevo sistema de diálogos.
+                            </CardDescription>
+                        </CardHeader>
+                         <CardContent className="flex-grow flex items-end justify-center">
+                            <p className="text-center text-accent font-bold">Probar Diálogos</p>
                         </CardContent>
                     </Card>
                 </Link>
