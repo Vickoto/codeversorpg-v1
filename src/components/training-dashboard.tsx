@@ -34,7 +34,7 @@ import { ClassBuilder } from './class-builder';
 
 export const getBaseAttributesForClass = (className: string): Personaje['atributos'] => {
     switch (className.toLowerCase()) {
-        case 'guerrero': return { fuerza: 15, vitalidad: 12, agilidad: 6, destreza: 7, inteligencia: 3, constitucion: 10, suerte: 2 };
+        case 'guerrero': return { fuerza: 15, vitalidad: 12, agilidad: 8, destreza: 7, inteligencia: 3, constitucion: 10, suerte: 5 };
         case 'novato': return { fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5 };
         // Agrega aquí los stats base para otras clases
         default: return { fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5 };
@@ -184,12 +184,12 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             if (!p) return null;
             
             const selectedCodex = ALL_CODEX.find(c => c.id === codexId);
-            if (!selectedCodex) return p;
+            if (!selectedCodex || p.equipo.codex?.id === codexId) return p;
 
             let p_copy = JSON.parse(JSON.stringify(p));
-            p_copy.equipo.codex = selectedCodex;
             const newClassName = selectedCodex.class === 'any' ? 'Novato' : selectedCodex.class;
             
+            // Si la clase es diferente, aplicamos el ritual de re-especialización
             if (p_copy.clase !== newClassName) {
                 const oldBaseAttributes = getBaseAttributesForClass(p_copy.clase);
                 let refundedPoints = 0;
@@ -197,14 +197,18 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                     refundedPoints += (p_copy.atributos[attr] - oldBaseAttributes[attr]);
                 }
                 
-                p_copy.clase = newClassName;
-                p_copy.atributos = getBaseAttributesForClass(newClassName);
+                // Reembolsar puntos y resetear atributos
                 p_copy.job.puntosJob += refundedPoints;
+                p_copy.atributos = getBaseAttributesForClass(newClassName);
+                p_copy.clase = newClassName;
+                p_copy.equipo.codex = selectedCodex;
 
                 notify({
                     title: `Clase Cambiada a ${newClassName}`,
                     description: `Tus atributos han sido reseteados y ${refundedPoints} puntos de Job han sido devueltos.`
                 });
+            } else {
+                 p_copy.equipo.codex = selectedCodex;
             }
             
             return p_copy;
@@ -287,9 +291,9 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             }
             
             const totalPointsAvailable = p_copy.job.puntosJob + pointsSpent;
-
-            if (totalPointsAvailable === expectedTotalPoints && p_copy.job.puntosJob === expectedTotalPoints) {
-                 notify({title: "Puntos ya reiniciados", description: "Ya tienes todos los puntos de Job que te corresponden."});
+            
+            if (p_copy.job.puntosJob === expectedTotalPoints) {
+                 notify({title: "Puntos ya reiniciados", description: `Ya tienes ${expectedTotalPoints} puntos de Job, que es el total para tu nivel.`});
                  return p;
             }
 
@@ -735,5 +739,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
         </>
     );
 }
+
+    
 
     
