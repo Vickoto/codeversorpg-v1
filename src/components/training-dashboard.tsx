@@ -44,24 +44,25 @@ export const getBaseAttributesForClass = (className: string): Personaje['atribut
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const clean = getCleanInitialPersonaje(basePersonaje.userId, `[MÁSCARA] ${basePersonaje.nombre}`);
     
-    const puntosPorNivel = 5;
     const nivelDePrueba = 10;
+    const puntosPorNivel = 5;
     const puntosDisponiblesDePrueba = (nivelDePrueba - 1) * puntosPorNivel;
 
     clean.clase = 'Novato'; // Asegurarse que empieza como novato
     clean.equipo.codex = JSON.parse(JSON.stringify(CODEX_DEL_NOVATO));
+    clean.nivel = nivelDePrueba;
+    clean.puntosDisponibles = puntosDisponiblesDePrueba;
 
     const trainingConsumables = [{ ...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10 }];
+    const allCodexCopy = JSON.parse(JSON.stringify(ALL_CODEX.filter(c => c.id !== CODEX_DEL_NOVATO.id)));
     
     clean.inventario.equipamiento = [];
     clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(BERSERKER_PRACTICE_SET)));
     clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(ARCANE_PRACTICE_SET)));
-    clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(ALL_CODEX)));
+    clean.inventario.equipamiento.push(...allCodexCopy);
 
     return {
         ...clean,
-        nivel: nivelDePrueba,
-        puntosDisponibles: puntosDisponiblesDePrueba,
         job: { ...clean.job, nivelJob: 1, puntosJob: 0, xpJob: 0, xpSiguienteNivelJob: 100 },
         avatarUrl: basePersonaje.avatarUrl,
         imageHint: basePersonaje.imageHint,
@@ -189,22 +190,30 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             if (!p) return null;
 
             let p_copy = JSON.parse(JSON.stringify(p));
-
+            
+            // Devolver el codex actual al inventario si existe
             if (p_copy.equipo.codex) {
                 p_copy.inventario.equipamiento.push(p_copy.equipo.codex);
             }
-
+            
+            // Equipar nuevo codex y sacarlo del inventario
             p_copy.equipo.codex = newClassCodex;
             p_copy.inventario.equipamiento = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== newClassCodex.id);
-
+            
+            // Resetear clase y atributos
             const newClassName = newClassCodex.class === 'any' ? 'Novato' : newClassCodex.class;
             p_copy.clase = newClassName;
             p_copy.atributos = getBaseAttributesForClass(newClassName);
             
+            // Reembolsar puntos de atributo
+            const puntosGastados = Object.values(p.atributos).reduce((sum, val) => sum + val, 0) - Object.values(getBaseAttributesForClass(p.clase)).reduce((sum, val) => sum + val, 0);
+            p_copy.puntosDisponibles = p.puntosDisponibles + puntosGastados;
+            
+            // La lógica correcta: Reset a base y devolver *todos* los puntos de nivel.
             const puntosDeNivel = (p_copy.nivel - 1) * 5;
             p_copy.puntosDisponibles = puntosDeNivel;
 
-            notify({ title: `Clase Cambiada a ${newClassName}`, description: "Tus atributos base han sido reestablecidos." });
+            notify({ title: `Clase Cambiada a ${newClassName}`, description: "Tus atributos base han sido reestablecidos y los puntos devueltos." });
 
             const { stats } = recalculateStats(p_copy);
             p_copy.statsDerivadas = stats;
@@ -713,3 +722,5 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
         </>
     );
 }
+
+    
