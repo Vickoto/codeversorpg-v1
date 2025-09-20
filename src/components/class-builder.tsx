@@ -1,14 +1,15 @@
 
+
 'use client';
 
 import { useState } from 'react';
 import type { Personaje } from '@/lib/types';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { ALL_CODEX, CODEX_DEL_NOVATO } from '@/lib/data/items/equipment';
 import { PlayerStatusCard } from './player-status-card';
-import { HardDrive, Download, ArrowLeft, PlusCircle } from 'lucide-react';
+import { HardDrive, Download, ArrowLeft, PlusCircle, RotateCcw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Separator } from './ui/separator';
 
@@ -16,12 +17,17 @@ const atributosCanónicos: (keyof Personaje['atributos'])[] = [
     'fuerza', 'agilidad', 'destreza', 'inteligencia', 'vitalidad', 'constitucion', 'suerte'
 ];
 
-const AttributeManager = ({ personaje, onAttributeIncrease }: { personaje: Personaje, onAttributeIncrease: (attr: keyof Personaje['atributos']) => void }) => {
+const AttributeManager = ({ personaje, onAttributeIncrease, onResetAttributes }: { personaje: Personaje, onAttributeIncrease: (attr: keyof Personaje['atributos']) => void, onResetAttributes: () => void }) => {
     return (
         <div className="space-y-3">
             <div className="flex justify-between items-center">
                 <h4 className="text-lg font-semibold">Atributos Primarios</h4>
-                <span className="text-sm font-bold text-primary">Puntos: {personaje.puntosDisponibles}</span>
+                <div className='flex items-center gap-2'>
+                    <Button variant="outline" size="sm" onClick={onResetAttributes}>
+                        <RotateCcw className="mr-2 size-3"/> Resetear
+                    </Button>
+                    <span className="text-sm font-bold text-primary">Puntos Job: {personaje.job.puntosJob}</span>
+                </div>
             </div>
              {atributosCanónicos.map((attr) => (
                 <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-secondary/30">
@@ -33,7 +39,7 @@ const AttributeManager = ({ personaje, onAttributeIncrease }: { personaje: Perso
                         <Button 
                             size="icon" 
                             className="size-7" 
-                            disabled={personaje.puntosDisponibles === 0}
+                            disabled={personaje.job.puntosJob === 0}
                             onClick={() => onAttributeIncrease(attr)}
                         >
                             <PlusCircle className="size-4" />
@@ -52,6 +58,7 @@ type ClassBuilderProps = {
     handleSaveBuild: () => void;
     handleLoadBuild: () => void;
     handleAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
+    handleResetAttributes: () => void;
 };
 
 export function ClassBuilder({ 
@@ -60,6 +67,7 @@ export function ClassBuilder({
     handleSaveBuild,
     handleLoadBuild,
     handleAttributeIncrease,
+    handleResetAttributes,
 }: ClassBuilderProps) {
     const router = useRouter();
     const [selectedCodexId, setSelectedCodexId] = useState<string>(personaje.equipo.codex?.id || CODEX_DEL_NOVATO.id);
@@ -131,7 +139,7 @@ export function ClassBuilder({
                 </div>
                 
                 {/* Columna 2: Atributos */}
-                <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} />
+                <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} />
 
                 {/* Columna 3: Status */}
                 <div className="space-y-4">
@@ -139,6 +147,9 @@ export function ClassBuilder({
                      <PlayerStatusCard personaje={personaje} />
                 </div>
             </CardContent>
+             <CardFooter>
+                <p className="text-xs text-muted-foreground">Este es un entorno de simulación. Los cambios no afectarán a tu personaje principal.</p>
+            </CardFooter>
         </Card>
     );
 }
