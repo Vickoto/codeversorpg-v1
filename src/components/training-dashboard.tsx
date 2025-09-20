@@ -1,6 +1,6 @@
 /**
- * @fileOverview Orquestador de Simulación 7.0: La Academia Viviente.
- * Implementa la lógica completa para aprender, mejorar, olvidar y equipar habilidades.
+ * @fileOverview Orquestador de Simulación 8.0: El Guerrero Viviente.
+ * Implementa la lógica completa para el aprendizaje del guerrero.
  */
 
 'use client';

@@ -205,14 +205,19 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
                                              <Card key={skill.id} className="bg-background/40">
                                                 <CardHeader>
                                                     <CardTitle className="text-base flex justify-between items-start">
-                                                        <span>{skill.nombre}</span>
+                                                        <Tooltip>
+                                                            <TooltipTrigger asChild>
+                                                                <span className="flex items-center gap-2 cursor-help">{skill.nombre} {skill.tipo === 'Pasiva' ? <BrainCircuit className="text-accent"/>: <HelpCircle className="text-muted-foreground"/>}</span>
+                                                            </TooltipTrigger>
+                                                            <TooltipContent>
+                                                                <p className="max-w-xs">{skill.descripcion}</p>
+                                                            </TooltipContent>
+                                                        </Tooltip>
                                                         <div className="flex items-center gap-2 shrink-0">
                                                             {skill.costeMana && skill.costeMana > 0 && <Badge variant="outline" className="text-blue-400 border-blue-400/50">{skill.costeMana} Mana</Badge>}
                                                             {skill.costeEnergia && skill.costeEnergia > 0 && <Badge variant="outline" className="text-yellow-400 border-yellow-400/50">{skill.costeEnergia} Energía</Badge>}
-                                                            {skill.tipo === 'Pasiva' ? <BrainCircuit className="text-accent"/>: <HelpCircle className="text-muted-foreground"/>}
                                                         </div>
                                                     </CardTitle>
-                                                     <CardDescription className="text-xs h-10">{skill.descripcion}</CardDescription>
                                                 </CardHeader>
                                                 <CardContent>
                                                     {isLearned && skill.maestria.efectosPorNivel.valor && (
