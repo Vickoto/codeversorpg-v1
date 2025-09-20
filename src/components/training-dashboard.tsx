@@ -19,6 +19,8 @@ import { LOGROS } from '@/lib/data/logros/logros';
 import { NoviceGear, CODEX_DEL_GUERRERO, ALL_CODEX, CODEX_DEL_NOVATO, BERSERKER_PRACTICE_SET, ARCANE_PRACTICE_SET } from '@/lib/data/items/equipment';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
 import { HIERBA_COMUN, PIEL_LOBO, NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO, FRAGMENTO_MEDALLA_CAMPO, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_MONTANA, CORAZON_DEL_COMPILADOR } from '@/lib/data/items';
+import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters/prologue';
+
 
 import { Header } from './header';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
@@ -58,6 +60,7 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
         ...clean,
         nivel: nivelDePrueba,
         puntosDisponibles: puntosDisponiblesDePrueba,
+        job: { ...clean.job, nivelJob: 1, puntosJob: 0, xpJob: 0, xpSiguienteNivelJob: 100 },
         avatarUrl: basePersonaje.avatarUrl,
         imageHint: basePersonaje.imageHint,
         inventario: {
