@@ -13,6 +13,7 @@ import { NoviceGear } from '@/lib/data/items/equipment';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
 import { HIERBA_COMUN, PIEL_LOBO } from '@/lib/data/items/materials';
 import { useNotification } from './useNotification';
+import { LLAVE_CAPITULO_1 } from '@/lib/data/items';
 
 export function useInventoryLogic(
   updatePersonajeState: (updater: (p: Personaje | null) => Personaje | null) => void
@@ -281,6 +282,25 @@ export function useInventoryLogic(
       return p_copy;
     });
   }, [updatePersonajeState, notify]);
+  
+  const handleCheatGiveKey = useCallback(() => {
+    updatePersonajeState(p => {
+      if (!p) return null;
+      
+      const keyItem = p.inventario.objetosClave.find(item => item.id === LLAVE_CAPITULO_1.id);
+      if (keyItem) {
+        notify({ title: 'Llave ya en posesión', description: 'Ya tienes la Llave del Capítulo 1 en tus objetos clave.' });
+        return p;
+      }
+
+      const p_copy = JSON.parse(JSON.stringify(p));
+      p_copy.inventario.objetosClave.push(JSON.parse(JSON.stringify(LLAVE_CAPITULO_1)));
+      
+      notify({ title: '¡Poder del Arquitecto!', description: 'Has recibido la Llave del Capítulo 1.' });
+      
+      return p_copy;
+    });
+  }, [updatePersonajeState, notify]);
 
 
   return {
@@ -293,5 +313,6 @@ export function useInventoryLogic(
     handleTurnInQuestItems,
     handleUseItem,
     handleUnlockChapter,
+    handleCheatGiveKey,
   };
 }

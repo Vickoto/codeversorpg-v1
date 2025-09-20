@@ -13,10 +13,7 @@ import { Loader2 } from 'lucide-react';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { useNotification } from '@/hooks/useNotification';
 import { LOGROS } from '@/lib/data/logros/logros';
-import { QuestTurnInDialog } from '@/components/quest-turn-in-dialog';
 import { Separator } from '@/components/ui/separator';
-import { FRAGMENTO_MEDALLA_CAMPO, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_MONTANA, CORAZON_DEL_COMPILADOR } from '@/lib/data/items';
-
 
 const chapters = [
   {
@@ -49,36 +46,7 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
     setPersonaje(updater);
   }, []);
 
-  const { handleUnlockChapter, handleTurnInQuestItems } = useInventoryLogic(updatePersonajeCallback);
-  
-  const handleAddTestItems = useCallback(() => {
-    updatePersonajeCallback(p => {
-        if (!p) return null;
-        let p_copy = JSON.parse(JSON.stringify(p));
-
-        const testItems: InventoryItem[] = [
-            FRAGMENTO_MEDALLA_CAMPO,
-            FRAGMENTO_MEDALLA_BOSQUE,
-            FRAGMENTO_MEDALLA_CUEVA,
-            FRAGMENTO_MEDALLA_MONTANA,
-            CORAZON_DEL_COMPILADOR,
-        ];
-
-        for (const testItem of testItems) {
-             const itemCopy = { ...JSON.parse(JSON.stringify(testItem)), cantidad: 1 };
-             const existingItem = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === itemCopy.id);
-             if (!existingItem) {
-                 p_copy.inventario.objetosClave.push(itemCopy);
-             } else {
-                 existingItem.cantidad = 1;
-             }
-        }
-        
-        notify({ title: 'Materiales de Prueba Añadidos', description: 'Todos los componentes para la llave han sido añadidos.' });
-        return p_copy;
-    });
-  }, [updatePersonajeCallback, notify]);
-
+  const { handleUnlockChapter, handleCheatGiveKey } = useInventoryLogic(updatePersonajeCallback);
 
   useEffect(() => {
     if (user) {
@@ -206,24 +174,22 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
         })}
       </div>
       
-      <Separator className="my-12 bg-white/20"/>
-      
-      <div className="mt-8">
-          <div className="text-center mb-8">
-            <h2 className="text-4xl font-bold text-glow-primary tracking-wider flex items-center justify-center gap-4">
-                <Hammer /> Forja del Nexo
-            </h2>
-            <p className="text-lg text-muted-foreground mt-2">Forja aquí los artefactos para desbloquear nuevos caminos.</p>
-          </div>
-          <div className="max-w-2xl mx-auto">
-            <QuestTurnInDialog 
-                personaje={personaje}
-                onTurnIn={handleTurnInQuestItems}
-                onAddTestItems={handleAddTestItems}
-                isTrainingMode={isTrainingMode}
-            />
-          </div>
-      </div>
+      {isTrainingMode && (
+          <>
+            <Separator className="my-12 bg-white/20"/>
+            <div className="mt-8 text-center max-w-md mx-auto">
+                 <h2 className="text-2xl font-bold text-glow-primary tracking-wider flex items-center justify-center gap-4">
+                    <Hammer /> Herramientas del Arquitecto
+                </h2>
+                <p className="text-sm text-muted-foreground mt-2 mb-4">Usa estos botones para acelerar las pruebas en el modo de simulación.</p>
+                <Button onClick={handleCheatGiveKey}>
+                    <Gift className="mr-2"/>
+                    Obtener Llave del Capítulo 1 (Prueba)
+                </Button>
+            </div>
+          </>
+      )}
+
     </div>
   );
 }
