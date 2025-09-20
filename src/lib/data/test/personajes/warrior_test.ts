@@ -21,7 +21,7 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     nivel: 10,
     xp: 0,
     xpSiguienteNivel: 1200,
-    puntosDisponibles: 9, // Nivel 10 otorga (10 - 1) * 1 = 9 puntos para gastar.
+    puntosDisponibles: 10, // 1 punto por nivel
     codex: 10000,
     job: { jobId: 'warrior', nombreJob: 'Guerrero', nivelJob: 1, xpJob: 0, xpSiguienteNivelJob: 50, puntosJob: 0 },
     atributos: baseAttributes,
