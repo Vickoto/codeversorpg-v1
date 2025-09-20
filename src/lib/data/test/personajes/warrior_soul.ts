@@ -22,13 +22,13 @@ export const WARRIOR_SOUL: Partial<Personaje> = {
         puntosJob: 22,
     },
     atributos: {
-        fuerza: 20, // Atributo principal
+        fuerza: 22,
         agilidad: 10,
-        destreza: 8,
+        destreza: 12,
         inteligencia: 5,
-        vitalidad: 18, // Atributo principal
-        constitucion: 12,
-        suerte: 7,
+        vitalidad: 18,
+        constitucion: 15,
+        suerte: 8,
     },
     equipo: {
         cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null,

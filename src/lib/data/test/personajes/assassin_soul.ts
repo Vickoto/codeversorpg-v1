@@ -22,13 +22,13 @@ export const ASSASSIN_SOUL: Partial<Personaje> = {
         puntosJob: 22,
     },
     atributos: {
-        fuerza: 18, // Atributo secundario
-        agilidad: 20, // Atributo principal
-        destreza: 15,
+        fuerza: 18,
+        agilidad: 22,
+        destreza: 16,
         inteligencia: 5,
         vitalidad: 10,
-        constitucion: 8,
-        suerte: 14,
+        constitucion: 7,
+        suerte: 12,
     },
     equipo: {
         cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null,

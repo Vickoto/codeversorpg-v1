@@ -22,13 +22,13 @@ export const PRIEST_SOUL: Partial<Personaje> = {
         puntosJob: 22,
     },
     atributos: {
-        fuerza: 6,
-        agilidad: 7,
-        destreza: 8,
-        inteligencia: 20, // Atributo principal
-        vitalidad: 18, // Atributo secundario
-        constitucion: 11,
-        suerte: 10,
+        fuerza: 7,
+        agilidad: 8,
+        destreza: 10,
+        inteligencia: 20,
+        vitalidad: 18,
+        constitucion: 12,
+        suerte: 15,
     },
     equipo: {
         cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null,

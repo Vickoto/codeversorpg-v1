@@ -22,13 +22,13 @@ export const RANGER_SOUL: Partial<Personaje> = {
         puntosJob: 22,
     },
     atributos: {
-        fuerza: 10,
-        agilidad: 20, // Atributo principal
-        destreza: 18, // Atributo principal
+        fuerza: 12,
+        agilidad: 22,
+        destreza: 18,
         inteligencia: 6,
         vitalidad: 12,
-        constitucion: 8,
-        suerte: 12,
+        constitucion: 10,
+        suerte: 10,
     },
     equipo: {
         cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null,

@@ -23,12 +23,12 @@ export const MAGE_SOUL: Partial<Personaje> = {
     },
     atributos: {
         fuerza: 5,
-        agilidad: 8,
+        agilidad: 10,
         destreza: 12,
-        inteligencia: 20, // Atributo principal
-        vitalidad: 8,
-        constitucion: 7,
-        suerte: 10,
+        inteligencia: 22,
+        vitalidad: 9,
+        constitucion: 8,
+        suerte: 14,
     },
     equipo: {
         cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null,
