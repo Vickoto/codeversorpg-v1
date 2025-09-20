@@ -41,6 +41,7 @@ const chapters = [
 
 export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean }) {
   const { user } = useAuth();
+  const { notify } = useNotification();
   const [personaje, setPersonaje] = useState<Personaje | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -73,9 +74,10 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
              }
         }
         
+        notify({ title: 'Materiales de Prueba Añadidos', description: 'Todos los componentes para la llave han sido añadidos.' });
         return p_copy;
     });
-  }, [updatePersonajeCallback]);
+  }, [updatePersonajeCallback, notify]);
 
 
   useEffect(() => {
