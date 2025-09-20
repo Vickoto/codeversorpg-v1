@@ -411,7 +411,11 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
 
     const handlePlayerAttack = useCallback(() => {
         if (!battleState.isPlayerTurn || !battleState.enemy || battleState.winner || !personaje) return;
-        const damage = 25;
+        
+        const minDamage = personaje.statsDerivadas.ataqueFisicoMin;
+        const maxDamage = personaje.statsDerivadas.ataqueFisicoMax;
+        const damage = Math.floor(Math.random() * (maxDamage - minDamage + 1)) + minDamage;
+
         const newEnemyHp = Math.max(0, battleState.enemy.hp - damage);
         addBattleLog(`> Atacas e infliges ${damage} de daño a ${battleState.enemy.name}.`);
 
