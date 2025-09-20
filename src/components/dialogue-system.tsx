@@ -71,32 +71,43 @@ export function DialogueSystem() {
                     Este es un entorno de prueba para refinar el aspecto visual del sistema de diálogos. No contiene lógica de juego real.
                 </AlertDescription>
             </Alert>
-            <Card className="bg-black/30 backdrop-blur-sm border-white/10">
-                <CardHeader className="flex flex-row items-center gap-4">
-                    <Image src={npc.avatarUrl} alt={npc.name} width={80} height={80} className="rounded-full border-2 border-primary" data-ai-hint={npc.imageHint} />
-                    <div>
-                        <CardTitle className="text-2xl text-glow-primary">{npc.name}</CardTitle>
-                        <CardDescription>Constructor de Mundos</CardDescription>
-                    </div>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-lg min-h-[100px]">{node.text}</p>
-                </CardContent>
-                <CardFooter className="flex flex-col items-stretch gap-2">
-                    {node.options.map((option, index) => (
-                        <Button key={index} variant="outline" onClick={() => handleOptionClick(option.next as ConversationNodeKey)}>
-                            {option.text}
-                        </Button>
-                    ))}
-                    {(node as any).isEnd && (
-                         <Link href="/" passHref>
-                            <Button className="w-full">
-                                <ArrowLeft className="mr-2" />
-                                Volver al Hub
+            <Card className="bg-black/30 border-white/10 overflow-hidden relative">
+                 <Image 
+                    src="https://picsum.photos/seed/dialoguebg/1024/600"
+                    alt="Tavern background"
+                    fill
+                    className="object-cover opacity-30"
+                    data-ai-hint="fantasy tavern"
+                />
+                <div className="relative z-10 flex flex-col h-full">
+                    <CardHeader className="flex flex-row items-center gap-4">
+                        <Image src={npc.avatarUrl} alt={npc.name} width={80} height={80} className="rounded-full border-2 border-primary" data-ai-hint={npc.imageHint} />
+                        <div>
+                            <CardTitle className="text-2xl text-glow-primary">{npc.name}</CardTitle>
+                            <CardDescription>Constructor de Mundos</CardDescription>
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="bg-black/50 backdrop-blur-sm p-4 rounded-lg border border-white/10">
+                            <p className="text-lg min-h-[100px]">{node.text}</p>
+                        </div>
+                    </CardContent>
+                    <CardFooter className="flex flex-col items-stretch gap-2 mt-auto">
+                        {node.options.map((option, index) => (
+                            <Button key={index} variant="outline" onClick={() => handleOptionClick(option.next as ConversationNodeKey)}>
+                                {option.text}
                             </Button>
-                        </Link>
-                    )}
-                </CardFooter>
+                        ))}
+                        {(node as any).isEnd && (
+                             <Link href="/" passHref>
+                                <Button className="w-full">
+                                    <ArrowLeft className="mr-2" />
+                                    Volver al Hub
+                                </Button>
+                            </Link>
+                        )}
+                    </CardFooter>
+                </div>
             </Card>
         </div>
     );
