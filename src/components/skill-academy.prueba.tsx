@@ -34,13 +34,13 @@ const CodexSelector = ({ personaje, onClassChange }: { personaje: Personaje; onC
                 <CardTitle className="flex items-center gap-2"><BookOpen />Santuario de Almas</CardTitle>
                 <CardDescription>Cambia de clase para ver sus habilidades.</CardDescription>
             </CardHeader>
-            <CardContent className="flex gap-2">
+            <CardContent className="flex flex-col gap-2">
                 {allPlayerCodex.map(codex => (
                     <Button 
                         key={codex.id} 
                         variant={personaje.equipo.codex?.id === codex.id ? 'default' : 'outline'}
                         onClick={() => onClassChange(codex)}
-                        className="flex-1"
+                        className="w-full"
                     >
                         {codex.nombre.replace('(Prueba)', '').trim()}
                     </Button>
