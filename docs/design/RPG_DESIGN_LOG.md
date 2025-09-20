@@ -157,29 +157,26 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
     - **Jefes de Capítulo:** Otorgan una cantidad significativamente mayor de XP.
     - **Misiones:** Otorgan cantidades fijas de XP al ser completadas.
 
-### 5.2. Sistema de Puntos de Poder (PP)
-- **Coste de Habilidad:** En lugar de un sistema de Maná unificado, cada habilidad tendrá su propio contador de **Puntos de Poder (PP)**.
-- **Uso:** Cada vez que se usa una habilidad, su contador de PP disminuye en 1.
-- **Agotamiento:** Si los PP de una habilidad llegan a 0, no se puede usar más hasta que se restauren.
-- **Balance:** Habilidades más poderosas tendrán un número menor de PP.
-- **Restauración:** Los PP de todas las habilidades se restaurarán por completo al finalizar una batalla.
+### 5.2. Sistema de Recursos: Maná y Energía
+- **Maná (Recurso Mágico):** Utilizado para lanzar hechizos y habilidades mágicas. Se regenera lentamente fuera de combate y se restaura con pociones.
+- **Energía (Recurso Físico):** Utilizado para ejecutar técnicas y habilidades físicas. Se regenera más rápidamente que el maná.
 
 ### 5.3. Ranuras de Habilidad
 - **Lista de Ataques:** El jugador tendrá **5 ranuras de ataque** disponibles en combate.
-- **Ataque Normal:** Una ranura estará permanentemente ocupada por un "Ataque Normal" básico con PP infinito y daño bajo.
+- **Ataque Normal:** Una ranura estará permanentemente ocupada por un "Ataque Normal" básico con coste cero y daño bajo.
 - **Habilidades de Clase:** Las otras **4 ranuras** podrán ser personalizadas con habilidades aprendidas por el personaje.
 - **Habilidades en Reserva:** Las habilidades aprendidas que no estén equipadas se guardarán en una "reserva", permitiendo al jugador intercambiarlas fuera de combate.
 
 ### 5.4. Ataques "Ultimate"
-- **Desbloqueo:** El primer ataque "Ultimate" se desbloquea al alcanzar el **Nivel 10** para clases avanzadas, y al **Nivel 6** para la clase "Novato". Se desbloquearán nuevos Ultimates cada 5-10 niveles a partir de entonces.
-- **Equipamiento:** El jugador tendrá una ranura especial para equipar **un solo Ultimate** a la vez.
-- **Reutilización (Cooldown):** Los Ultimates no usan PP, Maná ni Energía, pero tendrán un tiempo de reutilización medido en turnos (ej. 3 o más).
+- **Desbloqueo:** El primer ataque "Ultimate" se desbloquea al alcanzar el **Nivel de Job 10** para clases avanzadas, y al **Nivel de Job 5** para la clase "Novato". Se desbloquearán nuevos Ultimates cada 10 niveles a partir de entonces (ej. Nivel 20, 30, etc.).
+- **Equipamiento:** El jugador tendrá una ranura especial para equipar **un solo Ultimate** a la vez. Si se aprende un nuevo Ultimate, el jugador debe elegir cuál equipar.
+- **Reutilización (Cooldown):** Los Ultimates no usan Maná ni Energía, pero tendrán un tiempo de reutilización medido en turnos (ej. 3 o más).
 
-### 5.5. Adquisición de Habilidades: Elección Estratégica
-- **Principio:** Este sistema se aplica a lo largo de toda la progresión del personaje, comenzando con la clase "Novato" para familiarizar al jugador con la mecánica de elección.
-- **Elección por Nivel:** En ciertos niveles clave (ej. cada 2 o 3 niveles), al personaje se le presentará una **elección entre dos o más habilidades nuevas**.
-    - **Ejemplo (Guerrero):** Al llegar al nivel 7, se le podría ofrecer elegir entre "Corte Profundo" (una habilidad de daño alto con posible sangrado) o "Muro de Escudos" (una habilidad que aumenta la defensa de todo el grupo por un turno).
-- **Decisión Estratégica:** Esta elección es permanente para ese nivel. El jugador debe decidir cómo especializar su personaje basándose en su estilo de juego o necesidades actuales. La habilidad no elegida no estará disponible hasta, quizás, mucho más adelante en el juego.
+### 5.5. Adquisición y Evolución de Habilidades
+- **Elección por Nivel:** En ciertos niveles clave (ej. cada 2 o 3 niveles), al personaje se le presentará una **elección entre dos o más habilidades nuevas**. Esta decisión es permanente para ese nivel.
+- **Regla de la Evolución:** En niveles superiores, los jugadores tendrán la oportunidad de aprender versiones evolucionadas y más potentes de sus habilidades anteriores (ej. `Bola de Fuego` -> `Meteoro de Fuego`). Estas habilidades evolucionadas pueden coexistir con las originales o reemplazarlas, dependiendo del diseño específico.
+- **Por Tutor:** Además de la elección por nivel, los jugadores podrán visitar a un **Tutor de Habilidades** para aprender habilidades adicionales a cambio de Mapples.
+- **Por Requisitos de Atributos:** Existirá un "pull" de habilidades generales que el jugador podrá desbloquear al alcanzar ciertos requisitos de nivel y de puntos de atributo.
 
 ### 5.6. Maestría de Clase: Nivel y Puntos de Job
 - **Principio:** Este sistema de mejora se aplica a todas las clases, incluyendo "Novato". Representa la maestría del personaje en su rol actual, separado de su nivel de aventurero general.
@@ -197,7 +194,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Ultimate Anticipado:** El Novato desbloquea su primera habilidad Ultimate en el **Nivel de Job 5**, demostrando su potencial latente.
 
 ### 5.8. Progresión y Restauración
-- **Restauración por Nivel:** Al subir de nivel (tanto de personaje como de job), el HP y los PP del personaje se restaurarán completamente al 100%.
+- **Restauración por Nivel:** Al subir de nivel (tanto de personaje como de job), el HP, Maná y Energía del personaje se restaurarán completamente al 100%.
 
 ## 6. Sistema de Diálogo
 

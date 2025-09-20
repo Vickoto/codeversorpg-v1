@@ -1,6 +1,7 @@
 /**
- * @fileOverview Grimorio del Mago (Versión 2.0).
- * Contiene el conjunto de habilidades completo para la progresión de prueba hasta nivel 22.
+ * @fileOverview Grimorio del Mago (Versión 3.0).
+ * Contiene el conjunto de habilidades completo para la progresión de prueba hasta nivel 22,
+ * incluyendo la regla de evolución y el segundo Ultimate.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -159,12 +160,137 @@ export const LLUVIA_DE_METEOROS: Habilidad = {
     }
 };
 
+// --- Elección Nivel 12 ---
+export const METEORO_DE_FUEGO: Habilidad = {
+    id: 'skill-mage-fire-meteor',
+    nombre: 'Meteoro de Fuego',
+    descripcion: 'Un trozo de roca ígnea que inflige daño masivo de Fuego a un solo objetivo.',
+    tipo: 'Daño Mágico',
+    evolucionDe: 'Bola de Fuego',
+    objetivo: 'Enemigo',
+    clase: 'mage',
+    nivelRequerido: 12,
+    costeMana: 60,
+    maestria: {
+      nivel: 1,
+      costeMejora: [4, 4, 5, 5, 6],
+      efectosPorNivel: { valor: [150, 175, 200, 230, 260] }
+    }
+};
+
+export const VENTISCA: Habilidad = {
+    id: 'skill-mage-blizzard',
+    nombre: 'Ventisca',
+    descripcion: 'Crea una tormenta de hielo que inflige daño a todos los enemigos y puede congelarlos.',
+    tipo: 'Daño Mágico',
+    evolucionDe: 'Rayo de Escarcha',
+    objetivo: 'Todos los Enemigos',
+    clase: 'mage',
+    nivelRequerido: 12,
+    costeMana: 70,
+    maestria: {
+      nivel: 1,
+      costeMejora: [4, 4, 5, 5, 6],
+      efectosPorNivel: { valor: [80, 95, 110, 125, 140] }
+    }
+};
+
+
+// --- Elección Nivel 15 ---
+export const TELEPORTACION: Habilidad = {
+    id: 'skill-mage-teleport',
+    nombre: 'Teleportación',
+    descripcion: 'Te mueves instantáneamente, aumentando tu Evasión drásticamente para el próximo ataque.',
+    tipo: 'Buff',
+    objetivo: 'Propio',
+    clase: 'mage',
+    nivelRequerido: 15,
+    costeMana: 40,
+    maestria: {
+      nivel: 1,
+      costeMejora: [4, 5, 6],
+      efectosPorNivel: { valor: [50, 75, 100] } // % de aumento de evasión
+    }
+};
+
+export const PRISION_ARCANA: Habilidad = {
+    id: 'skill-mage-arcane-prison',
+    nombre: 'Prisión Arcana',
+    descripcion: 'Atrapa a un enemigo en una jaula de energía, impidiendo que actúe por 1 turno.',
+    tipo: 'Debuff',
+    objetivo: 'Enemigo',
+    clase: 'mage',
+    nivelRequerido: 15,
+    costeMana: 50,
+    maestria: {
+      nivel: 1,
+      costeMejora: [5, 7],
+      efectosPorNivel: { valor: ["1 turno", "1 turno", "2 turnos"] }
+    }
+};
+
+// --- Elección Nivel 18 ---
+export const INTELECTO_SUPERIOR: Habilidad = {
+    id: 'skill-mage-passive-archmage-intellect',
+    nombre: 'Intelecto Superior',
+    descripcion: 'Tu maestría arcana es casi absoluta. Aumenta tu Inteligencia permanentemente en un porcentaje.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'mage',
+    nivelRequerido: 18,
+    maestria: {
+      nivel: 1,
+      costeMejora: [5, 6, 7],
+      efectosPorNivel: { valor: [5, 7, 10] } // % de aumento
+    }
+};
+
+export const TORMENTA_DE_COMETAS: Habilidad = {
+    id: 'skill-mage-comet-storm',
+    nombre: 'Tormenta de Cometas',
+    descripcion: 'Invoca pequeños cometas helados que golpean aleatoriamente a los enemigos de 2 a 5 veces.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Todos los Enemigos',
+    clase: 'mage',
+    nivelRequerido: 18,
+    costeMana: 80,
+    maestria: {
+      nivel: 1,
+      costeMejora: [5, 6, 7],
+      efectosPorNivel: { valor: [40, 45, 55] } // Daño por cometa
+    }
+};
+
+
+// --- Ultimate Nivel 20 ---
+export const SINGULARIDAD_NEGRA: Habilidad = {
+    id: 'skill-mage-ultimate-black-hole',
+    nombre: 'Singularidad Negra',
+    descripcion: 'Crea un agujero negro que inflige un daño masivo a todos los enemigos y los aturde por 1 turno.',
+    tipo: 'Ultimate',
+    objetivo: 'Todos los Enemigos',
+    clase: 'mage',
+    nivelRequerido: 20,
+    reutilizacionEnTurnos: 10,
+    maestria: {
+      nivel: 1,
+      costeMejora: [10],
+      efectosPorNivel: { 
+        valor: [250, 350],
+      }
+    }
+};
+
+
 // --- Estructura de Elección de Habilidades ---
 export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [CHISPA_DE_MANA, MENTE_ARCANISTA],
     3: [BOLA_DE_FUEGO, RAYO_DE_ESCARCHA],
     5: [BARRERA_DE_CRISTAL, RUNA_DE_PODER],
     8: [DESCARGA_ELECTRICA, CONOCIMIENTO_ANTIGUO],
+    12: [METEORO_DE_FUEGO, VENTISCA],
+    15: [TELEPORTACION, PRISION_ARCANA],
+    18: [INTELECTO_SUPERIOR, TORMENTA_DE_COMETAS]
 };
 
 // --- Exportación de todas las habilidades ---
@@ -178,4 +304,11 @@ export const ALL_MAGE_SKILLS: Habilidad[] = [
     DESCARGA_ELECTRICA,
     CONOCIMIENTO_ANTIGUO,
     LLUVIA_DE_METEOROS,
+    METEORO_DE_FUEGO,
+    VENTISCA,
+    TELEPORTACION,
+    PRISION_ARCANA,
+    INTELECTO_SUPERIOR,
+    TORMENTA_DE_COMETAS,
+    SINGULARIDAD_NEGRA,
 ];

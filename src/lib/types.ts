@@ -15,6 +15,7 @@ export type Habilidad = {
     id: string;
     nombre: string;
     descripcion: string;
+    evolucionDe?: string; // ID de la habilidad de la que evoluciona
     costeEnergia?: number; 
     costeMana?: number;
     tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff' | 'Ultimate' | 'Pasiva';
