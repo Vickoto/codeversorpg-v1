@@ -4,73 +4,58 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
-**Fecha:** 6 de Agosto de 2024
+**Fecha:** 6 de Septiembre de 2024
 
-**PROTOCOLO: La Forja del Diálogo Cinematográfico**
+**PROTOCOLO UNIVERSO PARALELO (FASE II): La Forja de la Memoria Persistente**
 
 **Problema:**
-La interfaz de diálogo inicial, aunque funcional, carecía del impacto visual y la inmersión necesarios para una experiencia de RPG épica. Presentaba varios problemas de diseño:
-1.  **Falta de Contexto:** El diálogo se mostraba en una tarjeta de "Cristal Arcano" genérica sobre el fondo de la aplicación, sin una conexión visual con la escena de la conversación.
-2.  **Impacto del Avatar Reducido:** El avatar del PNJ era pequeño y circular, disminuyendo su presencia y protagonismo en la escena.
-3.  **Composición Desequilibrada:** En un intento de hacerlo más grande, la ventana de diálogo se volvió demasiado alta y ancha, ocupando un espacio desproporcionado en la pantalla y restando importancia a la escena de fondo.
-4.  **Separación Lógica:** El texto del diálogo y los botones de opción estaban en secciones separadas de la tarjeta, creando una desconexión entre la narrativa y la interacción.
+A pesar de la exitosa creación de un universo de pruebas aislado, el sistema aún sufría de amnesia. La funcionalidad de "Guardar Build" parecía funcionar, pero al cambiar de una clase (ej. Guerrero) a otra (Novato) y luego regresar, la build guardada del Guerrero había desaparecido. El cambio de clase estaba aniquilando el estado temporal de la simulación. La causa era una lógica de carga destructiva: al cambiar de clase, el `TrainingDashboard` no *modificaba* el personaje, sino que **descartaba por completo el estado actual y cargaba una copia limpia** del plano de la nueva clase, borrando cualquier cambio intermedio como el guardado de una build.
 
 **Solución:**
-Siguiendo una serie de directivas de diseño iterativas del Arquitecto, se ejecutó una **Re-arquitectura Completa de la Interfaz de Diálogo (`dialogue-system.tsx`)** para adoptar una estética de novela visual o JRPG clásico.
+Siguiendo la directiva del Arquitecto, se implementó una "memoria de sesión" para el universo de simulación.
 
-1.  **Lienzo a Pantalla Completa:** Se eliminó la `Card` flotante. El componente ahora ocupa toda la pantalla, utilizando una imagen de fondo de placeholder (`picsum.photos`) para simular una escena contextual (ej. una sala del trono).
-2.  **Avatar Protagonista:** El avatar del PNJ se movió a la esquina inferior izquierda. Su tamaño se aumentó drásticamente y su marco se cambió de circular a cuadrado, dándole un peso visual significativo en la composición.
-3.  **Caja de Diálogo Flotante y Compacta:** La `Card` que contiene el texto del diálogo y las opciones ahora flota en la parte inferior de la pantalla. Su altura se redujo considerablemente para que sea una banda compacta que no obstruya la escena.
-4.  **Unificación de Contenido:** Se reestructuró el interior de la caja de diálogo. Ahora, el texto y los botones de opción comparten el mismo espacio horizontalmente: el texto a la izquierda y los botones a la derecha.
-5.  **Scroll de Contenido:** Para manejar diálogos extensos dentro de la nueva caja compacta, se implementó un componente `ScrollArea` que se aplica únicamente al párrafo del texto. Esto asegura que la caja de diálogo nunca cambie de tamaño, sin importar la longitud del diálogo.
+1.  **Forja de la Transición Inteligente (`training-dashboard.tsx`):** Se re-forjó la función `handleClassChange`. Ya no es un simple reemplazo. Ahora, antes de cargar el nuevo plano de personaje:
+    *   **Salva la Memoria:** Se guarda una referencia al objeto `buildsGuardadas` del personaje *saliente*.
+    *   **Carga el Nuevo Plano:** Se carga la plantilla limpia de la nueva clase (ej. `NOVICE_TEST_BLUEPRINT`).
+    *   **Inyecta la Memoria:** El objeto `buildsGuardadas` previamente salvado se inyecta en el nuevo personaje.
+2.  **Restauración del Hub Central (`game-hub.tsx`):** En el proceso, se detectó una regresión catastrófica: el Hub principal en `/` estaba roto. Se restauró el componente `game-hub.tsx`, volviendo a enlazar correctamente el portal del "Banco de Clases" a `/training/class-builder` y marcando los otros portales como "Próximamente".
+3.  **Creación del "Portal a la Realidad":** Se implementó la directiva del Arquitecto de unificar la navegación de escape. En `class-builder.tsx`, el botón de retorno ahora se llama "Volver a la Realidad" y enlaza inequívocamente a la ruta raíz (`/`), estableciendo un lazo temático y funcional entre la simulación y el mundo real.
 
 **Lección Aprendida:**
-Una interfaz de usuario inmersiva requiere un equilibrio cuidadoso entre la información y la atmósfera. **Un componente no debe existir en un vacío; debe integrarse con su contexto visual.** La clave para este rediseño fue pensar en la pantalla como una "escena" en lugar de una "página". Al usar una imagen de fondo a pantalla completa y superponer los elementos de la UI (avatar, caja de diálogo) de forma deliberada, se crea una sensación de lugar y profundidad. La optimización del espacio (hacer la caja de diálogo más delgada y el texto desplazable) es crucial para asegurar que los elementos de la UI sirvan a la escena, en lugar de dominarla.
+Un entorno de simulación verdaderamente útil debe imitar la persistencia de datos a corto plazo. La aniquilación y recarga de estado es una solución simple para el aislamiento, pero destruye la capacidad de probar flujos de trabajo complejos que abarcan múltiples estados (como guardar una build y luego cambiar de clase). La solución es una **transición de estado inteligente**: identificar los datos que deben persistir en la sesión (la "memoria" del jugador), preservarlos durante la transición y re-inyectarlos en el nuevo estado. **El estado no siempre debe ser reemplazado; a veces, debe ser heredado.**
 
 ---
 
-**Fecha:** 5 de Agosto de 2024
+**Fecha:** 5 de Septiembre de 2024
 
-**PROTOCOLO: La Paradoja del Despertar Infinito (Bucle de Carga)**
-
-**Problema:**
-La Forja quedó atrapada en un estado catatónico, mostrando la pantalla "Cargando Codeverso..." en un bucle infinito e irrompible. El universo no podía nacer. La causa era una paradoja lógica en el mismo corazón de la creación, el componente `page.tsx`.
-
-**Análisis del Fallo:**
-La lógica para determinar si un usuario estaba autenticado y si se debía mostrar la guía de bienvenida estaba implementada dentro de la inicialización de un `useState`. Este es un error fundamental de arquitectura en React, ya que la función de `useState` se ejecuta en cada renderizado. Al colocar una operación asíncrona (la carga de datos del jugador) dentro de ella, se creó una "serpiente que se muerde la cola":
-1.  El componente se renderiza.
-2.  `useState` intenta cargar los datos del jugador.
-3.  La carga de datos provoca una actualización de estado.
-4.  La actualización de estado provoca un nuevo renderizado del componente.
-5.  El ciclo vuelve al paso 1, creando un bucle infinito del que la aplicación nunca puede escapar.
-
-**Solución:**
-Se ejecutó una corrección arquitectónica precisa para respetar el flujo de vida de React.
-1.  **Purgado del `useState` Impuro:** Se eliminó por completo la lógica de carga de datos de la inicialización del `useState`.
-2.  **Forja del `useEffect` Correcto:** Se movió toda la lógica de carga de datos a un hook `useEffect`, el santuario sagrado para los efectos secundarios en React.
-3.  **Los Guardianes de la Dependencia:** Se dotó al `useEffect` de un array de dependencias claro `[user, loading, initialPersonajeLoaded]`. Esto actúa como un conjunto de guardianes que aseguran que el código de carga solo se ejecute cuando es estrictamente necesario (cuando cambia el estado de autenticación) y solo una vez que las condiciones son correctas.
-4.  **La Ruta de Escape del No Autenticado:** Se añadió una condición explícita para el caso en que el usuario no esté autenticado. Si la carga termina (`loading: false`) y no hay usuario (`user: null`), se le indica al sistema que deje de esperar (`setInitialPersonajeLoaded(true)`), permitiendo que la página de inicio de sesión se muestre correctamente.
-
-**Lección Aprendida:**
-Los efectos secundarios (operaciones asíncronas, suscripciones, manipulación del DOM, como la carga de datos desde una base de datos) NUNCA deben vivir en el cuerpo principal de un componente o en la inicialización de un `useState`. Su único hogar legítimo y seguro es dentro de un hook `useEffect`. Ignorar esta ley fundamental del ciclo de vida de React es invocar el caos y los bucles infinitos. `useEffect` no es una opción; es el protocolo correcto para interactuar con el mundo exterior desde el interior de un componente.
-
----
-
-**Fecha:** 5 de Agosto de 2024
-
-**PROTOCOLO SANTUARIO DEL BARDO (REVISADO): La Aniquilación Final del Eco**
+**PROTOCOLO UNIVERSO PARALELO (FASE I): Aislamiento Total de la Simulación**
 
 **Problema:**
-A pesar de la creación de un hook `useNotification` para aislar al "Bardo" (nuestro sistema de `toast`), el "doble eco" persistía de forma errática, especialmente en acciones complejas como la forja de un Códex de clase. La notificación de "objeto forjado" era seguida inmediatamente por "clase cambiada", creando una cacofonía que rompía la inmersión. La lógica inicial, que intentaba prevenir duplicados comparando el contenido de los mensajes, era inútil contra dos mensajes legítimos pero casi simultáneos.
+La Forja de Simulación (`TrainingDashboard`) estaba en un estado de caos y corrupción. La lógica mezclaba datos del mundo real con los de prueba, creando una cascada de errores:
+1.  **Lógica de Puntos de Atributo Rota:** El sistema calculaba mal los `puntosDisponibles`, sumando los puntos base con los ganados por nivel, creando confusión y un balance roto.
+2.  **Desaparición de Almas (Códices):** Al equipar un Códex de clase (ej. Guerrero), el Códex de la clase anterior (ej. Novato) desaparecía de la interfaz, haciendo imposible volver a cambiar a él. La lógica solo mostraba ítems de la "bolsa" y no los que estaban equipados.
+3.  **Contaminación de Datos:** El sistema dependía de la carga de datos del personaje real, lo que iba en contra del propósito de un entorno de pruebas aislado y creaba una base inestable.
 
 **Solución:**
-Se abandonó el intento de analizar el *contenido* de las notificaciones y se adoptó una solución de fuerza bruta basada en el *tiempo*.
+Siguiendo una directiva magistral del Arquitecto, se ejecutó una re-arquitectura completa para crear un "Universo Paralelo" de pruebas, completamente aislado y predecible.
 
-1.  **Forja de la Memoria Temporal del Bardo (`useNotification.ts`):** Se re-forjó el hook `useNotification`. La lógica de comparación de mensajes fue purgada. En su lugar, el hook ahora utiliza un `useRef` para guardar únicamente la **marca de tiempo** de la última vez que cantó.
-2.  **Imposición del Silencio (Cooldown):** Se estableció una nueva ley inmutable: si se le pide al Bardo que cante, y la última vez que lo hizo fue hace menos de 100ms, la nueva petición es ignorada por completo, sin importar el mensaje. Esto crea un "cooldown" global que silencia cualquier ráfaga de notificaciones, permitiendo que solo la primera de una secuencia rápida sea escuchada.
+1.  **Forja de los Planos de Prueba:** Se crearon archivos de "planos" de personaje inmutables y dedicados para la simulación:
+    *   `src/lib/data/test/personajes/novice_test.ts`
+    *   `src/lib/data/test/personajes/warrior_test.ts`
+    *   Estos archivos definen personajes de Nivel 10 con atributos base fijos y una cantidad correcta de **10 `puntosDisponibles`** (1 por nivel), resolviendo el error de cálculo.
+2.  **Creación del Inventario de Pruebas Universal:**
+    *   Se forjó `src/lib/data/test/codex_test.ts` para definir los Códices de prueba (`CODEX_NOVATO_PRUEBA`, `CODEX_GUERRERO_PRUEBA`).
+    *   Se creó `src/lib/data/test/inventario_test.ts`, que define una `INVENTARIO_PRUEBA_INICIAL` que contiene **todos los Códices de prueba disponibles desde el inicio**.
+3.  **Reconstrucción del Orquestador (`training-dashboard.tsx`):**
+    *   **Aislamiento Total:** Se eliminó toda la lógica que cargaba datos del personaje real. El `TrainingDashboard` ahora carga por defecto el `NOVICE_TEST_BLUEPRINT` al iniciarse.
+    *   **Lógica de Carga de Planos:** La función `handleClassChange` fue re-forjada. En lugar de modificar el estado, ahora **carga el plano completo** de la clase seleccionada (ej. `WARRIOR_TEST_BLUEPRINT`). Como el plano ya contiene el inventario universal, el problema de la desaparición de Códices se solucionó en su origen.
+4.  **Refinamiento de la Interfaz (`class-builder.tsx`):**
+    *   Se implementó una lógica de "Posesión Total" para mostrar todos los Códices que el personaje posee, equipados o no.
+    *   Se añadió un `ScrollArea` para asegurar la escalabilidad de la interfaz.
+    *   Se rediseñó el panel de control de atributos, usando solo iconos con `Tooltips` para "Guardar", "Cargar" y "Resetear", solucionando problemas de desbordamiento visual.
 
 **Lección Aprendida:**
-Cuando múltiples actualizaciones de estado legítimas ocurren en una rápida sucesión, pueden desencadenar una cascada de efectos secundarios (notificaciones) que el usuario percibe como un error duplicado. Intentar prevenirlo con lógica de "debounce" basada en el contenido es frágil. La solución más robusta y simple es tratar el síntoma: imponer un **cooldown temporal** al propio sistema de efectos secundarios. A veces, la mejor manera de evitar que el Bardo tartamudee no es enseñarle a hablar mejor, sino a hacer una pausa para respirar.
+Un entorno de pruebas fiable no puede ser una modificación del entorno real; debe ser un **universo paralelo con sus propias leyes y datos canónicos**. El uso de "planos" de datos inmutables para representar estados de personaje predefinidos (en lugar de construirlos con lógica) garantiza un punto de partida consistente y predecible para cada simulación. La causa raíz de muchos bugs no está en la lógica de la interfaz, sino en la **arquitectura de los datos de prueba** que la alimentan.
 
 ---
 
