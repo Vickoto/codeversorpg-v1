@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio del Mago (Versión 3.1).
- * Actualizado para incluir coste de maná.
+ * @fileOverview Grimorio del Mago (Versión 3.2).
+ * Actualizado para incluir coste de maná y hechizos de área.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -146,7 +146,7 @@ export const CONOCIMIENTO_ANTIGUO: Habilidad = {
 export const LLUVIA_DE_METEOROS: Habilidad = {
     id: 'skill-mage-ultimate-meteor-shower',
     nombre: 'Lluvia de Meteoros',
-    descripcion: 'Invoca una devastadora lluvia de meteoritos que golpea a todos los enemigos.',
+    descripcion: 'Invoca una devastadora lluvia de meteoritos que golpea a todos los enemigos en el campo de batalla.',
     tipo: 'Ultimate',
     objetivo: 'Todos los Enemigos',
     clase: 'mage',
