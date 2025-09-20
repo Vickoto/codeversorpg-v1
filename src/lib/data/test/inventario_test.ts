@@ -1,11 +1,13 @@
 /**
  * @fileOverview Define el inventario inicial para el Maniquí de Pruebas.
- * Despojado de almas por orden del Arquitecto.
+ * Contiene todas las almas de prueba para permitir el cambio de clase.
  */
 import type { Personaje } from '@/lib/types';
+import { ALL_TEST_CODEX } from './codex_test';
 
-// Los Códices han sido purgados para empezar desde cero.
-const initialSouls: Personaje['inventario']['equipamiento'] = [];
+const initialSouls: Personaje['inventario']['equipamiento'] = [
+    ...JSON.parse(JSON.stringify(ALL_TEST_CODEX))
+];
 
 
 export const INVENTARIO_PRUEBA_INICIAL: Personaje['inventario'] = {
