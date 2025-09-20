@@ -22,23 +22,22 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-                {/* 
-                <Link href="/training/class-builder" passHref>
-                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
+
+                <div className="h-full">
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col opacity-50 cursor-not-allowed">
                         <CardHeader className="items-center text-center">
-                            <UserCheck className="size-16 text-primary mb-4" />
-                            <CardTitle className="text-3xl text-glow-primary">Banco de Clases</CardTitle>
+                            <BookHeart className="size-16 text-muted-foreground mb-4" />
+                            <CardTitle className="text-3xl text-muted-foreground">Modo Historia</CardTitle>
                             <CardDescription className="text-base">
-                                Prueba clases, asigna atributos y guarda tus builds.
+                                Vive la saga del Codeverso, derrota al Dark Lord y restaura el equilibrio.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="flex-grow flex items-end justify-center">
-                            <p className="text-center text-primary font-bold">Modo Simulación</p>
+                             <p className="text-center text-muted-foreground font-bold">Próximamente...</p>
                         </CardContent>
                     </Card>
-                </Link>
-                */}
-
+                </div>
+                
                  <Link href="/training/skill-academy" passHref>
                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
