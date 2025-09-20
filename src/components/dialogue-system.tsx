@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { ArrowLeft, Swords, Bot } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { ScrollArea } from './ui/scroll-area';
 
 const npc = {
     name: 'Artífice (Modo Diseño)',
@@ -22,7 +23,14 @@ const conversation = {
         options: [
             { text: 'Perfecto. Es exactamente lo que quería.', next: 'accept' },
             { text: 'Necesito más ajustes.', next: 'ask' },
+            { text: 'El texto es muy largo, probemos el scroll.', next: 'long_text' },
         ],
+    },
+    long_text: {
+        text: 'Esta es una prueba de un texto deliberadamente largo para verificar que la funcionalidad de desplazamiento funciona como se espera. El texto debería exceder la altura de la caja de diálogo, forzando la aparición de una barra de scroll vertical. De esta manera, podemos tener diálogos extensos y llenos de lore sin romper la composición visual de la escena, manteniendo la caja de diálogo compacta y elegante. ¿Funciona como esperabas?',
+        options: [
+            { text: 'Sí, el scroll funciona.', next: 'start' },
+        ]
     },
     accept: {
         text: 'Excelente. Implementaré esta estética en todos los diálogos futuros del Codeverso. La narrativa será mucho más inmersiva.',
@@ -78,16 +86,16 @@ export function DialogueSystem() {
                 </div>
 
                 <Card className="bg-black/40 backdrop-blur-md border-white/10 overflow-hidden relative">
-                    <CardContent className="p-6 space-y-4">
+                    <CardContent className="p-6 space-y-2">
                         <div className="pl-[220px]">
                             <h2 className="text-2xl font-bold text-glow-primary">{npc.name}</h2>
                         </div>
-                        <div className="min-h-[100px]">
-                            <p className="text-xl">{node.text}</p>
-                        </div>
+                        <ScrollArea className="h-24">
+                           <p className="text-lg pr-4">{node.text}</p>
+                        </ScrollArea>
                     </CardContent>
                     
-                    <CardFooter className="flex flex-col md:flex-row items-stretch gap-4 p-6">
+                    <CardFooter className="flex flex-col md:flex-row items-stretch gap-4 p-6 pt-2">
                         <div className="flex-grow">
                              {(node as any).isEnd && (
                                 <Link href="/" passHref>
