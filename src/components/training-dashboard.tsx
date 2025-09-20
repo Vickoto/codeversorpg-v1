@@ -16,7 +16,7 @@ import { useNotification } from '@/hooks/useNotification';
 import { getPlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
 import { LOGROS } from '@/lib/data/logros/logros';
-import { NoviceGear, CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment';
+import { NoviceGear, CODEX_DEL_GUERRERO, ALL_CODEX, CODEX_DEL_NOVATO } from '@/lib/data/items/equipment';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
 import { HIERBA_COMUN, PIEL_LOBO, NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO, FRAGMENTO_MEDALLA_CAMPO, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_MONTANA, CORAZON_DEL_COMPILADOR } from '@/lib/data/items';
 import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters/prologue';
@@ -53,6 +53,14 @@ const ARCANE_TRAINER_SHIELD: EquipmentItem = {
 const ARCANE_TRAINER_SET = [ARCANE_TRAINER_ARMOR, ARCANE_TRAINER_SWORD, ARCANE_TRAINER_SHIELD];
 // --- Fin del Arsenal del Arquitecto ---
 
+const getBaseAttributesForClass = (className: string) => {
+    switch (className.toLowerCase()) {
+        case 'warrior': return { fuerza: 10, agilidad: 5, destreza: 6, inteligencia: 3, vitalidad: 8, constitucion: 8, suerte: 5 };
+        // Agrega aquí los stats base para otras clases
+        default: return { fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5 };
+    }
+}
+
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const clean = getCleanInitialPersonaje(basePersonaje.userId, `[MÁSCARA] ${basePersonaje.nombre}`);
     
@@ -65,6 +73,7 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
 
     return {
         ...clean,
+        puntosDisponibles: 10, // Puntos para el banco de pruebas
         avatarUrl: basePersonaje.avatarUrl,
         imageHint: basePersonaje.imageHint,
         inventario: {
@@ -174,8 +183,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     }, [personaje, personaje?.equipo]);
 
 
-    // 2. Inventory Logic
-    const updatePersonajeState = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
+    // 2. Character Logic
+    const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje | null) => {
         setPersonaje(p => {
             if (!p) return null;
             const updated = updater(p);
@@ -186,7 +195,87 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             return { ...updated, statsDerivadas: stats };
         });
     }, []);
+    
+    const handleClassChange = useCallback((codexId: string) => {
+        updatePersonajeState(p => {
+            if (!p) return null;
+            
+            const selectedCodex = ALL_CODEX.find(c => c.id === codexId);
+            if (!selectedCodex) return p;
 
+            let p_copy = JSON.parse(JSON.stringify(p));
+            p_copy.equipo.codex = selectedCodex;
+            const newClassName = selectedCodex.class === 'any' ? 'Novato' : selectedCodex.class;
+            
+            if (p_copy.clase !== newClassName) {
+                // Ritual de Re-especialización
+                const oldBaseAttributes = getBaseAttributesForClass(p_copy.clase);
+                let refundedPoints = 0;
+                for (const attr of Object.keys(oldBaseAttributes) as (keyof Personaje['atributos'])[]) {
+                    refundedPoints += (p_copy.atributos[attr] - oldBaseAttributes[attr]);
+                }
+                
+                p_copy.clase = newClassName;
+                p_copy.atributos = getBaseAttributesForClass(newClassName);
+                p_copy.puntosDisponibles = (p_copy.puntosDisponibles || 0) + refundedPoints;
+
+                notify({
+                    title: `Clase Cambiada a ${newClassName}`,
+                    description: `Tus atributos han sido reseteados y ${refundedPoints} puntos han sido devueltos.`
+                });
+            }
+            
+            return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
+    
+    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
+        updatePersonajeState(p => {
+            if (!p || p.puntosDisponibles <= 0) return null;
+            const newState = {
+                ...p,
+                puntosDisponibles: p.puntosDisponibles - 1,
+                atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 },
+            };
+            return newState;
+        });
+    }, [updatePersonajeState]);
+
+    const handleSaveBuild = useCallback(() => {
+         updatePersonajeState(p => {
+            if (!p) return null;
+            const currentBuild = {
+                nombre: `${p.clase} - ${new Date().toLocaleDateString()}`,
+                puntos: p.atributos,
+            };
+            notify({ title: "Build Guardada", description: `Tu distribución de atributos para ${p.clase} ha sido guardada.` });
+            return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase]: currentBuild } };
+        });
+    }, [updatePersonajeState, notify]);
+
+    const handleLoadBuild = useCallback(() => {
+        updatePersonajeState(p => {
+            if (!p) return null;
+            const savedBuild = p.buildsGuardadas[p.clase];
+            if (!savedBuild) {
+                notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build para la clase ${p.clase}.` });
+                return p;
+            }
+            notify({ title: "Build Cargada", description: `Tus atributos han sido reasignados.` });
+            
+            // Refund current points before applying saved ones
+            const currentBaseAttributes = getBaseAttributesForClass(p.clase);
+            let refundedPoints = 0;
+            for (const attr of Object.keys(currentBaseAttributes) as (keyof Personaje['atributos'])[]) {
+                refundedPoints += (p.atributos[attr] - currentBaseAttributes[attr]);
+            }
+
+            return { ...p, atributos: savedBuild.puntos, puntosDisponibles: p.puntosDisponibles + refundedPoints };
+        });
+    }, [updatePersonajeState, notify]);
+
+
+    // 3. Inventory Logic
     const handleTurnInQuestItems = useCallback((itemsToTurnIn: InventoryItem[], rewardItem: InventoryItem) => {
         updatePersonajeState(p => {
             if (!p) return null;
@@ -400,7 +489,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     }, [updatePersonajeState, notify]);
 
 
-    // 3. Battle Logic
+    // 4. Battle Logic
     
     const addBattleLog = useCallback((message: string) => {
         setBattleState(prev => ({ ...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog] }));
@@ -561,7 +650,13 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     const renderView = () => {
         switch (currentView) {
             case 'class-builder':
-                return <ClassBuilder personaje={personaje} updatePersonaje={updatePersonajeState} />;
+                return <ClassBuilder 
+                            personaje={personaje} 
+                            handleClassChange={handleClassChange}
+                            handleSaveBuild={handleSaveBuild}
+                            handleLoadBuild={handleLoadBuild}
+                            handleAttributeIncrease={handleAttributeIncrease}
+                        />;
             case 'crafting-test':
                 return (
                     <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">

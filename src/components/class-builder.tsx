@@ -2,78 +2,75 @@
 'use client';
 
 import { useState } from 'react';
-import type { Personaje, EquipmentItem } from '@/lib/types';
+import type { Personaje } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
 import { Button } from './ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { ALL_CODEX, CODEX_DEL_NOVATO } from '@/lib/data/items/equipment';
-import { useNotification } from '@/hooks/useNotification';
 import { PlayerStatusCard } from './player-status-card';
-import { HardDrive, Download, ArrowLeft } from 'lucide-react';
+import { HardDrive, Download, ArrowLeft, PlusCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { Separator } from './ui/separator';
 
-const ALL_CLASSES_CODEX = ALL_CODEX;
+const atributosCanónicos: (keyof Personaje['atributos'])[] = [
+    'fuerza', 'agilidad', 'destreza', 'inteligencia', 'vitalidad', 'constitucion', 'suerte'
+];
+
+const AttributeManager = ({ personaje, onAttributeIncrease }: { personaje: Personaje, onAttributeIncrease: (attr: keyof Personaje['atributos']) => void }) => {
+    return (
+        <div className="space-y-3">
+            <div className="flex justify-between items-center">
+                <h4 className="text-lg font-semibold">Atributos Primarios</h4>
+                <span className="text-sm font-bold text-primary">Puntos: {personaje.puntosDisponibles}</span>
+            </div>
+             {atributosCanónicos.map((attr) => (
+                <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-secondary/30">
+                    <span className="font-semibold capitalize">{attr}</span>
+                    <div className="flex items-center gap-4">
+                        <span className="text-primary font-bold text-lg w-8 text-center">
+                            {personaje.atributos[attr] || 0}
+                        </span>
+                        <Button 
+                            size="icon" 
+                            className="size-7" 
+                            disabled={personaje.puntosDisponibles === 0}
+                            onClick={() => onAttributeIncrease(attr)}
+                        >
+                            <PlusCircle className="size-4" />
+                        </Button>
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+};
+
 
 type ClassBuilderProps = {
     personaje: Personaje;
-    updatePersonaje: (updater: (p: Personaje) => Personaje) => void;
+    handleClassChange: (codexId: string) => void;
+    handleSaveBuild: () => void;
+    handleLoadBuild: () => void;
+    handleAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
 };
 
-export function ClassBuilder({ personaje, updatePersonaje }: ClassBuilderProps) {
-    const { notify } = useNotification();
+export function ClassBuilder({ 
+    personaje, 
+    handleClassChange,
+    handleSaveBuild,
+    handleLoadBuild,
+    handleAttributeIncrease,
+}: ClassBuilderProps) {
     const router = useRouter();
     const [selectedCodexId, setSelectedCodexId] = useState<string>(personaje.equipo.codex?.id || CODEX_DEL_NOVATO.id);
 
-    const handleClassChange = (codexId: string) => {
+    const onCodexSelectionChange = (codexId: string) => {
         setSelectedCodexId(codexId);
-        const selectedCodex = ALL_CLASSES_CODEX.find(c => c.id === codexId);
-
-        if (!selectedCodex) return;
-
-        updatePersonaje(p => {
-            const p_copy = JSON.parse(JSON.stringify(p));
-            p_copy.equipo.codex = selectedCodex;
-            p_copy.clase = selectedCodex.class === 'any' ? 'Novato' : selectedCodex.class;
-            
-            // Lógica de reseteo de puntos si se cambia a una clase avanzada
-            // (Esto debería estar en un hook o servicio más adelante)
-            
-            notify({
-                title: 'Clase Cambiada',
-                description: `Has cambiado a la clase ${p_copy.clase}.`
-            });
-
-            return p_copy;
-        });
-    };
-    
-    const handleSaveBuild = () => {
-         updatePersonaje(p => {
-            if (!p) return p;
-            const currentBuild = {
-                nombre: `${p.clase} - ${new Date().toLocaleDateString()}`,
-                puntos: p.atributos,
-            };
-            notify({ title: "Build Guardada", description: `Tu distribución de atributos para ${p.clase} ha sido guardada.` });
-            return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase]: currentBuild } };
-        });
-    };
-
-    const handleLoadBuild = () => {
-        updatePersonaje(p => {
-            if (!p) return p;
-            const savedBuild = p.buildsGuardadas[p.clase];
-            if (!savedBuild) {
-                notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build para la clase ${p.clase}.` });
-                return p;
-            }
-            notify({ title: "Build Cargada", description: `Tus atributos han sido reasignados.` });
-            return { ...p, atributos: savedBuild.puntos };
-        });
-    };
+        handleClassChange(codexId);
+    }
 
     return (
-        <Card className="w-full max-w-4xl bg-black/30 backdrop-blur-sm border-white/10">
+        <Card className="w-full max-w-5xl bg-black/30 backdrop-blur-sm border-white/10">
             <CardHeader>
                  <div className="flex justify-between items-center">
                     <div>
@@ -85,15 +82,16 @@ export function ClassBuilder({ personaje, updatePersonaje }: ClassBuilderProps) 
                     </Button>
                 </div>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <CardContent className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Columna 1: Selección y Builds */}
                 <div className="space-y-4">
                     <h3 className="text-xl font-semibold">Selección de Clase</h3>
-                    <Select onValueChange={handleClassChange} defaultValue={selectedCodexId}>
+                    <Select onValueChange={onCodexSelectionChange} defaultValue={selectedCodexId}>
                         <SelectTrigger>
                             <SelectValue placeholder="Selecciona un Códex del Alma" />
                         </SelectTrigger>
                         <SelectContent>
-                            {ALL_CLASSES_CODEX.map(codex => (
+                            {ALL_CODEX.map(codex => (
                                 <SelectItem key={codex.id} value={codex.id}>
                                     {codex.nombre}
                                 </SelectItem>
@@ -101,30 +99,28 @@ export function ClassBuilder({ personaje, updatePersonaje }: ClassBuilderProps) 
                         </SelectContent>
                     </Select>
                     
-                    <h3 className="text-xl font-semibold mt-6">Gestión de Builds</h3>
+                    <Separator className="my-6" />
+
+                    <h3 className="text-xl font-semibold">Gestión de Builds</h3>
                     <div className="space-y-2">
                         <Button onClick={handleSaveBuild} className="w-full">
-                            <HardDrive className="mr-2" /> Guardar Build Actual para "{personaje.clase}"
+                            <HardDrive className="mr-2" /> Guardar Build para "{personaje.clase}"
                         </Button>
                         <Button onClick={handleLoadBuild} variant="secondary" className="w-full">
                             <Download className="mr-2" /> Cargar Build para "{personaje.clase}"
                         </Button>
                     </div>
-                </div>
-                
-                <div className="space-y-4">
-                     <h3 className="text-xl font-semibold">Estado del Personaje</h3>
-                     <PlayerStatusCard personaje={personaje} />
-                     {personaje.buildsGuardadas[personaje.clase] && (
-                        <Card className="bg-secondary/30">
-                            <CardHeader className="p-4">
-                                <CardTitle className="text-lg">Build Guardada para {personaje.clase}</CardTitle>
+
+                    {personaje.buildsGuardadas[personaje.clase] && (
+                        <Card className="bg-secondary/30 mt-4">
+                            <CardHeader className="p-3">
+                                <CardTitle className="text-base">Build Guardada para {personaje.clase}</CardTitle>
                             </CardHeader>
-                            <CardContent className="p-4 pt-0 text-sm">
-                                <ul>
+                            <CardContent className="p-3 pt-0 text-xs">
+                                <ul className='space-y-1'>
                                     {Object.entries(personaje.buildsGuardadas[personaje.clase].puntos).map(([attr, value]) => (
                                         <li key={attr} className="flex justify-between">
-                                            <span className="capitalize">{attr}</span>
+                                            <span className="capitalize text-muted-foreground">{attr}</span>
                                             <span className="font-mono">{value}</span>
                                         </li>
                                     ))}
@@ -132,6 +128,15 @@ export function ClassBuilder({ personaje, updatePersonaje }: ClassBuilderProps) 
                             </CardContent>
                         </Card>
                      )}
+                </div>
+                
+                {/* Columna 2: Atributos */}
+                <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} />
+
+                {/* Columna 3: Status */}
+                <div className="space-y-4">
+                     <h3 className="text-xl font-semibold">Estado del Personaje</h3>
+                     <PlayerStatusCard personaje={personaje} />
                 </div>
             </CardContent>
         </Card>
