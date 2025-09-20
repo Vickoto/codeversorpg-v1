@@ -18,7 +18,7 @@ import { recalculateStats } from '@/lib/stats';
 import { LOGROS } from '@/lib/data/logros/logros';
 import { NoviceGear, CODEX_DEL_GUERRERO } from '@/lib/data/items/equipment';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
-import { HIERBA_COMUN, PIEL_LOBO, NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO, FRAGMENTO_MEDALLA_CAMPO, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_MONTANA } from '@/lib/data/items';
+import { HIERBA_COMUN, PIEL_LOBO, NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO, FRAGMENTO_MEDALLA_CAMPO, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_MONTANA, CORAZON_DEL_COMPILADOR } from '@/lib/data/items';
 import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters/prologue';
 
 import { Header } from './header';
@@ -182,7 +182,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
         });
     }, []);
 
-    const handleTurnInQuestItems = useCallback((itemsToTurnIn: InventoryItem[], rewardItem: EquipmentItem) => {
+    const handleTurnInQuestItems = useCallback((itemsToTurnIn: InventoryItem[], rewardItem: InventoryItem) => {
         updatePersonajeState(p => {
             if (!p) return null;
             let p_copy = JSON.parse(JSON.stringify(p));
@@ -274,20 +274,28 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
         });
     }, [updatePersonajeState, notify]);
     
-     const handleAddCraftingMaterials = useCallback(() => {
+     const handleAddTestItems = useCallback(() => {
         updatePersonajeState(p => {
             if (!p) return null;
             let p_copy = JSON.parse(JSON.stringify(p));
-            
-            const potion = {...POCION_CURACION_PEQUENA, cantidad: 10};
-            const existingPotion = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === potion.id);
-            if(existingPotion) {
-                existingPotion.cantidad += 10;
-            } else {
-                p_copy.inventario.consumibles.push(potion);
+
+            const testItems: InventoryItem[] = [
+                FRAGMENTO_MEDALLA_CAMPO,
+                FRAGMENTO_MEDALLA_BOSQUE,
+                FRAGMENTO_MEDALLA_CUEVA,
+                FRAGMENTO_MEDALLA_MONTANA,
+                CORAZON_DEL_COMPILADOR,
+            ];
+
+            for (const testItem of testItems) {
+                 const itemCopy = { ...JSON.parse(JSON.stringify(testItem)), cantidad: 1 };
+                 const existingItem = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === itemCopy.id);
+                 if (!existingItem) {
+                     p_copy.inventario.objetosClave.push(itemCopy);
+                 }
             }
 
-            notify({ title: 'Suministros de Prueba Añadidos', description: '10 pociones de curación han sido añadidas a tu inventario.' });
+            notify({ title: 'Materiales de Prueba Añadidos', description: 'Todos los componentes para la llave han sido añadidos.' });
             return p_copy;
         });
     }, [updatePersonajeState, notify]);
@@ -550,7 +558,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             case 'crafting-test':
                 return (
                     <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-                        <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddCraftingMaterials} isTrainingMode={true} />
+                        <QuestTurnInDialog personaje={personaje} onTurnIn={handleTurnInQuestItems} onAddTestItems={handleAddTestItems} isTrainingMode={true} />
                         <InventoryHub personaje={personaje} isTrainingMode={true} onUseItem={(item) => handleUseItem(item)} />
                     </div>
                 );
@@ -582,7 +590,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                             steps={travelSteps}
                             onAdvance={handleAdvance}
                             onUseItem={(item) => handleUseItem(item)}
-                            onAddTestItems={handleAddCraftingMaterials}
+                            onAddTestItems={handleAddTestItems}
                         />;
             default:
                 return null;
