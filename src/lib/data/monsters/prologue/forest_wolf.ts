@@ -23,6 +23,7 @@ export const FOREST_WOLF: Enemy = {
     imageHint: 'fantasy wolf',
     battleRewards: {
         xpGained: 12,
+        xpJobGained: 8,
         codexGained: 8,
         loot: [
             {...PIEL_LOBO, cantidad: 1}
@@ -47,6 +48,7 @@ export const FOREST_WOLF_ALPHA: Enemy = {
     imageHint: 'giant monster wolf',
     battleRewards: {
         xpGained: 60,
+        xpJobGained: 40,
         codexGained: 30,
         loot: [
             FRAGMENTO_MEDALLA_BOSQUE,

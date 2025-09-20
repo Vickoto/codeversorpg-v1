@@ -25,6 +25,7 @@ export type Habilidad = {
 
 export type BattleRewards = {
     xpGained: number;
+    xpJobGained: number;
     codexGained: number;
     loot: (InventoryItem | EquipmentItem)[];
 };

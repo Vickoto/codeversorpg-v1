@@ -23,6 +23,7 @@ export const SYNTAX_SLIME_KING: Enemy = {
     imageHint: 'green slime monster',
     battleRewards: {
         xpGained: 40,
+        xpJobGained: 25,
         codexGained: 20,
         loot: [
             FRAGMENTO_MEDALLA_CAMPO,

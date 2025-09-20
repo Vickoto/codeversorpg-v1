@@ -22,6 +22,7 @@ export const PROLOGUE_CHAPTER_BOSS: Enemy = {
     imageHint: 'abstract code monster',
     battleRewards: {
         xpGained: 200,
+        xpJobGained: 150,
         codexGained: 100,
         loot: [
             CORAZON_DEL_COMPILADOR,

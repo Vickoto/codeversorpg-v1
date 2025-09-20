@@ -1,199 +1,74 @@
 
+
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Lock, Map, PlayCircle, Key, Hammer, Gift } from 'lucide-react';
 import Link from 'next/link';
-import type { Personaje, InventoryItem } from '@/lib/types';
-import { useAuth } from '@/components/auth-provider';
-import { getPlayerData, updatePlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
-import { Loader2 } from 'lucide-react';
-import { useInventoryLogic } from '@/hooks/useInventoryLogic';
-import { useNotification } from '@/hooks/useNotification';
-import { LOGROS } from '@/lib/data/logros/logros';
-import { Separator } from '@/components/ui/separator';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Swords, BookHeart, Hammer, ShoppingCart, HelpCircle, Map, MessageSquare } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
-const chapters = [
-  {
-    id: 'prologue',
-    title: 'Prólogo: El Eco en los Campos de Depuración',
-    description: 'Comienza tu viaje en un entorno de simulación seguro. Aprende las bases, enfréntate a tus primeros bugs y forja la llave para el mundo real.',
-    isLocked: false,
-    unlockAchievement: null,
-    requiredKeyId: null,
-    link: '/prologue',
-  },
-  {
-    id: 'chapter1',
-    title: 'Capítulo 1: La Ciudad de Sintaxis',
-    description: 'El verdadero viaje comienza. Explora la primera gran ciudad, únete al gremio de aventureros y enfréntate a una amenaza que se cierne sobre la capital.',
-    isLocked: true,
-    unlockAchievement: LOGROS.CHAPTER_1_UNLOCKED.id,
-    requiredKeyId: 'key-chapter-1',
-    link: '/chapter1', // Este enlace aún no existe
-  },
-];
+export default function HubPage({ onOpenGuide }: { onOpenGuide?: () => void }) {
+    const MODO_MANTENIMIENTO_SIMULACION = true;
 
-export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean }) {
-  const { user } = useAuth();
-  const { notify } = useNotification();
-  const [personaje, setPersonaje] = useState<Personaje | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
-    setPersonaje(updater);
-  }, []);
-
-  const { handleUnlockChapter, handleCheatGiveKey, handleTurnInQuestItems, handleAddTestItems } = useInventoryLogic(updatePersonajeCallback);
-
-  useEffect(() => {
-    if (user) {
-      setIsLoading(true);
-      if (isTrainingMode) {
-        try {
-          const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
-          if (savedTrainingData) {
-            setPersonaje(JSON.parse(savedTrainingData));
-          } else {
-            const unsubscribe = getPlayerData(user.uid, (baseData) => {
-               const clean = getCleanInitialPersonaje(user.uid, baseData?.nombre || user.displayName);
-               setPersonaje(clean);
-               if (unsubscribe) unsubscribe();
-            }, () => {
-               const clean = getCleanInitialPersonaje(user.uid, user.displayName);
-               setPersonaje(clean);
-               if (unsubscribe) unsubscribe();
-            });
-          }
-        } catch (e) {
-          console.error("Error al cargar personaje de simulación", e);
+    // La función onOpenGuide la recibirá RpgDashboard como prop, pero la definimos opcional aquí.
+    const handleOpenGuideClick = () => {
+        if (onOpenGuide) {
+            onOpenGuide();
         }
-        setIsLoading(false);
-      } else {
-        const unsubscribe = getPlayerData(user.uid, setPersonaje, () => {
-            const clean = getCleanInitialPersonaje(user.uid, user.displayName);
-            setPersonaje(clean);
-        });
-        setIsLoading(false);
-        return () => unsubscribe();
-      }
-    } else {
-        setIsLoading(false);
-    }
-  }, [user, isTrainingMode]);
-  
-  useEffect(() => {
-    if (personaje && !isLoading) {
-      if (isTrainingMode) {
-        sessionStorage.setItem('trainingPersonaje', JSON.stringify(personaje));
-      } else if (user) {
-        updatePlayerData(user.uid, personaje);
-      }
-    }
-  }, [personaje, isLoading, isTrainingMode, user]);
+    };
 
-
-  if (isLoading || !user) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center">
-        <Loader2 className="h-16 w-16 animate-spin text-primary" />
-        <p className="mt-4 text-lg">Cargando Mapa del Mundo...</p>
-      </div>
-    );
-  }
-  
-  if (!personaje) {
-      return (
-          <div className="flex min-h-screen flex-col items-center justify-center">
-              <Loader2 className="h-16 w-16 animate-spin text-primary" />
-              <p className="mt-4 text-lg">Inicializando aventurero...</p>
-          </div>
-      );
-  }
-
-
-  return (
-    <div className="w-full max-w-7xl mx-auto p-4 md:p-8">
-      <div className="text-center mb-12">
-        <h1 className="text-5xl font-bold text-glow-primary tracking-wider flex items-center justify-center gap-4">
-            <Map/> Mapa del Mundo
-        </h1>
-        <p className="text-xl text-muted-foreground mt-2">Tu saga está a punto de comenzar.</p>
-      </div>
-
-      <div className="space-y-8">
-        {chapters.map(chapter => {
-          const isChapterUnlocked = chapter.id === 'prologue' || (chapter.unlockAchievement && personaje.logros.includes(chapter.unlockAchievement));
-          const hasKey = chapter.requiredKeyId && personaje.inventario.objetosClave.some(item => item.id === chapter.requiredKeyId);
-
-          const renderButton = () => {
-              if (isChapterUnlocked) {
-                  return (
-                      <Link href={chapter.link} passHref className="w-full">
-                         <Button className="w-full">
-                            <PlayCircle className="mr-2" />
-                            Comenzar Capítulo
-                         </Button>
-                      </Link>
-                  );
-              }
-              if (hasKey) {
-                   return (
-                      <Button className="w-full" onClick={() => handleUnlockChapter(chapter.requiredKeyId!, chapter.unlockAchievement!)}>
-                         <Key className="mr-2" />
-                         Usar Llave
-                      </Button>
-                   );
-              }
-              return (
-                  <Button className="w-full" disabled>
-                      <Lock className="mr-2" />
-                      Bloqueado
-                  </Button>
-              );
-          }
-
-          return (
-            <Card key={chapter.id} className={`bg-black/30 backdrop-blur-sm border-white/10 transition-all duration-300 h-full flex flex-col ${!isChapterUnlocked && !hasKey ? 'opacity-50 cursor-not-allowed' : 'hover:border-primary transform hover:-translate-y-2'}`}>
-              <CardHeader>
-                <CardTitle className="text-3xl">{chapter.title}</CardTitle>
-                <CardDescription className="text-base min-h-[50px]">
-                  {chapter.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                {/* Placeholder */}
-              </CardContent>
-              <CardFooter>
-                  {renderButton()}
-              </CardFooter>
-            </Card>
-          );
-        })}
-      </div>
-      
-      {isTrainingMode && (
-          <>
-            <Separator className="my-12 bg-white/20"/>
-            <div className="mt-8 text-center max-w-md mx-auto">
-                 <h2 className="text-2xl font-bold text-glow-primary tracking-wider flex items-center justify-center gap-4">
-                    <Hammer /> Herramientas del Arquitecto
-                </h2>
-                <p className="text-sm text-muted-foreground mt-2 mb-4">Usa estos botones para acelerar las pruebas en el modo de simulación.</p>
-                <Button onClick={handleCheatGiveKey}>
-                    <Gift className="mr-2"/>
-                    Obtener Llave del Capítulo 1 (Prueba)
-                </Button>
+        <div className="relative w-full">
+            <div className="absolute top-0 right-0 -mt-12 flex gap-2">
+                 <Link href="/" passHref>
+                    <Button variant="outline">
+                        <Map className="mr-2" />
+                        Mapa del Mundo
+                    </Button>
+                </Link>
+                {onOpenGuide && (
+                    <Button variant="outline" onClick={handleOpenGuideClick}>
+                        <HelpCircle className="mr-2" />
+                        Guía de Inicio
+                    </Button>
+                )}
             </div>
-          </>
-      )}
 
-    </div>
-  );
-}
-
-export default function HubPage() {
-  return <WorldMap isTrainingMode={false} />;
+            <div className="text-center mb-12">
+                <h1 className="text-5xl font-bold text-glow-primary tracking-wider">Hub de Aventura</h1>
+                <p className="text-xl text-muted-foreground mt-2">Elige tu camino, forja tu leyenda.</p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+                <div className="h-full">
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col opacity-50 cursor-not-allowed">
+                        <CardHeader className="items-center text-center">
+                            <BookHeart className="size-16 text-muted-foreground mb-4" />
+                            <CardTitle className="text-3xl text-muted-foreground">Modo Historia</CardTitle>
+                            <CardDescription className="text-base">
+                                Comienza tu verdadera aventura. El progreso se guardará permanentemente.
+                            </CardDescription>
+                        </CardHeader>
+                         <CardContent className="flex-grow flex items-end justify-center">
+                            <p className="text-center text-muted-foreground font-bold">Próximamente...</p>
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="h-full">
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col opacity-50 cursor-not-allowed">
+                        <CardHeader className="items-center text-center">
+                            <ShoppingCart className="size-16 text-muted-foreground mb-4" />
+                            <CardTitle className="text-3xl text-muted-foreground">Tienda (Real)</CardTitle>
+                            <CardDescription className="text-base">
+                                Comercia con Amarantha. Todas las transacciones son permanentes.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex-grow flex items-end justify-center">
+                             <p className="text-center text-muted-foreground font-bold">Próximamente...</p>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
+    );
 }

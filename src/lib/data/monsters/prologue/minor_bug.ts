@@ -22,6 +22,7 @@ export const MINOR_BUG: Enemy = {
     imageHint: 'small insect monster',
     battleRewards: {
         xpGained: 5,
+        xpJobGained: 3,
         codexGained: 2,
         loot: [
             {...HIERBA_COMUN, cantidad: 1}

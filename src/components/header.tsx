@@ -78,11 +78,11 @@ export function Header({ personaje, onNameChange, onApodoChange, onAvatarChange,
                         <Link href="/hub">
                             <MenubarItem><LayoutDashboard className="mr-2"/>Hub de Aventura</MenubarItem>
                         </Link>
-                        <Link href="/">
-                            <MenubarItem><Swords className="mr-2"/>Arena de Combate</MenubarItem>
+                         <Link href="/">
+                            <MenubarItem><Map className="mr-2"/>Mapa del Mundo</MenubarItem>
                         </Link>
                          <Link href="/training">
-                            <MenubarItem><Bot className="mr-2"/>Arena de Entrenamiento</MenubarItem>
+                            <MenubarItem><Bot className="mr-2"/>Reino de Simulación</MenubarItem>
                          </Link>
                     </MenubarContent>
                 </MenubarMenu>

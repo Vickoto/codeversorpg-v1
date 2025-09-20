@@ -23,6 +23,7 @@ export const CAVE_BAT: Enemy = {
     imageHint: 'monster bat flying',
     battleRewards: {
         xpGained: 10,
+        xpJobGained: 7,
         codexGained: 5,
         loot: []
     }
@@ -45,6 +46,7 @@ export const CAVE_BAT_MATRIARCH: Enemy = {
     imageHint: 'giant monster bat',
     battleRewards: {
         xpGained: 50,
+        xpJobGained: 35,
         codexGained: 25,
         loot: [
             FRAGMENTO_MEDALLA_CUEVA,

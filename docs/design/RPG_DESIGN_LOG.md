@@ -28,7 +28,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Mecanismo de Especialización:** La especialización se logra al completar una misión de clase y equipar el **"Codex del Alma"** correspondiente a la clase elegida.
 - **Impacto en Estadísticas:** Al completar la misión y obtener la clase, las estadísticas del personaje se sustituirán por las estadísticas base de la clase elegida. La progresión de estadísticas a partir de este punto será específica de la clase (ej. un Mago ganará más Inteligencia por nivel).
 - **Ritual de Re-especialización:** Si un jugador cambia de una clase avanzada a otra, se activa un ritual:
-    1.  **Reembolso de Puntos:** El sistema calcula todos los puntos de atributo que el jugador ha asignado manualmente.
+    1.  **Reembolso de Puntos:** El sistema calcula todos los puntos de atributo que el jugador ha asignado manually.
     2.  **Restablecimiento a la Base:** Los atributos del personaje se reinician a los valores base de la **nueva** clase.
     3.  **Devolución de Puntos:** Todos los puntos calculados se devuelven a la reserva de `puntosDisponibles` del jugador.
     4.  **Reasignación:** El jugador es libre de reasignar sus puntos para que se ajusten a su nuevo rol.
@@ -183,14 +183,12 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Decisión Estratégica:** Esta elección es permanente para ese nivel. El jugador debe decidir cómo especializar su personaje basándose en su estilo de juego o necesidades actuales. La habilidad no elegida no estará disponible hasta, quizás, mucho más adelante en el juego.
 
 ### 5.6. Maestría de Clase: Nivel y Puntos de Job
-- **Principio:** Este sistema de mejora se aplica a todas las clases y está encapsulado dentro del módulo de `JobProgression` del personaje. Representa la maestría del personaje en su rol actual, separado de su nivel de aventurero general.
-- **Nivel y XP de Job:** Cada clase (Novato, Guerrero, Mago, etc.) tendrá su propio nivel y barra de experiencia (`nivelJob` y `xpJob`). La experiencia de job se gana al completar misiones y derrotar enemigos.
+- **Principio:** Este sistema de mejora se aplica a todas las clases, incluyendo "Novato". Representa la maestría del personaje en su rol actual, separado de su nivel de aventurero general.
+- **Nivel y XP de Job:** Cada clase (Novato, Guerrero, etc.) tendrá su propio nivel y barra de experiencia (`nivelJob` y `xpJob`). La experiencia de job (`xpJob`) se gana al derrotar enemigos.
 - **Puntos de Job (PJ):** Con cada **Nivel de Personaje** que suba, el jugador ganará una cantidad de "Puntos de Job".
-- **Mejora de Habilidades:** Estos puntos se podrán invertir en las habilidades ya aprendidas para aumentar su nivel de maestría (ej. de Nivel 1 a 10).
-- **Impacto de la Mejora:** Cada nivel de maestría aumentará la efectividad de la habilidad:
-    - **Habilidades de Daño:** Aumentan su daño base.
-    - **Habilidades de Curación:** Aumentan la cantidad de vida restaurada.
-    - **Habilidades de Buff/Debuff:** Aumentan su duración o su porcentaje de efecto.
+- **Curva de Progresión Acelerada:** La cantidad de `xpJob` necesaria para subir de nivel de Job será significativamente menor que la `xp` necesaria para subir de nivel de personaje, permitiendo una sensación de progreso más rápida y constante en la maestría de la clase.
+- **Mejora de Habilidades:** Los Puntos de Job se podrán invertir en las habilidades ya aprendidas para aumentar su nivel de maestría (ej. de Nivel 1 a 10).
+- **Impacto de la Mejora:** Cada nivel de maestría aumentará la efectividad de la habilidad (daño, curación, duración de buff/debuff).
 - **Personalización a Largo Plazo:** Este sistema permite a los jugadores especializarse no solo en una clase, sino en un conjunto específico de habilidades dentro de esa clase.
 
 ### 5.7. Progresión y Restauración
@@ -251,7 +249,7 @@ Esta sección se activa una vez que el jugador completa su línea de historia de
 - **Misión de Ascenso:** Esta misión consistirá en superar una **mazmorra especial** que culminará en una batalla contra un **jefe de rango**.
 
 ### 8.4. Recompensas de Monstruos (Drops)
-- **Drops Estándar:** Todos los monstruos derrotados otorgarán **XP de personaje** y **Mapples**.
+- **Drops Estándar:** Todos los monstruos derrotados otorgarán **XP de personaje**, **XP de Job** y **Mapples**.
 - **Drops de Objetos:** Existirá una probabilidad de que los monstruos dejen caer objetos. Esta probabilidad se determinará mediante una **tirada de dados simulada** y se verá influenciada por el atributo LUK del jugador.
 - **Tipos de Objetos:**
     - **Objetos Únicos:** Equipamiento o consumibles raros específicos de ese tipo de monstruo.

@@ -22,6 +22,7 @@ export const MOUNTAIN_GOLEM: Enemy = {
     imageHint: 'rock monster',
     battleRewards: {
         xpGained: 20,
+        xpJobGained: 15,
         codexGained: 15,
         loot: []
     }
@@ -44,6 +45,7 @@ export const MOUNTAIN_GOLEM_GUARDIAN: Enemy = {
     imageHint: 'giant rock monster',
     battleRewards: {
         xpGained: 80,
+        xpJobGained: 50,
         codexGained: 40,
         loot: [
             FRAGMENTO_MEDALLA_MONTANA
