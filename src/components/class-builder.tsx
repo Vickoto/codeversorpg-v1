@@ -10,6 +10,8 @@ import { PlayerStatusCard } from './player-status-card';
 import Link from 'next/link';
 import { Separator } from './ui/separator';
 import { Badge } from './ui/badge';
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './ui/tooltip';
+
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
     'fuerza', 'agilidad', 'destreza', 'inteligencia', 'vitalidad', 'constitucion', 'suerte'
@@ -26,13 +28,30 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
         <Card className='bg-secondary/30'>
             <CardHeader>
                 <CardTitle>Atributos Primarios</CardTitle>
-                <div className="flex justify-between items-center">
-                    <CardDescription>Puntos de Atributo: {personaje.puntosDisponibles}</CardDescription>
-                    <div className="flex gap-2">
-                        <Button onClick={onSaveBuild} size="sm" variant="outline"><Save className='mr-2'/> Guardar</Button>
-                        <Button onClick={onLoadBuild} size="sm"><Download className='mr-2'/> Cargar</Button>
-                         <Button onClick={onResetAttributes} size="sm" variant="destructive"><RotateCcw className='mr-2'/> Reset</Button>
-                    </div>
+                <CardDescription>Puntos de Atributo: {personaje.puntosDisponibles}</CardDescription>
+                <div className="flex justify-end pt-2">
+                    <TooltipProvider>
+                        <div className="flex gap-2">
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button onClick={onSaveBuild} size="icon" variant="outline"><Save/></Button>
+                                </TooltipTrigger>
+                                <TooltipContent><p>Guardar Build</p></TooltipContent>
+                            </Tooltip>
+                             <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button onClick={onLoadBuild} size="icon"><Download/></Button>
+                                </TooltipTrigger>
+                                <TooltipContent><p>Cargar Build</p></TooltipContent>
+                            </Tooltip>
+                             <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button onClick={onResetAttributes} size="icon" variant="destructive"><RotateCcw/></Button>
+                                </TooltipTrigger>
+                                <TooltipContent><p>Resetear Atributos</p></TooltipContent>
+                            </Tooltip>
+                        </div>
+                    </TooltipProvider>
                 </div>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -59,25 +78,28 @@ function SavedBuildsViewer({ builds }: { builds: { [claseId: string]: AttributeB
     return (
         <Card className='bg-secondary/30'>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Database/> Builds Guardadas (Simulación)</CardTitle>
+                <CardTitle className="flex items-center gap-2"><Database/> Builds Guardadas (Sim)</CardTitle>
+                 <CardDescription>Aquí se mostrarán las configuraciones de atributos que guardes para cada clase durante esta sesión de prueba.</CardDescription>
             </CardHeader>
             <CardContent>
-                {savedBuildsArray.length > 0 ? (
-                    savedBuildsArray.map(([claseId, build]) => (
-                        <div key={claseId} className="mb-4">
-                            <h4 className="font-bold text-primary">{claseId}</h4>
-                            <div className="flex flex-wrap gap-2 mt-2">
-                                {atributosCanónicos.map(attr => (
-                                    <Badge key={attr} variant="outline">
-                                        {attr.substring(0,3).toUpperCase()}: {build.puntos[attr]}
-                                    </Badge>
-                                ))}
+                 <ScrollArea className="h-48 pr-4">
+                    {savedBuildsArray.length > 0 ? (
+                        savedBuildsArray.map(([claseId, build]) => (
+                            <div key={claseId} className="mb-4 p-2 rounded-md bg-background/30">
+                                <h4 className="font-bold text-primary">{claseId}</h4>
+                                <div className="flex flex-wrap gap-2 mt-2">
+                                    {atributosCanónicos.map(attr => (
+                                        <Badge key={attr} variant="outline">
+                                            {attr.substring(0,3).toUpperCase()}: {build.puntos[attr]}
+                                        </Badge>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
-                    ))
-                ) : (
-                    <p className="text-sm text-muted-foreground text-center">No tienes builds guardadas en esta sesión de simulación.</p>
-                )}
+                        ))
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center pt-8">No tienes builds guardadas.</p>
+                    )}
+                </ScrollArea>
             </CardContent>
         </Card>
     )
