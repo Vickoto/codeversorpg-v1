@@ -113,15 +113,7 @@ export function ClassBuilder({ personaje, onEquipCodex, onAttributeIncrease, onR
     onSaveBuild: () => void;
     onLoadBuild: () => void;
 }) {
-    // Lógica corregida: Se muestran todos los códices que el personaje posee, equipados o no.
-    const allPlayerCodex = [
-        ...personaje.inventario.equipamiento.filter(i => i.type === 'codex'),
-        ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])
-    ];
-    // Se eliminan duplicados por si acaso, asegurando una lista limpia.
-    const uniqueCodex = Array.from(new Map(allPlayerCodex.map(item => [item.id, item])).values());
-
-
+    
     return (
         <div className="w-full max-w-6xl mx-auto">
             <Card className="bg-black/30 backdrop-blur-sm border-white/10">
@@ -139,29 +131,6 @@ export function ClassBuilder({ personaje, onEquipCodex, onAttributeIncrease, onR
                 <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div className="md:col-span-1 space-y-4">
                         <PlayerStatusCard personaje={personaje} />
-                         <Card className="bg-secondary/30">
-                             <CardHeader>
-                                <CardTitle className="flex items-center gap-2"><BookOpen/> Santuario de Almas</CardTitle>
-                             </CardHeader>
-                             <CardContent>
-                                <ScrollArea className="h-24 pr-2">
-                                {uniqueCodex.length > 0 ? (
-                                    <div className="space-y-2">
-                                    {uniqueCodex.map(codex => (
-                                        <div key={codex.id} className="flex justify-between items-center p-2 bg-background/50 rounded-md">
-                                            <p className="font-bold">{codex.nombre}</p>
-                                            <Button size="sm" onClick={() => onEquipCodex(codex)} disabled={personaje.equipo.codex?.id === codex.id}>
-                                                {personaje.equipo.codex?.id === codex.id ? 'Equipado' : 'Equipar'}
-                                            </Button>
-                                        </div>
-                                    ))}
-                                    </div>
-                                ) : (
-                                    <p className="text-muted-foreground text-center">No hay Códices en la bolsa de pruebas.</p>
-                                )}
-                                </ScrollArea>
-                             </CardContent>
-                         </Card>
                     </div>
 
                     <div className="md:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-6">
