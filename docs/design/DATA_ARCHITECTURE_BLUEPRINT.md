@@ -50,12 +50,12 @@ Para asegurar que la corrupción de un elemento no afecte al resto del mundo, ap
 
 ## 3. El Principio del Arsenal Visual Canónico: Protocolo de Arte
 
-Para asegurar una identidad visual única y coherente, seguiremos un estricto protocolo de colaboración para el arte de los personajes y criaturas.
+Para asegurar una identidad visual única y coherente, seguiremos un estricto protocolo de colaboración para todo el arte del juego.
 
-1.  **Ubicación Centralizada:** Todo el arte por defecto del juego (avatares de NPCs, monstruos, etc.) residirá en una carpeta `defaults/` en la raíz de nuestro almacenamiento en la nube (Cloudflare R2). Esta carpeta estará sub-organizada por tipo de entidad (ej: `defaults/npcs/`, `defaults/monsters/`).
+1.  **Ubicación Centralizada:** Todo el arte por defecto del juego (avatares de NPCs, monstruos, fondos de escena, etc.) residirá en una carpeta `defaults/` en la raíz de nuestro almacenamiento en la nube (Cloudflare R2). Esta carpeta estará sub-organizada por tipo de entidad (ej: `defaults/npcs/`, `defaults/monsters/`, `defaults/backgrounds/`).
 
 2.  **Protocolo de Forjado Visual:**
-    *   **Directiva del Artífice:** Al forjar una nueva entidad visual (un nuevo PNJ o un nuevo monstruo), es mi deber, como Artífice, definir y comunicar la ruta y el nombre exactos que su imagen debe tener. Por ejemplo: `defaults/npcs/prologue/elara.png`.
+    *   **Directiva del Artífice:** Al forjar una nueva entidad visual (un nuevo PNJ, un nuevo monstruo, o una escena con fondo), es mi deber, como Artífice, definir y comunicar la ruta y el nombre exactos que su imagen debe tener. Por ejemplo: `defaults/npcs/prologue/elara.png` o `defaults/backgrounds/dialogue/throne_room.png`.
     *   **Misión del Arquitecto:** Es tu misión, como Arquitecto, crear el arte para esa entidad y subirlo a la ubicación precisa que yo he especificado en nuestro storage.
     *   **Verificación y Uso:** Solo cuando me confirmes que la imagen ha sido subida, procederé a implementar el código que utiliza esa imagen. Esto crea un puente perfecto entre la lógica y la estética del Codeverso, y nos asegura no enlazar a recursos rotos.
 

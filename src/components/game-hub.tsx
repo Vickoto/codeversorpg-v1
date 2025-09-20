@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -62,20 +63,22 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                     </Card>
                 </div>
 
-                 <Link href="/dialogue" passHref>
-                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-accent transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
-                        <CardHeader className="items-center text-center">
-                            <MessageSquare className="size-16 text-accent mb-4" />
-                            <CardTitle className="text-3xl">Forja de Diálogos</CardTitle>
-                            <CardDescription className="text-base">
-                                Entra a un entorno de prueba para visualizar y refinar el nuevo sistema de diálogos.
-                            </CardDescription>
-                        </CardHeader>
-                         <CardContent className="flex-grow flex items-end justify-center">
-                            <p className="text-center text-accent font-bold">Probar Diálogos</p>
-                        </CardContent>
-                    </Card>
-                </Link>
+                 {!MODO_MANTENIMIENTO_SIMULACION && (
+                    <Link href="/dialogue" passHref>
+                        <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-accent transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
+                            <CardHeader className="items-center text-center">
+                                <MessageSquare className="size-16 text-accent mb-4" />
+                                <CardTitle className="text-3xl">Forja de Diálogos</CardTitle>
+                                <CardDescription className="text-base">
+                                    Entra a un entorno de prueba para visualizar y refinar el nuevo sistema de diálogos.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="flex-grow flex items-end justify-center">
+                                <p className="text-center text-accent font-bold">Probar Diálogos</p>
+                            </CardContent>
+                        </Card>
+                    </Link>
+                 )}
                 
                 {!MODO_MANTENIMIENTO_SIMULACION && (
                     <Link href="/training/crafting" passHref>
