@@ -86,34 +86,31 @@ export function DialogueSystem() {
                 </div>
 
                 <Card className="bg-black/40 backdrop-blur-md border-white/10 overflow-hidden relative">
-                    <CardContent className="p-6 space-y-2">
-                        <div className="pl-[220px]">
-                            <h2 className="text-2xl font-bold text-glow-primary">{npc.name}</h2>
-                        </div>
-                        <ScrollArea className="h-16">
-                           <p className="text-lg pr-4">{node.text}</p>
+                    <CardHeader className="pl-[240px] pt-4 pb-2">
+                         <CardTitle className="text-2xl font-bold text-glow-primary">{npc.name}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="pl-[240px] pr-6 pb-6 pt-0 flex gap-8 items-end">
+                        <ScrollArea className="h-24 w-full pr-4">
+                           <p className="text-lg">{node.text}</p>
                         </ScrollArea>
-                    </CardContent>
-                    
-                    <CardFooter className="flex flex-col md:flex-row items-stretch gap-4 p-6 pt-2">
-                        <div className="flex-grow">
-                             {(node as any).isEnd && (
+                        
+                        <div className="flex flex-col gap-2 w-full max-w-xs">
+                             {(node as any).isEnd ? (
                                 <Link href="/" passHref>
                                     <Button className="w-full">
                                         <ArrowLeft className="mr-2" />
                                         Volver al Hub
                                     </Button>
                                 </Link>
+                            ) : (
+                                node.options.map((option, index) => (
+                                    <Button key={index} variant="outline" onClick={() => handleOptionClick(option.next as ConversationNodeKey)}>
+                                        {option.text}
+                                    </Button>
+                                ))
                             )}
                         </div>
-                        <div className="flex flex-col gap-2 w-full md:w-1/3">
-                            {node.options.map((option, index) => (
-                                <Button key={index} variant="outline" onClick={() => handleOptionClick(option.next as ConversationNodeKey)}>
-                                    {option.text}
-                                </Button>
-                            ))}
-                        </div>
-                    </CardFooter>
+                    </CardContent>
                 </Card>
             </div>
              <div className="absolute top-4 right-4 z-20">
