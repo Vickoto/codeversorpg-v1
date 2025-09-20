@@ -3,7 +3,7 @@
  */
 
 import type { Enemy } from '@/lib/types';
-import { LLAVE_CAPITULO_1 } from '../../items/mission';
+import { CORAZON_DEL_COMPILADOR } from '../../items/mission';
 
 export const PROLOGUE_CHAPTER_BOSS: Enemy = {
     id: 'boss-prologue-chapter-boss',
@@ -24,7 +24,7 @@ export const PROLOGUE_CHAPTER_BOSS: Enemy = {
         xpGained: 200,
         codexGained: 100,
         loot: [
-            // No da la llave directamente, la llave se forja.
+            CORAZON_DEL_COMPILADOR,
         ]
     }
 };

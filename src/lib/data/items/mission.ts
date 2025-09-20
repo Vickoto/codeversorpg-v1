@@ -40,6 +40,15 @@ export const FRAGMENTO_MEDALLA_MONTANA: InventoryItem = {
     precioVenta: 0,
 };
 
+export const CORAZON_DEL_COMPILADOR: InventoryItem = {
+    id: 'mission-compiler-heart',
+    nombre: 'Corazón del Compilador',
+    descripcion: 'La esencia purificada del jefe final del prólogo. Es la prueba de tu victoria y el catalizador para forjar la llave.',
+    cantidad: 1,
+    precioCompra: 0,
+    precioVenta: 0,
+};
+
 
 export const LLAVE_CAPITULO_1: InventoryItem = {
     id: 'key-chapter-1',

@@ -15,6 +15,7 @@ import {
     FRAGMENTO_MEDALLA_BOSQUE,
     FRAGMENTO_MEDALLA_CUEVA,
     FRAGMENTO_MEDALLA_MONTANA,
+    CORAZON_DEL_COMPILADOR,
     LLAVE_CAPITULO_1
 } from '@/lib/data/items/mission';
 import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
@@ -27,6 +28,7 @@ const requiredItems: InventoryItem[] = [
     { ...FRAGMENTO_MEDALLA_BOSQUE, cantidad: 1 },
     { ...FRAGMENTO_MEDALLA_CUEVA, cantidad: 1 },
     { ...FRAGMENTO_MEDALLA_MONTANA, cantidad: 1 },
+    { ...CORAZON_DEL_COMPILADOR, cantidad: 1},
 ];
 
 const rewardItem = LLAVE_CAPITULO_1;
@@ -56,7 +58,7 @@ export function QuestTurnInDialog({ personaje, onTurnIn, onAddTestItems, isTrain
             toast({
                 variant: 'destructive',
                 title: 'Materiales Insuficientes',
-                description: 'No tienes todos los fragmentos de medalla para la forja.',
+                description: 'No tienes todos los componentes para la forja.',
             });
         }
     };
