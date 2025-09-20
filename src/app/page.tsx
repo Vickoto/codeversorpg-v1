@@ -68,6 +68,8 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
              const existingItem = p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === itemCopy.id);
              if (!existingItem) {
                  p_copy.inventario.objetosClave.push(itemCopy);
+             } else {
+                 existingItem.cantidad = 1;
              }
         }
         
@@ -85,12 +87,14 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
           if (savedTrainingData) {
             setPersonaje(JSON.parse(savedTrainingData));
           } else {
-            getPlayerData(user.uid, (baseData) => {
+            const unsubscribe = getPlayerData(user.uid, (baseData) => {
                const clean = getCleanInitialPersonaje(user.uid, baseData?.nombre || user.displayName);
                setPersonaje(clean);
+               if (unsubscribe) unsubscribe();
             }, () => {
                const clean = getCleanInitialPersonaje(user.uid, user.displayName);
                setPersonaje(clean);
+               if (unsubscribe) unsubscribe();
             });
           }
         } catch (e) {
@@ -114,11 +118,11 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
     if (personaje && !isLoading) {
       if (isTrainingMode) {
         sessionStorage.setItem('trainingPersonaje', JSON.stringify(personaje));
-      } else {
-        updatePlayerData(personaje.userId, personaje);
+      } else if (user) {
+        updatePlayerData(user.uid, personaje);
       }
     }
-  }, [personaje, isLoading, isTrainingMode]);
+  }, [personaje, isLoading, isTrainingMode, user]);
 
 
   if (isLoading || !user) {
@@ -151,7 +155,7 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
 
       <div className="space-y-8">
         {chapters.map(chapter => {
-          const isChapterUnlocked = isTrainingMode || (chapter.unlockAchievement && personaje.logros.includes(chapter.unlockAchievement));
+          const isChapterUnlocked = !chapter.isLocked || (chapter.unlockAchievement && personaje.logros.includes(chapter.unlockAchievement));
           const hasKey = chapter.requiredKeyId && personaje.inventario.objetosClave.some(item => item.id === chapter.requiredKeyId);
 
           const renderButton = () => {
@@ -236,7 +240,7 @@ export default function Home() {
 
   return (
     <main className="flex-grow flex flex-col items-center justify-center p-4">
-      {user ? <WorldMap /> : <LoginPage />}
+      {user ? <WorldMap isTrainingMode={false} /> : <LoginPage />}
     </main>
   );
 }
