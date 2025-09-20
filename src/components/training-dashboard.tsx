@@ -21,6 +21,7 @@ import { SkillAcademy } from './skill-academy.prueba';
 import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters';
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
 import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
+import { MAGE_TEST_BLUEPRINT } from '@/lib/data/test/personajes/mage_test';
 
 
 // --- Lógica de Carga de Planos ---
@@ -67,11 +68,22 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
     }, []);
     
      const handleClassChange = useCallback((newClassCodex: EquipmentItem) => {
-        const newClassName = newClassCodex.id === 'codex-warrior-test' ? 'Guerrero' : 'Novato';
-        
-        const newBlueprint = newClassName === 'Guerrero' 
-            ? JSON.parse(JSON.stringify(WARRIOR_TEST_BLUEPRINT))
-            : JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
+        let newClassName = 'Novato';
+        if (newClassCodex.id === 'codex-warrior-test') newClassName = 'Guerrero';
+        if (newClassCodex.id === 'codex-mage-test') newClassName = 'Mago';
+
+        let newBlueprint;
+        switch (newClassName) {
+            case 'Guerrero':
+                newBlueprint = JSON.parse(JSON.stringify(WARRIOR_TEST_BLUEPRINT));
+                break;
+            case 'Mago':
+                newBlueprint = JSON.parse(JSON.stringify(MAGE_TEST_BLUEPRINT));
+                break;
+            default:
+                newBlueprint = JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
+                break;
+        }
 
         // Transferencia de la memoria de builds
         setPersonaje(p => {
@@ -204,48 +216,103 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         });
     }, [updatePersonajeState, notify]);
     
-    const handleEquipSkill = useCallback((skillToEquip: HabilidadAprendida) => {
+    const handleEquipSkill = useCallback((skillToEquip: HabilidadAprendida, slotIndex: number) => {
         updatePersonajeState(p => {
-            if (!p) return p;
+            if (!p) return null;
 
             const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
             const skillInfo = ALL_SKILLS.find(s => s.id === skillToEquip.habilidadId);
-            if (!skillInfo) return p;
+            if (!skillInfo || skillInfo.tipo === 'Pasiva') return p;
 
-            let newEquipped = [ ...p.habilidadesEquipadas ];
+            let newEquipped = [...p.habilidadesEquipadas];
 
-            // Lógica para habilidades activas (no pasivas ni ultimate)
-            if (skillInfo.tipo !== 'Ultimate' && skillInfo.tipo !== 'Pasiva') {
-                 // Encuentra la primera ranura vacía
-                const emptySlotIndex = newEquipped.findIndex(slot => slot === null);
-                if (emptySlotIndex !== -1) {
-                    newEquipped[emptySlotIndex] = skillToEquip;
-                     notify({ title: 'Habilidad Equipada', description: `${skillInfo.nombre} equipada.` });
-                } else {
-                    notify({ variant: 'destructive', title: 'Ranuras Llenas', description: 'No tienes ranuras de habilidad activas vacías.' });
-                    return p;
-                }
-            } else if (skillInfo.tipo === 'Pasiva') {
-                 // Lógica para pasivas
-                if (p.habilidadesPasivasEquipadas.length < 10) {
-                     p.habilidadesPasivasEquipadas.push(skillToEquip);
-                     notify({ title: 'Habilidad Pasiva Equipada', description: `${skillInfo.nombre} equipada.` });
-                } else {
-                     notify({ variant: 'destructive', title: 'Ranuras Pasivas Llenas' });
-                     return p;
-                }
+            // Prevenir equipar la misma habilidad dos veces
+            if (newEquipped.some(s => s?.habilidadId === skillToEquip.habilidadId)) {
+                notify({ variant: 'destructive', title: 'Habilidad ya equipada', description: 'No puedes equipar la misma habilidad dos veces.' });
+                return p;
             }
-            // La lógica de Ultimate se manejará por separado si es necesario
-            
+
+            if (skillInfo.tipo === 'Ultimate') {
+                newEquipped[4] = skillToEquip; // El slot 5 (índice 4) es para el Ultimate
+                notify({ title: 'Ultimate Equipado', description: `${skillInfo.nombre} listo para ser desatado.` });
+            } else {
+                newEquipped[slotIndex] = skillToEquip;
+                notify({ title: 'Habilidad Equipada', description: `${skillInfo.nombre} equipada en la ranura ${slotIndex + 1}.` });
+            }
+
             return { ...p, habilidadesEquipadas: newEquipped };
         });
     }, [updatePersonajeState, notify]);
 
-    const handleUnequipSkill = useCallback((slot: keyof Personaje['habilidadesEquipadas']) => {
+
+    const handleUnequipSkill = useCallback((slotIndex: number) => {
         updatePersonajeState(p => {
-            if (!p) return p;
-            // No implementado aún en la nueva lógica de array
-            return p;
+            if (!p || !p.habilidadesEquipadas[slotIndex]) return p;
+            const newEquipped = [...p.habilidadesEquipadas];
+            const skillInfo = ALL_NOVICE_SKILLS.concat(ALL_WARRIOR_SKILLS).find(s => s.id === newEquipped[slotIndex]!.habilidadId);
+            
+            newEquipped[slotIndex] = null;
+
+            notify({ title: 'Habilidad Desequipada', description: `${skillInfo?.nombre} ha sido desequipada.` });
+            return { ...p, habilidadesEquipadas: newEquipped };
+        });
+    }, [updatePersonajeState, notify]);
+    
+    const handleForgetSkill = useCallback((skillIdToForget: string) => {
+        updatePersonajeState(p => {
+            if (!p) return null;
+            
+            const skillToForget = p.habilidadesAprendidas.find(h => h.habilidadId === skillIdToForget);
+            if (!skillToForget) return p;
+
+            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
+            const skillInfo = ALL_SKILLS.find(s => s.id === skillIdToForget);
+            if (!skillInfo) return p;
+            
+            let pointsToRefund = 0;
+            for (let i = 0; i < skillToForget.nivelMaestria - 1; i++) {
+                pointsToRefund += skillInfo.maestria.costeMejora[i] || 0;
+            }
+
+            const newLearnedSkills = p.habilidadesAprendidas.filter(h => h.habilidadId !== skillIdToForget);
+            const newEquippedSkills = p.habilidadesEquipadas.map(s => s?.habilidadId === skillIdToForget ? null : s) as (HabilidadAprendida | null)[];
+            const newPassiveSkills = p.habilidadesPasivasEquipadas.filter(h => h.habilidadId !== skillIdToForget);
+
+            notify({ title: 'Habilidad Olvidada', description: `Has olvidado ${skillInfo.nombre} y recuperado ${pointsToRefund} Puntos de Job.` });
+
+            return {
+                ...p,
+                habilidadesAprendidas: newLearnedSkills,
+                habilidadesEquipadas: newEquippedSkills,
+                habilidadesPasivasEquipadas: newPassiveSkills,
+                job: { ...p.job, puntosJob: p.job.puntosJob + pointsToRefund },
+            };
+        });
+    }, [updatePersonajeState, notify]);
+
+    const handleDowngradeSkill = useCallback((skillId: string) => {
+        updatePersonajeState(p => {
+            if (!p) return null;
+            const skillToDowngrade = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+            if (!skillToDowngrade || skillToDowngrade.nivelMaestria <= 1) return p;
+
+            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
+            const skillInfo = ALL_SKILLS.find(s => s.id === skillId);
+            if (!skillInfo) return p;
+            
+            const pointsToRefund = skillInfo.maestria.costeMejora[skillToDowngrade.nivelMaestria - 2];
+            
+            const newLearnedSkills = p.habilidadesAprendidas.map(h => 
+                h.habilidadId === skillId ? { ...h, nivelMaestria: h.nivelMaestria - 1 } : h
+            );
+            
+            notify({ title: 'Mejora Revertida', description: `${skillInfo.nombre} ha vuelto al Nivel ${skillToDowngrade.nivelMaestria - 1}.` });
+
+            return {
+                ...p,
+                habilidadesAprendidas: newLearnedSkills,
+                job: { ...p.job, puntosJob: p.job.puntosJob + pointsToRefund },
+            };
         });
     }, [updatePersonajeState, notify]);
 
@@ -278,8 +345,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
                     onUpgradeSkill={handleUpgradeSkill}
                     onEquipSkill={handleEquipSkill}
                     onUnequipSkill={handleUnequipSkill}
-                    onForgetSkill={() => {}}
-                    onDowngradeSkill={() => {}}
+                    onForgetSkill={handleForgetSkill}
+                    onDowngradeSkill={handleDowngradeSkill}
                 />
             default:
                 return (
