@@ -29,6 +29,7 @@ import { BattleArena } from './battle-arena';
 import { EquipmentHub } from './equipment-hub';
 import { TravelSystem } from './travel-system';
 import { DialogueSystem } from './dialogue-system';
+import { ClassBuilder } from './class-builder';
 
 // --- Arsenal del Arquitecto (Solo para Simulación) ---
 const ARCANE_TRAINER_ARMOR: EquipmentItem = {
@@ -85,7 +86,7 @@ const getInitialBattleState = (enemy: Enemy) => {
 
 // --- The Self-Contained Training Dashboard ---
 
-export function TrainingDashboard({ view: initialView, activeZone }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' | 'travel', activeZone: Zone | null }) {
+export function TrainingDashboard({ view: initialView, activeZone }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' | 'travel' | 'class-builder', activeZone: Zone | null }) {
     const { user } = useAuth();
     const { notify } = useNotification();
     
@@ -559,6 +560,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     // The render logic
     const renderView = () => {
         switch (currentView) {
+            case 'class-builder':
+                return <ClassBuilder personaje={personaje} updatePersonaje={updatePersonajeState} />;
             case 'crafting-test':
                 return (
                     <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
