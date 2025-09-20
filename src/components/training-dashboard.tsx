@@ -19,6 +19,9 @@ import { Header } from './header';
 import { ClassBuilder } from './class-builder';
 import { SkillAcademy } from './skill-academy.prueba';
 
+import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/test/skills/novice_skills';
+import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
+
 // Mapa de Almas: Asocia un ID de Códex a los datos de una clase.
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
     [CODEX_NOVATO_PRUEBA.id]: NOVICE_SOUL,
@@ -27,11 +30,13 @@ const SOUL_MAP: Record<string, Partial<Personaje>> = {
 
 // Mapa de Grimorios: Asocia un jobId a sus habilidades.
 const SKILL_CHOICE_MAP: Record<string, Record<number, Habilidad[]>> = {
-    'novice': {}, // Se llenará en el futuro
+    'novice': NOVICE_SKILL_CHOICES,
+    'warrior': WARRIOR_SKILL_CHOICES,
 };
 
 const ALL_SKILLS_MAP: Record<string, Habilidad[]> = {
-    'novice': [], // Se llenará en el futuro
+    'novice': ALL_NOVICE_SKILLS,
+    'warrior': ALL_WARRIOR_SKILLS,
 };
 
 export function TrainingDashboard({ view: initialView }: { 
