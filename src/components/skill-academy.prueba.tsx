@@ -86,16 +86,7 @@ const EquippedSkills = ({ personaje, learnedSkills, onEquip, onUnequip }: {
                     const isUltimateSlot = index === 4;
                     const habilidadEquipada = personaje.habilidadesEquipadas[index];
                     const habilidad = habilidadEquipada ? getSkillById(habilidadEquipada.habilidadId) : null;
-                    const isLocked = personaje.clase !== 'Novato' && personaje.job.nivelJob < level;
-
-                    if (isLocked) {
-                        return (
-                             <div key={index} className="p-3 rounded-md bg-background/30 text-center text-muted-foreground">
-                                Se desbloquea en el Nivel de Job {level}
-                            </div>
-                        )
-                    }
-
+                    
                     return (
                          <Tooltip key={index}>
                             <DropdownMenu>
@@ -155,7 +146,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onForget, onDowngrade }: {
 }) => {
     const isNovice = personaje.clase === 'Novato';
     const SKILL_CHOICES = isNovice ? NOVICE_SKILL_CHOICES : (WARRIOR_SKILL_CHOICES || {});
-    const ALL_SKILLS_FOR_CLASS = isNovice ? ALL_NOVICE_SKILLS : (WARRIOR_SKILLS || []);
+    const ALL_SKILLS_FOR_CLASS = isNovice ? ALL_NOVICE_SKILLS : (ALL_WARRIOR_SKILLS || []);
 
     const learnedSkillIds = new Set(personaje.habilidadesAprendidas.map(h => h.habilidadId));
 
