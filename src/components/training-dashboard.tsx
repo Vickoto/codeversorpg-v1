@@ -1,4 +1,5 @@
 
+
 /**
  * @fileOverview Este es el Orquestador de Simulación.
  * Es una caja negra completamente aislada para gestionar todos los reinos de prueba.
@@ -33,7 +34,7 @@ import { ClassBuilder } from './class-builder';
 
 export const getBaseAttributesForClass = (className: string): Personaje['atributos'] => {
     switch (className.toLowerCase()) {
-        case 'guerrero': return { fuerza: 15, agilidad: 8, destreza: 7, inteligencia: 4, vitalidad: 8, constitucion: 6, suerte: 2 };
+        case 'guerrero': return { fuerza: 15, vitalidad: 12, agilidad: 6, destreza: 7, inteligencia: 3, constitucion: 10, suerte: 2 };
         case 'novato': return { fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5 };
         // Agrega aquí los stats base para otras clases
         default: return { fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5 };
@@ -278,7 +279,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             let p_copy = JSON.parse(JSON.stringify(p));
             const baseAttrs = getBaseAttributesForClass(p_copy.clase);
             
-            const expectedTotalPoints = p_copy.job.nivelJob + 9;
+            const expectedTotalPoints = p_copy.job.nivelJob;
 
             let pointsSpent = 0;
             for(const attr in p_copy.atributos) {
@@ -734,3 +735,5 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
         </>
     );
 }
+
+    
