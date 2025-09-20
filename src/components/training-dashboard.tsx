@@ -63,16 +63,19 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         });
     }, []);
     
-    const handleClassChange = useCallback((newClassCodex: EquipmentItem) => {
+     const handleClassChange = useCallback((newClassCodex: EquipmentItem) => {
         const newClassName = newClassCodex.id === 'codex-warrior-test' ? 'Guerrero' : 'Novato';
         
         const newBlueprint = newClassName === 'Guerrero' 
             ? JSON.parse(JSON.stringify(WARRIOR_TEST_BLUEPRINT))
             : JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
 
-        // Directamente cargamos el nuevo plano.
-        // La lógica de puntos está definida en el propio plano.
-        setPersonaje(newBlueprint);
+        // Transferencia de la memoria de builds
+        setPersonaje(p => {
+            if (!p) return newBlueprint; // Si no hay personaje anterior, carga el plano limpio
+            newBlueprint.buildsGuardadas = p.buildsGuardadas; // Hereda la biblioteca de builds
+            return newBlueprint;
+        });
 
         notify({ title: `Clase Cambiada`, description: `Has cambiado al plano de ${newClassName}.` });
     }, [notify, setPersonaje]);
