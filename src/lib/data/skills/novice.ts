@@ -147,6 +147,40 @@ export const BENDICION_MENOR: Habilidad = {
     }
 };
 
+export const ATAQUE_FORTIFICADO: Habilidad = {
+    id: 'skill-novice-fortified-attack',
+    nombre: 'Ataque Fortificado',
+    descripcion: 'Un ataque que también aumenta tu defensa por un corto tiempo.',
+    costeEnergia: 20,
+    tipo: 'Daño Físico',
+    objetivo: 'Enemigo',
+    clase: 'novice',
+    nivelRequerido: 20,
+    valor: 30,
+    maestria: {
+        nivel: 1,
+        costeMejora: [2, 3, 3, 4, 5],
+        efectosPorNivel: { valor: [30, 35, 42, 50, 60] }
+    }
+};
+
+export const PURIFICAR: Habilidad = {
+    id: 'skill-novice-purify',
+    nombre: 'Purificar',
+    descripcion: 'Elimina un efecto negativo menor de ti mismo.',
+    costeMana: 15,
+    tipo: 'Curación',
+    objetivo: 'Propio',
+    clase: 'novice',
+    nivelRequerido: 22,
+    valor: 1,
+    maestria: {
+        nivel: 1,
+        costeMejora: [2, 3, 0, 0, 0],
+        efectosPorNivel: { valor: [1, 2] }
+    }
+};
+
 export const DETERMINACION_NOVATA: Habilidad = {
     id: 'skill-novice-ultimate-determination',
     nombre: 'Determinación de Novato',
@@ -284,6 +318,39 @@ export const SEGUNDO_ALIENTO: Habilidad = {
     }
 };
 
+export const CONOCIMIENTO_ENTORNO: Habilidad = {
+    id: 'skill-novice-passive-environmental-knowledge',
+    nombre: 'Conocimiento del Entorno',
+    descripcion: 'Aumenta permanentemente tu Evasión.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'novice',
+    nivelRequerido: 20,
+    valor: 5, // +5 Evasion
+    maestria: {
+        nivel: 1,
+        costeMejora: [2, 2, 3, 3, 4],
+        efectosPorNivel: { valor: [5, 7, 9, 11, 14] }
+    }
+};
+
+export const FLUJO_DE_COMBATE: Habilidad = {
+    id: 'skill-novice-passive-combat-flow',
+    nombre: 'Flujo de Combate',
+    descripcion: 'Recuperas una pequeña cantidad de Energía al usar maná, y viceversa.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'novice',
+    nivelRequerido: 22,
+    valor: 5, // 5%
+    maestria: {
+        nivel: 1,
+        costeMejora: [3, 4, 5, 0, 0],
+        efectosPorNivel: { valor: [5, 8, 12] }
+    }
+};
+
+
 // Habilidad de prueba para nivel 21
 export const MIRADA_DEL_VETERANO: Habilidad = {
     id: 'skill-novice-veteran-gaze',
@@ -310,6 +377,8 @@ export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     12: [GRITO_ESTIMULANTE, VIGOR_DEL_AVENTURERO],
     14: [LANZAR_PIEDRA, BUSCADOR_DE_TESOROS],
     18: [BENDICION_MENOR, SEGUNDO_ALIENTO],
+    20: [ATAQUE_FORTIFICADO, CONOCIMIENTO_ENTORNO],
+    22: [PURIFICAR, FLUJO_DE_COMBATE],
     21: [MIRADA_DEL_VETERANO] // Ejemplo de habilidad de nivel superior
 };
 
@@ -318,5 +387,6 @@ export const ALL_NOVICE_SKILLS: Habilidad[] = [
     ATAQUE_BASICO,
     GOLPE_CONCENTRADO, PRIMEROS_AUXILIOS, GOLPE_DEBILITADOR, RAFAGA_ARCANA, GRITO_ESTIMULANTE, LANZAR_PIEDRA, BENDICION_MENOR, DETERMINACION_NOVATA,
     MENTE_DESPEJADA, PIEL_GRUESA, VOLUNTAD_DE_HIERRO, AFINIDAD_ARCANA, VIGOR_DEL_AVENTURERO, BUSCADOR_DE_TESOROS, SEGUNDO_ALIENTO,
-    MIRADA_DEL_VETERANO
+    MIRADA_DEL_VETERANO, ATAQUE_FORTIFICADO, CONOCIMIENTO_ENTORNO, PURIFICAR, FLUJO_DE_COMBATE
 ];
+
