@@ -90,7 +90,7 @@ export function DialogueSystem() {
                         <div className="pl-[220px]">
                             <h2 className="text-2xl font-bold text-glow-primary">{npc.name}</h2>
                         </div>
-                        <ScrollArea className="h-24">
+                        <ScrollArea className="h-16">
                            <p className="text-lg pr-4">{node.text}</p>
                         </ScrollArea>
                     </CardContent>
