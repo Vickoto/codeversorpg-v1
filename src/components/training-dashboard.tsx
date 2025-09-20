@@ -13,7 +13,8 @@ import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
-import { CODEX_NOVATO_PRUEBA } from '@/lib/data/test/codex_test';
+import { MAGE_SOUL } from '@/lib/data/test/personajes/mage_soul';
+import { CODEX_NOVATO_PRUEBA, CODEX_MAGO_PRUEBA } from '@/lib/data/test/codex_test';
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
 import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
 
@@ -24,6 +25,7 @@ import { GameHub } from './game-hub';
 
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
     [CODEX_NOVATO_PRUEBA.id]: NOVICE_SOUL,
+    [CODEX_MAGO_PRUEBA.id]: MAGE_SOUL,
 };
 
 
