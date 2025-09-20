@@ -17,7 +17,7 @@ export type Habilidad = {
     descripcion: string;
     costeEnergia?: number; 
     costeMana?: number;
-    tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff' | 'Ultimate';
+    tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff' | 'Ultimate' | 'Pasiva';
     valor: number; // e.g., cantidad de daño, porcentaje de buff, cantidad de curación
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
     clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
@@ -132,13 +132,8 @@ export type AttributeBuildPreset = {
   puntos: Personaje['atributos'];
 };
 
-export type HabilidadesEquipadas = {
-  slot1: HabilidadAprendida | null;
-  slot2: HabilidadAprendida | null;
-  slot3: HabilidadAprendida | null;
-  slot4: HabilidadAprendida | null;
-  ultimate: HabilidadAprendida | null;
-};
+export type HabilidadesEquipadas = HabilidadAprendida[];
+
 
 export type Personaje = {
   userId: string;
@@ -206,8 +201,9 @@ export type Personaje = {
     equipamiento: EquipmentItem[];
     otro: EquipmentItem[];
   };
-  habilidadesAprendidas: HabilidadAprendida[]; // Array de IDs de habilidades aprendidas
-  habilidadesEquipadas: HabilidadesEquipadas;
+  habilidadesAprendidas: HabilidadAprendida[]; // Array de habilidades aprendidas
+  habilidadesEquipadas: HabilidadesEquipadas; // Array de habilidades activas equipadas
+  habilidadesPasivasEquipadas: HabilidadAprendida[]; // Array de habilidades pasivas equipadas
   logros: string[]; // Array de IDs de logros y medallas
   buildsGuardadas: {
     [claseId: string]: AttributeBuildPreset;

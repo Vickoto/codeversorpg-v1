@@ -23,7 +23,7 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     xpSiguienteNivel: 1200,
     puntosDisponibles: 10,
     codex: 10000,
-    job: { jobId: 'novice', nombreJob: 'Novato', nivelJob: 20, xpJob: 0, xpSiguienteNivelJob: 200, puntosJob: 20 },
+    job: { jobId: 'novice', nombreJob: 'Novato', nivelJob: 5, xpJob: 0, xpSiguienteNivelJob: 200, puntosJob: 5 },
     atributos: baseAttributes,
     equipo: {
         cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null,
@@ -34,8 +34,9 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
         ...JSON.parse(JSON.stringify(INVENTARIO_PRUEBA_INICIAL)),
         equipamiento: INVENTARIO_PRUEBA_INICIAL.equipamiento.filter(i => i.id !== CODEX_NOVATO_PRUEBA.id)
     },
-    habilidadesAprendidas: [{ habilidadId: ATAQUE_BASICO.id, nivelMaestria: 1 }],
-    habilidadesEquipadas: { slot1: { habilidadId: ATAQUE_BASICO.id, nivelMaestria: 1 }, slot2: null, slot3: null, slot4: null, ultimate: null },
+    habilidadesAprendidas: [],
+    habilidadesEquipadas: [],
+    habilidadesPasivasEquipadas: [],
     logros: [],
     buildsGuardadas: {},
     avatarUrl: 'https://picsum.photos/seed/novice-test/400/400',
