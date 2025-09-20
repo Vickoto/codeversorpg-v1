@@ -6,12 +6,11 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Lock, Map, PlayCircle, Key } from 'lucide-react';
 import Link from 'next/link';
-import type { Personaje } from '@/lib/types';
+import type { Personaje, InventoryItem } from '@/lib/types';
 import { useAuth } from '@/components/auth-provider';
 import { getPlayerData, updatePlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { LoginPage } from '@/components/login-page';
-import { useInventoryLogic } from '@/hooks/useInventoryLogic'; // Import the hook
 import { useNotification } from '@/hooks/useNotification';
 import { LOGROS } from '@/lib/data/logros/logros';
 
@@ -42,31 +41,75 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
   const [isLoading, setIsLoading] = useState(true);
   const { notify } = useNotification();
   
-  const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
-    setPersonaje(updater);
-  }, []);
+  const handleUnlockChapter = useCallback((keyId: string, achievementId: string) => {
+    setPersonaje(p => {
+      if (!p) return null;
 
-  const { handleUnlockChapter } = useInventoryLogic(updatePersonajeCallback);
-  
+      const keyItem = p.inventario.objetosClave.find(item => item.id === keyId);
+
+      if (!keyItem) {
+        notify({ variant: 'destructive', title: 'Llave Requerida', description: 'No posees la llave para abrir este camino.' });
+        return p;
+      }
+      
+      const p_copy = JSON.parse(JSON.stringify(p));
+      p_copy.inventario.objetosClave = p_copy.inventario.objetosClave.filter((item: InventoryItem) => item.id !== keyId);
+      
+      if (!p_copy.logros.includes(achievementId)) {
+          p_copy.logros.push(achievementId);
+      }
+      
+      notify({ title: "¡Camino Desbloqueado!", description: "La llave ha sido consumida y un nuevo capítulo de tu aventura comienza." });
+      
+      return p_copy;
+    });
+  }, [notify]);
+
   useEffect(() => {
     if (user) {
-      const unsubscribe = getPlayerData(user.uid, setPersonaje, () => {
-          const clean = getCleanInitialPersonaje(user.uid, user.displayName);
-          setPersonaje(clean);
-          setIsLoading(false);
-      });
-      setIsLoading(false); // Assume loaded once listener is attached
-      return () => unsubscribe();
+      setIsLoading(true);
+      if (isTrainingMode) {
+        try {
+          const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
+          if (savedTrainingData) {
+            setPersonaje(JSON.parse(savedTrainingData));
+          } else {
+            // Si no hay datos de simulación, cargamos los reales como base para crear una máscara
+            getPlayerData(user.uid, (baseData) => {
+               const clean = getCleanInitialPersonaje(user.uid, baseData?.nombre || user.displayName);
+               setPersonaje(clean);
+            }, () => {
+               const clean = getCleanInitialPersonaje(user.uid, user.displayName);
+               setPersonaje(clean);
+            });
+          }
+        } catch (e) {
+          console.error("Error al cargar personaje de simulación", e);
+        }
+        setIsLoading(false);
+      } else {
+        const unsubscribe = getPlayerData(user.uid, setPersonaje, () => {
+            const clean = getCleanInitialPersonaje(user.uid, user.displayName);
+            setPersonaje(clean);
+            setIsLoading(false);
+        });
+        setIsLoading(false);
+        return () => unsubscribe();
+      }
     } else {
         setIsLoading(false);
     }
-  }, [user]);
+  }, [user, isTrainingMode]);
   
   useEffect(() => {
     if (personaje && !isLoading) {
-      updatePlayerData(personaje.userId, personaje);
+      if (isTrainingMode) {
+        sessionStorage.setItem('trainingPersonaje', JSON.stringify(personaje));
+      } else {
+        updatePlayerData(personaje.userId, personaje);
+      }
     }
-  }, [personaje, isLoading]);
+  }, [personaje, isLoading, isTrainingMode]);
 
 
   if (isLoading || !user) {
@@ -79,7 +122,6 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
   }
   
   if (!personaje) {
-      // This state can happen briefly while the listener is setting up
       return (
           <div className="flex min-h-screen flex-col items-center justify-center">
               <Loader2 className="h-16 w-16 animate-spin text-primary" />
