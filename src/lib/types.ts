@@ -144,8 +144,10 @@ export type Personaje = {
     energiaMax: number;
     manaActual: number;
     manaMax: number;
-    ataqueFisico: number;
-    ataqueMagico: number;
+    ataqueFisicoMin: number;
+    ataqueFisicoMax: number;
+    ataqueMagicoMin: number;
+    ataqueMagicoMax: number;
     defensaFisica: number;
     defensaMagica: number;
     precision: number;
@@ -202,6 +204,8 @@ export type EquipmentBonuses = {
     suerte: number;
     defensaFisica: number;
     defensaMagica: number;
+    dañoMin: number;
+    dañoMax: number;
 };
 
 export type RecalculatedStats = {

@@ -27,8 +27,8 @@ const descriptions: Record<string, { title: string, description: string }> = {
     vitalidad: { title: 'Vitalidad (VIT)', description: 'Aumenta los Puntos de Vida (HP) máximos. Calculado: Atributo Base + Bonos de Equipo.' },
     constitucion: { title: 'Constitución (CON)', description: 'Aumenta la Defensa Física y la Energía máxima para habilidades físicas. Calculado: Atributo Base + Bonos de Equipo.' },
     suerte: { title: 'Suerte (LUK)', description: 'Afecta ligeramente todas las probabilidades, desde encontrar objetos hasta asestar golpes críticos. Calculado: Atributo Base + Bonos de Equipo.' },
-    ataqueFisico: { title: 'Ataque Físico', description: 'El daño base infligido por tus ataques físicos. Calculado a partir de tu Fuerza total.' },
-    ataqueMagico: { title: 'Ataque Mágico', description: 'El daño base infligido por tus hechizos y habilidades mágicas. Calculado a partir de tu Inteligencia total.' },
+    ataqueFisico: { title: 'Ataque Físico', description: 'El rango de daño infligido por tus ataques físicos. Calculado a partir de tu Fuerza, daño de armas y otros bonos.' },
+    ataqueMagico: { title: 'Ataque Mágico', description: 'El rango de daño infligido por tus hechizos. Calculado a partir de tu Inteligencia, daño de armas y otros bonos.' },
     defensaFisica: { title: 'Defensa Física', description: 'Reduce el daño recibido de ataques físicos. Calculado a partir de tu Constitución y las bonificaciones de tu equipo.' },
     defensaMagica: { title: 'Defensa Mágica', description: 'Reduce el daño recibido de ataques mágicos. Calculado a partir de tu Inteligencia.' },
     precision: { title: 'Precisión', description: 'La probabilidad de que tus ataques acierten al enemigo. Calculado a partir de tu Destreza.' },
@@ -87,14 +87,14 @@ export function CharacterStatusModal({ personaje, equipmentBonuses }: { personaj
                                     <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Ataque Físico <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
                                     <TooltipContent><p className="font-bold text-base">{descriptions.ataqueFisico.title}</p><p>{descriptions.ataqueFisico.description}</p></TooltipContent>
                                 </Tooltip>
-                                <span className="font-mono font-bold">{personaje.statsDerivadas.ataqueFisico}</span>
+                                <span className="font-mono font-bold">{personaje.statsDerivadas.ataqueFisicoMin} - {personaje.statsDerivadas.ataqueFisicoMax}</span>
                             </div>
                             <div className="flex justify-between text-sm">
                                 <Tooltip>
                                     <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Ataque Mágico <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
                                     <TooltipContent><p className="font-bold text-base">{descriptions.ataqueMagico.title}</p><p>{descriptions.ataqueMagico.description}</p></TooltipContent>
                                 </Tooltip>
-                                <span className="font-mono font-bold">{personaje.statsDerivadas.ataqueMagico}</span>
+                                <span className="font-mono font-bold">{personaje.statsDerivadas.ataqueMagicoMin} - {personaje.statsDerivadas.ataqueMagicoMax}</span>
                             </div>
                             <div className="flex justify-between text-sm">
                                 <Tooltip>
