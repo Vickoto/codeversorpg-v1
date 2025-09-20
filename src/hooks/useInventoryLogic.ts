@@ -35,6 +35,13 @@ export function useInventoryLogic(
           newEquipo.codex = itemToEquip;
           p_copy.clase = itemToEquip.class === 'any' ? p_copy.clase : itemToEquip.class;
           notify({ title: `Clase Cambiada a ${p_copy.clase}`, description: "Tu alma resuena con un nuevo poder." });
+          
+          const classAchievementId = `${p_copy.clase.toUpperCase()}_CLASS_UNLOCKED`;
+          if (LOGROS[classAchievementId] && !p_copy.logros.includes(LOGROS[classAchievementId].id)) {
+              p_copy.logros.push(LOGROS[classAchievementId].id);
+              notify({ title: '¡Logro Desbloqueado!', description: LOGROS[classAchievementId].descripcion });
+          }
+
       } else {
         if (currentEquippedItem) newInventory.push(currentEquippedItem);
         newEquipo[slot] = itemToEquip;
@@ -152,7 +159,7 @@ export function useInventoryLogic(
       }
       
       const p_copy = JSON.parse(JSON.stringify(p));
-      p_copy.codex -= totalPrice;
+      const newCodex = p_copy.codex - totalPrice;
 
       if ('stats' in itemToBuy) {
         for (let i = 0; i < quantity; i++) p_copy.inventario.equipamiento.push(JSON.parse(JSON.stringify(itemToBuy)));
@@ -162,6 +169,14 @@ export function useInventoryLogic(
         if (existing) existing.cantidad += quantity;
         else p_copy.inventario[category].push({ ...JSON.parse(JSON.stringify(itemToBuy)), cantidad: quantity });
       }
+
+      if (newCodex >= 10000 && p.codex < 10000) {
+        if (!p_copy.logros.includes(LOGROS.RICH_ADVENTURER_1.id)) {
+            p_copy.logros.push(LOGROS.RICH_ADVENTURER_1.id);
+            notify({ title: "¡Logro Desbloqueado!", description: LOGROS.RICH_ADVENTURER_1.descripcion });
+        }
+      }
+      p_copy.codex = newCodex;
       notify({ title: 'Compra Exitosa', description: `Has comprado ${quantity}x ${itemToBuy.nombre} por ${totalPrice} Codex.` });
       return p_copy;
     });
@@ -172,7 +187,7 @@ export function useInventoryLogic(
         if (!p) return null;
         const totalPrice = itemToSell.precioVenta * quantity;
         const p_copy = JSON.parse(JSON.stringify(p));
-        p_copy.codex += totalPrice;
+        const newCodex = p_copy.codex + totalPrice;
 
         if ('stats' in itemToSell) {
             let soldCount = 0;
@@ -192,6 +207,15 @@ export function useInventoryLogic(
                 if (existing.cantidad <= 0) p_copy.inventario[category] = p_copy.inventario[category].filter((i: InventoryItem) => i.id !== itemToSell.id);
             }
         }
+        
+        if (newCodex >= 10000 && p.codex < 10000) {
+            if (!p_copy.logros.includes(LOGROS.RICH_ADVENTURER_1.id)) {
+                p_copy.logros.push(LOGROS.RICH_ADVENTURER_1.id);
+                notify({ title: "¡Logro Desbloqueado!", description: LOGROS.RICH_ADVENTURER_1.descripcion });
+            }
+        }
+        p_copy.codex = newCodex;
+
         notify({ title: 'Venta Exitosa', description: `Has vendido ${quantity}x ${itemToSell.nombre} por ${totalPrice} Codex.` });
         return p_copy;
     });
@@ -216,6 +240,13 @@ export function useInventoryLogic(
             p_copy.inventario.objetosClave.push(rewardItemCopy);
         }
         
+        if (rewardItem.id === LLAVE_CAPITULO_1.id) {
+            if (!p_copy.logros.includes(LOGROS.CRAFTED_CHAPTER_1_KEY.id)) {
+                p_copy.logros.push(LOGROS.CRAFTED_CHAPTER_1_KEY.id);
+                notify({ title: "¡Logro Desbloqueado!", description: LOGROS.CRAFTED_CHAPTER_1_KEY.descripcion });
+            }
+        }
+
         notify({ title: "¡Forja Completada!", description: `Has recibido: ${rewardItem.nombre}.` });
         
         return p_copy;
