@@ -115,7 +115,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onEquip, onForget, onDowngra
     const learnedSkillIds = new Set(personaje.habilidadesAprendidas.map(h => h.habilidadId));
 
     return (
-        <Card className="bg-secondary/30 h-full">
+        <Card className="bg-secondary/30 h-full flex flex-col">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Zap />Libro de Hechizos</CardTitle>
                  <CardDescription className='flex justify-between'>
@@ -123,8 +123,8 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onEquip, onForget, onDowngra
                      <span className="font-bold text-primary">Puntos de Job (PJ): {personaje.job.puntosJob}</span>
                 </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ScrollArea className="h-[450px] pr-4">
+            <CardContent className="flex-grow min-h-0">
+                <ScrollArea className="h-full pr-4">
                     {Object.entries(SKILL_CHOICES).map(([level, choices]) => {
                          const choiceLevel = parseInt(level, 10);
                          if (personaje.job.nivelJob < choiceLevel) return null;
@@ -134,7 +134,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onEquip, onForget, onDowngra
                         return(
                             <div key={level} className="mb-6">
                                  <h4 className="text-lg font-semibold mb-2 border-b border-primary/20 pb-1">Elección de Nivel de Job {level}</h4>
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                      {choices.map(skill => {
                                         const isLearned = learnedSkillIds.has(skill.id);
                                         const canAfford = personaje.job.puntosJob > 0;
@@ -286,7 +286,7 @@ export function SkillAcademy({ personaje, onClassChange, onLearnSkill, onUpgrade
                     <div className="lg:col-span-1 space-y-4">
                         <PlayerStatusCard personaje={personaje} />
                         <CodexSelector personaje={personaje} onClassChange={onClassChange} />
-                        <div className="grid grid-cols-1 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
                           <EquippedSkills personaje={personaje} onUnequip={onUnequipSkill} />
                           <PassiveSkillsPanel personaje={personaje} />
                         </div>
