@@ -21,6 +21,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
 import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
+import { ALL_MAGE_SKILLS, MAGE_SKILL_CHOICES } from '@/lib/data/skills/mage';
 
 // --- Sub-componentes ---
 
@@ -59,7 +60,7 @@ const EquippedSkills = ({ personaje, learnedSkills, onEquip, onUnequip }: {
     onUnequip: (slot: number) => void;
 }) => {
     const getSkillById = (id: string) => {
-        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
+        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS];
         return allSkills.find(s => s.id === id);
     };
 
@@ -144,9 +145,23 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onForget, onDowngrade }: {
     onDowngrade: (skillId: string) => void;
     onForget: (skillId: string, choiceLevel: number) => void;
 }) => {
-    const isNovice = personaje.clase === 'Novato';
-    const SKILL_CHOICES = isNovice ? NOVICE_SKILL_CHOICES : (WARRIOR_SKILL_CHOICES || {});
-    const ALL_SKILLS_FOR_CLASS = isNovice ? ALL_NOVICE_SKILLS : (ALL_WARRIOR_SKILLS || []);
+    let SKILL_CHOICES: Record<number, Habilidad[]> = {};
+    let ALL_SKILLS_FOR_CLASS: Habilidad[] = [];
+
+    switch (personaje.clase) {
+        case 'Novato':
+            SKILL_CHOICES = NOVICE_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_NOVICE_SKILLS;
+            break;
+        case 'Mago':
+            SKILL_CHOICES = MAGE_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_MAGE_SKILLS;
+            break;
+        case 'Guerrero':
+            SKILL_CHOICES = WARRIOR_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_WARRIOR_SKILLS;
+            break;
+    }
 
     const learnedSkillIds = new Set(personaje.habilidadesAprendidas.map(h => h.habilidadId));
 
@@ -261,7 +276,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onForget, onDowngrade }: {
 
 const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
     const getSkillById = (id: string) => {
-        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
+        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS];
         return allSkills.find(s => s.id === id);
     };
 
