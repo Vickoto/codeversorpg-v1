@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import type { Personaje } from '@/lib/types';
@@ -19,7 +18,7 @@ export function PlayerStatusCard({ personaje }: PlayerStatusCardProps) {
 
     return (
         <Card className="bg-secondary/30 mb-4">
-            <CardContent className="p-4 flex items-center gap-4">
+            <CardContent className="p-4 flex flex-col sm:flex-row items-center gap-4">
                 <Image
                     src={personaje.avatarUrl}
                     alt={personaje.nombre}
@@ -28,7 +27,7 @@ export function PlayerStatusCard({ personaje }: PlayerStatusCardProps) {
                     className="rounded-full border-2 border-primary"
                     data-ai-hint={personaje.imageHint}
                 />
-                <div className="flex-grow space-y-2">
+                <div className="flex-grow space-y-2 w-full">
                     <div className='flex justify-between items-baseline'>
                         <h3 className="text-xl font-bold text-glow-primary">{personaje.nombre}</h3>
                         <div className='text-right'>

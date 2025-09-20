@@ -9,16 +9,16 @@ import { Button } from './ui/button';
 export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
     return (
         <div className="relative w-full">
-            <div className="absolute top-0 right-0 -mt-12 flex gap-2">
+            <div className="absolute top-0 right-0 -mt-16 md:-mt-12 flex gap-2">
                 <Button variant="outline" onClick={onOpenGuide}>
                     <HelpCircle className="mr-2" />
-                    Guía de Inicio
+                    Guía
                 </Button>
             </div>
 
             <div className="text-center mb-12">
-                <h1 className="text-5xl font-bold text-glow-primary tracking-wider">Hub de Aventura</h1>
-                <p className="text-xl text-muted-foreground mt-2">Elige tu camino, forja tu leyenda.</p>
+                <h1 className="text-4xl md:text-5xl font-bold text-glow-primary tracking-wider">Hub de Aventura</h1>
+                <p className="text-lg md:text-xl text-muted-foreground mt-2">Elige tu camino, forja tu leyenda.</p>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">

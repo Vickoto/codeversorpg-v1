@@ -28,7 +28,7 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
         <Card className='bg-secondary/30'>
             <CardHeader>
                 <CardTitle>Atributos Primarios</CardTitle>
-                <div className='flex justify-between items-center pt-2'>
+                <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center pt-2 gap-2'>
                     <CardDescription>Puntos: {personaje.puntosDisponibles}</CardDescription>
                     <TooltipProvider>
                         <div className="flex gap-2">
@@ -124,7 +124,7 @@ export function ClassBuilder({ personaje, onEquipCodex, onAttributeIncrease, onR
                             <CardDescription>Carga planos de personaje para probar clases y la asignación de atributos por nivel.</CardDescription>
                         </div>
                         <Link href="/" passHref>
-                           <Button variant="outline"><ArrowLeft className="mr-2"/> Volver a la Realidad</Button>
+                           <Button variant="outline" className='shrink-0'><ArrowLeft className="mr-2"/> Volver a la Realidad</Button>
                         </Link>
                      </div>
                 </CardHeader>

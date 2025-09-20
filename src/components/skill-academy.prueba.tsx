@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview La Academia de Habilidades (Versión funcional).
  * Este componente ahora recibe y utiliza las funciones del orquestador.
@@ -137,7 +138,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
     )
 }
 
-const Spellbook = ({ personaje, onLearn, onUpgrade, onForget, onDowngrade }: { 
+const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: { 
     personaje: Personaje; 
     onLearn: (skill: Habilidad, choiceLevel: number) => void;
     onUpgrade: (skillId: string) => void;
@@ -168,10 +169,10 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onForget, onDowngrade }: {
         <Card className="bg-secondary/30 h-full flex flex-col">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Zap />Libro de Hechizos de: {personaje.clase}</CardTitle>
-                 <CardDescription className='flex justify-between'>
-                    <span>Aprende y mejora tus habilidades.</span>
-                     <span className="font-bold text-primary">Puntos de Job (PJ): {personaje.job.puntosJob}</span>
-                </CardDescription>
+                 <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2'>
+                    <CardDescription>Aprende y mejora tus habilidades.</CardDescription>
+                     <span className="font-bold text-primary shrink-0">Puntos de Job (PJ): {personaje.job.puntosJob}</span>
+                </div>
             </CardHeader>
             <CardContent className="flex-grow min-h-0">
                 <ScrollArea className="h-full pr-4">
@@ -204,9 +205,9 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onForget, onDowngrade }: {
                                         return (
                                              <Card key={skill.id} className="bg-background/40">
                                                 <CardHeader>
-                                                    <CardTitle className="text-base flex justify-between items-center">
+                                                    <CardTitle className="text-base flex justify-between items-start">
                                                         <span>{skill.nombre}</span>
-                                                        <div className="flex items-center gap-2">
+                                                        <div className="flex items-center gap-2 shrink-0">
                                                             {skill.costeMana && skill.costeMana > 0 && <Badge variant="outline" className="text-blue-400 border-blue-400/50">{skill.costeMana} Mana</Badge>}
                                                             {skill.tipo === 'Pasiva' ? <BrainCircuit className="text-accent"/>: <HelpCircle className="text-muted-foreground"/>}
                                                         </div>
