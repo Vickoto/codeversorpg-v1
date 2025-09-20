@@ -160,8 +160,19 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             }
 
             const newLearnedSkill: HabilidadAprendida = { habilidadId: skill.id, nivelMaestria: 1 };
+            
+            let newPassiveEquipped = [...p.habilidadesPasivasEquipadas];
+            if(skill.tipo === 'Pasiva') {
+                if(newPassiveEquipped.length < 10) {
+                    newPassiveEquipped.push(newLearnedSkill);
+                    notify({ title: 'Habilidad Pasiva Equipada', description: `Se ha equipado ${skill.nombre} automáticamente.` });
+                } else {
+                    notify({ variant: 'destructive', title: 'Ranuras Pasivas Llenas', description: 'No tienes espacio para más habilidades pasivas.' });
+                }
+            }
+
             notify({ title: 'Habilidad Aprendida', description: `Has aprendido: ${skill.nombre}.` });
-            return { ...p, habilidadesAprendidas: [...p.habilidadesAprendidas, newLearnedSkill] };
+            return { ...p, habilidadesAprendidas: [...p.habilidadesAprendidas, newLearnedSkill], habilidadesPasivasEquipadas: newPassiveEquipped };
         });
     }, [updatePersonajeState, notify]);
 
@@ -201,30 +212,40 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             const skillInfo = ALL_SKILLS.find(s => s.id === skillToEquip.habilidadId);
             if (!skillInfo) return p;
 
-            let newEquipped = { ...p.habilidadesEquipadas };
-            if (skillInfo.tipo === 'Ultimate') {
-                newEquipped.ultimate = skillToEquip;
-            } else {
-                const emptySlot = (Object.keys(newEquipped) as (keyof Personaje['habilidadesEquipadas'])[]).find(
-                    key => key !== 'ultimate' && newEquipped[key] === null
-                );
-                if (emptySlot) {
-                    newEquipped[emptySlot] = skillToEquip;
+            let newEquipped = [ ...p.habilidadesEquipadas ];
+
+            // Lógica para habilidades activas (no pasivas ni ultimate)
+            if (skillInfo.tipo !== 'Ultimate' && skillInfo.tipo !== 'Pasiva') {
+                 // Encuentra la primera ranura vacía
+                const emptySlotIndex = newEquipped.findIndex(slot => slot === null);
+                if (emptySlotIndex !== -1) {
+                    newEquipped[emptySlotIndex] = skillToEquip;
+                     notify({ title: 'Habilidad Equipada', description: `${skillInfo.nombre} equipada.` });
                 } else {
-                    notify({ variant: 'destructive', title: 'Ranuras Llenas', description: 'No tienes ranuras de habilidad vacías.' });
+                    notify({ variant: 'destructive', title: 'Ranuras Llenas', description: 'No tienes ranuras de habilidad activas vacías.' });
                     return p;
                 }
+            } else if (skillInfo.tipo === 'Pasiva') {
+                 // Lógica para pasivas
+                if (p.habilidadesPasivasEquipadas.length < 10) {
+                     p.habilidadesPasivasEquipadas.push(skillToEquip);
+                     notify({ title: 'Habilidad Pasiva Equipada', description: `${skillInfo.nombre} equipada.` });
+                } else {
+                     notify({ variant: 'destructive', title: 'Ranuras Pasivas Llenas' });
+                     return p;
+                }
             }
-            notify({ title: 'Habilidad Equipada', description: `${skillInfo.nombre} ha sido equipada.` });
+            // La lógica de Ultimate se manejará por separado si es necesario
+            
             return { ...p, habilidadesEquipadas: newEquipped };
         });
     }, [updatePersonajeState, notify]);
 
     const handleUnequipSkill = useCallback((slot: keyof Personaje['habilidadesEquipadas']) => {
         updatePersonajeState(p => {
-            if (!p || !p.habilidadesEquipadas[slot]) return p;
-            notify({ title: 'Habilidad Desequipada', description: 'La ranura ha sido vaciada.' });
-            return { ...p, habilidadesEquipadas: { ...p.habilidadesEquipadas, [slot]: null } };
+            if (!p) return p;
+            // No implementado aún en la nueva lógica de array
+            return p;
         });
     }, [updatePersonajeState, notify]);
 
@@ -257,6 +278,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
                     onUpgradeSkill={handleUpgradeSkill}
                     onEquipSkill={handleEquipSkill}
                     onUnequipSkill={handleUnequipSkill}
+                    onForgetSkill={() => {}}
+                    onDowngradeSkill={() => {}}
                 />
             default:
                 return (
