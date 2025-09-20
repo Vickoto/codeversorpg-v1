@@ -16,12 +16,12 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 - [x] **7. Las Misiones de Clase [DISEÑO COMPLETO]:** Diseñar las misiones para la especialización de clase, disponibles al nivel 10.
 
 ### **Fase III: Pruebas Pre-Lanzamiento (El Crisol de la Forja)**
-- [ ] **8. Banco de Pruebas de Clases y Builds:**
-    - [ ] Crear una página de simulación dedicada al cambio de clase.
-    - [ ] Implementar la funcionalidad para guardar y cargar builds de atributos.
-- [ ] **9. Forja y Academia de Habilidades:**
-    - [ ] Crear la UI para visualizar el árbol de habilidades y el sistema de mejora con Puntos de Job (PJ).
-    - [ ] Implementar la lógica para aprender nuevas habilidades.
+- [x] **8. Banco de Pruebas de Clases y Builds:**
+    - [x] Crear una página de simulación dedicada al cambio de clase.
+    - [x] Implementar la funcionalidad para guardar y cargar builds de atributos.
+- [x] **9. Forja y Academia de Habilidades:**
+    - [x] Crear la UI para visualizar el árbol de habilidades y el sistema de mejora con Puntos de Job (PJ).
+    - [x] Implementar la lógica para aprender nuevas habilidades.
 - [ ] **10. Arena de Combate Avanzada:**
     - [ ] Crear un banco de pruebas de batalla contra el jefe final del Prólogo (`El Compilador Corrupto`).
     - [ ] Implementar el uso de habilidades en combate (tanto del jugador como del enemigo).

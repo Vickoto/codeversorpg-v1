@@ -323,5 +323,3 @@ export const ALL_ASSASSIN_SKILLS = [
     MARCA_DE_LA_MUERTE,
     RAFAGA_DE_ACERO, SANGRE_FRIA
 ];
-
-    

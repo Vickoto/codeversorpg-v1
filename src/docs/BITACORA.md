@@ -4,6 +4,93 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 24 de Septiembre de 2024
+
+**PROTOCOLO BANCO DE ALMAS: La Forja de las Cinco Leyendas**
+
+**Problema:**
+Nuestra arquitectura de simulación, aunque funcional, estaba incompleta. Solo el Novato, el Mago y el Guerrero existían como arquetipos de prueba, y sus habilidades y atributos no estaban completamente definidos ni equilibrados. Para validar la robustez de nuestra arquitectura de clases y prepararnos para el mundo real, necesitábamos un banco de pruebas completo para las cinco clases avanzadas, con árboles de habilidades profundos y una correcta representación de su identidad de rol.
+
+**Solución:**
+Bajo la directiva del Arquitecto, se ejecutó una campaña de forjado masiva para dar vida a las cinco clases legendarias en el entorno de simulación, culminando en la creación del "Banco de Almas".
+
+1.  **Forja de las Almas Restantes:** Siguiendo un protocolo iterativo, se crearon los "planos de alma" para las clases que faltaban, definiendo sus atributos base de nivel 22:
+    *   Se forjó `priest_soul.ts` para el **Sacerdote**.
+    *   Se forjó `ranger_soul.ts` para el **Guardabosques**.
+    *   Se forjó `assassin_soul.ts` para el **Asesino**.
+
+2.  **Forja de los Grimorios de Habilidades:** Se crearon los archivos de habilidades (`.ts`) para cada clase, poblándolos progresivamente con un árbol de talentos completo hasta el nivel de Job 22. Cada grimorio fue diseñado con:
+    *   **Elecciones Dicotómicas:** En cada nivel clave de progresión, se presentó una elección estratégica entre una habilidad **Activa** (una acción de combate) y una **Pasiva** (una mejora permanente).
+    *   **Múltiples Ultimates:** Cada clase recibió dos habilidades "Ultimate" en los niveles 10 y 20, ofreciendo diferentes picos de poder y estilos de juego.
+    *   **Habilidades de Área (AoE) y de Apoyo:** Se implementaron habilidades cruciales como `Círculo de Sanación` para el Sacerdote, demostrando la flexibilidad del sistema para manejar diferentes tipos de objetivos.
+
+3.  **Depuración y Refinamiento Arquitectónico en Tiempo Real:**
+    *   **Reparación de la Mejora de Ultimates:** Se detectó y corrigió un bug que impedía mejorar el nivel de maestría de las habilidades Ultimate. La lógica en `skill-academy.prueba.tsx` fue refactorizada para tratar las Ultimates como cualquier otra habilidad mejorable.
+    *   **Solución de Accesibilidad Móvil:** Se descubrió que la información de las habilidades (tooltips) no era accesible en dispositivos móviles. La arquitectura de `skill-academy.prueba.tsx` fue re-forjada, reemplazando los `Tooltip` por `Dialog`, garantizando que un simple toque en cualquier tarjeta de habilidad revele su descripción completa en cualquier dispositivo.
+    *   **Calibración Final de Atributos:** Se realizó una revisión y ajuste final de todos los archivos `*_soul.ts` para asegurar que los atributos base de cada clase (Fuerza, Agilidad, Inteligencia, etc.) reflejaran fielmente su rol primario en combate.
+
+4.  **Promoción de Planos a Producción:** Como fase final, todos los grimorios de habilidades (`warrior.ts`, `mage.ts`, etc.) fueron movidos de la carpeta de `test` a la canónica `src/lib/data/skills/`, convirtiéndolos en los "planos" oficiales para el futuro juego real.
+
+**Lección Aprendida:**
+Un sistema de clases robusto no se construye de una sola vez. Se forja a través de la **iteración, la prueba y el refinamiento**. La creación de un entorno de simulación completo ("Banco de Almas") es la prueba de fuego que valida la arquitectura fundamental. Nos permite no solo añadir contenido (nuevas clases y habilidades), sino también descubrir y arreglar fallos sistémicos (bugs de mejora, problemas de UI) en un entorno aislado. La verdadera fuerza de una arquitectura no reside en su diseño inicial, sino en su capacidad para soportar la expansión y la corrección sin colapsar. **Probar la base con la carga completa del edificio es la única forma de saber si los cimientos son sólidos.**
+
+---
+
+**Fecha:** 6 de Septiembre de 2024
+
+**PROTOCOLO UNIVERSO PARALELO (FASE II): La Forja de la Memoria Persistente**
+
+**Problema:**
+A pesar de la exitosa creación de un universo de pruebas aislado, el sistema aún sufría de amnesia. La funcionalidad de "Guardar Build" parecía funcionar, pero al cambiar de una clase (ej. Guerrero) a otra (Novato) y luego regresar, la build guardada del Guerrero había desaparecido. El cambio de clase estaba aniquilando el estado temporal de la simulación. La causa era una lógica de carga destructiva: al cambiar de clase, el `TrainingDashboard` no *modificaba* el personaje, sino que **descartaba por completo el estado actual y cargaba una copia limpia** del plano de la nueva clase, borrando cualquier cambio intermedio como el guardado de una build.
+
+**Solución:**
+Siguiendo la directiva del Arquitecto, se implementó una "memoria de sesión" para el universo de simulación.
+
+1.  **Forja de la Transición Inteligente (`training-dashboard.tsx`):** Se re-forjó la función `handleClassChange`. Ya no es un simple reemplazo. Ahora, antes de cargar el nuevo plano de personaje:
+    *   **Salva la Memoria:** Se guarda una referencia al objeto `buildsGuardadas` del personaje *saliente*.
+    *   **Carga el Nuevo Plano:** Se carga la plantilla limpia de la nueva clase (ej. `NOVICE_TEST_BLUEPRINT`).
+    *   **Inyecta la Memoria:** El objeto `buildsGuardadas` previamente salvado se inyecta en el nuevo personaje.
+2.  **Restauración del Hub Central (`game-hub.tsx`):** En el proceso, se detectó una regresión catastrófica: el Hub principal en `/` estaba roto. Se restauró el componente `game-hub.tsx`, volviendo a enlazar correctamente el portal del "Banco de Clases" a `/training/class-builder` y marcando los otros portales como "Próximamente".
+3.  **Creación del "Portal a la Realidad":** Se implementó la directiva del Arquitecto de unificar la navegación de escape. En `class-builder.tsx`, el botón de retorno ahora se llama "Volver a la Realidad" y enlaza inequívocamente a la ruta raíz (`/`), estableciendo un lazo temático y funcional entre la simulación y el mundo real.
+
+**Lección Aprendida:**
+Un entorno de simulación verdaderamente útil debe imitar la persistencia de datos a corto plazo. La aniquilación y recarga de estado es una solución simple para el aislamiento, pero destruye la capacidad de probar flujos de trabajo complejos que abarcan múltiples estados (como guardar una build y luego cambiar de clase). La solución es una **transición de estado inteligente**: identificar los datos que deben persistir en la sesión (la "memoria" del jugador), preservarlos durante la transición y re-inyectarlos en el nuevo estado. **El estado no siempre debe ser reemplazado; a veces, debe ser heredado.**
+
+---
+
+**Fecha:** 5 de Septiembre de 2024
+
+**PROTOCOLO UNIVERSO PARALELO (FASE I): Aislamiento Total de la Simulación**
+
+**Problema:**
+La Forja de Simulación (`TrainingDashboard`) estaba en un estado de caos y corrupción. La lógica mezclaba datos del mundo real con los de prueba, creando una cascada de errores:
+1.  **Lógica de Puntos de Atributo Rota:** El sistema calculaba mal los `puntosDisponibles`, sumando los puntos base con los ganados por nivel, creando confusión y un balance roto.
+2.  **Desaparición de Almas (Códices):** Al equipar un Códex de clase (ej. Guerrero), el Códex de la clase anterior (ej. Novato) desaparecía de la interfaz, haciendo imposible volver a cambiar a él. La lógica solo mostraba ítems de la "bolsa" y no los que estaban equipados.
+3.  **Contaminación de Datos:** El sistema dependía de la carga de datos del personaje real, lo que iba en contra del propósito de un entorno de pruebas aislado y creaba una base inestable.
+
+**Solución:**
+Siguiendo una directiva magistral del Arquitecto, se ejecutó una re-arquitectura completa para crear un "Universo Paralelo" de pruebas, completamente aislado y predecible.
+
+1.  **Forja de los Planos de Prueba:** Se crearon archivos de "planos" de personaje inmutables y dedicados para la simulación:
+    *   `src/lib/data/test/personajes/novice_test.ts`
+    *   `src/lib/data/test/personajes/warrior_test.ts`
+    *   Estos archivos definen personajes de Nivel 10 con atributos base fijos y una cantidad correcta de **10 `puntosDisponibles`** (1 por nivel), resolviendo el error de cálculo.
+2.  **Creación del Inventario de Pruebas Universal:**
+    *   Se forjó `src/lib/data/test/codex_test.ts` para definir los Códices de prueba (`CODEX_NOVATO_PRUEBA`, `CODEX_GUERRERO_PRUEBA`).
+    *   Se creó `src/lib/data/test/inventario_test.ts`, que define una `INVENTARIO_PRUEBA_INICIAL` que contiene **todos los Códices de prueba disponibles desde el inicio**.
+3.  **Reconstrucción del Orquestador (`training-dashboard.tsx`):**
+    *   **Aislamiento Total:** Se eliminó toda la lógica que cargaba datos del personaje real. El `TrainingDashboard` ahora carga por defecto el `NOVICE_TEST_BLUEPRINT` al iniciarse.
+    *   **Lógica de Carga de Planos:** La función `handleClassChange` fue re-forjada. En lugar de modificar el estado, ahora **carga el plano completo** de la clase seleccionada (ej. `WARRIOR_TEST_BLUEPRINT`). Como el plano ya contiene el inventario universal, el problema de la desaparición de Códices se solucionó en su origen.
+4.  **Refinamiento de la Interfaz (`class-builder.tsx`):**
+    *   Se implementó una lógica de "Posesión Total" para mostrar todos los Códices que el personaje posee, equipados o no.
+    *   Se añadió un `ScrollArea` para asegurar la escalabilidad de la interfaz.
+    *   Se rediseñó el panel de control de atributos, usando solo iconos con `Tooltips` para "Guardar", "Cargar" y "Resetear", solucionando problemas de desbordamiento visual.
+
+**Lección Aprendida:**
+Un entorno de pruebas fiable no puede ser una modificación del entorno real; debe ser un **universo paralelo con sus propias leyes y datos canónicos**. El uso de "planos" de datos inmutables para representar estados de personaje predefinidos (en lugar de construirlos con lógica) garantiza un punto de partida consistente y predecible para cada simulación. La causa raíz de muchos bugs no está en la lógica de la interfaz, sino en la **arquitectura de los datos de prueba** que la alimentan.
+
+---
+
 **Fecha:** 4 de Agosto de 2024
 
 **PROTOCOLO SANTUARIO DEL BARDO: La Aniquilación del Eco Duplicado**
