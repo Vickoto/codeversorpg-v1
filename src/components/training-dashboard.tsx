@@ -1,6 +1,6 @@
 /**
- * @fileOverview Orquestador de Simulación 6.0: La Academia Viviente.
- * Implementa la lógica completa de aprendizaje, mejora y equipamiento de habilidades para el Novato.
+ * @fileOverview Orquestador de Simulación 7.0: La Academia Viviente.
+ * Implementa la lógica completa para aprender, mejorar, olvidar y equipar habilidades.
  */
 
 'use client';
@@ -14,9 +14,11 @@ import { recalculateStats } from '@/lib/stats';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
 import { MAGE_SOUL } from '@/lib/data/test/personajes/mage_soul';
-import { CODEX_NOVATO_PRUEBA, CODEX_MAGO_PRUEBA } from '@/lib/data/test/codex_test';
-import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
-import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
+import { CODEX_NOVATO_PRUEBA, CODEX_MAGO_PRUEBA, CODEX_GUERRERO_PRUEBA } from '@/lib/data/test/codex_test';
+import { ALL_NOVICE_SKILLS } from '@/lib/data/skills/novice';
+import { ALL_WARRIOR_SKILLS } from '@/lib/data/skills/warrior';
+import { ALL_MAGE_SKILLS } from '@/lib/data/skills/mage';
+
 
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
@@ -57,7 +59,12 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         setPersonaje(p => {
             if (!p) return null;
             const newCharacterBase = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
-            const possessedCharacter = { ...newCharacterBase, ...soulToPossess, equipo: { ...newCharacterBase.equipo, ...soulToPossess.equipo } };
+            
+            // Preservar builds guardadas
+            const buildsGuardadas = p.buildsGuardadas;
+
+            const possessedCharacter = { ...newCharacterBase, ...soulToPossess, equipo: { ...newCharacterBase.equipo, ...soulToPossess.equipo }, buildsGuardadas };
+            
             const { stats } = recalculateStats(possessedCharacter as Personaje);
             possessedCharacter.statsDerivadas = stats;
             
@@ -92,7 +99,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             if (!p) return null;
             const p_copy = JSON.parse(JSON.stringify(p));
             const skillToUpgrade = p_copy.habilidadesAprendidas.find((s: HabilidadAprendida) => s.habilidadId === skillId);
-            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS].find(s => s.id === skillId);
+            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS].find(s => s.id === skillId);
 
             if (!skillToUpgrade || !skillInfo) return p;
 
@@ -129,7 +136,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             if (!p) return null;
             const p_copy = JSON.parse(JSON.stringify(p));
             const skillToDowngrade = p_copy.habilidadesAprendidas.find((s: HabilidadAprendida) => s.habilidadId === skillId);
-            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS].find(s => s.id === skillId);
+            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS].find(s => s.id === skillId);
 
             if (!skillToDowngrade || !skillInfo || skillToDowngrade.nivelMaestria <= 1) return p;
             
@@ -157,7 +164,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             if (!p) return null;
             const p_copy = JSON.parse(JSON.stringify(p));
             const skillToForget = p_copy.habilidadesAprendidas.find((s: HabilidadAprendida) => s.habilidadId === skillId);
-            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS].find(s => s.id === skillId);
+            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS].find(s => s.id === skillId);
 
             if (!skillToForget || !skillInfo) return p;
 
@@ -185,13 +192,11 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             if (!p) return null;
             const p_copy = JSON.parse(JSON.stringify(p));
             
-            // Desequipar la habilidad si ya está en otra ranura
             p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((s: HabilidadAprendida | null) => s?.habilidadId === skillToEquip.habilidadId ? null : s);
 
-            // Equipar en la nueva ranura
             p_copy.habilidadesEquipadas[slot] = skillToEquip;
 
-            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS].find(s => s.id === skillToEquip.habilidadId);
+            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS].find(s => s.id === skillToEquip.habilidadId);
             notify({ title: `Habilidad Equipada: ${skillInfo?.nombre}` });
             return p_copy;
         });
@@ -201,7 +206,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         setPersonaje(p => {
             if (!p || !p.habilidadesEquipadas[slot]) return p;
             const p_copy = JSON.parse(JSON.stringify(p));
-            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS].find(s => s.id === p_copy.habilidadesEquipadas[slot].habilidadId);
+            const skillInfo = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS].find(s => s.id === p_copy.habilidadesEquipadas[slot].habilidadId);
 
             p_copy.habilidadesEquipadas[slot] = null;
             
@@ -209,6 +214,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             return p_copy;
         });
     }, [notify]);
+
 
     if (isLoading || !personaje) {
         return (
@@ -241,8 +247,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
                     onEquipSkill={handleEquipSkill}
                     onUnequipSkill={handleUnequipSkill}
                 />
-            case 'hub':
-                 return <GameHub onOpenGuide={() => {}} />;
             default:
                 return (
                     <div className="text-center">
