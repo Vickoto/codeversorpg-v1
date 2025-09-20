@@ -176,7 +176,7 @@ export const PURIFICAR: Habilidad = {
 export const DETERMINACION_NOVATA: Habilidad = {
     id: 'skill-novice-ultimate-determination',
     nombre: 'Determinación de Novato',
-    descripcion: 'Restaura el 25% del HP y Maná máximos. El primer paso hacia la grandeza.',
+    descripcion: 'Restaura el 25% del HP máximo. El primer paso hacia la grandeza.',
     tipo: 'Ultimate',
     objetivo: 'Propio',
     clase: 'novice',
