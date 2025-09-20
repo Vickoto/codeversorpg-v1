@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview La Academia de Habilidades (Versión funcional).
  * Este componente ahora recibe y utiliza las funciones del orquestador.
@@ -257,7 +256,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
                          const canLearn = personaje.job.nivelJob >= skill.nivelRequerido;
 
                         return(
-                             <Card key={skill.id} className="bg-background/40">
+                             <Card key={skill.id} className="bg-background/40 mb-4">
                                 <CardHeader>
                                     <CardTitle className="text-base flex items-center gap-2"><Diamond className="text-yellow-400"/>{skill.nombre}</CardTitle>
                                     <CardDescription className="text-xs h-10">{skill.descripcion}</CardDescription>
