@@ -9,7 +9,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import type { Personaje, Enemy, BattleLogEntry, BattleResult, EquipmentItem, InventoryItem, EquipmentBonuses, Zone } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, BattleResult, EquipmentItem, InventoryItem, EquipmentBonuses, Zone, AttributeBuildPreset } from '@/lib/types';
 import { useAuth } from './auth-provider';
 import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
@@ -44,17 +44,19 @@ export const getBaseAttributesForClass = (className: string): Personaje['atribut
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const clean = getCleanInitialPersonaje(basePersonaje.userId, `[MÁSCARA] ${basePersonaje.nombre}`);
     
-    // Nivel 10 para pruebas, con los puntos correspondientes
     const puntosPorNivel = 5;
     const nivelDePrueba = 10;
     const puntosDisponiblesDePrueba = (nivelDePrueba - 1) * puntosPorNivel;
 
-    const trainingConsumables = [{ ...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10 }];
+    clean.clase = 'Novato'; // Asegurarse que empieza como novato
+    clean.equipo.codex = JSON.parse(JSON.stringify(CODEX_DEL_NOVATO));
 
+    const trainingConsumables = [{ ...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10 }];
+    
+    clean.inventario.equipamiento = [];
     clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(BERSERKER_PRACTICE_SET)));
     clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(ARCANE_PRACTICE_SET)));
     clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(ALL_CODEX)));
-
 
     return {
         ...clean,
@@ -188,21 +190,17 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
 
             let p_copy = JSON.parse(JSON.stringify(p));
 
-            // 1. Devolver Codex actual al inventario si existe
             if (p_copy.equipo.codex) {
                 p_copy.inventario.equipamiento.push(p_copy.equipo.codex);
             }
 
-            // 2. Equipar nuevo Codex y quitarlo del inventario
             p_copy.equipo.codex = newClassCodex;
             p_copy.inventario.equipamiento = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== newClassCodex.id);
 
-            // 3. Actualizar clase y resetear atributos
             const newClassName = newClassCodex.class === 'any' ? 'Novato' : newClassCodex.class;
             p_copy.clase = newClassName;
             p_copy.atributos = getBaseAttributesForClass(newClassName);
             
-            // Re-aplicar puntos de nivel
             const puntosDeNivel = (p_copy.nivel - 1) * 5;
             p_copy.puntosDisponibles = puntosDeNivel;
 
@@ -243,6 +241,33 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             return { ...newState, statsDerivadas: stats };
         });
     }, [updatePersonajeState, notify]);
+    
+    const handleSaveBuild = useCallback(() => {
+        setPersonaje(p => {
+            if (!p) return null;
+            const currentBuild: AttributeBuildPreset = {
+                nombre: `${p.clase} - ${new Date().toLocaleDateString()}`,
+                puntos: p.atributos,
+            };
+            notify({ title: "Build Guardada", description: `Tu distribución de atributos para ${p.clase} ha sido guardada.` });
+            return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase]: currentBuild } };
+        });
+    }, [notify, setPersonaje]);
+    
+    const handleLoadBuild = useCallback(() => {
+        setPersonaje(p => {
+            if (!p) return null;
+            const savedBuild = p.buildsGuardadas[p.clase];
+            if (!savedBuild) {
+                notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build para la clase ${p.clase}.` });
+                return p;
+            }
+            
+            notify({ title: "Build Cargada", description: `Tus atributos han sido reasignados.` });
+            const { stats } = recalculateStats({ ...p, atributos: savedBuild.puntos });
+            return { ...p, atributos: savedBuild.puntos, statsDerivadas: stats };
+        });
+    }, [notify, setPersonaje]);
 
 
     // 3. Inventory Logic
@@ -634,8 +659,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                     onEquipCodex={handleClassChange}
                     onAttributeIncrease={handleAttributeIncrease}
                     onResetAttributes={handleResetAttributes}
-                    onSaveBuild={()=>{}}
-                    onLoadBuild={()=>{}}
+                    onSaveBuild={handleSaveBuild}
+                    onLoadBuild={handleLoadBuild}
                  />;
             case 'crafting-test':
                 return (
