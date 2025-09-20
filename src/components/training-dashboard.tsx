@@ -1,7 +1,6 @@
 /**
- * @fileOverview Orquestador de Simulación 4.0: Protocolo Pizarra en Blanco.
- * Carga únicamente el Maniquí base. Toda la lógica de clases y habilidades ha sido purgada.
- * Espera nuevas directivas del Arquitecto para reconstruir.
+ * @fileOverview Orquestador de Simulación 5.0: Protocolo de Posesión de Alma.
+ * Implementa la lógica para que el Maniquí sea poseído por el Alma del Novato.
  */
 
 'use client';
@@ -13,11 +12,18 @@ import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
+import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
+import { CODEX_NOVATO_PRUEBA } from '@/lib/data/test/codex_test';
 
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
 import { SkillAcademy } from './skill-academy.prueba';
 import { GameHub } from './game-hub';
+
+// Mapa de Almas: Solo el Novato está conectado por ahora.
+const SOUL_MAP: Record<string, Partial<Personaje>> = {
+    [CODEX_NOVATO_PRUEBA.id]: NOVICE_SOUL,
+};
 
 
 export function TrainingDashboard({ view: initialView, activeZone }: { 
@@ -37,10 +43,33 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             setIsLoading(false);
         }
     }, [user]);
-
-    // Las funciones de lógica de habilidades están vacías, esperando ser reconstruidas.
+    
     const handleSoulPossession = useCallback((soulCodex: EquipmentItem) => {
-        notify({ variant: 'destructive', title: "Sistema Desconectado", description: "La lógica de cambio de almas ha sido purgada y espera reconstrucción." });
+        const soulToPossess = SOUL_MAP[soulCodex.id];
+
+        if (!soulToPossess) {
+             notify({ variant: 'destructive', title: "Alma Desconocida", description: "El alma de esta clase aún no ha sido forjada en la simulación." });
+             return;
+        }
+
+        setPersonaje(p => {
+            if (!p) return null;
+
+            // Empezamos con el Maniquí base limpio
+            const newCharacterBase = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
+            
+            // Fusionamos el alma seleccionada
+            const possessedCharacter = { ...newCharacterBase, ...soulToPossess, equipo: { ...newCharacterBase.equipo, ...soulToPossess.equipo } };
+            
+            // Recalculamos estadísticas
+            const { stats } = recalculateStats(possessedCharacter as Personaje);
+            possessedCharacter.statsDerivadas = stats;
+            
+            notify({ title: `Alma Canalizada: ${possessedCharacter.clase}`, description: `El maniquí ahora resuena con el poder de un ${possessedCharacter.clase} de nivel ${possessedCharacter.nivel}.` });
+
+            return possessedCharacter;
+        });
+
     }, [notify]);
     
     const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {
