@@ -1,6 +1,6 @@
 /**
  * @fileOverview Plano del Alma del Novato.
- * Define la esencia de un Novato de prueba a nivel 20 para poseer al Maniquí.
+ * Define la esencia de un Novato de prueba a nivel 22 para poseer al Maniquí.
  */
 import type { Personaje } from '@/lib/types';
 import { CODEX_NOVATO_PRUEBA } from '../codex_test';
