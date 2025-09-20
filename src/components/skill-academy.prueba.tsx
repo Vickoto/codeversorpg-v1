@@ -314,9 +314,14 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
                          const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
                          const isLearned = !!learnedInfo;
                          const canLearn = personaje.job.nivelJob >= skill.nivelRequerido;
+                         
+                         const costForNextLevel = learnedInfo && skill.maestria.costeMejora.length > learnedInfo.nivelMaestria -1 ? (skill.maestria.costeMejora[learnedInfo.nivelMaestria -1] ?? Infinity) : 0;
+                         const canUpgrade = personaje.job.puntosJob >= costForNextLevel;
+                         
+                         const isMaxLevel = learnedInfo && skill.maestria.efectosPorNivel.valor && learnedInfo.nivelMaestria >= skill.maestria.efectosPorNivel.valor.length;
 
                         return(
-                             <SkillCard key={skill.id} {...{skill, personaje, learnedInfo, isLearned, canUpgrade: false, costForNextLevel: 0, isMaxLevel: true, onLearn, onUpgrade: () => {}, onDowngrade: () => {}, onForget: () => {}, isChoiceMade: false }} />
+                             <SkillCard key={skill.id} {...{skill, personaje, learnedInfo, isLearned, canUpgrade, costForNextLevel, isMaxLevel, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: isLearned }} />
                         )
                     })}
                 </ScrollArea>
@@ -347,9 +352,9 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
                             const passive = personaje.habilidadesPasivasEquipadas[i];
                             const skill = passive ? getSkillById(passive.habilidadId) : null;
                             return (
-                                <Tooltip key={i}>
-                                    <TooltipTrigger asChild>
-                                        <div className="p-2 rounded-md bg-background/50 flex items-center min-h-[56px]">
+                                <Dialog key={i}>
+                                    <DialogTrigger asChild>
+                                        <div className="p-2 rounded-md bg-background/50 flex items-center min-h-[56px] cursor-pointer">
                                             {skill ? (
                                                 <div>
                                                     <p className="font-bold text-sm">{skill.nombre}</p>
@@ -359,14 +364,16 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
                                                 <p className="text-xs text-muted-foreground">Ranura pasiva vacía</p>
                                             )}
                                         </div>
-                                    </TooltipTrigger>
-                                    {skill && (
-                                        <TooltipContent>
-                                            <p className="font-bold">{skill.nombre}</p>
-                                            <p className="max-w-xs">{skill.descripcion}</p>
-                                        </TooltipContent>
+                                    </DialogTrigger>
+                                     {skill && (
+                                        <DialogContent className="bg-black/50 backdrop-blur-sm border-white/10">
+                                            <DialogHeader>
+                                                <DialogTitle className="text-2xl text-glow-primary flex items-center gap-2"><BrainCircuit className="text-accent"/>{skill.nombre}</DialogTitle>
+                                                <DialogDescription>{skill.descripcion}</DialogDescription>
+                                            </DialogHeader>
+                                        </DialogContent>
                                     )}
-                                </Tooltip>
+                                </Dialog>
                             )
                          })}
                     </div>
