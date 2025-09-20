@@ -1,7 +1,7 @@
 /**
- * @fileOverview Grimorio del Guerrero (Purgado)
- * Este archivo ha sido vaciado intencionadamente por orden del Arquitecto.
- * Las habilidades del Guerrero serán forjadas de nuevo cuando sea necesario.
+ * @fileOverview Grimorio del Guerrero (Purgado y Preparado)
+ * Este archivo ha sido creado para estabilizar la Forja.
+ * Las habilidades del Guerrero serán forjadas aquí cuando el Arquitecto lo ordene.
  */
 
 import type { Habilidad } from '@/lib/types';

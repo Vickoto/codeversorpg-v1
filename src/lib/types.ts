@@ -18,7 +18,7 @@ export type Habilidad = {
     costeEnergia?: number; 
     costeMana?: number;
     tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff' | 'Ultimate' | 'Pasiva';
-    valor: number; // e.g., cantidad de daño, porcentaje de buff, cantidad de curación
+    valor?: number; // e.g., cantidad de daño, porcentaje de buff, cantidad de curación
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
     clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
     reutilizacionEnTurnos?: number; // Cooldown for Ultimates
@@ -132,7 +132,7 @@ export type AttributeBuildPreset = {
   puntos: Personaje['atributos'];
 };
 
-export type HabilidadesEquipadas = HabilidadAprendida[];
+export type HabilidadesEquipadas = (HabilidadAprendida | null)[];
 
 
 export type Personaje = {

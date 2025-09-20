@@ -155,12 +155,12 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onForget, onDowngrade }: {
             ALL_SKILLS_FOR_CLASS = ALL_NOVICE_SKILLS;
             break;
         case 'Mago':
-            SKILL_CHOICES = MAGE_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_MAGE_SKILLS;
+            SKILL_CHOICES = MAGE_SKILL_CHOICES || {};
+            ALL_SKILLS_FOR_CLASS = ALL_MAGE_SKILLS || [];
             break;
         case 'Guerrero':
-            SKILL_CHOICES = WARRIOR_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_WARRIOR_SKILLS;
+            SKILL_CHOICES = WARRIOR_SKILL_CHOICES || {};
+            ALL_SKILLS_FOR_CLASS = ALL_WARRIOR_SKILLS || [];
             break;
     }
 
