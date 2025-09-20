@@ -1,5 +1,5 @@
 /**
- * @fileOverview Plano de Pruebas para el Personaje Novato Nivel 10.
+ * @fileOverview Plano de Pruebas para el Personaje Novato Nivel 22.
  */
 import type { Personaje } from '@/lib/types';
 import { INVENTARIO_PRUEBA_INICIAL } from '../inventario_test';
