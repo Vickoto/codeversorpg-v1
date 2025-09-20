@@ -1,5 +1,6 @@
 /**
- * @fileOverview Define las habilidades para la clase "Mago".
+ * @fileOverview Define las habilidades de PRUEBA para la clase "Mago".
+ * Este archivo existe solo para el entorno de simulación.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -124,14 +125,14 @@ export const LLUVIA_DE_METEOROS: Habilidad = {
 
 
 // --- Pares de Elección ---
-export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {
+export const MAGE_TEST_SKILL_CHOICES: Record<number, Habilidad[]> = {
     2: [BOLA_DE_FUEGO, RAYO_DE_ESCARCHA],
     4: [ENFOQUE_ARCANO],
     6: [BARRERA_DE_HIELO_PASIVA],
     8: [NOVA_DE_ESCARCHA]
 };
 
-export const ALL_MAGE_SKILLS: Habilidad[] = [
+export const ALL_MAGE_TEST_SKILLS: Habilidad[] = [
     BOLA_DE_FUEGO,
     RAYO_DE_ESCARCHA,
     ENFOQUE_ARCANO,
