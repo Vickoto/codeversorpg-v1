@@ -201,7 +201,19 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 p_copy.job.puntosJob += refundedPoints;
                 p_copy.atributos = getBaseAttributesForClass(newClassName);
                 p_copy.clase = newClassName;
+                
+                // Encuentra y desequipa el viejo codex si existe
+                if(p_copy.equipo.codex) {
+                    const oldCodex = p_copy.equipo.codex;
+                    if(!p_copy.inventario.equipamiento.find((i: EquipmentItem) => i.id === oldCodex.id)) {
+                        p_copy.inventario.equipamiento.push(oldCodex);
+                    }
+                }
+                
+                // Equipa el nuevo codex y quitalo del inventario
                 p_copy.equipo.codex = selectedCodex;
+                p_copy.inventario.equipamiento = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== selectedCodex.id);
+
 
                 notify({
                     title: `Clase Cambiada a ${newClassName}`,
@@ -531,7 +543,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             updatePersonajeState(p => {
                 if (!p || !battleState.enemy) return p;
                 const { xpGained, codexGained, loot } = battleState.enemy.battleRewards;
-                const p_copy = JSON.parse(JSON.stringify(p));
+                let p_copy = JSON.parse(JSON.stringify(p));
                 p_copy.xp += xpGained;
                 p_copy.codex += codexGained;
 
