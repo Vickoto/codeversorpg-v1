@@ -7,7 +7,7 @@ export const NOVICE_2H_SWORD: EquipmentItem = {
     id: 'novice-2h-sword',
     nombre: 'Mandoble de Recluta',
     stats: {
-        'Daño': '5-8',
+        'Daño': '15-25',
     },
     type: 'armaDosManos',
     class: 'novice',
