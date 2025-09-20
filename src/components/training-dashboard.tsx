@@ -7,7 +7,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import type { Personaje, EquipmentItem, EquipmentBonuses, Zone, AttributeBuildPreset } from '@/lib/types';
+import type { Personaje, EquipmentItem, EquipmentBonuses, Zone, AttributeBuildPreset, Habilidad, HabilidadAprendida } from '@/lib/types';
 import { useAuth } from './auth-provider';
 import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
@@ -19,6 +19,8 @@ import { Header } from './header';
 import { ClassBuilder } from './class-builder';
 import { SkillAcademy } from './skill-academy.prueba';
 import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters';
+import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
+import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
 
 
 // --- Lógica de Carga de Planos ---
@@ -144,6 +146,89 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         });
     }, [notify, updatePersonajeState]);
 
+    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {
+        updatePersonajeState(p => {
+            if (!p) return p;
+
+            const SKILL_CHOICES = p.clase === 'Novato' ? NOVICE_SKILL_CHOICES : WARRIOR_SKILL_CHOICES;
+            const choicesForLevel = SKILL_CHOICES[choiceLevel] || [];
+            const hasLearnedFromChoice = choicesForLevel.some(c => p.habilidadesAprendidas.some(h => h.habilidadId === c.id));
+            
+            if (skill.tipo !== 'Ultimate' && hasLearnedFromChoice) {
+                notify({ variant: 'destructive', title: 'Elección Bloqueada', description: 'Ya has aprendido una habilidad de esta elección. Debes olvidar la anterior para aprender una nueva.' });
+                return p;
+            }
+
+            const newLearnedSkill: HabilidadAprendida = { habilidadId: skill.id, nivelMaestria: 1 };
+            notify({ title: 'Habilidad Aprendida', description: `Has aprendido: ${skill.nombre}.` });
+            return { ...p, habilidadesAprendidas: [...p.habilidadesAprendidas, newLearnedSkill] };
+        });
+    }, [updatePersonajeState, notify]);
+
+    const handleUpgradeSkill = useCallback((skillId: string) => {
+        updatePersonajeState(p => {
+            if (!p) return p;
+
+            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
+            const skillInfo = ALL_SKILLS.find(s => s.id === skillId);
+            const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+
+            if (!skillInfo || !learnedSkill) return p;
+
+            const cost = skillInfo.maestria.costeMejora[learnedSkill.nivelMaestria - 1];
+            if (p.job.puntosJob < cost) {
+                notify({ variant: 'destructive', title: 'Puntos Insuficientes', description: `Necesitas ${cost} PJ para mejorar esta habilidad.` });
+                return p;
+            }
+            if (learnedSkill.nivelMaestria >= skillInfo.maestria.efectosPorNivel.valor!.length) {
+                notify({ variant: 'destructive', title: 'Nivel Máximo', description: 'Esta habilidad ya ha alcanzado su máximo nivel de maestría.' });
+                return p;
+            }
+
+            const newLearnedSkills = p.habilidadesAprendidas.map(h =>
+                h.habilidadId === skillId ? { ...h, nivelMaestria: h.nivelMaestria + 1 } : h
+            );
+            notify({ title: 'Habilidad Mejorada', description: `${skillInfo.nombre} ahora es Nivel ${learnedSkill.nivelMaestria + 1}.` });
+            return { ...p, job: { ...p.job, puntosJob: p.job.puntosJob - cost }, habilidadesAprendidas: newLearnedSkills };
+        });
+    }, [updatePersonajeState, notify]);
+    
+    const handleEquipSkill = useCallback((skillToEquip: HabilidadAprendida) => {
+        updatePersonajeState(p => {
+            if (!p) return p;
+
+            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
+            const skillInfo = ALL_SKILLS.find(s => s.id === skillToEquip.habilidadId);
+            if (!skillInfo) return p;
+
+            let newEquipped = { ...p.habilidadesEquipadas };
+            if (skillInfo.tipo === 'Ultimate') {
+                newEquipped.ultimate = skillToEquip;
+            } else {
+                const emptySlot = (Object.keys(newEquipped) as (keyof Personaje['habilidadesEquipadas'])[]).find(
+                    key => key !== 'ultimate' && newEquipped[key] === null
+                );
+                if (emptySlot) {
+                    newEquipped[emptySlot] = skillToEquip;
+                } else {
+                    notify({ variant: 'destructive', title: 'Ranuras Llenas', description: 'No tienes ranuras de habilidad vacías.' });
+                    return p;
+                }
+            }
+            notify({ title: 'Habilidad Equipada', description: `${skillInfo.nombre} ha sido equipada.` });
+            return { ...p, habilidadesEquipadas: newEquipped };
+        });
+    }, [updatePersonajeState, notify]);
+
+    const handleUnequipSkill = useCallback((slot: keyof Personaje['habilidadesEquipadas']) => {
+        updatePersonajeState(p => {
+            if (!p || !p.habilidadesEquipadas[slot]) return p;
+            notify({ title: 'Habilidad Desequipada', description: 'La ranura ha sido vaciada.' });
+            return { ...p, habilidadesEquipadas: { ...p.habilidadesEquipadas, [slot]: null } };
+        });
+    }, [updatePersonajeState, notify]);
+
+
     if (isLoading || !personaje) {
         return (
             <div className="flex min-h-screen flex-col items-center justify-center">
@@ -168,6 +253,10 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
                 return <SkillAcademy 
                     personaje={personaje} 
                     onClassChange={handleClassChange}
+                    onLearnSkill={handleLearnSkill}
+                    onUpgradeSkill={handleUpgradeSkill}
+                    onEquipSkill={handleEquipSkill}
+                    onUnequipSkill={handleUnequipSkill}
                 />
             default:
                 return (

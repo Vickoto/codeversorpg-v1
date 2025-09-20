@@ -36,7 +36,8 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
         ...JSON.parse(JSON.stringify(INVENTARIO_PRUEBA_INICIAL)),
         equipamiento: INVENTARIO_PRUEBA_INICIAL.equipamiento.filter(i => i.id !== CODEX_GUERRERO_PRUEBA.id)
     },
-    habilidades: [],
+    habilidadesAprendidas: [],
+    habilidadesEquipadas: { slot1: null, slot2: null, slot3: null, slot4: null, ultimate: null },
     logros: [],
     buildsGuardadas: {},
     avatarUrl: 'https://picsum.photos/seed/warrior-test/400/400',

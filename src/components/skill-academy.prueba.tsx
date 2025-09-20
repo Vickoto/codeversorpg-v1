@@ -51,8 +51,6 @@ const CodexSelector = ({ personaje, onClassChange }: { personaje: Personaje; onC
 };
 
 const EquippedSkills = ({ personaje, onUnequip }: { personaje: Personaje; onUnequip: (slot: keyof Personaje['habilidadesEquipadas']) => void; }) => {
-    // Lógica para obtener las habilidades de la base de datos de habilidades
-    // Esta es una simulación por ahora
     const getSkillById = (id: string) => {
         const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
         return allSkills.find(s => s.id === id);
@@ -209,11 +207,15 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onEquip }: {
 };
 
 
-export function SkillAcademy({ personaje, onClassChange }: { personaje: Personaje; onClassChange: (codex: EquipmentItem) => void; }) {
+export function SkillAcademy({ personaje, onClassChange, onLearnSkill, onUpgradeSkill, onEquipSkill, onUnequipSkill }: { 
+    personaje: Personaje; 
+    onClassChange: (codex: EquipmentItem) => void; 
+    onLearnSkill: (skill: Habilidad, choiceLevel: number) => void;
+    onUpgradeSkill: (skillId: string) => void;
+    onEquipSkill: (skill: HabilidadAprendida) => void;
+    onUnequipSkill: (slot: keyof Personaje['habilidadesEquipadas']) => void;
+}) {
     
-    // La lógica de estado para las habilidades se gestionará en el training-dashboard
-    // Este componente solo recibe el personaje y las funciones para interactuar con él.
-
     return (
         <div className="w-full max-w-7xl mx-auto">
             <Card className="bg-black/30 backdrop-blur-sm border-white/10">
@@ -225,10 +227,15 @@ export function SkillAcademy({ personaje, onClassChange }: { personaje: Personaj
                     <div className="lg:col-span-1 space-y-4">
                         <PlayerStatusCard personaje={personaje} />
                         <CodexSelector personaje={personaje} onClassChange={onClassChange} />
-                        <EquippedSkills personaje={personaje} onUnequip={()=>{}} />
+                        <EquippedSkills personaje={personaje} onUnequip={onUnequipSkill} />
                     </div>
                      <div className="lg:col-span-2">
-                        <Spellbook personaje={personaje} onLearn={()=>{}} onUpgrade={()=>{}} onEquip={()=>{}} />
+                        <Spellbook 
+                            personaje={personaje} 
+                            onLearn={onLearnSkill} 
+                            onUpgrade={onUpgradeSkill} 
+                            onEquip={onEquipSkill} 
+                        />
                     </div>
                 </CardContent>
             </Card>
