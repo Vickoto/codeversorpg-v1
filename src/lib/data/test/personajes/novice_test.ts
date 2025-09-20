@@ -18,12 +18,12 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     apodo: 'El Sujeto 01',
     raza: 'Humano',
     clase: 'Novato',
-    nivel: 20, // Nivel de personaje ajustado
+    nivel: 22, // Nivel de personaje ajustado
     xp: 0,
     xpSiguienteNivel: 3000,
-    puntosDisponibles: 20,
+    puntosDisponibles: 22,
     codex: 10000,
-    job: { jobId: 'novice', nombreJob: 'Novato', nivelJob: 20, xpJob: 0, xpSiguienteNivelJob: 800, puntosJob: 20 },
+    job: { jobId: 'novice', nombreJob: 'Novato', nivelJob: 22, xpJob: 0, xpSiguienteNivelJob: 950, puntosJob: 22 },
     atributos: baseAttributes,
     equipo: {
         cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null,
