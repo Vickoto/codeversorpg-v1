@@ -13,6 +13,7 @@ import { Badge } from './ui/badge';
 import { CharacterStatusModal } from './character-status-modal';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Separator } from './ui/separator';
 
 type EquipmentHubProps = {
     personaje: Personaje;
@@ -98,31 +99,15 @@ const EquipmentSlot = ({ item, label, icon, slot, personaje, onEquipItem, onUneq
                         <div className="space-y-2">
                             {inventoryItems.map(invItem => (
                                 <div key={invItem.id + Math.random()} className="flex justify-between items-center p-2 rounded-md bg-secondary/20">
-                                    <span>{invItem.nombre}</span>
-                                    <div className="flex gap-2">
-                                        <TooltipProvider>
-                                            <Tooltip>
-                                                <TooltipTrigger asChild>
-                                                    <Button variant="outline" size="sm">Ver</Button>
-                                                </TooltipTrigger>
-                                                <TooltipContent>
-                                                    <div className="p-2">
-                                                        <h4 className="font-bold mb-2">{invItem.nombre}</h4>
-                                                        <ul className="space-y-1">
-                                                            {Object.entries(invItem.stats).map(([stat, value]) => (
-                                                                <li key={stat} className="text-sm flex justify-between gap-4">
-                                                                    <span>{stat}:</span>
-                                                                    <span className="font-bold text-primary">{value}</span>
-                                                                </li>
-                                                            ))}
-                                                        </ul>
-                                                    </div>
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        </TooltipProvider>
-
-                                        <Button size="sm" onClick={() => handleEquip(invItem)}>Equipar</Button>
+                                    <div className="flex-grow">
+                                        <p className="font-bold">{invItem.nombre}</p>
+                                        <div className="flex flex-wrap gap-1 mt-1">
+                                            {Object.entries(invItem.stats).map(([stat, value]) => (
+                                                <Badge key={stat} variant="secondary">{stat}: {value}</Badge>
+                                            ))}
+                                        </div>
                                     </div>
+                                    <Button size="sm" onClick={() => handleEquip(invItem)} className="ml-4">Equipar</Button>
                                 </div>
                             ))}
                         </div>

@@ -132,7 +132,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     }, [travelSteps, activeZone]);
     
      useEffect(() => {
-        if (currentView === 'battle') {
+        if (currentView === 'battle' && battleState) {
             sessionStorage.setItem('trainingBattleState', JSON.stringify(battleState));
         }
     }, [battleState, currentView]);
@@ -141,12 +141,20 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     const equipmentBonuses = useMemo(() => {
         if (!personaje) return {} as EquipmentBonuses;
         return recalculateStats(personaje).bonuses;
-    }, [personaje]);
+    }, [personaje, personaje?.equipo]);
 
 
     // 2. Inventory Logic
     const updatePersonajeState = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
-        setPersonaje(updater);
+        setPersonaje(p => {
+            if (!p) return null;
+            const updated = updater(p);
+            if (!updated) return p;
+            
+            // Forzar recálculo de stats derivadas
+            const { stats } = recalculateStats(updated);
+            return { ...updated, statsDerivadas: stats };
+        });
     }, []);
 
     const handleTurnInQuestItems = useCallback((itemsToTurnIn: InventoryItem[], rewardItem: EquipmentItem) => {
@@ -318,7 +326,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
         updatePersonajeState(p => {
             if (!p) return null;
 
-            const p_copy = JSON.parse(JSON.stringify(p));
+            let p_copy = JSON.parse(JSON.stringify(p));
             let itemUsed = false;
             let effectApplied = false;
 
@@ -375,6 +383,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                     const itemCopy = JSON.parse(JSON.stringify(item));
                     const isEquipment = 'stats' in itemCopy;
 
+                    notify({ title: `Botín Obtenido`, description: `Has recibido: ${item.nombre}.` });
+
                     if (isEquipment) {
                          const possessedItemIds = new Set([...Object.values(p_copy.equipo).filter(Boolean).map((i: any) => i!.id), ...p_copy.inventario.equipamiento.map((i: any) => i.id), ...p_copy.inventario.otro.map((i: any) => i.id)]);
                         if (possessedItemIds.has(itemCopy.id)) p_copy.inventario.otro.push(itemCopy);
@@ -388,7 +398,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                             p_copy.inventario[category].push(itemCopy);
                         }
                     }
-                    notify({ title: `Botín Obtenido`, description: `Has recibido: ${item.nombre}.` });
                 });
                 
                 return p_copy;
@@ -398,7 +407,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                 setCurrentView('travel');
             }
         }
-    }, [battleState.enemy, updatePersonajeState, notify, activeZone]);
+    }, [battleState.enemy, updatePersonajeState, notify]);
 
     const handlePlayerAttack = useCallback(() => {
         if (!battleState.isPlayerTurn || !battleState.enemy || battleState.winner || !personaje) return;
