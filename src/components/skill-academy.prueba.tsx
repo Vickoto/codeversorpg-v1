@@ -286,8 +286,10 @@ export function SkillAcademy({ personaje, onClassChange, onLearnSkill, onUpgrade
                     <div className="lg:col-span-1 space-y-4">
                         <PlayerStatusCard personaje={personaje} />
                         <CodexSelector personaje={personaje} onClassChange={onClassChange} />
-                        <EquippedSkills personaje={personaje} onUnequip={onUnequipSkill} />
-                        <PassiveSkillsPanel personaje={personaje} />
+                        <div className="grid grid-cols-1 gap-4">
+                          <EquippedSkills personaje={personaje} onUnequip={onUnequipSkill} />
+                          <PassiveSkillsPanel personaje={personaje} />
+                        </div>
                     </div>
                      <div className="lg:col-span-2">
                         <Spellbook 
