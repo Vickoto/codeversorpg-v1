@@ -55,7 +55,7 @@ const CodexSelector = ({ personaje, onClassChange }: { personaje: Personaje; onC
 const EquippedSkills = ({ personaje, learnedSkills, onEquip }: { 
     personaje: Personaje; 
     learnedSkills: HabilidadAprendida[];
-    onEquip: (skillId: string, slot: number) => void;
+    onEquip: (skill: HabilidadAprendida, slot: number) => void;
 }) => {
     const getSkillById = (id: string) => {
         const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
@@ -120,7 +120,7 @@ const EquippedSkills = ({ personaje, learnedSkills, onEquip }: {
                                 .map(learnedSkill => {
                                     const skillInfo = getSkillById(learnedSkill.habilidadId);
                                     return (
-                                        <DropdownMenuItem key={learnedSkill.habilidadId} onClick={() => onEquip(learnedSkill.habilidadId, index)}>
+                                        <DropdownMenuItem key={learnedSkill.habilidadId} onClick={() => onEquip(learnedSkill, index)}>
                                             {skillInfo?.nombre} (Nv. {learnedSkill.nivelMaestria})
                                         </DropdownMenuItem>
                                     )
@@ -203,7 +203,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onForget, onDowngrade }: {
                                                 <CardFooter className="flex-col items-stretch gap-2">
                                                     {isLearned ? (
                                                         <div className="flex gap-1">
-                                                           <Button onClick={() => onDowngrade(skill.id)} size="icon" variant="outline" className="h-8 w-8" disabled={learnedInfo.nivelMaestria <= 1}><Minus/></Button>
+                                                           <Button onClick={() => onDowngrade(skill.id)} size="icon" variant="outline" className="h-8 w-8" disabled={!learnedInfo || learnedInfo.nivelMaestria <= 1}><Minus/></Button>
                                                            <Button onClick={() => onUpgrade(skill.id)} size="icon" className="flex-1 h-8" disabled={!canAfford || isMaxLevel}>
                                                                 <PlusCircle/>
                                                             </Button>
@@ -300,7 +300,7 @@ export function SkillAcademy({ personaje, onClassChange, onLearnSkill, onUpgrade
     onLearnSkill: (skill: Habilidad, choiceLevel: number) => void;
     onUpgradeSkill: (skillId: string) => void;
     onDowngradeSkill: (skillId: string) => void;
-    onEquipSkill: (skillId: string, slot: number) => void;
+    onEquipSkill: (skill: HabilidadAprendida, slot: number) => void;
     onForgetSkill: (skillId: string, choiceLevel: number) => void;
 }) {
     

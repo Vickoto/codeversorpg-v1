@@ -344,7 +344,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
                     onLearnSkill={handleLearnSkill}
                     onUpgradeSkill={handleUpgradeSkill}
                     onEquipSkill={handleEquipSkill}
-                    onUnequipSkill={handleUnequipSkill}
                     onForgetSkill={handleForgetSkill}
                     onDowngradeSkill={handleDowngradeSkill}
                 />
