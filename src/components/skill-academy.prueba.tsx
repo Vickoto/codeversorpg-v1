@@ -111,6 +111,7 @@ const EquippedSkills = ({ personaje, learnedSkills, onEquip, onUnequip }: {
                                     {availableToEquip
                                     .filter(ls => {
                                         const skillInfo = getSkillById(ls.habilidadId);
+                                        if (!skillInfo) return false;
                                         return isUltimateSlot ? skillInfo?.tipo === 'Ultimate' : skillInfo?.tipo !== 'Ultimate';
                                     })
                                     .map(learnedSkill => {
