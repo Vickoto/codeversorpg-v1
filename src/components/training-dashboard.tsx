@@ -1,5 +1,4 @@
 
-
 /**
  * @fileOverview Este es el Orquestador de Simulación.
  * Es una caja negra completamente aislada para gestionar todos los reinos de prueba.
@@ -16,7 +15,7 @@ import { useNotification } from '@/hooks/useNotification';
 import { getPlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
 import { recalculateStats } from '@/lib/stats';
 import { LOGROS } from '@/lib/data/logros/logros';
-import { NoviceGear, CODEX_DEL_GUERRERO, ALL_CODEX, CODEX_DEL_NOVATO } from '@/lib/data/items/equipment';
+import { NoviceGear, CODEX_DEL_GUERRERO, ALL_CODEX, CODEX_DEL_NOVATO, BERSERKER_PRACTICE_SET, ARCANE_PRACTICE_SET } from '@/lib/data/items/equipment';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
 import { HIERBA_COMUN, PIEL_LOBO, NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO, FRAGMENTO_MEDALLA_CAMPO, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_MONTANA, CORAZON_DEL_COMPILADOR } from '@/lib/data/items';
 import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters/prologue';
@@ -31,31 +30,10 @@ import { TravelSystem } from './travel-system';
 import { DialogueSystem } from './dialogue-system';
 import { ClassBuilder } from './class-builder';
 
-// --- Arsenal del Arquitecto (Solo para Simulación) ---
-const ARCANE_TRAINER_ARMOR: EquipmentItem = {
-    id: 'trainer-armor',
-    nombre: 'Armadura de Entrenador Arcano',
-    stats: { 'vitalidad': '+50' },
-    type: 'pecho', class: 'any', rarity: 'legendary', precioCompra: 0, precioVenta: 0
-};
-const ARCANE_TRAINER_SWORD: EquipmentItem = {
-    id: 'trainer-sword',
-    nombre: 'Espada de Entrenador Arcano',
-    stats: { 'Daño': '50-75' },
-    type: 'arma', class: 'any', rarity: 'legendary', precioCompra: 0, precioVenta: 0
-};
-const ARCANE_TRAINER_SHIELD: EquipmentItem = {
-    id: 'trainer-shield',
-    nombre: 'Escudo de Entrenador Arcano',
-    stats: { 'defensa': '+100' },
-    type: 'escudo', class: 'any', rarity: 'legendary', precioCompra: 0, precioVenta: 0
-};
-const ARCANE_TRAINER_SET = [ARCANE_TRAINER_ARMOR, ARCANE_TRAINER_SWORD, ARCANE_TRAINER_SHIELD];
-// --- Fin del Arsenal del Arquitecto ---
 
-export const getBaseAttributesForClass = (className: string) => {
+export const getBaseAttributesForClass = (className: string): Personaje['atributos'] => {
     switch (className.toLowerCase()) {
-        case 'warrior': return { fuerza: 10, agilidad: 5, destreza: 6, inteligencia: 3, vitalidad: 8, constitucion: 8, suerte: 5 };
+        case 'guerrero': return { fuerza: 15, agilidad: 8, destreza: 7, inteligencia: 4, vitalidad: 8, constitucion: 6, suerte: 2 };
         case 'novato': return { fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5 };
         // Agrega aquí los stats base para otras clases
         default: return { fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5 };
@@ -68,14 +46,13 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const trainingConsumables = [{ ...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10 }];
 
     // Equipar el set de entrenamiento
-    clean.equipo.pecho = ARCANE_TRAINER_ARMOR;
-    clean.equipo.arma = ARCANE_TRAINER_SWORD;
-    clean.equipo.escudo = ARCANE_TRAINER_SHIELD;
+    clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(BERSERKER_PRACTICE_SET)));
+    clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(ARCANE_PRACTICE_SET)));
 
     return {
         ...clean,
-        puntosDisponibles: 10, // Puntos para el banco de pruebas
-        job: { ...clean.job, puntosJob: 10 },
+        puntosDisponibles: 0, // Obsoleto, usamos puntosJob
+        job: { ...clean.job, nivelJob: 10, puntosJob: 10, xpSiguienteNivelJob: 550 },
         avatarUrl: basePersonaje.avatarUrl,
         imageHint: basePersonaje.imageHint,
         inventario: {
@@ -130,13 +107,17 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                     const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
                     if (savedTrainingData) {
                         const parsedData = JSON.parse(savedTrainingData);
-                        setPersonaje(parsedData);
+                        // Forzar el recálculo al cargar
+                        const { stats } = recalculateStats(parsedData);
+                        setPersonaje({ ...parsedData, statsDerivadas: stats });
                     } else {
                         throw new Error("No hay datos de sesión. Creando una nueva.");
                     }
                 } catch (error) {
                     console.warn("Creando nueva máscara de personaje:", error);
-                    setPersonaje(getEmptyTrainingPersonaje(baseData));
+                     const newTrainingPersonaje = getEmptyTrainingPersonaje(baseData);
+                    const { stats } = recalculateStats(newTrainingPersonaje);
+                    setPersonaje({ ...newTrainingPersonaje, statsDerivadas: stats });
                 }
 
                 // Cargar progreso de viaje
@@ -221,7 +202,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
 
                 notify({
                     title: `Clase Cambiada a ${newClassName}`,
-                    description: `Tus atributos han sido reseteados y ${refundedPoints} puntos han sido devueltos.`
+                    description: `Tus atributos han sido reseteados y ${refundedPoints} puntos de Job han sido devueltos.`
                 });
             }
             
@@ -263,16 +244,14 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             }
             
             let p_copy = JSON.parse(JSON.stringify(p));
-
-            // Reembolsar todos los puntos actuales
             const baseAttrs = getBaseAttributesForClass(p_copy.clase);
-            let totalPointsSpent = 0;
-            for(const attr in p_copy.atributos) {
-                totalPointsSpent += p_copy.atributos[attr as keyof Personaje['atributos']] - baseAttrs[attr as keyof Personaje['atributos']];
-            }
-            p_copy.job.puntosJob += totalPointsSpent;
 
-            // Intentar aplicar la build
+            let totalPointsToReturn = 0;
+            for(const attr in p_copy.atributos) {
+                totalPointsToReturn += p_copy.atributos[attr as keyof Personaje['atributos']] - baseAttrs[attr as keyof Personaje['atributos']];
+            }
+            p_copy.job.puntosJob += totalPointsToReturn;
+            
             let buildCost = 0;
             for(const attr in savedBuild.puntos) {
                 buildCost += savedBuild.puntos[attr as keyof Personaje['atributos']] - baseAttrs[attr as keyof Personaje['atributos']];
@@ -280,7 +259,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
 
             if (p_copy.job.puntosJob < buildCost) {
                 notify({ variant: 'destructive', title: "Puntos de Job Insuficientes", description: `Necesitas ${buildCost} puntos para esta build, pero solo tienes ${p_copy.job.puntosJob}.` });
-                return p; // Devolver el estado original sin cambios
+                 p_copy.job.puntosJob -= totalPointsToReturn; // Revertir el reembolso si falla
+                return p;
             }
 
             p_copy.atributos = savedBuild.puntos;
@@ -295,21 +275,21 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     const handleResetAttributes = useCallback(() => {
         updatePersonajeState(p => {
             if(!p) return null;
-            const p_copy = JSON.parse(JSON.stringify(p));
+            let p_copy = JSON.parse(JSON.stringify(p));
             const baseAttrs = getBaseAttributesForClass(p_copy.clase);
+            
+            const expectedTotalPoints = p_copy.job.nivelJob + 9;
 
-            // Calcular puntos gastados
             let pointsSpent = 0;
             for(const attr in p_copy.atributos) {
                 pointsSpent += p_copy.atributos[attr as keyof Personaje['atributos']] - baseAttrs[attr as keyof Personaje['atributos']];
             }
             
-            const totalJobPoints = p_copy.job.puntosJob + pointsSpent;
-            const expectedTotalPoints = p_copy.job.nivelJob + 9; // Nivel 1 de job da 10 puntos
+            const totalPointsAvailable = p_copy.job.puntosJob + pointsSpent;
 
-            if (totalJobPoints === expectedTotalPoints) {
-                notify({title: "Puntos ya reiniciados", description: "Ya tienes todos los puntos de Job que te corresponden."});
-                return p;
+            if (totalPointsAvailable === expectedTotalPoints && p_copy.job.puntosJob === expectedTotalPoints) {
+                 notify({title: "Puntos ya reiniciados", description: "Ya tienes todos los puntos de Job que te corresponden."});
+                 return p;
             }
 
             p_copy.atributos = baseAttrs;
@@ -398,20 +378,19 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     const handleDropPracticeGear = useCallback(() => {
         updatePersonajeState(p => {
           if (!p) return null;
+          const allPracticeItems = [...BERSERKER_PRACTICE_SET, ...ARCANE_PRACTICE_SET];
           const itemsToAdd: EquipmentItem[] = [];
-          const itemsToBunker: EquipmentItem[] = [];
-          const possessedItemIds = new Set([...Object.values(p.equipo).filter(Boolean).map(item => item!.id), ...p.inventario.equipamiento.map(item => item.id), ...p.inventario.otro.map(item => item.id)]);
+          const possessedItemIds = new Set([...Object.values(p.equipo).filter(Boolean).map(item => item!.id), ...p.inventario.equipamiento.map(item => item.id)]);
 
-          for(const item of ARCANE_TRAINER_SET) {
+          for(const item of allPracticeItems) {
               const itemCopy = JSON.parse(JSON.stringify(item));
-              if(possessedItemIds.has(itemCopy.id)) itemsToBunker.push(itemCopy);
-              else itemsToAdd.push(itemCopy);
+              if(!possessedItemIds.has(itemCopy.id)) itemsToAdd.push(itemCopy);
           }
           
           if (itemsToAdd.length > 0) notify({ title: "¡Equipo de Práctica Forjado!", description: `${itemsToAdd.length} piezas de poder arcano añadidas a tu reserva.` });
-          if (itemsToBunker.length > 0) notify({ title: "Equipo Duplicado", description: `${itemsToBunker.length} piezas duplicadas enviadas al Búnker.` });
+          else notify({ title: "Equipo ya en posesión", description: "Ya tienes todo el equipo de práctica." });
           
-          return { ...p, inventario: { ...p.inventario, equipamiento: [...p.inventario.equipamiento, ...itemsToAdd], otro: [...p.inventario.otro, ...itemsToBunker] } };
+          return { ...p, inventario: { ...p.inventario, equipamiento: [...p.inventario.equipamiento, ...itemsToAdd] } };
         });
     }, [updatePersonajeState, notify]);
     
@@ -670,8 +649,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                     if (newHp <= 0) {
                         addBattleLog('> Has sido derrotado.');
                         setBattleState(prev => ({ ...prev, winner: 'enemy' }));
-                        // Restaurar HP al ser derrotado
-                        return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax } };
+                        return p;
                     } else {
                         setBattleState(prev => ({ ...prev, isPlayerTurn: true }));
                     }

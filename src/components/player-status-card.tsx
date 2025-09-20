@@ -13,6 +13,8 @@ type PlayerStatusCardProps = {
 export function PlayerStatusCard({ personaje }: PlayerStatusCardProps) {
     const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
     const xpPercentage = (personaje.xp / personaje.xpSiguienteNivel) * 100;
+    const jobXpPercentage = (personaje.job.xpJob / personaje.job.xpSiguienteNivelJob) * 100;
+
 
     return (
         <Card className="bg-secondary/30 mb-4">
@@ -28,7 +30,10 @@ export function PlayerStatusCard({ personaje }: PlayerStatusCardProps) {
                 <div className="flex-grow space-y-2">
                     <div className='flex justify-between items-baseline'>
                         <h3 className="text-xl font-bold text-glow-primary">{personaje.nombre}</h3>
-                        <span className="text-sm font-semibold">Nivel {personaje.nivel}</span>
+                        <div className='text-right'>
+                            <span className="text-sm font-semibold">Nivel {personaje.nivel}</span>
+                            <span className="text-xs text-muted-foreground block">Job Lv. {personaje.job.nivelJob} ({personaje.clase})</span>
+                        </div>
                     </div>
                     <div>
                         <div className="flex justify-between font-mono text-xs mb-1">
@@ -43,6 +48,13 @@ export function PlayerStatusCard({ personaje }: PlayerStatusCardProps) {
                             <span>{personaje.xp}/{personaje.xpSiguienteNivel}</span>
                         </div>
                         <Progress value={xpPercentage} className="h-3 bg-yellow-500/20" />
+                    </div>
+                     <div>
+                        <div className="flex justify-between font-mono text-xs mb-1 text-purple-300">
+                            <span>Job XP</span>
+                            <span>{personaje.job.xpJob}/{personaje.job.xpSiguienteNivelJob}</span>
+                        </div>
+                        <Progress value={jobXpPercentage} className="h-3 [&>div]:bg-purple-500" />
                     </div>
                 </div>
             </CardContent>
