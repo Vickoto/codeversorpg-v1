@@ -33,7 +33,6 @@ const getBaseAttributesForClass = (className: string): Personaje['atributos'] =>
 
 const getEmptyTrainingPersonaje = (): Personaje => {
     const noviceBlueprint = JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
-    noviceBlueprint.inventario.equipamiento = JSON.parse(JSON.stringify(ALL_TEST_CODEX));
     return noviceBlueprint;
 }
 
@@ -65,48 +64,29 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
     }, []);
     
     const handleClassChange = useCallback((newClassCodex: EquipmentItem) => {
-        updatePersonajeState(p => {
-            if (!p) return null;
+        const newClassName = newClassCodex.id === 'codex-warrior-test' ? 'Guerrero' : 'Novato';
+        
+        const newBlueprint = newClassName === 'Guerrero' 
+            ? JSON.parse(JSON.stringify(WARRIOR_TEST_BLUEPRINT))
+            : JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
 
-            const newClassName = newClassCodex.id === 'codex-warrior-test' ? 'Guerrero' : 'Novato';
-            const oldBaseAttributes = getBaseAttributesForClass(p.clase);
-            const newBaseAttributes = getBaseAttributesForClass(newClassName);
-            
-            let puntosGastados = 0;
-            for (const attr in p.atributos) {
-                const key = attr as keyof Personaje['atributos'];
-                puntosGastados += (p.atributos[key] - oldBaseAttributes[key]);
-            }
-            
-            const newAttributes = { ...newBaseAttributes };
-            let puntosParaReasignar = puntosGastados;
-            
-            for (const attr in newAttributes) {
-                 const key = attr as keyof Personaje['atributos'];
-                 newAttributes[key] += puntosParaReasignar;
-                 puntosParaReasignar = 0; // Simple re-add for now
-            }
+        // Directamente cargamos el nuevo plano.
+        // La lógica de puntos está definida en el propio plano.
+        setPersonaje(newBlueprint);
 
-            const newBlueprint = newClassName === 'Guerrero' ? WARRIOR_TEST_BLUEPRINT : NOVICE_TEST_BLUEPRINT;
-            
-            return {
-                ...JSON.parse(JSON.stringify(newBlueprint)),
-                puntosDisponibles: p.nivel - 1 + (p.puntosDisponibles - puntosGastados),
-                atributos: newAttributes,
-                equipo: { ...newBlueprint.equipo, codex: newClassCodex },
-            };
-        });
-        notify({ title: `Clase Cambiada`, description: `Has cambiado al plano de ${newClassCodex.nombre}.` });
-    }, [notify, updatePersonajeState]);
+        notify({ title: `Clase Cambiada`, description: `Has cambiado al plano de ${newClassName}.` });
+    }, [notify, setPersonaje]);
 
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
         updatePersonajeState(p => {
             if (!p || p.puntosDisponibles <= 0) return p;
-            return {
+            const newState = {
                 ...p,
                 puntosDisponibles: p.puntosDisponibles - 1,
                 atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 },
             };
+            const { stats } = recalculateStats(newState);
+            return { ...newState, statsDerivadas: stats };
         });
     }, [updatePersonajeState]);
 
@@ -114,7 +94,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         updatePersonajeState(p => {
             if (!p) return null;
             const baseAttributes = getBaseAttributesForClass(p.clase);
-            const totalPointsFromLevels = p.nivel > 1 ? (p.nivel -1) + 1 : 1;
+            const totalPointsFromLevels = 10;
             
             notify({ title: "Atributos Reseteados", description: "Tus puntos han sido devueltos." });
 
@@ -149,12 +129,14 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
 
             const basePoints = Object.values(getBaseAttributesForClass(p.clase)).reduce((a, b) => a + b, 0);
             const savedPoints = Object.values(savedBuild.puntos).reduce((a, b) => a + b, 0);
-            const pointsFromLevels = p.nivel > 1 ? (p.nivel -1) + 1 : 1;
             const spentPoints = savedPoints - basePoints;
+            const totalPointsFromLevels = 10;
             
             notify({ title: "Build Cargada", description: `Tus atributos han sido reasignados desde la build guardada.` });
 
-            return { ...p, atributos: savedBuild.puntos, puntosDisponibles: pointsFromLevels - spentPoints };
+            const newState = { ...p, atributos: savedBuild.puntos, puntosDisponibles: totalPointsFromLevels - spentPoints };
+            const { stats } = recalculateStats(newState);
+            return { ...newState, statsDerivadas: stats };
         });
     }, [notify, updatePersonajeState]);
 

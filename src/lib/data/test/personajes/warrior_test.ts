@@ -30,7 +30,12 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
         arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null,
         capa: null, aretes: null, codex: CODEX_GUERRERO_PRUEBA,
     },
-    inventario: JSON.parse(JSON.stringify(INVENTARIO_PRUEBA_INICIAL)),
+     // Usa la bolsa de pruebas universal, que ahora contiene todos los códices.
+    // Quitamos el Códex del Guerrero de la bolsa porque ya está equipado.
+    inventario: {
+        ...JSON.parse(JSON.stringify(INVENTARIO_PRUEBA_INICIAL)),
+        equipamiento: INVENTARIO_PRUEBA_INICIAL.equipamiento.filter(i => i.id !== CODEX_GUERRERO_PRUEBA.id)
+    },
     habilidades: [],
     logros: [],
     buildsGuardadas: {},
