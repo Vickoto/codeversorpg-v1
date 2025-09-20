@@ -4,7 +4,7 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Swords, BookHeart, Hammer, ShoppingCart, HelpCircle, Map, MessageSquare, UserCheck } from 'lucide-react';
+import { BookHeart, ShoppingCart, HelpCircle, Map, UserCheck } from 'lucide-react';
 import { Button } from './ui/button';
 
 export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
