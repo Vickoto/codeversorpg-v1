@@ -10,29 +10,27 @@ import Image from 'next/image';
 import { ArrowLeft, Swords, Bot } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
-// Usaremos un PNJ genérico para la prueba de concepto del nuevo diseño.
 const npc = {
     name: 'Artífice (Modo Diseño)',
     avatarUrl: 'https://picsum.photos/seed/artificer/400/400',
     imageHint: 'glowing magic robot',
 };
 
-// Conversación genérica para la prueba de diseño.
 const conversation = {
     start: {
-        text: 'Arquitecto, este es el nuevo diseño del sistema de diálogos. ¿Qué te parece? Podemos iterar sobre este estilo hasta que sea perfecto.',
+        text: 'Arquitecto, este es el nuevo diseño de diálogo cinematográfico. El avatar es más grande y el texto flota sobre la escena. ¿Seguimos esta dirección?',
         options: [
-            { text: 'Me gusta esta dirección.', next: 'accept' },
-            { text: 'Tengo algunas ideas.', next: 'ask' },
+            { text: 'Perfecto. Es exactamente lo que quería.', next: 'accept' },
+            { text: 'Necesito más ajustes.', next: 'ask' },
         ],
     },
     accept: {
-        text: 'Excelente. Usaremos esta plantilla como base para todos los diálogos del mundo real. Nuestra narrativa tendrá una identidad visual coherente.',
+        text: 'Excelente. Implementaré esta estética en todos los diálogos futuros del Codeverso. La narrativa será mucho más inmersiva.',
         options: [],
         isEnd: true,
     },
     ask: {
-        text: 'Perfecto. Describe los cambios que deseas ver. ¿Ajustamos colores, la disposición, el tamaño de la fuente? La Forja está lista para obedecer.',
+        text: 'Por supuesto. La Forja está a tu disposición. ¿Qué cambios tienes en mente para perfeccionar esta escena?',
         options: [
             { text: 'Volvamos a empezar por ahora.', next: 'start' },
         ],
@@ -56,59 +54,69 @@ export function DialogueSystem() {
         });
     };
 
-    const handleGoBack = () => {
-        if (history.length > 1) {
-            setHistory(prev => prev.slice(0, -1));
-        }
-    }
-
     return (
-        <div className="w-full max-w-4xl">
-             <Alert className="mb-4 border-accent/50 bg-accent/10">
-                <Bot className="h-4 w-4" />
-                <AlertTitle>Forja de Diálogos</AlertTitle>
-                <AlertDescription>
-                    Este es un entorno de prueba para refinar el aspecto visual del sistema de diálogos. No contiene lógica de juego real.
-                </AlertDescription>
-            </Alert>
-            <Card className="bg-black/30 border-white/10 overflow-hidden relative">
-                 <Image 
-                    src="https://picsum.photos/seed/dialoguebg/1024/600"
-                    alt="Tavern background"
-                    fill
-                    className="object-cover opacity-30"
-                    data-ai-hint="fantasy tavern"
-                />
-                <div className="relative z-10 flex flex-col h-full">
-                    <CardHeader className="flex flex-row items-center gap-4">
-                        <Image src={npc.avatarUrl} alt={npc.name} width={80} height={80} className="rounded-full border-2 border-primary" data-ai-hint={npc.imageHint} />
-                        <div>
-                            <CardTitle className="text-2xl text-glow-primary">{npc.name}</CardTitle>
-                            <CardDescription>Constructor de Mundos</CardDescription>
+        <div className="w-screen h-screen p-4 flex flex-col justify-end">
+             <Image 
+                src="https://picsum.photos/seed/dialoguescene/1920/1080"
+                alt="Game background scene"
+                fill
+                className="object-cover z-0"
+                data-ai-hint="fantasy castle throne room"
+            />
+            
+            <div className="relative z-10 w-full max-w-6xl mx-auto">
+                <div className="absolute bottom-full left-8 mb-[-20px] z-20">
+                    <div className="relative size-48 border-4 border-primary rounded-md overflow-hidden bg-black shadow-lg">
+                         <Image 
+                            src={npc.avatarUrl} 
+                            alt={npc.name} 
+                            fill
+                            className="object-cover" 
+                            data-ai-hint={npc.imageHint} 
+                        />
+                    </div>
+                </div>
+
+                <Card className="bg-black/40 backdrop-blur-md border-white/10 overflow-hidden relative">
+                    <CardContent className="p-6 space-y-4">
+                        <div className="pl-[220px]">
+                            <h2 className="text-2xl font-bold text-glow-primary">{npc.name}</h2>
                         </div>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="bg-black/50 backdrop-blur-sm p-4 rounded-lg border border-white/10">
-                            <p className="text-lg min-h-[100px]">{node.text}</p>
+                        <div className="min-h-[100px]">
+                            <p className="text-xl">{node.text}</p>
                         </div>
                     </CardContent>
-                    <CardFooter className="flex flex-col items-stretch gap-2 mt-auto">
-                        {node.options.map((option, index) => (
-                            <Button key={index} variant="outline" onClick={() => handleOptionClick(option.next as ConversationNodeKey)}>
-                                {option.text}
-                            </Button>
-                        ))}
-                        {(node as any).isEnd && (
-                             <Link href="/" passHref>
-                                <Button className="w-full">
-                                    <ArrowLeft className="mr-2" />
-                                    Volver al Hub
+                    
+                    <CardFooter className="flex flex-col md:flex-row items-stretch gap-4 p-6">
+                        <div className="flex-grow">
+                             {(node as any).isEnd && (
+                                <Link href="/" passHref>
+                                    <Button className="w-full">
+                                        <ArrowLeft className="mr-2" />
+                                        Volver al Hub
+                                    </Button>
+                                </Link>
+                            )}
+                        </div>
+                        <div className="flex flex-col gap-2 w-full md:w-1/3">
+                            {node.options.map((option, index) => (
+                                <Button key={index} variant="outline" onClick={() => handleOptionClick(option.next as ConversationNodeKey)}>
+                                    {option.text}
                                 </Button>
-                            </Link>
-                        )}
+                            ))}
+                        </div>
                     </CardFooter>
-                </div>
-            </Card>
+                </Card>
+            </div>
+             <div className="absolute top-4 right-4 z-20">
+                <Alert className="max-w-md border-accent/50 bg-accent/10">
+                    <Bot className="h-4 w-4" />
+                    <AlertTitle>Forja de Diálogos</AlertTitle>
+                    <AlertDescription>
+                        Este es un entorno de prueba para refinar el sistema de diálogos.
+                    </AlertDescription>
+                </Alert>
+            </div>
         </div>
     );
 }
