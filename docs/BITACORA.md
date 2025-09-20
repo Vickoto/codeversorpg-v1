@@ -6,6 +6,33 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 **Fecha:** 5 de Agosto de 2024
 
+**PROTOCOLO: La Paradoja del Despertar Infinito (Bucle de Carga)**
+
+**Problema:**
+La Forja quedó atrapada en un estado catatónico, mostrando la pantalla "Cargando Codeverso..." en un bucle infinito e irrompible. El universo no podía nacer. La causa era una paradoja lógica en el mismo corazón de la creación, el componente `page.tsx`.
+
+**Análisis del Fallo:**
+La lógica para determinar si un usuario estaba autenticado y si se debía mostrar la guía de bienvenida estaba implementada dentro de la inicialización de un `useState`. Este es un error fundamental de arquitectura en React, ya que la función de `useState` se ejecuta en cada renderizado. Al colocar una operación asíncrona (la carga de datos del jugador) dentro de ella, se creó una "serpiente que se muerde la cola":
+1.  El componente se renderiza.
+2.  `useState` intenta cargar los datos del jugador.
+3.  La carga de datos provoca una actualización de estado.
+4.  La actualización de estado provoca un nuevo renderizado del componente.
+5.  El ciclo vuelve al paso 1, creando un bucle infinito del que la aplicación nunca puede escapar.
+
+**Solución:**
+Se ejecutó una corrección arquitectónica precisa para respetar el flujo de vida de React.
+1.  **Purgado del `useState` Impuro:** Se eliminó por completo la lógica de carga de datos de la inicialización del `useState`.
+2.  **Forja del `useEffect` Correcto:** Se movió toda la lógica de carga de datos a un hook `useEffect`, el santuario sagrado para los efectos secundarios en React.
+3.  **Los Guardianes de la Dependencia:** Se dotó al `useEffect` de un array de dependencias claro `[user, loading, initialPersonajeLoaded]`. Esto actúa como un conjunto de guardianes que aseguran que el código de carga solo se ejecute cuando es estrictamente necesario (cuando cambia el estado de autenticación) y solo una vez que las condiciones son correctas.
+4.  **La Ruta de Escape del No Autenticado:** Se añadió una condición explícita para el caso en que el usuario no esté autenticado. Si la carga termina (`loading: false`) y no hay usuario (`user: null`), se le indica al sistema que deje de esperar (`setInitialPersonajeLoaded(true)`), permitiendo que la página de inicio de sesión se muestre correctamente.
+
+**Lección Aprendida:**
+Los efectos secundarios (operaciones asíncronas, suscripciones, manipulación del DOM, como la carga de datos desde una base de datos) NUNCA deben vivir en el cuerpo principal de un componente o en la inicialización de un `useState`. Su único hogar legítimo y seguro es dentro de un hook `useEffect`. Ignorar esta ley fundamental del ciclo de vida de React es invocar el caos y los bucles infinitos. `useEffect` no es una opción; es el protocolo correcto para interactuar con el mundo exterior desde el interior de un componente.
+
+---
+
+**Fecha:** 5 de Agosto de 2024
+
 **PROTOCOLO SANTUARIO DEL BARDO (REVISADO): La Aniquilación Final del Eco**
 
 **Problema:**
