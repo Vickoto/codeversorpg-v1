@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import type { Personaje, EquipmentItem, AttributeBuildPreset } from '@/lib/types';
@@ -132,7 +131,7 @@ export function ClassBuilder({ personaje, onEquipCodex, onAttributeIncrease, onR
                             <CardTitle className="text-3xl text-glow-primary flex items-center gap-2"><UserCheck /> Banco de Pruebas de Clases 2.0</CardTitle>
                             <CardDescription>Carga planos de personaje para probar clases y la asignación de atributos por nivel.</CardDescription>
                         </div>
-                        <Link href="/hub" passHref>
+                        <Link href="/" passHref>
                            <Button variant="outline"><ArrowLeft className="mr-2"/> Volver a la Realidad</Button>
                         </Link>
                      </div>
