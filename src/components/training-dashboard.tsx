@@ -17,6 +17,7 @@ import { WARRIOR_TEST_BLUEPRINT } from '@/lib/data/test/personajes/warrior_test'
 import { ALL_TEST_CODEX, CODEX_GUERRERO_PRUEBA } from '@/lib/data/test/codex_test';
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
+import { SkillAcademy } from './skill-academy.prueba';
 import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters';
 
 
@@ -37,7 +38,7 @@ const getEmptyTrainingPersonaje = (): Personaje => {
 }
 
 export function TrainingDashboard({ view: initialView, activeZone }: { 
-    view: 'class-builder' | 'equipment' | 'inventory' | 'battle' | 'travel' | 'shop-test' | 'crafting-test', 
+    view: 'class-builder' | 'equipment' | 'inventory' | 'battle' | 'travel' | 'shop-test' | 'crafting-test' | 'skill-academy', 
     activeZone: Zone | null 
 }) {
     const { user } = useAuth();
@@ -163,6 +164,11 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
                     onSaveBuild={handleSaveBuild}
                     onLoadBuild={handleLoadBuild}
                  />;
+            case 'skill-academy':
+                return <SkillAcademy 
+                    personaje={personaje} 
+                    onClassChange={handleClassChange}
+                />
             default:
                 return (
                     <div className="text-center">
