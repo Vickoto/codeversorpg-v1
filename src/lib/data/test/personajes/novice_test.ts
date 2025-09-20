@@ -23,7 +23,7 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     xpSiguienteNivel: 3000,
     puntosDisponibles: 22,
     codex: 10000,
-    job: { jobId: 'novice', nombreJob: 'Novato', nivelJob: 22, xpJob: 0, xpSiguienteNivelJob: 950, puntosJob: 22 },
+    job: { jobId: 'novice', nombreJob: 'Novato', nivelJob: 1, xpJob: 0, xpSiguienteNivelJob: 50, puntosJob: 1 },
     atributos: baseAttributes,
     equipo: {
         cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null,
