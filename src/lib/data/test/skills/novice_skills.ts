@@ -29,7 +29,6 @@ export const GOLPE_CONCENTRADO: Habilidad = {
     id: 'skill-novice-focused-strike',
     nombre: 'Golpe Concentrado',
     descripcion: 'Un ataque físico que requiere concentración, pero inflige más daño.',
-    costeEnergia: 15,
     tipo: 'Daño Físico',
     objetivo: 'Enemigo',
     clase: 'novice',
@@ -48,7 +47,6 @@ export const PRIMEROS_AUXILIOS: Habilidad = {
     id: 'skill-novice-first-aid',
     nombre: 'Primeros Auxilios',
     descripcion: 'Restaura una pequeña cantidad de HP.',
-    costeMana: 10,
     tipo: 'Curación',
     objetivo: 'Propio',
     clase: 'novice',
@@ -66,8 +64,7 @@ export const PRIMEROS_AUXILIOS: Habilidad = {
 export const GOLPE_DEBILITADOR: Habilidad = {
     id: 'skill-novice-weakening-strike',
     nombre: 'Golpe Debilitador',
-    descripcion: 'Un golpe que reduce la defensa física del enemigo por un corto tiempo.',
-    costeEnergia: 10,
+    descripcion: 'Un golpe que reduce la defensa física del enemigo durante 3 turnos.',
     tipo: 'Debuff',
     objetivo: 'Enemigo',
     clase: 'novice',
@@ -84,7 +81,6 @@ export const RAFAGA_ARCANA: Habilidad = {
     id: 'skill-novice-arcane-burst',
     nombre: 'Ráfaga Arcana',
     descripcion: 'Libera una pequeña explosión de energía mágica.',
-    costeMana: 12,
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'novice',
@@ -100,8 +96,7 @@ export const RAFAGA_ARCANA: Habilidad = {
 export const GRITO_ESTIMULANTE: Habilidad = {
     id: 'skill-novice-rallying-cry',
     nombre: 'Grito Estimulante',
-    descripcion: 'Aumenta tu ataque físico por un corto tiempo.',
-    costeEnergia: 15,
+    descripcion: 'Aumenta tu ataque físico durante 3 turnos.',
     tipo: 'Buff',
     objetivo: 'Propio',
     clase: 'novice',
@@ -118,7 +113,6 @@ export const LANZAR_PIEDRA: Habilidad = {
     id: 'skill-novice-throw-rock',
     nombre: 'Lanzar Piedra',
     descripcion: 'Un ataque a distancia simple pero efectivo. Nunca subestimes lo básico.',
-    costeEnergia: 5,
     tipo: 'Daño Físico',
     objetivo: 'Enemigo',
     clase: 'novice',
@@ -134,8 +128,7 @@ export const LANZAR_PIEDRA: Habilidad = {
 export const BENDICION_MENOR: Habilidad = {
     id: 'skill-novice-minor-blessing',
     nombre: 'Bendición Menor',
-    descripcion: 'Aumenta ligeramente todas las resistencias elementales.',
-    costeMana: 20,
+    descripcion: 'Aumenta ligeramente todas las resistencias elementales durante 3 turnos.',
     tipo: 'Buff',
     objetivo: 'Propio',
     clase: 'novice',
@@ -151,8 +144,7 @@ export const BENDICION_MENOR: Habilidad = {
 export const ATAQUE_FORTIFICADO: Habilidad = {
     id: 'skill-novice-fortified-attack',
     nombre: 'Ataque Fortificado',
-    descripcion: 'Un ataque que también aumenta tu defensa por un corto tiempo.',
-    costeEnergia: 20,
+    descripcion: 'Un ataque que también aumenta tu defensa durante 3 turnos.',
     tipo: 'Daño Físico',
     objetivo: 'Enemigo',
     clase: 'novice',
@@ -169,7 +161,6 @@ export const PURIFICAR: Habilidad = {
     id: 'skill-novice-purify',
     nombre: 'Purificar',
     descripcion: 'Elimina un efecto negativo menor de ti mismo.',
-    costeMana: 15,
     tipo: 'Curación',
     objetivo: 'Propio',
     clase: 'novice',
@@ -206,17 +197,17 @@ export const DETERMINACION_NOVATA: Habilidad = {
 export const MENTE_DESPEJADA: Habilidad = {
     id: 'skill-novice-passive-clear-mind',
     nombre: 'Mente Despejada',
-    descripcion: 'Regenera una pequeña cantidad de Maná en cada turno.',
+    descripcion: 'Aumenta permanentemente tu Maná máximo.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 2,
-    valor: 5, // 5% del maná máximo
+    valor: 20,
     maestria: {
         nivel: 1,
         costeMejora: [1, 2, 2, 3, 4],
         efectosPorNivel: {
-            valor: [5, 7, 10, 13, 17]
+            valor: [20, 30, 45, 60, 80]
         }
     }
 };
@@ -229,7 +220,7 @@ export const PIEL_GRUESA: Habilidad = {
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 4,
-    valor: 10, // +10 de Defensa Física
+    valor: 10,
      maestria: {
         nivel: 1,
         costeMejora: [1, 1, 2, 2, 3],
@@ -242,16 +233,16 @@ export const PIEL_GRUESA: Habilidad = {
 export const VOLUNTAD_DE_HIERRO: Habilidad = {
     id: 'skill-novice-passive-iron-will',
     nombre: 'Voluntad de Hierro',
-    descripcion: 'Aumenta tu resistencia a estados alterados negativos.',
+    descripcion: 'Aumenta permanentemente tu Constitución base, haciéndote más resistente.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 6,
-    valor: 10, // 10% resistance
+    valor: 2,
     maestria: {
         nivel: 1,
         costeMejora: [1, 2, 2, 3, 4],
-        efectosPorNivel: { valor: [10, 15, 20, 25, 30] }
+        efectosPorNivel: { valor: [2, 3, 4, 5, 6] }
     }
 };
 
@@ -263,7 +254,7 @@ export const AFINIDAD_ARCANA: Habilidad = {
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 8,
-    valor: 5, // +5
+    valor: 5,
     maestria: {
         nivel: 1,
         costeMejora: [2, 2, 3, 3, 4],
@@ -279,11 +270,11 @@ export const VIGOR_DEL_AVENTURERO: Habilidad = {
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 12,
-    valor: 10, // +10% HP
+    valor: 50,
     maestria: {
         nivel: 1,
         costeMejora: [2, 2, 3, 3, 4],
-        efectosPorNivel: { valor: [10, 12, 15, 18, 22] }
+        efectosPorNivel: { valor: [50, 75, 100, 130, 160] }
     }
 };
 
@@ -295,7 +286,7 @@ export const BUSCADOR_DE_TESOROS: Habilidad = {
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 14,
-    valor: 5, // +5 Luck
+    valor: 5,
     maestria: {
         nivel: 1,
         costeMejora: [1, 2, 2, 3, 3],
@@ -306,16 +297,16 @@ export const BUSCADOR_DE_TESOROS: Habilidad = {
 export const SEGUNDO_ALIENTO: Habilidad = {
     id: 'skill-novice-passive-second-wind',
     nombre: 'Segundo Aliento',
-    descripcion: 'Regenera una pequeña cantidad de Energía en cada turno.',
+    descripcion: 'Aumenta permanentemente tu Energía máxima.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 18,
-    valor: 5, // 5% de la energía
+    valor: 20,
     maestria: {
         nivel: 1,
         costeMejora: [2, 3, 3, 4, 5],
-        efectosPorNivel: { valor: [5, 7, 10, 13, 17] }
+        efectosPorNivel: { valor: [20, 30, 45, 60, 80] }
     }
 };
 
@@ -327,7 +318,7 @@ export const CONOCIMIENTO_ENTORNO: Habilidad = {
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 20,
-    valor: 5, // +5 Evasion
+    valor: 5,
     maestria: {
         nivel: 1,
         costeMejora: [2, 2, 3, 3, 4],
@@ -343,7 +334,7 @@ export const FLUJO_DE_COMBATE: Habilidad = {
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 22,
-    valor: 5, // 5%
+    valor: 5,
     maestria: {
         nivel: 1,
         costeMejora: [3, 4, 5, 0, 0],
@@ -368,7 +359,6 @@ export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
 
 export const ALL_NOVICE_SKILLS: Habilidad[] = [
     ATAQUE_BASICO,
-    GOLPE_CONCENTRADO, PRIMEROS_AUXILIOS, GOLPE_DEBILITADOR, RAFAGA_ARCANA, GRITO_ESTIMULANTE, LANZAR_PIEDRA, BENDICION_MENOR, DETERMINACION_NOVATA,
-    MENTE_DESPEJADA, PIEL_GRUESA, VOLUNTAD_DE_HIERRO, AFINIDAD_ARCANA, VIGOR_DEL_AVENTURERO, BUSCADOR_DE_TESOROS, SEGUNDO_ALIENTO,
-    ATAQUE_FORTIFICADO, CONOCIMIENTO_ENTORNO, PURIFICAR, FLUJO_DE_COMBATE
+    GOLPE_CONCENTRADO, PRIMEROS_AUXILIOS, GOLPE_DEBILITADOR, RAFAGA_ARCANA, GRITO_ESTIMULANTE, LANZAR_PIEDRA, BENDICION_MENOR, DETERMINACION_NOVATA, ATAQUE_FORTIFICADO, PURIFICAR,
+    MENTE_DESPEJADA, PIEL_GRUESA, VOLUNTAD_DE_HIERRO, AFINIDAD_ARCANA, VIGOR_DEL_AVENTURERO, BUSCADOR_DE_TESOROS, SEGUNDO_ALIENTO, CONOCIMIENTO_ENTORNO, FLUJO_DE_COMBATE,
 ];
