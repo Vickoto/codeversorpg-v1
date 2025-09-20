@@ -21,6 +21,8 @@ import { SkillAcademy } from './skill-academy.prueba';
 
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/test/skills/novice_skills';
 import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
+import { ALL_MAGE_TEST_SKILLS, MAGE_TEST_SKILL_CHOICES } from '@/lib/data/test/skills/mage_skills';
+
 
 // Mapa de Almas: Asocia un ID de Códex a los datos de una clase.
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
@@ -28,15 +30,18 @@ const SOUL_MAP: Record<string, Partial<Personaje>> = {
     // Aquí se añadirán las almas del Guerrero y Mago en el futuro.
 };
 
-// Mapa de Grimorios: Asocia un jobId a sus habilidades.
+// Mapa de Grimorios de Elecciones
 const SKILL_CHOICE_MAP: Record<string, Record<number, Habilidad[]>> = {
     'novice': NOVICE_SKILL_CHOICES,
     'warrior': WARRIOR_SKILL_CHOICES,
+    'mage': MAGE_TEST_SKILL_CHOICES,
 };
 
+// Mapa de Todos los Grimorios
 const ALL_SKILLS_MAP: Record<string, Habilidad[]> = {
     'novice': ALL_NOVICE_SKILLS,
     'warrior': ALL_WARRIOR_SKILLS,
+    'mage': ALL_MAGE_TEST_SKILLS,
 };
 
 export function TrainingDashboard({ view: initialView }: { 
@@ -73,14 +78,13 @@ export function TrainingDashboard({ view: initialView }: {
             return;
         }
 
-        // El alma "posee" al maniquí.
         setPersonaje(currentMannequin => {
             if (!currentMannequin) return null;
             const possessedMannequin = {
-                ...JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT)), // Empezar siempre desde el maniquí limpio
-                ...soulData, // Aplicar los datos del alma
-                equipo: { ...MANNEQUIN_BLUEPRINT.equipo, codex: soulCodex }, // Equipar el alma
-                inventario: currentMannequin.inventario, // Mantener el inventario
+                ...JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT)),
+                ...soulData,
+                equipo: { ...MANNEQUIN_BLUEPRINT.equipo, codex: soulCodex },
+                inventario: currentMannequin.inventario,
                 nombre: `${soulData.clase} Maniquí`,
                 apodo: currentMannequin.apodo,
                 avatarUrl: soulData.avatarUrl || currentMannequin.avatarUrl,
@@ -95,8 +99,119 @@ export function TrainingDashboard({ view: initialView }: {
         });
     }, [notify]);
     
-    // Las funciones de lógica de habilidad (handleLearnSkill, etc.) se reconstruirán aquí
-    // cuando empecemos a forjar las habilidades para la primera clase (Novato).
+    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {
+        updatePersonajeState(p => {
+            if (!p) return p;
+            const skillChoices = SKILL_CHOICE_MAP[p.job.jobId];
+            const choicesForLevel = skillChoices ? skillChoices[choiceLevel] : [];
+            const hasLearnedFromThisChoice = p.habilidadesAprendidas.some(h => choicesForLevel?.find(c => c.id === h.habilidadId));
+
+            if (skill.tipo !== 'Ultimate' && choicesForLevel && hasLearnedFromThisChoice) {
+                notify({ variant: 'destructive', title: 'Elección Bloqueada', description: 'Ya has aprendido una habilidad de este nivel.' });
+                return p;
+            }
+
+            const p_copy = { ...p, habilidadesAprendidas: [...p.habilidadesAprendidas, { habilidadId: skill.id, nivelMaestria: 1 }] };
+            
+            if(skill.tipo === 'Pasiva') {
+                p_copy.habilidadesPasivasEquipadas = [...p_copy.habilidadesPasivasEquipadas, { habilidadId: skill.id, nivelMaestria: 1 }];
+            }
+
+            notify({ title: 'Habilidad Aprendida', description: `Has aprendido: ${skill.nombre}` });
+            return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
+    
+    const handleUpgradeSkill = useCallback((skillId: string) => {
+        updatePersonajeState(p => {
+            if (!p) return p;
+            const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+            const skillInfo = ALL_SKILLS_MAP[p.job.jobId]?.find(s => s.id === skillId);
+            if (!learnedSkill || !skillInfo) return p;
+            
+            const cost = skillInfo.maestria.costeMejora[learnedSkill.nivelMaestria - 1];
+            if (p.job.puntosJob < cost) {
+                notify({ variant: 'destructive', title: 'Puntos Insuficientes', description: 'No tienes suficientes Puntos de Job.' });
+                return p;
+            }
+
+            const p_copy = { ...p, job: { ...p.job, puntosJob: p.job.puntosJob - cost }};
+            const updatedSkills = p_copy.habilidadesAprendidas.map(h => h.habilidadId === skillId ? { ...h, nivelMaestria: h.nivelMaestria + 1 } : h);
+            p_copy.habilidadesAprendidas = updatedSkills;
+            
+            if(skillInfo.tipo === 'Pasiva') {
+                p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.map(h => h.habilidadId === skillId ? { ...h, nivelMaestria: h.nivelMaestria + 1 } : h);
+            }
+
+            notify({ title: 'Habilidad Mejorada', description: `${skillInfo.nombre} ha subido de nivel.` });
+            return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
+
+    const handleDowngradeSkill = useCallback((skillId: string) => {
+        updatePersonajeState(p => {
+             if (!p) return p;
+            const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+            const skillInfo = ALL_SKILLS_MAP[p.job.jobId]?.find(s => s.id === skillId);
+            if (!learnedSkill || !skillInfo || learnedSkill.nivelMaestria <= 1) return p;
+
+            const refund = skillInfo.maestria.costeMejora[learnedSkill.nivelMaestria - 2];
+            const p_copy = { ...p, job: { ...p.job, puntosJob: p.job.puntosJob + refund } };
+            const updatedSkills = p_copy.habilidadesAprendidas.map(h => h.habilidadId === skillId ? { ...h, nivelMaestria: h.nivelMaestria - 1 } : h);
+            p_copy.habilidadesAprendidas = updatedSkills;
+            
+            if(skillInfo.tipo === 'Pasiva') {
+                p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.map(h => h.habilidadId === skillId ? { ...h, nivelMaestria: h.nivelMaestria - 1 } : h);
+            }
+            
+            notify({ title: 'Mejora Revertida', description: `Has recuperado ${refund} PJ.` });
+            return p_copy;
+        })
+    }, [updatePersonajeState, notify]);
+
+    const handleForgetSkill = useCallback((skillId: string, choiceLevel: number) => {
+        updatePersonajeState(p => {
+            if (!p) return p;
+            const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+            const skillInfo = ALL_SKILLS_MAP[p.job.jobId]?.find(s => s.id === skillId);
+            if (!learnedSkill || !skillInfo) return p;
+
+            let refund = 0;
+            for(let i=0; i < learnedSkill.nivelMaestria - 1; i++) {
+                refund += skillInfo.maestria.costeMejora[i];
+            }
+
+            const p_copy = { ...p, job: { ...p.job, puntosJob: p.job.puntosJob + refund } };
+            p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter(h => h.habilidadId !== skillId);
+            
+            if (skillInfo.tipo === 'Pasiva') {
+                p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter(h => h.habilidadId !== skillId);
+            }
+            
+            notify({ title: 'Habilidad Olvidada', description: `Has olvidado ${skillInfo.nombre} y recuperado ${refund} PJ.` });
+            return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
+
+    const handleEquipSkill = useCallback((skillToEquip: HabilidadAprendida, slot: number) => {
+        updatePersonajeState(p => {
+            if (!p) return p;
+            const p_copy = { ...p };
+            p_copy.habilidadesEquipadas[slot] = skillToEquip;
+            notify({ title: 'Habilidad Equipada' });
+            return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
+
+    const handleUnequipSkill = useCallback((slot: number) => {
+        updatePersonajeState(p => {
+            if (!p) return p;
+            const p_copy = { ...p };
+            p_copy.habilidadesEquipadas[slot] = null;
+            notify({ title: 'Ranura de Habilidad Vaciada' });
+            return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
 
     if (isLoading || !personaje) {
         return (
@@ -122,12 +237,12 @@ export function TrainingDashboard({ view: initialView }: {
                 return <SkillAcademy 
                     personaje={personaje} 
                     onClassChange={handleSoulPossession}
-                    onLearnSkill={() => {}}
-                    onUpgradeSkill={() => {}}
-                    onEquipSkill={() => {}}
-                    onForgetSkill={() => {}}
-                    onDowngradeSkill={() => {}}
-                    onUnequipSkill={() => {}}
+                    onLearnSkill={handleLearnSkill}
+                    onUpgradeSkill={handleUpgradeSkill}
+                    onForgetSkill={handleForgetSkill}
+                    onDowngradeSkill={handleDowngradeSkill}
+                    onEquipSkill={handleEquipSkill}
+                    onUnequipSkill={handleUnequipSkill}
                 />
             default:
                 return (
