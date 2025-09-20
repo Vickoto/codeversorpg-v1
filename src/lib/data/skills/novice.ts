@@ -351,23 +351,6 @@ export const FLUJO_DE_COMBATE: Habilidad = {
 };
 
 
-// Habilidad de prueba para nivel 21
-export const MIRADA_DEL_VETERANO: Habilidad = {
-    id: 'skill-novice-veteran-gaze',
-    nombre: 'Mirada del Veterano',
-    descripcion: 'Aumenta tu precisión de forma permanente.',
-    tipo: 'Pasiva',
-    objetivo: 'Propio',
-    clase: 'novice',
-    nivelRequerido: 21,
-    valor: 5,
-    maestria: {
-        nivel: 1,
-        costeMejora: [3],
-        efectosPorNivel: { valor: [5, 10, 15, 20, 25] }
-    }
-};
-
 // Pares de Elección
 export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     2: [GOLPE_CONCENTRADO, MENTE_DESPEJADA],
@@ -379,14 +362,12 @@ export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     18: [BENDICION_MENOR, SEGUNDO_ALIENTO],
     20: [ATAQUE_FORTIFICADO, CONOCIMIENTO_ENTORNO],
     22: [PURIFICAR, FLUJO_DE_COMBATE],
-    21: [MIRADA_DEL_VETERANO] // Ejemplo de habilidad de nivel superior
 };
 
 
 export const ALL_NOVICE_SKILLS: Habilidad[] = [
     ATAQUE_BASICO,
-    GOLPE_CONCENTRADO, PRIMEROS_AUXILIOS, GOLPE_DEBILITADOR, RAFAGA_ARCANA, GRITO_ESTIMULANTE, LANZAR_PIEDRA, BENDICION_MENOR, DETERMINACION_NOVATA,
-    MENTE_DESPEJADA, PIEL_GRUESA, VOLUNTAD_DE_HIERRO, AFINIDAD_ARCANA, VIGOR_DEL_AVENTURERO, BUSCADOR_DE_TESOROS, SEGUNDO_ALIENTO,
-    MIRADA_DEL_VETERANO, ATAQUE_FORTIFICADO, CONOCIMIENTO_ENTORNO, PURIFICAR, FLUJO_DE_COMBATE
+    GOLPE_CONCENTRADO, PRIMEROS_AUXILIOS, GOLPE_DEBILITADOR, RAFAGA_ARCana, GRITO_ESTIMULANTE, LANZAR_PIEDRA, BENDICION_MENOR, DETERMINACION_NOVATA,
+    MENTE_DESPEJADA, PIEL_GRUESA, VOLUNTAD_DE_HIERRO, AFINIDAD_ARCana, VIGOR_DEL_AVENTURERO, BUSCADOR_DE_TESOROS, SEGUNDO_ALIENTO,
+    ATAQUE_FORTIFICADO, CONOCIMIENTO_ENTORNO, PURIFICAR, FLUJO_DE_COMBATE
 ];
-

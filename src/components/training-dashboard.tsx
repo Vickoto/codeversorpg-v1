@@ -201,7 +201,13 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         updatePersonajeState(p => {
             if (!p) return p;
 
-            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_TEST_SKILLS];
+            let ALL_SKILLS: Habilidad[];
+            switch(p.clase) {
+                case 'Guerrero': ALL_SKILLS = ALL_WARRIOR_SKILLS; break;
+                case 'Mago': ALL_SKILLS = ALL_MAGE_TEST_SKILLS; break;
+                default: ALL_SKILLS = ALL_NOVICE_SKILLS;
+            }
+
             const skillInfo = ALL_SKILLS.find(s => s.id === skillId);
             const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
 
@@ -229,7 +235,12 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         updatePersonajeState(p => {
             if (!p) return null;
 
-            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_TEST_SKILLS];
+            let ALL_SKILLS: Habilidad[];
+            switch(p.clase) {
+                case 'Guerrero': ALL_SKILLS = ALL_WARRIOR_SKILLS; break;
+                case 'Mago': ALL_SKILLS = ALL_MAGE_TEST_SKILLS; break;
+                default: ALL_SKILLS = ALL_NOVICE_SKILLS;
+            }
             const skillInfo = ALL_SKILLS.find(s => s.id === skillToEquip.habilidadId);
             if (!skillInfo || skillInfo.tipo === 'Pasiva') return p;
 
@@ -256,8 +267,16 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
     const handleUnequipSkill = useCallback((slotIndex: number) => {
         updatePersonajeState(p => {
             if (!p || !p.habilidadesEquipadas[slotIndex]) return p;
+
+            let ALL_SKILLS: Habilidad[];
+            switch(p.clase) {
+                case 'Guerrero': ALL_SKILLS = ALL_WARRIOR_SKILLS; break;
+                case 'Mago': ALL_SKILLS = ALL_MAGE_TEST_SKILLS; break;
+                default: ALL_SKILLS = ALL_NOVICE_SKILLS;
+            }
+            
             const newEquipped = [...p.habilidadesEquipadas] as (HabilidadAprendida | null)[];
-            const skillInfo = ALL_NOVICE_SKILLS.concat(ALL_WARRIOR_SKILLS, ALL_MAGE_TEST_SKILLS).find(s => s.id === newEquipped[slotIndex]!.habilidadId);
+            const skillInfo = ALL_SKILLS.find(s => s.id === newEquipped[slotIndex]!.habilidadId);
             
             newEquipped[slotIndex] = null;
 
@@ -273,7 +292,12 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             const skillToForget = p.habilidadesAprendidas.find(h => h.habilidadId === skillIdToForget);
             if (!skillToForget) return p;
 
-            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_TEST_SKILLS];
+            let ALL_SKILLS: Habilidad[];
+            switch(p.clase) {
+                case 'Guerrero': ALL_SKILLS = ALL_WARRIOR_SKILLS; break;
+                case 'Mago': ALL_SKILLS = ALL_MAGE_TEST_SKILLS; break;
+                default: ALL_SKILLS = ALL_NOVICE_SKILLS;
+            }
             const skillInfo = ALL_SKILLS.find(s => s.id === skillIdToForget);
             if (!skillInfo) return p;
             
@@ -304,7 +328,12 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             const skillToDowngrade = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
             if (!skillToDowngrade || skillToDowngrade.nivelMaestria <= 1) return p;
 
-            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_TEST_SKILLS];
+            let ALL_SKILLS: Habilidad[];
+            switch(p.clase) {
+                case 'Guerrero': ALL_SKILLS = ALL_WARRIOR_SKILLS; break;
+                case 'Mago': ALL_SKILLS = ALL_MAGE_TEST_SKILLS; break;
+                default: ALL_SKILLS = ALL_NOVICE_SKILLS;
+            }
             const skillInfo = ALL_SKILLS.find(s => s.id === skillId);
             if (!skillInfo) return p;
             
