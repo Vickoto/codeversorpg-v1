@@ -4,7 +4,7 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Swords, BookHeart, Hammer, ShoppingCart, HelpCircle, Map, MessageSquare, TestTube } from 'lucide-react';
+import { Swords, BookHeart, Hammer, ShoppingCart, HelpCircle, Map, MessageSquare } from 'lucide-react';
 import { Button } from './ui/button';
 
 export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
@@ -29,20 +29,6 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-                <Link href="/training/class-builder" passHref>
-                    <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col hover:border-primary transform hover:-translate-y-2 cursor-pointer">
-                        <CardHeader className="items-center text-center">
-                            <TestTube className="size-16 text-primary mb-4" />
-                            <CardTitle className="text-3xl">Banco de Pruebas de Clases</CardTitle>
-                            <CardDescription className="text-base">
-                                Experimenta con el cambio de clases y guarda tus builds de atributos.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="flex-grow flex items-end justify-center">
-                             <p className="text-center text-primary font-bold">Entrar a la Simulación</p>
-                        </CardContent>
-                    </Card>
-                </Link>
                 <div className="h-full">
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col opacity-50 cursor-not-allowed">
                         <CardHeader className="items-center text-center">

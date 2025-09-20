@@ -29,14 +29,12 @@ import { BattleArena } from './battle-arena';
 import { EquipmentHub } from './equipment-hub';
 import { TravelSystem } from './travel-system';
 import { DialogueSystem } from './dialogue-system';
-import { ClassBuilder } from './class-builder';
 
 
 export const getBaseAttributesForClass = (className: string): Personaje['atributos'] => {
     switch (className.toLowerCase()) {
         case 'guerrero': return { fuerza: 15, vitalidad: 12, agilidad: 8, destreza: 7, inteligencia: 3, constitucion: 10, suerte: 5 };
         case 'novato': return { fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5 };
-        // Agrega aquí los stats base para otras clases
         default: return { fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5 };
     }
 }
@@ -46,13 +44,12 @@ const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     
     const trainingConsumables = [{ ...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10 }];
 
-    // Equipar el set de entrenamiento
     clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(BERSERKER_PRACTICE_SET)));
     clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(ARCANE_PRACTICE_SET)));
 
     return {
         ...clean,
-        puntosDisponibles: 0, // Obsoleto, usamos puntosJob
+        puntosDisponibles: 0,
         job: { ...clean.job, nivelJob: 10, puntosJob: 10, xpSiguienteNivelJob: 550 },
         avatarUrl: basePersonaje.avatarUrl,
         imageHint: basePersonaje.imageHint,
@@ -75,7 +72,7 @@ const getInitialBattleState = (enemy: Enemy) => {
 
 // --- The Self-Contained Training Dashboard ---
 
-export function TrainingDashboard({ view: initialView, activeZone }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' | 'travel' | 'class-builder', activeZone: Zone | null }) {
+export function TrainingDashboard({ view: initialView, activeZone }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' | 'travel', activeZone: Zone | null }) {
     const { user } = useAuth();
     const { notify } = useNotification();
     
@@ -103,12 +100,10 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             const unsubscribe = getPlayerData(user.uid, (playerData) => {
                 const baseData = playerData || getCleanInitialPersonaje(user.uid, user.displayName);
                 
-                // Cargar personaje de simulación
                 try {
                     const savedTrainingData = sessionStorage.getItem('trainingPersonaje');
                     if (savedTrainingData) {
                         const parsedData = JSON.parse(savedTrainingData);
-                        // Forzar el recálculo al cargar
                         const { stats } = recalculateStats(parsedData);
                         setPersonaje({ ...parsedData, statsDerivadas: stats });
                     } else {
@@ -121,7 +116,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
                     setPersonaje({ ...newTrainingPersonaje, statsDerivadas: stats });
                 }
 
-                // Cargar progreso de viaje
                 const savedTravelProgress = sessionStorage.getItem('travelProgress');
                 if (savedTravelProgress && activeZone) {
                     const progress = JSON.parse(savedTravelProgress);
@@ -132,7 +126,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
 
                 setIsLoading(false);
             }, () => {
-                // Si el jugador no existe en la DB
                  const baseData = getCleanInitialPersonaje(user.uid, user.displayName);
                  setPersonaje(getEmptyTrainingPersonaje(baseData));
                  setIsLoading(false);
@@ -179,145 +172,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
         });
     }, []);
     
-    const handleClassChange = useCallback((codexId: string) => {
-        updatePersonajeState(p => {
-            if (!p) return null;
-            
-            const selectedCodex = ALL_CODEX.find(c => c.id === codexId);
-            if (!selectedCodex || p.equipo.codex?.id === codexId) return p;
-
-            let p_copy = JSON.parse(JSON.stringify(p));
-            const newClassName = selectedCodex.class === 'any' ? 'Novato' : selectedCodex.class;
-            
-            // Si la clase es diferente, aplicamos el ritual de re-especialización
-            if (p_copy.clase !== newClassName) {
-                const oldBaseAttributes = getBaseAttributesForClass(p_copy.clase);
-                let refundedPoints = 0;
-                for (const attr of Object.keys(oldBaseAttributes) as (keyof Personaje['atributos'])[]) {
-                    refundedPoints += (p_copy.atributos[attr] - oldBaseAttributes[attr]);
-                }
-                
-                // Reembolsar puntos y resetear atributos
-                p_copy.job.puntosJob += refundedPoints;
-                p_copy.atributos = getBaseAttributesForClass(newClassName);
-                p_copy.clase = newClassName;
-                
-                // Encuentra y desequipa el viejo codex si existe
-                if(p_copy.equipo.codex) {
-                    const oldCodex = p_copy.equipo.codex;
-                    if(!p_copy.inventario.equipamiento.find((i: EquipmentItem) => i.id === oldCodex.id)) {
-                        p_copy.inventario.equipamiento.push(oldCodex);
-                    }
-                }
-                
-                // Equipa el nuevo codex y quitalo del inventario
-                p_copy.equipo.codex = selectedCodex;
-                p_copy.inventario.equipamiento = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== selectedCodex.id);
-
-
-                notify({
-                    title: `Clase Cambiada a ${newClassName}`,
-                    description: `Tus atributos han sido reseteados y ${refundedPoints} puntos de Job han sido devueltos.`
-                });
-            } else {
-                 p_copy.equipo.codex = selectedCodex;
-            }
-            
-            return p_copy;
-        });
-    }, [updatePersonajeState, notify]);
-    
-    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
-        updatePersonajeState(p => {
-            if (!p || p.job.puntosJob <= 0) return null;
-            const newState = {
-                ...p,
-                job: { ...p.job, puntosJob: p.job.puntosJob - 1 },
-                atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 },
-            };
-            return newState;
-        });
-    }, [updatePersonajeState]);
-
-    const handleSaveBuild = useCallback(() => {
-         updatePersonajeState(p => {
-            if (!p) return null;
-            const currentBuild = {
-                nombre: `${p.clase} - ${new Date().toLocaleDateString()}`,
-                puntos: p.atributos,
-            };
-            notify({ title: "Build Guardada", description: `Tu distribución de atributos para ${p.clase} ha sido guardada.` });
-            return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase]: currentBuild } };
-        });
-    }, [updatePersonajeState, notify]);
-
-    const handleLoadBuild = useCallback(() => {
-        updatePersonajeState(p => {
-            if (!p) return null;
-            const savedBuild = p.buildsGuardadas[p.clase];
-            if (!savedBuild) {
-                notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build para la clase ${p.clase}.` });
-                return p;
-            }
-            
-            let p_copy = JSON.parse(JSON.stringify(p));
-            const baseAttrs = getBaseAttributesForClass(p_copy.clase);
-
-            let totalPointsToReturn = 0;
-            for(const attr in p_copy.atributos) {
-                totalPointsToReturn += p_copy.atributos[attr as keyof Personaje['atributos']] - baseAttrs[attr as keyof Personaje['atributos']];
-            }
-            p_copy.job.puntosJob += totalPointsToReturn;
-            
-            let buildCost = 0;
-            for(const attr in savedBuild.puntos) {
-                buildCost += savedBuild.puntos[attr as keyof Personaje['atributos']] - baseAttrs[attr as keyof Personaje['atributos']];
-            }
-
-            if (p_copy.job.puntosJob < buildCost) {
-                notify({ variant: 'destructive', title: "Puntos de Job Insuficientes", description: `Necesitas ${buildCost} puntos para esta build, pero solo tienes ${p_copy.job.puntosJob}.` });
-                 p_copy.job.puntosJob -= totalPointsToReturn; // Revertir el reembolso si falla
-                return p;
-            }
-
-            p_copy.atributos = savedBuild.puntos;
-            p_copy.job.puntosJob -= buildCost;
-            
-            notify({ title: "Build Cargada", description: `Tus atributos han sido reasignados.` });
-
-            return p_copy;
-        });
-    }, [updatePersonajeState, notify]);
-
-    const handleResetAttributes = useCallback(() => {
-        updatePersonajeState(p => {
-            if(!p) return null;
-            let p_copy = JSON.parse(JSON.stringify(p));
-            const baseAttrs = getBaseAttributesForClass(p_copy.clase);
-            
-            const expectedTotalPoints = p_copy.job.nivelJob;
-
-            let pointsSpent = 0;
-            for(const attr in p_copy.atributos) {
-                pointsSpent += p_copy.atributos[attr as keyof Personaje['atributos']] - baseAttrs[attr as keyof Personaje['atributos']];
-            }
-            
-            const totalPointsAvailable = p_copy.job.puntosJob + pointsSpent;
-            
-            if (p_copy.job.puntosJob === expectedTotalPoints) {
-                 notify({title: "Puntos ya reiniciados", description: `Ya tienes ${expectedTotalPoints} puntos de Job, que es el total para tu nivel.`});
-                 return p;
-            }
-
-            p_copy.atributos = baseAttrs;
-            p_copy.job.puntosJob = expectedTotalPoints;
-
-            notify({title: "Atributos Reiniciados", description: `Se han devuelto todos tus puntos. Ahora tienes ${p_copy.job.puntosJob} Puntos de Job.`});
-
-            return p_copy;
-        });
-    }, [updatePersonajeState, notify]);
-
 
     // 3. Inventory Logic
     const handleTurnInQuestItems = useCallback((itemsToTurnIn: InventoryItem[], rewardItem: InventoryItem) => {
@@ -691,15 +545,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     // The render logic
     const renderView = () => {
         switch (currentView) {
-            case 'class-builder':
-                return <ClassBuilder 
-                            personaje={personaje} 
-                            handleClassChange={handleClassChange}
-                            handleSaveBuild={handleSaveBuild}
-                            handleLoadBuild={handleLoadBuild}
-                            handleAttributeIncrease={handleAttributeIncrease}
-                            handleResetAttributes={handleResetAttributes}
-                        />;
             case 'crafting-test':
                 return (
                     <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
@@ -751,7 +596,3 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
         </>
     );
 }
-
-    
-
-    
