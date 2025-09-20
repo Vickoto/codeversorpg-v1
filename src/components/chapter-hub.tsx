@@ -74,10 +74,12 @@ export function ChapterHub({ title, description, zones, specialZones = [], isTra
         );
     }
 
+    const mapLink = isTrainingMode ? '/training' : '/';
+
     return (
         <div className="w-full max-w-7xl mx-auto p-4 md:p-8 relative">
              <div className="absolute top-4 right-4 md:top-8 md:right-8">
-                <Link href="/" passHref>
+                <Link href={mapLink} passHref>
                     <Button variant="outline">
                         <Map className="mr-2"/>
                         Mapa del Mundo

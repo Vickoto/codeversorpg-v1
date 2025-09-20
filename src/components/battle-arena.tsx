@@ -249,10 +249,10 @@ export function BattleArena({
                                 Continuar Aventura
                             </Button>
                         </Link>
-                        <Link href="/" passHref>
+                        <Link href="/training" passHref>
                             <Button variant="outline" className='w-full'>
                                 <Map className="mr-2"/>
-                                Mapa del Mundo
+                                Mapa del Mundo (Sim)
                             </Button>
                         </Link>
                     </div>

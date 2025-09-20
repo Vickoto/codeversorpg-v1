@@ -68,26 +68,31 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   } = useInventoryLogic(updatePersonajeCallback);
 
   useEffect(() => {
-    if (user && !initialData) {
-        const loadInitialData = async () => {
-            setIsInitialLoading(true);
-            let playerData = await getPlayerData(user.uid);
-            if (!playerData) {
-                playerData = getCleanInitialPersonaje(user.uid, user.displayName);
-                setShowIntro(true); 
-            } else if (!playerData.haVistoIntro) {
+    if (user) {
+        setIsInitialLoading(true);
+        const unsubscribe = getPlayerData(user.uid, (data) => {
+            setInitialData(data);
+            if (data && !data.haVistoIntro) {
                 setShowIntro(true);
             }
-            setInitialData(playerData);
-            setIsInitialLoading(false);
-
-            if (initialView === 'hub' && !playerData.haVistoGuiaHub) {
+            if (initialView === 'hub' && data && !data.haVistoGuiaHub) {
                 setShowWelcomeGuide(true);
             }
-        };
-        loadInitialData();
+            setIsInitialLoading(false);
+        }, () => {
+            // This is called if the document does not exist.
+            const cleanPersonaje = getCleanInitialPersonaje(user.uid, user.displayName);
+            setInitialData(cleanPersonaje);
+            setShowIntro(true);
+            setIsInitialLoading(false);
+        });
+
+        return () => unsubscribe();
+    } else {
+        setIsInitialLoading(false);
     }
-  }, [user, initialView, initialData]);
+}, [user, initialView]);
+
   
   useEffect(() => {
     if (personaje && !isInitialLoading) {
@@ -96,9 +101,8 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   }, [personaje, isInitialLoading]);
 
   const handleIntroComplete = useCallback(async () => {
-    if (user) {
-        const currentData = await getPlayerData(user.uid);
-        const updatedPersonaje = { ...(currentData || getCleanInitialPersonaje(user.uid, user.displayName)), haVistoIntro: true };
+    if (user && initialData) {
+        const updatedPersonaje = { ...initialData, haVistoIntro: true };
         await updatePlayerData(user.uid, updatedPersonaje);
         setInitialData(updatedPersonaje);
         setPersonaje(updatedPersonaje);
@@ -107,7 +111,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
             setShowWelcomeGuide(true);
         }
     }
-}, [user, initialView]);
+}, [user, initialData, initialView]);
 
   const handleGuideComplete = () => {
     if (personaje && !personaje.haVistoGuiaHub) {
