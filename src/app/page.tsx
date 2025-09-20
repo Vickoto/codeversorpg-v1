@@ -2,7 +2,7 @@
 'use client';
 
 import { useAuth } from '@/components/auth-provider';
-import { GameHub } from '@/components/game-hub';
+import { RpgDashboard } from '@/components/rpg-dashboard'; // Importar RpgDashboard
 import { LoginPage } from '@/components/login-page';
 import { Loader2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -63,8 +63,8 @@ export default function Home() {
 
   return (
     <main className="flex-grow flex flex-col items-center justify-center p-4">
-       <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} onOpenChange={setShowWelcomeGuide}/>
-       {user ? <GameHub onOpenGuide={() => setShowWelcomeGuide(true)} /> : <LoginPage />}
+       {/* La guía de bienvenida se gestionará dentro de RpgDashboard ahora */}
+       {user ? <RpgDashboard view="hub" /> : <LoginPage />}
     </main>
   );
 }

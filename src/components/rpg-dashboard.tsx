@@ -75,6 +75,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
             if (data && !data.haVistoIntro) {
                 setShowIntro(true);
             }
+            // Mover la lógica de la guía aquí
             if (initialView === 'hub' && data && !data.haVistoGuiaHub) {
                 setShowWelcomeGuide(true);
             }
@@ -111,7 +112,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
             setShowWelcomeGuide(true);
         }
     }
-}, [user, initialData, initialView]);
+}, [user, initialData, setPersonaje, initialView]);
 
   const handleGuideComplete = () => {
     if (personaje && !personaje.haVistoGuiaHub) {
@@ -162,7 +163,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: showIntro ? 0 : 1 }}
         transition={{ duration: 0.5, delay: showIntro ? 0 : 0.5 }}
-        className="flex flex-col min-h-screen"
+        className="w-full flex flex-col min-h-screen"
       >
         <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} onOpenChange={setShowWelcomeGuide}/>
         <>
