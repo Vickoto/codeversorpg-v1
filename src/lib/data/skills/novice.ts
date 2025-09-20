@@ -25,7 +25,7 @@ export const PRIMEROS_PASOS: Habilidad = {
 export const DETERMINACION_DEL_NOVATO: Habilidad = {
     id: 'skill-novice-passive-determination',
     nombre: 'Determinación del Novato',
-    descripcion: 'Tu voluntad de aprender te fortalece. Aumenta tu Vitalidad máxima permanentemente.',
+    descripcion: 'Tu voluntad de aprender te fortalece. Aumenta tu Vitalidad permanentemente.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'novice',
@@ -79,7 +79,7 @@ export const OBSERVAR_AL_ENEMIGO: Habilidad = {
     nivelRequerido: 4,
     maestria: {
       nivel: 1,
-      costeMejora: [1, 2, 2, 3],
+      costeMejora: [1, 2, 2, 3, 4],
       efectosPorNivel: { valor: [15, 18, 22, 26, 30] } // % de reducción
     }
 };
@@ -94,7 +94,7 @@ export const MANOS_HABILES: Habilidad = {
     nivelRequerido: 4,
     maestria: {
         nivel: 1,
-        costeMejora: [1, 2, 2, 3],
+        costeMejora: [1, 2, 2, 3, 4],
         efectosPorNivel: { valor: [1, 2, 3, 4, 5] }
     }
 };
