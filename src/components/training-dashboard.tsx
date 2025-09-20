@@ -7,29 +7,35 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import type { Personaje, EquipmentItem, EquipmentBonuses, Zone } from '@/lib/types';
+import type { Personaje, EquipmentItem, EquipmentBonuses, Zone, AttributeBuildPreset } from '@/lib/types';
 import { useAuth } from './auth-provider';
 import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
 import { NOVICE_TEST_BLUEPRINT } from '@/lib/data/test/personajes/novice_test';
 import { WARRIOR_TEST_BLUEPRINT } from '@/lib/data/test/personajes/warrior_test';
-import { CODEX_NOVATO_PRUEBA, CODEX_GUERRERO_PRUEBA } from '@/lib/data/test/codex_test';
-
+import { ALL_TEST_CODEX, CODEX_GUERRERO_PRUEBA } from '@/lib/data/test/codex_test';
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
-// ... (se necesitarán otras vistas a medida que se reconstruyan)
+import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters';
+
 
 // --- Lógica de Carga de Planos ---
-const getBlueprintForClass = (className: string): Personaje => {
+const getBaseAttributesForClass = (className: string): Personaje['atributos'] => {
     switch (className.toLowerCase()) {
-        case 'warrior':
-            return JSON.parse(JSON.stringify(WARRIOR_TEST_BLUEPRINT));
-        case 'novice':
+        case 'guerrero':
+            return { fuerza: 15, agilidad: 7, destreza: 8, inteligencia: 3, vitalidad: 12, constitucion: 10, suerte: 5 };
+        case 'novato':
         default:
-            return JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
+            return { fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5 };
     }
-};
+}
+
+const getEmptyTrainingPersonaje = (): Personaje => {
+    const noviceBlueprint = JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
+    noviceBlueprint.inventario.equipamiento = JSON.parse(JSON.stringify(ALL_TEST_CODEX));
+    return noviceBlueprint;
+}
 
 export function TrainingDashboard({ view: initialView, activeZone }: { 
     view: 'class-builder' | 'equipment' | 'inventory' | 'battle' | 'travel' | 'shop-test' | 'crafting-test', 
@@ -41,17 +47,13 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
-    // --- Carga Inicial ---
     useEffect(() => {
-        // En este nuevo modelo, cargamos el plano de novato directamente.
-        // Ignoramos los datos del usuario real para un aislamiento completo.
         if (user) {
-            setPersonaje(getBlueprintForClass('novice'));
+            setPersonaje(getEmptyTrainingPersonaje());
             setIsLoading(false);
         }
     }, [user]);
 
-    // --- Lógica de Personaje ---
     const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje | null) => {
         setPersonaje(p => {
             if (!p) return null;
@@ -63,12 +65,40 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
     }, []);
     
     const handleClassChange = useCallback((newClassCodex: EquipmentItem) => {
-        const newClassName = newClassCodex.class === 'any' ? 'novice' : newClassCodex.class;
-        const newBlueprint = getBlueprintForClass(newClassName);
-        setPersonaje(newBlueprint);
-        notify({ title: `Plano Cargado: ${newClassName}`, description: "El personaje de prueba ha sido reemplazado con el nuevo plano." });
-    }, [notify]);
-    
+        updatePersonajeState(p => {
+            if (!p) return null;
+
+            const newClassName = newClassCodex.id === 'codex-warrior-test' ? 'Guerrero' : 'Novato';
+            const oldBaseAttributes = getBaseAttributesForClass(p.clase);
+            const newBaseAttributes = getBaseAttributesForClass(newClassName);
+            
+            let puntosGastados = 0;
+            for (const attr in p.atributos) {
+                const key = attr as keyof Personaje['atributos'];
+                puntosGastados += (p.atributos[key] - oldBaseAttributes[key]);
+            }
+            
+            const newAttributes = { ...newBaseAttributes };
+            let puntosParaReasignar = puntosGastados;
+            
+            for (const attr in newAttributes) {
+                 const key = attr as keyof Personaje['atributos'];
+                 newAttributes[key] += puntosParaReasignar;
+                 puntosParaReasignar = 0; // Simple re-add for now
+            }
+
+            const newBlueprint = newClassName === 'Guerrero' ? WARRIOR_TEST_BLUEPRINT : NOVICE_TEST_BLUEPRINT;
+            
+            return {
+                ...JSON.parse(JSON.stringify(newBlueprint)),
+                puntosDisponibles: p.nivel - 1 + (p.puntosDisponibles - puntosGastados),
+                atributos: newAttributes,
+                equipo: { ...newBlueprint.equipo, codex: newClassCodex },
+            };
+        });
+        notify({ title: `Clase Cambiada`, description: `Has cambiado al plano de ${newClassCodex.nombre}.` });
+    }, [notify, updatePersonajeState]);
+
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
         updatePersonajeState(p => {
             if (!p || p.puntosDisponibles <= 0) return p;
@@ -81,18 +111,52 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
     }, [updatePersonajeState]);
 
     const handleResetAttributes = useCallback(() => {
-        if (!personaje) return;
-        const currentClassName = personaje.clase;
-        const cleanBlueprint = getBlueprintForClass(currentClassName);
-        
-        if (personaje.puntosDisponibles === cleanBlueprint.puntosDisponibles) {
-            notify({ variant: 'destructive', title: "Puntos ya Reseteados", description: `Ya tienes todos los puntos de atributo disponibles para tu nivel (${cleanBlueprint.puntosDisponibles}).` });
-        } else {
-            setPersonaje(cleanBlueprint);
-            notify({ title: "Atributos Reseteados", description: "El plano original de la clase ha sido recargado." });
-        }
-    }, [personaje, notify]);
+        updatePersonajeState(p => {
+            if (!p) return null;
+            const baseAttributes = getBaseAttributesForClass(p.clase);
+            const totalPointsFromLevels = p.nivel > 1 ? (p.nivel -1) + 1 : 1;
+            
+            notify({ title: "Atributos Reseteados", description: "Tus puntos han sido devueltos." });
 
+            return {
+                ...p,
+                atributos: baseAttributes,
+                puntosDisponibles: totalPointsFromLevels,
+            };
+        });
+    }, [notify, updatePersonajeState]);
+
+    const handleSaveBuild = useCallback(() => {
+        updatePersonajeState(p => {
+            if (!p) return null;
+            const currentBuild: AttributeBuildPreset = {
+                nombre: `${p.clase} Build - ${new Date().toLocaleDateString()}`,
+                puntos: p.atributos,
+            };
+            notify({ title: "Build Guardada", description: `Tu distribución de atributos para ${p.clase} ha sido guardada en la simulación.` });
+            return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase]: currentBuild } };
+        });
+    }, [notify, updatePersonajeState]);
+    
+    const handleLoadBuild = useCallback(() => {
+        updatePersonajeState(p => {
+            if (!p) return null;
+            const savedBuild = p.buildsGuardadas[p.clase];
+            if (!savedBuild) {
+                notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build para la clase ${p.clase}.` });
+                return p;
+            }
+
+            const basePoints = Object.values(getBaseAttributesForClass(p.clase)).reduce((a, b) => a + b, 0);
+            const savedPoints = Object.values(savedBuild.puntos).reduce((a, b) => a + b, 0);
+            const pointsFromLevels = p.nivel > 1 ? (p.nivel -1) + 1 : 1;
+            const spentPoints = savedPoints - basePoints;
+            
+            notify({ title: "Build Cargada", description: `Tus atributos han sido reasignados desde la build guardada.` });
+
+            return { ...p, atributos: savedBuild.puntos, puntosDisponibles: pointsFromLevels - spentPoints };
+        });
+    }, [notify, updatePersonajeState]);
 
     if (isLoading || !personaje) {
         return (
@@ -111,9 +175,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
                     onEquipCodex={handleClassChange}
                     onAttributeIncrease={handleAttributeIncrease}
                     onResetAttributes={handleResetAttributes}
-                    // Funciones de Guardar/Cargar Build se implementarán después si se requiere.
-                    onSaveBuild={() => notify({title: "Función no implementada en este prototipo"})}
-                    onLoadBuild={() => notify({title: "Función no implementada en este prototipo"})}
+                    onSaveBuild={handleSaveBuild}
+                    onLoadBuild={handleLoadBuild}
                  />;
             default:
                 return (

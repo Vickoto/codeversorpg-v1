@@ -21,7 +21,7 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     nivel: 10,
     xp: 0,
     xpSiguienteNivel: 1200,
-    puntosDisponibles: 10, // 1 punto por nivel
+    puntosDisponibles: 10,
     codex: 10000,
     job: { jobId: 'warrior', nombreJob: 'Guerrero', nivelJob: 1, xpJob: 0, xpSiguienteNivelJob: 50, puntosJob: 0 },
     atributos: baseAttributes,
