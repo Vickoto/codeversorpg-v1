@@ -19,7 +19,6 @@ import { LOGROS } from '@/lib/data/logros/logros';
 import { NoviceGear, CODEX_DEL_GUERRERO, ALL_CODEX, CODEX_DEL_NOVATO, BERSERKER_PRACTICE_SET, ARCANE_PRACTICE_SET } from '@/lib/data/items/equipment';
 import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from '@/lib/data/items/consumables';
 import { HIERBA_COMUN, PIEL_LOBO, NUCLEO_GOLEM, FRAGMENTO_ALMA_ACERO, FRAGMENTO_MEDALLA_CAMPO, FRAGMENTO_MEDALLA_BOSQUE, FRAGMENTO_MEDALLA_CUEVA, FRAGMENTO_MEDALLA_MONTANA, CORAZON_DEL_COMPILADOR } from '@/lib/data/items';
-import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters/prologue';
 
 import { Header } from './header';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
@@ -29,6 +28,7 @@ import { BattleArena } from './battle-arena';
 import { EquipmentHub } from './equipment-hub';
 import { TravelSystem } from './travel-system';
 import { DialogueSystem } from './dialogue-system';
+import { ClassBuilder } from './class-builder';
 
 
 export const getBaseAttributesForClass = (className: string): Personaje['atributos'] => {
@@ -42,15 +42,22 @@ export const getBaseAttributesForClass = (className: string): Personaje['atribut
 const getEmptyTrainingPersonaje = (basePersonaje: Personaje): Personaje => {
     const clean = getCleanInitialPersonaje(basePersonaje.userId, `[MÁSCARA] ${basePersonaje.nombre}`);
     
+    // Nivel 10 para pruebas, con los puntos correspondientes
+    const puntosPorNivel = 5;
+    const nivelDePrueba = 10;
+    const puntosDisponiblesDePrueba = (nivelDePrueba - 1) * puntosPorNivel;
+
     const trainingConsumables = [{ ...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10 }];
 
     clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(BERSERKER_PRACTICE_SET)));
     clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(ARCANE_PRACTICE_SET)));
+    clean.inventario.equipamiento.push(...JSON.parse(JSON.stringify(ALL_CODEX)));
+
 
     return {
         ...clean,
-        puntosDisponibles: 0,
-        job: { ...clean.job, nivelJob: 10, puntosJob: 10, xpSiguienteNivelJob: 550 },
+        nivel: nivelDePrueba,
+        puntosDisponibles: puntosDisponiblesDePrueba,
         avatarUrl: basePersonaje.avatarUrl,
         imageHint: basePersonaje.imageHint,
         inventario: {
@@ -72,7 +79,7 @@ const getInitialBattleState = (enemy: Enemy) => {
 
 // --- The Self-Contained Training Dashboard ---
 
-export function TrainingDashboard({ view: initialView, activeZone }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' | 'travel', activeZone: Zone | null }) {
+export function TrainingDashboard({ view: initialView, activeZone }: { view: 'crafting-test' | 'shop-test' | 'battle' | 'equipment' | 'inventory' | 'travel' | 'class-builder', activeZone: Zone | null }) {
     const { user } = useAuth();
     const { notify } = useNotification();
     
@@ -171,7 +178,69 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
             return { ...updated, statsDerivadas: stats };
         });
     }, []);
+
+    const handleClassChange = useCallback((newClassCodex: EquipmentItem) => {
+        updatePersonajeState(p => {
+            if (!p) return null;
+
+            let p_copy = JSON.parse(JSON.stringify(p));
+
+            // 1. Devolver Codex actual al inventario si existe
+            if (p_copy.equipo.codex) {
+                p_copy.inventario.equipamiento.push(p_copy.equipo.codex);
+            }
+
+            // 2. Equipar nuevo Codex y quitarlo del inventario
+            p_copy.equipo.codex = newClassCodex;
+            p_copy.inventario.equipamiento = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== newClassCodex.id);
+
+            // 3. Actualizar clase y resetear atributos
+            const newClassName = newClassCodex.class === 'any' ? 'Novato' : newClassCodex.class;
+            p_copy.clase = newClassName;
+            p_copy.atributos = getBaseAttributesForClass(newClassName);
+            
+            // Re-aplicar puntos de nivel
+            const puntosDeNivel = (p_copy.nivel - 1) * 5;
+            p_copy.puntosDisponibles = puntosDeNivel;
+
+            notify({ title: `Clase Cambiada a ${newClassName}`, description: "Tus atributos base han sido reestablecidos." });
+
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
+            
+            return p_copy;
+        });
+    }, [updatePersonajeState, notify]);
     
+    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
+        updatePersonajeState(p => {
+            if (!p || p.puntosDisponibles <= 0) return p;
+            const newState = {
+                ...p,
+                puntosDisponibles: p.puntosDisponibles - 1,
+                atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 },
+            };
+            const { stats } = recalculateStats(newState);
+            return { ...newState, statsDerivadas: stats };
+        });
+    }, [updatePersonajeState]);
+
+    const handleResetAttributes = useCallback(() => {
+        updatePersonajeState(p => {
+            if (!p) return null;
+            const baseAttributes = getBaseAttributesForClass(p.clase);
+            const totalPointsFromLevel = (p.nivel - 1) * 5;
+            const newState = {
+                ...p,
+                atributos: baseAttributes,
+                puntosDisponibles: totalPointsFromLevel,
+            };
+            const { stats } = recalculateStats(newState);
+            notify({ title: "Atributos Reseteados", description: "Tus puntos de atributo han sido devueltos." });
+            return { ...newState, statsDerivadas: stats };
+        });
+    }, [updatePersonajeState, notify]);
+
 
     // 3. Inventory Logic
     const handleTurnInQuestItems = useCallback((itemsToTurnIn: InventoryItem[], rewardItem: InventoryItem) => {
@@ -201,6 +270,11 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     }, [updatePersonajeState, notify]);
     
     const handleEquipItem = useCallback((itemToEquip: EquipmentItem, slot: keyof Personaje['equipo']) => {
+        if (itemToEquip.type === 'codex') {
+            handleClassChange(itemToEquip);
+            return;
+        }
+
         updatePersonajeState(p => {
           if (!p) return null;
           let p_copy = JSON.parse(JSON.stringify(p));
@@ -229,7 +303,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
           p_copy.inventario.equipamiento = newInventory;
           return p_copy;
         });
-    }, [updatePersonajeState, notify]);
+    }, [updatePersonajeState, notify, handleClassChange]);
 
     const handleUnequipItem = useCallback((slot: keyof Personaje['equipo']) => {
         updatePersonajeState(p => {
@@ -240,9 +314,15 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
           const newEquipo = { ...p.equipo, [slot]: null };
           const newInventory = [...p.inventario.equipamiento, itemToUnequip];
           
+          let p_copy = { ...p, equipo: newEquipo, inventario: { ...p.inventario, equipamiento: newInventory }};
+          
           notify({ title: 'Objeto Desequipado', description: `${itemToUnequip.nombre} ha sido movido a la reserva.` });
 
-          return { ...p, equipo: newEquipo, inventario: { ...p.inventario, equipamiento: newInventory }};
+          if (itemToUnequip.type === 'codex') {
+             return null; // El cambio de clase se maneja con handleClassChange/handleEquip
+          }
+
+          return p_copy;
         });
     }, [updatePersonajeState, notify]);
 
@@ -545,6 +625,15 @@ export function TrainingDashboard({ view: initialView, activeZone }: { view: 'cr
     // The render logic
     const renderView = () => {
         switch (currentView) {
+            case 'class-builder':
+                 return <ClassBuilder 
+                    personaje={personaje}
+                    onEquipCodex={handleClassChange}
+                    onAttributeIncrease={handleAttributeIncrease}
+                    onResetAttributes={handleResetAttributes}
+                    onSaveBuild={()=>{}}
+                    onLoadBuild={()=>{}}
+                 />;
             case 'crafting-test':
                 return (
                     <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">

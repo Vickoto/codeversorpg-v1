@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { Personaje } from '@/lib/types';
@@ -47,7 +48,7 @@ export function PlayerStatusCard({ personaje }: PlayerStatusCardProps) {
                             <span>XP</span>
                             <span>{personaje.xp}/{personaje.xpSiguienteNivel}</span>
                         </div>
-                        <Progress value={xpPercentage} className="h-3 bg-yellow-500/20" />
+                        <Progress value={xpPercentage} className="h-3 [&>div]:bg-yellow-400" />
                     </div>
                      <div>
                         <div className="flex justify-between font-mono text-xs mb-1 text-purple-300">
