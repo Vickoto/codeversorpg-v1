@@ -31,7 +31,21 @@ export const CODEX_GUERRERO_PRUEBA: EquipmentItem = {
     precioVenta: 0,
 };
 
+export const CODEX_MAGO_PRUEBA: EquipmentItem = {
+    id: 'codex-mage-test',
+    nombre: 'Códex del Mago (Prueba)',
+    stats: {
+        'info': 'El alma de un erudito de las artes arcanas.',
+    },
+    type: 'codex',
+    class: 'mage',
+    rarity: 'uncommon',
+    precioCompra: 0,
+    precioVenta: 0,
+};
+
 export const ALL_TEST_CODEX = [
     CODEX_NOVATO_PRUEBA,
     CODEX_GUERRERO_PRUEBA,
+    CODEX_MAGO_PRUEBA,
 ];

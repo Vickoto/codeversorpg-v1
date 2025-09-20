@@ -14,13 +14,14 @@ import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
 import { NOVICE_TEST_BLUEPRINT } from '@/lib/data/test/personajes/novice_test';
 import { WARRIOR_TEST_BLUEPRINT } from '@/lib/data/test/personajes/warrior_test';
-import { ALL_TEST_CODEX, CODEX_GUERRERO_PRUEBA } from '@/lib/data/test/codex_test';
+import { MAGE_TEST_BLUEPRINT } from '@/lib/data/test/personajes/mage_test';
+import { CODEX_GUERRERO_PRUEBA, CODEX_MAGO_PRUEBA } from '@/lib/data/test/codex_test';
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
 import { SkillAcademy } from './skill-academy.prueba';
-import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters';
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
 import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
+import { ALL_MAGE_SKILLS, MAGE_SKILL_CHOICES } from '@/lib/data/skills/mage';
 
 
 // --- Lógica de Carga de Planos ---
@@ -28,6 +29,8 @@ const getBaseAttributesForClass = (className: string): Personaje['atributos'] =>
     switch (className.toLowerCase()) {
         case 'guerrero':
             return { fuerza: 15, agilidad: 7, destreza: 8, inteligencia: 3, vitalidad: 12, constitucion: 10, suerte: 5 };
+        case 'mago':
+            return { fuerza: 3, agilidad: 8, destreza: 10, inteligencia: 20, vitalidad: 8, constitucion: 6, suerte: 5 };
         case 'novato':
         default:
             return { fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5 };
@@ -75,6 +78,10 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
                 newClassName = 'Guerrero';
                 newBlueprint = JSON.parse(JSON.stringify(WARRIOR_TEST_BLUEPRINT));
                 break;
+            case CODEX_MAGO_PRUEBA.id:
+                newClassName = 'Mago';
+                newBlueprint = JSON.parse(JSON.stringify(MAGE_TEST_BLUEPRINT));
+                break;
             default:
                 newClassName = 'Novato';
                 newBlueprint = JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
@@ -108,7 +115,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         updatePersonajeState(p => {
             if (!p) return null;
             const baseAttributes = getBaseAttributesForClass(p.clase);
-            const totalPointsFromLevels = 22; // Ajustado para el nuevo nivel base
+            const totalPointsFromLevels = p.nivel; 
             
             notify({ title: "Atributos Reseteados", description: "Tus puntos han sido devueltos." });
 
@@ -144,7 +151,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             const basePoints = Object.values(getBaseAttributesForClass(p.clase)).reduce((a, b) => a + b, 0);
             const savedPoints = Object.values(savedBuild.puntos).reduce((a, b) => a + b, 0);
             const spentPoints = savedPoints - basePoints;
-            const totalPointsFromLevels = 22; // Ajustado
+            const totalPointsFromLevels = p.nivel;
             
             notify({ title: "Build Cargada", description: `Tus atributos han sido reasignados desde la build guardada.` });
 
@@ -157,10 +164,11 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
     const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {
         updatePersonajeState(p => {
             if (!p) return p;
-
+            
             let SKILL_CHOICES: Record<number, Habilidad[]>;
             switch(p.clase) {
                 case 'Guerrero': SKILL_CHOICES = WARRIOR_SKILL_CHOICES; break;
+                case 'Mago': SKILL_CHOICES = MAGE_SKILL_CHOICES; break;
                 default: SKILL_CHOICES = NOVICE_SKILL_CHOICES;
             }
 
@@ -193,7 +201,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         updatePersonajeState(p => {
             if (!p) return p;
 
-            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
+            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS];
             const skillInfo = ALL_SKILLS.find(s => s.id === skillId);
             const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
 
@@ -221,20 +229,19 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         updatePersonajeState(p => {
             if (!p) return null;
 
-            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
+            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS];
             const skillInfo = ALL_SKILLS.find(s => s.id === skillToEquip.habilidadId);
             if (!skillInfo || skillInfo.tipo === 'Pasiva') return p;
 
             let newEquipped = [...p.habilidadesEquipadas] as (HabilidadAprendida | null)[];
 
-            // Prevenir equipar la misma habilidad dos veces
             if (newEquipped.some(s => s?.habilidadId === skillToEquip.habilidadId)) {
                 notify({ variant: 'destructive', title: 'Habilidad ya equipada', description: 'No puedes equipar la misma habilidad dos veces.' });
                 return p;
             }
 
             if (skillInfo.tipo === 'Ultimate') {
-                newEquipped[4] = skillToEquip; // El slot 5 (índice 4) es para el Ultimate
+                newEquipped[4] = skillToEquip;
                 notify({ title: 'Ultimate Equipado', description: `${skillInfo.nombre} listo para ser desatado.` });
             } else {
                 newEquipped[slotIndex] = skillToEquip;
@@ -250,7 +257,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         updatePersonajeState(p => {
             if (!p || !p.habilidadesEquipadas[slotIndex]) return p;
             const newEquipped = [...p.habilidadesEquipadas] as (HabilidadAprendida | null)[];
-            const skillInfo = ALL_NOVICE_SKILLS.concat(ALL_WARRIOR_SKILLS).find(s => s.id === newEquipped[slotIndex]!.habilidadId);
+            const skillInfo = ALL_NOVICE_SKILLS.concat(ALL_WARRIOR_SKILLS, ALL_MAGE_SKILLS).find(s => s.id === newEquipped[slotIndex]!.habilidadId);
             
             newEquipped[slotIndex] = null;
 
@@ -266,7 +273,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             const skillToForget = p.habilidadesAprendidas.find(h => h.habilidadId === skillIdToForget);
             if (!skillToForget) return p;
 
-            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
+            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS];
             const skillInfo = ALL_SKILLS.find(s => s.id === skillIdToForget);
             if (!skillInfo) return p;
             
@@ -297,7 +304,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
             const skillToDowngrade = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
             if (!skillToDowngrade || skillToDowngrade.nivelMaestria <= 1) return p;
 
-            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS];
+            const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS];
             const skillInfo = ALL_SKILLS.find(s => s.id === skillId);
             if (!skillInfo) return p;
             
