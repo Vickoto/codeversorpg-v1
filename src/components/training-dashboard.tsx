@@ -14,14 +14,14 @@ import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
 import { NOVICE_TEST_BLUEPRINT } from '@/lib/data/test/personajes/novice_test';
 import { WARRIOR_TEST_BLUEPRINT } from '@/lib/data/test/personajes/warrior_test';
-import { ALL_TEST_CODEX, CODEX_GUERRERO_PRUEBA } from '@/lib/data/test/codex_test';
+import { MAGE_TEST_BLUEPRINT } from '@/lib/data/test/personajes/mage_test';
+import { ALL_TEST_CODEX, CODEX_GUERRERO_PRUEBA, CODEX_MAGO_PRUEBA } from '@/lib/data/test/codex_test';
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
 import { SkillAcademy } from './skill-academy.prueba';
 import { ALL_PROLOGUE_MONSTERS } from '@/lib/data/monsters';
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
 import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
-import { MAGE_TEST_BLUEPRINT } from '@/lib/data/test/personajes/mage_test';
 
 
 // --- Lógica de Carga de Planos ---
@@ -29,6 +29,8 @@ const getBaseAttributesForClass = (className: string): Personaje['atributos'] =>
     switch (className.toLowerCase()) {
         case 'guerrero':
             return { fuerza: 15, agilidad: 7, destreza: 8, inteligencia: 3, vitalidad: 12, constitucion: 10, suerte: 5 };
+        case 'mago':
+             return { fuerza: 3, agilidad: 8, destreza: 10, inteligencia: 18, vitalidad: 8, constitucion: 6, suerte: 7 };
         case 'novato':
         default:
             return { fuerza: 5, agilidad: 5, destreza: 5, inteligencia: 5, vitalidad: 5, constitucion: 5, suerte: 5 };
@@ -248,7 +250,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
     const handleUnequipSkill = useCallback((slotIndex: number) => {
         updatePersonajeState(p => {
             if (!p || !p.habilidadesEquipadas[slotIndex]) return p;
-            const newEquipped = [...p.habilidadesEquipadas];
+            const newEquipped = [...p.habilidadesEquipadas] as (HabilidadAprendida | null)[];
             const skillInfo = ALL_NOVICE_SKILLS.concat(ALL_WARRIOR_SKILLS).find(s => s.id === newEquipped[slotIndex]!.habilidadId);
             
             newEquipped[slotIndex] = null;
@@ -346,6 +348,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
                     onEquipSkill={handleEquipSkill}
                     onForgetSkill={handleForgetSkill}
                     onDowngradeSkill={handleDowngradeSkill}
+                    onUnequipSkill={handleUnequipSkill}
                 />
             default:
                 return (
