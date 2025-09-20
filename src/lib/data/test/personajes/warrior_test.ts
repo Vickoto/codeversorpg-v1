@@ -18,12 +18,12 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     apodo: 'El Muro de Acero',
     raza: 'Humano',
     clase: 'Guerrero',
-    nivel: 10,
+    nivel: 20, // Nivel de personaje ajustado
     xp: 0,
-    xpSiguienteNivel: 1200,
-    puntosDisponibles: 10,
+    xpSiguienteNivel: 3000,
+    puntosDisponibles: 20,
     codex: 10000,
-    job: { jobId: 'warrior', nombreJob: 'Guerrero', nivelJob: 5, xpJob: 0, xpSiguienteNivelJob: 200, puntosJob: 5 },
+    job: { jobId: 'warrior', nombreJob: 'Guerrero', nivelJob: 20, xpJob: 0, xpSiguienteNivelJob: 800, puntosJob: 20 },
     atributos: baseAttributes,
     equipo: {
         cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null,
