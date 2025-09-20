@@ -112,9 +112,9 @@ export const RUNA_DE_PODER: Habilidad = {
 export const DESCARGA_ELECTRICA: Habilidad = {
     id: 'skill-mage-chain-lightning',
     nombre: 'Descarga Eléctrica',
-    descripcion: 'Un relámpago que golpea al objetivo y puede reducir su Defensa Mágica.',
+    descripcion: 'Un relámpago que salta entre todos los enemigos y puede reducir su Defensa Mágica.',
     tipo: 'Daño Mágico',
-    objetivo: 'Enemigo',
+    objetivo: 'Todos los Enemigos',
     clase: 'mage',
     nivelRequerido: 8,
     costeMana: 40,
