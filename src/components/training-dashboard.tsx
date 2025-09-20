@@ -1,6 +1,6 @@
 /**
- * @fileOverview Orquestador de Simulación 5.0: Protocolo de Posesión de Alma.
- * Implementa la lógica para que el Maniquí sea poseído por el Alma del Novato.
+ * @fileOverview Orquestador de Simulación 6.0: La Academia Viviente.
+ * Implementa la lógica completa de aprendizaje, mejora y equipamiento de habilidades para el Novato.
  */
 
 'use client';
@@ -14,13 +14,13 @@ import { recalculateStats } from '@/lib/stats';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
 import { CODEX_NOVATO_PRUEBA } from '@/lib/data/test/codex_test';
+import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
 
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
 import { SkillAcademy } from './skill-academy.prueba';
 import { GameHub } from './game-hub';
 
-// Mapa de Almas: Solo el Novato está conectado por ahora.
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
     [CODEX_NOVATO_PRUEBA.id]: NOVICE_SOUL,
 };
@@ -38,7 +38,6 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
 
     useEffect(() => {
         if (user) {
-            // Carga el maniquí base al iniciar.
             setPersonaje(JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT)));
             setIsLoading(false);
         }
@@ -54,14 +53,8 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
 
         setPersonaje(p => {
             if (!p) return null;
-
-            // Empezamos con el Maniquí base limpio
             const newCharacterBase = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
-            
-            // Fusionamos el alma seleccionada
             const possessedCharacter = { ...newCharacterBase, ...soulToPossess, equipo: { ...newCharacterBase.equipo, ...soulToPossess.equipo } };
-            
-            // Recalculamos estadísticas
             const { stats } = recalculateStats(possessedCharacter as Personaje);
             possessedCharacter.statsDerivadas = stats;
             
@@ -73,27 +66,145 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
     }, [notify]);
     
     const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {
-         notify({ variant: 'destructive', title: "Sistema Desconectado", description: "La lógica de aprendizaje de habilidades ha sido purgada." });
+        setPersonaje(p => {
+            if (!p) return null;
+            const p_copy = JSON.parse(JSON.stringify(p));
+
+            p_copy.habilidadesAprendidas.push({ habilidadId: skill.id, nivelMaestria: 1 });
+            
+            if (skill.tipo === 'Pasiva') {
+                p_copy.habilidadesPasivasEquipadas.push({ habilidadId: skill.id, nivelMaestria: 1 });
+            }
+
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
+
+            notify({ title: `Habilidad Aprendida: ${skill.nombre}` });
+            return p_copy;
+        });
     }, [notify]);
     
     const handleUpgradeSkill = useCallback((skillId: string) => {
-        notify({ variant: 'destructive', title: "Sistema Desconectado", description: "La lógica de mejora de habilidades ha sido purgada." });
+        setPersonaje(p => {
+            if (!p) return null;
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const skillToUpgrade = p_copy.habilidadesAprendidas.find((s: HabilidadAprendida) => s.habilidadId === skillId);
+            const skillInfo = [...ALL_NOVICE_SKILLS].find(s => s.id === skillId);
+
+            if (!skillToUpgrade || !skillInfo) return p;
+
+            const nextLevel = skillToUpgrade.nivelMaestria;
+            if (nextLevel >= skillInfo.maestria.costeMejora.length) {
+                notify({ variant: 'destructive', title: 'Nivel Máximo Alcanzado' });
+                return p;
+            }
+
+            const cost = skillInfo.maestria.costeMejora[nextLevel - 1];
+            if (p_copy.job.puntosJob < cost) {
+                notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes' });
+                return p;
+            }
+
+            p_copy.job.puntosJob -= cost;
+            skillToUpgrade.nivelMaestria += 1;
+            
+            if (skillInfo.tipo === 'Pasiva') {
+                const passiveToUpdate = p_copy.habilidadesPasivasEquipadas.find((s: HabilidadAprendida) => s.habilidadId === skillId);
+                if (passiveToUpdate) passiveToUpdate.nivelMaestria = skillToUpgrade.nivelMaestria;
+            }
+
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
+            
+            notify({ title: `Habilidad Mejorada: ${skillInfo.nombre}`, description: `Ahora a Nivel de Maestría ${skillToUpgrade.nivelMaestria}.` });
+            return p_copy;
+        });
     }, [notify]);
 
     const handleDowngradeSkill = useCallback((skillId: string) => {
-         notify({ variant: 'destructive', title: "Sistema Desconectado", description: "La lógica de mejora de habilidades ha sido purgada." });
+        setPersonaje(p => {
+            if (!p) return null;
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const skillToDowngrade = p_copy.habilidadesAprendidas.find((s: HabilidadAprendida) => s.habilidadId === skillId);
+            const skillInfo = [...ALL_NOVICE_SKILLS].find(s => s.id === skillId);
+
+            if (!skillToDowngrade || !skillInfo || skillToDowngrade.nivelMaestria <= 1) return p;
+            
+            const prevLevel = skillToDowngrade.nivelMaestria - 1;
+            const costToRefund = skillInfo.maestria.costeMejora[prevLevel - 1];
+
+            p_copy.job.puntosJob += costToRefund;
+            skillToDowngrade.nivelMaestria -= 1;
+
+            if (skillInfo.tipo === 'Pasiva') {
+                 const passiveToUpdate = p_copy.habilidadesPasivasEquipadas.find((s: HabilidadAprendida) => s.habilidadId === skillId);
+                if (passiveToUpdate) passiveToUpdate.nivelMaestria = skillToDowngrade.nivelMaestria;
+            }
+            
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
+            
+            notify({ title: `Mejora Revertida: ${skillInfo.nombre}`, description: `Has recuperado ${costToRefund} PJ.` });
+            return p_copy;
+        });
     }, [notify]);
 
     const handleForgetSkill = useCallback((skillId: string, choiceLevel: number) => {
-        notify({ variant: 'destructive', title: "Sistema Desconectado", description: "La lógica de olvido de habilidades ha sido purgada." });
+        setPersonaje(p => {
+            if (!p) return null;
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const skillToForget = p_copy.habilidadesAprendidas.find((s: HabilidadAprendida) => s.habilidadId === skillId);
+            const skillInfo = [...ALL_NOVICE_SKILLS].find(s => s.id === skillId);
+
+            if (!skillToForget || !skillInfo) return p;
+
+            let pointsToRefund = 0;
+            for (let i = 0; i < skillToForget.nivelMaestria - 1; i++) {
+                pointsToRefund += skillInfo.maestria.costeMejora[i];
+            }
+            p_copy.job.puntosJob += pointsToRefund;
+
+            p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((s: HabilidadAprendida) => s.habilidadId !== skillId);
+            if (skillInfo.tipo === 'Pasiva') {
+                 p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter((s: HabilidadAprendida) => s.habilidadId !== skillId);
+            }
+            
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
+
+            notify({ title: `Habilidad Olvidada: ${skillInfo.nombre}`, description: `Has recuperado ${pointsToRefund} PJ.` });
+            return p_copy;
+        });
     }, [notify]);
 
     const handleEquipSkill = useCallback((skillToEquip: HabilidadAprendida, slot: number) => {
-        notify({ variant: 'destructive', title: "Sistema Desconectado", description: "La lógica de equipar habilidades ha sido purgada." });
+        setPersonaje(p => {
+            if (!p) return null;
+            const p_copy = JSON.parse(JSON.stringify(p));
+            
+            // Desequipar la habilidad si ya está en otra ranura
+            p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((s: HabilidadAprendida | null) => s?.habilidadId === skillToEquip.habilidadId ? null : s);
+
+            // Equipar en la nueva ranura
+            p_copy.habilidadesEquipadas[slot] = skillToEquip;
+
+            const skillInfo = [...ALL_NOVICE_SKILLS].find(s => s.id === skillToEquip.habilidadId);
+            notify({ title: `Habilidad Equipada: ${skillInfo?.nombre}` });
+            return p_copy;
+        });
     }, [notify]);
 
     const handleUnequipSkill = useCallback((slot: number) => {
-        notify({ variant: 'destructive', title: "Sistema Desconectado", description: "La lógica de equipar habilidades ha sido purgada." });
+        setPersonaje(p => {
+            if (!p || !p.habilidadesEquipadas[slot]) return p;
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const skillInfo = [...ALL_NOVICE_SKILLS].find(s => s.id === p_copy.habilidadesEquipadas[slot].habilidadId);
+
+            p_copy.habilidadesEquipadas[slot] = null;
+            
+            notify({ title: `Habilidad Desequipada: ${skillInfo?.nombre}` });
+            return p_copy;
+        });
     }, [notify]);
 
     if (isLoading || !personaje) {
