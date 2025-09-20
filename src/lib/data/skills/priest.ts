@@ -1,7 +1,7 @@
 /**
- * @fileOverview Grimorio del Sacerdote.
- * Define el árbol de habilidades para la clase Sacerdote, con una clara
- * dicotomía entre Sanación y Castigo.
+ * @fileOverview Grimorio del Sacerdote (Versión 2.0).
+ * Forjado bajo la directiva del Arquitecto, expandido hasta nivel 22 con
+ * curación en área, más elecciones duales y un Ultimate de apoyo masivo.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -102,7 +102,40 @@ export const DISCIPLINA_DIVINA: Habilidad = {
     }
 };
 
-// --- Habilidad Ultimate (Nivel 10) ---
+// --- Elección Nivel 8 ---
+export const CIRCULO_DE_SANACION: Habilidad = {
+    id: 'skill-priest-circle-of-healing',
+    nombre: 'Círculo de Sanación',
+    descripcion: 'Emite una onda de energía divina que cura a todos los aliados cercanos.',
+    tipo: 'Curación',
+    objetivo: 'Todos los Aliados',
+    clase: 'priest',
+    nivelRequerido: 8,
+    costeMana: 50,
+    maestria: {
+      nivel: 1,
+      costeMejora: [3, 4, 4, 5, 6],
+      efectosPorNivel: { valor: [50, 60, 75, 90, 110] }
+    }
+};
+
+export const VOLUNTAD_DE_HIERRO: Habilidad = {
+    id: 'skill-priest-passive-iron-will',
+    nombre: 'Voluntad de Hierro',
+    descripcion: 'Tu fe te hace resistente al control mental y a la magia que altera la voluntad.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'priest',
+    nivelRequerido: 8,
+    maestria: {
+      nivel: 1,
+      costeMejora: [3, 3, 4, 4, 5],
+      efectosPorNivel: { valor: [10, 15, 20, 25, 35] } // % de resistencia
+    }
+};
+
+
+// --- Ultimate Nivel 10 ---
 export const RESURRECCION: Habilidad = {
     id: 'skill-priest-ultimate-resurrection',
     nombre: 'Resurrección',
@@ -119,11 +152,162 @@ export const RESURRECCION: Habilidad = {
     }
 };
 
+// --- Elección Nivel 12 ---
+export const PALABRA_SAGRADA_DOLOR: Habilidad = {
+    id: 'skill-priest-holy-word-pain',
+    nombre: 'Palabra Sagrada: Dolor',
+    descripcion: 'Una palabra de castigo que inflige daño sagrado a un enemigo durante varios turnos.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Enemigo',
+    clase: 'priest',
+    nivelRequerido: 12,
+    costeMana: 40,
+    maestria: {
+      nivel: 1,
+      costeMejora: [4, 4, 5, 5, 6],
+      efectosPorNivel: { valor: [30, 35, 40, 45, 55] } // Daño por turno
+    }
+};
+
+export const ESPIRITU_GUARDIAN: Habilidad = {
+    id: 'skill-priest-passive-guardian-spirit',
+    nombre: 'Espíritu Guardián',
+    descripcion: 'Un espíritu benevolente te protege, aumentando tu Vitalidad permanentemente.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'priest',
+    nivelRequerido: 12,
+    maestria: {
+      nivel: 1,
+      costeMejora: [4, 4, 5, 5, 6],
+      efectosPorNivel: { valor: [5, 7, 9, 12, 15] }
+    }
+};
+
+// --- Elección Nivel 15 ---
+export const ESCUDO_SAGRADO: Habilidad = {
+    id: 'skill-priest-holy-shield',
+    nombre: 'Escudo Sagrado',
+    descripcion: 'Crea un escudo en un aliado que absorbe una cantidad de daño antes de romperse.',
+    tipo: 'Buff',
+    objetivo: 'Aliado',
+    clase: 'priest',
+    nivelRequerido: 15,
+    costeMana: 55,
+    maestria: {
+      nivel: 1,
+      costeMejora: [5, 5, 6, 6, 7],
+      efectosPorNivel: { valor: [100, 130, 160, 200, 250] } // Cantidad de absorción
+    }
+};
+
+export const REPRENSION_DIVINA: Habilidad = {
+    id: 'skill-priest-passive-divine-rebuke',
+    nombre: 'Reprensión Divina',
+    descripcion: 'Una porción del daño que recibes es devuelta al atacante como daño sagrado.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'priest',
+    nivelRequerido: 15,
+    maestria: {
+      nivel: 1,
+      costeMejora: [5, 5, 6, 6, 7],
+      efectosPorNivel: { valor: [5, 7, 9, 12, 15] } // % de daño devuelto
+    }
+};
+
+// --- Elección Nivel 18 ---
+export const NOVA_SAGRADA: Habilidad = {
+    id: 'skill-priest-holy-nova',
+    nombre: 'Nova Sagrada',
+    descripcion: 'Una explosión de luz que daña a todos los enemigos y cura a todos los aliados cercanos.',
+    tipo: 'Daño Mágico', // La parte ofensiva
+    objetivo: 'Todos los Enemigos', // Y cura a 'Todos los Aliados'
+    clase: 'priest',
+    nivelRequerido: 18,
+    costeMana: 80,
+    maestria: {
+      nivel: 1,
+      costeMejora: [6, 7, 8],
+      efectosPorNivel: { valor: [80, 100, 125] } // Daño y curación base
+    }
+};
+
+export const PODER_INCREMENTADO: Habilidad = {
+    id: 'skill-priest-passive-empowered-healing',
+    nombre: 'Poder Incrementado',
+    descripcion: 'Tus hechizos de curación tienen una probabilidad de ser críticos, curando el doble.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'priest',
+    nivelRequerido: 18,
+    maestria: {
+      nivel: 1,
+      costeMejora: [6, 7, 8],
+      efectosPorNivel: { valor: [5, 8, 12] } // % de probabilidad
+    }
+};
+
+// --- Ultimate Nivel 20 ---
+export const BENDICION_DEL_AVATAR: Habilidad = {
+    id: 'skill-priest-ultimate-avatar-blessing',
+    nombre: 'Bendición del Avatar',
+    descripcion: 'Invocas poder divino puro, aumentando todas las estadísticas de todos los aliados un 50% por 5 turnos.',
+    tipo: 'Ultimate',
+    objetivo: 'Todos los Aliados',
+    clase: 'priest',
+    nivelRequerido: 20,
+    reutilizacionEnTurnos: 12,
+    maestria: {
+        nivel: 1,
+        costeMejora: [10],
+        efectosPorNivel: { valor: ["50%", "75%"] }
+    }
+};
+
+// --- Elección Nivel 22 ---
+export const ORACION_DESESPERADA: Habilidad = {
+    id: 'skill-priest-desperate-prayer',
+    nombre: 'Oración Desesperada',
+    descripcion: 'Una curación masiva e instantánea sobre ti mismo, pero que te deja sin maná.',
+    tipo: 'Curación',
+    objetivo: 'Propio',
+    clase: 'priest',
+    nivelRequerido: 22,
+    costeMana: 100, // Coste alto que puede vaciar el maná
+    maestria: {
+      nivel: 1,
+      costeMejora: [8],
+      efectosPorNivel: { valor: [300, 450] }
+    }
+};
+
+export const INFUSION_DE_LUZ: Habilidad = {
+    id: 'skill-priest-passive-light-infusion',
+    nombre: 'Infusión de Luz',
+    descripcion: 'Tus hechizos de daño tienen una probabilidad de hacer que tu próxima curación sea instantánea.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'priest',
+    nivelRequerido: 22,
+    maestria: {
+      nivel: 1,
+      costeMejora: [8],
+      efectosPorNivel: { valor: [15, 25] } // % de probabilidad
+    }
+};
+
+
 // --- Estructura de Elección de Habilidades ---
 export const PRIEST_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [LUZ_SANADORA, FE_INQUEBRANTABLE],
     3: [CASTIGO_DIVINO, ALMA_CARITATIVA],
     5: [REGENERACION, DISCIPLINA_DIVINA],
+    8: [CIRCULO_DE_SANACION, VOLUNTAD_DE_HIERRO],
+    12: [PALABRA_SAGRADA_DOLOR, ESPIRITU_GUARDIAN],
+    15: [ESCUDO_SAGRADO, REPRENSION_DIVINA],
+    18: [NOVA_SAGRADA, PODER_INCREMENTADO],
+    22: [ORACION_DESESPERADA, INFUSION_DE_LUZ],
 };
 
 // --- Exportación de todas las habilidades ---
@@ -131,5 +315,11 @@ export const ALL_PRIEST_SKILLS: Habilidad[] = [
     LUZ_SANADORA, FE_INQUEBRANTABLE,
     CASTIGO_DIVINO, ALMA_CARITATIVA,
     REGENERACION, DISCIPLINA_DIVINA,
+    CIRCULO_DE_SANACION, VOLUNTAD_DE_HIERRO,
     RESURRECCION,
+    PALABRA_SAGRADA_DOLOR, ESPIRITU_GUARDIAN,
+    ESCUDO_SAGRADO, REPRENSION_DIVINA,
+    NOVA_SAGRADA, PODER_INCREMENTADO,
+    BENDICION_DEL_AVATAR,
+    ORACION_DESESPERADA, INFUSION_DE_LUZ,
 ];
