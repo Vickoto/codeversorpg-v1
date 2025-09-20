@@ -15,7 +15,8 @@ export type Habilidad = {
     id: string;
     nombre: string;
     descripcion: string;
-    costePP: number;
+    costeEnergia?: number; 
+    costeMana?: number;
     tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff' | 'Ultimate';
     valor: number; // e.g., cantidad de daño, porcentaje de buff, cantidad de curación
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
@@ -26,7 +27,8 @@ export type Habilidad = {
       nivel: number; // Nivel actual de la habilidad (1-5)
       costeMejora: number[]; // Coste en Puntos de Job para cada nivel
       efectosPorNivel: {
-        costePP?: number[];
+        costeEnergia?: number[];
+        costeMana?: number[];
         valor?: (string | number)[];
       };
     };

@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { BookHeart, ShoppingCart, HelpCircle, Map, UserCheck, Swords } from 'lucide-react';
+import { BookHeart, ShoppingCart, HelpCircle, UserCheck, Swords, Star } from 'lucide-react';
 import { Button } from './ui/button';
 
 export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
@@ -23,25 +23,23 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
 
-                <div className="h-full">
-                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col opacity-50 cursor-not-allowed">
-                        <CardHeader className="items-center text-center">
-                            <BookHeart className="size-16 text-muted-foreground mb-4" />
-                            <CardTitle className="text-3xl text-muted-foreground">Modo Historia</CardTitle>
-                            <CardDescription className="text-base">
-                                Vive la saga del Codeverso, derrota al Dark Lord y restaura el equilibrio.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="flex-grow flex items-end justify-center">
-                             <p className="text-center text-muted-foreground font-bold">Próximamente...</p>
-                        </CardContent>
-                    </Card>
-                </div>
+                <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col opacity-50 cursor-not-allowed">
+                    <CardHeader className="items-center text-center">
+                        <BookHeart className="size-16 text-muted-foreground mb-4" />
+                        <CardTitle className="text-3xl text-muted-foreground">Modo Historia</CardTitle>
+                        <CardDescription className="text-base">
+                            Vive la saga del Codeverso, derrota al Dark Lord y restaura el equilibrio.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex-grow flex items-end justify-center">
+                            <p className="text-center text-muted-foreground font-bold">Próximamente...</p>
+                    </CardContent>
+                </Card>
                 
                  <Link href="/training/skill-academy" passHref>
                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 hover:border-primary transition-all duration-300 transform hover:-translate-y-2 cursor-pointer h-full flex flex-col">
                         <CardHeader className="items-center text-center">
-                            <Swords className="size-16 text-primary mb-4" />
+                            <Star className="size-16 text-primary mb-4" />
                             <CardTitle className="text-3xl text-glow-primary">Academia de Habilidades</CardTitle>
                             <CardDescription className="text-base">
                                 Aprende, mejora y equipa habilidades para tu clase.
@@ -53,20 +51,18 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                     </Card>
                 </Link>
 
-                <div className="h-full">
-                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col opacity-50 cursor-not-allowed">
-                        <CardHeader className="items-center text-center">
-                            <ShoppingCart className="size-16 text-muted-foreground mb-4" />
-                            <CardTitle className="text-3xl text-muted-foreground">Tienda (Real)</CardTitle>
-                            <CardDescription className="text-base">
-                                Comercia con Amarantha. Todas las transacciones son permanentes.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="flex-grow flex items-end justify-center">
-                             <p className="text-center text-muted-foreground font-bold">Próximamente...</p>
-                        </CardContent>
-                    </Card>
-                </div>
+                <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col opacity-50 cursor-not-allowed">
+                    <CardHeader className="items-center text-center">
+                        <ShoppingCart className="size-16 text-muted-foreground mb-4" />
+                        <CardTitle className="text-3xl text-muted-foreground">Tienda (Real)</CardTitle>
+                        <CardDescription className="text-base">
+                            Comercia con Amarantha. Todas las transacciones son permanentes.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex-grow flex items-end justify-center">
+                            <p className="text-center text-muted-foreground font-bold">Próximamente...</p>
+                    </CardContent>
+                </Card>
             </div>
         </div>
     );
