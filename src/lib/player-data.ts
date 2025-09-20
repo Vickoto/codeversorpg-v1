@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import { getFirebaseInstances } from '@/lib/firebase';
 import type { Personaje } from './types';
 import { CODEX_DEL_NOVATO, NOVICE_DAGGER } from './data/items/equipment';
@@ -68,17 +68,25 @@ export const getCleanInitialPersonaje = (userId: string, displayName: string | n
   };
 };
 
-export async function getPlayerData(userId: string): Promise<Personaje | null> {
-  const { db } = getFirebaseInstances();
-  const playerDocRef = doc(db, 'players', userId);
-  const docSnap = await getDoc(playerDocRef);
+export function getPlayerData(
+    userId: string,
+    callback: (data: Personaje | null) => void,
+    onNotExists: () => void
+): Unsubscribe {
+    const { db } = getFirebaseInstances();
+    const playerDocRef = doc(db, 'players', userId);
 
-  if (docSnap.exists()) {
-    return docSnap.data() as Personaje;
-  } else {
-    return null;
-  }
+    const unsubscribe = onSnapshot(playerDocRef, (docSnap) => {
+        if (docSnap.exists()) {
+            callback(docSnap.data() as Personaje);
+        } else {
+            onNotExists();
+        }
+    });
+
+    return unsubscribe;
 }
+
 
 export async function updatePlayerData(userId: string, data: Personaje): Promise<void> {
   const { db } = getFirebaseInstances();

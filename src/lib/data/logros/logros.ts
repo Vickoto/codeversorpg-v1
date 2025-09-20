@@ -44,4 +44,9 @@ export const LOGROS: Record<string, Logro> = {
     nombre: 'Kit de Supervivencia',
     descripcion: 'Has reclamado tu paquete de supervivencia para novatos.',
   },
+  CHAPTER_1_UNLOCKED: {
+    id: 'CHAPTER_1_UNLOCKED',
+    nombre: 'La Puerta de Sintaxis',
+    descripcion: 'Has abierto el camino hacia la Ciudad de Sintaxis.',
+  },
 };

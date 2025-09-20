@@ -1,16 +1,19 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Lock, Map, PlayCircle } from 'lucide-react';
+import { Lock, Map, PlayCircle, Key } from 'lucide-react';
 import Link from 'next/link';
 import type { Personaje } from '@/lib/types';
 import { useAuth } from '@/components/auth-provider';
-import { getPlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
+import { getPlayerData, updatePlayerData, getCleanInitialPersonaje } from '@/lib/player-data';
 import { Loader2 } from 'lucide-react';
 import { LoginPage } from '@/components/login-page';
+import { useInventoryLogic } from '@/hooks/useInventoryLogic'; // Import the hook
+import { useNotification } from '@/hooks/useNotification';
+import { LOGROS } from '@/lib/data/logros/logros';
 
 const chapters = [
   {
@@ -18,7 +21,8 @@ const chapters = [
     title: 'Prólogo: El Eco en los Campos de Depuración',
     description: 'Comienza tu viaje en un entorno de simulación seguro. Aprende las bases, enfréntate a tus primeros bugs y forja la llave para el mundo real.',
     isLocked: false,
-    requiredItemId: null,
+    unlockAchievement: null,
+    requiredKeyId: null,
     link: '/prologue',
   },
   {
@@ -26,7 +30,8 @@ const chapters = [
     title: 'Capítulo 1: La Ciudad de Sintaxis',
     description: 'El verdadero viaje comienza. Explora la primera gran ciudad, únete al gremio de aventureros y enfréntate a una amenaza que se cierne sobre la capital.',
     isLocked: true,
-    requiredItemId: 'key-chapter-1',
+    unlockAchievement: LOGROS.CHAPTER_1_UNLOCKED.id,
+    requiredKeyId: 'key-chapter-1',
     link: '/chapter1', // Este enlace aún no existe
   },
 ];
@@ -35,17 +40,34 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
   const { user } = useAuth();
   const [personaje, setPersonaje] = useState<Personaje | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { notify } = useNotification();
+  
+  const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
+    setPersonaje(updater);
+  }, []);
 
+  const { handleUnlockChapter } = useInventoryLogic(updatePersonajeCallback);
+  
   useEffect(() => {
     if (user) {
-      getPlayerData(user.uid).then(data => {
-        setPersonaje(data || getCleanInitialPersonaje(user.uid, user.displayName));
-        setIsLoading(false);
+      const unsubscribe = getPlayerData(user.uid, setPersonaje, () => {
+          const clean = getCleanInitialPersonaje(user.uid, user.displayName);
+          setPersonaje(clean);
+          setIsLoading(false);
       });
+      setIsLoading(false); // Assume loaded once listener is attached
+      return () => unsubscribe();
     } else {
         setIsLoading(false);
     }
   }, [user]);
+  
+  useEffect(() => {
+    if (personaje && !isLoading) {
+      updatePlayerData(personaje.userId, personaje);
+    }
+  }, [personaje, isLoading]);
+
 
   if (isLoading || !user) {
     return (
@@ -55,6 +77,17 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
       </div>
     );
   }
+  
+  if (!personaje) {
+      // This state can happen briefly while the listener is setting up
+      return (
+          <div className="flex min-h-screen flex-col items-center justify-center">
+              <Loader2 className="h-16 w-16 animate-spin text-primary" />
+              <p className="mt-4 text-lg">Inicializando aventurero...</p>
+          </div>
+      );
+  }
+
 
   return (
     <div className="w-full max-w-7xl mx-auto p-4 md:p-8">
@@ -67,10 +100,38 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
 
       <div className="space-y-8">
         {chapters.map(chapter => {
-          const isChapterLocked = isTrainingMode ? false : chapter.isLocked && !personaje.inventario.objetosClave.some(item => item.id === chapter.requiredItemId);
+          const isChapterUnlocked = isTrainingMode || !chapter.unlockAchievement || personaje.logros.includes(chapter.unlockAchievement);
+          const hasKey = chapter.requiredKeyId && personaje.inventario.objetosClave.some(item => item.id === chapter.requiredKeyId);
 
-          const cardContent = (
-            <Card className={`bg-black/30 backdrop-blur-sm border-white/10 transition-all duration-300 h-full flex flex-col ${isChapterLocked ? 'opacity-50 cursor-not-allowed' : 'hover:border-primary transform hover:-translate-y-2'}`}>
+          const renderButton = () => {
+              if (isChapterUnlocked) {
+                  return (
+                      <Link href={chapter.link} passHref className="w-full">
+                         <Button className="w-full">
+                            <PlayCircle className="mr-2" />
+                            Comenzar Capítulo
+                         </Button>
+                      </Link>
+                  );
+              }
+              if (hasKey) {
+                   return (
+                      <Button className="w-full" onClick={() => handleUnlockChapter(chapter.requiredKeyId!, chapter.unlockAchievement!)}>
+                         <Key className="mr-2" />
+                         Usar Llave
+                      </Button>
+                   );
+              }
+              return (
+                  <Button className="w-full" disabled>
+                      <Lock className="mr-2" />
+                      Bloqueado
+                  </Button>
+              );
+          }
+
+          return (
+            <Card key={chapter.id} className={`bg-black/30 backdrop-blur-sm border-white/10 transition-all duration-300 h-full flex flex-col ${!isChapterUnlocked && !hasKey ? 'opacity-50 cursor-not-allowed' : 'hover:border-primary transform hover:-translate-y-2'}`}>
               <CardHeader>
                 <CardTitle className="text-3xl">{chapter.title}</CardTitle>
                 <CardDescription className="text-base min-h-[50px]">
@@ -78,25 +139,12 @@ export function WorldMap({ isTrainingMode = false }: { isTrainingMode?: boolean 
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex-grow">
-                {/* Placeholder for future content like images or key locations */}
+                {/* Placeholder */}
               </CardContent>
               <CardFooter>
-                <Button className="w-full" disabled={isChapterLocked}>
-                  {isChapterLocked ? <Lock className="mr-2" /> : <PlayCircle className="mr-2" />}
-                  {isChapterLocked ? 'Bloqueado' : 'Comenzar Capítulo'}
-                </Button>
+                  {renderButton()}
               </CardFooter>
             </Card>
-          );
-
-          if (isChapterLocked) {
-            return <div key={chapter.id}>{cardContent}</div>;
-          }
-
-          return (
-            <Link href={chapter.link} key={chapter.id} passHref>
-              {cardContent}
-            </Link>
           );
         })}
       </div>

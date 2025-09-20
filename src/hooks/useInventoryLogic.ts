@@ -257,6 +257,30 @@ export function useInventoryLogic(
       return p_copy;
     });
   }, [updatePersonajeState, notify]);
+  
+  const handleUnlockChapter = useCallback((keyId: string, achievementId: string) => {
+    updatePersonajeState(p => {
+      if (!p) return null;
+
+      const keyItem = p.inventario.objetosClave.find(item => item.id === keyId);
+
+      if (!keyItem) {
+        notify({ variant: 'destructive', title: 'Llave Requerida', description: 'No posees la llave para abrir este camino.' });
+        return p;
+      }
+      
+      const p_copy = JSON.parse(JSON.stringify(p));
+      p_copy.inventario.objetosClave = p_copy.inventario.objetosClave.filter((item: InventoryItem) => item.id !== keyId);
+      
+      if (!p_copy.logros.includes(achievementId)) {
+          p_copy.logros.push(achievementId);
+      }
+      
+      notify({ title: "¡Camino Desbloqueado!", description: "La llave ha sido consumida y un nuevo capítulo de tu aventura comienza." });
+      
+      return p_copy;
+    });
+  }, [updatePersonajeState, notify]);
 
 
   return {
@@ -268,5 +292,6 @@ export function useInventoryLogic(
     handleSellItem,
     handleTurnInQuestItems,
     handleUseItem,
+    handleUnlockChapter,
   };
 }
