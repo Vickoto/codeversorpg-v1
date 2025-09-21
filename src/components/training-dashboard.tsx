@@ -383,7 +383,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
                             onAttributeIncrease={handleAttributeIncrease}
                             onResetAttributes={handleResetAttributes}
                             onSaveBuild={handleSaveBuild}
-                            onLoadBuild={onLoadBuild}
+                            onLoadBuild={handleLoadBuild}
                             onEquipItem={handleEquipItem}
                             onUnequipItem={handleUnequipItem}
                         />;
