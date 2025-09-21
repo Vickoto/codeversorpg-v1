@@ -1,8 +1,8 @@
 
 
 /**
- * @fileOverview Orquestador de Simulación 13.0: El Crisol Unificado y Coherente.
- * Lógica de batalla centralizada.
+ * @fileOverview Orquestador de Simulación 14.0: El Corazón del Combate.
+ * Se implementa la lógica de turnos y ataque para dar vida a la Arena.
  */
 
 'use client';
@@ -93,10 +93,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         setPersonaje(p => {
             if (!p) return null;
             let p_copy = JSON.parse(JSON.stringify(p));
-
-            // Guardia de seguridad para datos corruptos o antiguos
             if (!p_copy.habilidadesPasivasEquipadas) p_copy.habilidadesPasivasEquipadas = [];
-            
             return updater(p_copy);
         });
     }, []);
@@ -142,13 +139,10 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             if (!soulToPossess) return p;
 
             let newCharacterBase: Partial<Personaje> = {
-                ...p, // Keep current mannequin state as base
-                ...soulToPossess, // Overwrite with soul data
-                buildsGuardadas: buildsGuardadas, // Preserve saved builds
-                equipo: { // Ensure equipment is correctly merged
-                    ...p.equipo,
-                    codex: soulCodex,
-                },
+                ...p,
+                ...soulToPossess,
+                buildsGuardadas: buildsGuardadas,
+                equipo: { ...p.equipo, codex: soulCodex },
             };
             
             const { stats } = recalculateStats(newCharacterBase as Personaje);
@@ -224,7 +218,6 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             const basePoints = Object.values(soul.atributos).reduce((sum, val) => sum + val, 0);
             const requiredPoints = totalPointsInBuild - basePoints;
             
-            // Recalculate available points from scratch for accuracy
             const currentNonBasePoints = Object.keys(p.atributos).reduce((sum, attrKey) => {
                 const key = attrKey as keyof Personaje['atributos'];
                 return sum + (p.atributos[key] - (soul.atributos?.[key] || 0));
@@ -270,12 +263,9 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             p.job.puntosJob -= cost;
             learnedSkill.nivelMaestria++;
 
-            // Sincronizar nivel en pasivas equipadas
             if (skillInfo.tipo === 'Pasiva') {
                 const passiveEquipped = p.habilidadesPasivasEquipadas.find(s => s.habilidadId === skillId);
-                if (passiveEquipped) {
-                    passiveEquipped.nivelMaestria = learnedSkill.nivelMaestria;
-                }
+                if (passiveEquipped) passiveEquipped.nivelMaestria = learnedSkill.nivelMaestria;
             }
 
             const { stats } = recalculateStats(p);
@@ -284,6 +274,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             return p;
         });
     }, [updateCharacter, notify]);
+
     const handleDowngradeSkill = useCallback((skillId: string) => {
         updateCharacter(p => {
             const skillInfo = ALL_SKILLS_MAP[skillId];
@@ -294,14 +285,10 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             p.job.puntosJob += costToRefund;
             learnedSkill.nivelMaestria--;
             
-            // Sincronizar nivel en pasivas equipadas
             if (skillInfo.tipo === 'Pasiva') {
                 const passiveEquipped = p.habilidadesPasivasEquipadas.find(s => s.habilidadId === skillId);
-                if (passiveEquipped) {
-                    passiveEquipped.nivelMaestria = learnedSkill.nivelMaestria;
-                }
+                if (passiveEquipped) passiveEquipped.nivelMaestria = learnedSkill.nivelMaestria;
             }
-
 
             const { stats } = recalculateStats(p);
             p.statsDerivadas = stats;
@@ -317,9 +304,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             if (!skillInfo || !learnedSkill) return p;
 
             let pointsRefunded = 0;
-            for(let i=0; i < learnedSkill.nivelMaestria -1; i++){
-                pointsRefunded += skillInfo.maestria.costeMejora[i];
-            }
+            for(let i=0; i < learnedSkill.nivelMaestria -1; i++) pointsRefunded += skillInfo.maestria.costeMejora[i];
             p.job.puntosJob += pointsRefunded;
             
             p.habilidadesAprendidas = p.habilidadesAprendidas.filter(s => s.habilidadId !== skillId);
@@ -332,6 +317,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             return p;
          });
     }, [updateCharacter, notify]);
+
     const handleEquipSkill = useCallback((skillToEquip: HabilidadAprendida, slot: number) => {
         updateCharacter(p => {
             p.habilidadesEquipadas = p.habilidadesEquipadas.map(s => s?.habilidadId === skillToEquip.habilidadId ? null : s);
@@ -355,18 +341,12 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
     const handleEquipItem = useCallback((itemToEquip: EquipmentItem) => {
         updateCharacter(p => {
             const slot = itemToEquip.type as keyof Personaje['equipo'];
-            
-            // Remove from inventory
             const itemIndex = p.inventario.equipamiento.findIndex(i => i.id === itemToEquip.id);
             if (itemIndex > -1) p.inventario.equipamiento.splice(itemIndex, 1);
-
-            // Unequip current item in slot
             const currentItem = p.equipo[slot];
             if (currentItem) p.inventario.equipamiento.push(currentItem);
-            
             p.equipo[slot] = itemToEquip;
 
-            // Handle two-handed logic
             if (itemToEquip.type === 'armaDosManos') {
                 if (p.equipo.arma) { p.inventario.equipamiento.push(p.equipo.arma); p.equipo.arma = null; }
                 if (p.equipo.escudo) { p.inventario.equipamiento.push(p.equipo.escudo); p.equipo.escudo = null; }
@@ -405,32 +385,61 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                 notify({ variant: 'destructive', title: 'Error', description: 'No se encontró un set para esta clase.' });
                 return p;
             }
-
             const possessedItemIds = new Set(p.inventario.equipamiento.map(item => item.id));
             const newItems = set.filter((setItem: EquipmentItem) => !possessedItemIds.has(setItem.id));
-            
             p.inventario.equipamiento.push(...JSON.parse(JSON.stringify(newItems)));
-
             notify({ title: `¡Arsenal Recibido!`, description: `Se ha añadido un set de ${p.clase} a tu bolsa.` });
             return p;
         });
     }, [updateCharacter, notify]);
 
-
     const addBattleLog = useCallback((message: string) => {
         setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
     }, []);
+    
+    const handlePlayerAttack = useCallback(() => {
+        if (!personaje || !activeEnemy || !isPlayerTurn) return;
 
-    const handleStartBattle = useCallback(() => {
-        if (!personaje || !activeEnemy || activeEnemy.id === MONSTER_MANNEQUIN.id) {
-            notify({
-                variant: 'destructive',
-                title: 'Configuración Incompleta',
-                description: 'Debes seleccionar un alma para el adversario antes de combatir.',
-            });
+        // Player's turn
+        const damage = Math.floor(Math.random() * (personaje.statsDerivadas.ataqueFisicoMax - personaje.statsDerivadas.ataqueFisicoMin + 1)) + personaje.statsDerivadas.ataqueFisicoMin;
+        const newEnemyHp = Math.max(0, activeEnemy.hp - damage);
+        addBattleLog(`${personaje.nombre} ataca e inflige ${damage} de daño.`);
+        
+        setActiveEnemy(e => e ? { ...e, hp: newEnemyHp } : null);
+
+        if (newEnemyHp <= 0) {
+            addBattleLog(`${activeEnemy.name} ha sido derrotado.`);
+            setWinner('player');
             return;
         }
 
+        setIsPlayerTurn(false);
+
+        // Enemy's turn (after a delay)
+        setTimeout(() => {
+            const enemyDamage = 15; // Placeholder
+            addBattleLog(`${activeEnemy.name} contraataca e inflige ${enemyDamage} de daño.`);
+            updateCharacter(p => {
+                p.statsDerivadas.hpActual = Math.max(0, p.statsDerivadas.hpActual - enemyDamage);
+                return p;
+            });
+
+            if (personaje.statsDerivadas.hpActual - enemyDamage <= 0) {
+                addBattleLog(`${personaje.nombre} ha sido derrotado.`);
+                setWinner('enemy');
+                return;
+            }
+
+            setIsPlayerTurn(true);
+        }, 1500);
+
+    }, [personaje, activeEnemy, isPlayerTurn, addBattleLog, updateCharacter]);
+
+    const handleStartBattle = useCallback(() => {
+        if (!personaje || !activeEnemy || activeEnemy.id === MONSTER_MANNEQUIN.id) {
+            notify({ variant: 'destructive', title: 'Configuración Incompleta', description: 'Debes seleccionar un alma para el adversario antes de combatir.' });
+            return;
+        }
         updateCharacter(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
             p_copy.statsDerivadas.hpActual = p_copy.statsDerivadas.hpMax || 0;
@@ -445,12 +454,8 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         setCurrentView('battle');
     }, [personaje, activeEnemy, updateCharacter, notify]);
 
-    const handlePlayerAttack = useCallback(() => { addBattleLog("El jugador ataca!") }, [addBattleLog]);
-    const handlePlayerSkill = useCallback((skill: Habilidad) => { addBattleLog(`El jugador usa ${skill.nombre}!`) }, [addBattleLog]);
-    const handleRestartBattle = useCallback(() => { notify({title: "Batalla Reiniciada"})}, [notify]);
     const handleReturnToHub = useCallback(() => setCurrentView('battle-simulation'), []);
     
-
     if (isLoading || !personaje) {
         return (
             <div className="flex min-h-screen flex-col items-center justify-center">

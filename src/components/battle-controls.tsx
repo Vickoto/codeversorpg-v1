@@ -23,7 +23,8 @@ const PlayerStatus = ({ player }: { player: Personaje }) => {
     );
 };
 
-const EnemyStatus = ({ enemy }: { enemy: Enemy }) => {
+const EnemyStatus = ({ enemy }: { enemy: Enemy | null }) => {
+    if (!enemy) return null;
     const hpPercentage = (enemy.hp / enemy.maxHp) * 100;
     return (
         <div>
@@ -41,11 +42,12 @@ const EnemyStatus = ({ enemy }: { enemy: Enemy }) => {
 
 type BattleControlsProps = {
     player: Personaje;
-    enemy: Enemy;
+    enemy: Enemy | null;
     onAttack: () => void;
+    isPlayerTurn: boolean;
 };
 
-export function BattleControls({ player, enemy, onAttack }: BattleControlsProps) {
+export function BattleControls({ player, enemy, onAttack, isPlayerTurn }: BattleControlsProps) {
 
     return (
         <Card className="bg-black/40 backdrop-blur-md border-white/10">
@@ -62,10 +64,10 @@ export function BattleControls({ player, enemy, onAttack }: BattleControlsProps)
                        <EnemyStatus enemy={enemy}/>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                         <Button onClick={onAttack} className="h-full">
+                         <Button onClick={onAttack} className="h-full" disabled={!isPlayerTurn}>
                             <Swords className="mr-2"/> Atacar
                         </Button>
-                         <Button variant="secondary" className="h-full">
+                         <Button variant="secondary" className="h-full" disabled={!isPlayerTurn}>
                             <Zap className="mr-2"/> Habilidades
                         </Button>
                          <Button variant="secondary" className="h-full" disabled>
