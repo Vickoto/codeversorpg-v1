@@ -60,7 +60,6 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
         }
     }
     
-    // --- LÓGICA DE BONOS PASIVOS CORREGIDA (v3.0) ---
     if (newPersonaje.habilidadesAprendidas && Array.isArray(newPersonaje.habilidadesAprendidas)) {
         const passiveSkills = newPersonaje.habilidadesAprendidas.filter((learned: HabilidadAprendida) => {
             const skillDef = ALL_SKILLS_MAP[learned.habilidadId];
