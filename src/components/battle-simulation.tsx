@@ -334,11 +334,13 @@ export function BattleSimulation({
                 onLearnSkill={onLearnSkill} 
                 onUpgradeSkill={onUpgradeSkill}
                 onDowngradeSkill={onDowngradeSkill}
-                onForgetSkill={onForgetSkill}
                 onEquipSkill={onEquipSkill}
+                onForgetSkill={onForgetSkill}
                 onUnequipSkill={onUnequipSkill}
                 onViewChange={() => {}} // No-op, ya estamos en la vista correcta
             />
         </div>
     );
 }
+
+    

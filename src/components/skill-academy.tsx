@@ -491,3 +491,5 @@ export function SkillAcademy({ personaje, equipmentBonuses, onClassChange, onLea
         </TooltipProvider>
     );
 }
+
+    
