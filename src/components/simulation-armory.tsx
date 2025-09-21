@@ -6,7 +6,6 @@ import type { Personaje, EquipmentItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { ALL_CLASS_SETS } from '@/lib/data/items/equipment/sets';
 import { ScrollArea } from './ui/scroll-area';
 import { Shield, Hammer, CircleOff, Gift, Backpack, Package } from 'lucide-react';
 import { Separator } from './ui/separator';
@@ -81,9 +80,10 @@ export function SimulationArmory({ personaje, onEquipItem, onUnequipItem, onChea
                         <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Package /> Equipo Equipado</h3>
                         <ScrollArea className="h-72 pr-4 border bg-secondary/20 rounded-md p-2">
                            <div className="space-y-2">
-                                {Object.entries(personaje.equipo).map(([slot, item]) => (
-                                    <EquipmentSlotView key={slot} slot={slot} item={item} onUnequip={onUnequipItem} />
-                                ))}
+                                {Object.entries(personaje.equipo).map(([slot, item]) => {
+                                    if(slot === 'codex') return null; // No mostrar el codex aquí
+                                    return <EquipmentSlotView key={slot} slot={slot} item={item} onUnequip={onUnequipItem} />
+                                })}
                            </div>
                         </ScrollArea>
                     </div>
@@ -92,3 +92,4 @@ export function SimulationArmory({ personaje, onEquipItem, onUnequipItem, onChea
         </Card>
     )
 }
+

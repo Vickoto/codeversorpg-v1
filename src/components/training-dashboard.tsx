@@ -442,3 +442,4 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
     );
 }
     
+
