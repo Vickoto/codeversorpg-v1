@@ -5,11 +5,14 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Swords, BookOpen, Check, UserCheck, PlusCircle, RotateCcw, Save, Download } from 'lucide-react';
 import { Button } from './ui/button';
-import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida } from '@/lib/types';
+import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, AttributeBuildPreset } from '@/lib/types';
 import { PlayerStatusCard } from './player-status-card';
 import { Separator } from './ui/separator';
 import { SkillAcademy } from './skill-academy';
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './ui/tooltip';
+import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
+import Image from 'next/image';
+import { Progress } from './ui/progress';
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
     'fuerza', 'agilidad', 'destreza', 'inteligencia', 'vitalidad', 'constitucion', 'suerte'
@@ -25,7 +28,7 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
     return (
         <Card className='bg-secondary/30'>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><UserCheck /> Atributos</CardTitle>
+                <CardTitle>Atributos Primarios</CardTitle>
                 <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center pt-2 gap-2'>
                     <CardDescription>Puntos: {personaje.puntosDisponibles}</CardDescription>
                     <TooltipProvider>
@@ -69,6 +72,59 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
             </CardContent>
         </Card>
     );
+}
+
+function SavedBuildsViewer({ builds }: { builds: { [claseId: string]: AttributeBuildPreset } }) {
+    const savedBuildsArray = Object.entries(builds);
+    return (
+        <Card className='bg-secondary/30'>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Save/> Builds Guardadas (Sim)</CardTitle>
+                 <CardDescription>Configuraciones de atributos guardadas para cada clase durante esta sesión.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 <div className="h-48 space-y-2">
+                    {savedBuildsArray.length > 0 ? (
+                        savedBuildsArray.map(([claseId, build]) => (
+                            <div key={claseId} className="mb-2 p-2 rounded-md bg-background/30">
+                                <h4 className="font-bold text-primary">{build.nombre}</h4>
+                            </div>
+                        ))
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center pt-8">No tienes builds guardadas.</p>
+                    )}
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
+
+function EnemyStatusCard({ enemy }: { enemy: typeof INFERNAL_DRAGON_DUMMY }) {
+    const hpPercentage = (enemy.hp / enemy.maxHp) * 100;
+    return (
+         <Card className="bg-secondary/30 h-full flex flex-col justify-center">
+            <CardContent className="p-4 flex flex-col items-center gap-4">
+                <Image
+                    src={enemy.avatarUrl}
+                    alt={enemy.name}
+                    width={100}
+                    height={100}
+                    className="rounded-full border-2 border-destructive"
+                    data-ai-hint={enemy.imageHint}
+                />
+                <div className="flex-grow space-y-2 w-full text-center">
+                    <h3 className="text-2xl font-bold text-destructive">{enemy.name}</h3>
+                    <div>
+                        <div className="flex justify-between font-mono text-lg mb-1">
+                            <span>HP</span>
+                            <span>{Math.ceil(enemy.hp)}/{enemy.maxHp}</span>
+                        </div>
+                        <Progress value={hpPercentage} className="h-4 [&>div]:bg-destructive" />
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    )
 }
 
 export function BattleSimulation({ 
@@ -122,15 +178,15 @@ export function BattleSimulation({
                                 Un crisol para probar la sinergia entre almas y acero.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="h-96 flex items-center justify-between p-6 gap-6">
+                        <CardContent className="h-[400px] flex items-center justify-between p-6 gap-6">
                             <div className="w-1/3">
                                 <PlayerStatusCard personaje={personaje} />
                             </div>
 
                             <p className="text-muted-foreground text-4xl font-bold">VS</p>
 
-                            <div className="w-1/3 h-full flex items-center justify-center border-2 border-dashed border-destructive/50 rounded-lg">
-                                <p className="text-muted-foreground">Oponente...</p>
+                            <div className="w-1/3">
+                                <EnemyStatusCard enemy={INFERNAL_DRAGON_DUMMY} />
                             </div>
 
                         </CardContent>
