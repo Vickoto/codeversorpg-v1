@@ -302,7 +302,6 @@ export function TrainingDashboard() {
     const handleFlee = () => {
         notify({ title: 'Retirada Táctica', description: 'Has vuelto a la sala de guerra.' });
         setView('builder');
-        // No reseteamos el enemigo para poder volver a luchar contra él.
     };
 
     const handlePlayerAttack = useCallback((skillId?: string) => {
@@ -386,7 +385,7 @@ export function TrainingDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Panel del Héroe */}
                 <div className="lg:col-span-8">
-                     <HeroMannequinPanel {...{ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem: handleEquipItem, onUnequipItem: handleUnequipItem, onCheatGiveSet: handleCheatGiveSet }} />
+                     <HeroMannequinPanel {...{ personaje, onClassChange: handleClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem: handleEquipItem, onUnequipItem: handleUnequipItem, onCheatGiveSet: handleCheatGiveSet }} />
                 </div>
 
                 {/* Panel del Adversario y Batalla */}
