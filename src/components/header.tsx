@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/menubar"
 import { useAuth } from './auth-provider';
 import { getFirebaseInstances } from '@/lib/firebase';
-import { Bot, BookOpen, LogOut, Shield, Swords, Gamepad2, Settings, UserCircle, Home, LayoutDashboard, Backpack } from 'lucide-react';
+import { Bot, BookOpen, LogOut, Shield, Swords, Gamepad2, Settings, UserCircle, Home, LayoutDashboard, Backpack, Map } from 'lucide-react';
 import Image from 'next/image';
 import { CharacterStats } from './character-stats';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
@@ -75,15 +75,12 @@ export function Header({ personaje, onNameChange, onApodoChange, onAvatarChange,
                 <MenubarMenu>
                     <MenubarTrigger className="p-2"><Home/></MenubarTrigger>
                     <MenubarContent>
-                        <Link href="/hub">
+                        <Link href="/">
                             <MenubarItem><LayoutDashboard className="mr-2"/>Hub de Aventura</MenubarItem>
                         </Link>
                          <Link href="/">
                             <MenubarItem><Map className="mr-2"/>Mapa del Mundo</MenubarItem>
                         </Link>
-                         <Link href="/training">
-                            <MenubarItem><Bot className="mr-2"/>Reino de Simulación</MenubarItem>
-                         </Link>
                     </MenubarContent>
                 </MenubarMenu>
 
