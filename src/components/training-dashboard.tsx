@@ -14,6 +14,7 @@ import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
 
 import { NOVICE_TEST_BLUEPRINT } from '@/lib/data/test/personajes/novice_test';
+import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
 import { WARRIOR_SOUL } from '@/lib/data/test/personajes/warrior_soul';
 import { MAGE_SOUL } from '@/lib/data/test/personajes/mage_soul';
 import { PRIEST_SOUL } from '@/lib/data/test/personajes/priest_soul';
@@ -36,7 +37,7 @@ import { BattleSimulation } from './battle-simulation';
 
 
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
-    [CODEX_NOVATO_PRUEBA.id]: NOVICE_TEST_BLUEPRINT,
+    [CODEX_NOVATO_PRUEBA.id]: NOVICE_SOUL,
     [CODEX_MAGO_PRUEBA.id]: MAGE_SOUL,
     [CODEX_GUERRERO_PRUEBA.id]: WARRIOR_SOUL,
     [CODEX_SACERDOTE_PRUEBA.id]: PRIEST_SOUL,

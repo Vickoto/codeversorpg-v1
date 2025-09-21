@@ -5,6 +5,7 @@
 import type { Personaje } from '@/lib/types';
 import { INVENTARIO_PRUEBA_INICIAL } from '../inventario_test';
 import { recalculateStats } from '@/lib/stats';
+import { CODEX_NOVATO_PRUEBA } from '../codex_test';
 
 const baseAttributes = {
     fuerza: 1, agilidad: 1, destreza: 1, inteligencia: 1,

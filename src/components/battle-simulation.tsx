@@ -5,9 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Swords, BookOpen, Check } from 'lucide-react';
 import { ALL_TEST_CODEX } from '@/lib/data/test/codex_test';
 import { Button } from './ui/button';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import type { Personaje, EquipmentItem } from '@/lib/types';
-import { NOVICE_TEST_BLUEPRINT } from '@/lib/data/test/personajes/novice_test';
+import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
+import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
 import { WARRIOR_SOUL } from '@/lib/data/test/personajes/warrior_soul';
 import { MAGE_SOUL } from '@/lib/data/test/personajes/mage_soul';
 import { PRIEST_SOUL } from '@/lib/data/test/personajes/priest_soul';
@@ -20,7 +21,7 @@ import { useNotification } from '@/hooks/useNotification';
 
 
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
-    [CODEX_NOVATO_PRUEBA.id]: NOVICE_TEST_BLUEPRINT,
+    [CODEX_NOVATO_PRUEBA.id]: NOVICE_SOUL,
     [CODEX_MAGO_PRUEBA.id]: MAGE_SOUL,
     [CODEX_GUERRERO_PRUEBA.id]: WARRIOR_SOUL,
     [CODEX_SACERDOTE_PRUEBA.id]: PRIEST_SOUL,
@@ -30,23 +31,39 @@ const SOUL_MAP: Record<string, Partial<Personaje>> = {
 
 
 export function BattleSimulation() {
-    const [personaje, setPersonaje] = useState<Personaje>(() => JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT)));
+    const [personaje, setPersonaje] = useState<Personaje>(() => JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT)));
     const { notify } = useNotification();
 
-    const handleSoulChange = useCallback((soulCodex: EquipmentItem) => {
+    useEffect(() => {
+        // Al montar, poseemos el maniquí con el alma de novato por defecto
+        handleSoulChange(CODEX_NOVATO_PRUEBA, true);
+    }, []);
+
+
+    const handleSoulChange = useCallback((soulCodex: EquipmentItem, isInitial = false) => {
         const soulToPossess = SOUL_MAP[soulCodex.id];
         if (!soulToPossess) return;
 
         setPersonaje(p => {
-            let newCharacterBase = { ...p, ...soulToPossess, equipo: { ...p.equipo, codex: soulCodex } };
+            const baseMannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
+            let newCharacterBase = { ...baseMannequin, ...soulToPossess, equipo: { ...baseMannequin.equipo, codex: soulCodex } };
+            
             const { stats } = recalculateStats(newCharacterBase as Personaje);
             newCharacterBase.statsDerivadas = stats;
             newCharacterBase.statsDerivadas.hpActual = stats.hpMax;
-            notify({ title: `Alma Canalizada: ${newCharacterBase.clase}` });
+
+            if (!isInitial) {
+                notify({ title: `Alma Canalizada: ${newCharacterBase.clase}` });
+            }
+            
             return newCharacterBase as Personaje;
         });
 
     }, [notify]);
+
+    if (!personaje || personaje.clase === 'Sin Alma') {
+        return null; // O un loader, para evitar renderizar el estado base del maniquí
+    }
 
     return (
         <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
