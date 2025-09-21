@@ -1,7 +1,7 @@
 
 /**
- * @fileOverview Orquestador de Simulación 11.0: El Crisol Unificado.
- * Ahora gestiona también la nueva vista de simulación de batalla.
+ * @fileOverview Orquestador de Simulación 13.0: El Crisol Unificado y Coherente.
+ * Lógica de batalla centralizada.
  */
 
 'use client';
@@ -33,7 +33,8 @@ import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
 import { SkillAcademy } from './skill-academy';
-import { BattleSimulation } from './battle-simulation';
+import { AdvancedBattleArena } from './advanced-battle-arena';
+import { BattleArena } from './battle-arena';
 
 
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
@@ -51,19 +52,25 @@ const ALL_SKILLS_MAP = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE
 }, {} as Record<string, Habilidad>);
 
 
-type View = 'class-builder' | 'skill-academy' | 'battle-simulation';
+type View = 'class-builder' | 'skill-academy' | 'arena' | 'battle';
 
 type TrainingDashboardProps = {
     view?: View;
 }
 
-export function TrainingDashboard({ view = 'class-builder' }: TrainingDashboardProps) {
+export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashboardProps) {
     const { user } = useAuth();
     const { notify } = useNotification();
     
-    const [currentView, setCurrentView] = useState<View>(view);
+    const [currentView, setCurrentView] = useState<View>(initialView);
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+
+    const [activeEnemy, setActiveEnemy] = useState<Enemy | null>(null);
+    const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
+    const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
+    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
+
     
     useEffect(() => {
         if (user) {
@@ -82,8 +89,12 @@ export function TrainingDashboard({ view = 'class-builder' }: TrainingDashboardP
 
         updateCharacter(p => {
             const buildsGuardadas = p.buildsGuardadas;
-            const newCharacterBase = { ...p, ...soulToPossess, equipo: { ...p.equipo, codex: soulCodex } };
-            newCharacterBase.buildsGuardadas = buildsGuardadas;
+            let newCharacterBase: Partial<Personaje> = {
+                ...p,
+                ...soulToPossess,
+                equipo: { ...p.equipo, codex: soulCodex },
+                buildsGuardadas: buildsGuardadas,
+            };
             const { stats } = recalculateStats(newCharacterBase as Personaje);
             newCharacterBase.statsDerivadas = stats;
             notify({ title: `Alma Canalizada: ${newCharacterBase.clase}` });
@@ -138,9 +149,11 @@ export function TrainingDashboard({ view = 'class-builder' }: TrainingDashboardP
                 notify({ variant: 'destructive', title: 'Sin Build Guardada', description: 'No hay una build guardada para esta clase.' });
                 return p;
             }
-            const totalPointsInBuild = Object.values(savedBuild.puntos).reduce((sum, val) => sum + val, 0);
+            
             const soul = SOUL_MAP[p.equipo.codex!.id];
             if (!soul || !soul.atributos) return p;
+
+            const totalPointsInBuild = Object.values(savedBuild.puntos).reduce((sum, val) => sum + val, 0);
             const basePoints = Object.values(soul.atributos).reduce((sum, val) => sum + val, 0);
             const requiredPoints = totalPointsInBuild - basePoints;
             const currentTotalPoints = Object.values(p.atributos).reduce((sum, val) => sum + val, 0);
@@ -159,7 +172,6 @@ export function TrainingDashboard({ view = 'class-builder' }: TrainingDashboardP
             return p;
         });
     }, [updateCharacter, notify]);
-
     const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {
         updateCharacter(p => {
             p.habilidadesAprendidas.push({ habilidadId: skill.id, nivelMaestria: 1 });
@@ -191,7 +203,6 @@ export function TrainingDashboard({ view = 'class-builder' }: TrainingDashboardP
             return p;
         });
     }, [updateCharacter, notify]);
-
     const handleDowngradeSkill = useCallback((skillId: string) => {
         updateCharacter(p => {
             const skillInfo = ALL_SKILLS_MAP[skillId];
@@ -231,7 +242,6 @@ export function TrainingDashboard({ view = 'class-builder' }: TrainingDashboardP
             return p;
          });
     }, [updateCharacter, notify]);
-
     const handleEquipSkill = useCallback((skillToEquip: HabilidadAprendida, slot: number) => {
         updateCharacter(p => {
             p.habilidadesEquipadas = p.habilidadesEquipadas.map(s => s?.habilidadId === skillToEquip.habilidadId ? null : s);
@@ -252,6 +262,30 @@ export function TrainingDashboard({ view = 'class-builder' }: TrainingDashboardP
         });
     }, [updateCharacter, notify]);
 
+    const addBattleLog = useCallback((message: string) => {
+        setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
+    }, []);
+
+    const handleStartBattle = useCallback((enemy: Enemy) => {
+        updateCharacter(p => {
+            p.statsDerivadas.hpActual = p.statsDerivadas.hpMax;
+            p.statsDerivadas.manaActual = p.statsDerivadas.manaMax;
+            p.statsDerivadas.energiaActual = p.statsDerivadas.energiaMax;
+            return p;
+        })
+        setActiveEnemy({ ...enemy, hp: enemy.maxHp });
+        setBattleLog([{ id: crypto.randomUUID(), message: `¡Comienza la batalla contra ${enemy.name}!` }]);
+        setWinner(null);
+        setIsPlayerTurn(true);
+        setCurrentView('battle');
+    }, [updateCharacter]);
+
+    const handlePlayerAttack = useCallback(() => { addBattleLog("El jugador ataca!") }, [addBattleLog]);
+    const handlePlayerSkill = useCallback((skill: Habilidad) => { addBattleLog(`El jugador usa ${skill.nombre}!`) }, [addBattleLog]);
+    const handleRestartBattle = useCallback(() => { notify({title: "Batalla Reiniciada"})}, [notify]);
+    const handleReturnToHub = useCallback(() => setCurrentView('arena'), []);
+    
+
     if (isLoading || !personaje) {
         return (
             <div className="flex min-h-screen flex-col items-center justify-center">
@@ -267,8 +301,23 @@ export function TrainingDashboard({ view = 'class-builder' }: TrainingDashboardP
                  return <ClassBuilder personaje={personaje} onClassChange={handleClassChange} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} onViewChange={setCurrentView}/>;
             case 'skill-academy':
                 return <SkillAcademy personaje={personaje} onClassChange={handleClassChange} onLearnSkill={handleLearnSkill} onUpgradeSkill={handleUpgradeSkill} onForgetSkill={handleForgetSkill} onDowngradeSkill={handleDowngradeSkill} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} onViewChange={setCurrentView}/>
-            case 'battle-simulation':
-                return <BattleSimulation />;
+            case 'arena':
+                return <AdvancedBattleArena personaje={personaje} onStartBattle={handleStartBattle} onViewChange={setCurrentView} />;
+             case 'battle':
+                return <BattleArena 
+                    personaje={personaje}
+                    enemy={activeEnemy}
+                    battleLog={battleLog}
+                    winner={winner}
+                    isPlayerTurn={isPlayerTurn}
+                    isBossBattle={activeEnemy?.enemyType === 'Jefe de Capítulo'}
+                    handlePlayerAttack={handlePlayerAttack}
+                    handlePlayerSkill={handlePlayerSkill}
+                    handlePlayerDefend={() => {}}
+                    handleUseItemInBattle={() => {}}
+                    handleRestartBattle={handleRestartBattle}
+                    onReturnToHub={handleReturnToHub}
+                />;
             default:
                 return (
                     <div className="text-center">

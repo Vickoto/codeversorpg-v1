@@ -31,7 +31,7 @@ const SOUL_MAP: Record<string, Partial<Personaje>> = {
 
 
 export function BattleSimulation() {
-    const [personaje, setPersonaje] = useState<Personaje>(() => JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT)));
+    const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const { notify } = useNotification();
 
     useEffect(() => {
@@ -45,8 +45,19 @@ export function BattleSimulation() {
         if (!soulToPossess) return;
 
         setPersonaje(p => {
-            const baseMannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
-            let newCharacterBase = { ...baseMannequin, ...soulToPossess, equipo: { ...baseMannequin.equipo, codex: soulCodex } };
+             // El alma es la base, el maniquí solo provee el ID y el inventario de códices.
+            const newCharacterBase: Partial<Personaje> = {
+                ...JSON.parse(JSON.stringify(soulToPossess)),
+                userId: MANNEQUIN_BLUEPRINT.userId,
+                nombre: MANNEQUIN_BLUEPRINT.nombre,
+                apodo: MANNEQUIN_BLUEPRINT.apodo,
+                inventario: p?.inventario || MANNEQUIN_BLUEPRINT.inventario, // Conservar inventario entre cambios
+                equipo: { // Resetear equipo pero mantener el nuevo códex
+                    ...MANNEQUIN_BLUEPRINT.equipo,
+                    codex: soulCodex,
+                },
+                buildsGuardadas: p?.buildsGuardadas || {}, // Conservar builds guardadas
+            };
             
             const { stats } = recalculateStats(newCharacterBase as Personaje);
             newCharacterBase.statsDerivadas = stats;
@@ -61,8 +72,8 @@ export function BattleSimulation() {
 
     }, [notify]);
 
-    if (!personaje || personaje.clase === 'Sin Alma') {
-        return null; // O un loader, para evitar renderizar el estado base del maniquí
+    if (!personaje) {
+        return null; 
     }
 
     return (
