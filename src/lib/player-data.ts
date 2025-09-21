@@ -26,7 +26,7 @@ export const getCleanInitialPersonaje = (userId: string, displayName: string | n
       evasion: 5 + Math.floor(baseStats.agilidad * 0.25),
       velocidadAtaque: 1.0,
       probCritico: 5 + Math.floor(baseStats.destreza * 0.3),
-      dañoCritico: 150,
+      dañoCritico: 150, // Porcentaje, ej: 150
       pasos: 1,
       resistenciaVeneno: 0,
       resistenciaParalisis: 0,
@@ -66,7 +66,7 @@ export const getCleanInitialPersonaje = (userId: string, displayName: string | n
       otro: [initialBunkerItem],
     },
     habilidadesAprendidas: [],
-    habilidadesEquipadas: [],
+    habilidadesEquipadas: [null, null, null, null, null],
     habilidadesPasivasEquipadas: [],
     logros: [],
     buildsGuardadas: {},
@@ -81,6 +81,30 @@ export const getCleanInitialPersonaje = (userId: string, displayName: string | n
   };
 };
 
+// --- Función de Saneamiento ---
+const sanitizePersonajeData = (data: Partial<Personaje>): Personaje => {
+    const clean = getCleanInitialPersonaje(data.userId || 'error', data.nombre || 'Error');
+    const sanitized = { ...clean, ...data };
+
+    // Asegura que las propiedades de array existan
+    if (!sanitized.habilidadesAprendidas) sanitized.habilidadesAprendidas = [];
+    if (!sanitized.habilidadesEquipadas) sanitized.habilidadesEquipadas = [null, null, null, null, null];
+    if (!sanitized.habilidadesPasivasEquipadas) sanitized.habilidadesPasivasEquipadas = [];
+    if (!sanitized.logros) sanitized.logros = [];
+    if (!sanitized.buildsGuardadas) sanitized.buildsGuardadas = {};
+    if (!sanitized.inventario) sanitized.inventario = { consumibles: [], materiales: [], objetosClave: [], equipamiento: [], otro: [] };
+    
+    // Asegura que las sub-propiedades del inventario existan
+    if (!sanitized.inventario.consumibles) sanitized.inventario.consumibles = [];
+    if (!sanitized.inventario.materiales) sanitized.inventario.materiales = [];
+    if (!sanitized.inventario.objetosClave) sanitized.inventario.objetosClave = [];
+    if (!sanitized.inventario.equipamiento) sanitized.inventario.equipamiento = [];
+    if (!sanitized.inventario.otro) sanitized.inventario.otro = [];
+
+    return sanitized as Personaje;
+}
+
+
 export function getPlayerData(
     userId: string,
     callback: (data: Personaje | null) => void,
@@ -91,7 +115,9 @@ export function getPlayerData(
 
     const unsubscribe = onSnapshot(playerDocRef, (docSnap) => {
         if (docSnap.exists()) {
-            callback(docSnap.data() as Personaje);
+            // Sanea los datos cargados para asegurar que todas las propiedades nuevas existan
+            const sanitizedData = sanitizePersonajeData(docSnap.data() as Partial<Personaje>);
+            callback(sanitizedData);
         } else {
             onNotExists();
         }

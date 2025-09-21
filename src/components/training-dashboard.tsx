@@ -89,7 +89,15 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
 
     
     const updateCharacter = useCallback((updater: (p: Personaje) => Personaje) => {
-        setPersonaje(p => p ? updater(JSON.parse(JSON.stringify(p))) : null);
+        setPersonaje(p => {
+            if (!p) return null;
+            let p_copy = JSON.parse(JSON.stringify(p));
+
+            // Guardia de seguridad para datos corruptos o antiguos
+            if (!p_copy.habilidadesPasivasEquipadas) p_copy.habilidadesPasivasEquipadas = [];
+            
+            return updater(p_copy);
+        });
     }, []);
     
     const equipmentBonuses = useMemo(() => {
@@ -114,6 +122,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                     codex: CODEX_NOVATO_PRUEBA,
                 },
                 buildsGuardadas: {},
+                habilidadesPasivasEquipadas: [],
             };
 
             const { stats } = recalculateStats(newCharacterBase as Personaje);

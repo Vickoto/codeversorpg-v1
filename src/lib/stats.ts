@@ -60,25 +60,26 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
         }
     }
     
-    // --- NUEVA LÓGICA DE BONOS PASIVOS ---
-    for (const passive of newPersonaje.habilidadesPasivasEquipadas) {
-        if (!passive) continue;
-        const skillDef = ALL_SKILLS_MAP[passive.habilidadId];
-        if (!skillDef || !skillDef.escalaCon || skillDef.escalaCon.length === 0) continue;
-        
-        const masterIndex = passive.nivelMaestria - 1;
-        const skillValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
+    // --- LÓGICA DE BONOS PASIVOS CON GUARDIA DE SEGURIDAD ---
+    if (newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
+        for (const passive of newPersonaje.habilidadesPasivasEquipadas) {
+            if (!passive) continue;
+            const skillDef = ALL_SKILLS_MAP[passive.habilidadId];
+            if (!skillDef || !skillDef.escalaCon || skillDef.escalaCon.length === 0) continue;
+            
+            const masterIndex = passive.nivelMaestria - 1;
+            const skillValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
 
-        if (typeof skillValue !== 'number') continue;
-        
-        for (const escala of skillDef.escalaCon) {
-            const attrKey = escala.atributo as keyof EquipmentBonuses;
-            if (attrKey in bonuses) {
-                 bonuses[attrKey] += skillValue;
+            if (typeof skillValue !== 'number') continue;
+            
+            for (const escala of skillDef.escalaCon) {
+                const attrKey = escala.atributo as keyof EquipmentBonuses;
+                if (attrKey in bonuses) {
+                     bonuses[attrKey] += skillValue;
+                }
             }
         }
     }
-    // --- FIN DE LA NUEVA LÓGICA ---
 
 
     const totalAtributos: { [key: string]: number } = {};
