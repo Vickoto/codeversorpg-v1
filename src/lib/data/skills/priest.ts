@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio del Sacerdote (Versión 2.0).
- * Forjado bajo la directiva del Arquitecto, expandido hasta nivel 22 con
- * curación en área, más elecciones duales y un Ultimate de apoyo masivo.
+ * @fileOverview Grimorio del Sacerdote (Versión 2.1).
+ * Calibrado con escalado de atributos correcto.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -12,6 +11,7 @@ export const LUZ_SANADORA: Habilidad = {
     nombre: 'Luz Sanadora',
     descripcion: 'Una ráfaga de luz que restaura una cantidad moderada de HP a un aliado.',
     tipo: 'Curación',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
     objetivo: 'Aliado',
     clase: 'priest',
     nivelRequerido: 1,
@@ -28,6 +28,7 @@ export const FE_INQUEBRANTABLE: Habilidad = {
     nombre: 'Fe Inquebrantable',
     descripcion: 'Tu devoción te protege. Aumenta tu Defensa Mágica permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'defensaMagica', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'priest',
     nivelRequerido: 1,
@@ -44,6 +45,7 @@ export const CASTIGO_DIVINO: Habilidad = {
     nombre: 'Castigo Divino',
     descripcion: 'Golpea a un enemigo con energía sagrada, infligiendo daño mágico.',
     tipo: 'Daño Mágico',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.2 }],
     objetivo: 'Enemigo',
     clase: 'priest',
     nivelRequerido: 3,
@@ -76,6 +78,7 @@ export const REGENERACION: Habilidad = {
     nombre: 'Regeneración',
     descripcion: 'Bendice a un aliado, restaurando una pequeña cantidad de HP durante 3 turnos.',
     tipo: 'Curación',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 0.5 }],
     objetivo: 'Aliado',
     clase: 'priest',
     nivelRequerido: 5,
@@ -108,6 +111,7 @@ export const CIRCULO_DE_SANACION: Habilidad = {
     nombre: 'Círculo de Sanación',
     descripcion: 'Emite una onda de energía divina que cura a todos los aliados cercanos.',
     tipo: 'Curación',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.0 }],
     objetivo: 'Todos los Aliados',
     clase: 'priest',
     nivelRequerido: 8,
@@ -158,6 +162,7 @@ export const PALABRA_SAGRADA_DOLOR: Habilidad = {
     nombre: 'Palabra Sagrada: Dolor',
     descripcion: 'Una palabra de castigo que inflige daño sagrado a un enemigo durante varios turnos.',
     tipo: 'Daño Mágico',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 0.8 }],
     objetivo: 'Enemigo',
     clase: 'priest',
     nivelRequerido: 12,
@@ -174,6 +179,7 @@ export const ESPIRITU_GUARDIAN: Habilidad = {
     nombre: 'Espíritu Guardián',
     descripcion: 'Un espíritu benevolente te protege, aumentando tu Vitalidad permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'vitalidad', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'priest',
     nivelRequerido: 12,
@@ -190,6 +196,7 @@ export const ESCUDO_SAGRADO: Habilidad = {
     nombre: 'Escudo Sagrado',
     descripcion: 'Crea un escudo en un aliado que absorbe una cantidad de daño antes de romperse.',
     tipo: 'Buff',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }, { atributo: 'vitalidad', modificador: 1.0 }],
     objetivo: 'Aliado',
     clase: 'priest',
     nivelRequerido: 15,
@@ -222,6 +229,7 @@ export const NOVA_SAGRADA: Habilidad = {
     nombre: 'Nova Sagrada',
     descripcion: 'Una explosión de luz que daña a todos los enemigos y cura a todos los aliados cercanos.',
     tipo: 'Daño Mágico', // La parte ofensiva
+    escalaCon: [{ atributo: 'inteligencia', modificador: 0.9 }],
     objetivo: 'Todos los Enemigos', // Y cura a 'Todos los Aliados'
     clase: 'priest',
     nivelRequerido: 18,
@@ -271,6 +279,7 @@ export const ORACION_DESESPERADA: Habilidad = {
     nombre: 'Oración Desesperada',
     descripcion: 'Una curación masiva e instantánea sobre ti mismo, pero que te deja sin maná.',
     tipo: 'Curación',
+    escalaCon: [{ atributo: 'hpMax', modificador: 0.5 }], // Cura un % de la vida máxima
     objetivo: 'Propio',
     clase: 'priest',
     nivelRequerido: 22,

@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio del Asesino (Versión 2.0).
- * Expandido para incluir una progresión completa hasta nivel 22, con
- * más elecciones duales y un segundo Ultimate.
+ * @fileOverview Grimorio del Asesino (Versión 2.1).
+ * Calibrado con escalado de atributos correcto.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -13,6 +12,7 @@ export const ATAQUE_FURTIVO: Habilidad = {
     descripcion: 'Un ataque sorpresa que inflige daño masivo si se usa en el primer turno de combate.',
     costeEnergia: 25,
     tipo: 'Daño Físico',
+    escalaCon: [{ atributo: 'agilidad', modificador: 1.2 }, { atributo: 'fuerza', modificador: 0.5 }],
     objetivo: 'Enemigo',
     clase: 'assassin',
     nivelRequerido: 1,
@@ -45,6 +45,7 @@ export const DAGA_VELOZ: Habilidad = {
     descripcion: 'Un ataque de bajo daño pero con muy alta prioridad de turno.',
     costeEnergia: 10,
     tipo: 'Daño Físico',
+    escalaCon: [{ atributo: 'agilidad', modificador: 0.8 }],
     objetivo: 'Enemigo',
     clase: 'assassin',
     nivelRequerido: 3,
@@ -78,6 +79,7 @@ export const CUCHILLO_ENVENENADO: Habilidad = {
     descripcion: 'Aplica un veneno de larga duración que inflige daño por turno.',
     costeEnergia: 15,
     tipo: 'Daño Físico',
+    escalaCon: [{ atributo: 'destreza', modificador: 0.5 }],
     objetivo: 'Enemigo',
     clase: 'assassin',
     nivelRequerido: 5,
@@ -142,6 +144,7 @@ export const GOLPE_MORTAL: Habilidad = {
     nombre: 'Golpe Mortal',
     descripcion: 'Inflige un daño masivo si la vida del enemigo está por debajo del 20%.',
     tipo: 'Ultimate',
+    escalaCon: [{ atributo: 'fuerza', modificador: 2.0 }, { atributo: 'agilidad', modificador: 1.5 }],
     objetivo: 'Enemigo',
     clase: 'assassin',
     reutilizacionEnTurnos: 4,
@@ -160,6 +163,7 @@ export const EVISCERAR: Habilidad = {
     descripcion: 'Un ataque vicioso que inflige más daño si el objetivo está sangrando o envenenado.',
     costeEnergia: 30,
     tipo: 'Daño Físico',
+    escalaCon: [{ atributo: 'fuerza', modificador: 1.0 }, { atributo: 'destreza', modificador: 0.8 }],
     objetivo: 'Enemigo',
     clase: 'assassin',
     nivelRequerido: 12,
@@ -273,6 +277,7 @@ export const RAFAGA_DE_ACERO: Habilidad = {
     descripcion: 'Lanzas una lluvia de dagas que golpea a todos los enemigos.',
     costeEnergia: 50,
     tipo: 'Daño Físico',
+    escalaCon: [{ atributo: 'destreza', modificador: 1.0 }],
     objetivo: 'Todos los Enemigos',
     clase: 'assassin',
     nivelRequerido: 22,

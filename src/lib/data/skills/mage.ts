@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio del Mago (Versión 3.2).
- * Actualizado para incluir coste de maná y hechizos de área.
+ * @fileOverview Grimorio del Mago (Versión 3.3).
+ * Calibrado con escalado de atributos correcto.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -12,6 +12,7 @@ export const CHISPA_DE_MANA: Habilidad = {
     nombre: 'Chispa de Maná',
     descripcion: 'Un proyectil de energía mágica pura. Eficiente y directo.',
     tipo: 'Daño Mágico',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.0 }],
     objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 1,
@@ -28,6 +29,7 @@ export const MENTE_ARCANISTA: Habilidad = {
     nombre: 'Mente de Arcanista',
     descripcion: 'Tu estudio de las artes arcanas expande tu mente. Aumenta tu Inteligencia permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 1,
@@ -46,6 +48,7 @@ export const BOLA_DE_FUEGO: Habilidad = {
     nombre: 'Bola de Fuego',
     descripcion: 'Lanza una esfera de fuego que inflige un gran daño instantáneo.',
     tipo: 'Daño Mágico',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
     objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 3,
@@ -62,6 +65,7 @@ export const RAYO_DE_ESCARCHA: Habilidad = {
     nombre: 'Rayo de Escarcha',
     descripcion: 'Un proyectil helado que inflige daño y puede ralentizar al enemigo.',
     tipo: 'Daño Mágico',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.2 }],
     objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 3,
@@ -80,6 +84,7 @@ export const BARRERA_DE_CRISTAL: Habilidad = {
     nombre: 'Barrera de Cristal',
     descripcion: 'Crea una barrera arcana que aumenta la Defensa Mágica por 3 turnos.',
     tipo: 'Buff',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 0.5 }],
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 5,
@@ -114,6 +119,7 @@ export const DESCARGA_ELECTRICA: Habilidad = {
     nombre: 'Descarga Eléctrica',
     descripcion: 'Un relámpago que salta entre todos los enemigos y puede reducir su Defensa Mágica.',
     tipo: 'Daño Mágico',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.1 }],
     objetivo: 'Todos los Enemigos',
     clase: 'mage',
     nivelRequerido: 8,
@@ -130,6 +136,7 @@ export const CONOCIMIENTO_ANTIGUO: Habilidad = {
     nombre: 'Conocimiento Antiguo',
     descripcion: 'Tu entendimiento del flujo de la magia te permite usarla con mayor eficiencia. Aumenta tu Maná máximo permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'manaMax', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 8,
@@ -148,6 +155,7 @@ export const LLUVIA_DE_METEOROS: Habilidad = {
     nombre: 'Lluvia de Meteoros',
     descripcion: 'Invoca una devastadora lluvia de meteoritos que golpea a todos los enemigos en el campo de batalla.',
     tipo: 'Ultimate',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 2.5 }],
     objetivo: 'Todos los Enemigos',
     clase: 'mage',
     nivelRequerido: 10,
@@ -169,6 +177,7 @@ export const METEORO_DE_FUEGO: Habilidad = {
     descripcion: 'Un trozo de roca ígnea que inflige daño masivo de Fuego a un solo objetivo.',
     tipo: 'Daño Mágico',
     evolucionDe: 'Bola de Fuego',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 2.0 }],
     objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 12,
@@ -186,6 +195,7 @@ export const VENTISCA: Habilidad = {
     descripcion: 'Crea una tormenta de hielo que inflige daño a todos los enemigos y puede congelarlos.',
     tipo: 'Daño Mágico',
     evolucionDe: 'Rayo de Escarcha',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.4 }],
     objetivo: 'Todos los Enemigos',
     clase: 'mage',
     nivelRequerido: 12,
@@ -237,6 +247,7 @@ export const INTELECTO_SUPERIOR: Habilidad = {
     nombre: 'Intelecto Superior',
     descripcion: 'Tu maestría arcana es casi absoluta. Aumenta tu Inteligencia permanentemente en un porcentaje.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 18,
@@ -253,6 +264,7 @@ export const TORMENTA_DE_COMETAS: Habilidad = {
     nombre: 'Tormenta de Cometas',
     descripcion: 'Invoca pequeños cometas helados que golpean aleatoriamente a los enemigos de 2 a 5 veces.',
     tipo: 'Daño Mágico',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 0.7 }],
     objetivo: 'Todos los Enemigos',
     clase: 'mage',
     nivelRequerido: 18,
@@ -271,6 +283,7 @@ export const SINGULARIDAD_NEGRA: Habilidad = {
     nombre: 'Singularidad Negra',
     descripcion: 'Crea un agujero negro que inflige un daño masivo a todos los enemigos y los aturde por 1 turno.',
     tipo: 'Ultimate',
+    escalaCon: [{ atributo: 'inteligencia', modificador: 3.0 }],
     objetivo: 'Todos los Enemigos',
     clase: 'mage',
     nivelRequerido: 20,

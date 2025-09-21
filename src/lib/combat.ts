@@ -28,6 +28,8 @@ export const calculateSkillDamage = (
         const damageValue = habilidad.maestria.efectosPorNivel.valor[maestriaLevel - 1];
         if (typeof damageValue === 'number') {
             baseDamage = damageValue;
+        } else if (typeof damageValue === 'string') {
+            baseDamage = parseInt(damageValue.replace('%', ''), 10) || 0;
         }
     }
 

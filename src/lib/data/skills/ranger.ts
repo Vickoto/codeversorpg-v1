@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio del Guardabosques (Versión 2.0).
- * Expandido para incluir una progresión completa hasta nivel 22, con
- * más elecciones duales y un segundo Ultimate.
+ * @fileOverview Grimorio del Guardabosques (Versión 2.1).
+ * Calibrado con escalado de atributos correcto.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -12,6 +11,7 @@ export const DISPARO_PRECISO: Habilidad = {
     nombre: 'Disparo Preciso',
     descripcion: 'Un ataque con alta probabilidad de crítico.',
     tipo: 'Daño Físico',
+    escalaCon: [{ atributo: 'destreza', modificador: 1.5 }],
     objetivo: 'Enemigo',
     clase: 'ranger',
     nivelRequerido: 1,
@@ -28,6 +28,7 @@ export const INSTINTO_CAZADOR: Habilidad = {
     nombre: 'Instinto de Cazador',
     descripcion: 'Tus sentidos agudizados aumentan tu Destreza permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'destreza', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'ranger',
     nivelRequerido: 1,
@@ -44,6 +45,7 @@ export const TIRO_TRIPLE: Habilidad = {
     nombre: 'Tiro Triple',
     descripcion: 'Lanza 3 flechas rápidas, cada una con un 60% del daño normal.',
     tipo: 'Daño Físico',
+    escalaCon: [{ atributo: 'agilidad', modificador: 0.6 }],
     objetivo: 'Enemigo',
     clase: 'ranger',
     nivelRequerido: 3,
@@ -60,6 +62,7 @@ export const MOVIMIENTO_AGIL: Habilidad = {
     nombre: 'Movimiento Ágil',
     descripcion: 'Te mueves con la gracia de un depredador. Aumenta tu Agilidad permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'agilidad', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'ranger',
     nivelRequerido: 3,
@@ -76,6 +79,7 @@ export const TRAMPA_DE_OSOS: Habilidad = {
     nombre: 'Trampa de Osos',
     descripcion: 'Coloca una trampa. Si un enemigo ataca físicamente, queda aturdido por 1 turno y recibe daño.',
     tipo: 'Debuff',
+    escalaCon: [{ atributo: 'destreza', modificador: 0.7 }],
     objetivo: 'Enemigo',
     clase: 'ranger',
     nivelRequerido: 5,
@@ -92,6 +96,7 @@ export const SUPERVIVIENTE: Habilidad = {
     nombre: 'Superviviente',
     descripcion: 'Conoces la naturaleza. Aumenta tu Constitución permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'constitucion', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'ranger',
     nivelRequerido: 5,
@@ -103,7 +108,7 @@ export const SUPERVIVIENTE: Habilidad = {
 };
 
 // --- Elección Nivel 8 ---
-export const FLECHA_VENENOSA: Habilidad = { id: 'skill-ranger-poison-arrow', nombre: 'Flecha Venenosa', descripcion: 'Una flecha que inflige daño en el tiempo.', tipo: 'Daño Físico', objetivo: 'Enemigo', clase: 'ranger', nivelRequerido: 8, costeEnergia: 22, maestria: { nivel: 1, costeMejora: [3,3,4,4,5], efectosPorNivel: { valor: [15,20,25,30,35] }}};
+export const FLECHA_VENENOSA: Habilidad = { id: 'skill-ranger-poison-arrow', nombre: 'Flecha Venenosa', descripcion: 'Una flecha que inflige daño en el tiempo.', tipo: 'Daño Físico', escalaCon: [{ atributo: 'destreza', modificador: 0.4 }], objetivo: 'Enemigo', clase: 'ranger', nivelRequerido: 8, costeEnergia: 22, maestria: { nivel: 1, costeMejora: [3,3,4,4,5], efectosPorNivel: { valor: [15,20,25,30,35] }}};
 export const EXPERTO_EN_VENENOS: Habilidad = { id: 'skill-ranger-passive-poison-expert', nombre: 'Experto en Venenos', descripcion: 'Aumenta la duración y el daño de tus venenos.', tipo: 'Pasiva', objetivo: 'Propio', clase: 'ranger', nivelRequerido: 8, maestria: { nivel: 1, costeMejora: [3,3,4,4,5], efectosPorNivel: { valor: [10,15,20,25,30] }}};
 
 
@@ -113,6 +118,7 @@ export const LLUVIA_DE_FLECHAS: Habilidad = {
     nombre: 'Lluvia de Flechas',
     descripcion: 'Una andanada de flechas que golpea a todos los enemigos.',
     tipo: 'Ultimate',
+    escalaCon: [{ atributo: 'agilidad', modificador: 1.5 }],
     objetivo: 'Todos los Enemigos',
     clase: 'ranger',
     nivelRequerido: 10,
@@ -126,10 +132,10 @@ export const LLUVIA_DE_FLECHAS: Habilidad = {
 
 // --- Elección Nivel 12 ---
 export const OJO_DE_HALCON: Habilidad = { id: 'skill-ranger-hawk-eye', nombre: 'Ojo de Halcón', descripcion: 'Aumenta tu precisión y probabilidad de crítico por 3 turnos.', tipo: 'Buff', objetivo: 'Propio', clase: 'ranger', nivelRequerido: 12, costeEnergia: 30, maestria: { nivel: 1, costeMejora: [4,4,5,5,6], efectosPorNivel: { valor: [10,15,20,25,30] }}};
-export const PIES_LIGEROS: Habilidad = { id: 'skill-ranger-passive-light-feet', nombre: 'Pies Ligeros', descripcion: 'Aumenta permanentemente tu Evasión.', tipo: 'Pasiva', objetivo: 'Propio', clase: 'ranger', nivelRequerido: 12, maestria: { nivel: 1, costeMejora: [4,4,5,5,6], efectosPorNivel: { valor: [2,3,4,5,7] }}};
+export const PIES_LIGEROS: Habilidad = { id: 'skill-ranger-passive-light-feet', nombre: 'Pies Ligeros', descripcion: 'Aumenta permanentemente tu Evasión.', tipo: 'Pasiva', escalaCon: [{ atributo: 'evasion', modificador: 1 }], objetivo: 'Propio', clase: 'ranger', nivelRequerido: 12, maestria: { nivel: 1, costeMejora: [4,4,5,5,6], efectosPorNivel: { valor: [2,3,4,5,7] }}};
 
 // --- Elección Nivel 15 ---
-export const DISPARO_DE_DISPERSION: Habilidad = { id: 'skill-ranger-spread-shot', nombre: 'Disparo de Dispersión', descripcion: 'Dispara un abanico de flechas que golpea a varios enemigos.', tipo: 'Daño Físico', objetivo: 'Todos los Enemigos', clase: 'ranger', nivelRequerido: 15, costeEnergia: 40, maestria: { nivel: 1, costeMejora: [4,5,6], efectosPorNivel: { valor: [50, 60, 75] }}};
+export const DISPARO_DE_DISPERSION: Habilidad = { id: 'skill-ranger-spread-shot', nombre: 'Disparo de Dispersión', descripcion: 'Dispara un abanico de flechas que golpea a varios enemigos.', tipo: 'Daño Físico', escalaCon: [{ atributo: 'agilidad', modificador: 0.8 }], objetivo: 'Todos los Enemigos', clase: 'ranger', nivelRequerido: 15, costeEnergia: 40, maestria: { nivel: 1, costeMejora: [4,5,6], efectosPorNivel: { valor: [50, 60, 75] }}};
 export const MAESTRIA_CON_EL_ARCO: Habilidad = { id: 'skill-ranger-passive-bow-mastery', nombre: 'Maestría con el Arco', descripcion: 'Aumenta el daño base de todos tus ataques con arco.', tipo: 'Pasiva', objetivo: 'Propio', clase: 'ranger', nivelRequerido: 15, maestria: { nivel: 1, costeMejora: [4,5,6], efectosPorNivel: { valor: [5, 8, 12] }}};
 
 // --- Elección Nivel 18 ---
@@ -142,6 +148,7 @@ export const DISPARO_HALCON_MILENARIO: Habilidad = {
     nombre: 'Disparo del Halcón Milenario',
     descripcion: 'Un único disparo imbuido con el espíritu de un depredador ancestral. Ignora la defensa del enemigo e inflige daño masivo.',
     tipo: 'Ultimate',
+    escalaCon: [{ atributo: 'destreza', modificador: 3.0 }],
     objetivo: 'Enemigo',
     clase: 'ranger',
     nivelRequerido: 20,
@@ -155,7 +162,7 @@ export const DISPARO_HALCON_MILENARIO: Habilidad = {
 
 // --- Elección Nivel 22 ---
 export const DISPARO_MORTAL: Habilidad = { id: 'skill-ranger-mortal-shot', nombre: 'Disparo Mortal', descripcion: 'Un ataque con una pequeña probabilidad de derrotar instantáneamente a un enemigo no-jefe.', tipo: 'Daño Físico', objetivo: 'Enemigo', clase: 'ranger', nivelRequerido: 22, costeEnergia: 60, maestria: { nivel: 1, costeMejora: [8], efectosPorNivel: { valor: [5, 10] }}};
-export const SENTIDOS_AGUDIZADOS: Habilidad = { id: 'skill-ranger-passive-sharpened-senses', nombre: 'Sentidos Agudizados', descripcion: 'Puedes ver los puntos débiles del enemigo, aumentando tu daño crítico permanentemente.', tipo: 'Pasiva', objetivo: 'Propio', clase: 'ranger', nivelRequerido: 22, maestria: { nivel: 1, costeMejora: [8], efectosPorNivel: { valor: [10, 15] }}};
+export const SENTIDOS_AGUDIZADOS: Habilidad = { id: 'skill-ranger-passive-sharpened-senses', nombre: 'Sentidos Agudizados', descripcion: 'Puedes ver los puntos débiles del enemigo, aumentando tu daño crítico permanentemente.', tipo: 'Pasiva', escalaCon: [{ atributo: 'dañoCritico', modificador: 1 }], objetivo: 'Propio', clase: 'ranger', nivelRequerido: 22, maestria: { nivel: 1, costeMejora: [8], efectosPorNivel: { valor: [10, 15] }}};
 
 
 // --- Estructura de Elección de Habilidades ---

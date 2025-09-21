@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio del Guerrero (Versión 2.0).
- * Forjado bajo la directiva del Arquitecto. El árbol de habilidades
- * se ha expandido hasta nivel 22 con elecciones duales (activa/pasiva) y dos Ultimates.
+ * @fileOverview Grimorio del Guerrero (Versión 2.1).
+ * Calibrado con escalado de atributos correcto.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -12,6 +11,7 @@ export const CORTE_PODEROSO: Habilidad = {
     nombre: 'Corte Poderoso',
     descripcion: 'Un golpe brutal que inflige un alto daño físico a un único enemigo.',
     tipo: 'Daño Físico',
+    escalaCon: [{ atributo: 'fuerza', modificador: 1.5 }],
     objetivo: 'Enemigo',
     clase: 'warrior',
     nivelRequerido: 1,
@@ -28,6 +28,7 @@ export const BRAVURA_DEL_GUERRERO: Habilidad = {
     nombre: 'Bravura del Guerrero',
     descripcion: 'Tu coraje en combate te hace más resistente. Aumenta tu Fuerza permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'fuerza', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'warrior',
     nivelRequerido: 1,
@@ -60,6 +61,7 @@ export const PIEL_DE_HIERRO: Habilidad = {
     nombre: 'Piel de Hierro',
     descripcion: 'Tu piel se endurece con cada batalla. Aumenta tu Defensa Física permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'defensaFisica', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'warrior',
     nivelRequerido: 3,
@@ -92,6 +94,7 @@ export const VIGOR_DE_COMBATE: Habilidad = {
     nombre: 'Vigor de Combate',
     descripcion: 'La adrenalina del combate te revitaliza. Aumenta tu Energía máxima permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'energiaMax', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'warrior',
     nivelRequerido: 5,
@@ -103,7 +106,7 @@ export const VIGOR_DE_COMBATE: Habilidad = {
 };
 
 // --- Elección Nivel 8 ---
-export const GOLPE_DE_ESCUDO: Habilidad = { id: 'skill-warrior-shield-bash', nombre: 'Golpe de Escudo', descripcion: 'Golpea con tu escudo, con probabilidad de aturdir.', tipo: 'Daño Físico', objetivo: 'Enemigo', clase: 'warrior', nivelRequerido: 8, costeEnergia: 22, maestria: { nivel: 1, costeMejora: [3,3,4,4,5], efectosPorNivel: { valor: [25,30,35,40,45] }}};
+export const GOLPE_DE_ESCUDO: Habilidad = { id: 'skill-warrior-shield-bash', nombre: 'Golpe de Escudo', descripcion: 'Golpea con tu escudo, con probabilidad de aturdir.', tipo: 'Daño Físico', escalaCon: [{ atributo: 'defensaFisica', modificador: 0.5 }], objetivo: 'Enemigo', clase: 'warrior', nivelRequerido: 8, costeEnergia: 22, maestria: { nivel: 1, costeMejora: [3,3,4,4,5], efectosPorNivel: { valor: [25,30,35,40,45] }}};
 export const ENTRENAMIENTO_CON_ARMADURA: Habilidad = { id: 'skill-warrior-passive-armor-training', nombre: 'Entrenamiento con Armadura', descripcion: 'Reduce la penalización de agilidad por armaduras pesadas.', tipo: 'Pasiva', objetivo: 'Propio', clase: 'warrior', nivelRequerido: 8, maestria: { nivel: 1, costeMejora: [3,3,4,4,5], efectosPorNivel: { valor: [10,15,20,25,30] }}};
 
 
@@ -125,15 +128,15 @@ export const IRA_DEL_BERSERKER: Habilidad = {
 };
 
 // --- Elección Nivel 12 ---
-export const SEGUNDO_ALIENTO: Habilidad = { id: 'skill-warrior-second-wind', nombre: 'Segundo Aliento', descripcion: 'Recuperas una porción de tu vida en medio del combate.', tipo: 'Curación', objetivo: 'Propio', clase: 'warrior', nivelRequerido: 12, costeEnergia: 30, maestria: { nivel: 1, costeMejora: [4,4,5,5,6], efectosPorNivel: { valor: [50,65,80,100,120] }}};
-export const MAESTRIA_EN_ARMAS: Habilidad = { id: 'skill-warrior-passive-weapon-mastery', nombre: 'Maestría en Armas', descripcion: 'Tu dominio con las armas aumenta tu probabilidad de crítico.', tipo: 'Pasiva', objetivo: 'Propio', clase: 'warrior', nivelRequerido: 12, maestria: { nivel: 1, costeMejora: [4,4,5,5,6], efectosPorNivel: { valor: [1,2,3,4,5] }}};
+export const SEGUNDO_ALIENTO: Habilidad = { id: 'skill-warrior-second-wind', nombre: 'Segundo Aliento', descripcion: 'Recuperas una porción de tu vida en medio del combate.', tipo: 'Curación', escalaCon: [{ atributo: 'vitalidad', modificador: 1.2 }], objetivo: 'Propio', clase: 'warrior', nivelRequerido: 12, costeEnergia: 30, maestria: { nivel: 1, costeMejora: [4,4,5,5,6], efectosPorNivel: { valor: [50,65,80,100,120] }}};
+export const MAESTRIA_EN_ARMAS: Habilidad = { id: 'skill-warrior-passive-weapon-mastery', nombre: 'Maestría en Armas', descripcion: 'Tu dominio con las armas aumenta tu probabilidad de crítico.', tipo: 'Pasiva', escalaCon: [{ atributo: 'probCritico', modificador: 1 }], objetivo: 'Propio', clase: 'warrior', nivelRequerido: 12, maestria: { nivel: 1, costeMejora: [4,4,5,5,6], efectosPorNivel: { valor: [1,2,3,4,5] }}};
 
 // --- Elección Nivel 15 ---
-export const EJECUCION: Habilidad = { id: 'skill-warrior-execute', nombre: 'Ejecución', descripcion: 'Inflige más daño a enemigos con poca vida.', tipo: 'Daño Físico', objetivo: 'Enemigo', clase: 'warrior', nivelRequerido: 15, costeEnergia: 35, maestria: { nivel: 1, costeMejora: [4,5,6], efectosPorNivel: { valor: [1.2,1.3,1.5] }}};
+export const EJECUCION: Habilidad = { id: 'skill-warrior-execute', nombre: 'Ejecución', descripcion: 'Inflige más daño a enemigos con poca vida.', tipo: 'Daño Físico', escalaCon: [{ atributo: 'fuerza', modificador: 1.8 }], objetivo: 'Enemigo', clase: 'warrior', nivelRequerido: 15, costeEnergia: 35, maestria: { nivel: 1, costeMejora: [4,5,6], efectosPorNivel: { valor: [1.2,1.3,1.5] }}};
 export const VOLUNTAD_INQUEBRANTABLE: Habilidad = { id: 'skill-warrior-passive-unbreakable-will', nombre: 'Voluntad Inquebrantable', descripcion: 'Aumenta tu resistencia a estados alterados.', tipo: 'Pasiva', objetivo: 'Propio', clase: 'warrior', nivelRequerido: 15, maestria: { nivel: 1, costeMejora: [4,5,6], efectosPorNivel: { valor: [10,15,25] }}};
 
 // --- Elección Nivel 18 ---
-export const REMOLINO: Habilidad = { id: 'skill-warrior-whirlwind', nombre: 'Remolino', descripcion: 'Un ataque giratorio que golpea a todos los enemigos cercanos.', tipo: 'Daño Físico', objetivo: 'Todos los Enemigos', clase: 'warrior', nivelRequerido: 18, costeEnergia: 50, maestria: { nivel: 1, costeMejora: [5,6,7], efectosPorNivel: { valor: [60,75,90] }}};
+export const REMOLINO: Habilidad = { id: 'skill-warrior-whirlwind', nombre: 'Remolino', descripcion: 'Un ataque giratorio que golpea a todos los enemigos cercanos.', tipo: 'Daño Físico', escalaCon: [{ atributo: 'fuerza', modificador: 1.0 }], objetivo: 'Todos los Enemigos', clase: 'warrior', nivelRequerido: 18, costeEnergia: 50, maestria: { nivel: 1, costeMejora: [5,6,7], efectosPorNivel: { valor: [60,75,90] }}};
 export const REFLEJOS_DE_COMBATE: Habilidad = { id: 'skill-warrior-passive-combat-reflexes', nombre: 'Reflejos de Combate', descripcion: 'Tienes una probabilidad de contraatacar al recibir un golpe físico.', tipo: 'Pasiva', objetivo: 'Propio', clase: 'warrior', nivelRequerido: 18, maestria: { nivel: 1, costeMejora: [5,6,7], efectosPorNivel: { valor: [10,15,20] }}};
 
 
