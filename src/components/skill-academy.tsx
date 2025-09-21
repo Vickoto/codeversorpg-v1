@@ -17,7 +17,7 @@ import { BookOpen, Diamond, PlusCircle, Sparkles, Star, Swords, Zap, Minus, Rota
 import { Separator } from './ui/separator';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-
+import { attributeIcons } from '@/lib/icons';
 import { calculateSkillDamage } from '@/lib/combat';
 
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
@@ -166,6 +166,10 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
     const isDamageSkill = skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico';
     const calculatedDamage = isDamageSkill ? calculateSkillDamage(personaje, skill, learnedInfo, equipmentBonuses) : null;
 
+    const scalingTooltip = skill.escalaCon && skill.escalaCon.length > 0
+        ? `Escala con: ${skill.escalaCon.map(s => s.atributo).join(', ')}`
+        : 'No escala con atributos';
+
     return(
     <Dialog>
         <DialogTrigger asChild>
@@ -177,8 +181,20 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
                              {skill.nombre}
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
-                            {skill.costeMana && skill.costeMana > 0 && <Badge variant="outline" className="text-blue-400 border-blue-400/50">{skill.costeMana} Mana</Badge>}
-                            {skill.costeEnergia && skill.costeEnergia > 0 && <Badge variant="outline" className="text-yellow-400 border-yellow-400/50">{skill.costeEnergia} Energía</Badge>}
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger>
+                                        <div className="flex items-center gap-1">
+                                            {skill.escalaCon?.map(escala => (
+                                                <span key={escala.atributo} className="text-muted-foreground">{attributeIcons[escala.atributo as keyof Personaje['atributos']]}</span>
+                                            ))}
+                                        </div>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>{scalingTooltip}</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
                         </div>
                     </CardTitle>
                 </CardHeader>
@@ -350,7 +366,7 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
                         if (!isLearned && !canLearn) return null;
 
                         return(
-                             <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo, isLearned: isLearned, canUpgrade, costForNextLevel, isMaxLevel: isMaxLevel || false, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: isLearned }} />
+                             <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo: isLearned, canUpgrade, costForNextLevel, isMaxLevel: isMaxLevel || false, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: isLearned }} />
                         )
                     })}
                     </div>

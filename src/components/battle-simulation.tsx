@@ -15,6 +15,7 @@ import Image from 'next/image';
 import { Progress } from './ui/progress';
 import { CharacterStatusModal } from './character-status-modal';
 import { SimulationArmory } from './simulation-armory';
+import { attributeIcons } from '@/lib/icons';
 
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
@@ -62,7 +63,10 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
             <CardContent className="space-y-2">
                 {atributosCanónicos.map((attr) => (
                     <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-background/50">
-                        <span className="font-semibold capitalize">{attr}</span>
+                        <span className="font-semibold capitalize flex items-center gap-2">
+                            {attributeIcons[attr]}
+                            {attr}
+                        </span>
                         <div className="flex items-center gap-4">
                             <span className="text-primary font-bold text-lg w-8 text-center">
                                 {personaje.atributos[attr] || 0}

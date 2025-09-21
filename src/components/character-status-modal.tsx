@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { Personaje, EquipmentBonuses } from '@/lib/types';
@@ -7,6 +8,7 @@ import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { HelpCircle } from 'lucide-react';
+import { attributeIcons } from '@/lib/icons';
 
 const atributosPrimarios: (keyof Personaje['atributos'])[] = [
     'fuerza',
@@ -42,7 +44,7 @@ const descriptions: Record<string, { title: string, description: string }> = {
 export function CharacterStatusModal({ personaje, equipmentBonuses }: { personaje: Personaje, equipmentBonuses: EquipmentBonuses }) {
     
     return (
-        <Card className="bg-secondary/30">
+        <Card className="bg-secondary/30 h-full">
             <CardHeader>
                 <CardTitle className="text-glow-primary text-xl">Atributos Detallados</CardTitle>
                 <CardDescription>
@@ -61,6 +63,7 @@ export function CharacterStatusModal({ personaje, equipmentBonuses }: { personaj
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <span className="capitalize font-semibold flex items-center gap-1 cursor-help">
+                                                    {attributeIcons[attr]}
                                                     {attr} <HelpCircle className="size-3 text-muted-foreground" />
                                                 </span>
                                             </TooltipTrigger>
