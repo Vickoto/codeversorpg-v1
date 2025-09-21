@@ -408,38 +408,40 @@ export function TrainingDashboard() {
     }, [notify, updatePersonajeState]);
     
     const handleUpgradeSkill = useCallback((skillId: string, amount: number) => {
-         updatePersonajeState(p => {
-            const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
-            const skillDef = ALL_SKILLS.find(s => s.id === skillId);
-            if (!learnedSkill || !skillDef) return p;
-
-            let totalCost = 0;
-            let finalLevel = learnedSkill.nivelMaestria;
-            for(let i=0; i<amount; i++) {
-                const currentLevelIndex = finalLevel - 1;
-                if(skillDef.maestria.costeMejora.length > currentLevelIndex) {
-                    const costForThisLevel = skillDef.maestria.costeMejora[currentLevelIndex];
-                    if(p.job.puntosJob - totalCost >= costForThisLevel) {
-                        totalCost += costForThisLevel;
-                        finalLevel++;
-                    } else break;
-                } else break;
-            }
-
-            if(totalCost === 0) {
-                 notify({ variant: 'destructive', title: 'Puntos Insuficientes' });
-                 return p;
-            }
-
+        updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
-            const skillInState = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            const skillDef = ALL_SKILLS.find(s => s.id === skillId);
+
+            if (!learnedSkill || !skillDef) return p_copy;
             
             const maxLevel = skillDef.maestria.efectosPorNivel.valor?.length || 1;
-            skillInState.nivelMaestria = Math.min(finalLevel, maxLevel);
+            let totalCost = 0;
+            let levelsUpgraded = 0;
 
-            p_copy.job.puntosJob -= totalCost;
-            
-            notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es nivel ${skillInState.nivelMaestria}.` });
+            for (let i = 0; i < amount; i++) {
+                const currentLevelIndex = learnedSkill.nivelMaestria + levelsUpgraded - 1;
+                if (learnedSkill.nivelMaestria + levelsUpgraded >= maxLevel) break;
+
+                const costForThisLevel = skillDef.maestria.costeMejora[currentLevelIndex];
+                if (costForThisLevel === undefined) break;
+
+                if (p_copy.job.puntosJob - totalCost >= costForThisLevel) {
+                    totalCost += costForThisLevel;
+                    levelsUpgraded++;
+                } else {
+                    break;
+                }
+            }
+
+            if (levelsUpgraded > 0) {
+                learnedSkill.nivelMaestria += levelsUpgraded;
+                p_copy.job.puntosJob -= totalCost;
+                notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es nivel ${learnedSkill.nivelMaestria}.` });
+            } else {
+                notify({ variant: 'destructive', title: 'Mejora Fallida', description: 'No tienes suficientes Puntos de Job o la habilidad está al máximo.' });
+            }
+
             return p_copy;
         });
     }, [notify, updatePersonajeState]);
