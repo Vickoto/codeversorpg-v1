@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Orquestador de Simulación 13.0: El Crisol Unificado y Coherente.
  * Lógica de batalla centralizada.
@@ -35,6 +34,7 @@ import { ClassBuilder } from './class-builder';
 import { SkillAcademy } from './skill-academy';
 import { AdvancedBattleArena } from './advanced-battle-arena';
 import { BattleArena } from './battle-arena';
+import { BattleSimulation } from './battle-simulation';
 
 
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
@@ -52,7 +52,7 @@ const ALL_SKILLS_MAP = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE
 }, {} as Record<string, Habilidad>);
 
 
-type View = 'class-builder' | 'skill-academy' | 'arena' | 'battle';
+type View = 'class-builder' | 'skill-academy' | 'arena' | 'battle' | 'battle-simulation';
 
 type TrainingDashboardProps = {
     view?: View;
@@ -84,14 +84,14 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
     }, []);
     
     const handleClassChange = useCallback((soulCodex: EquipmentItem) => {
-        const soulToPossess = SOUL_MAP[soulCodex.id];
-        if (!soulToPossess) return;
-
         updateCharacter(p => {
             const buildsGuardadas = p.buildsGuardadas;
+            const soul = SOUL_MAP[soulCodex.id];
+            if (!soul) return p;
+
             let newCharacterBase: Partial<Personaje> = {
                 ...p,
-                ...soulToPossess,
+                ...soul,
                 equipo: { ...p.equipo, codex: soulCodex },
                 buildsGuardadas: buildsGuardadas,
             };
@@ -268,7 +268,7 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
 
     const handleStartBattle = useCallback((enemy: Enemy) => {
         updateCharacter(p => {
-            p.statsDerivadas.hpActual = p.statsDerivadas.hpMax;
+            p.statsDerivadas.hpActual = p.statsDerivadas.hpMax || 0;
             p.statsDerivadas.manaActual = p.statsDerivadas.manaMax;
             p.statsDerivadas.energiaActual = p.statsDerivadas.energiaMax;
             return p;
@@ -318,6 +318,8 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
                     handleRestartBattle={handleRestartBattle}
                     onReturnToHub={handleReturnToHub}
                 />;
+            case 'battle-simulation':
+                return <BattleSimulation />;
             default:
                 return (
                     <div className="text-center">
