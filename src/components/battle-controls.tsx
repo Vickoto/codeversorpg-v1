@@ -4,14 +4,48 @@
 import { Card, CardContent } from './ui/card';
 import { Button } from './ui/button';
 import { Swords, Shield, Backpack, Zap } from 'lucide-react';
-import type { Personaje } from '@/lib/types';
+import type { Personaje, Enemy } from '@/lib/types';
+import { Progress } from './ui/progress';
+
+const PlayerStatus = ({ player }: { player: Personaje }) => {
+    const hpPercentage = (player.statsDerivadas.hpActual / player.statsDerivadas.hpMax) * 100;
+    return (
+        <div>
+            <p className="font-bold text-lg">{player.nombre}</p>
+             <div>
+                <div className="flex justify-between font-mono text-sm mb-1">
+                    <span>HP</span>
+                    <span>{Math.ceil(player.statsDerivadas.hpActual)}/{player.statsDerivadas.hpMax}</span>
+                </div>
+                <Progress value={hpPercentage} className="h-3" />
+            </div>
+        </div>
+    );
+};
+
+const EnemyStatus = ({ enemy }: { enemy: Enemy }) => {
+    const hpPercentage = (enemy.hp / enemy.maxHp) * 100;
+    return (
+        <div>
+            <p className="font-bold text-lg text-right text-destructive">{enemy.name}</p>
+             <div>
+                <div className="flex justify-between font-mono text-sm mb-1">
+                    <span>HP</span>
+                    <span>{Math.ceil(enemy.hp)}/{enemy.maxHp}</span>
+                </div>
+                <Progress value={hpPercentage} className="h-3 [&>div]:bg-destructive" />
+            </div>
+        </div>
+    );
+}
 
 type BattleControlsProps = {
     player: Personaje;
+    enemy: Enemy;
     onAttack: () => void;
 };
 
-export function BattleControls({ player, onAttack }: BattleControlsProps) {
+export function BattleControls({ player, enemy, onAttack }: BattleControlsProps) {
 
     return (
         <Card className="bg-black/40 backdrop-blur-md border-white/10">
@@ -23,16 +57,15 @@ export function BattleControls({ player, onAttack }: BattleControlsProps) {
                 
                 {/* Estado del Jugador y Acciones */}
                 <div className="col-span-2 grid grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-2">
-                        {/* Aquí podrían ir las barras de HP/Maná del grupo */}
-                        <p className="font-bold text-lg">{player.nombre}</p>
-                        <p>HP: {player.statsDerivadas.hpActual} / {player.statsDerivadas.hpMax}</p>
+                    <div className="flex flex-col gap-2 justify-between">
+                       <PlayerStatus player={player}/>
+                       <EnemyStatus enemy={enemy}/>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                          <Button onClick={onAttack} className="h-full">
                             <Swords className="mr-2"/> Atacar
                         </Button>
-                         <Button variant="secondary" className="h-full" disabled>
+                         <Button variant="secondary" className="h-full">
                             <Zap className="mr-2"/> Habilidades
                         </Button>
                          <Button variant="secondary" className="h-full" disabled>

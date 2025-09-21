@@ -37,7 +37,7 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     logros: [],
     buildsGuardadas: {},
     avatarUrl: 'https://picsum.photos/seed/mannequin/400/400',
-    battleSpriteUrl: '/sprites/player/novice_hero_sim.png',
+    battleSpriteUrl: '/sprites/novice_hero_sim.png',
     bannerUrl: 'https://picsum.photos/seed/test-banner/1200/400',
     imageHint: 'training dummy mannequin',
     haRecibidoEquipoNovato: true,

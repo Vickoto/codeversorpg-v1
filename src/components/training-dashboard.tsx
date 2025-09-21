@@ -438,7 +438,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             p_copy.statsDerivadas.energiaActual = p_copy.statsDerivadas.energiaMax;
             return p_copy;
         })
-        setActiveEnemy({ ...activeEnemy, hp: activeEnemy.maxHp });
+        setActiveEnemy(e => e ? ({ ...e, hp: e.maxHp }) : null);
         setBattleLog([{ id: crypto.randomUUID(), message: `¡Comienza la batalla contra ${activeEnemy.name}!` }]);
         setWinner(null);
         setIsPlayerTurn(true);
