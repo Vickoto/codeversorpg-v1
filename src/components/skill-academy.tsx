@@ -411,7 +411,7 @@ export function SkillAcademy({ personaje, onClassChange, onLearnSkill, onUpgrade
     onEquipSkill: (skill: HabilidadAprendida, slot: number) => void;
     onForgetSkill: (skillId: string, choiceLevel: number) => void;
     onUnequipSkill: (slotIndex: number) => void;
-    onViewChange: (view: 'arena') => void;
+    onViewChange: (view: 'arena' | 'class-builder') => void;
 }) {
     
     return (

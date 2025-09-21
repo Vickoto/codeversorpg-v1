@@ -72,16 +72,21 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
     const [isPlayerTurn, setIsPlayerTurn] = useState(true);
 
     
-    useEffect(() => {
-        if (user) {
-            setPersonaje(JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT)));
-            setIsLoading(false);
-        }
-    }, [user]);
-
     const updateCharacter = useCallback((updater: (p: Personaje) => Personaje) => {
         setPersonaje(p => p ? updater(JSON.parse(JSON.stringify(p))) : null);
     }, []);
+
+    useEffect(() => {
+        if (user) {
+            updateCharacter(p => {
+                const baseBlueprint = JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
+                const { stats } = recalculateStats(baseBlueprint);
+                baseBlueprint.statsDerivadas = stats;
+                return baseBlueprint;
+            });
+            setIsLoading(false);
+        }
+    }, [user, updateCharacter]);
     
     const handleClassChange = useCallback((soulCodex: EquipmentItem) => {
         updateCharacter(p => {
@@ -268,10 +273,11 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
 
     const handleStartBattle = useCallback((enemy: Enemy) => {
         updateCharacter(p => {
-            p.statsDerivadas.hpActual = p.statsDerivadas.hpMax || 0;
-            p.statsDerivadas.manaActual = p.statsDerivadas.manaMax;
-            p.statsDerivadas.energiaActual = p.statsDerivadas.energiaMax;
-            return p;
+            let p_copy = JSON.parse(JSON.stringify(p));
+            p_copy.statsDerivadas.hpActual = p_copy.statsDerivadas.hpMax || 0;
+            p_copy.statsDerivadas.manaActual = p_copy.statsDerivadas.manaMax;
+            p_copy.statsDerivadas.energiaActual = p_copy.statsDerivadas.energiaMax;
+            return p_copy;
         })
         setActiveEnemy({ ...enemy, hp: enemy.maxHp });
         setBattleLog([{ id: crypto.randomUUID(), message: `¡Comienza la batalla contra ${enemy.name}!` }]);
