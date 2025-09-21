@@ -38,11 +38,22 @@ const descriptions: Record<string, { title: string, description: string }> = {
     dañoCritico: { title: 'Daño Crítico', description: 'El multiplicador de daño aplicado en un golpe crítico. Calculado a partir de tu Destreza.' },
     velocidadAtaque: { title: 'Velocidad de Ataque', description: 'Afecta la frecuencia de tus ataques en combate. Calculado a partir de tu Agilidad.' },
     pasos: { title: 'Pasos', description: 'Determina la distancia de movimiento en el mapa del mundo. Calculado: 1 + piso(Agilidad Total / 15).' },
-    resistenciaVeneno: { title: 'Resistencia al Veneno', description: 'Probabilidad de resistir el efecto Veneno. Aumenta con Constitución y Suerte.' },
-    resistenciaParalisis: { title: 'Resistencia a la Parálisis', description: 'Probabilidad de resistir el efecto Parálisis/Stun. Aumenta con Fuerza y Suerte.' },
-    resistenciaPetrificacion: { title: 'Resistencia a la Petrificación', description: 'Probabilidad de resistir el efecto Petrificación. Aumenta con Inteligencia y Suerte.' },
-    resistenciaSangrado: { title: 'Resistencia al Sangrado', description: 'Probabilidad de resistir el efecto Sangrado. Aumenta con Vitalidad y Suerte.' },
+    resistenciaVeneno: { title: 'Resistencia al Veneno', description: 'Reduce la probabilidad y el daño del veneno. Escala con Constitución y Suerte.' },
+    resistenciaParalisis: { title: 'Resistencia a la Parálisis', description: 'Reduce la probabilidad de ser aturdido o paralizado. Escala con Fuerza y Suerte.' },
+    resistenciaPetrificacion: { title: 'Resistencia a la Petrificación', description: 'Reduce la probabilidad de ser petrificado. Escala con Constitución.' },
+    resistenciaSangrado: { title: 'Resistencia al Sangrado', description: 'Reduce el daño por sangrado. Escala con Vitalidad y Suerte.' },
+    resistenciaQuemadura: { title: 'Resistencia a la Quemadura', description: 'Reduce el daño de quemaduras. Escala con Vitalidad e Inteligencia.' },
+    resistenciaSilencio: { title: 'Resistencia al Silencio', description: 'Reduce la probabilidad de ser silenciado. Escala con Inteligencia.' },
+    resistenciaCeguera: { title: 'Resistencia a la Ceguera', description: 'Reduce la probabilidad de ser cegado. Escala con Destreza y Suerte.' },
+    resistenciaConfusion: { title: 'Resistencia a la Confusión', description: 'Reduce la probabilidad de ser confundido o encantado. Escala con Inteligencia y Suerte.' },
+    resistenciaSueño: { title: 'Resistencia al Sueño', description: 'Reduce la probabilidad de ser dormido. Escala con Constitución e Inteligencia.' },
+    resistenciaMaldicion: { title: 'Resistencia a la Maldición', description: 'Reduce el efecto de las maldiciones. Escala con Suerte.' },
 };
+
+const resistances: (keyof Personaje['statsDerivadas'])[] = [
+    'resistenciaVeneno', 'resistenciaParalisis', 'resistenciaPetrificacion', 'resistenciaSangrado', 'resistenciaQuemadura',
+    'resistenciaSilencio', 'resistenciaCeguera', 'resistenciaConfusion', 'resistenciaSueño', 'resistenciaMaldicion'
+];
 
 
 export function CharacterStatusModal({ personaje, equipmentBonuses }: { personaje: Personaje, equipmentBonuses: EquipmentBonuses }) {
@@ -165,36 +176,26 @@ export function CharacterStatusModal({ personaje, equipmentBonuses }: { personaj
                             </div>
                             
                             {/* Resistencias a Estados Alterados */}
-                            <div className="space-y-1">
+                             <div className="space-y-1">
                                 <h3 className="font-bold text-lg text-primary border-b border-primary/50 pb-1 mb-2">Resistencias</h3>
-                                 <div className="flex justify-between text-xs">
-                                    <Tooltip>
-                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Resistencia al Veneno <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
-                                        <TooltipContent><p className="font-bold text-base">{descriptions.resistenciaVeneno.title}</p><p>{descriptions.resistenciaVeneno.description}</p></TooltipContent>
-                                    </Tooltip>
-                                    <span className="font-mono font-bold">{personaje.statsDerivadas.resistenciaVeneno}%</span>
-                                </div>
-                                 <div className="flex justify-between text-xs">
-                                    <Tooltip>
-                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Resistencia a Parálisis <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
-                                        <TooltipContent><p className="font-bold text-base">{descriptions.resistenciaParalisis.title}</p><p>{descriptions.resistenciaParalisis.description}</p></TooltipContent>
-                                    </Tooltip>
-                                    <span className="font-mono font-bold">{personaje.statsDerivadas.resistenciaParalisis}%</span>
-                                </div>
-                                 <div className="flex justify-between text-xs">
-                                    <Tooltip>
-                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Resistencia a Petrificación <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
-                                        <TooltipContent><p className="font-bold text-base">{descriptions.resistenciaPetrificacion.title}</p><p>{descriptions.resistenciaPetrificacion.description}</p></TooltipContent>
-                                    </Tooltip>
-                                    <span className="font-mono font-bold">{personaje.statsDerivadas.resistenciaPetrificacion}%</span>
-                                </div>
-                                 <div className="flex justify-between text-xs">
-                                    <Tooltip>
-                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Resistencia al Sangrado <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
-                                        <TooltipContent><p className="font-bold text-base">{descriptions.resistenciaSangrado.title}</p><p>{descriptions.resistenciaSangrado.description}</p></TooltipContent>
-                                    </Tooltip>
-                                    <span className="font-mono font-bold">{personaje.statsDerivadas.resistenciaSangrado}%</span>
-                                </div>
+                                {resistances.map(res => (
+                                    <div key={res} className="flex justify-between items-center text-xs">
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <span className="capitalize font-semibold flex items-center gap-1 cursor-help">
+                                                    {descriptions[res]?.title || res} <HelpCircle className="size-3 text-muted-foreground" />
+                                                </span>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                <p className="font-bold text-base">{descriptions[res].title}</p>
+                                                <p>{descriptions[res].description}</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                        <span className="font-mono font-bold">
+                                            {personaje.statsDerivadas[res] || 0}%
+                                        </span>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     </ScrollArea>

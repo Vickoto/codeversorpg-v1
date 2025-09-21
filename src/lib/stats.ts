@@ -119,8 +119,14 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     // Cálculo de nuevas resistencias
     newStatsDerivadas.resistenciaVeneno = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
     newStatsDerivadas.resistenciaParalisis = Math.floor(totalAtributos.fuerza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
-    newStatsDerivadas.resistenciaPetrificacion = Math.floor(totalAtributos.inteligencia * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
+    newStatsDerivadas.resistenciaPetrificacion = Math.floor(totalAtributos.constitucion * 0.5);
     newStatsDerivadas.resistenciaSangrado = Math.floor(totalAtributos.vitalidad * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
+    newStatsDerivadas.resistenciaQuemadura = Math.floor(totalAtributos.vitalidad * 0.2) + Math.floor(totalAtributos.inteligencia * 0.1);
+    newStatsDerivadas.resistenciaSilencio = Math.floor(totalAtributos.inteligencia * 0.5);
+    newStatsDerivadas.resistenciaCeguera = Math.floor(totalAtributos.destreza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
+    newStatsDerivadas.resistenciaConfusion = Math.floor(totalAtributos.inteligencia * 0.3) + Math.floor(totalAtributos.suerte * 0.2);
+    newStatsDerivadas.resistenciaSueño = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.inteligencia * 0.2);
+    newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAtributos.suerte * 0.5);
 
     return { stats: newStatsDerivadas, bonuses };
 };

@@ -21,7 +21,7 @@ export type Habilidad = {
     tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff' | 'Ultimate' | 'Pasiva';
     valor?: number; // e.g., cantidad de daño, porcentaje de buff, cantidad de curación
     escalaCon?: {
-        atributo: keyof Personaje['atributos'] | 'hpMax' | 'hpActual';
+        atributo: keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'];
         modificador: number;
     }[];
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
@@ -186,6 +186,12 @@ export type Personaje = {
     resistenciaParalisis: number;
     resistenciaPetrificacion: number;
     resistenciaSangrado: number;
+    resistenciaQuemadura: number;
+    resistenciaSilencio: number;
+    resistenciaCeguera: number;
+    resistenciaConfusion: number;
+    resistenciaSueño: number;
+    resistenciaMaldicion: number;
   };
   equipo: {
     cabeza: EquipmentItem | null;
