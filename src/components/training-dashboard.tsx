@@ -350,14 +350,14 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
     const handleCheatGiveSet = useCallback(() => {
         updateCharacter(p => {
             const classKey = p.clase.toLowerCase() as keyof typeof ALL_CLASS_SETS;
-            const set = ALL_CLASS_SETS[classKey];
+            const set = (ALL_CLASS_SETS as any)[classKey];
             if (!set) {
                 notify({ variant: 'destructive', title: 'Error', description: 'No se encontró un set para esta clase.' });
                 return p;
             }
 
             const possessedItemIds = new Set(p.inventario.equipamiento.map(item => item.id));
-            const newItems = set.filter(setItem => !possessedItemIds.has(setItem.id));
+            const newItems = set.filter((setItem: EquipmentItem) => !possessedItemIds.has(setItem.id));
             
             p.inventario.equipamiento.push(...JSON.parse(JSON.stringify(newItems)));
 
@@ -442,4 +442,3 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
     );
 }
     
-
