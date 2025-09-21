@@ -3,15 +3,88 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Swords, BookOpen, Check } from 'lucide-react';
+import { Swords, BookOpen, Check, UserCheck, PlusCircle, RotateCcw, Save, Download } from 'lucide-react';
 import { Button } from './ui/button';
 import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida } from '@/lib/types';
 import { PlayerStatusCard } from './player-status-card';
 import { Separator } from './ui/separator';
 import { SkillAcademy } from './skill-academy';
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './ui/tooltip';
 
+const atributosCanónicos: (keyof Personaje['atributos'])[] = [
+    'fuerza', 'agilidad', 'destreza', 'inteligencia', 'vitalidad', 'constitucion', 'suerte'
+];
 
-export function BattleSimulation({ personaje, onClassChange, onLearnSkill, onUpgradeSkill, onDowngradeSkill, onForgetSkill, onEquipSkill, onUnequipSkill }: { 
+function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild }: {
+    personaje: Personaje;
+    onAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
+    onResetAttributes: () => void;
+    onSaveBuild: () => void;
+    onLoadBuild: () => void;
+}) {
+    return (
+        <Card className='bg-secondary/30'>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><UserCheck /> Atributos</CardTitle>
+                <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center pt-2 gap-2'>
+                    <CardDescription>Puntos: {personaje.puntosDisponibles}</CardDescription>
+                    <TooltipProvider>
+                        <div className="flex gap-2">
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button onClick={onSaveBuild} size="icon" variant="outline"><Save/></Button>
+                                </TooltipTrigger>
+                                <TooltipContent><p>Guardar Build</p></TooltipContent>
+                            </Tooltip>
+                             <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button onClick={onLoadBuild} size="icon"><Download/></Button>
+                                </TooltipTrigger>
+                                <TooltipContent><p>Cargar Build</p></TooltipContent>
+                            </Tooltip>
+                             <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button onClick={onResetAttributes} size="icon" variant="destructive"><RotateCcw/></Button>
+                                </TooltipTrigger>
+                                <TooltipContent><p>Resetear Atributos</p></TooltipContent>
+                            </Tooltip>
+                        </div>
+                    </TooltipProvider>
+                </div>
+            </CardHeader>
+            <CardContent className="space-y-2">
+                {atributosCanónicos.map((attr) => (
+                    <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-background/50">
+                        <span className="font-semibold capitalize">{attr}</span>
+                        <div className="flex items-center gap-4">
+                            <span className="text-primary font-bold text-lg w-8 text-center">
+                                {personaje.atributos[attr] || 0}
+                            </span>
+                            <Button size="icon" className="size-7" disabled={personaje.puntosDisponibles <= 0} onClick={() => onAttributeIncrease(attr)}>
+                                <PlusCircle className="size-4" />
+                            </Button>
+                        </div>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+    );
+}
+
+export function BattleSimulation({ 
+    personaje, 
+    onClassChange, 
+    onLearnSkill, 
+    onUpgradeSkill, 
+    onDowngradeSkill, 
+    onForgetSkill, 
+    onEquipSkill, 
+    onUnequipSkill,
+    onAttributeIncrease,
+    onResetAttributes,
+    onSaveBuild,
+    onLoadBuild,
+}: { 
     personaje: Personaje;
     onClassChange: (codex: EquipmentItem) => void;
     onLearnSkill: (skill: Habilidad, choiceLevel: number) => void;
@@ -20,16 +93,25 @@ export function BattleSimulation({ personaje, onClassChange, onLearnSkill, onUpg
     onForgetSkill: (skillId: string, choiceLevel: number) => void;
     onEquipSkill: (skill: HabilidadAprendida, slot: number) => void;
     onUnequipSkill: (slotIndex: number) => void;
+    onAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
+    onResetAttributes: () => void;
+    onSaveBuild: () => void;
+    onLoadBuild: () => void;
 }) {
 
     if (!personaje) {
         return null; 
     }
 
+    const allPlayerCodex = Array.from(new Map([
+        ...personaje.inventario.equipamiento.filter(i => i.type === 'codex'),
+        ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])
+    ].map(item => [item.id, item])).values());
+
     return (
         <div className="w-full max-w-7xl mx-auto space-y-8">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div className="lg:col-span-8">
                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full">
                         <CardHeader className="text-center">
                             <CardTitle className="text-4xl font-bold text-glow-primary flex items-center justify-center gap-4">
@@ -54,8 +136,8 @@ export function BattleSimulation({ personaje, onClassChange, onLearnSkill, onUpg
                         </CardContent>
                     </Card>
                 </div>
-                <div className="lg:col-span-1">
-                    <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full">
+                <div className="lg:col-span-4 space-y-6">
+                    <Card className="bg-black/30 backdrop-blur-sm border-white/10">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <BookOpen className="text-primary" />
@@ -65,8 +147,8 @@ export function BattleSimulation({ personaje, onClassChange, onLearnSkill, onUpg
                                 Selecciona el alma que poseerá al Maniquí en esta simulación.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="flex flex-col gap-2">
-                            {Array.from(new Map([...personaje.inventario.equipamiento.filter(i => i.type === 'codex'), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map(item => [item.id, item])).values()).map(codex => (
+                        <CardContent className="grid grid-cols-2 gap-2">
+                            {allPlayerCodex.map(codex => (
                                 <Button
                                     key={codex.id}
                                     variant={personaje.equipo.codex?.id === codex.id ? 'default' : 'outline'}
@@ -82,6 +164,13 @@ export function BattleSimulation({ personaje, onClassChange, onLearnSkill, onUpg
                             ))}
                         </CardContent>
                     </Card>
+                    <AttributeManager 
+                        personaje={personaje}
+                        onAttributeIncrease={onAttributeIncrease}
+                        onResetAttributes={onResetAttributes}
+                        onSaveBuild={onSaveBuild}
+                        onLoadBuild={onLoadBuild}
+                    />
                 </div>
             </div>
             <Separator />

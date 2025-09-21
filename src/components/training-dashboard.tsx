@@ -79,21 +79,21 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
 
     useEffect(() => {
         if (user) {
-            const baseMannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
             const soulToPossess = SOUL_MAP[CODEX_NOVATO_PRUEBA.id];
             
             let newCharacterBase: Partial<Personaje> = {
                 ...soulToPossess,
-                userId: baseMannequin.userId,
-                nombre: baseMannequin.nombre,
-                apodo: baseMannequin.apodo,
-                inventario: baseMannequin.inventario,
+                userId: MANNEQUIN_BLUEPRINT.userId,
+                nombre: MANNEQUIN_BLUEPRINT.nombre,
+                apodo: MANNEQUIN_BLUEPRINT.apodo,
+                inventario: MANNEQUIN_BLUEPRINT.inventario,
                 equipo: {
-                    ...baseMannequin.equipo,
+                    ...MANNEQUIN_BLUEPRINT.equipo,
                     codex: CODEX_NOVATO_PRUEBA,
                 },
                 buildsGuardadas: {},
             };
+
             const { stats } = recalculateStats(newCharacterBase as Personaje);
             newCharacterBase.statsDerivadas = stats;
             newCharacterBase.statsDerivadas.hpActual = stats.hpMax;
@@ -360,6 +360,10 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
                             onForgetSkill={handleForgetSkill}
                             onEquipSkill={handleEquipSkill}
                             onUnequipSkill={handleUnequipSkill}
+                            onAttributeIncrease={handleAttributeIncrease}
+                            onResetAttributes={handleResetAttributes}
+                            onSaveBuild={handleSaveBuild}
+                            onLoadBuild={handleLoadBuild}
                         />;
             default:
                 return (
