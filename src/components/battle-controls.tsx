@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Card, CardContent } from './ui/card';
@@ -69,7 +70,7 @@ export function BattleControls({ player, enemy, onAttack, isPlayerTurn, battleLo
                         </h2>
                         <div className="flex gap-4">
                             <Button onClick={onRestart}><RotateCcw className="mr-2"/>Nueva Batalla</Button>
-                            <Button onClick={onReturnToHub} variant="outline"><ArrowLeft className="mr-2"/>Volver al Hub</Button>
+                            <Button onClick={onReturnToHub} variant="outline"><ArrowLeft className="mr-2"/>Volver a Preparación</Button>
                         </div>
                     </motion.div>
                  )}

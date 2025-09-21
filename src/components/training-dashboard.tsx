@@ -1,8 +1,9 @@
 
 
 /**
- * @fileOverview Orquestador de Simulación 15.0: El Corazón del Combate Funcional.
- * Se conecta correctamente el flujo de datos a la BattleArena y BattleControls.
+ * @fileOverview Orquestador de Simulación 16.0: La Arena Integrada.
+ * La vista de batalla ahora se renderiza dinámicamente dentro de la pantalla
+ * de preparación, en lugar de ser una vista separada.
  */
 
 'use client';
@@ -37,10 +38,6 @@ import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 import { ZONE_DEBUGGING_FIELDS } from '@/lib/data/zones/prologue';
 
 import { Header } from './header';
-import { ClassBuilder } from './class-builder';
-import { SkillAcademy } from './skill-academy';
-import { AdvancedBattleArena } from './advanced-battle-arena';
-import { BattleArena } from './battle-arena';
 import { BattleSimulation } from './battle-simulation';
 
 
@@ -67,7 +64,7 @@ const ENEMY_SOUL_MAP: Record<string, Enemy> = {
 };
 
 
-type View = 'class-builder' | 'skill-academy' | 'arena' | 'battle' | 'battle-simulation';
+type View = 'class-builder' | 'skill-academy' | 'arena' | 'battle' | 'battle-simulation' | 'equipment' | 'inventory' | 'shop-test' | 'crafting-test' | 'travel';
 
 type TrainingDashboardProps = {
     view?: View;
@@ -81,12 +78,26 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
     const [currentView, setCurrentView] = useState<View>(initialView);
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [activeZone, setActiveZone] = useState<Zone | null>(initialZone || ZONE_DEBUGGING_FIELDS);
-
-    const [activeEnemy, setActiveEnemy] = useState<Enemy | null>(MONSTER_MANNEQUIN);
-    const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
-    const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
-    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
+    
+    const [battleArenaState, setBattleArenaState] = useState<{
+        isActive: boolean;
+        playerSnapshot: Personaje | null;
+        enemySnapshot: Enemy | null;
+        zone: Zone | null;
+        battleLog: BattleLogEntry[];
+        winner: 'player' | 'enemy' | null;
+        isPlayerTurn: boolean;
+    }>({
+        isActive: false,
+        playerSnapshot: null,
+        enemySnapshot: null,
+        zone: null,
+        battleLog: [],
+        winner: null,
+        isPlayerTurn: true,
+    });
+    
+    const [selectedEnemySoul, setSelectedEnemySoul] = useState<Enemy | null>(MONSTER_MANNEQUIN);
 
     
     const updateCharacter = useCallback((updater: (p: Personaje) => Personaje) => {
@@ -158,7 +169,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
     const handleEnemySoulChange = useCallback((soulKey: string) => {
         const enemySoul = ENEMY_SOUL_MAP[soulKey];
         if (enemySoul) {
-            setActiveEnemy({ ...enemySoul });
+            setSelectedEnemySoul({ ...enemySoul });
             notify({ title: `Adversario Invocado: ${enemySoul.name}` });
         }
     }, [notify]);
@@ -394,69 +405,89 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
     }, [updateCharacter, notify]);
 
     const addBattleLog = useCallback((message: string) => {
-        setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
+        setBattleArenaState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
     }, []);
     
     const handlePlayerAttack = useCallback(() => {
-        if (!personaje || !activeEnemy || !isPlayerTurn || winner) return;
-
-        const damage = Math.floor(Math.random() * (personaje.statsDerivadas.ataqueFisicoMax - personaje.statsDerivadas.ataqueFisicoMin + 1)) + personaje.statsDerivadas.ataqueFisicoMin;
-        const newEnemyHp = Math.max(0, activeEnemy.hp - damage);
-        addBattleLog(`${personaje.nombre} ataca e inflige ${damage} de daño.`);
-        
-        setActiveEnemy(e => e ? { ...e, hp: newEnemyHp } : null);
-
-        if (newEnemyHp <= 0) {
-            addBattleLog(`${activeEnemy.name} ha sido derrotado.`);
-            setWinner('player');
-            return;
-        }
-
-        setIsPlayerTurn(false);
-
-        setTimeout(() => {
-            if (document.hidden) return; // No hacer nada si la pestaña está inactiva
-            const enemyDamage = 15; 
-            addBattleLog(`${activeEnemy.name} contraataca e inflige ${enemyDamage} de daño.`);
-            
-            updateCharacter(p => {
-                const newHp = Math.max(0, p.statsDerivadas.hpActual - enemyDamage);
-                if (newHp <= 0) {
-                    addBattleLog(`${p.nombre} ha sido derrotado.`);
-                    setWinner('enemy');
-                }
-                p.statsDerivadas.hpActual = newHp;
-                return p;
-            });
-            setIsPlayerTurn(true);
-        }, 1500);
-
-    }, [personaje, activeEnemy, isPlayerTurn, winner, addBattleLog, updateCharacter]);
+        setBattleArenaState(prev => {
+            if (!prev.playerSnapshot || !prev.enemySnapshot || !prev.isPlayerTurn || prev.winner) return prev;
+    
+            const damage = Math.floor(Math.random() * (prev.playerSnapshot.statsDerivadas.ataqueFisicoMax - prev.playerSnapshot.statsDerivadas.ataqueFisicoMin + 1)) + prev.playerSnapshot.statsDerivadas.ataqueFisicoMin;
+            const newEnemyHp = Math.max(0, prev.enemySnapshot.hp - damage);
+            const newLog = [{ id: crypto.randomUUID(), message: `${prev.playerSnapshot.nombre} ataca e inflige ${damage} de daño.` }, ...prev.battleLog];
+            const newEnemySnapshot = { ...prev.enemySnapshot, hp: newEnemyHp };
+    
+            if (newEnemyHp <= 0) {
+                return { ...prev, enemySnapshot: newEnemySnapshot, battleLog: [{ id: crypto.randomUUID(), message: `${prev.enemySnapshot.name} ha sido derrotado.` }, ...newLog], winner: 'player' };
+            }
+    
+            const nextState = { ...prev, enemySnapshot: newEnemySnapshot, battleLog: newLog, isPlayerTurn: false };
+    
+            setTimeout(() => {
+                if (document.hidden) return;
+                setBattleArenaState(s => {
+                    if (!s.enemySnapshot || !s.playerSnapshot) return s;
+                    const enemyDamage = 15;
+                    const newPlayerHp = Math.max(0, s.playerSnapshot.statsDerivadas.hpActual - enemyDamage);
+                    const finalPlayerSnapshot = { ...s.playerSnapshot, statsDerivadas: { ...s.playerSnapshot.statsDerivadas, hpActual: newPlayerHp } };
+                    const finalLog = [{ id: crypto.randomUUID(), message: `${s.enemySnapshot.name} contraataca e inflige ${enemyDamage} de daño.` }, ...s.battleLog];
+    
+                    if (newPlayerHp <= 0) {
+                        return { ...s, playerSnapshot: finalPlayerSnapshot, battleLog: [{ id: crypto.randomUUID(), message: `${s.playerSnapshot.nombre} ha sido derrotado.` }, ...finalLog], winner: 'enemy' };
+                    }
+                    return { ...s, playerSnapshot: finalPlayerSnapshot, battleLog: finalLog, isPlayerTurn: true };
+                });
+            }, 1500);
+    
+            return nextState;
+        });
+    }, []);
+    
 
     const handleRestartBattle = useCallback(() => {
-        if (!personaje || !activeEnemy) return;
-        updateCharacter(p => {
-            p.statsDerivadas.hpActual = p.statsDerivadas.hpMax;
-            return p;
+        setBattleArenaState(prev => {
+            if (!prev.playerSnapshot || !prev.enemySnapshot) return prev;
+            return {
+                ...prev,
+                playerSnapshot: {
+                    ...prev.playerSnapshot,
+                    statsDerivadas: { ...prev.playerSnapshot.statsDerivadas, hpActual: prev.playerSnapshot.statsDerivadas.hpMax }
+                },
+                enemySnapshot: { ...prev.enemySnapshot, hp: prev.enemySnapshot.maxHp },
+                battleLog: [{ id: crypto.randomUUID(), message: 'La batalla se ha reiniciado.'}],
+                winner: null,
+                isPlayerTurn: true,
+            }
         });
-        setActiveEnemy(e => e ? { ...e, hp: e.maxHp } : null);
-        setBattleLog([{ id: crypto.randomUUID(), message: 'La batalla se ha reiniciado.'}]);
-        setWinner(null);
-        setIsPlayerTurn(true);
-    }, [personaje, activeEnemy, updateCharacter]);
-
+    }, []);
 
     const handleStartBattle = useCallback(() => {
-        if (!personaje || !activeEnemy || activeEnemy.id === MONSTER_MANNEQUIN.id) {
+        if (!personaje || !selectedEnemySoul || selectedEnemySoul.id === MONSTER_MANNEQUIN.id) {
             notify({ variant: 'destructive', title: 'Configuración Incompleta', description: 'Debes seleccionar un alma para el adversario antes de combatir.' });
             return;
         }
-        handleRestartBattle();
-        setBattleLog([{ id: crypto.randomUUID(), message: `¡Comienza la batalla contra ${activeEnemy.name}!` }]);
-        setCurrentView('battle');
-    }, [personaje, activeEnemy, notify, handleRestartBattle]);
 
-    const handleReturnToHub = useCallback(() => setCurrentView('battle-simulation'), []);
+        const playerClone = JSON.parse(JSON.stringify(personaje));
+        playerClone.statsDerivadas.hpActual = playerClone.statsDerivadas.hpMax;
+
+        const enemyClone = JSON.parse(JSON.stringify(selectedEnemySoul));
+        enemyClone.hp = enemyClone.maxHp;
+
+        setBattleArenaState({
+            isActive: true,
+            playerSnapshot: playerClone,
+            enemySnapshot: enemyClone,
+            zone: ZONE_DEBUGGING_FIELDS,
+            battleLog: [{ id: crypto.randomUUID(), message: `¡Comienza la batalla contra ${enemyClone.name}!` }],
+            winner: null,
+            isPlayerTurn: true,
+        });
+
+    }, [personaje, selectedEnemySoul, notify]);
+    
+    const handleReturnToPreparation = useCallback(() => {
+        setBattleArenaState(prev => ({ ...prev, isActive: false }));
+    }, []);
     
     if (isLoading || !personaje) {
         return (
@@ -466,61 +497,37 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             </div>
         );
     }
-    
-    const renderView = () => {
-        switch (currentView) {
-            case 'battle':
-                return <BattleArena 
-                            personaje={personaje}
-                            enemy={activeEnemy}
-                            zone={activeZone}
-                            isPlayerTurn={isPlayerTurn}
-                            battleLog={battleLog}
-                            winner={winner}
-                            onPlayerAttack={handlePlayerAttack}
-                            onReturnToHub={handleReturnToHub}
-                            onRestartBattle={handleRestartBattle}
-                       />;
-            case 'battle-simulation':
-                return <BattleSimulation 
-                            personaje={personaje}
-                            activeEnemy={activeEnemy}
-                            equipmentBonuses={equipmentBonuses}
-                            onClassChange={handleClassChange}
-                            onEnemySoulChange={handleEnemySoulChange}
-                            onLearnSkill={handleLearnSkill}
-                            onUpgradeSkill={handleUpgradeSkill}
-                            onDowngradeSkill={handleDowngradeSkill}
-                            onForgetSkill={handleForgetSkill}
-                            onEquipSkill={handleEquipSkill}
-                            onUnequipSkill={handleUnequipSkill}
-                            onAttributeIncrease={handleAttributeIncrease}
-                            onResetAttributes={handleResetAttributes}
-                            onSaveBuild={handleSaveBuild}
-                            onLoadBuild={handleLoadBuild}
-                            onEquipItem={handleEquipItem}
-                            onUnequipItem={handleUnequipItem}
-                            onCheatGiveSet={handleCheatGiveSet}
-                            onStartBattle={handleStartBattle}
-                        />;
-            default:
-                return (
-                    <div className="text-center">
-                        <h1 className="text-2xl font-bold">Vista de Simulación: '{currentView}'</h1>
-                        <p className="text-muted-foreground">Esta vista aún no ha sido reconstruida.</p>
-                    </div>
-                );
-        }
-    }
 
     return (
         <div className="w-full h-screen flex flex-col">
             <Header personaje={personaje} onNameChange={()=>{}} onApodoChange={()=>{}} onAvatarChange={()=>{}} onBannerChange={()=>{}} isTrainingMode={true} />
-            <main className="container mx-auto p-4 md:p-8 flex-grow flex items-center justify-center">
-                {renderView()}
+            <main className="container mx-auto p-4 md:p-8 flex-grow">
+                <BattleSimulation 
+                    personaje={personaje}
+                    selectedEnemy={selectedEnemySoul}
+                    equipmentBonuses={equipmentBonuses}
+                    onClassChange={handleClassChange}
+                    onEnemySoulChange={handleEnemySoulChange}
+                    onLearnSkill={handleLearnSkill}
+                    onUpgradeSkill={handleUpgradeSkill}
+                    onDowngradeSkill={handleDowngradeSkill}
+                    onForgetSkill={handleForgetSkill}
+                    onEquipSkill={handleEquipSkill}
+                    onUnequipSkill={handleUnequipSkill}
+                    onAttributeIncrease={handleAttributeIncrease}
+                    onResetAttributes={handleResetAttributes}
+                    onSaveBuild={handleSaveBuild}
+                    onLoadBuild={handleLoadBuild}
+                    onEquipItem={handleEquipItem}
+                    onUnequipItem={handleUnequipItem}
+                    onCheatGiveSet={handleCheatGiveSet}
+                    onStartBattle={handleStartBattle}
+                    battleState={battleArenaState}
+                    onPlayerAttack={handlePlayerAttack}
+                    onRestartBattle={handleRestartBattle}
+                    onReturnToPreparation={handleReturnToPreparation}
+                />
             </main>
         </div>
     );
 }
-
-    

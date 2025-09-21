@@ -3,21 +3,21 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Swords, BookOpen, Check, UserCheck, PlusCircle, RotateCcw, Save, Download, BarChart3, Gift, Ghost, ArrowLeft } from 'lucide-react';
+import { Swords, BookOpen, UserCheck, PlusCircle, RotateCcw, Save, Download, Ghost, ArrowLeft } from 'lucide-react';
 import { Button } from './ui/button';
-import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, AttributeBuildPreset, EquipmentBonuses, Enemy } from '@/lib/types';
+import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, AttributeBuildPreset, EquipmentBonuses, Enemy, BattleLogEntry, Zone } from '@/lib/types';
 import { PlayerStatusCard } from './player-status-card';
 import { Separator } from './ui/separator';
 import { SkillAcademy } from './skill-academy';
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './ui/tooltip';
-import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
-import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
 import Image from 'next/image';
 import { Progress } from './ui/progress';
 import { CharacterStatusModal } from './character-status-modal';
 import { SimulationArmory } from './simulation-armory';
 import { attributeIcons } from '@/lib/icons';
 import Link from 'next/link';
+import { BattleArena } from './battle-arena';
+import { AnimatePresence, motion } from 'framer-motion';
 
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
@@ -37,9 +37,8 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
                 <CardTitle>Atributos Primarios</CardTitle>
                 <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center pt-2 gap-2'>
                     <CardDescription>Puntos: {personaje.puntosDisponibles}</CardDescription>
-                    <div className="flex gap-2 items-center">
-                        <TooltipProvider>
-                        
+                    <TooltipProvider>
+                        <div className="flex gap-2">
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button onClick={onSaveBuild} size="icon" variant="outline"><Save/></Button>
@@ -58,8 +57,8 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
                                 </TooltipTrigger>
                                 <TooltipContent><p>Resetear Atributos</p></TooltipContent>
                             </Tooltip>
-                        </TooltipProvider>
-                    </div>
+                        </div>
+                    </TooltipProvider>
                 </div>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -117,7 +116,7 @@ function EnemyStatusCard({ enemy }: { enemy: Enemy | null }) {
 
 export function BattleSimulation({ 
     personaje,
-    activeEnemy,
+    selectedEnemy,
     equipmentBonuses,
     onClassChange, 
     onEnemySoulChange,
@@ -135,9 +134,13 @@ export function BattleSimulation({
     onUnequipItem,
     onCheatGiveSet,
     onStartBattle,
+    battleState,
+    onPlayerAttack,
+    onRestartBattle,
+    onReturnToPreparation,
 }: { 
     personaje: Personaje;
-    activeEnemy: Enemy | null;
+    selectedEnemy: Enemy | null;
     equipmentBonuses: EquipmentBonuses;
     onClassChange: (codex: EquipmentItem) => void;
     onEnemySoulChange: (soulKey: string) => void;
@@ -155,6 +158,18 @@ export function BattleSimulation({
     onUnequipItem: (slot: keyof Personaje['equipo']) => void;
     onCheatGiveSet: (set: EquipmentItem[]) => void;
     onStartBattle: () => void;
+    battleState: {
+        isActive: boolean;
+        playerSnapshot: Personaje | null;
+        enemySnapshot: Enemy | null;
+        zone: Zone | null;
+        battleLog: BattleLogEntry[];
+        winner: 'player' | 'enemy' | null;
+        isPlayerTurn: boolean;
+    };
+    onPlayerAttack: () => void;
+    onRestartBattle: () => void;
+    onReturnToPreparation: () => void;
 }) {
 
     if (!personaje) {
@@ -168,54 +183,77 @@ export function BattleSimulation({
 
     return (
         <div className="w-full max-w-7xl mx-auto space-y-8">
+            <Card className="bg-black/30 backdrop-blur-sm border-white/10">
+                <CardHeader>
+                    <div className="flex justify-between items-start">
+                        <div className="text-center flex-grow">
+                            <CardTitle className="text-4xl font-bold text-glow-primary flex items-center justify-center gap-4">
+                                <Swords className="size-10" />
+                                Arena de Simulación de Combate
+                            </CardTitle>
+                            <CardDescription className="text-lg">
+                                Un crisol para probar la sinergia entre almas y acero.
+                            </CardDescription>
+                        </div>
+                        <Link href="/" passHref>
+                            <Button variant="outline"><ArrowLeft className="mr-2"/>Volver a la Realidad</Button>
+                        </Link>
+                    </div>
+                </CardHeader>
+                <CardContent className="h-[400px] flex items-center justify-between p-6 gap-6">
+                    <div className="w-1/3">
+                        <PlayerStatusCard personaje={personaje} />
+                    </div>
+
+                    <div className="flex flex-col items-center gap-4">
+                        <p className="text-muted-foreground text-4xl font-bold">VS</p>
+                        <Button onClick={onStartBattle}>
+                            <Swords className="mr-2" />
+                            ¡A Luchar!
+                        </Button>
+                    </div>
+
+                    <div className="w-1/3">
+                        <EnemyStatusCard enemy={selectedEnemy} />
+                    </div>
+
+                </CardContent>
+            </Card>
+
+            <AnimatePresence>
+                {battleState.isActive && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 50, height: 0 }}
+                        animate={{ opacity: 1, y: 0, height: 'auto' }}
+                        exit={{ opacity: 0, y: -50, height: 0 }}
+                        transition={{ duration: 0.5, ease: 'easeInOut' }}
+                    >
+                        <Separator className="my-8" />
+                        <BattleArena 
+                            personaje={battleState.playerSnapshot!}
+                            enemy={battleState.enemySnapshot!}
+                            zone={battleState.zone!}
+                            isPlayerTurn={battleState.isPlayerTurn}
+                            battleLog={battleState.battleLog}
+                            winner={battleState.winner}
+                            onPlayerAttack={onPlayerAttack}
+                            onReturnToHub={onReturnToPreparation}
+                            onRestartBattle={onRestartBattle}
+                       />
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <div className="lg:col-span-8">
-                    <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full">
-                        <CardHeader>
-                            <div className="flex justify-between items-start">
-                                <div className="text-center flex-grow">
-                                    <CardTitle className="text-4xl font-bold text-glow-primary flex items-center justify-center gap-4">
-                                        <Swords className="size-10" />
-                                        Arena de Simulación de Combate
-                                    </CardTitle>
-                                    <CardDescription className="text-lg">
-                                        Un crisol para probar la sinergia entre almas y acero.
-                                    </CardDescription>
-                                </div>
-                                <Link href="/" passHref>
-                                    <Button variant="outline"><ArrowLeft className="mr-2"/>Volver a la Realidad</Button>
-                                </Link>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="h-[400px] flex items-center justify-between p-6 gap-6">
-                            <div className="w-1/3">
-                                <PlayerStatusCard personaje={personaje} />
-                            </div>
-
-                            <div className="flex flex-col items-center gap-4">
-                                <p className="text-muted-foreground text-4xl font-bold">VS</p>
-                                <Button onClick={onStartBattle}>
-                                    <Swords className="mr-2" />
-                                    ¡A Luchar!
-                                </Button>
-                            </div>
-
-                            <div className="w-1/3">
-                                <EnemyStatusCard enemy={activeEnemy} />
-                            </div>
-
-                        </CardContent>
-                    </Card>
-                </div>
-                <div className="lg:col-span-4 space-y-6">
-                    <Card className="bg-black/30 backdrop-blur-sm border-white/10">
+                <div className="lg:col-span-8 space-y-6">
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2"><BookOpen className="text-primary" />Santuario de Almas (Héroe)</CardTitle>
                             <CardDescription>
                                 Selecciona el alma que poseerá al Maniquí del Héroe.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="grid grid-cols-2 gap-2">
+                        <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-2">
                             {allPlayerCodex.map(codex => (
                                 <Button
                                     key={codex.id}
@@ -232,7 +270,9 @@ export function BattleSimulation({
                             ))}
                         </CardContent>
                     </Card>
-                    <Card className="bg-black/30 backdrop-blur-sm border-white/10">
+                </div>
+                 <div className="lg:col-span-4">
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2"><Ghost className="text-destructive" />Bolsa de Almas (Monstruo)</CardTitle>
                             <CardDescription>
@@ -240,8 +280,8 @@ export function BattleSimulation({
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid grid-cols-2 gap-2">
-                            <Button variant={activeEnemy?.id === GOBLIN_DUMMY.id ? 'destructive' : 'outline'} onClick={() => onEnemySoulChange('goblin')}>Goblin</Button>
-                            <Button variant={activeEnemy?.id === INFERNAL_DRAGON_DUMMY.id ? 'destructive' : 'outline'} onClick={() => onEnemySoulChange('dragon')}>Dragón</Button>
+                            <Button variant={selectedEnemy?.id === GOBLIN_DUMMY.id ? 'destructive' : 'outline'} onClick={() => onEnemySoulChange('goblin')}>Goblin</Button>
+                            <Button variant={selectedEnemy?.id === INFERNAL_DRAGON_DUMMY.id ? 'destructive' : 'outline'} onClick={() => onEnemySoulChange('dragon')}>Dragón</Button>
                         </CardContent>
                     </Card>
                 </div>
