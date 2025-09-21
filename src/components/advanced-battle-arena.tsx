@@ -8,7 +8,7 @@ import { Button } from './ui/button';
 import { Swords, UserCheck, Star, Shield } from 'lucide-react';
 import Image from 'next/image';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
-import { PROLOGUE_CHAPTER_BOSS } from '@/lib/data/monsters';
+import { PROLOGUE_CHAPTER_BOSS as PROLOGUE_CHAPTER_BOSS_BLUEPRINT } from '@/lib/data/monsters/prologue/chapter_boss';
 
 type AdvancedBattleArenaProps = {
     personaje: Personaje;
@@ -16,9 +16,21 @@ type AdvancedBattleArenaProps = {
     onViewChange: (view: 'class-builder' | 'skill-academy') => void;
 };
 
-const testEnemies = [
-    { ...MANNEQUIN_BLUEPRINT, name: 'Maniquí Físico (Prueba)', id: 'mannequin-physical-test' },
-    PROLOGUE_CHAPTER_BOSS,
+const testEnemies: Enemy[] = [
+    { 
+        ...MANNEQUIN_BLUEPRINT, 
+        name: 'Maniquí Físico (Prueba)', 
+        id: 'mannequin-physical-test',
+        enemyType: 'Constructo',
+        enemyMood: 'Estático',
+        specialCharacteristics: ['Resistente', 'Predecible'],
+        suggestedStrategy: 'Este es un objetivo de práctica. Usa tus habilidades más fuertes para medir tu poder.'
+    },
+    {
+        ...PROLOGUE_CHAPTER_BOSS_BLUEPRINT,
+        specialCharacteristics: PROLOGUE_CHAPTER_BOSS_BLUEPRINT.specialCharacteristics || ['Caótico', 'Poderoso'],
+        suggestedStrategy: PROLOGUE_CHAPTER_BOSS_BLUEPRINT.suggestedStrategy || 'Prepárate para lo inesperado.'
+    },
 ];
 
 
@@ -68,7 +80,7 @@ export function AdvancedBattleArena({ personaje, onStartBattle, onViewChange }: 
                                         <p className="font-bold">{enemy.name}</p>
                                         <p className="text-sm text-muted-foreground">{enemy.enemyType || 'PNJ'}</p>
                                     </div>
-                                    <Button onClick={() => onStartBattle(enemy as Enemy)}>
+                                    <Button onClick={() => onStartBattle(enemy)}>
                                         <Shield className="mr-2"/>
                                         Luchar
                                     </Button>
