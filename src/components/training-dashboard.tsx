@@ -462,8 +462,9 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             if (item.id.includes('hp-potion')) {
                 if (player.statsDerivadas.hpActual < player.statsDerivadas.hpMax) {
                     amount = 30;
+                    if(prev.isNextAttackCritical) amount *= 2;
                     player.statsDerivadas.hpActual = Math.min(player.statsDerivadas.hpMax, player.statsDerivadas.hpActual + amount);
-                    logMessage = `${player.nombre} usa ${item.nombre} y recupera ${amount} HP.`;
+                    logMessage = `${player.nombre} usa ${item.nombre} y recupera ${amount} HP${prev.isNextAttackCritical ? ' (¡CURACIÓN CRÍTICA!)' : ''}.`;
                     itemInInventory.cantidad--;
                 } else {
                     logMessage = `${player.nombre} intenta usar ${item.nombre}, pero su HP ya está al máximo.`;
@@ -475,7 +476,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             
             newPlayerSnapshot.inventario.consumibles = newPlayerSnapshot.inventario.consumibles.filter((i: InventoryItem) => i.cantidad > 0);
 
-            const nextState = { ...prev, playerSnapshot: newPlayerSnapshot, battleLog: newLog, isPlayerTurn: false };
+            const nextState = { ...prev, playerSnapshot: newPlayerSnapshot, battleLog: newLog, isPlayerTurn: false, isNextAttackCritical: false };
     
             handleEnemyTurn();
     
@@ -500,14 +501,21 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             if (skillInfo && learnedSkill) {
                  if (skillInfo.tipo === 'Ultimate' && skillId === 'skill-novice-ultimate-lucky-strike') {
                     logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre}, ¡concentrando toda su suerte!`;
-                    return { ...prev, isNextAttackCritical: true, isPlayerTurn: false, battleLog: [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog] };
+                     const newState = { ...prev, isNextAttackCritical: true, isPlayerTurn: false, battleLog: [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog] };
+                     handleEnemyTurn();
+                     return newState;
                 }
 
                 let damage = calculateSkillDamage(prev.playerSnapshot, skillInfo, learnedSkill, playerBonuses);
                 
                 if (isCritical) {
-                    damage.min = Math.floor(damage.min * (prev.playerSnapshot.statsDerivadas.dañoCritico / 100));
-                    damage.max = Math.floor(damage.max * (prev.playerSnapshot.statsDerivadas.dañoCritico / 100));
+                    if (skillInfo.tipo === 'Curación') {
+                        damage.min *= 2;
+                        damage.max *= 2;
+                    } else {
+                        damage.min = Math.floor(damage.min * (prev.playerSnapshot.statsDerivadas.dañoCritico / 100));
+                        damage.max = Math.floor(damage.max * (prev.playerSnapshot.statsDerivadas.dañoCritico / 100));
+                    }
                 }
 
                 if (skillInfo.tipo.includes('Daño')) {
@@ -515,7 +523,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                     logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} e inflige ${damage.min} de daño${isCritical ? ' (¡CRÍTICO!)' : ''} a ${prev.enemySnapshot.name}.`;
                 } else if (skillInfo.tipo === 'Curación') {
                     newPlayerHp = Math.min(prev.playerSnapshot.statsDerivadas.hpMax, newPlayerHp + damage.min);
-                     logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} y se cura ${damage.min} HP.`;
+                     logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} y se cura ${damage.min} HP${isCritical ? ' (¡CURACIÓN CRÍTICA!)' : ''}.`;
                 } else {
                     logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre}, pero no tiene efecto en esta simulación.`;
                 }
