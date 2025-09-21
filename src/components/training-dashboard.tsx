@@ -60,13 +60,6 @@ export function TrainingDashboard() {
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     
-    // Estado de la batalla
-    const [activeEnemy, setActiveEnemy] = useState<Enemy | null>(null);
-    const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
-    const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
-    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
-    const [personajeEnBatalla, setPersonajeEnBatalla] = useState<Personaje | null>(null);
-
     useEffect(() => {
         if (user) {
             setPersonaje(JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT)));
@@ -253,77 +246,6 @@ export function TrainingDashboard() {
             return p;
         });
     }, [updateCharacter, notify]);
-    
-    const addBattleLog = useCallback((message: string) => {
-        setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
-    }, []);
-
-    const handlePlayerAttack = () => {
-        if (!isPlayerTurn || !activeEnemy || !personajeEnBatalla) return;
-        
-        const playerDamage = Math.floor(Math.random() * (personajeEnBatalla.statsDerivadas.ataqueFisicoMax - personajeEnBatalla.statsDerivadas.ataqueFisicoMin + 1)) + personajeEnBatalla.statsDerivadas.ataqueFisicoMin;
-        const newEnemyHp = Math.max(0, activeEnemy.hp - playerDamage);
-        addBattleLog(`${personajeEnBatalla.nombre} ataca. ¡Infliges ${playerDamage} de daño!`);
-        setActiveEnemy({ ...activeEnemy, hp: newEnemyHp });
-        
-        if (newEnemyHp === 0) {
-            setWinner('player');
-            addBattleLog(`${activeEnemy.name} ha sido derrotado.`);
-            return;
-        }
-
-        setIsPlayerTurn(false);
-        setTimeout(handleEnemyTurn, 1000);
-    };
-    
-    const handlePlayerSkill = (habilidad: Habilidad) => {
-        addBattleLog(`${personajeEnBatalla?.nombre} usa ${habilidad.nombre}!`);
-        setIsPlayerTurn(false);
-        setTimeout(handleEnemyTurn, 1000);
-    };
-
-    const handleEnemyTurn = () => {
-        if (!activeEnemy || !personajeEnBatalla) return;
-        const enemyDamage = 10; 
-        const newPlayerHp = Math.max(0, personajeEnBatalla.statsDerivadas.hpActual - enemyDamage);
-        addBattleLog(`${activeEnemy.name} te ataca. Recibes ${enemyDamage} de daño.`);
-        
-        setPersonajeEnBatalla(p => p ? { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newPlayerHp } } : null);
-
-        if (newPlayerHp === 0) {
-            setWinner('enemy');
-            addBattleLog('Has sido derrotado.');
-            return;
-        }
-
-        setIsPlayerTurn(true);
-    };
-
-    const handleStartBattle = (enemy: Enemy) => {
-        if (!personaje) return;
-        
-        let battleReadyCharacter = JSON.parse(JSON.stringify(personaje));
-        battleReadyCharacter.statsDerivadas.hpActual = battleReadyCharacter.statsDerivadas.hpMax;
-        battleReadyCharacter.statsDerivadas.manaActual = battleReadyCharacter.statsDerivadas.manaMax;
-        battleReadyCharacter.statsDerivadas.energiaActual = battleReadyCharacter.statsDerivadas.energiaMax;
-        
-        setPersonajeEnBatalla(battleReadyCharacter);
-        setActiveEnemy({ ...enemy, hp: enemy.maxHp });
-        setBattleLog([{ id: crypto.randomUUID(), message: `Comienza la simulación de batalla contra ${enemy.name}.` }]);
-        setWinner(null);
-        setIsPlayerTurn(true);
-        setCurrentView('battle');
-    };
-    
-    const handleBattleEnd = () => {
-        if (personajeEnBatalla) {
-            updateCharacter(p => {
-                const p_copy = JSON.parse(JSON.stringify(personajeEnBatalla));
-                return p_copy;
-            });
-        }
-        setCurrentView('arena');
-    };
 
     if (isLoading || !personaje) {
         return (
@@ -337,26 +259,13 @@ export function TrainingDashboard() {
     const renderView = () => {
         switch (currentView) {
             case 'arena':
-                return <AdvancedBattleArena personaje={personaje} onStartBattle={handleStartBattle} onViewChange={setCurrentView} />;
+                return <AdvancedBattleArena personaje={personaje} onViewChange={setCurrentView} onStartBattle={()=>{}} />;
             case 'class-builder':
                  return <ClassBuilder personaje={personaje} onClassChange={handleClassChange} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} onViewChange={setCurrentView}/>;
             case 'skill-academy':
                 return <SkillAcademy personaje={personaje} onClassChange={handleClassChange} onLearnSkill={handleLearnSkill} onUpgradeSkill={handleUpgradeSkill} onForgetSkill={handleForgetSkill} onDowngradeSkill={handleDowngradeSkill} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} onViewChange={setCurrentView}/>
             case 'battle':
-                return <BattleArena 
-                            personaje={personajeEnBatalla!} 
-                            enemy={activeEnemy} 
-                            battleLog={battleLog} 
-                            winner={winner} 
-                            isPlayerTurn={isPlayerTurn} 
-                            isBossBattle={false} 
-                            handlePlayerAttack={handlePlayerAttack} 
-                            handlePlayerSkill={handlePlayerSkill}
-                            handlePlayerDefend={()=>{}} 
-                            handleUseItemInBattle={()=>{}} 
-                            handleRestartBattle={()=>{}} 
-                            onReturnToHub={handleBattleEnd}
-                        />;
+                 return <BattleArena personaje={personaje} enemy={null} battleLog={[]} winner={null} isPlayerTurn={true} isBossBattle={false} handlePlayerAttack={()=>{}} handlePlayerSkill={()=>{}} handlePlayerDefend={()=>{}} handleUseItemInBattle={()=>{}} handleRestartBattle={()=>{}} onReturnToHub={() => setCurrentView('arena')} />;
             default:
                 return (
                     <div className="text-center">
