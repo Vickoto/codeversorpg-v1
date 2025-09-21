@@ -233,11 +233,16 @@ export function TrainingDashboard() {
     const [isPlayerTurn, setIsPlayerTurn] = useState(true);
     const [skillCooldowns, setSkillCooldowns] = useState<Record<string, number>>({});
 
-    const { stats: recalculatedStats, bonuses: equipmentBonuses } = useMemo(() => {
-        if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {} };
-        const updatedPersonaje = { ...personaje, statsDerivadas: { ...personaje.statsDerivadas } };
-        return recalculateStats(updatedPersonaje);
+    const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
+        if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos };
+        return recalculateStats(personaje);
     }, [personaje]);
+
+    const personajeConStats = useMemo(() => {
+        if (!personaje) return null;
+        return { ...personaje, statsDerivadas: recalculatedStats };
+    }, [personaje, recalculatedStats]);
+
 
     const initializeMannequin = useCallback(() => {
         if (typeof window === 'undefined' || !user) return;
@@ -264,14 +269,13 @@ export function TrainingDashboard() {
     }, [initializeMannequin]);
 
     useEffect(() => {
-        if (personaje && !isLoading) {
-             const newPersonaje = { ...personaje, statsDerivadas: recalculatedStats };
+        if (personajeConStats && !isLoading) {
              const currentSessionData = sessionStorage.getItem('trainingMannequin');
-             if(JSON.stringify(newPersonaje) !== currentSessionData) {
-                sessionStorage.setItem('trainingMannequin', JSON.stringify(newPersonaje));
+             if(JSON.stringify(personajeConStats) !== currentSessionData) {
+                sessionStorage.setItem('trainingMannequin', JSON.stringify(personajeConStats));
              }
         }
-    }, [personaje, isLoading, recalculatedStats]);
+    }, [personajeConStats, isLoading]);
     
     const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
         setPersonaje(prev => {
@@ -524,42 +528,43 @@ export function TrainingDashboard() {
     };
 
     const handlePlayerAttack = useCallback((skillId?: string) => {
-        if (!personaje || !enemy || !isPlayerTurn || winner) return;
-
-        let skill: Habilidad | undefined = undefined;
-        let learnedSkill: HabilidadAprendida | undefined = undefined;
+        if (!personajeConStats || !enemy || !isPlayerTurn || winner) return;
+        const currentPersonaje = personajeConStats;
+    
+        let skill: Habilidad | undefined;
+        let learnedSkill: HabilidadAprendida | undefined;
         if (skillId) {
-            learnedSkill = personaje.habilidadesAprendidas.find(s => s.habilidadId === skillId);
-            if(learnedSkill) {
-               skill = ALL_SKILLS.find(s => s.id === skillId);
+            learnedSkill = currentPersonaje.habilidadesAprendidas.find(s => s.habilidadId === skillId);
+            if (learnedSkill) {
+                skill = ALL_SKILLS.find(s => s.id === skillId);
             }
         }
-        
+    
         let damage = 0;
         let logMessage = '';
-
-        if(skill && learnedSkill) {
-            if(skillCooldowns[skill.id] > 0) {
-                notify({variant: 'destructive', title: 'Habilidad no lista', description: `${skill.nombre} estará disponible en ${skillCooldowns[skill.id]} turnos.`});
+    
+        if (skill && learnedSkill) {
+            if (skillCooldowns[skill.id] > 0) {
+                notify({ variant: 'destructive', title: 'Habilidad no lista', description: `${skill.nombre} estará disponible en ${skillCooldowns[skill.id]} turnos.` });
                 return;
             }
-
-            const {min, max} = calculateSkillDamage(personaje, skill, learnedSkill, equipmentBonuses);
+    
+            const { min, max } = calculateSkillDamage(currentPersonaje, skill, learnedSkill, totalAttributes);
             damage = Math.floor(Math.random() * (max - min + 1)) + min;
-            logMessage = `${personaje.nombre} usa ${skill.nombre} e inflige ${damage} de daño.`;
+            logMessage = `${currentPersonaje.nombre} usa ${skill.nombre} e inflige ${damage} de daño.`;
             if (skill.tipo === 'Ultimate') {
-                setSkillCooldowns(prev => ({...prev, [skill.id]: skill.reutilizacionEnTurnos!}));
+                setSkillCooldowns(prev => ({ ...prev, [skill.id]: skill.reutilizacionEnTurnos! }));
             }
         } else {
             damage = Math.floor(Math.random() * (recalculatedStats.ataqueFisicoMax - recalculatedStats.ataqueFisicoMin + 1)) + recalculatedStats.ataqueFisicoMin;
-            logMessage = `${personaje.nombre} ataca e inflige ${damage} de daño.`;
+            logMessage = `${currentPersonaje.nombre} ataca e inflige ${damage} de daño.`;
         }
-
+    
         const newEnemyHp = enemy.hp - damage;
-        setEnemy(e => e ? ({ ...e, hp: newEnemyHp }) : null);
+        setEnemy(e => e ? { ...e, hp: newEnemyHp } : null);
         setBattleLog(prev => [{ id: crypto.randomUUID(), message: logMessage }, ...prev]);
         setDamageEvents(prev => [...prev, { id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: false }]);
-        
+    
         if (newEnemyHp <= 0) {
             setWinner('player');
             setBattleLog(prev => [{ id: crypto.randomUUID(), message: `¡Has derrotado a ${enemy.name}!` }, ...prev]);
@@ -567,11 +572,10 @@ export function TrainingDashboard() {
             setIsPlayerTurn(false);
             setTimeout(() => {
                 const enemyDamage = 20;
-                setPersonaje(p => p ? ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpActual - enemyDamage } }) : p);
+                setPersonaje(p => p ? { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpActual - enemyDamage } } : p);
                 setBattleLog(prev => [{ id: crypto.randomUUID(), message: `${enemy.name} ataca e inflige ${enemyDamage} de daño.` }, ...prev]);
                 setDamageEvents(prev => [...prev, { id: crypto.randomUUID(), amount: enemyDamage, type: 'damage-crit', isPlayerTarget: true }]);
-                
-                // Reducir cooldowns
+    
                 setSkillCooldowns(prev => {
                     const newCooldowns: Record<string, number> = {};
                     for (const id in prev) {
@@ -581,20 +585,20 @@ export function TrainingDashboard() {
                     }
                     return newCooldowns;
                 });
-
+    
                 setIsPlayerTurn(true);
             }, 1500);
         }
-    }, [personaje, enemy, isPlayerTurn, winner, equipmentBonuses, notify, setPersonaje, skillCooldowns, recalculatedStats]);
+    }, [personajeConStats, enemy, isPlayerTurn, winner, totalAttributes, notify, setPersonaje, skillCooldowns, recalculatedStats]);
 
-    if (isLoading || !personaje) {
+    if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
 
     if (view === 'arena' && enemy) {
         return (
             <BattleArena 
-                personaje={{ ...personaje, statsDerivadas: recalculatedStats}}
+                personaje={personajeConStats}
                 enemy={enemy}
                 battleLog={battleLog}
                 damageEvents={damageEvents}
@@ -624,7 +628,7 @@ export function TrainingDashboard() {
              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div className="lg:col-span-8">
                      <HeroMannequinPanel {...{ 
-                        personaje: { ...personaje, statsDerivadas: recalculatedStats },
+                        personaje: personajeConStats,
                         equipmentBonuses,
                         onClassChange: handleClassChange, 
                         handleAttributeIncrease, 

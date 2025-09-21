@@ -10,15 +10,15 @@ import type { Personaje, Habilidad, HabilidadAprendida, EquipmentBonuses } from 
  * Calcula el daño o poder final de una habilidad basándose en los atributos del personaje.
  * @param personaje El objeto del personaje que usa la habilidad.
  * @param habilidad La definición de la habilidad.
- * @param learnedInfo La información de la habilidad aprendida (nivel de maestría).
- * @param equipmentBonuses Las bonificaciones de atributos provenientes del equipo.
+ * @param learnedInfo La información de la habilidad aprendida (nivel de maestria).
+ * @param totalAttributes Los atributos totales del personaje (base + asignado + equipo + pasivas).
  * @returns Un objeto con el daño/poder mínimo y máximo.
  */
 export const calculateSkillDamage = (
     personaje: Personaje,
     habilidad: Habilidad,
     learnedInfo?: HabilidadAprendida,
-    equipmentBonuses?: EquipmentBonuses
+    totalAttributes?: Record<keyof Personaje['atributos'], number>
 ): { min: number; max: number } => {
     const maestriaLevel = learnedInfo ? learnedInfo.nivelMaestria : 1;
     let baseDamage = 0;
@@ -32,6 +32,7 @@ export const calculateSkillDamage = (
     }
 
     let attributeBonus = 0;
+    const finalAttributes = totalAttributes || personaje.atributos;
 
     // Nuevo motor de escalado dinámico
     if (habilidad.escalaCon) {
@@ -39,9 +40,9 @@ export const calculateSkillDamage = (
             const { atributo, modificador } = escala;
             let totalAtributo = 0;
             
-            if (atributo in personaje.atributos) {
+            if (atributo in finalAttributes) {
                 const attrKey = atributo as keyof Personaje['atributos'];
-                totalAtributo = (personaje.atributos[attrKey] || 0) + (equipmentBonuses?.[attrKey] || 0);
+                totalAtributo = finalAttributes[attrKey] || 0;
             } else if (atributo in personaje.statsDerivadas) {
                 const attrKey = atributo as keyof Personaje['statsDerivadas'];
                 totalAtributo = personaje.statsDerivadas[attrKey] as number || 0;

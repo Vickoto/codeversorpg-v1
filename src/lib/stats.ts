@@ -129,5 +129,5 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     newStatsDerivadas.resistenciaSueño = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.inteligencia * 0.2);
     newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAtributos.suerte * 0.5);
 
-    return { stats: newStatsDerivadas, bonuses };
+    return { stats: newStatsDerivadas, bonuses, totalAttributes };
 };
