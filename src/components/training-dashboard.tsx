@@ -1,7 +1,7 @@
 
 /**
- * @fileOverview El Crisol de Pruebas (v12.0).
- * Re-forjado para ser totalmente responsivo en dispositivos móviles.
+ * @fileOverview El Crisol de Pruebas (v13.0).
+ * Re-forjado con pestañas en Atributos para separar Control de Análisis.
  */
 'use client';
 
@@ -10,7 +10,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -20,6 +20,7 @@ import { BattleArena } from '@/components/battle-arena';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
@@ -83,16 +84,7 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
 );
 
 const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonuses: EquipmentBonuses }) => {
-    const totalAttributes = useMemo(() => {
-        const total: any = {};
-        for (const key in personaje.atributos) {
-            const attrKey = key as keyof Personaje['atributos'];
-            const baseValue = personaje.atributos[attrKey] || 0;
-            const bonusValue = bonuses[attrKey] || 0;
-            total[attrKey] = baseValue + bonusValue;
-        }
-        return total;
-    }, [personaje.atributos, bonuses]);
+    const { totalAttributes } = useMemo(() => recalculateStats(personaje), [personaje]);
 
     const statItems = [
         { label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
@@ -104,16 +96,22 @@ const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonu
         { label: 'Prob. Crítico', value: `${personaje.statsDerivadas.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><Sparkles className="inline-block size-3" /></> },
         { label: 'Daño Crítico', value: `${personaje.statsDerivadas.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
     ];
+    
+     const resistances: (keyof Personaje['statsDerivadas'])[] = [
+        'resistenciaVeneno', 'resistenciaParalisis', 'resistenciaPetrificacion', 'resistenciaSangrado', 'resistenciaQuemadura',
+        'resistenciaSilencio', 'resistenciaCeguera', 'resistenciaConfusion', 'resistenciaSueño', 'resistenciaMaldicion'
+    ];
+
 
     return (
         <Card className='bg-secondary/30'>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><BarChart3 />Estadísticas</CardTitle>
-                <CardDescription>El poder real de tu Maniquí.</CardDescription>
+                <CardTitle className="flex items-center gap-2"><BarChart3 />Estadísticas Derivadas</CardTitle>
+                <CardDescription>El poder real de tu Maniquí, calculado con equipo y pasivas.</CardDescription>
             </CardHeader>
             <CardContent>
                 <TooltipProvider>
-                    <ScrollArea className="h-full max-h-[22rem] pr-2">
+                    <ScrollArea className="h-full max-h-[30rem] pr-2">
                         <div className="space-y-4">
                             <div>
                                 <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
@@ -148,6 +146,17 @@ const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonu
                                             <TooltipContent><p>{stat.tooltip}</p></TooltipContent>
                                         </Tooltip>
                                         <span className="font-mono font-bold">{stat.value}</span>
+                                    </div>
+                                ))}
+                            </div>
+                             <div>
+                                <h4 className='font-bold text-lg mb-2 text-primary'>Resistencias</h4>
+                                {resistances.map(res => (
+                                    <div key={res} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                        <span className="font-semibold capitalize flex items-center gap-2">
+                                            {(res.replace('resistencia', 'Res. '))}
+                                        </span>
+                                        <span className="font-mono font-bold">{personaje.statsDerivadas[res]}%</span>
                                     </div>
                                 ))}
                             </div>
@@ -189,13 +198,21 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
              <AccordionItem value="attributes" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                 <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
                 <AccordionContent>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-                        <div className="flex flex-col gap-6">
-                            <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
-                            <SavedBuildsViewer builds={personaje.buildsGuardadas} />
-                        </div>
-                        <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} />
-                    </div>
+                    <Tabs defaultValue="control" className="w-full pt-4">
+                        <TabsList className="grid w-full grid-cols-2">
+                            <TabsTrigger value="control"><SlidersHorizontal className="mr-2"/>Panel de Control</TabsTrigger>
+                            <TabsTrigger value="analysis"><Eye className="mr-2"/>Espejo del Alma</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="control" className="mt-4">
+                            <div className="flex flex-col gap-6">
+                                <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                                <SavedBuildsViewer builds={personaje.buildsGuardadas} />
+                            </div>
+                        </TabsContent>
+                        <TabsContent value="analysis" className="mt-4">
+                            <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} />
+                        </TabsContent>
+                    </Tabs>
                 </AccordionContent>
             </AccordionItem>
             
@@ -731,5 +748,6 @@ export function TrainingDashboard() {
         </div>
     );
 }
+
 
     
