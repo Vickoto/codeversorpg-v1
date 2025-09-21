@@ -608,12 +608,12 @@ export function TrainingDashboard() {
                         onEquipItem: handleEquipItem, 
                         onUnequipItem: handleUnequipItem, 
                         onCheatGiveSet: handleCheatGiveSet,
-                        onLearnSkill, 
-                        onUpgradeSkill, 
-                        onEquipSkill, 
-                        onForgetSkill, 
-                        onDowngradeSkill, 
-                        onUnequipSkill
+                        onLearnSkill: handleLearnSkill,
+                        onUpgradeSkill: handleUpgradeSkill,
+                        onEquipSkill: handleEquipSkill,
+                        onForgetSkill: handleForgetSkill,
+                        onDowngradeSkill: handleDowngradeSkill,
+                        onUnequipSkill: handleUnequipSkill
                      }} />
                 </div>
 
