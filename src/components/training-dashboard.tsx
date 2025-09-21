@@ -13,7 +13,7 @@ import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
 import { calculateSkillDamage } from '@/lib/combat';
-
+import { Button } from './ui/button';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
 import { WARRIOR_SOUL } from '@/lib/data/test/personajes/warrior_soul';
