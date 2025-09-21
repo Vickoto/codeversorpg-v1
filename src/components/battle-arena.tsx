@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview El "Lobby" de la Arena.
  * Permite seleccionar al héroe, al enemigo e iniciar la simulación.
@@ -104,7 +105,7 @@ export function BattleArena({
                     </div>
                      <div>
                         <h3 className='text-xl font-bold mb-2 flex items-center gap-2'><Shield />Adversario Seleccionado</h3>
-                        {selectedEnemy ? <PlayerStatusCard personaje={{...selectedEnemy, nombre: selectedEnemy.name, nivel: 0, job: {nivelJob:0, xpJob:0}, statsDerivadas: {hpActual: selectedEnemy.hp, hpMax: selectedEnemy.maxHp, energiaMax:0, manaMax:0, ppMax:0}, xpSiguienteNivel: 0, apodo:'', clase: selectedEnemy.enemyType, raza:'', xp:0 } as any} /> : <p>Ninguno</p>}
+                        {selectedEnemy ? <PlayerStatusCard personaje={{...selectedEnemy, nombre: selectedEnemy.name, nivel: 0, job: {nivelJob:0, xpJob:0, xpSiguienteNivelJob: 0, puntosJob: 0}, statsDerivadas: {hpActual: selectedEnemy.hp, hpMax: selectedEnemy.maxHp, energiaMax:0, energiaActual: 0, manaMax:0, manaActual: 0, ppMax:0, ppActual: 0, ataqueFisicoMin: 0, ataqueFisicoMax: 0, ataqueMagicoMin: 0, ataqueMagicoMax: 0, defensaFisica: 0, defensaMagica: 0, evasion: 0, precision: 0, probCritico: 0, dañoCritico: 0, velocidadAtaque: 0, pasos: 0, resistenciaVeneno: 0, resistenciaParalisis: 0, resistenciaPetrificacion: 0, resistenciaSangrado: 0, resistenciaQuemadura: 0, resistenciaSilencio: 0, resistenciaCeguera: 0, resistenciaConfusion: 0, resistenciaSueño: 0, resistenciaMaldicion: 0 }, xpSiguienteNivel: 0, apodo:'', clase: selectedEnemy.enemyType, raza:'', xp:0 } as any} /> : <p>Ninguno</p>}
                     </div>
                 </div>
                  <Separator/>

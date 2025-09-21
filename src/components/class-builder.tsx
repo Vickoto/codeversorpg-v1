@@ -72,6 +72,38 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
     );
 }
 
+function CodexSelector({ personaje, onClassChange }: { personaje: Personaje; onClassChange: (codex: EquipmentItem) => void; }) {
+    const allPlayerCodex = Array.from(new Map([
+        ...personaje.inventario.equipamiento.filter(i => i.type === 'codex'),
+        ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])
+    ].map(item => [item.id, item])).values());
+    
+    return (
+        <Card className="bg-secondary/30">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><BookOpen/>Santuario de Almas</CardTitle>
+                <CardDescription>Elige un alma para poseer al Maniquí.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ScrollArea className="h-48 pr-4">
+                    <div className="space-y-2">
+                    {allPlayerCodex.map(codex => (
+                        <Button 
+                            key={codex.id} 
+                            variant={personaje.equipo.codex?.id === codex.id ? 'default' : 'outline'}
+                            onClick={() => onClassChange(codex)}
+                            className="w-full"
+                        >
+                            {codex.nombre.replace('(Prueba)', '').trim()}
+                        </Button>
+                    ))}
+                    </div>
+                </ScrollArea>
+            </CardContent>
+        </Card>
+    )
+}
+
 function SavedBuildsViewer({ builds }: { builds: { [claseId: string]: AttributeBuildPreset } }) {
     const savedBuildsArray = Object.entries(builds);
     return (
@@ -120,15 +152,16 @@ export function ClassBuilder({ personaje, onClassChange, onAttributeIncrease, on
                  <CardHeader>
                      <div className="flex flex-col md:flex-row justify-between items-start gap-4">
                         <div>
-                            <CardTitle className="text-3xl text-glow-primary flex items-center gap-2"><UserCheck /> Banco de Pruebas de Clases 2.0</CardTitle>
+                            <CardTitle className="text-3xl text-glow-primary flex items-center gap-2"><UserCheck /> Banco de Pruebas de Clases</CardTitle>
                             <CardDescription>Carga planos de personaje para probar clases y la asignación de atributos por nivel.</CardDescription>
                         </div>
-                        <Button variant="outline" className='shrink-0' onClick={() => onViewChange('arena')}><Swords className="mr-2"/> Volver a la Arena</Button>
+                        <Button variant="outline" className='shrink-0' onClick={() => onViewChange('arena')}><Swords className="mr-2"/> Ir a la Arena</Button>
                      </div>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div className="md:col-span-1 space-y-4">
                         <PlayerStatusCard personaje={personaje} />
+                        <CodexSelector personaje={personaje} onClassChange={onClassChange} />
                     </div>
 
                     <div className="md:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-6">
