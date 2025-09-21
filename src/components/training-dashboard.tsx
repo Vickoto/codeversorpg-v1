@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v9.0).
- * Re-forjado bajo una nueva directiva: una arquitectura de Acordeón para
- * una interfaz compacta, ordenada y totalmente funcional.
+ * @fileOverview El Crisol de Pruebas (v10.0).
+ * Arquitectura de Acordeón unificada y funcional.
  */
 'use client';
 
@@ -245,17 +244,15 @@ export function TrainingDashboard() {
 
     useEffect(() => {
         if (personaje && !isLoading) {
-            sessionStorage.setItem('trainingMannequin', JSON.stringify(personaje));
+            const newPersonaje = { ...personaje, statsDerivadas: recalculatedStats };
+            sessionStorage.setItem('trainingMannequin', JSON.stringify(newPersonaje));
         }
-    }, [personaje, isLoading]);
+    }, [personaje, isLoading, recalculatedStats]);
     
     const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
         setPersonaje(prev => {
             if (!prev) return null;
-            const newState = updater(prev);
-            const { stats } = recalculateStats(newState);
-            newState.statsDerivadas = stats;
-            return newState;
+            return updater(prev);
         })
     }, []);
 
