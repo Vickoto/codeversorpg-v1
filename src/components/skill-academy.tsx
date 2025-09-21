@@ -79,7 +79,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
                                                 </p>
                                         )}
                                         </Button>
-                                    </DropdownMenuTrigger>
+                                    </TooltipTrigger>
                                 </TooltipTrigger>
                                 <DropdownMenuContent>
                                     {availableToEquip
