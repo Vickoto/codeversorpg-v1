@@ -1,6 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v4.0).
- * Re-forjada para ser responsiva y usar Dialogs en vez de Tooltips.
+ * @fileOverview La Academia de Habilidades (v5.0).
+ * Re-forjada con un sistema de pestañas para separar el Arsenal (equipamiento)
+ * del Grimorio (aprendizaje y mejora).
  */
 
 'use client';
@@ -18,6 +19,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { attributeIcons } from '@/lib/icons';
 import { calculateSkillDamage } from '@/lib/combat';
 import { Input } from './ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
 import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
@@ -161,7 +163,7 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
     return (
         <Card className="bg-secondary/30 h-full flex flex-col">
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Zap />Libro de Hechizos de: {personaje.clase}</CardTitle>
+                <CardTitle className="flex items-center gap-2"><BookOpen />Libro de Hechizos de: {personaje.clase}</CardTitle>
                  <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2'>
                     <CardDescription>Aprende y mejora tus habilidades.</CardDescription>
                      <span className="font-bold text-primary shrink-0">Puntos de Job (PJ): {personaje.job.puntosJob}</span>
@@ -407,19 +409,27 @@ export function SkillAcademy({ personaje, equipmentBonuses, onLearnSkill, onUpgr
 }) {
     
     return (
-        <div className="w-full h-full flex flex-col gap-6">
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                <EquippedSkills personaje={personaje} onEquip={onEquipSkill} onUnequip={onUnequipSkill} />
-                <PassiveSkillsPanel personaje={personaje} />
-            </div>
-              <Spellbook 
-                personaje={personaje} 
-                equipmentBonuses={equipmentBonuses}
-                onLearn={onLearnSkill} 
-                onUpgrade={onUpgradeSkill}
-                onDowngrade={onDowngradeSkill}
-                onForget={onForgetSkill}
-              />
-        </div>
+        <Tabs defaultValue="arsenal" className="w-full flex flex-col gap-4">
+            <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="arsenal">Arsenal</TabsTrigger>
+                <TabsTrigger value="spellbook">Grimorio</TabsTrigger>
+            </TabsList>
+            <TabsContent value="arsenal">
+                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <EquippedSkills personaje={personaje} onEquip={onEquipSkill} onUnequip={onUnequipSkill} />
+                    <PassiveSkillsPanel personaje={personaje} />
+                </div>
+            </TabsContent>
+            <TabsContent value="spellbook">
+                 <Spellbook 
+                    personaje={personaje} 
+                    equipmentBonuses={equipmentBonuses}
+                    onLearn={onLearnSkill} 
+                    onUpgrade={onUpgradeSkill}
+                    onDowngrade={onDowngradeSkill}
+                    onForget={onForgetSkill}
+                 />
+            </TabsContent>
+        </Tabs>
     );
 }
