@@ -68,25 +68,25 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
 
         for (const passive of passiveSkills) {
             const skillDef = ALL_SKILLS_MAP[passive.habilidadId];
-            if (!skillDef || !skillDef.escalaCon || skillDef.escalaCon.length === 0) continue;
-
+            if (!skillDef) continue;
+            
             const masterIndex = passive.nivelMaestria - 1;
             if (masterIndex < 0) continue;
 
             const skillValueRaw = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
             const skillValue = typeof skillValueRaw === 'string' ? parseInt(skillValueRaw, 10) : skillValueRaw;
-
             if (typeof skillValue !== 'number' || isNaN(skillValue)) continue;
-
-            for (const escala of skillDef.escalaCon) {
-                const attrKey = escala.atributo as keyof EquipmentBonuses;
-                if (attrKey in bonuses) {
-                    (bonuses as any)[attrKey] += skillValue;
+            
+            if (skillDef.escalaCon && skillDef.escalaCon.length > 0) {
+                 for (const escala of skillDef.escalaCon) {
+                    const attrKey = escala.atributo as keyof EquipmentBonuses;
+                    if (attrKey in bonuses) {
+                        (bonuses as any)[attrKey] += skillValue;
+                    }
                 }
             }
         }
     }
-
 
     const totalAtributos: { [key: string]: number } = {};
     for (const key in newPersonaje.atributos) {
