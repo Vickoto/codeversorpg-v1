@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v10.0).
- * Arquitectura de Acordeón unificada y funcional.
+ * @fileOverview El Crisol de Pruebas (v11.0).
+ * Lógica de stats restaurada y transparente.
  */
 'use client';
 
@@ -127,7 +127,7 @@ const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonu
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <span className="font-semibold flex items-center gap-2 cursor-help">
-                                                    {stat.label} {stat.icon} <HelpCircle className="size-3 text-muted-foreground" />
+                                                    {stat.icon} {stat.label} <HelpCircle className="size-3 text-muted-foreground" />
                                                 </span>
                                             </TooltipTrigger>
                                             <TooltipContent><p>{stat.tooltip}</p></TooltipContent>
@@ -315,7 +315,6 @@ export function TrainingDashboard() {
         updatePersonajeState(p => {
             const soul = SOULS[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL;
             const baseAttributes = soul.atributos!;
-            const totalPoints = (p.nivel - 1) * (p.clase === 'Novato' ? 2 : 1) ; // Lógica de puntos base
             const currentPoints = Object.values(p.atributos).reduce((sum, val) => sum + val, 0) - Object.values(baseAttributes).reduce((sum, val) => sum + val, 0);
             
             const newState = { ...p, atributos: baseAttributes, puntosDisponibles: p.puntosDisponibles + currentPoints };

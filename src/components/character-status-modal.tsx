@@ -21,13 +21,13 @@ const atributosPrimarios: (keyof Personaje['atributos'])[] = [
 ];
 
 const descriptions: Record<string, { title: string, description: string }> = {
-    fuerza: { title: 'Fuerza (STR)', description: 'Aumenta el daño de los ataques y habilidades físicas. Calculado: Atributo Base + Bonos de Equipo.' },
-    agilidad: { title: 'Agilidad (AGI)', description: 'Determina el orden de ataque en combate y la probabilidad de evasión. Calculado: Atributo Base + Bonos de Equipo.' },
-    destreza: { title: 'Destreza (DEX)', description: 'Aumenta la probabilidad de asestar golpes críticos y el daño de los mismos. Calculado: Atributo Base + Bonos de Equipo.' },
-    inteligencia: { title: 'Inteligencia (INT)', description: 'Potencia el daño de los hechizos y habilidades mágicas. Aumenta el Maná máximo. Calculado: Atributo Base + Bonos de Equipo.' },
-    vitalidad: { title: 'Vitalidad (VIT)', description: 'Aumenta los Puntos de Vida (HP) máximos. Calculado: Atributo Base + Bonos de Equipo.' },
-    constitucion: { title: 'Constitución (CON)', description: 'Aumenta la Defensa Física y la Energía máxima para habilidades físicas. Calculado: Atributo Base + Bonos de Equipo.' },
-    suerte: { title: 'Suerte (LUK)', description: 'Afecta ligeramente todas las probabilidades, desde encontrar objetos hasta asestar golpes críticos. Calculado: Atributo Base + Bonos de Equipo.' },
+    fuerza: { title: 'Fuerza (STR)', description: 'Aumenta el daño de los ataques y habilidades físicas. Calculado: Atributo Base + Bonos de Equipo y Pasivas.' },
+    agilidad: { title: 'Agilidad (AGI)', description: 'Determina el orden de ataque en combate y la probabilidad de evasión. Calculado: Atributo Base + Bonos de Equipo y Pasivas.' },
+    destreza: { title: 'Destreza (DEX)', description: 'Aumenta la probabilidad de asestar golpes críticos y el daño de los mismos. Calculado: Atributo Base + Bonos de Equipo y Pasivas.' },
+    inteligencia: { title: 'Inteligencia (INT)', description: 'Potencia el daño de los hechizos y habilidades mágicas. Aumenta el Maná máximo. Calculado: Atributo Base + Bonos de Equipo y Pasivas.' },
+    vitalidad: { title: 'Vitalidad (VIT)', description: 'Aumenta los Puntos de Vida (HP) máximos. Calculado: Atributo Base + Bonos de Equipo y Pasivas.' },
+    constitucion: { title: 'Constitución (CON)', description: 'Aumenta la Defensa Física y la Energía máxima para habilidades físicas. Calculado: Atributo Base + Bonos de Equipo y Pasivas.' },
+    suerte: { title: 'Suerte (LUK)', description: 'Afecta ligeramente todas las probabilidades, desde encontrar objetos hasta asestar golpes críticos. Calculado: Atributo Base + Bonos de Equipo y Pasivas.' },
     ataqueFisico: { title: 'Ataque Físico', description: 'El rango de daño infligido por tus ataques físicos. Calculado a partir de tu Fuerza, daño de armas y otros bonos.' },
     ataqueMagico: { title: 'Ataque Mágico', description: 'El rango de daño infligido por tus hechizos. Calculado a partir de tu Inteligencia, daño de armas y otros bonos.' },
     defensaFisica: { title: 'Defensa Física', description: 'Reduce el daño recibido de ataques físicos. Calculado a partir de tu Constitución y las bonificaciones de tu equipo.' },
@@ -204,3 +204,4 @@ export function CharacterStatusModal({ personaje, equipmentBonuses }: { personaj
         </Card>
     );
 }
+
