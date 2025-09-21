@@ -73,17 +73,20 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
             const masterIndex = passive.nivelMaestria - 1;
             if (masterIndex < 0) continue;
 
-            const skillValueRaw = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
-            const skillValue = typeof skillValueRaw === 'string' ? parseInt(skillValueRaw, 10) : skillValueRaw;
-            if (typeof skillValue !== 'number' || isNaN(skillValue)) continue;
-            
-            if (skillDef.escalaCon && skillDef.escalaCon.length > 0) {
-                 for (const escala of skillDef.escalaCon) {
-                    const attrKey = escala.atributo as keyof EquipmentBonuses;
-                    if (attrKey in bonuses) {
-                        (bonuses as any)[attrKey] += skillValue;
-                    }
-                }
+            if (skillDef.maestria.efectosPorNivel.valor && skillDef.maestria.efectosPorNivel.valor.length > masterIndex) {
+                 const skillValueRaw = skillDef.maestria.efectosPorNivel.valor[masterIndex];
+                 const skillValue = typeof skillValueRaw === 'string' ? parseInt(skillValueRaw, 10) : skillValueRaw;
+                 
+                 if (typeof skillValue === 'number' && !isNaN(skillValue)) {
+                     if (skillDef.escalaCon && skillDef.escalaCon.length > 0) {
+                          for (const escala of skillDef.escalaCon) {
+                            const attrKey = escala.atributo as keyof EquipmentBonuses;
+                            if (attrKey in bonuses) {
+                                (bonuses as any)[attrKey] += skillValue;
+                            }
+                        }
+                     }
+                 }
             }
         }
     }
@@ -135,5 +138,5 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     newStatsDerivadas.resistenciaSueño = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.inteligencia * 0.2);
     newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAtributos.suerte * 0.5);
 
-    return { stats: newStatsDerivadas, bonuses, totalAttributes };
+    return { stats: newStatsDerivadas, bonuses, totalAttributes: totalAtributos };
 };
