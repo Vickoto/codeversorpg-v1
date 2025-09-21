@@ -81,7 +81,15 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje: Personaje, bonuses: EquipmentBonuses, totalAttributes: any }) => {
+const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonuses: EquipmentBonuses }) => {
+    const totalAttributes = useMemo(() => {
+        const total: any = {};
+        for (const key in personaje.atributos) {
+            const attrKey = key as keyof Personaje['atributos'];
+            total[attrKey] = (personaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
+        }
+        return total;
+    }, [personaje.atributos, bonuses]);
 
     const statItems = [
         { label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
@@ -183,7 +191,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                             <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
                             <SavedBuildsViewer builds={personaje.buildsGuardadas} />
                         </div>
-                        <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} totalAttributes={totalAttributes} />
+                        <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} />
                     </div>
                 </AccordionContent>
             </AccordionItem>
