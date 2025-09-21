@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview El Crisol de Pruebas (v12.0).
  * Re-forjado para ser totalmente responsivo en dispositivos móviles.
@@ -731,3 +732,4 @@ export function TrainingDashboard() {
     );
 }
 
+    
