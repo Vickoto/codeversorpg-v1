@@ -18,6 +18,7 @@ import { Separator } from './ui/separator';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
+import { calculateSkillDamage } from '@/lib/combat';
 
 import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
 import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
@@ -160,7 +161,11 @@ const SkillCard = ({ skill, personaje, learnedInfo, isLearned, canUpgrade, costF
     onDowngrade: (skillId: string) => void;
     onForget: (skillId: string, choiceLevel: number) => void;
     isChoiceMade: boolean;
-}) => (
+}) => {
+    const isDamageSkill = skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico';
+    const calculatedDamage = isDamageSkill ? calculateSkillDamage(personaje, skill, learnedInfo) : null;
+
+    return(
     <Dialog>
         <DialogTrigger asChild>
             <Card className="bg-background/40 cursor-pointer hover:border-primary transition-colors">
@@ -177,13 +182,17 @@ const SkillCard = ({ skill, personaje, learnedInfo, isLearned, canUpgrade, costF
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="h-12">
-                     {isLearned && skill.maestria.efectosPorNivel.valor && (
+                     {isLearned && (
                         <div className="text-center space-y-1">
-                            <p className="text-xs text-muted-foreground">Poder Actual</p>
+                            <p className="text-xs text-muted-foreground">{isDamageSkill ? "Daño Calculado" : "Poder Actual"}</p>
                             <div className="flex justify-center gap-1">
-                                {skill.maestria.efectosPorNivel.valor?.map((val, i) => (
+                                {isDamageSkill && calculatedDamage ? (
+                                     <span className='text-glow-primary text-base font-bold'>{calculatedDamage.min}</span>
+                                ) : skill.maestria.efectosPorNivel.valor ? (
+                                    skill.maestria.efectosPorNivel.valor?.map((val, i) => (
                                     <span key={i} className={`font-bold ${learnedInfo?.nivelMaestria === i+1 ? 'text-glow-primary text-base' : 'text-muted-foreground text-sm'}`}>{val}</span>
-                                ))}
+                                    ))
+                                ) : null}
                             </div>
                         </div>
                     )}
@@ -237,7 +246,7 @@ const SkillCard = ({ skill, personaje, learnedInfo, isLearned, canUpgrade, costF
             )}
         </DialogContent>
     </Dialog>
-);
+)};
 
 
 const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: { 
