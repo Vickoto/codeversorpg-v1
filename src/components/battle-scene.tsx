@@ -48,12 +48,13 @@ export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleS
             const id = crypto.randomUUID();
 
             if (damageMatch) {
-                // If the target is the player, the enemy is the one doing the damage, and viceversa
-                const finalTarget = target === 'player' ? 'player' : 'enemy';
+                // Si el mensaje dice "El jugador X inflige daño a Y", el objetivo del daño es Y.
+                // Si el mensaje dice "El enemigo Y inflige daño a X", el objetivo es X.
+                const finalTarget = message.includes(player.nombre.toLowerCase() + " ataca") ? 'enemy' : 'player';
                 setCombatActions(prev => [...prev, { id, target: finalTarget, type: 'damage', amount: parseInt(damageMatch[1], 10) }]);
             } else if (healMatch) {
                 const amount = parseInt(healMatch[1] || healMatch[2], 10);
-                const finalTarget = target || 'player'; // Default to player if target is null (e.g. "Todos los aliados se curan")
+                const finalTarget = message.includes(player.nombre.toLowerCase()) ? 'player' : 'enemy';
                 setCombatActions(prev => [...prev, { id, target: finalTarget, type: 'heal', amount }]);
             }
         }
