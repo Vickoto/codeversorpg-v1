@@ -56,7 +56,8 @@ export const AttributeManager = ({ personaje, onAttributeIncrease, onResetAttrib
 };
 
 export const CodexSelector = ({ personaje, onClassChange }: { personaje: Personaje; onClassChange: (codex: EquipmentItem) => void; }) => {
-    const allPlayerCodex = Array.from(new Map([...personaje.inventario.equipamiento.filter(i => i.type === 'codex'), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map(item => [item.id, item])).values());
+    // Guardia de seguridad para el inventario y equipamiento
+    const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter(i => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map(item => [item.id, item])).values());
     
     return (
         <Card className="bg-secondary/30">
@@ -67,7 +68,7 @@ export const CodexSelector = ({ personaje, onClassChange }: { personaje: Persona
 };
 
 export const SavedBuildsViewer = ({ builds }: { builds: { [claseId: string]: AttributeBuildPreset } }) => {
-    const savedBuildsArray = Object.entries(builds);
+    const savedBuildsArray = Object.entries(builds || {});
     return (
         <Card className='bg-secondary/30'>
             <CardHeader><CardTitle className="flex items-center gap-2"><Database/> Builds Guardadas (Sim)</CardTitle><CardDescription>Configuraciones guardadas para cada clase.</CardDescription></CardHeader>

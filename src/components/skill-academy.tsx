@@ -45,7 +45,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
     const availableToEquip = (personaje.habilidadesAprendidas || []).filter(ls => {
         const skillInfo = getSkillById(ls.habilidadId);
         if (!skillInfo) return false;
-        const isEquipped = personaje.habilidadesEquipadas.some(equipped => equipped?.habilidadId === ls.habilidadId);
+        const isEquipped = (personaje.habilidadesEquipadas || []).some(equipped => equipped?.habilidadId === ls.habilidadId);
         return skillInfo.tipo !== 'Pasiva' && !isEquipped;
     });
 
@@ -153,7 +153,7 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
             break;
     }
 
-    const learnedSkillIds = new Set(personaje.habilidadesAprendidas.map(h => h.habilidadId));
+    const learnedSkillIds = new Set((personaje.habilidadesAprendidas || []).map(h => h.habilidadId));
 
     return (
         <Card className="bg-secondary/30 h-full flex flex-col">
@@ -185,7 +185,7 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                      {choices.map(skill => {
                                         const isLearned = learnedSkillIds.has(skill.id);
-                                        const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
+                                        const learnedInfo = (personaje.habilidadesAprendidas || []).find(h => h.habilidadId === skill.id);
                                         
                                         const costForNextLevel = learnedInfo && skill.maestria.costeMejora.length > learnedInfo.nivelMaestria -1 ? (skill.maestria.costeMejora[learnedInfo.nivelMaestria -1] ?? Infinity) : 0;
                                         const canUpgrade = personaje.job.puntosJob >= costForNextLevel;
@@ -203,7 +203,7 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
                     <h4 className="text-lg font-semibold mb-2 border-b border-primary/20 pb-1">Habilidades Ultimate</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {ALL_SKILLS_FOR_CLASS.filter(s => s.tipo === 'Ultimate').map(skill => {
-                         const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
+                         const learnedInfo = (personaje.habilidadesAprendidas || []).find(h => h.habilidadId === skill.id);
                          const isLearned = !!learnedInfo;
                          const canLearn = personaje.job.nivelJob >= skill.nivelRequerido;
                          
@@ -370,7 +370,7 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
                 <ScrollArea className="h-48 pr-2">
                     <div className="grid grid-cols-2 gap-2">
                          {slots.map((i) => {
-                            const passive = personaje.habilidadesPasivasEquipadas[i];
+                            const passive = (personaje.habilidadesPasivasEquipadas || [])[i];
                             const skill = passive ? getSkillById(passive.habilidadId) : null;
                             return (
                                 <Dialog key={i}>
