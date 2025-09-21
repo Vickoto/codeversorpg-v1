@@ -1,15 +1,61 @@
+
 'use client';
 
 import Image from 'next/image';
-import type { Personaje, Enemy } from '@/lib/types';
+import { motion, AnimatePresence } from 'framer-motion';
+import type { Personaje, Enemy, BattleLogEntry } from '@/lib/types';
+import { useState, useEffect, useMemo } from 'react';
+import { DamageNumber } from './damage-numbers';
 
 type BattleSceneProps = {
     player: Personaje;
     enemy: Enemy;
     backgroundUrl: string;
+    battleLog: BattleLogEntry[];
 };
 
-export function BattleScene({ player, enemy, backgroundUrl }: BattleSceneProps) {
+type CombatAction = {
+    target: 'player' | 'enemy';
+    type: 'damage' | 'heal' | 'miss';
+    amount: number;
+    isCritical: boolean;
+};
+
+export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleSceneProps) {
+    const [lastLogId, setLastLogId] = useState<string | null>(null);
+    const [lastAction, setLastAction] = useState<CombatAction | null>(null);
+    const [combatActions, setCombatActions] = useState<{ id: string; target: 'player' | 'enemy'; type: string; amount: number; }[]>([]);
+
+    const lastLogEntry = useMemo(() => {
+        if (!battleLog || battleLog.length === 0) return null;
+        return battleLog[0];
+    }, [battleLog]);
+    
+    useEffect(() => {
+        if (lastLogEntry && lastLogEntry.id !== lastLogId) {
+            setLastLogId(lastLogEntry.id);
+            const message = lastLogEntry.message.toLowerCase();
+            
+            let target: 'player' | 'enemy' | null = null;
+            if (message.includes(player.nombre.toLowerCase())) target = 'player';
+            else if (message.includes(enemy.name.toLowerCase())) target = 'enemy';
+
+            if (!target) return;
+            
+            const damageMatch = message.match(/inflige (\d+)/);
+            const healMatch = message.match(/recupera (\d+)|se cura (\d+)/);
+            
+            const id = crypto.randomUUID();
+
+            if (damageMatch) {
+                setCombatActions(prev => [...prev, { id, target: target === 'player' ? 'enemy' : 'player', type: 'damage', amount: parseInt(damageMatch[1], 10) }]);
+            } else if (healMatch) {
+                const amount = parseInt(healMatch[1] || healMatch[2], 10);
+                setCombatActions(prev => [...prev, { id, target, type: 'heal', amount }]);
+            }
+        }
+    }, [lastLogEntry, lastLogId, player.nombre, enemy.name]);
+
 
     return (
         <div className="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-primary/50 shadow-lg bg-black">
@@ -26,7 +72,11 @@ export function BattleScene({ player, enemy, backgroundUrl }: BattleSceneProps) 
             <div className="absolute inset-0 flex justify-between items-end p-4">
                 
                 {/* Lado del Héroe (Izquierda) */}
-                <div className="relative w-1/3 h-2/3">
+                <motion.div 
+                  className="relative w-1/3 h-2/3"
+                  animate={{ x: lastLogEntry?.message.includes(player.nombre) && lastLogEntry?.message.includes('ataca') ? [0, 50, 0] : 0 }}
+                  transition={{ duration: 0.4, ease: "easeInOut" }}
+                >
                     <Image
                         src={player.battleSpriteUrl}
                         alt={player.nombre}
@@ -34,10 +84,19 @@ export function BattleScene({ player, enemy, backgroundUrl }: BattleSceneProps) 
                         className="object-contain"
                         data-ai-hint={player.imageHint}
                     />
-                </div>
+                    <AnimatePresence>
+                         {combatActions.filter(a => a.target === 'player').map(action => (
+                            <DamageNumber key={action.id} amount={action.amount} type={action.type as any} />
+                         ))}
+                    </AnimatePresence>
+                </motion.div>
 
                 {/* Lado del Enemigo (Derecha) */}
-                <div className="relative w-1/3 h-2/3">
+                <motion.div 
+                  className="relative w-1/3 h-2/3"
+                  animate={{ x: lastLogEntry?.message.includes(enemy.name) && lastLogEntry?.message.includes('ataca') ? [0, -50, 0] : 0 }}
+                  transition={{ duration: 0.4, ease: "easeInOut" }}
+                >
                      <Image
                         src={enemy.battleSpriteUrl}
                         alt={enemy.name}
@@ -45,7 +104,12 @@ export function BattleScene({ player, enemy, backgroundUrl }: BattleSceneProps) 
                         className="object-contain"
                         data-ai-hint={enemy.imageHint}
                     />
-                </div>
+                    <AnimatePresence>
+                         {combatActions.filter(a => a.target === 'enemy').map(action => (
+                            <DamageNumber key={action.id} amount={action.amount} type={action.type as any} />
+                         ))}
+                    </AnimatePresence>
+                </motion.div>
             </div>
         </div>
     );

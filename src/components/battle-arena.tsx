@@ -64,6 +64,7 @@ export function BattleArena({
         player={personaje}
         enemy={enemy}
         backgroundUrl={zone.battleBackgroundUrl}
+        battleLog={battleLog}
       />
       <BattleControls 
         player={personaje}
