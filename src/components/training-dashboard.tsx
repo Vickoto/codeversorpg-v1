@@ -10,7 +10,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager, CodexSelector, SavedBuildsViewer } from '@/components/class-builder';
@@ -33,6 +33,7 @@ import { ASSASSIN_SOUL } from '@/lib/data/test/personajes/assassin_soul';
 import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
 import { recalculateStats } from '@/lib/stats';
 import { calculateSkillDamage } from '@/lib/combat';
+import { attributeIcons } from '@/lib/icons';
 
 import { MONSTER_MANNEQUIN } from '@/lib/data/monsters/test/monster_mannequin';
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
@@ -47,6 +48,7 @@ import { ALL_RANGER_SKILLS } from '@/lib/data/skills/ranger';
 import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
+import { Input } from './ui/input';
 
 
 const SOULS: Record<string, Partial<Personaje>> = {
@@ -81,14 +83,14 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
 
 const DerivedStatsViewer = ({ stats }: { stats: Personaje['statsDerivadas'] }) => {
     const statItems = [
-        { label: 'Ataque Físico', value: `${stats.ataqueFisicoMin}-${stats.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas.' },
-        { label: 'Ataque Mágico', value: `${stats.ataqueMagicoMin}-${stats.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos y habilidades mágicas.' },
-        { label: 'Defensa Física', value: stats.defensaFisica, tooltip: 'Reduce el daño físico recibido.' },
-        { label: 'Defensa Mágica', value: stats.defensaMagica, tooltip: 'Reduce el daño mágico recibido.' },
-        { label: 'Precisión', value: `${stats.precision}%`, tooltip: 'Probabilidad de acertar tus ataques.' },
-        { label: 'Evasión', value: `${stats.evasion}%`, tooltip: 'Probabilidad de esquivar ataques enemigos.' },
-        { label: 'Prob. Crítico', value: `${stats.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico.' },
-        { label: 'Daño Crítico', value: `${stats.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico.' },
+        { label: 'Ataque Físico', value: `${stats.ataqueFisicoMin}-${stats.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
+        { label: 'Ataque Mágico', value: `${stats.ataqueMagicoMin}-${stats.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
+        { label: 'Defensa Física', value: stats.defensaFisica, tooltip: 'Reduce el daño físico recibido. Escala con Constitución.', icon: attributeIcons.constitucion },
+        { label: 'Defensa Mágica', value: stats.defensaMagica, tooltip: 'Reduce el daño mágico recibido. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
+        { label: 'Precisión', value: `${stats.precision}%`, tooltip: 'Probabilidad de acertar tus ataques. Escala con Destreza.', icon: attributeIcons.destreza },
+        { label: 'Evasión', value: `${stats.evasion}%`, tooltip: 'Probabilidad de esquivar ataques enemigos. Escala con Agilidad.', icon: attributeIcons.agilidad },
+        { label: 'Prob. Crítico', value: `${stats.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><Sparkles className="inline-block size-3" /></> },
+        { label: 'Daño Crítico', value: `${stats.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
     ];
 
     return (
@@ -105,8 +107,8 @@ const DerivedStatsViewer = ({ stats }: { stats: Personaje['statsDerivadas'] }) =
                                 <div key={stat.label} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30">
                                     <Tooltip>
                                         <TooltipTrigger asChild>
-                                            <span className="font-semibold flex items-center gap-1 cursor-help">
-                                                {stat.label} <HelpCircle className="size-3 text-muted-foreground" />
+                                            <span className="font-semibold flex items-center gap-2 cursor-help">
+                                                {stat.label} {stat.icon} <HelpCircle className="size-3 text-muted-foreground" />
                                             </span>
                                         </TooltipTrigger>
                                         <TooltipContent><p>{stat.tooltip}</p></TooltipContent>
@@ -148,7 +150,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
              </DropdownMenu>
         </div>
         
-        <Accordion type="multiple" className="w-full space-y-4">
+        <Accordion type="multiple" defaultValue={['attributes']} className="w-full space-y-4">
              <AccordionItem value="attributes" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                 <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
                 <AccordionContent>
@@ -211,9 +213,9 @@ export function TrainingDashboard() {
     const [isPlayerTurn, setIsPlayerTurn] = useState(true);
     const [skillCooldowns, setSkillCooldowns] = useState<Record<string, number>>({});
 
-    const equipmentBonuses = useMemo(() => {
-        if (!personaje) return {} as EquipmentBonuses;
-        return recalculateStats(personaje).bonuses;
+    const { stats: recalculatedStats, bonuses: equipmentBonuses } = useMemo(() => {
+        if (!personaje) return { stats: {}, bonuses: {} } as any;
+        return recalculateStats(personaje);
     }, [personaje]);
 
     const initializeMannequin = useCallback(() => {
@@ -226,8 +228,7 @@ export function TrainingDashboard() {
                 const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
                 const soul = NOVICE_SOUL;
                 const possessedMannequin = { ...mannequin, ...soul, inventario: INVENTARIO_PRUEBA_INICIAL };
-                const { stats } = recalculateStats(possessedMannequin as Personaje);
-                setPersonaje({ ...possessedMannequin, statsDerivadas: stats });
+                setPersonaje(possessedMannequin);
             }
         } catch (error) {
             console.error("Error al inicializar el maniquí:", error);
@@ -244,10 +245,9 @@ export function TrainingDashboard() {
     useEffect(() => {
         if (personaje && !isLoading) {
             sessionStorage.setItem('trainingMannequin', JSON.stringify(personaje));
-            const { stats } = recalculateStats(personaje);
-            setPersonaje(p => p ? ({ ...p, statsDerivadas: stats }) : null);
+             setPersonaje(p => p ? ({ ...p, statsDerivadas: recalculatedStats }) : null);
         }
-    }, [personaje?.atributos, personaje?.equipo, personaje?.nivel, personaje?.job.nivelJob, isLoading]);
+    }, [personaje, isLoading, recalculatedStats]);
 
     const handleClassChange = useCallback((codex: EquipmentItem) => {
         setPersonaje(p => {
@@ -261,9 +261,6 @@ export function TrainingDashboard() {
             
             possessedMannequin.equipo.codex = codex;
 
-            const { stats } = recalculateStats(possessedMannequin as Personaje);
-            possessedMannequin = { ...possessedMannequin, statsDerivadas: stats };
-
             notify({ title: "Alma Cambiada", description: `El Maniquí ahora está poseído por: ${soulToPossess.clase}` });
             return possessedMannequin as Personaje;
         });
@@ -273,7 +270,7 @@ export function TrainingDashboard() {
         setPersonaje(p => {
             if (!p || p.puntosDisponibles <= 0) return p;
             const newState = { ...p, puntosDisponibles: p.puntosDisponibles - 1, atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 } };
-            return { ...newState, statsDerivadas: recalculateStats(newState).stats };
+            return newState;
         });
     }, []);
 
@@ -285,7 +282,7 @@ export function TrainingDashboard() {
             const totalPoints = p.nivel - 1;
             const newState = { ...p, atributos: baseAttributes, puntosDisponibles: totalPoints };
             notify({ title: 'Atributos Reseteados', description: 'Todos los puntos han sido devueltos.' });
-            return { ...newState, statsDerivadas: recalculateStats(newState as Personaje).stats };
+            return newState;
         });
     }, [notify]);
     
@@ -308,7 +305,7 @@ export function TrainingDashboard() {
             }
             const newState = { ...p, atributos: savedBuild.puntos };
             notify({ title: "Build Cargada (Sim)", description: `Tus atributos han sido reasignados.` });
-            return { ...newState, statsDerivadas: recalculateStats(newState).stats };
+            return newState;
         });
     }, [notify]);
     
@@ -330,7 +327,6 @@ export function TrainingDashboard() {
               if (p_copy.equipo.armaDosManos) { p_copy.inventario.equipamiento.push(p_copy.equipo.armaDosManos); p_copy.equipo.armaDosManos = null; }
             }
 
-            p_copy.statsDerivadas = recalculateStats(p_copy).stats;
             notify({ title: 'Equipo Simulado', description: `${itemToEquip.nombre} equipado.` });
             return p_copy;
         });
@@ -344,7 +340,6 @@ export function TrainingDashboard() {
             let p_copy = JSON.parse(JSON.stringify(p));
             p_copy.equipo[slot] = null;
             p_copy.inventario.equipamiento.push(item);
-            p_copy.statsDerivadas = recalculateStats(p_copy).stats;
             notify({ title: 'Equipo Desequipado', description: `${item.nombre} devuelto a la bolsa.` });
             return p_copy;
         });
@@ -364,6 +359,11 @@ export function TrainingDashboard() {
         setPersonaje(p => {
             if (!p) return p;
             const p_copy = JSON.parse(JSON.stringify(p));
+            
+            if (skill.tipo === 'Pasiva') {
+                p_copy.habilidadesPasivasEquipadas.push({ habilidadId: skill.id, nivelMaestria: 1 });
+            }
+            
             p_copy.habilidadesAprendidas.push({ habilidadId: skill.id, nivelMaestria: 1 });
             notify({ title: "Habilidad Aprendida", description: `Has aprendido: ${skill.nombre}`});
             return p_copy;

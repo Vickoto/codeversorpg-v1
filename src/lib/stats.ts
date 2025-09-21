@@ -75,7 +75,7 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
             for (const escala of skillDef.escalaCon) {
                 const attrKey = escala.atributo as keyof EquipmentBonuses;
                 if (attrKey in bonuses) {
-                     bonuses[attrKey] += skillValue;
+                     (bonuses as any)[attrKey] += skillValue;
                 }
             }
         }
