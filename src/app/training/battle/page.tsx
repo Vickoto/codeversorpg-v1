@@ -1,7 +1,6 @@
 
 'use client';
 
-import { BattleSimulation } from '@/components/battle-simulation';
 import { TrainingDashboard } from '@/components/training-dashboard';
 
 

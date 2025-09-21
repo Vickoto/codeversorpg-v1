@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Orquestador de Simulación 13.0: El Crisol Unificado y Coherente.
  * Lógica de batalla centralizada.
@@ -12,7 +13,7 @@ import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
 
-import { NOVICE_TEST_BLUEPRINT } from '@/lib/data/test/personajes/novice_test';
+import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
 import { WARRIOR_SOUL } from '@/lib/data/test/personajes/warrior_soul';
 import { MAGE_SOUL } from '@/lib/data/test/personajes/mage_soul';
@@ -78,31 +79,55 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
 
     useEffect(() => {
         if (user) {
-            updateCharacter(p => {
-                const baseBlueprint = JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT));
-                const { stats } = recalculateStats(baseBlueprint);
-                baseBlueprint.statsDerivadas = stats;
-                return baseBlueprint;
-            });
+            const baseMannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
+            const soulToPossess = SOUL_MAP[CODEX_NOVATO_PRUEBA.id];
+            
+            let newCharacterBase: Partial<Personaje> = {
+                ...soulToPossess,
+                userId: baseMannequin.userId,
+                nombre: baseMannequin.nombre,
+                apodo: baseMannequin.apodo,
+                inventario: baseMannequin.inventario,
+                equipo: {
+                    ...baseMannequin.equipo,
+                    codex: CODEX_NOVATO_PRUEBA,
+                },
+                buildsGuardadas: {},
+            };
+            const { stats } = recalculateStats(newCharacterBase as Personaje);
+            newCharacterBase.statsDerivadas = stats;
+            newCharacterBase.statsDerivadas.hpActual = stats.hpMax;
+            
+            setPersonaje(newCharacterBase as Personaje);
             setIsLoading(false);
         }
-    }, [user, updateCharacter]);
+    }, [user]);
     
     const handleClassChange = useCallback((soulCodex: EquipmentItem) => {
         updateCharacter(p => {
             const buildsGuardadas = p.buildsGuardadas;
-            const soul = SOUL_MAP[soulCodex.id];
-            if (!soul) return p;
+            const soulToPossess = SOUL_MAP[soulCodex.id];
+            if (!soulToPossess) return p;
 
             let newCharacterBase: Partial<Personaje> = {
-                ...p,
-                ...soul,
-                equipo: { ...p.equipo, codex: soulCodex },
+                ...soulToPossess,
+                userId: p.userId,
+                nombre: p.nombre,
+                apodo: p.apodo,
+                inventario: p.inventario,
+                equipo: {
+                    ...p.equipo,
+                    codex: soulCodex,
+                },
                 buildsGuardadas: buildsGuardadas,
             };
+            
             const { stats } = recalculateStats(newCharacterBase as Personaje);
             newCharacterBase.statsDerivadas = stats;
+            newCharacterBase.statsDerivadas.hpActual = stats.hpMax;
+
             notify({ title: `Alma Canalizada: ${newCharacterBase.clase}` });
+            
             return newCharacterBase as Personaje;
         });
     }, [updateCharacter, notify]);
@@ -146,7 +171,7 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
             return p;
         });
     }, [updateCharacter, notify]);
-
+    
     const handleLoadBuild = useCallback(() => {
         updateCharacter(p => {
             const savedBuild = p.buildsGuardadas[p.clase];
@@ -177,6 +202,7 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
             return p;
         });
     }, [updateCharacter, notify]);
+
     const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {
         updateCharacter(p => {
             p.habilidadesAprendidas.push({ habilidadId: skill.id, nivelMaestria: 1 });
@@ -325,7 +351,16 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
                     onReturnToHub={handleReturnToHub}
                 />;
             case 'battle-simulation':
-                return <BattleSimulation />;
+                return <BattleSimulation 
+                            personaje={personaje}
+                            onClassChange={handleClassChange}
+                            onLearnSkill={handleLearnSkill}
+                            onUpgradeSkill={handleUpgradeSkill}
+                            onDowngradeSkill={handleDowngradeSkill}
+                            onForgetSkill={handleForgetSkill}
+                            onEquipSkill={handleEquipSkill}
+                            onUnequipSkill={handleUnequipSkill}
+                        />;
             default:
                 return (
                     <div className="text-center">
