@@ -2,10 +2,9 @@
 'use client';
 
 import { Swords } from 'lucide-react';
-import type { Personaje, Enemy, BattleLogEntry, Habilidad, Zone } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, Zone } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { BattleScene } from './battle-scene';
 import { BattleControls } from './battle-controls';
@@ -16,8 +15,11 @@ type BattleArenaProps = {
     enemy: Enemy | null;
     zone: Zone | null;
     isPlayerTurn: boolean;
-    handlePlayerAttack: () => void;
+    battleLog: BattleLogEntry[];
+    winner: 'player' | 'enemy' | null;
+    onPlayerAttack: () => void;
     onReturnToHub: () => void;
+    onRestartBattle: () => void;
 }
 
 export function BattleArena({ 
@@ -25,8 +27,11 @@ export function BattleArena({
     enemy,
     zone,
     isPlayerTurn,
-    handlePlayerAttack,
+    battleLog,
+    winner,
+    onPlayerAttack,
     onReturnToHub,
+    onRestartBattle,
 }: BattleArenaProps) {
   
   if (!enemy || !zone) {
@@ -57,7 +62,13 @@ export function BattleArena({
       />
       <BattleControls 
         player={personaje}
-        onAttack={handlePlayerAttack}
+        enemy={enemy}
+        onAttack={onPlayerAttack}
+        isPlayerTurn={isPlayerTurn}
+        battleLog={battleLog}
+        winner={winner}
+        onRestart={onRestartBattle}
+        onReturnToHub={onReturnToHub}
       />
     </div>
   );

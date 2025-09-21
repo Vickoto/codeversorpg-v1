@@ -1,8 +1,8 @@
 
 
 /**
- * @fileOverview Orquestador de Simulación 14.0: El Corazón del Combate.
- * Se implementa la lógica de turnos y ataque para dar vida a la Arena.
+ * @fileOverview Orquestador de Simulación 15.0: El Corazón del Combate Funcional.
+ * Se conecta correctamente el flujo de datos a la BattleArena y BattleControls.
  */
 
 'use client';
@@ -398,9 +398,8 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
     }, []);
     
     const handlePlayerAttack = useCallback(() => {
-        if (!personaje || !activeEnemy || !isPlayerTurn) return;
+        if (!personaje || !activeEnemy || !isPlayerTurn || winner) return;
 
-        // Player's turn
         const damage = Math.floor(Math.random() * (personaje.statsDerivadas.ataqueFisicoMax - personaje.statsDerivadas.ataqueFisicoMin + 1)) + personaje.statsDerivadas.ataqueFisicoMin;
         const newEnemyHp = Math.max(0, activeEnemy.hp - damage);
         addBattleLog(`${personaje.nombre} ataca e inflige ${damage} de daño.`);
@@ -415,44 +414,47 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
 
         setIsPlayerTurn(false);
 
-        // Enemy's turn (after a delay)
         setTimeout(() => {
-            const enemyDamage = 15; // Placeholder
+            if (document.hidden) return; // No hacer nada si la pestaña está inactiva
+            const enemyDamage = 15; 
             addBattleLog(`${activeEnemy.name} contraataca e inflige ${enemyDamage} de daño.`);
+            
             updateCharacter(p => {
-                p.statsDerivadas.hpActual = Math.max(0, p.statsDerivadas.hpActual - enemyDamage);
+                const newHp = Math.max(0, p.statsDerivadas.hpActual - enemyDamage);
+                if (newHp <= 0) {
+                    addBattleLog(`${p.nombre} ha sido derrotado.`);
+                    setWinner('enemy');
+                }
+                p.statsDerivadas.hpActual = newHp;
                 return p;
             });
-
-            if (personaje.statsDerivadas.hpActual - enemyDamage <= 0) {
-                addBattleLog(`${personaje.nombre} ha sido derrotado.`);
-                setWinner('enemy');
-                return;
-            }
-
             setIsPlayerTurn(true);
         }, 1500);
 
-    }, [personaje, activeEnemy, isPlayerTurn, addBattleLog, updateCharacter]);
+    }, [personaje, activeEnemy, isPlayerTurn, winner, addBattleLog, updateCharacter]);
+
+    const handleRestartBattle = useCallback(() => {
+        if (!personaje || !activeEnemy) return;
+        updateCharacter(p => {
+            p.statsDerivadas.hpActual = p.statsDerivadas.hpMax;
+            return p;
+        });
+        setActiveEnemy(e => e ? { ...e, hp: e.maxHp } : null);
+        setBattleLog([{ id: crypto.randomUUID(), message: 'La batalla se ha reiniciado.'}]);
+        setWinner(null);
+        setIsPlayerTurn(true);
+    }, [personaje, activeEnemy, updateCharacter]);
+
 
     const handleStartBattle = useCallback(() => {
         if (!personaje || !activeEnemy || activeEnemy.id === MONSTER_MANNEQUIN.id) {
             notify({ variant: 'destructive', title: 'Configuración Incompleta', description: 'Debes seleccionar un alma para el adversario antes de combatir.' });
             return;
         }
-        updateCharacter(p => {
-            let p_copy = JSON.parse(JSON.stringify(p));
-            p_copy.statsDerivadas.hpActual = p_copy.statsDerivadas.hpMax || 0;
-            p_copy.statsDerivadas.manaActual = p_copy.statsDerivadas.manaMax;
-            p_copy.statsDerivadas.energiaActual = p_copy.statsDerivadas.energiaMax;
-            return p_copy;
-        })
-        setActiveEnemy(e => e ? ({ ...e, hp: e.maxHp }) : null);
+        handleRestartBattle();
         setBattleLog([{ id: crypto.randomUUID(), message: `¡Comienza la batalla contra ${activeEnemy.name}!` }]);
-        setWinner(null);
-        setIsPlayerTurn(true);
         setCurrentView('battle');
-    }, [personaje, activeEnemy, updateCharacter, notify]);
+    }, [personaje, activeEnemy, notify, handleRestartBattle]);
 
     const handleReturnToHub = useCallback(() => setCurrentView('battle-simulation'), []);
     
@@ -473,8 +475,11 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                             enemy={activeEnemy}
                             zone={activeZone}
                             isPlayerTurn={isPlayerTurn}
-                            handlePlayerAttack={handlePlayerAttack}
+                            battleLog={battleLog}
+                            winner={winner}
+                            onPlayerAttack={handlePlayerAttack}
                             onReturnToHub={handleReturnToHub}
+                            onRestartBattle={handleRestartBattle}
                        />;
             case 'battle-simulation':
                 return <BattleSimulation 
@@ -494,7 +499,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                             onSaveBuild={handleSaveBuild}
                             onLoadBuild={handleLoadBuild}
                             onEquipItem={handleEquipItem}
-                            onUnequipItem={handleUnequipItem}
+                            onUnequipItem={onUnequipItem}
                             onCheatGiveSet={handleCheatGiveSet}
                             onStartBattle={handleStartBattle}
                         />;
