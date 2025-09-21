@@ -303,6 +303,36 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
         });
     }, [updateCharacter, notify]);
 
+    const handleEquipItem = useCallback((item: EquipmentItem) => {
+         updateCharacter(p => {
+            const slot = item.type as keyof Personaje['equipo'];
+            const currentItem = p.equipo[slot];
+            if (currentItem) {
+                p.inventario.equipamiento.push(currentItem);
+            }
+            p.equipo[slot] = item;
+            const { stats } = recalculateStats(p);
+            p.statsDerivadas = stats;
+            notify({ title: 'Objeto Equipado', description: `${item.nombre} equipado.` });
+            return p;
+        });
+    }, [updateCharacter, notify]);
+
+    const handleUnequipItem = useCallback((slot: keyof Personaje['equipo']) => {
+        updateCharacter(p => {
+            const item = p.equipo[slot];
+            if (item) {
+                p.equipo[slot] = null;
+                // No lo devolvemos al inventario general para no saturar
+                notify({ title: 'Objeto Desequipado', description: `${item.nombre} desequipado.` });
+                const { stats } = recalculateStats(p);
+                p.statsDerivadas = stats;
+            }
+            return p;
+        });
+    }, [updateCharacter, notify]);
+
+
     const addBattleLog = useCallback((message: string) => {
         setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
     }, []);
@@ -353,7 +383,9 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
                             onAttributeIncrease={handleAttributeIncrease}
                             onResetAttributes={handleResetAttributes}
                             onSaveBuild={handleSaveBuild}
-                            onLoadBuild={handleLoadBuild}
+                            onLoadBuild={onLoadBuild}
+                            onEquipItem={handleEquipItem}
+                            onUnequipItem={handleUnequipItem}
                         />;
             default:
                 return (

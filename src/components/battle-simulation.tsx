@@ -15,6 +15,7 @@ import Image from 'next/image';
 import { Progress } from './ui/progress';
 import { Dialog, DialogTrigger, DialogContent } from './ui/dialog';
 import { CharacterStatusModal } from './character-status-modal';
+import { SimulationArmory } from './simulation-armory';
 
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
@@ -128,6 +129,8 @@ export function BattleSimulation({
     onResetAttributes,
     onSaveBuild,
     onLoadBuild,
+    onEquipItem,
+    onUnequipItem,
 }: { 
     personaje: Personaje;
     equipmentBonuses: EquipmentBonuses;
@@ -142,6 +145,8 @@ export function BattleSimulation({
     onResetAttributes: () => void;
     onSaveBuild: () => void;
     onLoadBuild: () => void;
+    onEquipItem: (item: EquipmentItem) => void;
+    onUnequipItem: (slot: keyof Personaje['equipo']) => void;
 }) {
 
     if (!personaje) {
@@ -219,6 +224,8 @@ export function BattleSimulation({
                     />
                 </div>
             </div>
+            <Separator />
+            <SimulationArmory personaje={personaje} onEquipItem={onEquipItem} onUnequipItem={onUnequipItem} />
             <Separator />
              <SkillAcademy 
                 personaje={personaje}
