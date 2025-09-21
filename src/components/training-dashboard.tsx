@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v8.0).
- * Re-forjado para unificar todas las herramientas del héroe en una sola
- * vista con scroll, eliminando las pestañas.
+ * @fileOverview El Crisol de Pruebas (v9.0).
+ * Re-forjado bajo una nueva directiva: una arquitectura de Acordeón para
+ * una interfaz compacta, ordenada y totalmente funcional.
  */
 'use client';
 
@@ -10,15 +10,16 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3 } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen } from 'lucide-react';
 import Link from 'next/link';
 
-import { PlayerStatusCard } from '@/components/player-status-card';
 import { AttributeManager, CodexSelector, SavedBuildsViewer } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { BattleArena } from '@/components/battle-arena';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
@@ -38,12 +39,12 @@ import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
-import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
-import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
-import { ALL_MAGE_SKILLS, MAGE_SKILL_CHOICES } from '@/lib/data/skills/mage';
-import { ALL_PRIEST_SKILLS, PRIEST_SKILL_CHOICES } from '@/lib/data/skills/priest';
-import { ALL_RANGER_SKILLS, RANGER_SKILL_CHOICES } from '@/lib/data/skills/ranger';
-import { ALL_ASSASSIN_SKILLS, ASSASSIN_SKILL_CHOICES } from '@/lib/data/skills/assassin';
+import { ALL_NOVICE_SKILLS } from '@/lib/data/skills/novice';
+import { ALL_WARRIOR_SKILLS } from '@/lib/data/skills/warrior';
+import { ALL_MAGE_SKILLS } from '@/lib/data/skills/mage';
+import { ALL_PRIEST_SKILLS } from '@/lib/data/skills/priest';
+import { ALL_RANGER_SKILLS } from '@/lib/data/skills/ranger';
+import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
 
@@ -122,50 +123,78 @@ const DerivedStatsViewer = ({ stats }: { stats: Personaje['statsDerivadas'] }) =
 };
 
 
-const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => (
-     <ScrollArea className="h-full max-h-[80vh] pr-4">
-        <div className='space-y-6'>
-            <div>
-                 <h2 className="text-2xl font-bold mb-4 text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="flex flex-col gap-6">
-                        <CodexSelector personaje={personaje} onClassChange={onClassChange} />
-                        <DerivedStatsViewer stats={personaje.statsDerivadas} />
-                    </div>
-                    <div className="flex flex-col gap-6">
-                        <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
-                        <SavedBuildsViewer builds={personaje.buildsGuardadas} />
-                    </div>
-                </div>
-            </div>
-            
-            <Separator className="bg-primary/20"/>
-
-            <div>
-                 <h2 className="text-2xl font-bold mb-4 text-glow-primary flex items-center gap-2"><Shield />Armería de Simulación</h2>
-                <SimulationArmory personaje={personaje} onEquipItem={onEquipItem} onUnequipItem={onUnequipItem} onCheatGiveSet={onCheatGiveSet} />
-            </div>
-
-            <Separator className="bg-primary/20"/>
-            
-            <div>
-                 <h2 className="text-2xl font-bold mb-4 text-glow-primary flex items-center gap-2"><Zap />Academia de Habilidades</h2>
-                 <SkillAcademy 
-                    personaje={personaje}
-                    equipmentBonuses={equipmentBonuses}
-                    onClassChange={onClassChange}
-                    onLearnSkill={onLearnSkill}
-                    onUpgradeSkill={onUpgradeSkill}
-                    onDowngradeSkill={onDowngradeSkill}
-                    onEquipSkill={onEquipSkill}
-                    onForgetSkill={onForgetSkill}
-                    onUnequipSkill={onUnequipSkill}
-                    onViewChange={() => {}}
-                />
-            </div>
+const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => {
+    const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map(item => [item.id, item])).values());
+    
+    return (
+    <div className='space-y-4'>
+        <div className='flex justify-between items-center bg-black/30 backdrop-blur-sm border-white/10 p-2 rounded-lg'>
+             <h2 className="text-2xl font-bold text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
+             <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline">
+                        <BookOpen className="mr-2"/>
+                        {personaje.clase}
+                        <ChevronDown className="ml-2"/>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                     {allPlayerCodex.map((codex: EquipmentItem) => (
+                         <DropdownMenuItem key={codex.id} onClick={() => onClassChange(codex)}>
+                            {codex.nombre.replace('(Prueba)', '').trim()}
+                         </DropdownMenuItem>
+                     ))}
+                </DropdownMenuContent>
+             </DropdownMenu>
         </div>
-    </ScrollArea>
-);
+        
+        <Accordion type="multiple" className="w-full space-y-4">
+             <AccordionItem value="attributes" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
+                <AccordionContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                        <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                        <div className="flex flex-col gap-6">
+                            <DerivedStatsViewer stats={personaje.statsDerivadas} />
+                            <SavedBuildsViewer builds={personaje.buildsGuardadas} />
+                        </div>
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
+            
+            <AccordionItem value="armory" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                <AccordionTrigger className="text-xl font-semibold">Armería de Simulación</AccordionTrigger>
+                <AccordionContent>
+                    <div className="pt-4">
+                        <SimulationArmory personaje={personaje} onEquipItem={onEquipItem} onUnequipItem={onUnequipItem} onCheatGiveSet={onCheatGiveSet} />
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="skills" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
+                <AccordionContent>
+                     <div className="pt-4">
+                        <SkillAcademy 
+                            personaje={personaje}
+                            equipmentBonuses={equipmentBonuses}
+                            onClassChange={onClassChange}
+                            onLearnSkill={onLearnSkill}
+                            onUpgradeSkill={onUpgradeSkill}
+                            onDowngradeSkill={onDowngradeSkill}
+                            onEquipSkill={onEquipSkill}
+                            onForgetSkill={onForgetSkill}
+                            onUnequipSkill={onUnequipSkill}
+                            onViewChange={() => {}}
+                        />
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
+
+        </Accordion>
+    </div>
+    )
+};
 
 
 export function TrainingDashboard() {
@@ -424,10 +453,8 @@ export function TrainingDashboard() {
             if (!p) return null;
             const p_copy = JSON.parse(JSON.stringify(p));
             
-            // Desequipar si ya está en otra ranura
             p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((s: HabilidadAprendida | null) => s?.habilidadId === skill.habilidadId ? null : s);
             
-            // Equipar en la nueva ranura
             p_copy.habilidadesEquipadas[slot] = skill;
 
             notify({ title: "Habilidad Equipada", description: `${ALL_SKILLS.find(s=>s.id === skill.habilidadId)?.nombre} equipada en la ranura ${slot + 1}.` });
