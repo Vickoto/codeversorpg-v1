@@ -487,70 +487,80 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
 
     
     const handlePlayerAttack = useCallback((skillId?: string) => {
+        if (!battleArenaState.isPlayerTurn || battleArenaState.winner) return;
+
+        const skillInfo = skillId ? ALL_SKILLS_MAP[skillId] : null;
+
+        if (skillInfo?.tipo === 'Ultimate' && skillId === 'skill-novice-ultimate-lucky-strike') {
+            setBattleArenaState(prev => {
+                const logMessage = `${prev.playerSnapshot!.nombre} usa ${skillInfo.nombre}, ¡concentrando toda su suerte para la próxima acción!`;
+                return { ...prev, isNextAttackCritical: true, battleLog: [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog] };
+            });
+            // No pasamos el turno, permitimos otra acción.
+            return;
+        }
+
         setBattleArenaState(prev => {
-            if (!prev.playerSnapshot || !prev.enemySnapshot || !prev.isPlayerTurn || prev.winner) return prev;
-            
+            if (!prev.playerSnapshot || !prev.enemySnapshot) return prev;
+
             const playerBonuses = recalculateStats(prev.playerSnapshot).bonuses;
             let logMessage = '';
             let newEnemyHp = prev.enemySnapshot.hp;
             let newPlayerHp = prev.playerSnapshot.statsDerivadas.hpActual;
-            
-            const skillInfo = skillId ? ALL_SKILLS_MAP[skillId] : null;
-            const learnedSkill = skillId ? prev.playerSnapshot.habilidadesAprendidas.find(s => s.habilidadId === skillId) : null;
+            let damageString = "damage-min";
             let isCritical = prev.isNextAttackCritical;
+            let damage = {min: 0, max: 0};
 
-            if (skillInfo && learnedSkill) {
-                 if (skillInfo.tipo === 'Ultimate' && skillId === 'skill-novice-ultimate-lucky-strike') {
-                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre}, ¡concentrando toda su suerte para la próxima acción!`;
-                     return { ...prev, isNextAttackCritical: true, battleLog: [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog] };
-                }
+            if (skillInfo) {
+                const learnedSkill = prev.playerSnapshot.habilidadesAprendidas.find(s => s.habilidadId === skillId);
+                damage = calculateSkillDamage(prev.playerSnapshot, skillInfo, learnedSkill, playerBonuses);
+            } else {
+                damage = { 
+                    min: prev.playerSnapshot.statsDerivadas.ataqueFisicoMin, 
+                    max: prev.playerSnapshot.statsDerivadas.ataqueFisicoMax 
+                };
+            }
 
-                let damage = calculateSkillDamage(prev.playerSnapshot, skillInfo, learnedSkill, playerBonuses);
-                
-                if (isCritical) {
-                    if (skillInfo.tipo.includes('Curación')) {
-                        damage.min *= 2;
-                        damage.max *= 2;
-                    } else {
-                        damage.min = Math.floor(damage.min * (prev.playerSnapshot.statsDerivadas.dañoCritico / 100));
-                        damage.max = Math.floor(damage.max * (prev.playerSnapshot.statsDerivadas.dañoCritico / 100));
-                    }
-                }
-
+            const roll = Math.random();
+            let finalDamage = damage.min;
+            if (roll > 0.85 || isCritical) {
+                finalDamage = damage.max;
+                damageString = 'damage-crit';
+            } else if (roll > 0.6) {
+                finalDamage = damage.max;
+                damageString = 'damage-max';
+            }
+            
+            if (skillInfo) {
                 if (skillInfo.tipo.includes('Daño')) {
-                    newEnemyHp = Math.max(0, newEnemyHp - damage.min);
-                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} e inflige ${damage.min} de daño${isCritical ? ' (¡CRÍTICO!)' : ''} a ${prev.enemySnapshot.name}.`;
-                } else if (skillInfo.tipo.includes('Curación')) {
-                    newPlayerHp = Math.min(prev.playerSnapshot.statsDerivadas.hpMax, newPlayerHp + damage.min);
-                     logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} y se cura ${damage.min} HP${isCritical ? ' (¡CURACIÓN CRÍTICA!)' : ''}.`;
+                    newEnemyHp = Math.max(0, newEnemyHp - finalDamage);
+                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} e inflige ${finalDamage} de daño ${damageString === 'damage-crit' ? ' (¡CRÍTICO!)' : ''} a ${prev.enemySnapshot.name}.`;
+                } else if (skillInfo.tipo === 'Curación') {
+                    if (isCritical) finalDamage *= 2;
+                    newPlayerHp = Math.min(prev.playerSnapshot.statsDerivadas.hpMax, newPlayerHp + finalDamage);
+                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} y recupera ${finalDamage} HP${isCritical ? ' (¡CURACIÓN CRÍTICA!)' : ''}.`;
                 } else {
                     logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre}, pero no tiene efecto en esta simulación.`;
                 }
-
-            } else { // Ataque básico
-                let damage = Math.floor(Math.random() * (prev.playerSnapshot.statsDerivadas.ataqueFisicoMax - prev.playerSnapshot.statsDerivadas.ataqueFisicoMin + 1)) + prev.playerSnapshot.statsDerivadas.ataqueFisicoMin;
-                 if (isCritical) {
-                    damage = Math.floor(damage * (prev.playerSnapshot.statsDerivadas.dañoCritico / 100));
-                }
-                newEnemyHp = Math.max(0, prev.enemySnapshot.hp - damage);
-                logMessage = `${prev.playerSnapshot.nombre} ataca e inflige ${damage} de daño${isCritical ? ' (¡CRÍTICO!)' : ''} a ${prev.enemySnapshot.name}.`;
+            } else {
+                newEnemyHp = Math.max(0, prev.enemySnapshot.hp - finalDamage);
+                logMessage = `${prev.playerSnapshot.nombre} ataca e inflige ${finalDamage} de daño ${damageString === 'damage-crit' ? ' (¡CRÍTICO!)' : ''} a ${prev.enemySnapshot.name}.`;
             }
 
             const newLog = [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog];
             const newEnemySnapshot = { ...prev.enemySnapshot, hp: newEnemyHp };
-            const newPlayerSnapshot = {...prev.playerSnapshot, statsDerivadas: {...prev.playerSnapshot.statsDerivadas, hpActual: newPlayerHp}};
-    
+            const newPlayerSnapshot = { ...prev.playerSnapshot, statsDerivadas: { ...prev.playerSnapshot.statsDerivadas, hpActual: newPlayerHp } };
+
             if (newEnemyHp <= 0) {
                 return { ...prev, playerSnapshot: newPlayerSnapshot, enemySnapshot: newEnemySnapshot, battleLog: [{ id: crypto.randomUUID(), message: `${prev.enemySnapshot.name} ha sido derrotado.` }, ...newLog], winner: 'player', isNextAttackCritical: false };
             }
-    
+
             const nextState = { ...prev, playerSnapshot: newPlayerSnapshot, enemySnapshot: newEnemySnapshot, battleLog: newLog, isPlayerTurn: false, isNextAttackCritical: false };
-    
+
             handleEnemyTurn();
-    
             return nextState;
         });
-    }, [handleEnemyTurn]);
+    }, [handleEnemyTurn, battleArenaState.isPlayerTurn, battleArenaState.winner]);
 
     const handleRestartBattle = useCallback(() => {
         setBattleArenaState(prev => {

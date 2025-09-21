@@ -30,6 +30,12 @@ export const NOVICE_SOUL: Partial<Personaje> = {
         constitucion: 10,
         suerte: 10,
     },
+    statsDerivadas: {
+        // ... valores base ...
+        manaMax: 0,
+        energiaMax: 0,
+        // ... el resto de stats se calcularán dinámicamente ...
+    } as Personaje['statsDerivadas'],
     equipo: {
         cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null,
         arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null,
