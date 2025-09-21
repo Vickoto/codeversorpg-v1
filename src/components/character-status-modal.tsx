@@ -1,9 +1,8 @@
 
-
 'use client';
 
 import type { Personaje, EquipmentBonuses } from '@/lib/types';
-import { DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
@@ -43,122 +42,124 @@ const descriptions: Record<string, { title: string, description: string }> = {
 export function CharacterStatusModal({ personaje, equipmentBonuses }: { personaje: Personaje, equipmentBonuses: EquipmentBonuses }) {
     
     return (
-        <DialogContent className="max-w-4xl bg-black/50 backdrop-blur-sm border-white/10">
-            <DialogHeader>
-                <DialogTitle className="text-glow-primary text-2xl">Atributos Detallados de {personaje.nombre}</DialogTitle>
-                <DialogDescription>
-                    Un desglose completo de tu poder. Pasa el ratón o toca una estadística para más detalles.
-                </DialogDescription>
-            </DialogHeader>
+        <Card className="bg-secondary/30">
+            <CardHeader>
+                <CardTitle className="text-glow-primary text-xl">Atributos Detallados</CardTitle>
+                <CardDescription>
+                    Pasa el ratón sobre una estadística para más detalles.
+                </CardDescription>
+            </CardHeader>
             <TooltipProvider>
-                <ScrollArea className="max-h-[70vh]">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 p-4 pr-6">
-                        {/* Atributos Primarios */}
-                        <div className="space-y-2">
-                            <h3 className="font-bold text-lg text-primary border-b border-primary/50 pb-1 mb-2">Atributos Primarios</h3>
-                            {atributosPrimarios.map(attr => (
-                                <div key={attr} className="flex justify-between items-center text-sm">
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <span className="capitalize font-semibold flex items-center gap-2 cursor-help">
-                                                {attr} <HelpCircle className="size-4 text-muted-foreground" />
-                                            </span>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p className="font-bold text-base">{descriptions[attr].title}</p>
-                                            <p>{descriptions[attr].description}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                    <span className="font-mono text-right">
-                                        {personaje.atributos[attr]} 
-                                        <span className="text-green-400"> (+{equipmentBonuses[attr] || 0})</span> 
-                                        {' = '}
-                                        <span className="font-bold text-lg text-foreground">{(personaje.atributos[attr] || 0) + (equipmentBonuses[attr] || 0)}</span>
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
+                <CardContent>
+                    <ScrollArea className="h-96 pr-2">
+                        <div className="space-y-4">
+                            {/* Atributos Primarios */}
+                            <div className="space-y-1">
+                                <h3 className="font-bold text-lg text-primary border-b border-primary/50 pb-1 mb-2">Atributos Primarios</h3>
+                                {atributosPrimarios.map(attr => (
+                                    <div key={attr} className="flex justify-between items-center text-xs">
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <span className="capitalize font-semibold flex items-center gap-1 cursor-help">
+                                                    {attr} <HelpCircle className="size-3 text-muted-foreground" />
+                                                </span>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                <p className="font-bold text-base">{descriptions[attr].title}</p>
+                                                <p>{descriptions[attr].description}</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                        <span className="font-mono text-right">
+                                            {personaje.atributos[attr]} 
+                                            <span className="text-green-400"> (+{equipmentBonuses[attr] || 0})</span> 
+                                            {' = '}
+                                            <span className="font-bold text-base text-foreground">{(personaje.atributos[attr] || 0) + (equipmentBonuses[attr] || 0)}</span>
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
 
-                        {/* Estadísticas Secundarias */}
-                        <div className="space-y-2">
-                            <h3 className="font-bold text-lg text-primary border-b border-primary/50 pb-1 mb-2">Estadísticas de Combate</h3>
-                            <div className="flex justify-between text-sm">
-                                <Tooltip>
-                                    <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Ataque Físico <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
-                                    <TooltipContent><p className="font-bold text-base">{descriptions.ataqueFisico.title}</p><p>{descriptions.ataqueFisico.description}</p></TooltipContent>
-                                </Tooltip>
-                                <span className="font-mono font-bold">{personaje.statsDerivadas.ataqueFisicoMin} - {personaje.statsDerivadas.ataqueFisicoMax}</span>
-                            </div>
-                            <div className="flex justify-between text-sm">
-                                <Tooltip>
-                                    <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Ataque Mágico <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
-                                    <TooltipContent><p className="font-bold text-base">{descriptions.ataqueMagico.title}</p><p>{descriptions.ataqueMagico.description}</p></TooltipContent>
-                                </Tooltip>
-                                <span className="font-mono font-bold">{personaje.statsDerivadas.ataqueMagicoMin} - {personaje.statsDerivadas.ataqueMagicoMax}</span>
-                            </div>
-                            <div className="flex justify-between text-sm">
-                                <Tooltip>
-                                    <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Defensa Física <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
-                                    <TooltipContent><p className="font-bold text-base">{descriptions.defensaFisica.title}</p><p>{descriptions.defensaFisica.description}</p></TooltipContent>
-                                </Tooltip>
-                                <span className="font-mono font-bold">{personaje.statsDerivadas.defensaFisica}</span>
-                            </div>
-                            <div className="flex justify-between text-sm">
-                                <Tooltip>
-                                    <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Defensa Mágica <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
-                                    <TooltipContent><p className="font-bold text-base">{descriptions.defensaMagica.title}</p><p>{descriptions.defensaMagica.description}</p></TooltipContent>
-                                </Tooltip>
-                                <span className="font-mono font-bold">{personaje.statsDerivadas.defensaMagica}</span>
-                            </div>
-                            <Separator className="my-2" />
-                            <div className="flex justify-between text-sm">
-                                <Tooltip>
-                                    <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Precisión <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
-                                    <TooltipContent><p className="font-bold text-base">{descriptions.precision.title}</p><p>{descriptions.precision.description}</p></TooltipContent>
-                                </Tooltip>
-                                <span className="font-mono font-bold">{personaje.statsDerivadas.precision}%</span>
-                            </div>
-                            <div className="flex justify-between text-sm">
-                                <Tooltip>
-                                    <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Evasión <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
-                                    <TooltipContent><p className="font-bold text-base">{descriptions.evasion.title}</p><p>{descriptions.evasion.description}</p></TooltipContent>
-                                </Tooltip>
-                                <span className="font-mono font-bold">{personaje.statsDerivadas.evasion}%</span>
-                            </div>
-                            <Separator className="my-2" />
-                            <div className="flex justify-between text-sm">
-                                <Tooltip>
-                                    <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Prob. de Crítico <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
-                                    <TooltipContent><p className="font-bold text-base">{descriptions.probCritico.title}</p><p>{descriptions.probCritico.description}</p></TooltipContent>
-                                </Tooltip>
-                                <span className="font-mono font-bold">{personaje.statsDerivadas.probCritico}%</span>
-                            </div>
-                            <div className="flex justify-between text-sm">
-                                <Tooltip>
-                                    <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Daño Crítico <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
-                                    <TooltipContent><p className="font-bold text-base">{descriptions.dañoCritico.title}</p><p>{descriptions.dañoCritico.description}</p></TooltipContent>
-                                </Tooltip>
-                                <span className="font-mono font-bold">{personaje.statsDerivadas.dañoCritico}%</span>
-                            </div>
-                            <div className="flex justify-between text-sm">
-                                <Tooltip>
-                                    <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Velocidad de Ataque <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
-                                    <TooltipContent><p className="font-bold text-base">{descriptions.velocidadAtaque.title}</p><p>{descriptions.velocidadAtaque.description}</p></TooltipContent>
-                                </Tooltip>
-                                <span className="font-mono font-bold">{(personaje.statsDerivadas.velocidadAtaque || 1.0).toFixed(2)}</span>
-                            </div>
-                             <Separator className="my-2" />
-                             <div className="flex justify-between text-sm">
-                                <Tooltip>
-                                    <TooltipTrigger asChild><span className='font-semibold flex items-center gap-2 cursor-help'>Pasos <HelpCircle className="size-4 text-muted-foreground" /></span></TooltipTrigger>
-                                    <TooltipContent><p className="font-bold text-base">{descriptions.pasos.title}</p><p>{descriptions.pasos.description}</p></TooltipContent>
-                                </Tooltip>
-                                <span className="font-mono font-bold">{personaje.statsDerivadas.pasos}</span>
+                            {/* Estadísticas Secundarias */}
+                            <div className="space-y-1">
+                                <h3 className="font-bold text-lg text-primary border-b border-primary/50 pb-1 mb-2">Estadísticas de Combate</h3>
+                                <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Ataque Físico <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.ataqueFisico.title}</p><p>{descriptions.ataqueFisico.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.ataqueFisicoMin} - {personaje.statsDerivadas.ataqueFisicoMax}</span>
+                                </div>
+                                <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Ataque Mágico <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.ataqueMagico.title}</p><p>{descriptions.ataqueMagico.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.ataqueMagicoMin} - {personaje.statsDerivadas.ataqueMagicoMax}</span>
+                                </div>
+                                <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Defensa Física <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.defensaFisica.title}</p><p>{descriptions.defensaFisica.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.defensaFisica}</span>
+                                </div>
+                                <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Defensa Mágica <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.defensaMagica.title}</p><p>{descriptions.defensaMagica.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.defensaMagica}</span>
+                                </div>
+                                <Separator className="my-2" />
+                                <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Precisión <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.precision.title}</p><p>{descriptions.precision.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.precision}%</span>
+                                </div>
+                                <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Evasión <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.evasion.title}</p><p>{descriptions.evasion.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.evasion}%</span>
+                                </div>
+                                <Separator className="my-2" />
+                                <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Prob. Crítico <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.probCritico.title}</p><p>{descriptions.probCritico.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.probCritico}%</span>
+                                </div>
+                                <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Daño Crítico <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.dañoCritico.title}</p><p>{descriptions.dañoCritico.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.dañoCritico}%</span>
+                                </div>
+                                <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Vel. Ataque <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.velocidadAtaque.title}</p><p>{descriptions.velocidadAtaque.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{(personaje.statsDerivadas.velocidadAtaque || 1.0).toFixed(2)}</span>
+                                </div>
+                                <Separator className="my-2" />
+                                <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Pasos <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.pasos.title}</p><p>{descriptions.pasos.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.pasos}</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </ScrollArea>
+                    </ScrollArea>
+                </CardContent>
             </TooltipProvider>
-        </DialogContent>
+        </Card>
     );
 }

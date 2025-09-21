@@ -13,7 +13,6 @@ import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './ui/t
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
 import Image from 'next/image';
 import { Progress } from './ui/progress';
-import { Dialog, DialogTrigger, DialogContent } from './ui/dialog';
 import { CharacterStatusModal } from './character-status-modal';
 import { SimulationArmory } from './simulation-armory';
 
@@ -22,27 +21,20 @@ const atributosCanónicos: (keyof Personaje['atributos'])[] = [
     'fuerza', 'agilidad', 'destreza', 'inteligencia', 'vitalidad', 'constitucion', 'suerte'
 ];
 
-function AttributeManager({ personaje, equipmentBonuses, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild }: {
+function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild }: {
     personaje: Personaje;
-    equipmentBonuses: EquipmentBonuses;
     onAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
     onResetAttributes: () => void;
     onSaveBuild: () => void;
     onLoadBuild: () => void;
 }) {
     return (
-        <Card className='bg-secondary/30'>
+        <Card className='bg-secondary/30 h-full'>
             <CardHeader>
                 <CardTitle>Atributos Primarios</CardTitle>
                 <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center pt-2 gap-2'>
                     <CardDescription>Puntos: {personaje.puntosDisponibles}</CardDescription>
                     <div className="flex gap-2 items-center">
-                        <Dialog>
-                            <DialogTrigger asChild>
-                                <Button variant="secondary"><BarChart3/> Ver Stats</Button>
-                            </DialogTrigger>
-                            <CharacterStatusModal personaje={personaje} equipmentBonuses={equipmentBonuses} />
-                        </Dialog>
                         <TooltipProvider>
                         
                             <Tooltip>
@@ -148,7 +140,7 @@ export function BattleSimulation({
     onLoadBuild: () => void;
     onEquipItem: (item: EquipmentItem) => void;
     onUnequipItem: (slot: keyof Personaje['equipo']) => void;
-    onCheatGiveSet: () => void;
+    onCheatGiveSet: (set: EquipmentItem[]) => void;
 }) {
 
     if (!personaje) {
@@ -216,16 +208,19 @@ export function BattleSimulation({
                             ))}
                         </CardContent>
                     </Card>
-                    <AttributeManager 
-                        personaje={personaje}
-                        equipmentBonuses={equipmentBonuses}
-                        onAttributeIncrease={onAttributeIncrease}
-                        onResetAttributes={onResetAttributes}
-                        onSaveBuild={onSaveBuild}
-                        onLoadBuild={onLoadBuild}
-                    />
                 </div>
             </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <AttributeManager 
+                    personaje={personaje}
+                    onAttributeIncrease={onAttributeIncrease}
+                    onResetAttributes={onResetAttributes}
+                    onSaveBuild={onSaveBuild}
+                    onLoadBuild={onLoadBuild}
+                />
+                <CharacterStatusModal personaje={personaje} equipmentBonuses={equipmentBonuses} />
+            </div>
+
             <Separator />
             <SimulationArmory 
                 personaje={personaje} 
