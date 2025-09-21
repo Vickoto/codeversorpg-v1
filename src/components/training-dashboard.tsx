@@ -433,10 +433,13 @@ export function TrainingDashboard() {
 
             const p_copy = JSON.parse(JSON.stringify(p));
             const skillInState = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
-            skillInState.nivelMaestria = finalLevel;
+            
+            const maxLevel = skillDef.maestria.efectosPorNivel.valor?.length || 1;
+            skillInState.nivelMaestria = Math.min(finalLevel, maxLevel);
+
             p_copy.job.puntosJob -= totalCost;
             
-            notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es nivel ${finalLevel}.` });
+            notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es nivel ${skillInState.nivelMaestria}.` });
             return p_copy;
         });
     }, [notify, updatePersonajeState]);
@@ -644,9 +647,9 @@ export function TrainingDashboard() {
                         onCheatGiveSet: handleCheatGiveSet,
                         onLearnSkill: handleLearnSkill,
                         onUpgradeSkill: handleUpgradeSkill,
+                        onDowngradeSkill: handleDowngradeSkill,
                         onEquipSkill: handleEquipSkill,
                         onForgetSkill: handleForgetSkill,
-                        onDowngradeSkill: handleDowngradeSkill,
                         onUnequipSkill: handleUnequipSkill
                      }} />
                 </div>

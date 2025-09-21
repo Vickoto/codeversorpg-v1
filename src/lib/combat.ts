@@ -3,7 +3,7 @@
  * Contiene las fórmulas y funciones puras para los cálculos de batalla.
  */
 
-import type { Personaje, Habilidad, HabilidadAprendida, EquipmentBonuses } from './types';
+import type { Personaje, Habilidad, HabilidadAprendida } from './types';
 
 
 /**
