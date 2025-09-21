@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Swords } from 'lucide-react';
@@ -7,7 +6,6 @@ import type { Personaje, Enemy, BattleLogEntry, Zone, InventoryItem } from '@/li
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from 'lucide-react';
-import { BattleScene } from './battle-scene';
 import { BattleControls } from './battle-controls';
 
 
@@ -60,12 +58,12 @@ export function BattleArena({
 
   return (
     <div className="w-full h-full max-w-7xl mx-auto flex flex-col gap-4">
-      <BattleScene 
-        player={personaje}
-        enemy={enemy}
-        backgroundUrl={zone.battleBackgroundUrl}
-        battleLog={battleLog}
-      />
+      <Card className="w-full aspect-video rounded-lg overflow-hidden border-2 border-primary/50 shadow-lg bg-black flex items-center justify-center">
+          <CardContent className="text-center">
+              <CardTitle className="text-2xl text-muted-foreground">Escena de Batalla Purgada</CardTitle>
+              <CardDescription>Esperando directivas del Arquitecto para la reconstrucción.</CardDescription>
+          </CardContent>
+      </Card>
       <BattleControls 
         player={personaje}
         enemy={enemy}
