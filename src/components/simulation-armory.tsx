@@ -19,7 +19,7 @@ type SimulationArmoryProps = {
     onCheatGiveSet: (set: EquipmentItem[]) => void;
 };
 
-const EquipmentSlotView = ({ slot, item, onUnequip }: { slot: string, item: EquipmentItem | null, onUnequip: (slot: keyof Personaje['equipo']) => void }) => {
+const EquipmentSlotView = ({ slot, item, personaje, onUnequip }: { slot: string, item: EquipmentItem | null, personaje: Personaje, onUnequip: (slot: keyof Personaje['equipo']) => void }) => {
     if (!item && slot === 'armaDosManos' && (personaje.equipo.arma || personaje.equipo.escudo)) return null;
     if (!item && (slot === 'arma' || slot === 'escudo') && personaje.equipo.armaDosManos) return null;
     
@@ -67,7 +67,7 @@ export function SimulationArmory({ personaje, onEquipItem, onUnequipItem, onChea
                              <ChevronDown className="ml-auto" />
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-full">
+                    <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width]">
                         {availableSets.length > 0 ? (
                             availableSets.map((set: {name: string, items: EquipmentItem[]}) => (
                                 <DropdownMenuItem key={set.name} onClick={() => onCheatGiveSet(set.items)}>
@@ -113,7 +113,7 @@ export function SimulationArmory({ personaje, onEquipItem, onUnequipItem, onChea
                            <div className="space-y-2">
                                 {Object.keys(personaje.equipo).map((slot) => {
                                     if(slot === 'codex') return null; // No mostrar el codex aquí
-                                    return <EquipmentSlotView key={slot} slot={slot} item={personaje.equipo[slot as keyof Personaje['equipo']]} onUnequip={onUnequipItem} />
+                                    return <EquipmentSlotView key={slot} slot={slot} personaje={personaje} item={personaje.equipo[slot as keyof Personaje['equipo']]} onUnequip={onUnequipItem} />
                                 })}
                            </div>
                         </ScrollArea>
