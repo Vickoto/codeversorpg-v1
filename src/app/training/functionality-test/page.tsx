@@ -1,37 +1,34 @@
 
 'use client';
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { BattleScene } from "@/components/battle-simulation/battle-scene";
+import { MANNEQUIN_BLUEPRINT } from "@/lib/data/test/personajes/mannequin";
+import { MONSTER_MANNEQUIN } from "@/lib/data/test/monsters/test/monster_mannequin";
 import { Button } from "@/components/ui/button";
-import { TestTube2 } from "lucide-react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 export default function FunctionalityTestPage() {
+    // Para este primer paso, usamos los planos directamente.
+    // En el futuro, esto será manejado por el estado del TrainingDashboard.
+    const player = MANNEQUIN_BLUEPRINT;
+    const enemy = MONSTER_MANNEQUIN;
+
     return (
-        <div className="w-full h-full flex items-center justify-center">
-            <Card className="bg-black/30 backdrop-blur-sm border-white/10 max-w-lg text-center">
-                <CardHeader>
-                    <div className="flex justify-center mb-4">
-                        <TestTube2 className="size-16 text-primary" />
-                    </div>
-                    <CardTitle className="text-3xl text-glow-primary">
-                        Universo de Pruebas de Funcionalidad
-                    </CardTitle>
-                    <CardDescription className="text-base">
-                        Este es un lienzo en blanco, Arquitecto. Un espacio seguro y aislado para reconstruir nuestras lógicas de combate y simulación con las lecciones aprendidas.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">
-                        Cuando estés listo, procederemos a re-forjar aquí el sistema de batalla, paso a paso.
-                    </p>
-                </CardContent>
-                <CardContent>
-                     <Link href="/hub" passHref>
-                        <Button variant="outline">Volver al Hub de Aventura</Button>
-                    </Link>
-                </CardContent>
-            </Card>
+        <div className="w-full h-full flex flex-col items-center justify-center gap-4">
+            <div className="w-full max-w-7xl">
+                 <Link href="/hub" passHref>
+                    <Button variant="outline">
+                        <ArrowLeft className="mr-2"/>
+                        Volver al Hub de Aventura
+                    </Button>
+                </Link>
+            </div>
+            <BattleScene 
+                player={player} 
+                enemy={enemy} 
+                damageEvents={[]} 
+            />
         </div>
     );
 }
