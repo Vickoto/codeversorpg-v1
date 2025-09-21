@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview El Crisol de Pruebas (v13.0).
  * Re-forjado con pestañas en Atributos para separar Control de Análisis.
@@ -111,57 +110,55 @@ const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonu
             </CardHeader>
             <CardContent>
                 <TooltipProvider>
-                    <ScrollArea className="h-full max-h-[30rem] pr-2">
-                        <div className="space-y-4">
-                            <div>
-                                <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
-                                {Object.keys(personaje.atributos).map((key) => {
-                                    const attrKey = key as keyof Personaje['atributos'];
-                                    const baseValue = personaje.atributos[attrKey] || 0;
-                                    const bonusValue = bonuses[attrKey] || 0;
-                                    const totalValue = totalAttributes[attrKey] || 0;
+                    <div className="space-y-4">
+                        <div>
+                            <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
+                            {Object.keys(personaje.atributos).map((key) => {
+                                const attrKey = key as keyof Personaje['atributos'];
+                                const baseValue = personaje.atributos[attrKey] || 0;
+                                const bonusValue = bonuses[attrKey] || 0;
+                                const totalValue = totalAttributes[attrKey] || 0;
 
-                                    return (
-                                        <div key={key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                            <span className="font-semibold capitalize flex items-center gap-2">
-                                                {attributeIcons[attrKey]} {key}
-                                            </span>
-                                            <span className="font-mono font-bold flex items-center gap-1">
-                                                {baseValue} <span className="text-green-400 font-normal">(+{bonusValue})</span> = <span className="text-xl text-primary">{totalValue}</span>
-                                            </span>
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                             <div>
-                                <h4 className='font-bold text-lg mb-2 text-primary'>Estadísticas de Combate</h4>
-                                {statItems.map(stat => (
-                                    <div key={stat.label} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <span className="font-semibold flex items-center gap-2 cursor-help">
-                                                    {stat.icon} {stat.label} <HelpCircle className="size-3 text-muted-foreground" />
-                                                </span>
-                                            </TooltipTrigger>
-                                            <TooltipContent><p>{stat.tooltip}</p></TooltipContent>
-                                        </Tooltip>
-                                        <span className="font-mono font-bold">{stat.value}</span>
-                                    </div>
-                                ))}
-                            </div>
-                             <div>
-                                <h4 className='font-bold text-lg mb-2 text-primary'>Resistencias</h4>
-                                {resistances.map(res => (
-                                    <div key={res} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                return (
+                                    <div key={key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
                                         <span className="font-semibold capitalize flex items-center gap-2">
-                                            {(res.replace('resistencia', 'Res. '))}
+                                            {attributeIcons[attrKey]} {key}
                                         </span>
-                                        <span className="font-mono font-bold">{personaje.statsDerivadas[res]}%</span>
+                                        <span className="font-mono font-bold flex items-center gap-1">
+                                            {baseValue} <span className="text-green-400 font-normal">(+{bonusValue})</span> = <span className="text-xl text-primary">{totalValue}</span>
+                                        </span>
                                     </div>
-                                ))}
-                            </div>
+                                )
+                            })}
                         </div>
-                    </ScrollArea>
+                         <div>
+                            <h4 className='font-bold text-lg mb-2 text-primary'>Estadísticas de Combate</h4>
+                            {statItems.map(stat => (
+                                <div key={stat.label} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <span className="font-semibold flex items-center gap-2 cursor-help">
+                                                {stat.icon} {stat.label} <HelpCircle className="size-3 text-muted-foreground" />
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent><p>{stat.tooltip}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{stat.value}</span>
+                                </div>
+                            ))}
+                        </div>
+                         <div>
+                            <h4 className='font-bold text-lg mb-2 text-primary'>Resistencias</h4>
+                            {resistances.map(res => (
+                                <div key={res} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                    <span className="font-semibold capitalize flex items-center gap-2">
+                                        {(res.replace('resistencia', 'Res. '))}
+                                    </span>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas[res]}%</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </TooltipProvider>
             </CardContent>
         </Card>
@@ -210,7 +207,9 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                             </div>
                         </TabsContent>
                         <TabsContent value="analysis" className="mt-4">
-                            <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} />
+                             <ScrollArea className="h-full max-h-[38rem] pr-2">
+                                <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} />
+                            </ScrollArea>
                         </TabsContent>
                     </Tabs>
                 </AccordionContent>
@@ -748,6 +747,3 @@ export function TrainingDashboard() {
         </div>
     );
 }
-
-
-    
