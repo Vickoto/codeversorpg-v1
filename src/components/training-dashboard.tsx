@@ -34,6 +34,7 @@ import { ALL_CLASS_SETS } from '@/lib/data/test/sets';
 import { MONSTER_MANNEQUIN } from '@/lib/data/monsters/test/monster_mannequin';
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
+import { ZONE_DEBUGGING_FIELDS } from '@/lib/data/zones/prologue';
 
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
@@ -80,7 +81,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
     const [currentView, setCurrentView] = useState<View>(initialView);
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [activeZone, setActiveZone] = useState<Zone | null>(initialZone);
+    const [activeZone, setActiveZone] = useState<Zone | null>(initialZone || ZONE_DEBUGGING_FIELDS);
 
     const [activeEnemy, setActiveEnemy] = useState<Enemy | null>(MONSTER_MANNEQUIN);
     const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
