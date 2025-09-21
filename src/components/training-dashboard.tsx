@@ -512,7 +512,7 @@ export function TrainingDashboard() {
                 setIsPlayerTurn(true);
             }, 1500);
         }
-    }, [personaje, enemy, isPlayerTurn, winner, equipmentBonuses]);
+    }, [personaje, enemy, isPlayerTurn, winner, equipmentBonuses, notify, setPersonaje]);
 
     if (isLoading || !personaje) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -550,7 +550,24 @@ export function TrainingDashboard() {
 
              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div className="lg:col-span-8">
-                     <HeroMannequinPanel {...{ personaje, onClassChange: handleClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem: handleEquipItem, onUnequipItem: handleUnequipItem, onCheatGiveSet: handleCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }} />
+                     <HeroMannequinPanel {...{ 
+                        personaje, 
+                        onClassChange: handleClassChange, 
+                        handleAttributeIncrease, 
+                        handleResetAttributes, 
+                        handleSaveBuild, 
+                        handleLoadBuild, 
+                        equipmentBonuses, 
+                        onEquipItem: handleEquipItem, 
+                        onUnequipItem: handleUnequipItem, 
+                        onCheatGiveSet: handleCheatGiveSet,
+                        onLearnSkill: handleLearnSkill,
+                        onUpgradeSkill: handleUpgradeSkill,
+                        onEquipSkill: handleEquipSkill,
+                        onForgetSkill: handleForgetSkill,
+                        onDowngradeSkill: handleDowngradeSkill,
+                        onUnequipSkill: handleUnequipSkill
+                     }} />
                 </div>
 
                 <div className="lg:col-span-4 flex flex-col gap-6">
