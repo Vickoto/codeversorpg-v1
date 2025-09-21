@@ -59,7 +59,7 @@ const CharacterCard = ({
           <div className="relative">
             <Progress value={hpPercentage} className="h-3 md:h-4" />
             <span className="absolute inset-0 flex items-center justify-center text-[10px] md:text-xs font-mono text-white mix-blend-difference">
-              {Math.ceil(character.hp)} / {character.maxHp} HP
+              {Math.ceil(character.hp) || 0} / {character.maxHp} HP
             </span>
           </div>
         </div>

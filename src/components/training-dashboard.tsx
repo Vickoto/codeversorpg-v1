@@ -65,6 +65,7 @@ export function TrainingDashboard() {
     const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
     const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
     const [isPlayerTurn, setIsPlayerTurn] = useState(true);
+    const [personajeEnBatalla, setPersonajeEnBatalla] = useState<Personaje | null>(null);
 
     useEffect(() => {
         if (user) {
@@ -253,50 +254,41 @@ export function TrainingDashboard() {
         });
     }, [updateCharacter, notify]);
     
-    // --- Battle Logic ---
     const addBattleLog = useCallback((message: string) => {
         setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
     }, []);
 
     const handlePlayerAttack = () => {
-        if (!isPlayerTurn || !activeEnemy || !personaje) return;
+        if (!isPlayerTurn || !activeEnemy || !personajeEnBatalla) return;
         
-        // Player's turn
-        const playerDamage = Math.floor(Math.random() * (personaje.statsDerivadas.ataqueFisicoMax - personaje.statsDerivadas.ataqueFisicoMin + 1)) + personaje.statsDerivadas.ataqueFisicoMin;
+        const playerDamage = Math.floor(Math.random() * (personajeEnBatalla.statsDerivadas.ataqueFisicoMax - personajeEnBatalla.statsDerivadas.ataqueFisicoMin + 1)) + personajeEnBatalla.statsDerivadas.ataqueFisicoMin;
         const newEnemyHp = Math.max(0, activeEnemy.hp - playerDamage);
-        addBattleLog(`${personaje.nombre} ataca. ¡Infliges ${playerDamage} de daño!`);
+        addBattleLog(`${personajeEnBatalla.nombre} ataca. ¡Infliges ${playerDamage} de daño!`);
         setActiveEnemy({ ...activeEnemy, hp: newEnemyHp });
         
         if (newEnemyHp === 0) {
             setWinner('player');
             addBattleLog(`${activeEnemy.name} ha sido derrotado.`);
-            // Handle rewards logic here if needed
             return;
         }
 
         setIsPlayerTurn(false);
-        // Enemy's turn after a delay
         setTimeout(handleEnemyTurn, 1000);
     };
-
+    
     const handlePlayerSkill = (habilidad: Habilidad) => {
-        // Implementar lógica de habilidad
-        addBattleLog(`${personaje?.nombre} usa ${habilidad.nombre}!`);
+        addBattleLog(`${personajeEnBatalla?.nombre} usa ${habilidad.nombre}!`);
         setIsPlayerTurn(false);
         setTimeout(handleEnemyTurn, 1000);
     };
 
     const handleEnemyTurn = () => {
-        if (!activeEnemy || !personaje) return;
-        const enemyDamage = 10; // Placeholder
-        const newPlayerHp = Math.max(0, personaje.statsDerivadas.hpActual - enemyDamage);
+        if (!activeEnemy || !personajeEnBatalla) return;
+        const enemyDamage = 10; 
+        const newPlayerHp = Math.max(0, personajeEnBatalla.statsDerivadas.hpActual - enemyDamage);
         addBattleLog(`${activeEnemy.name} te ataca. Recibes ${enemyDamage} de daño.`);
         
-        updateCharacter(p => {
-            const p_copy = { ...p };
-            p_copy.statsDerivadas.hpActual = newPlayerHp;
-            return p_copy;
-        });
+        setPersonajeEnBatalla(p => p ? { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newPlayerHp } } : null);
 
         if (newPlayerHp === 0) {
             setWinner('enemy');
@@ -308,6 +300,14 @@ export function TrainingDashboard() {
     };
 
     const handleStartBattle = (enemy: Enemy) => {
+        if (!personaje) return;
+        
+        let battleReadyCharacter = JSON.parse(JSON.stringify(personaje));
+        battleReadyCharacter.statsDerivadas.hpActual = battleReadyCharacter.statsDerivadas.hpMax;
+        battleReadyCharacter.statsDerivadas.manaActual = battleReadyCharacter.statsDerivadas.manaMax;
+        battleReadyCharacter.statsDerivadas.energiaActual = battleReadyCharacter.statsDerivadas.energiaMax;
+        
+        setPersonajeEnBatalla(battleReadyCharacter);
         setActiveEnemy({ ...enemy, hp: enemy.maxHp });
         setBattleLog([{ id: crypto.randomUUID(), message: `Comienza la simulación de batalla contra ${enemy.name}.` }]);
         setWinner(null);
@@ -316,6 +316,12 @@ export function TrainingDashboard() {
     };
     
     const handleBattleEnd = () => {
+        if (personajeEnBatalla) {
+            updateCharacter(p => {
+                const p_copy = JSON.parse(JSON.stringify(personajeEnBatalla));
+                return p_copy;
+            });
+        }
         setCurrentView('arena');
     };
 
@@ -338,7 +344,7 @@ export function TrainingDashboard() {
                 return <SkillAcademy personaje={personaje} onClassChange={handleClassChange} onLearnSkill={handleLearnSkill} onUpgradeSkill={handleUpgradeSkill} onForgetSkill={handleForgetSkill} onDowngradeSkill={handleDowngradeSkill} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} onViewChange={setCurrentView}/>
             case 'battle':
                 return <BattleArena 
-                            personaje={personaje} 
+                            personaje={personajeEnBatalla!} 
                             enemy={activeEnemy} 
                             battleLog={battleLog} 
                             winner={winner} 
