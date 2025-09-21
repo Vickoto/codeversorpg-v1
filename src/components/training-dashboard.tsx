@@ -103,13 +103,13 @@ const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonu
 
 
     return (
-        <Card className='bg-secondary/30'>
+        <Card className='bg-secondary/30 h-full flex flex-col'>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><BarChart3 />Estadísticas Derivadas</CardTitle>
                 <CardDescription>El poder real de tu Maniquí, calculado con equipo y pasivas.</CardDescription>
             </CardHeader>
-            <ScrollArea className="h-full max-h-[30rem] pr-2">
-                <CardContent>
+            <CardContent className='flex-grow min-h-0'>
+                <ScrollArea className="h-full pr-2">
                     <TooltipProvider>
                         <div className="space-y-4">
                             <div>
@@ -161,8 +161,8 @@ const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonu
                             </div>
                         </div>
                     </TooltipProvider>
-                </CardContent>
-            </ScrollArea>
+                </ScrollArea>
+            </CardContent>
         </Card>
     );
 };
