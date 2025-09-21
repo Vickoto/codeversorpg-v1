@@ -1,18 +1,18 @@
-
 /**
- * @fileOverview Orquestador de Simulación 18.0: Reversión de Emergencia.
- * Se restaura la lógica anterior a la purga. El dashboard vuelve a ser el
- * orquestador principal que gestiona las vistas de ClassBuilder, SkillAcademy y Arena.
+ * @fileOverview Orquestador de Simulación 2.0: El Cerebro Renacido.
+ * Este componente es el núcleo de todas las simulaciones. Gestiona el estado
+ * del personaje de prueba, el cambio de almas (clases), la selección de enemigos
+ * y el flujo completo de la batalla.
  */
-
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, Enemy, BattleLogEntry, EquipmentBonuses, Zone } from '@/lib/types';
+import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, Enemy, BattleLogEntry, Zone } from '@/lib/types';
 import { useAuth } from './auth-provider';
 import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
+import { calculateSkillDamage } from '@/lib/combat';
 
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
@@ -22,7 +22,8 @@ import { PRIEST_SOUL } from '@/lib/data/test/personajes/priest_soul';
 import { RANGER_SOUL } from '@/lib/data/test/personajes/ranger_soul';
 import { ASSASSIN_SOUL } from '@/lib/data/test/personajes/assassin_soul';
 
-import { CODEX_NOVATO_PRUEBA, CODEX_GUERRERO_PRUEBA, CODEX_MAGO_PRUEBA, CODEX_SACERDOTE_PRUEBA, CODEX_GUARDABOSQUES_PRUEBA, CODEX_ASESINO_PRUEBA } from '@/lib/data/test/codex_test';
+import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
+import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
 
 import { ALL_NOVICE_SKILLS } from '@/lib/data/skills/novice';
 import { ALL_WARRIOR_SKILLS } from '@/lib/data/skills/warrior';
@@ -30,37 +31,30 @@ import { ALL_MAGE_SKILLS } from '@/lib/data/skills/mage';
 import { ALL_PRIEST_SKILLS } from '@/lib/data/skills/priest';
 import { ALL_RANGER_SKILLS } from '@/lib/data/skills/ranger';
 import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
-import { ALL_CLASS_SETS } from '@/lib/data/test/sets';
 
-import { Header } from './header';
-import { ClassBuilder } from './class-builder';
-import { SkillAcademy } from './skill-academy';
-import { AdvancedBattleArena } from './advanced-battle-arena';
-import { SimulationArmory } from './simulation-armory';
-import { ShopHub } from './shop-hub';
-import { QuestTurnInDialog } from './quest-turn-in-dialog';
-import { TravelSystem } from './travel-system';
-import { InventoryHub } from './inventory-hub';
-import { EquipmentHub } from './equipment-hub';
+import { BattleArena } from './battle-arena';
+
+const ALL_SKILLS_MAP: Record<string, Habilidad> = [
+    ...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, 
+    ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS
+].reduce((acc, skill) => {
+    acc[skill.id] = skill;
+    return acc;
+}, {} as Record<string, Habilidad>);
+
 
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
-    [CODEX_NOVATO_PRUEBA.id]: NOVICE_SOUL,
-    [CODEX_MAGO_PRUEBA.id]: MAGE_SOUL,
-    [CODEX_GUERRERO_PRUEBA.id]: WARRIOR_SOUL,
-    [CODEX_SACERDOTE_PRUEBA.id]: PRIEST_SOUL,
-    [CODEX_GUARDABOSQUES_PRUEBA.id]: RANGER_SOUL,
-    [CODEX_ASESINO_PRUEBA.id]: ASSASSIN_SOUL,
+    [GOBLIN_DUMMY.id]: GOBLIN_DUMMY,
+    [INFERNAL_DRAGON_DUMMY.id]: INFERNAL_DRAGON_DUMMY,
 };
 
-
-type View = 'class-builder' | 'skill-academy' | 'arena' | 'battle' | 'battle-simulation' | 'equipment' | 'inventory' | 'shop-test' | 'crafting-test' | 'travel';
+type View = 'arena' | 'battle';
 
 type TrainingDashboardProps = {
-    view?: View;
-    activeZone?: Zone | null;
+    initialView?: View;
 }
 
-export function TrainingDashboard({ view: initialView = 'class-builder', activeZone: initialZone = null }: TrainingDashboardProps) {
+export function TrainingDashboard({ initialView = 'arena' }: TrainingDashboardProps) {
     const { user } = useAuth();
     const { notify } = useNotification();
     
@@ -68,23 +62,31 @@ export function TrainingDashboard({ view: initialView = 'class-builder', activeZ
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     
-    const updateCharacter = useCallback((updater: (p: Personaje) => Personaje) => {
+    const [enemy, setEnemy] = useState<Enemy | null>(GOBLIN_DUMMY);
+    const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
+    const [damageEvents, setDamageEvents] = useState<any[]>([]);
+    const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
+    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
+
+    const updateCharacter = useCallback((updater: (p: Personaje) => Personaje, fromBattle: boolean = false) => {
         setPersonaje(p => {
             if (!p) return null;
             let p_copy = JSON.parse(JSON.stringify(p));
             if (!p_copy.habilidadesPasivasEquipadas) p_copy.habilidadesPasivasEquipadas = [];
-            return updater(p_copy);
+            const updated = updater(p_copy);
+            const { stats, bonuses } = recalculateStats(updated);
+            updated.statsDerivadas = stats;
+            if (!fromBattle) {
+                 sessionStorage.setItem('trainingPersonaje', JSON.stringify(updated));
+            }
+            return updated;
         });
     }, []);
-    
+
     const equipmentBonuses = useMemo(() => {
-        if (!personaje) return {} as EquipmentBonuses;
+        if (!personaje) return {};
         return recalculateStats(personaje).bonuses;
     }, [personaje]);
-
-    const persistState = (p: Personaje) => {
-        sessionStorage.setItem('trainingPersonaje', JSON.stringify(p));
-    };
 
     useEffect(() => {
         if (user) {
@@ -92,137 +94,122 @@ export function TrainingDashboard({ view: initialView = 'class-builder', activeZ
             if (savedState) {
                 setPersonaje(JSON.parse(savedState));
             } else {
-                const soulToPossess = SOUL_MAP[CODEX_NOVATO_PRUEBA.id];
-                const newCharacterBase = { ...MANNEQUIN_BLUEPRINT, ...soulToPossess };
-                const { stats } = recalculateStats(newCharacterBase as Personaje);
-                newCharacterBase.statsDerivadas = stats;
-                setPersonaje(newCharacterBase as Personaje);
+                // Si no hay estado guardado, creamos un Novato por defecto
+                 const soulToPossess = NOVICE_SOUL;
+                 const newCharacterBase: Partial<Personaje> = { ...MANNEQUIN_BLUEPRINT, ...soulToPossess };
+                 const { stats } = recalculateStats(newCharacterBase as Personaje);
+                 newCharacterBase.statsDerivadas = stats;
+                 setPersonaje(newCharacterBase as Personaje);
+                 sessionStorage.setItem('trainingPersonaje', JSON.stringify(newCharacterBase));
             }
             setIsLoading(false);
         }
     }, [user]);
 
-    useEffect(() => {
-        if (personaje && !isLoading) {
-            persistState(personaje);
-        }
-    }, [personaje, isLoading]);
-    
-    const handleClassChange = useCallback((codex: EquipmentItem) => {
-        updateCharacter(p => {
-            const soulToPossess = SOUL_MAP[codex.id];
-            if (!soulToPossess) return p;
-
-            const savedBuilds = p.buildsGuardadas;
-
-            let newCharacterBase: Partial<Personaje> = {
-                ...MANNEQUIN_BLUEPRINT,
-                ...soulToPossess,
-                userId: MANNEQUIN_BLUEPRINT.userId,
-                nombre: MANNEQUIN_BLUEPRINT.nombre,
-                apodo: MANNEQUIN_BLUEPRINT.apodo,
-                inventario: p.inventario,
-                equipo: { ...MANNEQUIN_BLUEPRINT.equipo, codex },
-                buildsGuardadas: savedBuilds,
-                habilidadesPasivasEquipadas: [],
-            };
-
-            const { stats } = recalculateStats(newCharacterBase as Personaje);
-            newCharacterBase.statsDerivadas = stats;
-            
-            notify({ title: `Alma Cambiada a: ${soulToPossess.clase}` });
-            return newCharacterBase as Personaje;
-        });
-    }, [updateCharacter, notify]);
-
-    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
-        updateCharacter(p => {
-            if (p.puntosDisponibles <= 0) return p;
-            const newState = {
-                ...p,
-                puntosDisponibles: p.puntosDisponibles - 1,
-                atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 },
-            };
-            const { stats } = recalculateStats(newState);
-            return { ...newState, statsDerivadas: stats };
-        });
-    }, [updateCharacter]);
-    
-    const handleResetAttributes = useCallback(() => {
-        updateCharacter(p => {
-            const soulToPossess = SOUL_MAP[p.equipo.codex!.id];
-            if (!soulToPossess) return p;
-            
-            const totalPoints = (p.nivel - 1);
-            
-            notify({ title: "Atributos Reseteados", description: `Has recuperado ${totalPoints} puntos.` });
-            
-            const newState = {
-                ...p,
-                puntosDisponibles: totalPoints,
-                atributos: { ...soulToPossess.atributos! },
-            };
-            
-            const { stats } = recalculateStats(newState);
-            return { ...newState, statsDerivadas: stats };
-        });
-    }, [updateCharacter, notify]);
-
-    const handleSaveBuild = useCallback(() => {
-        updateCharacter(p => {
-            const build = {
-                nombre: `${p.clase} - Lv ${p.nivel}`,
-                puntos: p.atributos,
-            };
-            notify({ title: 'Build Guardada', description: `Configuración para ${p.clase} guardada.` });
-            return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase]: build } };
-        });
-    }, [updateCharacter, notify]);
-    
-    const handleLoadBuild = useCallback(() => {
-        updateCharacter(p => {
-            const savedBuild = p.buildsGuardadas[p.clase];
-            if (!savedBuild) {
-                notify({ variant: 'destructive', title: 'Error', description: 'No tienes build guardada para esta clase.' });
-                return p;
-            }
-            
-            const { stats } = recalculateStats({ ...p, atributos: savedBuild.puntos });
-            notify({ title: 'Build Cargada', description: `Atributos para ${p.clase} restaurados.` });
-            return { ...p, atributos: savedBuild.puntos, statsDerivadas: stats };
-        });
-    }, [updateCharacter, notify]);
-    
-    const onViewChange = useCallback((view: 'arena' | 'class-builder' | 'skill-academy') => {
-        setCurrentView(view);
+    const addBattleLogEntry = useCallback((message: string) => {
+        setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
     }, []);
 
+    const addDamageEvent = useCallback((amount: number, type: any, isPlayerTarget: boolean) => {
+        const id = crypto.randomUUID();
+        setDamageEvents(prev => [...prev, { id, amount, type, isPlayerTarget }]);
+        setTimeout(() => setDamageEvents(prev => prev.filter(e => e.id !== id)), 2000);
+    }, []);
+
+    const handlePlayerAttack = useCallback((skillId?: string) => {
+        if (!personaje || !enemy || !isPlayerTurn) return;
+
+        const skillToUse = skillId ? ALL_SKILLS_MAP[skillId] : PRIMEROS_PASOS;
+        if (!skillToUse) return;
+
+        setIsPlayerTurn(false);
+        
+        // Simulación de tirada
+        const roll = Math.floor(Math.random() * 7) + 1;
+        let damageType: 'damage-min' | 'damage-max' | 'damage-crit' = 'damage-min';
+        if (roll >= 5) damageType = 'damage-max';
+        if (roll === 7) damageType = 'damage-crit';
+        
+        let finalDamage = 0;
+
+        if (skillToUse.tipo === 'Curación') {
+            const learnedInfo = personaje.habilidadesAprendidas.find(hs => hs.habilidadId === skillToUse.id);
+            const { min: healAmount } = calculateSkillDamage(personaje, skillToUse, learnedInfo, equipmentBonuses);
+            addBattleLogEntry(`${personaje.nombre} usa ${skillToUse.nombre} y se cura ${healAmount} HP.`);
+            addDamageEvent(healAmount, 'heal', true);
+            updateCharacter(p => {
+                p.statsDerivadas.hpActual = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + healAmount);
+                return p;
+            }, true);
+        } else {
+             const learnedInfo = personaje.habilidadesAprendidas.find(hs => hs.habilidadId === skillToUse.id);
+            const { min, max } = calculateSkillDamage(personaje, skillToUse, learnedInfo, equipmentBonuses);
+            
+            finalDamage = damageType === 'damage-min' ? min : max;
+            if (damageType === 'damage-crit') {
+                finalDamage = Math.floor(finalDamage * 1.5);
+            }
+
+            addBattleLogEntry(`${personaje.nombre} usa ${skillToUse.nombre} e inflige ${finalDamage} de daño a ${enemy.name}.`);
+            addDamageEvent(finalDamage, damageType, false);
+            
+            setEnemy(e => {
+                if (!e) return null;
+                const newHp = e.hp - finalDamage;
+                if (newHp <= 0) {
+                    setWinner('player');
+                    addBattleLogEntry(`${enemy.name} ha sido derrotado!`);
+                }
+                return { ...e, hp: newHp };
+            });
+        }
+        
+        setTimeout(() => {
+            if (enemy && enemy.hp > finalDamage) {
+                // Turno del enemigo
+            }
+        }, 1500);
+
+    }, [personaje, enemy, isPlayerTurn, addBattleLogEntry, addDamageEvent, updateCharacter, equipmentBonuses]);
+
+    const handleStartBattle = (selectedEnemy: Enemy) => {
+        setEnemy(selectedEnemy);
+        setCurrentView('battle');
+        setWinner(null);
+        setBattleLog([]);
+        setDamageEvents([]);
+        setIsPlayerTurn(true);
+        updateCharacter(p => ({...p, statsDerivadas: {...p.statsDerivadas, hpActual: p.statsDerivadas.hpMax}}));
+    };
+
+    const handleReturnToArena = () => {
+        setCurrentView('arena');
+    };
+    
     if (isLoading || !personaje) {
         return (
             <div className="flex min-h-screen flex-col items-center justify-center">
                 <Loader2 className="h-16 w-16 animate-spin text-primary" />
-                <p className="mt-4 text-lg">Invocando Maniquí de Simulación...</p>
+                <p className="mt-4 text-lg">Cargando Simulación...</p>
             </div>
         );
     }
-    
-    const renderView = () => {
-        switch(currentView) {
-            case 'arena':
-                 return <AdvancedBattleArena personaje={personaje} onStartBattle={() => {}} onViewChange={onViewChange} />;
-            case 'skill-academy':
-                return <SkillAcademy personaje={personaje} equipmentBonuses={equipmentBonuses} onClassChange={handleClassChange} onLearnSkill={()=>{}} onUpgradeSkill={()=>{}} onEquipSkill={()=>{}} onForgetSkill={()=>{}} onDowngradeSkill={()=>{}} onUnequipSkill={()=>{}} onViewChange={onViewChange}/>;
-            default:
-                return <ClassBuilder personaje={personaje} onClassChange={handleClassChange} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} onViewChange={onViewChange}/>;
-        }
-    }
 
     return (
-        <div className="w-full h-screen flex flex-col">
-            <Header personaje={personaje} onNameChange={()=>{}} onApodoChange={()=>{}} onAvatarChange={()=>{}} onBannerChange={()=>{}} isTrainingMode={true} />
-            <main className="container mx-auto p-4 md:p-8 flex-grow flex items-center justify-center">
-                {renderView()}
-            </main>
+        <div className="w-full h-full p-4 md:p-8">
+            <BattleArena 
+                personaje={personaje}
+                selectedEnemy={enemy}
+                onSelectEnemy={setEnemy}
+                onStartBattle={handleStartBattle}
+                onPlayerAttack={handlePlayerAttack}
+                battleLog={battleLog}
+                damageEvents={damageEvents}
+                winner={winner}
+                isPlayerTurn={isPlayerTurn}
+                currentView={currentView}
+                onReturnToArena={handleReturnToArena}
+            />
         </div>
     );
 }

@@ -1,5 +1,8 @@
-
-
+/**
+ * @fileOverview El Sello del Crítico.
+ * Este componente ahora entiende la diferencia entre golpes mínimos, máximos
+ * y críticos, y muestra la marca "CRÍTICO" cuando es necesario.
+ */
 'use client';
 
 import { motion } from 'framer-motion';
@@ -11,9 +14,9 @@ type DamageNumberProps = {
 };
 
 export function DamageNumber({ amount, type }: DamageNumberProps) {
-  const colorClasses = {
+  const colorClasses: Record<DamageType, string> = {
     'damage-min': 'text-white',
-    'damage-max': 'text-yellow-400',
+    'damage-max': 'text-yellow-300',
     'damage-crit': 'text-red-500 font-black text-6xl',
     'heal': 'text-green-400',
     'heal-crit': 'text-lime-300 font-black text-6xl',
@@ -25,9 +28,9 @@ export function DamageNumber({ amount, type }: DamageNumberProps) {
 
   let text: string;
     if (type.startsWith('damage')) {
-        text = `-${amount}`;
+        text = `-${Math.round(amount)}`;
     } else if (type.startsWith('heal')) {
-        text = `+${amount}`;
+        text = `+${Math.round(amount)}`;
     } else {
         text = 'Fallo';
     }
@@ -35,16 +38,15 @@ export function DamageNumber({ amount, type }: DamageNumberProps) {
 
   return (
     <motion.div
-      initial={{ y: 0, opacity: 1, scale: 1 }}
-      animate={{ y: -150, opacity: 0, scale: 1.5 }}
+      initial={{ y: 0, opacity: 1, scale: isCrit ? 1.5 : 1 }}
+      animate={{ y: -150, opacity: 0, scale: isCrit ? 2.5 : 1.5 }}
       transition={{ duration: 2, ease: "easeOut" }}
       className={`absolute top-1/4 left-1/2 -translate-x-1/2 text-5xl font-bold stroke-black [text-shadow:_3px_3px_3px_rgb(0_0_0_/_80%)] ${color}`}
       onAnimationComplete={(definition) => {
-        // This is a bit of a hack to remove the element from the DOM after the animation
-        // A more robust solution might involve a parent component managing the state
+        // La gestión del estado de los eventos de daño se maneja en el componente padre.
       }}
     >
-      {text} {isCrit && <span className="text-2xl align-top">CRÍTICO</span>}
+      {text} {isCrit && <span className="text-2xl align-top ml-2">¡CRÍTICO!</span>}
     </motion.div>
   );
 }

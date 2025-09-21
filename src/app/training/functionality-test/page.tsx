@@ -1,34 +1,27 @@
-
+/**
+ * @fileOverview Esta página ahora sirve como el punto de entrada
+ * para el Orquestador de Simulación reconstruido.
+ */
 'use client';
 
-import { BattleScene } from "@/components/battle-simulation/battle-scene";
-import { MANNEQUIN_BLUEPRINT } from "@/lib/data/test/personajes/mannequin";
-import { MONSTER_MANNEQUIN } from "@/lib/data/monsters/test/monster_mannequin";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { TrainingDashboard } from "@/components/training-dashboard";
+import { Suspense } from "react";
+import { Loader2 } from "lucide-react";
+
+function LoadingFallback() {
+    return (
+        <div className="flex min-h-screen flex-col items-center justify-center">
+            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+            <p className="mt-4 text-lg">Cargando Orquestador de Simulación...</p>
+        </div>
+    )
+}
 
 export default function FunctionalityTestPage() {
-    // Para este primer paso, usamos los planos directamente.
-    // En el futuro, esto será manejado por el estado del TrainingDashboard.
-    const player = MANNEQUIN_BLUEPRINT;
-    const enemy = MONSTER_MANNEQUIN;
-
     return (
-        <div className="w-full h-full flex flex-col items-center justify-center gap-4">
-            <div className="w-full max-w-7xl">
-                 <Link href="/" passHref>
-                    <Button variant="outline">
-                        <ArrowLeft className="mr-2"/>
-                        Volver al Hub de Aventura
-                    </Button>
-                </Link>
-            </div>
-            <BattleScene 
-                player={player} 
-                enemy={enemy} 
-                damageEvents={[]} 
-            />
-        </div>
+        // Envolvemos el dashboard en Suspense para manejar la carga de estado del cliente
+        <Suspense fallback={<LoadingFallback />}>
+            <TrainingDashboard initialView="arena" />
+        </Suspense>
     );
 }
