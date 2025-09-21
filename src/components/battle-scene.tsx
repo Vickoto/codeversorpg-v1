@@ -1,23 +1,52 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
-import { Hammer } from 'lucide-react';
+import Image from 'next/image';
+import type { Personaje, Enemy } from '@/lib/types';
 
-export function BattleScene() {
+type BattleSceneProps = {
+    player: Personaje;
+    enemy: Enemy;
+    backgroundUrl: string;
+};
+
+export function BattleScene({ player, enemy, backgroundUrl }: BattleSceneProps) {
 
     return (
-        <div className="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-dashed border-primary/50 shadow-lg bg-black flex items-center justify-center">
-            <Card className="bg-black/50 backdrop-blur-sm border-white/10 text-center">
-                <CardHeader>
-                    <CardTitle className="flex items-center justify-center gap-2 text-glow-primary">
-                        <Hammer />
-                        Arena en Reconstrucción
-                    </CardTitle>
-                    <CardDescription>
-                        Esperando directivas del Arquitecto para la nueva forja.
-                    </CardDescription>
-                </CardHeader>
-            </Card>
+        <div className="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-primary/50 shadow-lg bg-black">
+            {/* Fondo de la Escena */}
+            <Image
+                src={backgroundUrl}
+                alt="Fondo de batalla"
+                fill
+                className="object-cover z-0"
+                data-ai-hint="battle arena background"
+            />
+            
+            {/* Contenedor de Combatientes */}
+            <div className="absolute inset-0 flex justify-between items-end p-4">
+                
+                {/* Lado del Héroe (Izquierda) */}
+                <div className="relative w-1/3 h-2/3">
+                    <Image
+                        src={player.battleSpriteUrl}
+                        alt={player.nombre}
+                        fill
+                        className="object-contain"
+                        data-ai-hint={player.imageHint}
+                    />
+                </div>
+
+                {/* Lado del Enemigo (Derecha) */}
+                <div className="relative w-1/3 h-2/3">
+                     <Image
+                        src={enemy.battleSpriteUrl}
+                        alt={enemy.name}
+                        fill
+                        className="object-contain"
+                        data-ai-hint={enemy.imageHint}
+                    />
+                </div>
+            </div>
         </div>
     );
 }
