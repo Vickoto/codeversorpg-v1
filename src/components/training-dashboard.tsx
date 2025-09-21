@@ -1,7 +1,7 @@
+
 /**
- * @fileOverview Orquestador de Simulación 10.0: El Crisol Unificado.
- * Este componente ahora gestiona todas las vistas de simulación y la lógica
- * de modificación del personaje, permitiendo un ciclo de pruebas completo y fluido.
+ * @fileOverview Orquestador de Simulación 11.0: El Crisol Unificado.
+ * Ahora gestiona también la nueva vista de simulación de batalla.
  */
 
 'use client';
@@ -32,8 +32,8 @@ import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
 import { SkillAcademy } from './skill-academy';
-import { AdvancedBattleArena } from './advanced-battle-arena';
-import { BattleArena } from './battle-arena';
+import { BattleSimulation } from './battle-simulation';
+
 
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
     [CODEX_NOVATO_PRUEBA.id]: NOVICE_TEST_BLUEPRINT,
@@ -50,13 +50,17 @@ const ALL_SKILLS_MAP = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE
 }, {} as Record<string, Habilidad>);
 
 
-type View = 'arena' | 'class-builder' | 'skill-academy' | 'battle';
+type View = 'class-builder' | 'skill-academy' | 'battle-simulation';
 
-export function TrainingDashboard() {
+type TrainingDashboardProps = {
+    view?: View;
+}
+
+export function TrainingDashboard({ view = 'class-builder' }: TrainingDashboardProps) {
     const { user } = useAuth();
     const { notify } = useNotification();
     
-    const [currentView, setCurrentView] = useState<View>('arena');
+    const [currentView, setCurrentView] = useState<View>(view);
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     
@@ -258,14 +262,12 @@ export function TrainingDashboard() {
     
     const renderView = () => {
         switch (currentView) {
-            case 'arena':
-                return <AdvancedBattleArena personaje={personaje} onViewChange={setCurrentView} onStartBattle={()=>{}} />;
             case 'class-builder':
                  return <ClassBuilder personaje={personaje} onClassChange={handleClassChange} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} onViewChange={setCurrentView}/>;
             case 'skill-academy':
                 return <SkillAcademy personaje={personaje} onClassChange={handleClassChange} onLearnSkill={handleLearnSkill} onUpgradeSkill={handleUpgradeSkill} onForgetSkill={handleForgetSkill} onDowngradeSkill={handleDowngradeSkill} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} onViewChange={setCurrentView}/>
-            case 'battle':
-                 return <BattleArena personaje={personaje} enemy={null} battleLog={[]} winner={null} isPlayerTurn={true} isBossBattle={false} handlePlayerAttack={()=>{}} handlePlayerSkill={()=>{}} handlePlayerDefend={()=>{}} handleUseItemInBattle={()=>{}} handleRestartBattle={()=>{}} onReturnToHub={() => setCurrentView('arena')} />;
+            case 'battle-simulation':
+                return <BattleSimulation />;
             default:
                 return (
                     <div className="text-center">

@@ -20,6 +20,12 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
             title: 'Academia de Habilidades (Sim)',
             description: 'Explora y mejora el árbol de habilidades completo de cada clase.'
         },
+        {
+            href: '/training/battle',
+            icon: <Swords className="size-16 text-primary mb-4" />,
+            title: 'Arena de Combate (Sim)',
+            description: 'Pon a prueba tus builds y habilidades contra enemigos de simulación.'
+        },
     ];
 
     return (
@@ -57,19 +63,6 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                         </CardContent>
                     </Card>
                 ))}
-
-                 <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col opacity-50 cursor-not-allowed">
-                    <CardHeader className="items-center text-center">
-                        <Swords className="size-16 text-muted-foreground mb-4" />
-                        <CardTitle className="text-3xl text-muted-foreground">Arena de Combate (Sim)</CardTitle>
-                        <CardDescription className="text-base">
-                            Pon a prueba tus builds y habilidades contra enemigos de simulación.
-                        </CardDescription>
-                    </CardHeader>
-                     <CardContent className="flex-grow flex items-end justify-center">
-                            <p className="text-center text-muted-foreground font-bold">Próximamente...</p>
-                    </CardContent>
-                </Card>
 
                 <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col opacity-50 cursor-not-allowed">
                     <CardHeader className="items-center text-center">
