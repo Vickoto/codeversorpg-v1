@@ -9,7 +9,6 @@ import React, { useState } from 'react';
 import type { Personaje, Habilidad, EquipmentItem, HabilidadAprendida, EquipmentBonuses } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlayerStatusCard } from './player-status-card';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from './ui/tooltip';
@@ -27,38 +26,6 @@ import { ALL_MAGE_SKILLS, MAGE_SKILL_CHOICES } from '@/lib/data/skills/mage';
 import { ALL_PRIEST_SKILLS, PRIEST_SKILL_CHOICES } from '@/lib/data/skills/priest';
 import { ALL_RANGER_SKILLS, RANGER_SKILL_CHOICES } from '@/lib/data/skills/ranger';
 import { ALL_ASSASSIN_SKILLS, ASSASSIN_SKILL_CHOICES } from '@/lib/data/skills/assassin';
-
-
-// --- Sub-componentes (Sin cambios en su lógica interna) ---
-
-const CodexSelector = ({ personaje, onClassChange }: { personaje: Personaje; onClassChange: (codex: EquipmentItem) => void; }) => {
-    const allPlayerCodex = Array.from(new Map([
-        ...personaje.inventario.equipamiento.filter(i => i.type === 'codex'),
-        ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])
-    ].map(item => [item.id, item])).values());
-
-    return (
-        <Card className="bg-secondary/30">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2"><BookOpen />Santuario de Almas</CardTitle>
-                <CardDescription>Cambia de clase para ver sus habilidades.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2">
-                {allPlayerCodex.map(codex => (
-                    <Button 
-                        key={codex.id} 
-                        variant={personaje.equipo.codex?.id === codex.id ? 'default' : 'outline'}
-                        onClick={() => onClassChange(codex)}
-                        className="w-full justify-start"
-                    >
-                         {personaje.equipo.codex?.id === codex.id && <Check className="mr-2" />}
-                        {codex.nombre.replace('(Prueba)', '').trim()}
-                    </Button>
-                ))}
-            </CardContent>
-        </Card>
-    );
-};
 
 const EquippedSkills = ({ personaje, onEquip, onUnequip }: { 
     personaje: Personaje; 
@@ -148,6 +115,116 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
         </Card>
     )
 }
+
+const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrade, onForget }: { 
+    personaje: Personaje;
+    equipmentBonuses: EquipmentBonuses;
+    onLearn: (skill: Habilidad, choiceLevel: number) => void;
+    onUpgrade: (skillId: string, amount: number) => void;
+    onDowngrade: (skillId: string) => void;
+    onForget: (skillId: string, choiceLevel: number) => void;
+}) => {
+    let SKILL_CHOICES: Record<number, Habilidad[]> = {};
+    let ALL_SKILLS_FOR_CLASS: Habilidad[] = [];
+
+    switch (personaje.clase) {
+        case 'Novato':
+            SKILL_CHOICES = NOVICE_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_NOVICE_SKILLS;
+            break;
+        case 'Mago':
+            SKILL_CHOICES = MAGE_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_MAGE_SKILLS;
+            break;
+        case 'Guerrero':
+            SKILL_CHOICES = WARRIOR_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_WARRIOR_SKILLS;
+            break;
+        case 'Sacerdote':
+            SKILL_CHOICES = PRIEST_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_PRIEST_SKILLS;
+            break;
+        case 'Guardabosques':
+            SKILL_CHOICES = RANGER_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_RANGER_SKILLS;
+            break;
+        case 'Asesino':
+            SKILL_CHOICES = ASSASSIN_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_ASSASSIN_SKILLS;
+            break;
+    }
+
+    const learnedSkillIds = new Set(personaje.habilidadesAprendidas.map(h => h.habilidadId));
+
+    return (
+        <Card className="bg-secondary/30 h-full flex flex-col">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Zap />Libro de Hechizos de: {personaje.clase}</CardTitle>
+                 <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2'>
+                    <CardDescription>Aprende y mejora tus habilidades.</CardDescription>
+                     <span className="font-bold text-primary shrink-0">Puntos de Job (PJ): {personaje.job.puntosJob}</span>
+                </div>
+            </CardHeader>
+            <CardContent className="flex-grow min-h-0">
+                <ScrollArea className="h-full pr-4">
+                    {Object.entries(SKILL_CHOICES).map(([level, choices]) => {
+                         const choiceLevel = parseInt(level, 10);
+                         if (personaje.job.nivelJob < choiceLevel) return null;
+
+                         const learnedSkillFromChoice = choices.find(c => learnedSkillIds.has(c.id));
+                        
+                        return(
+                            <div key={level} className="mb-6">
+                                 <h4 className="text-lg font-semibold mb-2 border-b border-primary/20 pb-1 flex justify-between items-center">
+                                    <span>Elección de Nivel de Job {level}</span>
+                                     {learnedSkillFromChoice && (
+                                         <Button onClick={() => onForget(learnedSkillFromChoice.id, choiceLevel)} variant="destructive" size="sm">
+                                             <RotateCcw className="mr-2"/>Olvidar
+                                         </Button>
+                                     )}
+                                </h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                     {choices.map(skill => {
+                                        const isLearned = learnedSkillIds.has(skill.id);
+                                        const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
+                                        
+                                        const costForNextLevel = learnedInfo && skill.maestria.costeMejora.length > learnedInfo.nivelMaestria -1 ? (skill.maestria.costeMejora[learnedInfo.nivelMaestria -1] ?? Infinity) : 0;
+                                        const canUpgrade = personaje.job.puntosJob >= costForNextLevel;
+                                        
+                                        const isMaxLevel = learnedInfo && skill.maestria.efectosPorNivel.valor && learnedInfo.nivelMaestria >= skill.maestria.efectosPorNivel.valor.length;
+
+                                        return <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo, isLearned, canUpgrade, costForNextLevel, isMaxLevel, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: !!learnedSkillFromChoice }} />
+                                     })}
+                                </div>
+                            </div>
+                        )
+                    })}
+                     <Separator className="my-6" />
+                    {/* Habilidades Ultimate */}
+                    <h4 className="text-lg font-semibold mb-2 border-b border-primary/20 pb-1">Habilidades Ultimate</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {ALL_SKILLS_FOR_CLASS.filter(s => s.tipo === 'Ultimate').map(skill => {
+                         const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
+                         const isLearned = !!learnedInfo;
+                         const canLearn = personaje.job.nivelJob >= skill.nivelRequerido;
+                         
+                         const costForNextLevel = learnedInfo && skill.maestria.costeMejora.length > learnedInfo.nivelMaestria -1 ? (skill.maestria.costeMejora[learnedInfo.nivelMaestria -1] ?? Infinity) : 0;
+                         const canUpgrade = personaje.job.puntosJob >= costForNextLevel;
+                         
+                         const isMaxLevel = learnedInfo && learnedInfo.nivelMaestria >= (skill.maestria.efectosPorNivel.valor?.length || 1);
+
+                        if (!isLearned && !canLearn) return null;
+
+                        return(
+                             <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo: isLearned ? learnedInfo : undefined, isLearned, canUpgrade, costForNextLevel, isMaxLevel: isMaxLevel || false, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: isLearned }} />
+                        )
+                    })}
+                    </div>
+                </ScrollArea>
+            </CardContent>
+        </Card>
+    );
+};
 
 const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned, canUpgrade, costForNextLevel, isMaxLevel, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade }: {
     skill: Habilidad;
@@ -276,118 +353,6 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
     </Dialog>
 )};
 
-
-const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrade, onForget }: { 
-    personaje: Personaje;
-    equipmentBonuses: EquipmentBonuses;
-    onLearn: (skill: Habilidad, choiceLevel: number) => void;
-    onUpgrade: (skillId: string, amount: number) => void;
-    onDowngrade: (skillId: string) => void;
-    onForget: (skillId: string, choiceLevel: number) => void;
-}) => {
-    let SKILL_CHOICES: Record<number, Habilidad[]> = {};
-    let ALL_SKILLS_FOR_CLASS: Habilidad[] = [];
-
-    switch (personaje.clase) {
-        case 'Novato':
-            SKILL_CHOICES = NOVICE_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_NOVICE_SKILLS;
-            break;
-        case 'Mago':
-            SKILL_CHOICES = MAGE_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_MAGE_SKILLS;
-            break;
-        case 'Guerrero':
-            SKILL_CHOICES = WARRIOR_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_WARRIOR_SKILLS;
-            break;
-        case 'Sacerdote':
-            SKILL_CHOICES = PRIEST_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_PRIEST_SKILLS;
-            break;
-        case 'Guardabosques':
-            SKILL_CHOICES = RANGER_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_RANGER_SKILLS;
-            break;
-        case 'Asesino':
-            SKILL_CHOICES = ASSASSIN_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_ASSASSIN_SKILLS;
-            break;
-    }
-
-    const learnedSkillIds = new Set(personaje.habilidadesAprendidas.map(h => h.habilidadId));
-
-    return (
-        <Card className="bg-secondary/30 h-full flex flex-col">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Zap />Libro de Hechizos de: {personaje.clase}</CardTitle>
-                 <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2'>
-                    <CardDescription>Aprende y mejora tus habilidades.</CardDescription>
-                     <span className="font-bold text-primary shrink-0">Puntos de Job (PJ): {personaje.job.puntosJob}</span>
-                </div>
-            </CardHeader>
-            <CardContent className="flex-grow min-h-0">
-                <ScrollArea className="h-full pr-4">
-                    {Object.entries(SKILL_CHOICES).map(([level, choices]) => {
-                         const choiceLevel = parseInt(level, 10);
-                         if (personaje.job.nivelJob < choiceLevel) return null;
-
-                         const learnedSkillFromChoice = choices.find(c => learnedSkillIds.has(c.id));
-                        
-                        return(
-                            <div key={level} className="mb-6">
-                                 <h4 className="text-lg font-semibold mb-2 border-b border-primary/20 pb-1 flex justify-between items-center">
-                                    <span>Elección de Nivel de Job {level}</span>
-                                     {learnedSkillFromChoice && (
-                                         <Button onClick={() => onForget(learnedSkillFromChoice.id, choiceLevel)} variant="destructive" size="sm">
-                                             <RotateCcw className="mr-2"/>Olvidar
-                                         </Button>
-                                     )}
-                                </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                     {choices.map(skill => {
-                                        const isLearned = learnedSkillIds.has(skill.id);
-                                        const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
-                                        
-                                        const costForNextLevel = learnedInfo && skill.maestria.costeMejora.length > learnedInfo.nivelMaestria -1 ? (skill.maestria.costeMejora[learnedInfo.nivelMaestria -1] ?? Infinity) : 0;
-                                        const canUpgrade = personaje.job.puntosJob >= costForNextLevel;
-                                        
-                                        const isMaxLevel = learnedInfo && skill.maestria.efectosPorNivel.valor && learnedInfo.nivelMaestria >= skill.maestria.efectosPorNivel.valor.length;
-
-                                        return <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo, isLearned, canUpgrade, costForNextLevel, isMaxLevel, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: !!learnedSkillFromChoice }} />
-                                     })}
-                                </div>
-                            </div>
-                        )
-                    })}
-                     <Separator className="my-6" />
-                    {/* Habilidades Ultimate */}
-                    <h4 className="text-lg font-semibold mb-2 border-b border-primary/20 pb-1">Habilidades Ultimate</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {ALL_SKILLS_FOR_CLASS.filter(s => s.tipo === 'Ultimate').map(skill => {
-                         const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
-                         const isLearned = !!learnedInfo;
-                         const canLearn = personaje.job.nivelJob >= skill.nivelRequerido;
-                         
-                         const costForNextLevel = learnedInfo && skill.maestria.costeMejora.length > learnedInfo.nivelMaestria -1 ? (skill.maestria.costeMejora[learnedInfo.nivelMaestria -1] ?? Infinity) : 0;
-                         const canUpgrade = personaje.job.puntosJob >= costForNextLevel;
-                         
-                         const isMaxLevel = learnedInfo && learnedInfo.nivelMaestria >= (skill.maestria.efectosPorNivel.valor?.length || 1);
-
-                        if (!isLearned && !canLearn) return null;
-
-                        return(
-                             <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo: isLearned ? learnedInfo : undefined, isLearned, canUpgrade, costForNextLevel, isMaxLevel: isMaxLevel || false, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: isLearned }} />
-                        )
-                    })}
-                    </div>
-                </ScrollArea>
-            </CardContent>
-        </Card>
-    );
-};
-
-
 const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
     const getSkillById = (id: string) => {
         const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS];
@@ -455,41 +420,20 @@ export function SkillAcademy({ personaje, equipmentBonuses, onClassChange, onLea
     
     return (
         <TooltipProvider>
-            <div className="w-full max-w-7xl mx-auto">
-                <Card className="bg-black/30 backdrop-blur-sm border-white/10">
-                    <CardHeader>
-                        <div className="flex flex-col md:flex-row justify-between items-start gap-4">
-                            <div>
-                                <CardTitle className="text-3xl text-glow-primary flex items-center gap-2"><Star /> Academia de Habilidades (Sim)</CardTitle>
-                                <CardDescription>Diseña el futuro de tu héroe. Aprende, mejora y equipa habilidades para definir tu estilo de combate.</CardDescription>
-                            </div>
-                             <Button variant="outline" className='shrink-0' onClick={() => onViewChange('arena')}><Swords className="mr-2"/> Volver a la Arena</Button>
-                        </div>
-                    </CardHeader>
-                    <CardContent className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div className="lg:col-span-1 space-y-4">
-                            <PlayerStatusCard personaje={personaje} />
-                            <CodexSelector personaje={personaje} onClassChange={onClassChange} />
-                             <div className="space-y-4">
-                              <EquippedSkills personaje={personaje} onEquip={onEquipSkill} onUnequip={onUnequipSkill} />
-                              <PassiveSkillsPanel personaje={personaje} />
-                            </div>
-                        </div>
-                        <div className="lg:col-span-2">
-                            <Spellbook 
-                                personaje={personaje} 
-                                equipmentBonuses={equipmentBonuses}
-                                onLearn={onLearnSkill} 
-                                onUpgrade={onUpgradeSkill}
-                                onDowngrade={onDowngradeSkill}
-                                onForget={onForgetSkill}
-                            />
-                        </div>
-                    </CardContent>
-                </Card>
+            <div className="w-full">
+                <div className="space-y-4">
+                  <EquippedSkills personaje={personaje} onEquip={onEquipSkill} onUnequip={onUnequipSkill} />
+                  <PassiveSkillsPanel personaje={personaje} />
+                  <Spellbook 
+                    personaje={personaje} 
+                    equipmentBonuses={equipmentBonuses}
+                    onLearn={onLearnSkill} 
+                    onUpgrade={onUpgradeSkill}
+                    onDowngrade={onDowngradeSkill}
+                    onForget={onForgetSkill}
+                  />
+                </div>
             </div>
         </TooltipProvider>
     );
 }
-
-    

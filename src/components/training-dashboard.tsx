@@ -1,13 +1,14 @@
 /**
- * @fileOverview Orquestador de Simulación 5.0: El Crisol Unificado.
- * Este componente ahora presenta una única interfaz integrada para la construcción de clases y la preparación del combate, restaurado a su estado funcional.
+ * @fileOverview Orquestador de Simulación 6.0: El Crisol de Habilidades.
+ * El dashboard ahora integra la Academia de Habilidades, permitiendo
+ * la gestión completa de atributos y skills en una única pantalla.
  */
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, Enemy, BattleLogEntry, Zone, AttributeBuildPreset } from '@/lib/types';
+import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, Enemy, AttributeBuildPreset } from '@/lib/types';
 import { useAuth } from './auth-provider';
-import { Loader2, Swords, UserCheck, BookOpen, PlusCircle, RotateCcw, Save, Download, Database, Bot, Shield, ArrowLeft } from 'lucide-react';
+import { Loader2, Swords, UserCheck, ArrowLeft } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
 import { Button } from './ui/button';
@@ -22,10 +23,9 @@ import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
 import { PlayerStatusCard } from './player-status-card';
-import { ScrollArea } from './ui/scroll-area';
-import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from './ui/tooltip';
-import { Badge } from './ui/badge';
+import { AttributeManager, CodexSelector, SavedBuildsViewer } from './class-builder';
 import Link from 'next/link';
+import { SkillAcademy } from './skill-academy';
 
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
     'codex-novice-test': NOVICE_SOUL,
@@ -38,80 +38,6 @@ const SOUL_MAP: Record<string, Partial<Personaje>> = {
 
 const ENEMY_SOULS = [GOBLIN_DUMMY, INFERNAL_DRAGON_DUMMY];
 
-const atributosCanónicos: (keyof Personaje['atributos'])[] = [
-    'fuerza', 'agilidad', 'destreza', 'inteligencia', 'vitalidad', 'constitucion', 'suerte'
-];
-
-
-// --- Sub-componentes del Crisol ---
-
-const AttributeManager = ({ personaje, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild }: {
-    personaje: Personaje;
-    onAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
-    onResetAttributes: () => void;
-    onSaveBuild: () => void;
-    onLoadBuild: () => void;
-}) => {
-    return (
-        <Card className='bg-secondary/30'>
-            <CardHeader>
-                <CardTitle>Atributos Primarios</CardTitle>
-                <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center pt-2 gap-2'>
-                    <CardDescription>Puntos: {personaje.puntosDisponibles}</CardDescription>
-                    <TooltipProvider>
-                        <div className="flex gap-2">
-                            <Tooltip><TooltipTrigger asChild><Button onClick={onSaveBuild} size="icon" variant="outline"><Save/></Button></TooltipTrigger><TooltipContent><p>Guardar Build</p></TooltipContent></Tooltip>
-                            <Tooltip><TooltipTrigger asChild><Button onClick={onLoadBuild} size="icon"><Download/></Button></TooltipTrigger><TooltipContent><p>Cargar Build</p></TooltipContent></Tooltip>
-                            <Tooltip><TooltipTrigger asChild><Button onClick={onResetAttributes} size="icon" variant="destructive"><RotateCcw/></Button></TooltipTrigger><TooltipContent><p>Resetear Atributos</p></TooltipContent></Tooltip>
-                        </div>
-                    </TooltipProvider>
-                </div>
-            </CardHeader>
-            <CardContent className="space-y-2">
-                {atributosCanónicos.map((attr) => (
-                    <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-background/50">
-                        <span className="font-semibold capitalize">{attr}</span>
-                        <div className="flex items-center gap-4">
-                            <span className="text-primary font-bold text-lg w-8 text-center">{personaje.atributos[attr] || 0}</span>
-                            <Button size="icon" className="size-7" disabled={personaje.puntosDisponibles <= 0} onClick={() => onAttributeIncrease(attr)}><PlusCircle className="size-4" /></Button>
-                        </div>
-                    </div>
-                ))}
-            </CardContent>
-        </Card>
-    );
-};
-
-const CodexSelector = ({ personaje, onClassChange }: { personaje: Personaje; onClassChange: (codex: EquipmentItem) => void; }) => {
-    const allPlayerCodex = Array.from(new Map([...personaje.inventario.equipamiento.filter(i => i.type === 'codex'), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map(item => [item.id, item])).values());
-    
-    return (
-        <Card className="bg-secondary/30">
-            <CardHeader><CardTitle className="flex items-center gap-2"><BookOpen/>Santuario de Almas</CardTitle><CardDescription>Elige un alma para poseer al Maniquí.</CardDescription></CardHeader>
-            <CardContent><ScrollArea className="h-48 pr-4"><div className="space-y-2">{allPlayerCodex.map(codex => (<Button key={codex.id} variant={personaje.equipo.codex?.id === codex.id ? 'default' : 'outline'} onClick={() => onClassChange(codex)} className="w-full">{codex.nombre.replace('(Prueba)', '').trim()}</Button>))}</div></ScrollArea></CardContent>
-        </Card>
-    );
-};
-
-const SavedBuildsViewer = ({ builds }: { builds: { [claseId: string]: AttributeBuildPreset } }) => {
-    const savedBuildsArray = Object.entries(builds);
-    return (
-        <Card className='bg-secondary/30'>
-            <CardHeader><CardTitle className="flex items-center gap-2"><Database/> Builds Guardadas (Sim)</CardTitle><CardDescription>Configuraciones guardadas para cada clase.</CardDescription></CardHeader>
-            <CardContent><ScrollArea className="h-48 pr-4">{savedBuildsArray.length > 0 ? (savedBuildsArray.map(([claseId, build]) => (<div key={claseId} className="mb-4 p-2 rounded-md bg-background/30"><h4 className="font-bold text-primary">{build.nombre}</h4><div className="flex flex-wrap gap-2 mt-2">{atributosCanónicos.map(attr => (<Badge key={attr} variant="outline">{attr.substring(0,3).toUpperCase()}: {build.puntos[attr]}</Badge>))}</div></div>))) : (<p className="text-sm text-muted-foreground text-center pt-8">No tienes builds guardadas.</p>)}</ScrollArea></CardContent>
-        </Card>
-    );
-};
-
-const EnemySelector = ({ onSelect, currentEnemy }: { onSelect: (enemy: Enemy) => void, currentEnemy: Enemy | null }) => (
-    <Card className='bg-secondary/30'>
-        <CardHeader><CardTitle className='flex items-center gap-2'><Bot />Alma del Adversario</CardTitle><CardDescription>Elige el alma que poseerá al Maniquí enemigo.</CardDescription></CardHeader>
-        <CardContent className='flex flex-col gap-2'>{ENEMY_SOULS.map(soul => (<Button key={soul.id} variant={currentEnemy?.id === soul.id ? 'default' : 'outline'} onClick={() => onSelect(soul)}>{soul.name}</Button>))}</CardContent>
-    </Card>
-);
-
-// --- El Orquestador ---
-
 export function TrainingDashboard() {
     const { user } = useAuth();
     const { notify } = useNotification();
@@ -120,12 +46,27 @@ export function TrainingDashboard() {
     const [isLoading, setIsLoading] = useState(true);
     const [enemy, setEnemy] = useState<Enemy | null>(GOBLIN_DUMMY);
 
+    const equipmentBonuses = useMemo(() => {
+        if (!personaje) return {};
+        return recalculateStats(personaje).bonuses;
+    }, [personaje]);
+
     useEffect(() => {
         if (user) {
-            const savedState = sessionStorage.getItem('trainingPersonaje');
-            if (savedState) {
-                setPersonaje(JSON.parse(savedState));
-            } else {
+            try {
+                const savedState = sessionStorage.getItem('trainingPersonaje');
+                if (savedState) {
+                    setPersonaje(JSON.parse(savedState));
+                } else {
+                     const soulToPossess = NOVICE_SOUL;
+                     const newCharacterBase: Personaje = { ...MANNEQUIN_BLUEPRINT, ...soulToPossess } as Personaje;
+                     const { stats } = recalculateStats(newCharacterBase);
+                     newCharacterBase.statsDerivadas = stats;
+                     setPersonaje(newCharacterBase);
+                     sessionStorage.setItem('trainingPersonaje', JSON.stringify(newCharacterBase));
+                }
+            } catch (error) {
+                console.error("Error al cargar o inicializar el estado del personaje:", error);
                  const soulToPossess = NOVICE_SOUL;
                  const newCharacterBase: Personaje = { ...MANNEQUIN_BLUEPRINT, ...soulToPossess } as Personaje;
                  const { stats } = recalculateStats(newCharacterBase);
@@ -137,25 +78,10 @@ export function TrainingDashboard() {
         }
     }, [user]);
 
-    const handleClassChange = useCallback((codex: EquipmentItem) => {
+    const updateCharacterState = useCallback((updater: (p: Personaje) => Personaje) => {
         setPersonaje(p => {
             if (!p) return null;
-            const soulToPossess = SOUL_MAP[codex.id];
-            if (!soulToPossess) return p;
-            const savedBuilds = p.buildsGuardadas;
-            const newCharacterBase: Personaje = { ...MANNEQUIN_BLUEPRINT, ...soulToPossess, buildsGuardadas: savedBuilds } as Personaje;
-            const { stats } = recalculateStats(newCharacterBase);
-            newCharacterBase.statsDerivadas = stats;
-            sessionStorage.setItem('trainingPersonaje', JSON.stringify(newCharacterBase));
-            notify({ title: `Alma Cambiada: ${newCharacterBase.clase}`, description: 'El Maniquí ha sido poseído por una nueva esencia.' });
-            return newCharacterBase;
-        });
-    }, [notify]);
-    
-    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
-        setPersonaje(p => {
-            if (!p || p.puntosDisponibles <= 0) return p;
-            const newState = { ...p, puntosDisponibles: p.puntosDisponibles - 1, atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 } };
+            const newState = updater(p);
             const { stats } = recalculateStats(newState);
             newState.statsDerivadas = stats;
             sessionStorage.setItem('trainingPersonaje', JSON.stringify(newState));
@@ -163,93 +89,185 @@ export function TrainingDashboard() {
         });
     }, []);
 
+    const handleClassChange = useCallback((codex: EquipmentItem) => {
+        updateCharacterState(p => {
+            const soulToPossess = SOUL_MAP[codex.id];
+            if (!soulToPossess) return p;
+            const savedBuilds = p.buildsGuardadas;
+            const newCharacterBase: Personaje = { ...MANNEQUIN_BLUEPRINT, ...soulToPossess, buildsGuardadas: savedBuilds } as Personaje;
+            notify({ title: `Alma Cambiada: ${newCharacterBase.clase}`, description: 'El Maniquí ha sido poseído por una nueva esencia.' });
+            return newCharacterBase;
+        });
+    }, [updateCharacterState, notify]);
+    
+    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
+        updateCharacterState(p => {
+            if (p.puntosDisponibles <= 0) return p;
+            const newState = { ...p, puntosDisponibles: p.puntosDisponibles - 1, atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 } };
+            return newState;
+        });
+    }, [updateCharacterState]);
+
     const handleResetAttributes = useCallback(() => {
-        setPersonaje(p => {
-            if (!p) return null;
+        updateCharacterState(p => {
             const soul = SOUL_MAP[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL;
             const baseAttributes = soul.atributos;
             const totalPoints = (p.nivel - 1);
             const newState = { ...p, atributos: baseAttributes as Personaje['atributos'], puntosDisponibles: totalPoints };
-            const { stats } = recalculateStats(newState);
-            newState.statsDerivadas = stats;
-            sessionStorage.setItem('trainingPersonaje', JSON.stringify(newState));
             notify({ title: 'Atributos Reseteados', description: 'Los puntos han sido devueltos.'});
             return newState;
         });
-    }, [notify]);
+    }, [updateCharacterState, notify]);
 
     const handleSaveBuild = useCallback(() => {
-        setPersonaje(p => {
-            if (!p) return null;
+        updateCharacterState(p => {
             const currentBuild: AttributeBuildPreset = { nombre: `${p.clase} - Nivel ${p.nivel}`, puntos: p.atributos };
             const newBuilds = { ...p.buildsGuardadas, [p.clase]: currentBuild };
-            const newState = { ...p, buildsGuardadas: newBuilds };
-            sessionStorage.setItem('trainingPersonaje', JSON.stringify(newState));
             notify({ title: "Build Guardada", description: `Tu distribución para ${p.clase} ha sido memorizada.` });
-            return newState;
+            return { ...p, buildsGuardadas: newBuilds };
         });
-    }, [notify]);
+    }, [updateCharacterState, notify]);
 
     const handleLoadBuild = useCallback(() => {
-        setPersonaje(p => {
-            if (!p) return null;
+        updateCharacterState(p => {
             const savedBuild = p.buildsGuardadas[p.clase];
             if (!savedBuild) {
                 notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build para la clase ${p.clase}.` });
                 return p;
             }
-            const totalPointsInBuild = Object.values(savedBuild.puntos).reduce((sum, val) => sum + val, 0);
-            const basePoints = Object.values((SOUL_MAP[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL).atributos || {}).reduce((sum, val) => sum + val, 0);
-            const pointsSpent = totalPointsInBuild - basePoints;
-            const newState = { ...p, atributos: savedBuild.puntos, puntosDisponibles: (p.nivel - 1) - pointsSpent };
-            const { stats } = recalculateStats(newState);
-            newState.statsDerivadas = stats;
-            sessionStorage.setItem('trainingPersonaje', JSON.stringify(newState));
+            const soul = SOUL_MAP[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL;
+            const basePoints = Object.values(soul.atributos || {}).reduce((sum, val) => sum + (val || 0), 0);
+            const buildPoints = Object.values(savedBuild.puntos).reduce((sum, val) => sum + val, 0);
+            const pointsSpent = buildPoints - basePoints;
+
             notify({ title: "Build Cargada", description: `Tus atributos para ${p.clase} han sido restaurados.` });
-            return newState;
+            return { ...p, atributos: savedBuild.puntos, puntosDisponibles: (p.nivel - 1) - pointsSpent };
         });
-    }, [notify]);
+    }, [updateCharacterState, notify]);
+
+    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {
+        updateCharacterState(p => {
+            const newLearned = { habilidadId: skill.id, nivelMaestria: 1 };
+            const isPassive = skill.tipo === 'Pasiva';
+            const habilidadesAprendidas = [...p.habilidadesAprendidas, newLearned];
+            const habilidadesPasivasEquipadas = isPassive ? [...p.habilidadesPasivasEquipadas, newLearned] : p.habilidadesPasivasEquipadas;
+            
+            notify({ title: 'Habilidad Aprendida', description: `Has aprendido: ${skill.nombre}` });
+
+            return { ...p, habilidadesAprendidas, habilidadesPasivasEquipadas };
+        });
+    }, [updateCharacterState, notify]);
+
+    const handleForgetSkill = useCallback((skillId: string, choiceLevel: number) => {
+        updateCharacterState(p => {
+            const skillToForget = p.habilidadesAprendidas.find(s => s.habilidadId === skillId);
+            if (!skillToForget) return p;
+
+            const puntosRecuperados = skillToForget.nivelMaestria > 1 ? skillToForget.nivelMaestria - 1 : 0;
+            
+            const habilidadesAprendidas = p.habilidadesAprendidas.filter(s => s.habilidadId !== skillId);
+            const habilidadesEquipadas = p.habilidadesEquipadas.map(s => s?.habilidadId === skillId ? null : s) as (HabilidadAprendida | null)[];
+            const habilidadesPasivasEquipadas = p.habilidadesPasivasEquipadas.filter(s => s.habilidadId !== skillId);
+
+            notify({ title: 'Habilidad Olvidada', description: `Has recuperado ${puntosRecuperados} PJ.` });
+            
+            return { 
+                ...p, 
+                habilidadesAprendidas, 
+                habilidadesEquipadas,
+                habilidadesPasivasEquipadas,
+                job: { ...p.job, puntosJob: p.job.puntosJob + puntosRecuperados }
+            };
+        });
+    }, [updateCharacterState, notify]);
+
+    const handleUpgradeSkill = useCallback((skillId: string, amount: number) => {
+        updateCharacterState(p => {
+            const skill = p.habilidadesAprendidas.find(s => s.habilidadId === skillId);
+            if (!skill || p.job.puntosJob < amount) return p;
+            
+            skill.nivelMaestria = Math.min(10, skill.nivelMaestria + amount);
+            
+            notify({ title: 'Habilidad Mejorada', description: `Tu habilidad ha subido de nivel.` });
+
+            return { ...p, job: { ...p.job, puntosJob: p.job.puntosJob - amount } };
+        });
+    }, [updateCharacterState, notify]);
+    
+    const handleDowngradeSkill = useCallback((skillId: string) => {
+        updateCharacterState(p => {
+            const skill = p.habilidadesAprendidas.find(s => s.habilidadId === skillId);
+            if (!skill || skill.nivelMaestria <= 1) return p;
+            
+            skill.nivelMaestria -= 1;
+            notify({ title: 'Habilidad Degradada', description: `Has recuperado 1 PJ.` });
+            return { ...p, job: { ...p.job, puntosJob: p.job.puntosJob + 1 } };
+        });
+    }, [updateCharacterState, notify]);
+
+    const handleEquipSkill = useCallback((skill: HabilidadAprendida, slot: number) => {
+        updateCharacterState(p => {
+            const habilidadesEquipadas = [...p.habilidadesEquipadas];
+            habilidadesEquipadas[slot] = skill;
+            return { ...p, habilidadesEquipadas };
+        });
+        notify({ title: 'Habilidad Equipada', description: 'Lista para el combate.' });
+    }, [updateCharacterState, notify]);
+
+    const handleUnequipSkill = useCallback((slotIndex: number) => {
+        updateCharacterState(p => {
+            const habilidadesEquipadas = [...p.habilidadesEquipadas];
+            habilidadesEquipadas[slotIndex] = null;
+            return { ...p, habilidadesEquipadas };
+        });
+        notify({ title: 'Habilidad Desequipada' });
+    }, [updateCharacterState, notify]);
     
     if (isLoading || !personaje) {
         return <div className="flex min-h-screen flex-col items-center justify-center"><Loader2 className="h-16 w-16 animate-spin text-primary" /><p className="mt-4 text-lg">Cargando Simulación...</p></div>;
     }
 
     return (
-        <div className="w-full max-w-7xl mx-auto p-4 md:p-8">
+        <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-8">
             <Card className="bg-black/30 backdrop-blur-sm border-white/10">
                  <CardHeader>
                     <div className="flex flex-col md:flex-row justify-between items-start gap-4">
                         <div>
                             <CardTitle className="text-3xl text-glow-primary flex items-center gap-2"><UserCheck /> Crisol de Pruebas</CardTitle>
-                            <CardDescription>Unifica el Banco de Clases y la Arena en un solo lugar.</CardDescription>
+                            <CardDescription>Unifica el Banco de Clases, la Academia de Habilidades y la Arena en un solo lugar.</CardDescription>
                         </div>
                         <Link href="/" passHref><Button variant="outline" className='shrink-0'><ArrowLeft className="mr-2"/> Volver a la Realidad</Button></Link>
                      </div>
                 </CardHeader>
-                <CardContent className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <CardContent className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     {/* Columna Izquierda: Construcción del Héroe */}
-                    <div className="lg:col-span-2 space-y-6">
+                    <div className="lg:col-span-5 space-y-6">
                         <PlayerStatusCard personaje={personaje} />
                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <CodexSelector personaje={personaje} onClassChange={handleClassChange} />
                             <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
                         </div>
                          <SavedBuildsViewer builds={personaje.buildsGuardadas} />
-                    </div>
-
-                    {/* Columna Derecha: Arena y Combate */}
-                    <div className="lg:col-span-1 space-y-6">
                          <div>
-                            <h3 className='text-xl font-bold mb-2 flex items-center gap-2'><Shield />Adversario Seleccionado</h3>
+                            <h3 className='text-xl font-bold mb-2 flex items-center gap-2'><Swords />Arena</h3>
                             {enemy ? <PlayerStatusCard personaje={{...enemy, nombre: enemy.name, nivel: 0, job: {nivelJob:0, xpJob:0, xpSiguienteNivelJob: 0, puntosJob: 0}, statsDerivadas: {hpActual: enemy.hp, hpMax: enemy.maxHp, energiaMax:0, energiaActual: 0, manaMax:0, manaActual: 0, ppMax:0, ppActual: 0, ataqueFisicoMin: 0, ataqueFisicoMax: 0, ataqueMagicoMin: 0, ataqueMagicoMax: 0, defensaFisica: 0, defensaMagica: 0, evasion: 0, precision: 0, probCritico: 0, dañoCritico: 0, velocidadAtaque: 0, pasos: 0, resistenciaVeneno: 0, resistenciaParalisis: 0, resistenciaPetrificacion: 0, resistenciaSangrado: 0, resistenciaQuemadura: 0, resistenciaSilencio: 0, resistenciaCeguera: 0, resistenciaConfusion: 0, resistenciaSueño: 0, resistenciaMaldicion: 0 }, xpSiguienteNivel: 0, apodo:'', clase: enemy.enemyType, raza:'', xp:0 } as any} /> : <p>Ninguno</p>}
                         </div>
-                        <EnemySelector onSelect={setEnemy} currentEnemy={enemy} />
-                        <Link href="/training/battle" passHref className="w-full">
-                            <Button className="w-full" disabled={!enemy}>
-                                <Swords className="mr-2" />
-                                Entrar en la Arena
-                            </Button>
-                        </Link>
+                    </div>
+
+                    {/* Columna Derecha: Academia de Habilidades */}
+                    <div className="lg:col-span-7">
+                        <SkillAcademy 
+                            personaje={personaje}
+                            equipmentBonuses={equipmentBonuses}
+                            onClassChange={handleClassChange}
+                            onLearnSkill={handleLearnSkill}
+                            onUpgradeSkill={handleUpgradeSkill}
+                            onDowngradeSkill={handleDowngradeSkill}
+                            onForgetSkill={handleForgetSkill}
+                            onEquipSkill={handleEquipSkill}
+                            onUnequipSkill={handleUnequipSkill}
+                            onViewChange={() => {}} // Placeholder
+                        />
                     </div>
                 </CardContent>
             </Card>
