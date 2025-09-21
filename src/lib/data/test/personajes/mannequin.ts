@@ -32,7 +32,7 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     },
     inventario: JSON.parse(JSON.stringify(INVENTARIO_PRUEBA_INICIAL)),
     habilidadesAprendidas: [],
-    habilidadesEquipadas: [],
+    habilidadesEquipadas: [null, null, null, null, null],
     habilidadesPasivasEquipadas: [],
     logros: [],
     buildsGuardadas: {},

@@ -1,5 +1,4 @@
 
-
 /**
  * @fileOverview Orquestador de Simulación 13.0: El Crisol Unificado y Coherente.
  * Lógica de batalla centralizada.
@@ -497,4 +496,3 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         </div>
     );
 }
-    

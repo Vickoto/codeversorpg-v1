@@ -1,9 +1,8 @@
 
-
 'use client';
 
 import { Swords } from 'lucide-react';
-import type { Personaje, Enemy, BattleLogEntry, InventoryItem, Habilidad, Zone } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, Habilidad, Zone } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
