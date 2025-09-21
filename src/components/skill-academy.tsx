@@ -416,8 +416,8 @@ export function SkillAcademy({ personaje, equipmentBonuses, onLearnSkill, onUpgr
                 <TabsTrigger value="arsenal">Arsenal</TabsTrigger>
                 <TabsTrigger value="spellbook">Grimorio</TabsTrigger>
             </TabsList>
-            <TabsContent value="arsenal">
-                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <TabsContent value="arsenal" className="flex-grow min-h-0 flex flex-col">
+                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 h-full">
                     <EquippedSkills personaje={personaje} onEquip={onEquipSkill} onUnequip={onUnequipSkill} />
                     <PassiveSkillsPanel personaje={personaje} />
                 </div>
