@@ -1,9 +1,9 @@
 
 
 /**
- * @fileOverview Orquestador de Simulación 16.0: La Arena Integrada.
- * La vista de batalla ahora se renderiza dinámicamente dentro de la pantalla
- * de preparación, en lugar de ser una vista separada.
+ * @fileOverview Orquestador de Simulación 17.0: El Motor de Combate Dinámico.
+ * La lógica de `handlePlayerAttack` y `handleUseItem` se ha reconstruido
+ * para que las habilidades y pociones apliquen sus efectos reales en combate.
  */
 
 'use client';
@@ -14,6 +14,7 @@ import { useAuth } from './auth-provider';
 import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
+import { calculateSkillDamage } from '@/lib/combat';
 
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
@@ -419,23 +420,23 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         });
     }, [updateCharacter, notify]);
     
-    const handleUseItem = useCallback((itemToUseId: string) => {
+    const handleUseItem = useCallback((item: InventoryItem) => {
         setBattleArenaState(prev => {
             if (!prev.playerSnapshot) return prev;
             
-            const player = { ...prev.playerSnapshot };
-            const itemIndex = player.inventario.consumibles.findIndex(i => i.id === itemToUseId);
+            const player = JSON.parse(JSON.stringify(prev.playerSnapshot));
+            const itemIndex = player.inventario.consumibles.findIndex((i: InventoryItem) => i.id === item.id);
             if (itemIndex === -1) return prev;
 
-            const item = player.inventario.consumibles[itemIndex];
-            if(item.cantidad <= 0) return prev;
+            const itemInInventory = player.inventario.consumibles[itemIndex];
+            if(itemInInventory.cantidad <= 0) return prev;
 
             let effectApplied = false;
             let logMessage = "";
             
             if (item.id.includes('hp-potion')) {
                 if (player.statsDerivadas.hpActual < player.statsDerivadas.hpMax) {
-                    const healAmount = 30;
+                    const healAmount = 30; // Valor harcodeado para la poción de prueba
                     player.statsDerivadas.hpActual = Math.min(player.statsDerivadas.hpMax, player.statsDerivadas.hpActual + healAmount);
                     logMessage = `${player.nombre} usa ${item.nombre} y recupera ${healAmount} HP.`;
                     effectApplied = true;
@@ -445,10 +446,14 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             }
             
             if (effectApplied) {
-                item.cantidad--;
+                itemInInventory.cantidad--;
             }
             
             const newLog = [...prev.battleLog, { id: crypto.randomUUID(), message: logMessage }];
+
+            if (itemInInventory.cantidad <= 0) {
+                 player.inventario.consumibles.splice(itemIndex, 1);
+            }
 
             return { ...prev, playerSnapshot: player, battleLog: newLog };
         });
@@ -461,17 +466,43 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
     const handlePlayerAttack = useCallback((skillId?: string) => {
         setBattleArenaState(prev => {
             if (!prev.playerSnapshot || !prev.enemySnapshot || !prev.isPlayerTurn || prev.winner) return prev;
-    
-            const damage = Math.floor(Math.random() * (prev.playerSnapshot.statsDerivadas.ataqueFisicoMax - prev.playerSnapshot.statsDerivadas.ataqueFisicoMin + 1)) + prev.playerSnapshot.statsDerivadas.ataqueFisicoMin;
-            const newEnemyHp = Math.max(0, prev.enemySnapshot.hp - damage);
-            const newLog = [{ id: crypto.randomUUID(), message: `${prev.playerSnapshot.nombre} ataca e inflige ${damage} de daño.` }, ...prev.battleLog];
+            
+            const playerBonuses = recalculateStats(prev.playerSnapshot).bonuses;
+            let logMessage = '';
+            let newEnemyHp = prev.enemySnapshot.hp;
+            let newPlayerHp = prev.playerSnapshot.statsDerivadas.hpActual;
+            
+            const skillInfo = skillId ? ALL_SKILLS_MAP[skillId] : null;
+            const learnedSkill = skillId ? prev.playerSnapshot.habilidadesAprendidas.find(s => s.habilidadId === skillId) : null;
+
+            if (skillInfo && learnedSkill) { // Ataque con habilidad
+                const damage = calculateSkillDamage(prev.playerSnapshot, skillInfo, learnedSkill, playerBonuses);
+                
+                if (skillInfo.tipo.includes('Daño')) {
+                    newEnemyHp = Math.max(0, newEnemyHp - damage.min);
+                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} e inflige ${damage.min} de daño.`;
+                } else if (skillInfo.tipo === 'Curación') {
+                    newPlayerHp = Math.min(prev.playerSnapshot.statsDerivadas.hpMax, newPlayerHp + damage.min);
+                     logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} y se cura ${damage.min} HP.`;
+                } else {
+                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre}, pero no tiene efecto en esta simulación.`;
+                }
+
+            } else { // Ataque básico
+                const damage = Math.floor(Math.random() * (prev.playerSnapshot.statsDerivadas.ataqueFisicoMax - prev.playerSnapshot.statsDerivadas.ataqueFisicoMin + 1)) + prev.playerSnapshot.statsDerivadas.ataqueFisicoMin;
+                newEnemyHp = Math.max(0, prev.enemySnapshot.hp - damage);
+                logMessage = `${prev.playerSnapshot.nombre} ataca e inflige ${damage} de daño.`;
+            }
+
+            const newLog = [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog];
             const newEnemySnapshot = { ...prev.enemySnapshot, hp: newEnemyHp };
+            const newPlayerSnapshot = {...prev.playerSnapshot, statsDerivadas: {...prev.playerSnapshot.statsDerivadas, hpActual: newPlayerHp}};
     
             if (newEnemyHp <= 0) {
-                return { ...prev, enemySnapshot: newEnemySnapshot, battleLog: [{ id: crypto.randomUUID(), message: `${prev.enemySnapshot.name} ha sido derrotado.` }, ...newLog], winner: 'player' };
+                return { ...prev, playerSnapshot: newPlayerSnapshot, enemySnapshot: newEnemySnapshot, battleLog: [{ id: crypto.randomUUID(), message: `${prev.enemySnapshot.name} ha sido derrotado.` }, ...newLog], winner: 'player' };
             }
     
-            const nextState = { ...prev, enemySnapshot: newEnemySnapshot, battleLog: newLog, isPlayerTurn: false };
+            const nextState = { ...prev, playerSnapshot: newPlayerSnapshot, enemySnapshot: newEnemySnapshot, battleLog: newLog, isPlayerTurn: false };
     
             setTimeout(() => {
                 if (document.hidden) return;
@@ -492,7 +523,6 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             return nextState;
         });
     }, []);
-    
 
     const handleRestartBattle = useCallback(() => {
         setBattleArenaState(prev => {
