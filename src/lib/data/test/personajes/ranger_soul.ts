@@ -1,6 +1,6 @@
 /**
  * @fileOverview Plano del Alma del Guardabosques.
- * Define la esencia de un Guardabosques de prueba a nivel 22 para poseer al Maniquí.
+ * Define la esencia de un Guardabosques de prueba a nivel 100 para poseer al Maniquí.
  */
 import type { Personaje } from '@/lib/types';
 import { CODEX_GUARDABOSQUES_PRUEBA } from '../codex_test';
@@ -11,15 +11,15 @@ const getXpParaSiguienteNivelJob = (nivel: number): number => {
 
 export const RANGER_SOUL: Partial<Personaje> = {
     clase: 'Guardabosques',
-    nivel: 22,
-    puntosDisponibles: 21,
+    nivel: 100,
+    puntosDisponibles: 99,
     job: {
         jobId: 'ranger',
         nombreJob: 'Guardabosques',
-        nivelJob: 22,
+        nivelJob: 100,
         xpJob: 0,
-        xpSiguienteNivelJob: getXpParaSiguienteNivelJob(22),
-        puntosJob: 22,
+        xpSiguienteNivelJob: getXpParaSiguienteNivelJob(100),
+        puntosJob: 100,
     },
     atributos: {
         fuerza: 12,

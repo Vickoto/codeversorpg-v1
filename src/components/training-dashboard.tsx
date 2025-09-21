@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Orquestador de Simulación 9.0: La Arena de Batalla.
  * Integra la nueva vista de la arena de combate avanzada.
@@ -13,7 +12,7 @@ import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
-import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
+import { NOVICE_TEST_BLUEPRINT } from '@/lib/data/test/personajes/novice_test';
 import { MAGE_SOUL } from '@/lib/data/test/personajes/mage_soul';
 import { WARRIOR_SOUL } from '@/lib/data/test/personajes/warrior_soul';
 import { PRIEST_SOUL } from '@/lib/data/test/personajes/priest_soul';
@@ -34,7 +33,7 @@ import { SkillAcademy } from './skill-academy.prueba';
 import { AdvancedBattleArena } from './advanced-battle-arena';
 
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
-    [CODEX_NOVATO_PRUEBA.id]: NOVICE_SOUL,
+    [CODEX_NOVATO_PRUEBA.id]: NOVICE_TEST_BLUEPRINT,
     [CODEX_MAGO_PRUEBA.id]: MAGE_SOUL,
     [CODEX_GUERRERO_PRUEBA.id]: WARRIOR_SOUL,
     [CODEX_SACERDOTE_PRUEBA.id]: PRIEST_SOUL,
@@ -56,7 +55,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
 
     useEffect(() => {
         if (user) {
-            setPersonaje(JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT)));
+            setPersonaje(JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT)));
             setIsLoading(false);
         }
     }, [user]);

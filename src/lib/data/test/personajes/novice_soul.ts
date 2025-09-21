@@ -1,6 +1,6 @@
 /**
  * @fileOverview Plano del Alma del Novato.
- * Define la esencia de un Novato de prueba a nivel 22 para poseer al Maniquí.
+ * Define la esencia de un Novato de prueba a nivel 100 para poseer al Maniquí.
  */
 import type { Personaje } from '@/lib/types';
 import { CODEX_NOVATO_PRUEBA } from '../codex_test';
@@ -11,15 +11,15 @@ const getXpParaSiguienteNivelJob = (nivel: number): number => {
 
 export const NOVICE_SOUL: Partial<Personaje> = {
     clase: 'Novato',
-    nivel: 22,
-    puntosDisponibles: 21, // 1 por nivel
+    nivel: 100,
+    puntosDisponibles: 99, // 1 por nivel
     job: {
         jobId: 'novice',
         nombreJob: 'Novato',
-        nivelJob: 22,
+        nivelJob: 100,
         xpJob: 0,
-        xpSiguienteNivelJob: getXpParaSiguienteNivelJob(22),
-        puntosJob: 22, // 1 por nivel de Job
+        xpSiguienteNivelJob: getXpParaSiguienteNivelJob(100),
+        puntosJob: 198, // Doble de puntos por ser Novato
     },
     atributos: {
         fuerza: 10,

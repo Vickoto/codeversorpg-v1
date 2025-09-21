@@ -1,6 +1,6 @@
 /**
  * @fileOverview Plano del Arquetipo del Novato de Prueba.
- * Este archivo define un personaje Novato de nivel 22 completamente funcional,
+ * Este archivo define un personaje Novato de nivel 100 completamente funcional,
  * listo para ser invocado en entornos de simulación.
  */
 import type { Personaje } from '@/lib/types';
@@ -19,18 +19,18 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     apodo: 'El Eterno Aprendiz',
     raza: 'Simulacro',
     clase: 'Novato',
-    nivel: 22,
+    nivel: 100,
     xp: 0,
-    xpSiguienteNivel: 2200,
-    puntosDisponibles: 21,
+    xpSiguienteNivel: 10000,
+    puntosDisponibles: 99,
     codex: 5000,
     job: {
         jobId: 'novice',
         nombreJob: 'Novato',
-        nivelJob: 22,
+        nivelJob: 100,
         xpJob: 0,
-        xpSiguienteNivelJob: getXpParaSiguienteNivelJob(22),
-        puntosJob: 42, // Doble de puntos por ser Novato
+        xpSiguienteNivelJob: getXpParaSiguienteNivelJob(100),
+        puntosJob: 198, // Doble de puntos por ser Novato
     },
     atributos: {
         fuerza: 10, agilidad: 10, destreza: 10, inteligencia: 10,
