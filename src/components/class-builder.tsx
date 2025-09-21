@@ -4,10 +4,9 @@
 import type { Personaje, EquipmentItem, AttributeBuildPreset } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { UserCheck, BookOpen, PlusCircle, RotateCcw, Save, Download, ArrowLeft, Database } from 'lucide-react';
+import { UserCheck, BookOpen, PlusCircle, RotateCcw, Save, Download, ArrowLeft, Database, Swords } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { PlayerStatusCard } from './player-status-card';
-import Link from 'next/link';
 import { Separator } from './ui/separator';
 import { Badge } from './ui/badge';
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './ui/tooltip';
@@ -105,13 +104,14 @@ function SavedBuildsViewer({ builds }: { builds: { [claseId: string]: AttributeB
     )
 }
 
-export function ClassBuilder({ personaje, onEquipCodex, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild }: { 
+export function ClassBuilder({ personaje, onClassChange, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild, onViewChange }: { 
     personaje: Personaje;
-    onEquipCodex: (codex: EquipmentItem) => void;
+    onClassChange: (codex: EquipmentItem) => void;
     onAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
     onResetAttributes: () => void;
     onSaveBuild: () => void;
     onLoadBuild: () => void;
+    onViewChange: (view: 'arena') => void;
 }) {
     
     return (
@@ -123,9 +123,7 @@ export function ClassBuilder({ personaje, onEquipCodex, onAttributeIncrease, onR
                             <CardTitle className="text-3xl text-glow-primary flex items-center gap-2"><UserCheck /> Banco de Pruebas de Clases 2.0</CardTitle>
                             <CardDescription>Carga planos de personaje para probar clases y la asignación de atributos por nivel.</CardDescription>
                         </div>
-                        <Link href="/" passHref>
-                           <Button variant="outline" className='shrink-0'><ArrowLeft className="mr-2"/> Volver a la Realidad</Button>
-                        </Link>
+                        <Button variant="outline" className='shrink-0' onClick={() => onViewChange('arena')}><Swords className="mr-2"/> Volver a la Arena</Button>
                      </div>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-8">

@@ -6,14 +6,14 @@ import { PlayerStatusCard } from './player-status-card';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
 import { Swords, UserCheck, Star, Shield } from 'lucide-react';
-import Link from 'next/link';
 import Image from 'next/image';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
-import { PROLOGUE_CHAPTER_BOSS } from '@/lib/data/monsters/prologue/chapter_boss';
+import { PROLOGUE_CHAPTER_BOSS } from '@/lib/data/monsters';
 
 type AdvancedBattleArenaProps = {
     personaje: Personaje;
     onStartBattle: (enemy: Enemy) => void;
+    onViewChange: (view: 'class-builder' | 'skill-academy') => void;
 };
 
 const testEnemies = [
@@ -22,7 +22,7 @@ const testEnemies = [
 ];
 
 
-export function AdvancedBattleArena({ personaje, onStartBattle }: AdvancedBattleArenaProps) {
+export function AdvancedBattleArena({ personaje, onStartBattle, onViewChange }: AdvancedBattleArenaProps) {
     
     return (
         <div className="w-full max-w-5xl mx-auto">
@@ -39,18 +39,14 @@ export function AdvancedBattleArena({ personaje, onStartBattle }: AdvancedBattle
                         <h3 className='text-xl font-bold text-center'>Tu Campeón</h3>
                         <PlayerStatusCard personaje={personaje} />
                         <div className="grid grid-cols-2 gap-2">
-                             <Link href="/training/class-builder" passHref>
-                                <Button variant="outline" className="w-full">
-                                    <UserCheck className="mr-2"/>
-                                    Banco de Clases
-                                </Button>
-                            </Link>
-                             <Link href="/training/skill-academy" passHref>
-                                <Button variant="outline" className="w-full">
-                                    <Star className="mr-2"/>
-                                    Academia
-                                </Button>
-                            </Link>
+                            <Button variant="outline" className="w-full" onClick={() => onViewChange('class-builder')}>
+                                <UserCheck className="mr-2"/>
+                                Banco de Clases
+                            </Button>
+                            <Button variant="outline" className="w-full" onClick={() => onViewChange('skill-academy')}>
+                                <Star className="mr-2"/>
+                                Academia
+                            </Button>
                         </div>
                     </div>
 

@@ -93,7 +93,8 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
                     const habilidad = habilidadEquipada ? getSkillById(habilidadEquipada.habilidadId) : null;
                     
                     return (
-                         <TooltipProvider key={index}>
+                         <Dialog key={index}>
+                         <TooltipProvider>
                          <Tooltip>
                             <DropdownMenu>
                                 <TooltipTrigger asChild>
@@ -138,6 +139,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
                             )}
                         </Tooltip>
                         </TooltipProvider>
+                        </Dialog>
                     )
                 })}
             </CardContent>
@@ -400,7 +402,7 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
     )
 }
 
-export function SkillAcademy({ personaje, onClassChange, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: { 
+export function SkillAcademy({ personaje, onClassChange, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill, onViewChange }: { 
     personaje: Personaje; 
     onClassChange: (codex: EquipmentItem) => void; 
     onLearnSkill: (skill: Habilidad, choiceLevel: number) => void;
@@ -409,6 +411,7 @@ export function SkillAcademy({ personaje, onClassChange, onLearnSkill, onUpgrade
     onEquipSkill: (skill: HabilidadAprendida, slot: number) => void;
     onForgetSkill: (skillId: string, choiceLevel: number) => void;
     onUnequipSkill: (slotIndex: number) => void;
+    onViewChange: (view: 'arena') => void;
 }) {
     
     return (
@@ -416,8 +419,13 @@ export function SkillAcademy({ personaje, onClassChange, onLearnSkill, onUpgrade
             <div className="w-full max-w-7xl mx-auto">
                 <Card className="bg-black/30 backdrop-blur-sm border-white/10">
                     <CardHeader>
-                        <CardTitle className="text-3xl text-glow-primary flex items-center gap-2"><Star /> Academia de Habilidades (Simulación)</CardTitle>
-                        <CardDescription>Diseña el futuro de tu héroe. Aprende, mejora y equipa habilidades para definir tu estilo de combate.</CardDescription>
+                        <div className="flex flex-col md:flex-row justify-between items-start gap-4">
+                            <div>
+                                <CardTitle className="text-3xl text-glow-primary flex items-center gap-2"><Star /> Academia de Habilidades (Sim)</CardTitle>
+                                <CardDescription>Diseña el futuro de tu héroe. Aprende, mejora y equipa habilidades para definir tu estilo de combate.</CardDescription>
+                            </div>
+                             <Button variant="outline" className='shrink-0' onClick={() => onViewChange('arena')}><Swords className="mr-2"/> Volver a la Arena</Button>
+                        </div>
                     </CardHeader>
                     <CardContent className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div className="lg:col-span-1 space-y-4">
