@@ -4,6 +4,75 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 25 de Septiembre de 2024
+
+**PROTOCOLO: La Forja de la Resiliencia Total**
+
+**Problema:**
+Nuestro sistema de combate, aunque funcional, carecía de profundidad estratégica. Los personajes podían recibir daño, pero no sufrían sus consecuencias a largo plazo. Para crear un RPG verdaderamente desafiante y táctico, necesitábamos un sistema completo de estados alterados (veneno, parálisis, etc.) y una forma para que los jugadores pudieran mitigar estos efectos a través de sus atributos.
+
+**Solución:**
+Siguiendo la directiva del Arquitecto de anticipar futuras mecánicas, se ejecutó un forjado completo del "Sistema de Resiliencia", sentando las bases para todos los estados alterados del universo del juego.
+
+1.  **Expansión del Alma del Personaje (`types.ts`):** Se amplió la definición del tipo `Personaje`, añadiendo un conjunto exhaustivo de nuevas resistencias a `statsDerivadas`. La lista incluye:
+    *   `resistenciaVeneno`, `resistenciaParalisis`, `resistenciaPetrificacion`, `resistenciaSangrado`, `resistenciaQuemadura`, `resistenciaSilencio`, `resistenciaCeguera`, `resistenciaConfusion`, `resistenciaSueño`, y `resistenciaMaldicion`.
+    *   Esto prepara la arquitectura de datos para cualquier tipo de aflicción que deseemos implementar en el futuro.
+
+2.  **Reforjado del Motor de Estadísticas (`stats.ts`):** La función `recalculateStats` fue imbuida con nuevo conocimiento. Ahora, calcula cada una de estas nuevas resistencias basándose en una combinación lógica de los atributos totales del personaje (ej. `resistenciaVeneno` escala con `Constitución` y `Suerte`). Esto hace que la elección de atributos sea aún más significativa.
+
+3.  **Visualización en el Espejo del Alma (`character-status-modal.tsx`):** El panel de "Atributos Detallados" fue actualizado para incluir una nueva sección de "Resistencias". Cada estadística nueva se muestra con su valor porcentual y un `Tooltip` que explica su propósito, sirviendo como una guía de juego integrada.
+
+**Lección Aprendida:**
+Un buen diseño de sistemas no solo resuelve el problema de hoy, sino que construye el camino para las soluciones de mañana. Al definir una arquitectura de datos exhaustiva para los estados alterados *antes* de implementar las habilidades que los aplican, hemos creado una base de código robusta y preparada para el futuro. Ahora podemos añadir mecánicas complejas de forma modular, sabiendo que el "alma" de nuestro personaje ya está preparada para entenderlas y reaccionar a ellas. **Construir la armadura antes de forjar la espada que la golpeará es una señal de previsión estratégica.**
+
+---
+
+**Fecha:** 25 de Septiembre de 2024
+
+**PROTOCOLO: El Lenguaje de los Glifos**
+
+**Problema:**
+La conexión entre los atributos de un personaje y el poder de sus habilidades era puramente numérica y requería que el jugador leyera descripciones para entenderla. El sistema carecía de un lenguaje visual intuitivo que comunicara rápidamente qué estadística potenciaba qué habilidad, haciendo la personalización menos accesible.
+
+**Solución:**
+Siguiendo una directiva magistral del Arquitecto, se forjó un lenguaje visual universal basado en iconos para representar los atributos primarios, creando un puente intuitivo entre la hoja de personaje y el libro de hechizos.
+
+1.  **Forja del Glosario de Iconos (`src/lib/icons.tsx`):** Se creó un nuevo archivo centralizado que mapea cada atributo a un icono único de `lucide-react` (`Fuerza -> Martillo`, `Inteligencia -> Cerebro`, etc.). Esto establece una fuente de verdad canónica para el lenguaje visual de los atributos.
+
+2.  **Integración en el Panel de Atributos (`battle-simulation.tsx`):** Se modificó el `AttributeManager` para mostrar el icono correspondiente junto al nombre de cada atributo, enseñando al jugador el nuevo lenguaje visual.
+
+3.  **Integración en el Libro de Hechizos (`skill-academy.tsx`):** Se actualizó el componente `SkillCard`. Ahora, junto al nombre de cada habilidad (activa y pasiva), se muestran los iconos de los atributos con los que escala, según su propiedad `escalaCon`. Un `Tooltip` proporciona detalles textuales al pasar el ratón.
+
+4.  **Corrección de Iconografía:** Se detectó y corrigió un error donde las habilidades pasivas usaban incorrectamente el icono de Inteligencia. Se reemplazó por el icono `Zap`, que representa un poder innato, para evitar confusiones.
+
+**Lección Aprendida:**
+Una buena interfaz de usuario es aquella que enseña sin dar lecciones. Al crear un lenguaje de "glifos" (iconos) consistente y aplicarlo en todos los sistemas relevantes, hemos reducido la carga cognitiva del jugador. Ahora, el vínculo entre causa (asignar un punto a `Fuerza` [Martillo]) y efecto (ver el icono del `Martillo` en la habilidad `Corte Poderoso`) es instantáneo y visual. **La información más efectiva no es la que se lee, sino la que se reconoce.**
+
+---
+
+**Fecha:** 25 de Septiembre de 2024
+
+**PROTOCOLO: El Motor de Poder Universal**
+
+**Problema:**
+La lógica inicial para calcular el daño de las habilidades era rígida y estaba codificada para escalar únicamente con `Fuerza` o `Inteligencia`. Esto creaba un cuello de botella arquitectónico, impidiendo la creación de habilidades más complejas y únicas que pudieran escalar con otros atributos como `Agilidad`, `Destreza` o incluso un porcentaje de la vida del personaje.
+
+**Solución:**
+Se ejecutó una demolición y reconstrucción completa del motor de cálculo de daño, transformándolo de una simple calculadora a un sistema de reglas dinámico y universal.
+
+1.  **Evolución del Alma de la Habilidad (`types.ts`):** Se modificó la definición del tipo `Habilidad`, añadiendo una nueva propiedad `escalaCon`. Esta propiedad es un array que permite definir explícitamente con qué atributos y con qué modificador escala cada habilidad, abriendo la puerta a una personalización sin precedentes.
+
+2.  **Reconstrucción del Motor de Combate (`combat.ts`):** La función `calculateSkillDamage` fue completamente re-forjada. En lugar de una lógica fija, ahora lee la propiedad `escalaCon` de la habilidad. Itera sobre las reglas definidas y calcula la bonificación total basándose en los atributos especificados. El motor ahora puede calcular el daño de cualquier habilidad, sin importar cuán exótica sea su fuente de poder, sin necesidad de modificar su propio código.
+
+3.  **Corrección del Flujo de Poder (Bug de Atributos de Equipo):** Se detectó y corrigió un error crítico donde el motor de cálculo solo consideraba los atributos base del personaje, ignorando las bonificaciones del equipo (los "números verdes"). La arquitectura de componentes (`battle-simulation.tsx`, `skill-academy.tsx`) fue refactorizada para asegurar que los `equipmentBonuses` se propagaran correctamente hasta la función `calculateSkillDamage`, unificando el poder innato y el poder adquirido.
+
+4.  **Verificación del Poder Pasivo:** Se descubrió que las bonificaciones de las habilidades pasivas tampoco se estaban aplicando. Se re-forjó `recalculateStats` para que iterara sobre las pasivas equipadas y sumara sus bonos a los del equipo. Se modificó la lógica de mejora de habilidades para que el `nivelMaestria` se sincronizara correctamente entre el libro de hechizos y el panel de pasivas.
+
+**Lección Aprendida:**
+Un sistema escalable no se basa en reglas fijas, sino en un motor que interpreta reglas flexibles. Al desacoplar la *definición* del poder de una habilidad (los datos en el plano de la habilidad) de su *cálculo* (la lógica en el motor de combate), hemos creado un sistema que puede crecer indefinidamente. La causa raíz de muchos bugs de cálculo no está en la fórmula final, sino en la **cadena de suministro de datos** que la alimenta. Asegurar que todos los componentes del poder (base, equipo, pasivas) lleguen correctamente al motor de cálculo es tan importante como el propio motor.
+
+---
+
 **Fecha:** 24 de Septiembre de 2024
 
 **PROTOCOLO BANCO DE ALMAS: La Forja de las Cinco Leyendas**
