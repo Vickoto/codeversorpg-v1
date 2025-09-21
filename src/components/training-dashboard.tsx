@@ -458,13 +458,14 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
 
             let logMessage = "";
             let amount = 0;
+            let isCritical = prev.isNextAttackCritical;
             
             if (item.id.includes('hp-potion')) {
                 if (player.statsDerivadas.hpActual < player.statsDerivadas.hpMax) {
                     amount = 30;
-                    if(prev.isNextAttackCritical) amount *= 2;
+                    if(isCritical) amount *= 2;
                     player.statsDerivadas.hpActual = Math.min(player.statsDerivadas.hpMax, player.statsDerivadas.hpActual + amount);
-                    logMessage = `${player.nombre} usa ${item.nombre} y recupera ${amount} HP${prev.isNextAttackCritical ? ' (¡CURACIÓN CRÍTICA!)' : ''}.`;
+                    logMessage = `${player.nombre} usa ${item.nombre} y recupera ${amount} HP${isCritical ? ' (¡CURACIÓN CRÍTICA!)' : ''}.`;
                     itemInInventory.cantidad--;
                 } else {
                     logMessage = `${player.nombre} intenta usar ${item.nombre}, pero su HP ya está al máximo.`;
@@ -500,16 +501,14 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
 
             if (skillInfo && learnedSkill) {
                  if (skillInfo.tipo === 'Ultimate' && skillId === 'skill-novice-ultimate-lucky-strike') {
-                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre}, ¡concentrando toda su suerte!`;
-                     const newState = { ...prev, isNextAttackCritical: true, isPlayerTurn: false, battleLog: [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog] };
-                     handleEnemyTurn();
-                     return newState;
+                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre}, ¡concentrando toda su suerte para la próxima acción!`;
+                     return { ...prev, isNextAttackCritical: true, battleLog: [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog] };
                 }
 
                 let damage = calculateSkillDamage(prev.playerSnapshot, skillInfo, learnedSkill, playerBonuses);
                 
                 if (isCritical) {
-                    if (skillInfo.tipo === 'Curación') {
+                    if (skillInfo.tipo.includes('Curación')) {
                         damage.min *= 2;
                         damage.max *= 2;
                     } else {
@@ -521,7 +520,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                 if (skillInfo.tipo.includes('Daño')) {
                     newEnemyHp = Math.max(0, newEnemyHp - damage.min);
                     logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} e inflige ${damage.min} de daño${isCritical ? ' (¡CRÍTICO!)' : ''} a ${prev.enemySnapshot.name}.`;
-                } else if (skillInfo.tipo === 'Curación') {
+                } else if (skillInfo.tipo.includes('Curación')) {
                     newPlayerHp = Math.min(prev.playerSnapshot.statsDerivadas.hpMax, newPlayerHp + damage.min);
                      logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} y se cura ${damage.min} HP${isCritical ? ' (¡CURACIÓN CRÍTICA!)' : ''}.`;
                 } else {
