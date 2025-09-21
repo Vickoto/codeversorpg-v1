@@ -730,3 +730,4 @@ export function TrainingDashboard() {
         </div>
     );
 }
+
