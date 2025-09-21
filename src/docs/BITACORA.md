@@ -4,6 +4,31 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 28 de Septiembre de 2024
+
+**PROTOCOLO: La Gran Calibración del Poder Universal**
+
+**Problema:**
+Aunque el motor de combate se había vuelto dinámico, la mayoría de las habilidades de las clases no-físicas (Mago, Sacerdote, etc.) seguían sin escalar correctamente. Sus planos de habilidad en `src/lib/data/skills/` carecían de la propiedad `escalaCon` o esta apuntaba incorrectamente a `fuerza`. Esto dejaba a las clases mágicas y de agilidad sin poder real, a pesar de las mejoras en la arquitectura del motor de combate. El motor era flexible, pero los planos que leía eran rígidos.
+
+**Solución:**
+Se ejecutó una "Gran Calibración" masiva sobre todos los grimorios de habilidades, actualizando los planos de cada habilidad para que reflejaran su verdadera fuente de poder.
+
+1.  **Revisión y Expansión de Todos los Grimorios (`src/lib/data/skills/*.ts`):**
+    *   Se auditó y modificó cada archivo de habilidad (`mage.ts`, `priest.ts`, `ranger.ts`, `assassin.ts`).
+    *   A cada habilidad se le asignó la propiedad `escalaCon` correcta, asegurando que:
+        *   Los hechizos de **Mago** y **Sacerdote** escalen con `inteligencia`.
+        *   Las técnicas de **Guardabosques** y **Asesino** escalen con `agilidad` y/o `destreza`.
+        *   Las habilidades de curación escalen con `inteligencia` o `vitalidad` según su naturaleza.
+        *   Las habilidades de **Guerrero** se mantuvieran escalando con `fuerza`.
+2.  **Verificación del Motor de Combate (`src/lib/combat.ts`):**
+    *   Se realizó una revisión final del `calculateSkillDamage` para confirmar su capacidad de manejar cualquier atributo, preparando el sistema para futuras habilidades que podrían escalar con estadísticas derivadas como `hpMax`.
+
+**Lección Aprendida:**
+Un motor de juego dinámico es inútil si los datos que consume son estáticos. La verdadera escalabilidad y flexibilidad no provienen solo de la lógica del motor, sino de la simbiosis entre esa lógica y los "planos de datos" (nuestros archivos de habilidades) que la alimentan. **La arquitectura de datos y la arquitectura de la lógica deben evolucionar en paralelo.**
+
+---
+
 **Fecha:** 27 de Septiembre de 2024
 
 **PROTOCOLO: La Restauración de la Lógica Fundamental**
