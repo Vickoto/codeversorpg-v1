@@ -1,58 +1,65 @@
 
+
 'use client';
 
 import { Swords } from 'lucide-react';
-import type { Personaje, Enemy, BattleLogEntry, InventoryItem, Habilidad } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, InventoryItem, Habilidad, Zone } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { BattleScene } from './battle-scene';
+import { BattleControls } from './battle-controls';
 
 
 type BattleArenaProps = {
     personaje: Personaje;
     enemy: Enemy | null;
-    battleLog: BattleLogEntry[];
-    winner: 'player' | 'enemy' | null;
+    zone: Zone | null;
     isPlayerTurn: boolean;
-    isBossBattle: boolean;
     handlePlayerAttack: () => void;
-    handlePlayerSkill: (habilidad: Habilidad) => void;
-    handlePlayerDefend: () => void;
-    handleUseItemInBattle: (item: InventoryItem) => void;
-    handleRestartBattle: () => void;
     onReturnToHub: () => void;
 }
 
 export function BattleArena({ 
     personaje, 
     enemy,
-    battleLog,
-    winner,
+    zone,
     isPlayerTurn,
-    isBossBattle,
     handlePlayerAttack,
-    handlePlayerSkill,
-    handlePlayerDefend,
-    handleUseItemInBattle,
-    handleRestartBattle,
     onReturnToHub,
 }: BattleArenaProps) {
   
-  return (
-    <div className="w-full flex-grow flex flex-col">
-      <Card className="h-full flex flex-col items-center justify-center border-dashed border-destructive/50 text-center bg-black/30 backdrop-blur-sm border-white/10">
-        <CardHeader>
-          <CardTitle className="text-2xl text-glow-primary">Arena de Batalla Purgada</CardTitle>
-          <CardDescription>Este sistema está siendo reconstruido.</CardDescription>
-        </CardHeader>
-        <CardContent>
+  if (!enemy || !zone) {
+    return (
+      <div className="w-full h-full flex items-center justify-center">
+        <Card className="bg-black/30 backdrop-blur-sm border-destructive">
+          <CardHeader>
+            <CardTitle>Error de Simulación</CardTitle>
+            <CardDescription>No se pudo cargar el enemigo o la zona de batalla.</CardDescription>
+          </CardHeader>
+          <CardContent>
             <Button onClick={onReturnToHub}>
-                <ArrowLeft className="mr-2" />
-                Volver
+              <ArrowLeft className="mr-2" />
+              Volver
             </Button>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full h-full max-w-7xl mx-auto flex flex-col gap-4">
+      <BattleScene 
+        player={personaje}
+        enemy={enemy}
+        backgroundUrl={zone.battleBackgroundUrl}
+      />
+      <BattleControls 
+        player={personaje}
+        onAttack={handlePlayerAttack}
+      />
     </div>
   );
 }

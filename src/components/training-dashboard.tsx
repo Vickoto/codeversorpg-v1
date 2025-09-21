@@ -8,7 +8,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, Enemy, BattleLogEntry, EquipmentBonuses } from '@/lib/types';
+import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, Enemy, BattleLogEntry, EquipmentBonuses, Zone } from '@/lib/types';
 import { useAuth } from './auth-provider';
 import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
@@ -70,15 +70,17 @@ type View = 'class-builder' | 'skill-academy' | 'arena' | 'battle' | 'battle-sim
 
 type TrainingDashboardProps = {
     view?: View;
+    activeZone?: Zone | null;
 }
 
-export function TrainingDashboard({ view: initialView = 'battle-simulation' }: TrainingDashboardProps) {
+export function TrainingDashboard({ view: initialView = 'battle-simulation', activeZone: initialZone = null }: TrainingDashboardProps) {
     const { user } = useAuth();
     const { notify } = useNotification();
     
     const [currentView, setCurrentView] = useState<View>(initialView);
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [activeZone, setActiveZone] = useState<Zone | null>(initialZone);
 
     const [activeEnemy, setActiveEnemy] = useState<Enemy | null>(MONSTER_MANNEQUIN);
     const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
@@ -437,6 +439,15 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
     
     const renderView = () => {
         switch (currentView) {
+            case 'battle':
+                return <BattleArena 
+                            personaje={personaje}
+                            enemy={activeEnemy}
+                            zone={activeZone}
+                            isPlayerTurn={isPlayerTurn}
+                            handlePlayerAttack={handlePlayerAttack}
+                            onReturnToHub={handleReturnToHub}
+                       />;
             case 'battle-simulation':
                 return <BattleSimulation 
                             personaje={personaje}

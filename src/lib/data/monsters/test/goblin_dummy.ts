@@ -18,6 +18,7 @@ export const GOBLIN_DUMMY: Enemy = {
     hp: 100,
     maxHp: 100,
     avatarUrl: 'https://picsum.photos/seed/goblindummy/400/400',
+    battleSpriteUrl: '/sprites/monster/goblin_dummy_sim.png',
     imageHint: 'small goblin monster',
     battleRewards: {
         xpGained: 0,

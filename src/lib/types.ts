@@ -62,6 +62,7 @@ export interface Enemy {
   hp: number;
   maxHp: number;
   avatarUrl: string;
+  battleSpriteUrl: string;
   imageHint: string;
   battleRewards?: BattleRewards;
 }
@@ -71,6 +72,7 @@ export type Zone = {
     nombre: string;
     descripcion: string;
     stepsRequired: number;
+    battleBackgroundUrl: string;
     monsters: Enemy[];
     boss: Enemy;
 };
@@ -224,6 +226,7 @@ export type Personaje = {
     [claseId: string]: AttributeBuildPreset;
   };
   avatarUrl: string;
+  battleSpriteUrl: string;
   bannerUrl: string;
   imageHint: string;
   haRecibidoEquipoNovato: boolean;
