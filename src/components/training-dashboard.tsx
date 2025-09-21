@@ -126,7 +126,7 @@ const DerivedStatsViewer = ({ stats, bonuses }: { stats: Personaje['statsDerivad
 
 
 const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => {
-    const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map(item => [item.id, item])).values());
+    const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map((item: any) => [item.id, item])).values());
     
     return (
     <div className='space-y-4'>
