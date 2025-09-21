@@ -23,6 +23,19 @@ export function BattleScene({ player, enemy, backgroundUrl }: BattleSceneProps) 
                 unoptimized
             />
             <div className="absolute inset-0 flex justify-between items-end p-8">
+                {/* Player Sprite */}
+                <motion.div
+                    className="relative w-1/3 h-2/3"
+                >
+                     <Image 
+                        src={player.battleSpriteUrl}
+                        alt={player.nombre}
+                        fill
+                        className="object-contain"
+                        unoptimized
+                    />
+                </motion.div>
+
                 {/* Enemy Sprite */}
                 <motion.div
                     className="relative w-1/3 h-2/3"
@@ -30,19 +43,6 @@ export function BattleScene({ player, enemy, backgroundUrl }: BattleSceneProps) 
                     <Image 
                         src={enemy.battleSpriteUrl}
                         alt={enemy.name}
-                        fill
-                        className="object-contain"
-                        unoptimized
-                    />
-                </motion.div>
-
-                 {/* Player Sprite */}
-                <motion.div
-                    className="relative w-1/3 h-2/3"
-                >
-                     <Image 
-                        src={player.battleSpriteUrl}
-                        alt={player.nombre}
                         fill
                         className="object-contain"
                         unoptimized
