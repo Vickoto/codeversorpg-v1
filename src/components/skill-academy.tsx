@@ -6,7 +6,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import type { Personaje, Habilidad, EquipmentItem, HabilidadAprendida } from '@/lib/types';
+import type { Personaje, Habilidad, EquipmentItem, HabilidadAprendida, EquipmentBonuses } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PlayerStatusCard } from './player-status-card';
@@ -148,9 +148,10 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
     )
 }
 
-const SkillCard = ({ skill, personaje, learnedInfo, isLearned, canUpgrade, costForNextLevel, isMaxLevel, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade }: {
+const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned, canUpgrade, costForNextLevel, isMaxLevel, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade }: {
     skill: Habilidad;
     personaje: Personaje;
+    equipmentBonuses: EquipmentBonuses;
     learnedInfo?: HabilidadAprendida;
     isLearned: boolean;
     canUpgrade: boolean;
@@ -163,7 +164,7 @@ const SkillCard = ({ skill, personaje, learnedInfo, isLearned, canUpgrade, costF
     isChoiceMade: boolean;
 }) => {
     const isDamageSkill = skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico';
-    const calculatedDamage = isDamageSkill ? calculateSkillDamage(personaje, skill, learnedInfo) : null;
+    const calculatedDamage = isDamageSkill ? calculateSkillDamage(personaje, skill, learnedInfo, equipmentBonuses) : null;
 
     return(
     <Dialog>
@@ -249,8 +250,9 @@ const SkillCard = ({ skill, personaje, learnedInfo, isLearned, canUpgrade, costF
 )};
 
 
-const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: { 
-    personaje: Personaje; 
+const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrade, onForget }: { 
+    personaje: Personaje;
+    equipmentBonuses: EquipmentBonuses;
     onLearn: (skill: Habilidad, choiceLevel: number) => void;
     onUpgrade: (skillId: string) => void;
     onDowngrade: (skillId: string) => void;
@@ -325,7 +327,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
                                         
                                         const isMaxLevel = learnedInfo && skill.maestria.efectosPorNivel.valor && learnedInfo.nivelMaestria >= skill.maestria.efectosPorNivel.valor.length;
 
-                                        return <SkillCard key={skill.id} {...{skill, personaje, learnedInfo, isLearned, canUpgrade, costForNextLevel, isMaxLevel, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: !!learnedSkillFromChoice }} />
+                                        return <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo, isLearned, canUpgrade, costForNextLevel, isMaxLevel, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: !!learnedSkillFromChoice }} />
                                      })}
                                 </div>
                             </div>
@@ -348,7 +350,7 @@ const Spellbook = ({ personaje, onLearn, onUpgrade, onDowngrade, onForget }: {
                         if (!isLearned && !canLearn) return null;
 
                         return(
-                             <SkillCard key={skill.id} {...{skill, personaje, learnedInfo, isLearned: isLearned, canUpgrade, costForNextLevel, isMaxLevel: isMaxLevel || false, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: isLearned }} />
+                             <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo, isLearned: isLearned, canUpgrade, costForNextLevel, isMaxLevel: isMaxLevel || false, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: isLearned }} />
                         )
                     })}
                     </div>
@@ -411,8 +413,9 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
     )
 }
 
-export function SkillAcademy({ personaje, onClassChange, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill, onViewChange }: { 
+export function SkillAcademy({ personaje, equipmentBonuses, onClassChange, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill, onViewChange }: { 
     personaje: Personaje; 
+    equipmentBonuses: EquipmentBonuses;
     onClassChange: (codex: EquipmentItem) => void; 
     onLearnSkill: (skill: Habilidad, choiceLevel: number) => void;
     onUpgradeSkill: (skillId: string) => void;
@@ -448,6 +451,7 @@ export function SkillAcademy({ personaje, onClassChange, onLearnSkill, onUpgrade
                         <div className="lg:col-span-2">
                             <Spellbook 
                                 personaje={personaje} 
+                                equipmentBonuses={equipmentBonuses}
                                 onLearn={onLearnSkill} 
                                 onUpgrade={onUpgradeSkill}
                                 onDowngrade={onDowngradeSkill}

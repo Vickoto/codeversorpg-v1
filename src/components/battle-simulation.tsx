@@ -183,10 +183,7 @@ export function BattleSimulation({
                 <div className="lg:col-span-4 space-y-6">
                     <Card className="bg-black/30 backdrop-blur-sm border-white/10">
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <BookOpen className="text-primary" />
-                                Santuario de Almas
-                            </CardTitle>
+                            <CardTitle className="flex items-center gap-2"><BookOpen className="text-primary" />Santuario de Almas</CardTitle>
                             <CardDescription>
                                 Selecciona el alma que poseerá al Maniquí en esta simulación.
                             </CardDescription>
@@ -231,6 +228,7 @@ export function BattleSimulation({
             <Separator />
              <SkillAcademy 
                 personaje={personaje}
+                equipmentBonuses={equipmentBonuses}
                 onClassChange={onClassChange} 
                 onLearnSkill={onLearnSkill} 
                 onUpgradeSkill={onUpgradeSkill}
@@ -243,4 +241,3 @@ export function BattleSimulation({
         </div>
     );
 }
-    
