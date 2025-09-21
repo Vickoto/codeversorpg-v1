@@ -7,19 +7,63 @@ import { motion, AnimatePresence } from 'framer-motion';
 import type { Personaje, Enemy, BattleLogEntry } from '@/lib/types';
 import { useState, useEffect, useMemo } from 'react';
 import { DamageNumber } from './damage-numbers';
+import { Progress } from './ui/progress';
+
+
+const CombatantStatus = ({ combatant, type }: { combatant: Personaje | Enemy, type: 'player' | 'enemy' }) => {
+    const hp = 'statsDerivadas' in combatant ? combatant.statsDerivadas.hpActual : combatant.hp;
+    const maxHp = 'statsDerivadas' in combatant ? combatant.statsDerivadas.hpMax : combatant.maxHp;
+    const hpPercentage = (hp / maxHp) * 100;
+    
+    const mana = 'statsDerivadas' in combatant ? combatant.statsDerivadas.manaActual : 0;
+    const maxMana = 'statsDerivadas' in combatant ? combatant.statsDerivadas.manaMax : 0;
+    const manaPercentage = maxMana > 0 ? (mana / maxMana) * 100 : 0;
+
+    const energy = 'statsDerivadas' in combatant ? combatant.statsDerivadas.energiaActual : 0;
+    const maxEnergy = 'statsDerivadas' in combatant ? combatant.statsDerivadas.energiaMax : 0;
+    const energyPercentage = maxEnergy > 0 ? (energy / maxEnergy) * 100 : 0;
+
+    return (
+        <div className="w-full max-w-xs bg-black/50 p-2 rounded-md border border-white/10 backdrop-blur-sm">
+            <p className={`font-bold text-sm truncate ${type === 'player' ? 'text-primary' : 'text-destructive'}`}>
+                {'nombre' in combatant ? combatant.nombre : combatant.name}
+            </p>
+            <div className="space-y-1 mt-1">
+                {/* HP Bar */}
+                <div className="relative">
+                     <Progress value={hpPercentage} className="h-4" indicatorClassName={type === 'player' ? 'bg-green-500' : 'bg-red-600'} />
+                     <div className="absolute inset-0 flex items-center justify-center text-xs font-mono text-white mix-blend-difference">
+                        {Math.ceil(hp)} / {maxHp}
+                    </div>
+                </div>
+                {/* Mana & Energy Bars for Player */}
+                {type === 'player' && 'statsDerivadas' in combatant && (
+                    <>
+                        <div className="relative">
+                            <Progress value={manaPercentage} className="h-3" indicatorClassName="bg-blue-500"/>
+                             <div className="absolute inset-0 flex items-center justify-center text-xs font-mono text-white mix-blend-difference">
+                                {mana} / {maxMana}
+                            </div>
+                        </div>
+                        <div className="relative">
+                             <Progress value={energyPercentage} className="h-3" indicatorClassName="bg-yellow-500"/>
+                             <div className="absolute inset-0 flex items-center justify-center text-xs font-mono text-white mix-blend-difference">
+                                {energy} / {maxEnergy}
+                            </div>
+                        </div>
+                    </>
+                )}
+            </div>
+        </div>
+    )
+}
+
 
 type BattleSceneProps = {
     player: Personaje;
     enemy: Enemy;
     backgroundUrl: string;
     battleLog: BattleLogEntry[];
-};
-
-type CombatAction = {
-    target: 'player' | 'enemy';
-    type: 'damage' | 'heal' | 'miss';
-    amount: number;
-    isCritical: boolean;
 };
 
 export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleSceneProps) {
@@ -48,8 +92,6 @@ export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleS
             const id = crypto.randomUUID();
 
             if (damageMatch) {
-                // Si el mensaje dice "El jugador X inflige daño a Y", el objetivo del daño es Y.
-                // Si el mensaje dice "El enemigo Y inflige daño a X", el objetivo es X.
                 const finalTarget = message.includes(player.nombre.toLowerCase() + " ataca") ? 'enemy' : 'player';
                 setCombatActions(prev => [...prev, { id, target: finalTarget, type: 'damage', amount: parseInt(damageMatch[1], 10) }]);
             } else if (healMatch) {
@@ -63,7 +105,6 @@ export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleS
 
     return (
         <div className="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-primary/50 shadow-lg bg-black">
-            {/* Fondo de la Escena */}
             <Image
                 src={backgroundUrl}
                 alt="Fondo de batalla"
@@ -72,10 +113,18 @@ export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleS
                 data-ai-hint="battle arena background"
             />
             
-            {/* Contenedor de Combatientes */}
+            <div className="absolute top-2 left-2 right-2 flex justify-between z-20 pointer-events-none">
+                <div className="flex gap-2">
+                    {/* Placeholder para futuros aliados */}
+                    <CombatantStatus combatant={player} type="player" />
+                </div>
+                <div className="flex gap-2">
+                    {/* Placeholder para futuros enemigos */}
+                     <CombatantStatus combatant={enemy} type="enemy" />
+                </div>
+            </div>
+
             <div className="absolute inset-0 flex justify-between items-end p-4">
-                
-                {/* Lado del Héroe (Izquierda) */}
                 <motion.div 
                   className="relative w-1/3 h-2/3"
                   animate={{ x: lastLogEntry?.message.includes(player.nombre) && lastLogEntry?.message.includes('ataca') ? [0, 50, 0] : 0 }}
@@ -95,7 +144,6 @@ export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleS
                     </AnimatePresence>
                 </motion.div>
 
-                {/* Lado del Enemigo (Derecha) */}
                 <motion.div 
                   className="relative w-1/3 h-2/3"
                   animate={{ x: lastLogEntry?.message.includes(enemy.name) && lastLogEntry?.message.includes('ataca') ? [0, -50, 0] : 0 }}

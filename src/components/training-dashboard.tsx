@@ -1,9 +1,9 @@
 
 
 /**
- * @fileOverview Orquestador de Simulación 17.0: El Motor de Combate Dinámico.
- * La lógica de `handlePlayerAttack` y `handleUseItem` se ha reconstruido
- * para que las habilidades y pociones apliquen sus efectos reales en combate.
+ * @fileOverview Orquestador de Simulación 18.0: El Golpe de Suerte.
+ * Se implementa la lógica para la habilidad Ultimate del Novato y se
+ * añade un estado para manejarla en combate.
  */
 
 'use client';
@@ -88,6 +88,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         battleLog: BattleLogEntry[];
         winner: 'player' | 'enemy' | null;
         isPlayerTurn: boolean;
+        isNextAttackCritical: boolean; // Nuevo estado para el Ultimate
     }>({
         isActive: false,
         playerSnapshot: null,
@@ -96,6 +97,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         battleLog: [],
         winner: null,
         isPlayerTurn: true,
+        isNextAttackCritical: false, // Por defecto en false
     });
     
     const [selectedEnemySoul, setSelectedEnemySoul] = useState<Enemy | null>(MONSTER_MANNEQUIN);
@@ -493,13 +495,24 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             
             const skillInfo = skillId ? ALL_SKILLS_MAP[skillId] : null;
             const learnedSkill = skillId ? prev.playerSnapshot.habilidadesAprendidas.find(s => s.habilidadId === skillId) : null;
+            let isCritical = prev.isNextAttackCritical;
 
-            if (skillInfo && learnedSkill) { // Ataque con habilidad
-                const damage = calculateSkillDamage(prev.playerSnapshot, skillInfo, learnedSkill, playerBonuses);
+            if (skillInfo && learnedSkill) {
+                 if (skillInfo.tipo === 'Ultimate' && skillId === 'skill-novice-ultimate-lucky-strike') {
+                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre}, ¡concentrando toda su suerte!`;
+                    return { ...prev, isNextAttackCritical: true, isPlayerTurn: false, battleLog: [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog] };
+                }
+
+                let damage = calculateSkillDamage(prev.playerSnapshot, skillInfo, learnedSkill, playerBonuses);
                 
+                if (isCritical) {
+                    damage.min = Math.floor(damage.min * (prev.playerSnapshot.statsDerivadas.dañoCritico / 100));
+                    damage.max = Math.floor(damage.max * (prev.playerSnapshot.statsDerivadas.dañoCritico / 100));
+                }
+
                 if (skillInfo.tipo.includes('Daño')) {
                     newEnemyHp = Math.max(0, newEnemyHp - damage.min);
-                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} e inflige ${damage.min} de daño a ${prev.enemySnapshot.name}.`;
+                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} e inflige ${damage.min} de daño${isCritical ? ' (¡CRÍTICO!)' : ''} a ${prev.enemySnapshot.name}.`;
                 } else if (skillInfo.tipo === 'Curación') {
                     newPlayerHp = Math.min(prev.playerSnapshot.statsDerivadas.hpMax, newPlayerHp + damage.min);
                      logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} y se cura ${damage.min} HP.`;
@@ -508,9 +521,12 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                 }
 
             } else { // Ataque básico
-                const damage = Math.floor(Math.random() * (prev.playerSnapshot.statsDerivadas.ataqueFisicoMax - prev.playerSnapshot.statsDerivadas.ataqueFisicoMin + 1)) + prev.playerSnapshot.statsDerivadas.ataqueFisicoMin;
+                let damage = Math.floor(Math.random() * (prev.playerSnapshot.statsDerivadas.ataqueFisicoMax - prev.playerSnapshot.statsDerivadas.ataqueFisicoMin + 1)) + prev.playerSnapshot.statsDerivadas.ataqueFisicoMin;
+                 if (isCritical) {
+                    damage = Math.floor(damage * (prev.playerSnapshot.statsDerivadas.dañoCritico / 100));
+                }
                 newEnemyHp = Math.max(0, prev.enemySnapshot.hp - damage);
-                logMessage = `${prev.playerSnapshot.nombre} ataca e inflige ${damage} de daño a ${prev.enemySnapshot.name}.`;
+                logMessage = `${prev.playerSnapshot.nombre} ataca e inflige ${damage} de daño${isCritical ? ' (¡CRÍTICO!)' : ''} a ${prev.enemySnapshot.name}.`;
             }
 
             const newLog = [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog];
@@ -518,10 +534,10 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             const newPlayerSnapshot = {...prev.playerSnapshot, statsDerivadas: {...prev.playerSnapshot.statsDerivadas, hpActual: newPlayerHp}};
     
             if (newEnemyHp <= 0) {
-                return { ...prev, playerSnapshot: newPlayerSnapshot, enemySnapshot: newEnemySnapshot, battleLog: [{ id: crypto.randomUUID(), message: `${prev.enemySnapshot.name} ha sido derrotado.` }, ...newLog], winner: 'player' };
+                return { ...prev, playerSnapshot: newPlayerSnapshot, enemySnapshot: newEnemySnapshot, battleLog: [{ id: crypto.randomUUID(), message: `${prev.enemySnapshot.name} ha sido derrotado.` }, ...newLog], winner: 'player', isNextAttackCritical: false };
             }
     
-            const nextState = { ...prev, playerSnapshot: newPlayerSnapshot, enemySnapshot: newEnemySnapshot, battleLog: newLog, isPlayerTurn: false };
+            const nextState = { ...prev, playerSnapshot: newPlayerSnapshot, enemySnapshot: newEnemySnapshot, battleLog: newLog, isPlayerTurn: false, isNextAttackCritical: false };
     
             handleEnemyTurn();
     
@@ -542,6 +558,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                 battleLog: [{ id: crypto.randomUUID(), message: 'La batalla se ha reiniciado.'}],
                 winner: null,
                 isPlayerTurn: true,
+                isNextAttackCritical: false,
             }
         });
     }, []);
@@ -566,6 +583,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             battleLog: [{ id: crypto.randomUUID(), message: `¡Comienza la batalla contra ${enemyClone.name}!` }],
             winner: null,
             isPlayerTurn: true,
+            isNextAttackCritical: false,
         });
 
     }, [personaje, selectedEnemySoul, notify]);
@@ -624,5 +642,3 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         </div>
     );
 }
-
-    
