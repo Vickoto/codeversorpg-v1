@@ -81,7 +81,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
                                         )}
                                         </Button>
                                     </TooltipTrigger>
-                                </TooltipTrigger>
+                                </Tooltip>
                                 <DropdownMenuContent>
                                     {availableToEquip
                                     .filter(ls => {
@@ -434,3 +434,7 @@ export function SkillAcademy({ personaje, equipmentBonuses, onClassChange, onLea
         </TooltipProvider>
     );
 }
+
+    
+
+    
