@@ -17,7 +17,9 @@ type BattleArenaProps = {
     isPlayerTurn: boolean;
     battleLog: BattleLogEntry[];
     winner: 'player' | 'enemy' | null;
-    onPlayerAttack: () => void;
+    onPlayerAttack: (skillId?: string) => void;
+    onUseItem: (itemId: string) => void;
+    onFlee: () => void;
     onReturnToHub: () => void;
     onRestartBattle: () => void;
 }
@@ -30,6 +32,8 @@ export function BattleArena({
     battleLog,
     winner,
     onPlayerAttack,
+    onUseItem,
+    onFlee,
     onReturnToHub,
     onRestartBattle,
 }: BattleArenaProps) {
@@ -64,6 +68,8 @@ export function BattleArena({
         player={personaje}
         enemy={enemy}
         onAttack={onPlayerAttack}
+        onUseItem={onUseItem}
+        onFlee={onFlee}
         isPlayerTurn={isPlayerTurn}
         battleLog={battleLog}
         winner={winner}

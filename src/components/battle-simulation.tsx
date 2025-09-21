@@ -158,6 +158,8 @@ export function BattleSimulation({
     onStartBattle,
     battleState,
     onPlayerAttack,
+    onUseItem,
+    onFlee,
     onRestartBattle,
     onReturnToPreparation,
 }: { 
@@ -189,7 +191,9 @@ export function BattleSimulation({
         winner: 'player' | 'enemy' | null;
         isPlayerTurn: boolean;
     };
-    onPlayerAttack: () => void;
+    onPlayerAttack: (skillId?: string) => void;
+    onUseItem: (itemId: string) => void;
+    onFlee: () => void;
     onRestartBattle: () => void;
     onReturnToPreparation: () => void;
 }) {
@@ -259,6 +263,8 @@ export function BattleSimulation({
                             battleLog={battleState.battleLog}
                             winner={battleState.winner}
                             onPlayerAttack={onPlayerAttack}
+                            onUseItem={onUseItem}
+                            onFlee={onFlee}
                             onReturnToHub={onReturnToPreparation}
                             onRestartBattle={onRestartBattle}
                        />
@@ -342,5 +348,3 @@ export function BattleSimulation({
         </div>
     );
 }
-
-    

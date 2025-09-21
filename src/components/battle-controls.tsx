@@ -4,11 +4,13 @@
 
 import { Card, CardContent } from './ui/card';
 import { Button } from './ui/button';
-import { Swords, Shield, Backpack, Zap, RotateCcw, ArrowLeft } from 'lucide-react';
-import type { Personaje, Enemy, BattleLogEntry } from '@/lib/types';
+import { Swords, Shield, Backpack, Zap, RotateCcw, ArrowLeft, DoorOpen } from 'lucide-react';
+import type { Personaje, Enemy, BattleLogEntry, InventoryItem, HabilidadAprendida } from '@/lib/types';
 import { Progress } from './ui/progress';
 import { ScrollArea } from './ui/scroll-area';
 import { AnimatePresence, motion } from 'framer-motion';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
+
 
 const PlayerStatus = ({ player }: { player: Personaje }) => {
     const hpPercentage = (player.statsDerivadas.hpActual / player.statsDerivadas.hpMax) * 100;
@@ -46,7 +48,9 @@ const EnemyStatus = ({ enemy }: { enemy: Enemy | null }) => {
 type BattleControlsProps = {
     player: Personaje;
     enemy: Enemy | null;
-    onAttack: () => void;
+    onAttack: (skillId?: string) => void;
+    onUseItem: (itemId: string) => void;
+    onFlee: () => void;
     isPlayerTurn: boolean;
     battleLog: BattleLogEntry[];
     winner: 'player' | 'enemy' | null;
@@ -54,7 +58,10 @@ type BattleControlsProps = {
     onReturnToHub: () => void;
 };
 
-export function BattleControls({ player, enemy, onAttack, isPlayerTurn, battleLog, winner, onRestart, onReturnToHub }: BattleControlsProps) {
+export function BattleControls({ player, enemy, onAttack, onUseItem, onFlee, isPlayerTurn, battleLog, winner, onRestart, onReturnToHub }: BattleControlsProps) {
+
+    const consumableItems = player.inventario.consumibles.filter(item => item.cantidad > 0);
+    const activeSkills = player.habilidadesEquipadas.filter((s): s is HabilidadAprendida => s !== null);
 
     return (
         <Card className="bg-black/40 backdrop-blur-md border-white/10">
@@ -91,17 +98,39 @@ export function BattleControls({ player, enemy, onAttack, isPlayerTurn, battleLo
                        <EnemyStatus enemy={enemy}/>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                         <Button onClick={onAttack} className="h-full" disabled={!isPlayerTurn || !!winner}>
+                         <Button onClick={() => onAttack()} className="h-full" disabled={!isPlayerTurn || !!winner}>
                             <Swords className="mr-2"/> Atacar
                         </Button>
-                         <Button variant="secondary" className="h-full" disabled={!isPlayerTurn || !!winner}>
-                            <Zap className="mr-2"/> Habilidades
-                        </Button>
-                         <Button variant="secondary" className="h-full" disabled>
-                            <Backpack className="mr-2"/> Objetos
-                        </Button>
-                         <Button variant="secondary" className="h-full" disabled>
-                            <Shield className="mr-2"/> Defender
+                         <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="secondary" className="h-full" disabled={!isPlayerTurn || !!winner || activeSkills.length === 0}>
+                                    <Zap className="mr-2"/> Habilidades
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                {activeSkills.map((skill) => (
+                                    <DropdownMenuItem key={skill.habilidadId} onClick={() => onAttack(skill.habilidadId)}>
+                                        Habilidad {skill.habilidadId.split('-').pop()}
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="secondary" className="h-full" disabled={!isPlayerTurn || !!winner || consumableItems.length === 0}>
+                                    <Backpack className="mr-2"/> Objetos
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                {consumableItems.map(item => (
+                                     <DropdownMenuItem key={item.id} onClick={() => onUseItem(item.id)}>
+                                        {item.nombre} (x{item.cantidad})
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                         <Button variant="destructive" className="h-full" disabled={!isPlayerTurn || !!winner} onClick={onFlee}>
+                            <DoorOpen className="mr-2"/> Huir
                         </Button>
                     </div>
                 </div>
