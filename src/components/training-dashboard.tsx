@@ -81,12 +81,7 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonuses: EquipmentBonuses }) => {
-    const totalAttributes = Object.keys(personaje.atributos).reduce((acc, key) => {
-        const attrKey = key as keyof Personaje['atributos'];
-        acc[attrKey] = (personaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
-        return acc;
-    }, {} as Record<keyof Personaje['atributos'], number>);
+const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje: Personaje, bonuses: EquipmentBonuses, totalAttributes: any }) => {
 
     const statItems = [
         { label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
@@ -111,14 +106,23 @@ const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonu
                         <div className="space-y-4">
                             <div>
                                 <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
-                                {Object.entries(totalAttributes).map(([key, value]) => (
-                                    <div key={key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                        <span className="font-semibold capitalize flex items-center gap-2">
-                                            {attributeIcons[key as keyof Personaje['atributos']]} {key}
-                                        </span>
-                                        <span className="font-mono font-bold">{value}</span>
-                                    </div>
-                                ))}
+                                {Object.keys(personaje.atributos).map((key) => {
+                                    const attrKey = key as keyof Personaje['atributos'];
+                                    const baseValue = personaje.atributos[attrKey] || 0;
+                                    const bonusValue = bonuses[attrKey] || 0;
+                                    const totalValue = totalAttributes[attrKey] || 0;
+
+                                    return (
+                                        <div key={key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                            <span className="font-semibold capitalize flex items-center gap-2">
+                                                {attributeIcons[attrKey]} {key}
+                                            </span>
+                                            <span className="font-mono font-bold flex items-center gap-1">
+                                                {baseValue} <span className="text-green-400 font-normal">(+{bonusValue})</span> = <span className="text-xl text-primary">{totalValue}</span>
+                                            </span>
+                                        </div>
+                                    )
+                                })}
                             </div>
                              <div>
                                 <h4 className='font-bold text-lg mb-2 text-primary'>Estadísticas de Combate</h4>
@@ -145,7 +149,7 @@ const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonu
 };
 
 
-const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => {
+const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, totalAttributes, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => {
     const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map((item: any) => [item.id, item])).values());
     
     return (
@@ -179,7 +183,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                             <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
                             <SavedBuildsViewer builds={personaje.buildsGuardadas} />
                         </div>
-                        <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} />
+                        <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} totalAttributes={totalAttributes} />
                     </div>
                 </AccordionContent>
             </AccordionItem>
@@ -629,6 +633,7 @@ export function TrainingDashboard() {
                      <HeroMannequinPanel {...{ 
                         personaje: personajeConStats,
                         equipmentBonuses,
+                        totalAttributes,
                         onClassChange: handleClassChange, 
                         handleAttributeIncrease, 
                         handleResetAttributes, 
