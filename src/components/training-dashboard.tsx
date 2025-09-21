@@ -9,7 +9,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, Zap } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3 } from 'lucide-react';
 import Link from 'next/link';
 
 import { PlayerStatusCard } from '@/components/player-status-card';
@@ -17,6 +17,8 @@ import { AttributeManager, CodexSelector, SavedBuildsViewer } from '@/components
 import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { BattleArena } from '@/components/battle-arena';
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+
 
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
@@ -35,12 +37,12 @@ import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
-import { ALL_NOVICE_SKILLS } from '@/lib/data/skills/novice';
-import { ALL_WARRIOR_SKILLS } from '@/lib/data/skills/warrior';
-import { ALL_MAGE_SKILLS } from '@/lib/data/skills/mage';
-import { ALL_PRIEST_SKILLS } from '@/lib/data/skills/priest';
-import { ALL_RANGER_SKILLS } from '@/lib/data/skills/ranger';
-import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
+import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
+import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
+import { ALL_MAGE_SKILLS, MAGE_SKILL_CHOICES } from '@/lib/data/skills/mage';
+import { ALL_PRIEST_SKILLS, PRIEST_SKILL_CHOICES } from '@/lib/data/skills/priest';
+import { ALL_RANGER_SKILLS, RANGER_SKILL_CHOICES } from '@/lib/data/skills/ranger';
+import { ALL_ASSASSIN_SKILLS, ASSASSIN_SKILL_CHOICES } from '@/lib/data/skills/assassin';
 import { ScrollArea } from './ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 
@@ -75,53 +77,61 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const HeroMannequinPanel = ({ personaje, onClassChange, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => (
-    <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col">
-        <CardHeader>
-             <CardTitle className="text-2xl text-glow-primary flex items-center gap-2"><Swords /> Maniquí del Héroe</CardTitle>
-            <CardDescription>Posee al maniquí con un alma, asigna atributos y prepáralo para el combate.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex-grow min-h-0">
-             <Tabs defaultValue="status" className="w-full h-full flex flex-col">
-                <TabsList className="grid w-full grid-cols-4">
-                    <TabsTrigger value="status"><Settings /> Estado</TabsTrigger>
-                    <TabsTrigger value="skills"><Zap /> Habilidades</TabsTrigger>
-                    <TabsTrigger value="equipment"><Shield/> Equipo</TabsTrigger>
-                    <TabsTrigger value="builds">Builds</TabsTrigger>
-                </TabsList>
-                <TabsContent value="status" className="flex-grow min-h-0">
-                    <ScrollArea className="h-full pr-4">
-                        <div className="space-y-4">
-                            <PlayerStatusCard personaje={personaje} />
-                            <CodexSelector personaje={personaje} onClassChange={onClassChange} />
-                            <AttributeManager personaje={personaje} onAttributeIncrease={onAttributeIncrease} onResetAttributes={onResetAttributes} onSaveBuild={onSaveBuild} onLoadBuild={onLoadBuild} />
+const DerivedStatsViewer = ({ stats }: { stats: Personaje['statsDerivadas'] }) => {
+    const statItems = [
+        { label: 'Ataque Físico', value: `${stats.ataqueFisicoMin}-${stats.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas.' },
+        { label: 'Ataque Mágico', value: `${stats.ataqueMagicoMin}-${stats.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos y habilidades mágicas.' },
+        { label: 'Defensa Física', value: stats.defensaFisica, tooltip: 'Reduce el daño físico recibido.' },
+        { label: 'Defensa Mágica', value: stats.defensaMagica, tooltip: 'Reduce el daño mágico recibido.' },
+        { label: 'Precisión', value: `${stats.precision}%`, tooltip: 'Probabilidad de acertar tus ataques.' },
+        { label: 'Evasión', value: `${stats.evasion}%`, tooltip: 'Probabilidad de esquivar ataques enemigos.' },
+        { label: 'Prob. Crítico', value: `${stats.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico.' },
+        { label: 'Daño Crítico', value: `${stats.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico.' },
+    ];
+
+    return (
+        <Card className='bg-secondary/30'>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><BarChart3 />Estadísticas Derivadas</CardTitle>
+                <CardDescription>El poder real de tu Maniquí en combate.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <TooltipProvider>
+                    <ScrollArea className="h-48 pr-2">
+                        <div className="space-y-2">
+                            {statItems.map(stat => (
+                                <div key={stat.label} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <span className="font-semibold flex items-center gap-1 cursor-help">
+                                                {stat.label} <HelpCircle className="size-3 text-muted-foreground" />
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent><p>{stat.tooltip}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{stat.value}</span>
+                                </div>
+                            ))}
                         </div>
                     </ScrollArea>
-                </TabsContent>
-                 <TabsContent value="skills" className="flex-grow min-h-0">
-                     <ScrollArea className="h-[500px]">
-                        <SkillAcademy
-                            personaje={personaje} equipmentBonuses={equipmentBonuses} onLearnSkill={onLearnSkill}
-                            onUpgradeSkill={onUpgradeSkill} onEquipSkill={onEquipSkill} onForgetSkill={onForgetSkill}
-                            onDowngradeSkill={onDowngradeSkill} onUnequipSkill={onUnequipSkill}
-                            onClassChange={onClassChange} onViewChange={() => { }}
-                        />
-                     </ScrollArea>
-                 </TabsContent>
-                 <TabsContent value="equipment" className="flex-grow min-h-0">
-                     <ScrollArea className="h-[500px]">
-                        <SimulationArmory
-                            personaje={personaje} onEquipItem={onEquipItem} onUnequipItem={onUnequipItem}
-                            onCheatGiveSet={onCheatGiveSet}
-                        />
-                     </ScrollArea>
-                 </TabsContent>
-                 <TabsContent value="builds" className="flex-grow min-h-0">
-                    <SavedBuildsViewer builds={personaje.buildsGuardadas} />
-                 </TabsContent>
-            </Tabs>
-        </CardContent>
-    </Card>
+                </TooltipProvider>
+            </CardContent>
+        </Card>
+    );
+};
+
+
+const HeroMannequinPanel = ({ personaje, onClassChange, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => (
+     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full">
+        <div className="flex flex-col gap-6">
+            <CodexSelector personaje={personaje} onClassChange={onClassChange} />
+            <DerivedStatsViewer stats={personaje.statsDerivadas} />
+        </div>
+        <div className="flex flex-col gap-6">
+            <AttributeManager personaje={personaje} onAttributeIncrease={onAttributeIncrease} onResetAttributes={onResetAttributes} onSaveBuild={onSaveBuild} onLoadBuild={onLoadBuild} />
+            <SavedBuildsViewer builds={personaje.buildsGuardadas} />
+        </div>
+    </div>
 );
 
 
@@ -171,8 +181,10 @@ export function TrainingDashboard() {
     useEffect(() => {
         if (personaje && !isLoading) {
             sessionStorage.setItem('trainingMannequin', JSON.stringify(personaje));
+            const { stats } = recalculateStats(personaje);
+            setPersonaje(p => p ? ({ ...p, statsDerivadas: stats }) : null);
         }
-    }, [personaje, isLoading]);
+    }, [personaje?.atributos, personaje?.equipo, personaje?.nivel, personaje?.job.nivelJob, isLoading]);
 
     const handleClassChange = useCallback((codex: EquipmentItem) => {
         setPersonaje(p => {
@@ -183,6 +195,9 @@ export function TrainingDashboard() {
             const buildsGuardadas = p.buildsGuardadas;
             const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
             let possessedMannequin = { ...mannequin, ...soulToPossess, inventario: p.inventario, buildsGuardadas };
+            
+            possessedMannequin.equipo.codex = codex;
+
             const { stats } = recalculateStats(possessedMannequin as Personaje);
             possessedMannequin = { ...possessedMannequin, statsDerivadas: stats };
 
@@ -202,7 +217,7 @@ export function TrainingDashboard() {
     const handleResetAttributes = useCallback(() => {
         setPersonaje(p => {
             if (!p) return null;
-            const soul = SOULS[p.equipo.codex?.id || ''] || NOVICE_SOUL;
+            const soul = SOULS[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL;
             const baseAttributes = soul.atributos!;
             const totalPoints = p.nivel - 1;
             const newState = { ...p, atributos: baseAttributes, puntosDisponibles: totalPoints };
@@ -389,13 +404,11 @@ export function TrainingDashboard() {
                  <Link href="/" passHref><Button variant="outline"><ArrowLeft className="mr-2"/> Volver a la Realidad</Button></Link>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                {/* Panel del Héroe */}
-                <div className="lg:col-span-8">
+             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div className="lg:col-span-8 h-full">
                      <HeroMannequinPanel {...{ personaje, onClassChange: handleClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem: handleEquipItem, onUnequipItem: handleUnequipItem, onCheatGiveSet: handleCheatGiveSet, onLearnSkill: handleLearnSkill, onUpgradeSkill: handleUpgradeSkill, onEquipSkill: handleEquipSkill, onForgetSkill: handleForgetSkill, onDowngradeSkill: handleDowngradeSkill, onUnequipSkill: handleUnequipSkill }} />
                 </div>
 
-                {/* Panel del Adversario y Batalla */}
                 <div className="lg:col-span-4 flex flex-col gap-6">
                     <AdversaryMannequinPanel onSelect={handleSelectAdversary} selectedAdversary={enemy} />
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10">
