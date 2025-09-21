@@ -44,8 +44,8 @@ export function BattleArena({
       <div className="w-full h-full flex items-center justify-center">
         <Card className="bg-black/30 backdrop-blur-sm border-destructive">
           <CardHeader>
-            <CardTitle>Error de Simulación</CardTitle>
-            <CardDescription>No se pudo cargar el enemigo o la zona de batalla.</CardDescription>
+            <CardTitle>Escena de Batalla Purgada</CardTitle>
+            <CardDescription>Esta vista ha sido desmantelada para una reconstrucción. Espera la orden del Arquitecto.</CardDescription>
           </CardHeader>
           <CardContent>
             <Button onClick={onReturnToHub}>
@@ -63,8 +63,7 @@ export function BattleArena({
       <BattleScene
         player={personaje}
         enemy={enemy}
-        damageEvents={damageEvents || []}
-        zone={zone}
+        damageEvents={damageEvents}
       />
       <BattleControls 
         player={personaje}

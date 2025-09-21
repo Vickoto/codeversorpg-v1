@@ -1,9 +1,8 @@
 
-
 /**
- * @fileOverview Orquestador de Simulación 19.0: La Arena Renacida.
- * Se integra el nuevo componente `BattleScene` y se adapta la lógica
- * para pasarle los datos que necesita, incluyendo los eventos de daño.
+ * @fileOverview Orquestador de Simulación 20.1: El Núcleo de la Batalla
+ * Se refina la comunicación con `BattleScene` y se asegura que `damageEvents`
+ * se inicialice correctamente para prevenir errores de nulidad.
  */
 
 'use client';
@@ -244,8 +243,9 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
 
         if (skillInfo?.tipo === 'Ultimate' && skillId === 'skill-novice-ultimate-lucky-strike') {
             setBattleArenaState(prev => {
-                const logMessage = `${prev.playerSnapshot!.nombre} usa ${skillInfo.nombre}, ¡concentrando toda su suerte para la próxima acción!`;
-                return { ...prev, isNextAttackCritical: true, battleLog: [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog] };
+                if (!prev.playerSnapshot) return prev;
+                const logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre}, ¡concentrando toda su suerte para la próxima acción!`;
+                return { ...prev, isNextAttackCritical: true, battleLog: [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog], isPlayerTurn: true };
             });
             return;
         }
@@ -273,9 +273,10 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
 
             const roll = Math.random();
             let finalDamage = damage.min;
-            if (roll > 0.85 || isCritical) {
+            if (isCritical || roll > 0.85) {
                 finalDamage = damage.max;
                 damageString = 'damage-crit';
+                isCritical = true;
             } else if (roll > 0.6) {
                 finalDamage = damage.max;
                 damageString = 'damage-max';

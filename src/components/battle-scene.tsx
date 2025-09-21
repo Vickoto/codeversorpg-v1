@@ -1,10 +1,10 @@
 
 'use client';
 
-import type { Personaje, Enemy, BattleLogEntry, DamageType, Zone } from '@/lib/types';
+import type { Personaje, Enemy, DamageType } from '@/lib/types';
 import Image from 'next/image';
 import { Progress } from './ui/progress';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { DamageNumber } from './damage-numbers';
 
 // --- Subcomponentes de la Escena ---
@@ -69,17 +69,15 @@ const CombatantStatus = ({ combatant, isPlayer }: CombatantStatusProps) => {
 type BattleSceneProps = {
     player: Personaje;
     enemy: Enemy;
-    battleLog: BattleLogEntry[];
     damageEvents: { id: string; amount: number; type: DamageType; isPlayerTarget: boolean }[];
-    zone: Zone;
 };
 
-export function BattleScene({ player, enemy, damageEvents, zone }: BattleSceneProps) {
+export function BattleScene({ player, enemy, damageEvents = [] }: BattleSceneProps) {
 
     return (
         <div className="w-full aspect-video rounded-lg overflow-hidden border-2 border-primary/50 shadow-lg relative bg-black">
             <Image 
-                src={zone.battleBackgroundUrl || 'https://picsum.photos/seed/battlebg/1920/1080'}
+                src={player.bannerUrl || 'https://picsum.photos/seed/battlebg/1920/1080'}
                 alt="Fondo de Batalla" 
                 fill 
                 className="object-cover z-0"
@@ -99,22 +97,30 @@ export function BattleScene({ player, enemy, damageEvents, zone }: BattleScenePr
             </div>
 
             {/* Combatant Sprites */}
-            <div className="absolute inset-0 z-10 flex items-center justify-between px-20">
+            <div className="absolute inset-0 z-10 flex items-end justify-between px-20 pb-10">
                 {/* Player Sprite */}
-                <div className="relative w-48 h-48">
+                <motion.div 
+                    className="relative w-48 h-48"
+                    animate={damageEvents.some(d => d.isPlayerTarget) ? { x: [0, -10, 10, -5, 5, 0] } : {}}
+                    transition={{ duration: 0.5 }}
+                >
                     <Image src={player.battleSpriteUrl} alt={player.nombre} fill className="object-contain drop-shadow-lg" />
                      <AnimatePresence>
                         {damageEvents.filter(dn => dn.isPlayerTarget).map(dn => <DamageNumber key={dn.id} {...dn} />)}
                     </AnimatePresence>
-                </div>
+                </motion.div>
 
                 {/* Enemy Sprite */}
-                <div className="relative w-48 h-48">
+                <motion.div 
+                    className="relative w-48 h-48"
+                    animate={damageEvents.some(d => !d.isPlayerTarget) ? { x: [0, -10, 10, -5, 5, 0] } : {}}
+                    transition={{ duration: 0.5 }}
+                >
                     <Image src={enemy.battleSpriteUrl} alt={enemy.name} fill className="object-contain drop-shadow-lg" />
                      <AnimatePresence>
                         {damageEvents.filter(dn => !dn.isPlayerTarget).map(dn => <DamageNumber key={dn.id} {...dn} />)}
                     </AnimatePresence>
-                </div>
+                </motion.div>
             </div>
         </div>
     );
