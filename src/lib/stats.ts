@@ -2,7 +2,7 @@
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
  */
 
-import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad } from './types';
+import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
 import { ALL_NOVICE_SKILLS } from './data/skills/novice';
 import { ALL_WARRIOR_SKILLS } from './data/skills/warrior';
 import { ALL_MAGE_SKILLS } from './data/skills/mage';
@@ -60,7 +60,7 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
         }
     }
     
-    // --- LÓGICA DE BONOS PASIVOS CON GUARDIA DE SEGURIDAD ---
+    // --- LÓGICA DE BONOS PASIVOS CORREGIDA ---
     if (newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
         for (const passive of newPersonaje.habilidadesPasivasEquipadas) {
             if (!passive) continue;
@@ -68,6 +68,8 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
             if (!skillDef || !skillDef.escalaCon || skillDef.escalaCon.length === 0) continue;
             
             const masterIndex = passive.nivelMaestria - 1;
+            if(masterIndex < 0) continue;
+
             const skillValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
 
             if (typeof skillValue !== 'number') continue;
@@ -129,5 +131,5 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     newStatsDerivadas.resistenciaSueño = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.inteligencia * 0.2);
     newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAtributos.suerte * 0.5);
 
-    return { stats: newStatsDerivadas, bonuses, totalAttributes };
+    return { stats: newStatsDerivadas, bonuses, totalAttributes: totalAtributos };
 };

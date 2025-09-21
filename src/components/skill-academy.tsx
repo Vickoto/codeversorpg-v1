@@ -240,7 +240,7 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
     isChoiceMade: boolean;
 }) => {
     const isDamageSkill = skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico';
-    const calculatedDamage = isDamageSkill ? calculateSkillDamage(personaje, skill, learnedInfo, equipmentBonuses) : null;
+    const calculatedDamage = isDamageSkill ? calculateSkillDamage(personaje, skill, learnedInfo) : null;
     const [pointsToUpgrade, setPointsToUpgrade] = useState(1);
 
     const scalingTooltip = skill.escalaCon && skill.escalaCon.length > 0
@@ -356,8 +356,6 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
         const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS];
         return allSkills.find(s => s.id === id);
     };
-
-    const slots = Array.from({ length: 10 }, (_, i) => i);
 
     return (
         <Card className="bg-secondary/30">
