@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview La Academia de Habilidades (Versión funcional).
  * Este componente ahora recibe y utiliza las funciones del orquestador.
@@ -112,8 +113,8 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
                 })}
             </CardContent>
         </Card>
-    )
-}
+    );
+};
 
 const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrade, onForget }: { 
     personaje: Personaje;
@@ -436,3 +437,5 @@ export function SkillAcademy({ personaje, equipmentBonuses, onClassChange, onLea
         </TooltipProvider>
     );
 }
+
+    

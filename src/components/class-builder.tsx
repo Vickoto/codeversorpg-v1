@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Refactorización del Banco de Clases.
  * Este archivo ahora exporta los sub-componentes individuales para ser
@@ -56,7 +57,6 @@ export const AttributeManager = ({ personaje, onAttributeIncrease, onResetAttrib
 };
 
 export const CodexSelector = ({ personaje, onClassChange }: { personaje: Personaje; onClassChange: (codex: EquipmentItem) => void; }) => {
-    // Guardia de seguridad para el inventario y equipamiento
     const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter(i => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map(item => [item.id, item])).values());
     
     return (
