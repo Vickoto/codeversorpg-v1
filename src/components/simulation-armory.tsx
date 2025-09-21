@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { Personaje, EquipmentItem } from '@/lib/types';
@@ -7,21 +8,32 @@ import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { ALL_CLASS_SETS } from '@/lib/data/items/equipment/sets';
 import { ScrollArea } from './ui/scroll-area';
-import { Shield, Hammer, CircleOff } from 'lucide-react';
+import { Shield, Hammer, CircleOff, Gift, Backpack, Package } from 'lucide-react';
+import { Separator } from './ui/separator';
 
 type SimulationArmoryProps = {
     personaje: Personaje;
     onEquipItem: (item: EquipmentItem) => void;
     onUnequipItem: (slot: keyof Personaje['equipo']) => void;
+    onCheatGiveSet: () => void;
 };
 
-export function SimulationArmory({ personaje, onEquipItem, onUnequipItem }: SimulationArmoryProps) {
-    const characterClass = personaje.clase.toLowerCase() as keyof typeof ALL_CLASS_SETS;
-    const classSet = ALL_CLASS_SETS[characterClass] || [];
+const EquipmentSlotView = ({ slot, item, onUnequip }: { slot: string, item: EquipmentItem | null, onUnequip: (slot: keyof Personaje['equipo']) => void }) => (
+    <div className="flex justify-between items-center p-2 rounded-md bg-background/50">
+        <div>
+            <p className="text-xs text-muted-foreground capitalize">{slot.replace('1', '')}</p>
+            <p className="font-semibold">{item ? item.nombre : 'Vacío'}</p>
+        </div>
+        {item && (
+            <Button size="sm" variant="ghost" className="text-destructive" onClick={() => onUnequip(item.type as keyof Personaje['equipo'])}>
+                <CircleOff />
+            </Button>
+        )}
+    </div>
+);
 
-    const handleEquipSet = () => {
-        classSet.forEach(item => onEquipItem(item));
-    };
+
+export function SimulationArmory({ personaje, onEquipItem, onUnequipItem, onCheatGiveSet }: SimulationArmoryProps) {
     
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10">
@@ -30,43 +42,52 @@ export function SimulationArmory({ personaje, onEquipItem, onUnequipItem }: Simu
                     <Shield /> Armería de Simulación
                 </CardTitle>
                 <CardDescription>
-                    Equipa el conjunto legendario para la clase <span className="font-bold text-primary">{personaje.clase}</span>.
+                    Equipa al Maniquí con el arsenal legendario de la clase <span className="font-bold text-primary">{personaje.clase}</span>.
                 </CardDescription>
             </CardHeader>
-            <CardContent>
-                <Button onClick={handleEquipSet} className="w-full mb-4">
-                    <Hammer className="mr-2" />
-                    Equipar Set Completo
+            <CardContent className="space-y-4">
+                <Button onClick={onCheatGiveSet} className="w-full mb-4">
+                    <Gift className="mr-2" />
+                    Añadir Set de {personaje.clase} a la Bolsa
                 </Button>
-                <ScrollArea className="h-64 pr-4">
-                    <div className="space-y-2">
-                        {classSet.map(item => {
-                            const isEquipped = Object.values(personaje.equipo).some(equipped => equipped && equipped.id === item.id);
-                            return (
-                                <div key={item.id} className="flex justify-between items-center p-2 rounded-md bg-secondary/30">
-                                    <div>
-                                        <p className="font-semibold">{item.nombre}</p>
-                                        <div className="flex flex-wrap gap-1 mt-1">
-                                            {Object.entries(item.stats).map(([stat, value]) => (
-                                                <Badge key={stat} variant="outline" className="text-xs">{stat}: {value}</Badge>
-                                            ))}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Columna de la Bolsa */}
+                    <div>
+                        <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Backpack /> Bolsa de Equipo</h3>
+                         <ScrollArea className="h-72 pr-4 border bg-secondary/20 rounded-md p-2">
+                            {personaje.inventario.equipamiento.length > 0 ? (
+                                <div className="space-y-2">
+                                {personaje.inventario.equipamiento.map(item => (
+                                    <div key={item.id + Math.random()} className="flex justify-between items-center p-2 rounded-md bg-background/50">
+                                         <div>
+                                            <p className="font-semibold">{item.nombre}</p>
+                                            <div className="flex flex-wrap gap-1 mt-1">
+                                                {Object.entries(item.stats).map(([stat, value]) => (
+                                                    <Badge key={stat} variant="outline" className="text-xs">{stat}: {value}</Badge>
+                                                ))}
+                                            </div>
                                         </div>
+                                        <Button size="sm" onClick={() => onEquipItem(item)}>Equipar</Button>
                                     </div>
-                                    {isEquipped ? (
-                                        <Button size="sm" variant="destructive" onClick={() => onUnequipItem(item.type)}>
-                                            <CircleOff className="mr-2" />
-                                            Desequipar
-                                        </Button>
-                                    ) : (
-                                        <Button size="sm" onClick={() => onEquipItem(item)}>
-                                            Equipar
-                                        </Button>
-                                    )}
+                                ))}
                                 </div>
-                            )
-                        })}
+                            ): (
+                                <p className="text-center text-muted-foreground pt-12">La bolsa está vacía.</p>
+                            )}
+                        </ScrollArea>
                     </div>
-                </ScrollArea>
+                    {/* Columna del Equipo Equipado */}
+                    <div>
+                        <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Package /> Equipo Equipado</h3>
+                        <ScrollArea className="h-72 pr-4 border bg-secondary/20 rounded-md p-2">
+                           <div className="space-y-2">
+                                {Object.entries(personaje.equipo).map(([slot, item]) => (
+                                    <EquipmentSlotView key={slot} slot={slot} item={item} onUnequip={onUnequipItem} />
+                                ))}
+                           </div>
+                        </ScrollArea>
+                    </div>
+                </div>
             </CardContent>
         </Card>
     )

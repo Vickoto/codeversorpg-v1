@@ -29,6 +29,7 @@ import { ALL_MAGE_SKILLS } from '@/lib/data/skills/mage';
 import { ALL_PRIEST_SKILLS } from '@/lib/data/skills/priest';
 import { ALL_RANGER_SKILLS } from '@/lib/data/skills/ranger';
 import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
+import { ALL_CLASS_SETS } from '@/lib/data/items/equipment/sets';
 
 
 import { Header } from './header';
@@ -303,17 +304,31 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
         });
     }, [updateCharacter, notify]);
 
-    const handleEquipItem = useCallback((item: EquipmentItem) => {
-         updateCharacter(p => {
-            const slot = item.type as keyof Personaje['equipo'];
+    const handleEquipItem = useCallback((itemToEquip: EquipmentItem) => {
+        updateCharacter(p => {
+            const slot = itemToEquip.type as keyof Personaje['equipo'];
+            
+            // Remove from inventory
+            const itemIndex = p.inventario.equipamiento.findIndex(i => i.id === itemToEquip.id);
+            if (itemIndex > -1) p.inventario.equipamiento.splice(itemIndex, 1);
+
+            // Unequip current item in slot
             const currentItem = p.equipo[slot];
-            if (currentItem) {
-                p.inventario.equipamiento.push(currentItem);
+            if (currentItem) p.inventario.equipamiento.push(currentItem);
+            
+            p.equipo[slot] = itemToEquip;
+
+            // Handle two-handed logic
+            if (itemToEquip.type === 'armaDosManos') {
+                if (p.equipo.arma) { p.inventario.equipamiento.push(p.equipo.arma); p.equipo.arma = null; }
+                if (p.equipo.escudo) { p.inventario.equipamiento.push(p.equipo.escudo); p.equipo.escudo = null; }
+            } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
+                if (p.equipo.armaDosManos) { p.inventario.equipamiento.push(p.equipo.armaDosManos); p.equipo.armaDosManos = null; }
             }
-            p.equipo[slot] = item;
+
             const { stats } = recalculateStats(p);
             p.statsDerivadas = stats;
-            notify({ title: 'Objeto Equipado', description: `${item.nombre} equipado.` });
+            notify({ title: 'Objeto Equipado', description: `${itemToEquip.nombre} equipado.` });
             return p;
         });
     }, [updateCharacter, notify]);
@@ -323,11 +338,30 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
             const item = p.equipo[slot];
             if (item) {
                 p.equipo[slot] = null;
-                // No lo devolvemos al inventario general para no saturar
-                notify({ title: 'Objeto Desequipado', description: `${item.nombre} desequipado.` });
+                p.inventario.equipamiento.push(item);
+                notify({ title: 'Objeto Desequipado', description: `${item.nombre} movido a la bolsa.` });
                 const { stats } = recalculateStats(p);
                 p.statsDerivadas = stats;
             }
+            return p;
+        });
+    }, [updateCharacter, notify]);
+
+    const handleCheatGiveSet = useCallback(() => {
+        updateCharacter(p => {
+            const classKey = p.clase.toLowerCase() as keyof typeof ALL_CLASS_SETS;
+            const set = ALL_CLASS_SETS[classKey];
+            if (!set) {
+                notify({ variant: 'destructive', title: 'Error', description: 'No se encontró un set para esta clase.' });
+                return p;
+            }
+
+            const possessedItemIds = new Set(p.inventario.equipamiento.map(item => item.id));
+            const newItems = set.filter(setItem => !possessedItemIds.has(setItem.id));
+            
+            p.inventario.equipamiento.push(...JSON.parse(JSON.stringify(newItems)));
+
+            notify({ title: `¡Arsenal Recibido!`, description: `Se ha añadido el set de ${p.clase} a tu bolsa.` });
             return p;
         });
     }, [updateCharacter, notify]);
@@ -386,6 +420,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
                             onLoadBuild={handleLoadBuild}
                             onEquipItem={handleEquipItem}
                             onUnequipItem={handleUnequipItem}
+                            onCheatGiveSet={handleCheatGiveSet}
                         />;
             default:
                 return (

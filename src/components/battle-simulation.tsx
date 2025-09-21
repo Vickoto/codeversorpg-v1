@@ -3,7 +3,7 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Swords, BookOpen, Check, UserCheck, PlusCircle, RotateCcw, Save, Download, BarChart3 } from 'lucide-react';
+import { Swords, BookOpen, Check, UserCheck, PlusCircle, RotateCcw, Save, Download, BarChart3, Gift } from 'lucide-react';
 import { Button } from './ui/button';
 import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, AttributeBuildPreset, EquipmentBonuses } from '@/lib/types';
 import { PlayerStatusCard } from './player-status-card';
@@ -131,6 +131,7 @@ export function BattleSimulation({
     onLoadBuild,
     onEquipItem,
     onUnequipItem,
+    onCheatGiveSet,
 }: { 
     personaje: Personaje;
     equipmentBonuses: EquipmentBonuses;
@@ -147,6 +148,7 @@ export function BattleSimulation({
     onLoadBuild: () => void;
     onEquipItem: (item: EquipmentItem) => void;
     onUnequipItem: (slot: keyof Personaje['equipo']) => void;
+    onCheatGiveSet: () => void;
 }) {
 
     if (!personaje) {
@@ -225,7 +227,12 @@ export function BattleSimulation({
                 </div>
             </div>
             <Separator />
-            <SimulationArmory personaje={personaje} onEquipItem={onEquipItem} onUnequipItem={onUnequipItem} />
+            <SimulationArmory 
+                personaje={personaje} 
+                onEquipItem={onEquipItem} 
+                onUnequipItem={onUnequipItem}
+                onCheatGiveSet={onCheatGiveSet}
+            />
             <Separator />
              <SkillAcademy 
                 personaje={personaje}
