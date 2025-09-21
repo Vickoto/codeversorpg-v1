@@ -170,7 +170,7 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
                 </div>
             </CardHeader>
             <CardContent className="flex-grow min-h-0">
-                <ScrollArea className="h-full max-h-96 pr-4">
+                <ScrollArea className="h-full pr-4">
                     {Object.entries(SKILL_CHOICES).map(([level, choices]) => {
                          const choiceLevel = parseInt(level, 10);
                          if (personaje.job.nivelJob < choiceLevel) return null;
@@ -420,7 +420,7 @@ export function SkillAcademy({ personaje, equipmentBonuses, onLearnSkill, onUpgr
                     <PassiveSkillsPanel personaje={personaje} />
                 </div>
             </TabsContent>
-            <TabsContent value="spellbook">
+            <TabsContent value="spellbook" className="flex-grow min-h-0 flex flex-col">
                  <Spellbook 
                     personaje={personaje} 
                     equipmentBonuses={equipmentBonuses}
