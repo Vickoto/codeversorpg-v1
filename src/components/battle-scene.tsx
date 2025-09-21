@@ -4,7 +4,7 @@
 
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { Personaje, Enemy, BattleLogEntry } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, DamageType } from '@/lib/types';
 import { useState, useEffect, useMemo } from 'react';
 import { DamageNumber } from './damage-numbers';
 import { Progress } from './ui/progress';
@@ -23,6 +23,9 @@ const CombatantStatus = ({ combatant, type }: { combatant: Personaje | Enemy, ty
     const maxEnergy = 'statsDerivadas' in combatant ? combatant.statsDerivadas.energiaMax : 0;
     const energyPercentage = maxEnergy > 0 ? (energy / maxEnergy) * 100 : 0;
 
+    const showMana = maxMana > 0;
+    const showEnergy = maxEnergy > 0;
+
     return (
         <div className="w-full max-w-xs bg-black/50 p-2 rounded-md border border-white/10 backdrop-blur-sm">
             <p className={`font-bold text-sm truncate ${type === 'player' ? 'text-primary' : 'text-destructive'}`}>
@@ -39,18 +42,22 @@ const CombatantStatus = ({ combatant, type }: { combatant: Personaje | Enemy, ty
                 {/* Mana & Energy Bars for Player */}
                 {type === 'player' && 'statsDerivadas' in combatant && (
                     <>
-                        <div className="relative">
-                            <Progress value={manaPercentage} className="h-3" indicatorClassName="bg-blue-500"/>
-                             <div className="absolute inset-0 flex items-center justify-center text-xs font-mono text-white mix-blend-difference">
-                                {mana} / {maxMana}
+                        {showMana && (
+                            <div className="relative">
+                                <Progress value={manaPercentage} className="h-3" indicatorClassName="bg-blue-500"/>
+                                 <div className="absolute inset-0 flex items-center justify-center text-xs font-mono text-white mix-blend-difference">
+                                    {mana} / {maxMana}
+                                </div>
                             </div>
-                        </div>
-                        <div className="relative">
-                             <Progress value={energyPercentage} className="h-3" indicatorClassName="bg-yellow-500"/>
-                             <div className="absolute inset-0 flex items-center justify-center text-xs font-mono text-white mix-blend-difference">
-                                {energy} / {maxEnergy}
+                        )}
+                        {showEnergy && (
+                            <div className="relative">
+                                 <Progress value={energyPercentage} className="h-3" indicatorClassName="bg-yellow-500"/>
+                                 <div className="absolute inset-0 flex items-center justify-center text-xs font-mono text-white mix-blend-difference">
+                                    {energy} / {maxEnergy}
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </>
                 )}
             </div>
@@ -68,7 +75,7 @@ type BattleSceneProps = {
 
 export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleSceneProps) {
     const [lastLogId, setLastLogId] = useState<string | null>(null);
-    const [combatActions, setCombatActions] = useState<{ id: string; target: 'player' | 'enemy'; type: string; amount: number; }[]>([]);
+    const [combatActions, setCombatActions] = useState<{ id: string; target: 'player' | 'enemy'; type: DamageType; amount: number; }[]>([]);
 
     const lastLogEntry = useMemo(() => {
         if (!battleLog || battleLog.length === 0) return null;
@@ -78,26 +85,29 @@ export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleS
     useEffect(() => {
         if (lastLogEntry && lastLogEntry.id !== lastLogId) {
             setLastLogId(lastLogEntry.id);
-            const message = lastLogEntry.message.toLowerCase();
-            
-            let target: 'player' | 'enemy' | null = null;
-            if (message.includes(player.nombre.toLowerCase())) target = 'player';
-            else if (message.includes(enemy.name.toLowerCase())) target = 'enemy';
-
-            if (!target && !message.includes('todos')) return;
+            const message = lastLogEntry.message;
             
             const damageMatch = message.match(/inflige (\d+)/);
-            const healMatch = message.match(/recupera (\d+)|se cura (\d+)/);
+            const healMatch = message.match(/recupera (\d+)/);
             
             const id = crypto.randomUUID();
 
             if (damageMatch) {
-                const finalTarget = message.includes(player.nombre.toLowerCase() + " ataca") ? 'enemy' : 'player';
-                setCombatActions(prev => [...prev, { id, target: finalTarget, type: 'damage', amount: parseInt(damageMatch[1], 10) }]);
+                const damage = parseInt(damageMatch[1], 10);
+                const isPlayerTheSource = message.startsWith(player.nombre);
+                const target = isPlayerTheSource ? 'enemy' : 'player';
+                let damageType: DamageType = 'damage-min';
+                if(message.includes('¡CRÍTICO!')) damageType = 'damage-crit';
+                else if (message.includes('¡potente!')) damageType = 'damage-max';
+
+                setCombatActions(prev => [...prev, { id, target, type: damageType, amount: damage }]);
             } else if (healMatch) {
-                const amount = parseInt(healMatch[1] || healMatch[2], 10);
-                const finalTarget = message.includes(player.nombre.toLowerCase()) ? 'player' : 'enemy';
-                setCombatActions(prev => [...prev, { id, target: finalTarget, type: 'heal', amount }]);
+                const amount = parseInt(healMatch[1], 10);
+                const target = message.startsWith(player.nombre) ? 'player' : 'enemy';
+                let healType: DamageType = 'heal';
+                if(message.includes('¡CURACIÓN CRÍTICA!')) healType = 'heal-crit';
+
+                setCombatActions(prev => [...prev, { id, target, type: healType, amount: amount }]);
             }
         }
     }, [lastLogEntry, lastLogId, player.nombre, enemy.name]);
@@ -127,7 +137,7 @@ export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleS
             <div className="absolute inset-0 flex justify-between items-end p-4">
                 <motion.div 
                   className="relative w-1/3 h-2/3"
-                  animate={{ x: lastLogEntry?.message.includes(player.nombre) && lastLogEntry?.message.includes('ataca') ? [0, 50, 0] : 0 }}
+                  animate={{ x: lastLogEntry?.message.includes(player.nombre) && lastLogEntry?.message.includes('inflige') ? [0, 50, 0] : 0 }}
                   transition={{ duration: 0.4, ease: "easeInOut" }}
                 >
                     <Image
@@ -139,14 +149,14 @@ export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleS
                     />
                     <AnimatePresence>
                          {combatActions.filter(a => a.target === 'player').map(action => (
-                            <DamageNumber key={action.id} amount={action.amount} type={action.type as any} />
+                            <DamageNumber key={action.id} amount={action.amount} type={action.type} />
                          ))}
                     </AnimatePresence>
                 </motion.div>
 
                 <motion.div 
                   className="relative w-1/3 h-2/3"
-                  animate={{ x: lastLogEntry?.message.includes(enemy.name) && lastLogEntry?.message.includes('ataca') ? [0, -50, 0] : 0 }}
+                  animate={{ x: lastLogEntry?.message.includes(enemy.name) && lastLogEntry?.message.includes('inflige') ? [0, -50, 0] : 0 }}
                   transition={{ duration: 0.4, ease: "easeInOut" }}
                 >
                      <Image
@@ -158,7 +168,7 @@ export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleS
                     />
                     <AnimatePresence>
                          {combatActions.filter(a => a.target === 'enemy').map(action => (
-                            <DamageNumber key={action.id} amount={action.amount} type={action.type as any} />
+                            <DamageNumber key={action.id} amount={action.amount} type={action.type} />
                          ))}
                     </AnimatePresence>
                 </motion.div>

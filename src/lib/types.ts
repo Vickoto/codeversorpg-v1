@@ -261,3 +261,5 @@ export type Medalla = {
     descripcion: string;
     zonaDesbloqueada: string;
 };
+
+export type DamageType = 'damage-min' | 'damage-max' | 'damage-crit' | 'heal' | 'heal-crit' | 'miss';

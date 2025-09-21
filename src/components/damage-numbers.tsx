@@ -3,33 +3,48 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import type { DamageType } from '@/lib/types';
 
 type DamageNumberProps = {
   amount: number;
-  type: 'damage' | 'heal' | 'miss';
+  type: DamageType;
 };
 
 export function DamageNumber({ amount, type }: DamageNumberProps) {
-  const color = {
-    damage: 'text-red-500',
-    heal: 'text-green-400',
-    miss: 'text-gray-400',
-  }[type];
+  const colorClasses = {
+    'damage-min': 'text-white',
+    'damage-max': 'text-yellow-400',
+    'damage-crit': 'text-red-500 font-black text-6xl',
+    'heal': 'text-green-400',
+    'heal-crit': 'text-lime-300 font-black text-6xl',
+    'miss': 'text-gray-400',
+  };
+  
+  const color = colorClasses[type] || 'text-white';
+  const isCrit = type.includes('crit');
 
-  const text = type === 'miss' ? 'Fallo' : `+${amount}`;
+  let text: string;
+    if (type.startsWith('damage')) {
+        text = `-${amount}`;
+    } else if (type.startsWith('heal')) {
+        text = `+${amount}`;
+    } else {
+        text = 'Fallo';
+    }
+
 
   return (
     <motion.div
       initial={{ y: 0, opacity: 1, scale: 1 }}
-      animate={{ y: -100, opacity: 0, scale: 1.3 }}
-      transition={{ duration: 1.5, ease: "easeOut" }}
-      className={`absolute top-1/4 left-1/2 -translate-x-1/2 text-5xl font-bold stroke-black [text-shadow:_2px_2px_2px_rgb(0_0_0_/_80%)] ${color}`}
+      animate={{ y: -150, opacity: 0, scale: 1.5 }}
+      transition={{ duration: 2, ease: "easeOut" }}
+      className={`absolute top-1/4 left-1/2 -translate-x-1/2 text-5xl font-bold stroke-black [text-shadow:_3px_3px_3px_rgb(0_0_0_/_80%)] ${color}`}
       onAnimationComplete={(definition) => {
         // This is a bit of a hack to remove the element from the DOM after the animation
         // A more robust solution might involve a parent component managing the state
       }}
     >
-      {type === 'damage' ? `-${amount}` : `+${amount}`}
+      {text} {isCrit && <span className="text-2xl align-top">CRÍTICO</span>}
     </motion.div>
   );
 }
