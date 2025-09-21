@@ -1,4 +1,5 @@
 
+
 /**
  * @fileOverview Orquestador de Simulación 13.0: El Crisol Unificado y Coherente.
  * Lógica de batalla centralizada.
@@ -369,7 +370,11 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                 if (p.equipo.arma) { p.inventario.equipamiento.push(p.equipo.arma); p.equipo.arma = null; }
                 if (p.equipo.escudo) { p.inventario.equipamiento.push(p.equipo.escudo); p.equipo.escudo = null; }
             } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
-                if (p.equipo.armaDosManos) { p.inventario.equipamiento.push(p.equipo.armaDosManos); p.equipo.armaDosManos = null; }
+                if (p.equipo.armaDosManos) {
+                    notify({ title: "Arma a dos manos guardada", description: `Se guardó ${p.equipo.armaDosManos.nombre} en la reserva.` });
+                    p.inventario.equipamiento.push(p.equipo.armaDosManos);
+                    p.equipo.armaDosManos = null;
+                }
             }
 
             const { stats } = recalculateStats(p);
@@ -415,7 +420,16 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
     }, []);
 
-    const handleStartBattle = useCallback((enemy: Enemy) => {
+    const handleStartBattle = useCallback(() => {
+        if (!personaje || !activeEnemy || activeEnemy.id === MONSTER_MANNEQUIN.id) {
+            notify({
+                variant: 'destructive',
+                title: 'Configuración Incompleta',
+                description: 'Debes seleccionar un alma para el adversario antes de combatir.',
+            });
+            return;
+        }
+
         updateCharacter(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
             p_copy.statsDerivadas.hpActual = p_copy.statsDerivadas.hpMax || 0;
@@ -423,17 +437,17 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             p_copy.statsDerivadas.energiaActual = p_copy.statsDerivadas.energiaMax;
             return p_copy;
         })
-        setActiveEnemy({ ...enemy, hp: enemy.maxHp });
-        setBattleLog([{ id: crypto.randomUUID(), message: `¡Comienza la batalla contra ${enemy.name}!` }]);
+        setActiveEnemy({ ...activeEnemy, hp: activeEnemy.maxHp });
+        setBattleLog([{ id: crypto.randomUUID(), message: `¡Comienza la batalla contra ${activeEnemy.name}!` }]);
         setWinner(null);
         setIsPlayerTurn(true);
         setCurrentView('battle');
-    }, [updateCharacter]);
+    }, [personaje, activeEnemy, updateCharacter, notify]);
 
     const handlePlayerAttack = useCallback(() => { addBattleLog("El jugador ataca!") }, [addBattleLog]);
     const handlePlayerSkill = useCallback((skill: Habilidad) => { addBattleLog(`El jugador usa ${skill.nombre}!`) }, [addBattleLog]);
     const handleRestartBattle = useCallback(() => { notify({title: "Batalla Reiniciada"})}, [notify]);
-    const handleReturnToHub = useCallback(() => setCurrentView('arena'), []);
+    const handleReturnToHub = useCallback(() => setCurrentView('battle-simulation'), []);
     
 
     if (isLoading || !personaje) {
@@ -476,6 +490,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                             onEquipItem={handleEquipItem}
                             onUnequipItem={handleUnequipItem}
                             onCheatGiveSet={handleCheatGiveSet}
+                            onStartBattle={handleStartBattle}
                         />;
             default:
                 return (

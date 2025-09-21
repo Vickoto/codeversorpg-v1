@@ -3,7 +3,7 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Swords, BookOpen, Check, UserCheck, PlusCircle, RotateCcw, Save, Download, BarChart3, Gift, Ghost } from 'lucide-react';
+import { Swords, BookOpen, Check, UserCheck, PlusCircle, RotateCcw, Save, Download, BarChart3, Gift, Ghost, ArrowLeft } from 'lucide-react';
 import { Button } from './ui/button';
 import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, AttributeBuildPreset, EquipmentBonuses, Enemy } from '@/lib/types';
 import { PlayerStatusCard } from './player-status-card';
@@ -17,6 +17,7 @@ import { Progress } from './ui/progress';
 import { CharacterStatusModal } from './character-status-modal';
 import { SimulationArmory } from './simulation-armory';
 import { attributeIcons } from '@/lib/icons';
+import Link from 'next/link';
 
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
@@ -133,6 +134,7 @@ export function BattleSimulation({
     onEquipItem,
     onUnequipItem,
     onCheatGiveSet,
+    onStartBattle,
 }: { 
     personaje: Personaje;
     activeEnemy: Enemy | null;
@@ -152,6 +154,7 @@ export function BattleSimulation({
     onEquipItem: (item: EquipmentItem) => void;
     onUnequipItem: (slot: keyof Personaje['equipo']) => void;
     onCheatGiveSet: (set: EquipmentItem[]) => void;
+    onStartBattle: () => void;
 }) {
 
     if (!personaje) {
@@ -168,21 +171,34 @@ export function BattleSimulation({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div className="lg:col-span-8">
                     <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full">
-                        <CardHeader className="text-center">
-                            <CardTitle className="text-4xl font-bold text-glow-primary flex items-center justify-center gap-4">
-                                <Swords className="size-10" />
-                                Arena de Simulación de Combate
-                            </CardTitle>
-                            <CardDescription className="text-lg">
-                                Un crisol para probar la sinergia entre almas y acero.
-                            </CardDescription>
+                        <CardHeader>
+                            <div className="flex justify-between items-start">
+                                <div className="text-center flex-grow">
+                                    <CardTitle className="text-4xl font-bold text-glow-primary flex items-center justify-center gap-4">
+                                        <Swords className="size-10" />
+                                        Arena de Simulación de Combate
+                                    </CardTitle>
+                                    <CardDescription className="text-lg">
+                                        Un crisol para probar la sinergia entre almas y acero.
+                                    </CardDescription>
+                                </div>
+                                <Link href="/" passHref>
+                                    <Button variant="outline"><ArrowLeft className="mr-2"/>Volver a la Realidad</Button>
+                                </Link>
+                            </div>
                         </CardHeader>
                         <CardContent className="h-[400px] flex items-center justify-between p-6 gap-6">
                             <div className="w-1/3">
                                 <PlayerStatusCard personaje={personaje} />
                             </div>
 
-                            <p className="text-muted-foreground text-4xl font-bold">VS</p>
+                            <div className="flex flex-col items-center gap-4">
+                                <p className="text-muted-foreground text-4xl font-bold">VS</p>
+                                <Button onClick={onStartBattle}>
+                                    <Swords className="mr-2" />
+                                    ¡A Luchar!
+                                </Button>
+                            </div>
 
                             <div className="w-1/3">
                                 <EnemyStatusCard enemy={activeEnemy} />
