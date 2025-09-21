@@ -87,7 +87,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, onAttributeIncrease, onR
                     <TabsTrigger value="status"><Settings /> Estado</TabsTrigger>
                     <TabsTrigger value="skills"><Zap /> Habilidades</TabsTrigger>
                     <TabsTrigger value="equipment"><Shield/> Equipo</TabsTrigger>
-                    <TabsTrigger value="builds"><SavedBuildsViewer /> Builds</TabsTrigger>
+                    <TabsTrigger value="builds">Builds</TabsTrigger>
                 </TabsList>
                 <TabsContent value="status" className="flex-grow min-h-0">
                     <ScrollArea className="h-full pr-4">
@@ -282,6 +282,13 @@ export function TrainingDashboard() {
         });
     }, [notify]);
 
+    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {}, []);
+    const handleUpgradeSkill = useCallback((skillId: string, amount: number) => {}, []);
+    const handleDowngradeSkill = useCallback((skillId: string) => {}, []);
+    const handleEquipSkill = useCallback((skill: HabilidadAprendida, slot: number) => {}, []);
+    const handleUnequipSkill = useCallback((slotIndex: number) => {}, []);
+    const handleForgetSkill = useCallback((skillId: string, choiceLevel: number) => {}, []);
+
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
         notify({ title: 'Adversario Seleccionado', description: `Te enfrentarás a: ${selectedEnemy.name}` });
@@ -385,7 +392,7 @@ export function TrainingDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Panel del Héroe */}
                 <div className="lg:col-span-8">
-                     <HeroMannequinPanel {...{ personaje, onClassChange: handleClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem: handleEquipItem, onUnequipItem: handleUnequipItem, onCheatGiveSet: handleCheatGiveSet }} />
+                     <HeroMannequinPanel {...{ personaje, onClassChange: handleClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem: handleEquipItem, onUnequipItem: handleUnequipItem, onCheatGiveSet: handleCheatGiveSet, onLearnSkill: handleLearnSkill, onUpgradeSkill: handleUpgradeSkill, onEquipSkill: handleEquipSkill, onForgetSkill: handleForgetSkill, onDowngradeSkill: handleDowngradeSkill, onUnequipSkill: handleUnequipSkill }} />
                 </div>
 
                 {/* Panel del Adversario y Batalla */}
