@@ -62,6 +62,12 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
                     const habilidadEquipada = personaje.habilidadesEquipadas[index];
                     const habilidad = habilidadEquipada ? getSkillById(habilidadEquipada.habilidadId) : null;
                     
+                    const filteredAvailableToEquip = availableToEquip.filter(ls => {
+                        const skillInfo = getSkillById(ls.habilidadId);
+                        if (!skillInfo) return false;
+                        return isUltimateSlot ? skillInfo?.tipo === 'Ultimate' : skillInfo?.tipo !== 'Ultimate';
+                    });
+                    
                     return (
                          <Dialog key={index}>
                          <TooltipProvider>
@@ -82,13 +88,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
                                         </Button>
                                     </TooltipTrigger>
                                 <DropdownMenuContent>
-                                    {availableToEquip
-                                    .filter(ls => {
-                                        const skillInfo = getSkillById(ls.habilidadId);
-                                        if (!skillInfo) return false;
-                                        return isUltimateSlot ? skillInfo?.tipo === 'Ultimate' : skillInfo?.tipo !== 'Ultimate';
-                                    })
-                                    .map(learnedSkill => {
+                                    {filteredAvailableToEquip.map(learnedSkill => {
                                         const skillInfo = getSkillById(learnedSkill.habilidadId);
                                         return (
                                             <DropdownMenuItem key={learnedSkill.habilidadId} onClick={() => onEquip(learnedSkill, index)}>
@@ -403,7 +403,7 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
     )
 }
 
-export function SkillAcademy({ personaje, equipmentBonuses, onClassChange, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill, onViewChange }: { 
+export function SkillAcademy({ personaje, equipmentBonuses, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: { 
     personaje: Personaje; 
     equipmentBonuses: EquipmentBonuses;
     onClassChange: (codex: EquipmentItem) => void; 
@@ -419,8 +419,10 @@ export function SkillAcademy({ personaje, equipmentBonuses, onClassChange, onLea
     return (
         <TooltipProvider>
             <div className="w-full h-full flex flex-col gap-6">
-                  <EquippedSkills personaje={personaje} onEquip={onEquipSkill} onUnequip={onUnequipSkill} />
-                  <PassiveSkillsPanel personaje={personaje} />
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <EquippedSkills personaje={personaje} onEquip={onEquipSkill} onUnequip={onUnequipSkill} />
+                    <PassiveSkillsPanel personaje={personaje} />
+                </div>
                   <Spellbook 
                     personaje={personaje} 
                     equipmentBonuses={equipmentBonuses}
@@ -433,5 +435,3 @@ export function SkillAcademy({ personaje, equipmentBonuses, onClassChange, onLea
         </TooltipProvider>
     );
 }
-
-    

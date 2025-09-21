@@ -1,8 +1,8 @@
 
 /**
- * @fileOverview El Crisol de Pruebas (v3.0).
- * Reconstruido desde los planos de la Edad de Oro, este es el orquestador
- * de simulación unificado para probar clases, builds, equipo y habilidades.
+ * @fileOverview El Crisol de Pruebas (v4.0).
+ * Re-forjado con una nueva arquitectura de layout para máxima claridad y
+ * funcionalidad, siguiendo la directiva del Arquitecto.
  */
 'use client';
 
@@ -11,8 +11,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
-import { Swords, ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Swords } from 'lucide-react';
 import Link from 'next/link';
 
 import { PlayerStatusCard } from '@/components/player-status-card';
@@ -64,7 +63,7 @@ export function TrainingDashboard() {
                 const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
                 const soul = NOVICE_SOUL;
                 const possessedMannequin = { ...mannequin, ...soul, inventario: INVENTARIO_PRUEBA_INICIAL };
-                const { stats } = recalculateStats(possessedMannequin);
+                const { stats } = recalculateStats(possessedMannequin as Personaje);
                 const finalMannequin = { ...possessedMannequin, statsDerivadas: stats };
                 setPersonaje(finalMannequin);
                 notify({ title: "Maniquí Inicializado", description: "Poseído por el alma del Novato." });
@@ -76,7 +75,7 @@ export function TrainingDashboard() {
              const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
              const soul = NOVICE_SOUL;
              const possessedMannequin = { ...mannequin, ...soul, inventario: INVENTARIO_PRUEBA_INICIAL };
-             const { stats } = recalculateStats(possessedMannequin);
+             const { stats } = recalculateStats(possessedMannequin as Personaje);
              const finalMannequin = { ...possessedMannequin, statsDerivadas: stats };
              setPersonaje(finalMannequin);
         } finally {
@@ -269,26 +268,16 @@ export function TrainingDashboard() {
                 </Link>
             </div>
             
-             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Columna Izquierda: Status y Controles Principales */}
-                <div className="lg:col-span-3 space-y-6">
+                <div className="lg:col-span-3 flex flex-col gap-6">
                     <PlayerStatusCard personaje={personaje} />
                     <CodexSelector personaje={personaje} onClassChange={handleClassChange} />
                     <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
                     <SavedBuildsViewer builds={personaje.buildsGuardadas} />
                 </div>
 
-                {/* Columna Central: Armería */}
-                <div className="lg:col-span-4">
-                     <SimulationArmory 
-                        personaje={personaje}
-                        onEquipItem={handleEquipItem}
-                        onUnequipItem={handleUnequipItem}
-                        onCheatGiveSet={handleCheatGiveSet}
-                    />
-                </div>
-                
-                {/* Columna Derecha: Academia de Habilidades */}
+                {/* Columna Central: Academia de Habilidades */}
                 <div className="lg:col-span-5">
                     <SkillAcademy
                         personaje={personaje}
@@ -303,8 +292,17 @@ export function TrainingDashboard() {
                         onViewChange={()=>{}}
                     />
                 </div>
+
+                {/* Columna Derecha: Armería */}
+                <div className="lg:col-span-4">
+                     <SimulationArmory 
+                        personaje={personaje}
+                        onEquipItem={handleEquipItem}
+                        onUnequipItem={handleUnequipItem}
+                        onCheatGiveSet={handleCheatGiveSet}
+                    />
+                </div>
             </div>
         </div>
     );
 }
-
