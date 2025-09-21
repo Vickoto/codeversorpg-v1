@@ -1,54 +1,23 @@
-
 'use client';
 
-import Image from 'next/image';
-import { motion } from 'framer-motion';
-import type { Personaje, Enemy } from '@/lib/types';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
+import { Hammer } from 'lucide-react';
 
-type BattleSceneProps = {
-    player: Personaje;
-    enemy: Enemy;
-    backgroundUrl: string;
-};
-
-export function BattleScene({ player, enemy, backgroundUrl }: BattleSceneProps) {
+export function BattleScene() {
 
     return (
-        <div className="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-primary/50 shadow-lg bg-black">
-            <Image 
-                src={backgroundUrl}
-                alt="Battle background"
-                fill
-                className="object-cover z-0"
-                unoptimized
-            />
-            <div className="absolute inset-0 flex justify-between items-end p-8">
-                {/* Player Sprite (Left) */}
-                <motion.div
-                    className="relative w-1/3 h-2/3"
-                >
-                     <Image 
-                        src={player.battleSpriteUrl}
-                        alt={player.nombre}
-                        fill
-                        className="object-contain"
-                        unoptimized
-                    />
-                </motion.div>
-
-                {/* Enemy Sprite (Right) */}
-                <motion.div
-                    className="relative w-1/3 h-2/3"
-                >
-                    <Image 
-                        src={enemy.battleSpriteUrl}
-                        alt={enemy.name}
-                        fill
-                        className="object-contain"
-                        unoptimized
-                    />
-                </motion.div>
-            </div>
+        <div className="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-dashed border-primary/50 shadow-lg bg-black flex items-center justify-center">
+            <Card className="bg-black/50 backdrop-blur-sm border-white/10 text-center">
+                <CardHeader>
+                    <CardTitle className="flex items-center justify-center gap-2 text-glow-primary">
+                        <Hammer />
+                        Arena en Reconstrucción
+                    </CardTitle>
+                    <CardDescription>
+                        Esperando directivas del Arquitecto para la nueva forja.
+                    </CardDescription>
+                </CardHeader>
+            </Card>
         </div>
     );
 }
