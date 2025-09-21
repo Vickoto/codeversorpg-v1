@@ -18,6 +18,7 @@ export const MONSTER_MANNEQUIN: Enemy = {
     hp: 1,
     maxHp: 1,
     avatarUrl: 'https://picsum.photos/seed/monsterdummy/400/400',
+    battleSpriteUrl: 'https://picsum.photos/seed/monsterdummy/400/400',
     imageHint: 'stone statue monster',
     battleRewards: {
         xpGained: 0,

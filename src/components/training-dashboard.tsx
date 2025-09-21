@@ -1,23 +1,22 @@
-
 /**
- * @fileOverview El Crisol de Pruebas (v4.0).
- * Re-forjado con una nueva arquitectura de layout para máxima claridad y
- * funcionalidad, siguiendo la directiva del Arquitecto.
+ * @fileOverview El Crisol de Pruebas (v5.0).
+ * Re-forjado para incluir la Arena de Combate y un ciclo de simulación completo.
  */
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, HabilidadAprendida, EquipmentBonuses } from '@/lib/types';
+import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, HabilidadAprendida, EquipmentBonuses, Enemy, BattleLogEntry, DamageType } from '@/lib/types';
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords } from 'lucide-react';
+import { ArrowLeft, Swords, Target } from 'lucide-react';
 import Link from 'next/link';
 
 import { PlayerStatusCard } from '@/components/player-status-card';
 import { AttributeManager, CodexSelector, SavedBuildsViewer } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
+import { BattleArena } from '@/components/battle-arena';
 
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
@@ -29,23 +28,52 @@ import { ASSASSIN_SOUL } from '@/lib/data/test/personajes/assassin_soul';
 
 import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
 import { recalculateStats } from '@/lib/stats';
-import { LOGROS } from '@/lib/data/logros/logros';
+import { calculateSkillDamage } from '@/lib/combat';
+
+import { MONSTER_MANNEQUIN } from '@/lib/data/monsters/test/monster_mannequin';
+import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
+import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
+
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
 
 const SOULS: Record<string, Partial<Personaje>> = {
-    'codex-novice-test': NOVICE_SOUL,
-    'codex-warrior-test': WARRIOR_SOUL,
-    'codex-mage-test': MAGE_SOUL,
-    'codex-priest-test': PRIEST_SOUL,
-    'codex-ranger-test': RANGER_SOUL,
-    'codex-assassin-test': ASSASSIN_SOUL,
+    'codex-novice-test': NOVICE_SOUL, 'codex-warrior-test': WARRIOR_SOUL,
+    'codex-mage-test': MAGE_SOUL, 'codex-priest-test': PRIEST_SOUL,
+    'codex-ranger-test': RANGER_SOUL, 'codex-assassin-test': ASSASSIN_SOUL,
 };
+
+const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
+
+const ALL_SKILLS = [ ...NOVICE_SOUL.habilidadesAprendidas || [], ...WARRIOR_SOUL.habilidadesAprendidas || [], ...MAGE_SOUL.habilidadesAprendidas || [], ...PRIEST_SOUL.habilidadesAprendidas || [], ...RANGER_SOUL.habilidadesAprendidas || [], ...ASSASSIN_SOUL.habilidadesAprendidas || []]
+
+
+const AdversarySelector = ({ onSelect, onStartBattle }: { onSelect: (enemy: Enemy) => void, onStartBattle: () => void }) => (
+    <Card className="bg-secondary/30">
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Target /> Adversario</CardTitle>
+            <CardDescription>Elige un alma para el Maniquí enemigo y comienza el combate.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+            {ADVERSARIES.map(adv => <Button key={adv.id} variant="outline" className="w-full" onClick={() => onSelect(adv)}>{adv.name}</Button>)}
+            <Button className="w-full" onClick={onStartBattle}><Swords className="mr-2"/>Entrar a la Arena</Button>
+        </CardContent>
+    </Card>
+);
 
 
 export function TrainingDashboard() {
     const { user } = useAuth();
     const { notify } = useNotification();
+    const [view, setView] = useState<'builder' | 'arena'>('builder');
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+
+    // Battle State
+    const [enemy, setEnemy] = useState<Enemy | null>(null);
+    const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
+    const [damageEvents, setDamageEvents] = useState<any[]>([]);
+    const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
+    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
 
     const equipmentBonuses = useMemo(() => {
         if (!personaje) return {} as EquipmentBonuses;
@@ -54,7 +82,6 @@ export function TrainingDashboard() {
 
     const initializeMannequin = useCallback(() => {
         if (typeof window === 'undefined' || !user) return;
-
         try {
             const savedState = sessionStorage.getItem('trainingMannequin');
             if (savedState) {
@@ -64,24 +91,15 @@ export function TrainingDashboard() {
                 const soul = NOVICE_SOUL;
                 const possessedMannequin = { ...mannequin, ...soul, inventario: INVENTARIO_PRUEBA_INICIAL };
                 const { stats } = recalculateStats(possessedMannequin as Personaje);
-                const finalMannequin = { ...possessedMannequin, statsDerivadas: stats };
-                setPersonaje(finalMannequin);
-                notify({ title: "Maniquí Inicializado", description: "Poseído por el alma del Novato." });
+                setPersonaje({ ...possessedMannequin, statsDerivadas: stats });
             }
         } catch (error) {
             console.error("Error al inicializar el maniquí:", error);
             sessionStorage.removeItem('trainingMannequin');
-            // Fallback a un estado limpio
-             const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
-             const soul = NOVICE_SOUL;
-             const possessedMannequin = { ...mannequin, ...soul, inventario: INVENTARIO_PRUEBA_INICIAL };
-             const { stats } = recalculateStats(possessedMannequin as Personaje);
-             const finalMannequin = { ...possessedMannequin, statsDerivadas: stats };
-             setPersonaje(finalMannequin);
         } finally {
             setIsLoading(false);
         }
-    }, [user, notify]);
+    }, [user]);
 
     useEffect(() => {
         initializeMannequin();
@@ -97,21 +115,11 @@ export function TrainingDashboard() {
         setPersonaje(p => {
             if (!p) return null;
             const soulToPossess = SOULS[codex.id];
-            if (!soulToPossess) {
-                notify({ variant: 'destructive', title: 'Error de Posesión', description: 'El alma seleccionada está corrupta.' });
-                return p;
-            }
+            if (!soulToPossess) return p;
             
-            const buildsGuardadas = p.buildsGuardadas; // Preservar memoria
+            const buildsGuardadas = p.buildsGuardadas;
             const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
-
-            let possessedMannequin = {
-                ...mannequin,
-                ...soulToPossess,
-                inventario: p.inventario, // Mantener inventario actual
-                buildsGuardadas: buildsGuardadas,
-            };
-
+            let possessedMannequin = { ...mannequin, ...soulToPossess, inventario: p.inventario, buildsGuardadas };
             const { stats } = recalculateStats(possessedMannequin as Personaje);
             possessedMannequin = { ...possessedMannequin, statsDerivadas: stats };
 
@@ -120,82 +128,58 @@ export function TrainingDashboard() {
         });
     }, [notify]);
     
-    // Lógica de Atributos
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
         setPersonaje(p => {
             if (!p || p.puntosDisponibles <= 0) return p;
-            const newState = {
-                ...p,
-                puntosDisponibles: p.puntosDisponibles - 1,
-                atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 },
-            };
-            const { stats } = recalculateStats(newState);
-            return { ...newState, statsDerivadas: stats };
+            const newState = { ...p, puntosDisponibles: p.puntosDisponibles - 1, atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 } };
+            return { ...newState, statsDerivadas: recalculateStats(newState).stats };
         });
     }, []);
 
     const handleResetAttributes = useCallback(() => {
         setPersonaje(p => {
             if (!p) return null;
-            const soul = SOULS[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL;
-            const baseAttributes = soul.atributos;
-            const totalPoints = p.nivel -1;
+            const soul = SOULS[p.equipo.codex?.id || ''] || NOVICE_SOUL;
+            const baseAttributes = soul.atributos!;
+            const totalPoints = p.nivel - 1;
             const newState = { ...p, atributos: baseAttributes, puntosDisponibles: totalPoints };
-            const { stats } = recalculateStats(newState as Personaje);
             notify({ title: 'Atributos Reseteados', description: 'Todos los puntos han sido devueltos.' });
-            return { ...newState, statsDerivadas: stats };
+            return { ...newState, statsDerivadas: recalculateStats(newState as Personaje).stats };
         });
     }, [notify]);
     
     const handleSaveBuild = useCallback(() => {
          setPersonaje(p => {
             if (!p) return null;
-            const currentBuild: AttributeBuildPreset = {
-                nombre: `${p.clase} - Build`,
-                puntos: p.atributos,
-            };
+            const currentBuild: AttributeBuildPreset = { nombre: `${p.clase} - Build`, puntos: p.atributos };
             notify({ title: "Build Guardada (Sim)", description: `Tu distribución para ${p.clase} ha sido memorizada.` });
-            return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase as string]: currentBuild } };
+            return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase]: currentBuild } };
         });
     }, [notify]);
 
     const handleLoadBuild = useCallback(() => {
        setPersonaje(p => {
             if (!p || !p.buildsGuardadas) return p;
-            const savedBuild = p.buildsGuardadas[p.clase as string];
+            const savedBuild = p.buildsGuardadas[p.clase];
             if (!savedBuild) {
                 notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build para la clase ${p.clase}.` });
                 return p;
             }
-            const totalPointsInBuild = Object.values(savedBuild.puntos).reduce((sum, val) => sum + val, 0);
-            const basePoints = Object.values((SOULS[p.equipo.codex?.id || ''] || NOVICE_SOUL).atributos || {}).reduce((sum, val) => sum + val, 0);
-            const pointsToSpend = totalPointsInBuild - basePoints;
-
-            if (p.puntosDisponibles < pointsToSpend) {
-                 notify({ variant: 'destructive', title: "Puntos Insuficientes" });
-                 return p;
-            }
-            
-            const newState = { ...p, atributos: savedBuild.puntos, puntosDisponibles: (p.nivel - 1) - (pointsToSpend) };
-            const { stats } = recalculateStats(newState);
+            const newState = { ...p, atributos: savedBuild.puntos };
             notify({ title: "Build Cargada (Sim)", description: `Tus atributos han sido reasignados.` });
-            return { ...newState, statsDerivadas: stats };
+            return { ...newState, statsDerivadas: recalculateStats(newState).stats };
         });
     }, [notify]);
     
-     // Lógica de Equipo
     const handleEquipItem = useCallback((itemToEquip: EquipmentItem) => {
         setPersonaje(p => {
             if (!p) return null;
             let p_copy = JSON.parse(JSON.stringify(p));
-
             const slot = itemToEquip.type as keyof Personaje['equipo'];
             const currentItem = p_copy.equipo[slot];
             
             p_copy.inventario.equipamiento = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== itemToEquip.id);
-            if (currentItem) {
-                p_copy.inventario.equipamiento.push(currentItem);
-            }
+            if (currentItem) p_copy.inventario.equipamiento.push(currentItem);
             p_copy.equipo[slot] = itemToEquip;
             
             if (itemToEquip.type === 'armaDosManos') {
@@ -205,8 +189,7 @@ export function TrainingDashboard() {
               if (p_copy.equipo.armaDosManos) { p_copy.inventario.equipamiento.push(p_copy.equipo.armaDosManos); p_copy.equipo.armaDosManos = null; }
             }
 
-            const { stats } = recalculateStats(p_copy);
-            p_copy.statsDerivadas = stats;
+            p_copy.statsDerivadas = recalculateStats(p_copy).stats;
             notify({ title: 'Equipo Simulado', description: `${itemToEquip.nombre} equipado.` });
             return p_copy;
         });
@@ -217,13 +200,10 @@ export function TrainingDashboard() {
             if (!p) return null;
             const item = p.equipo[slot];
             if (!item) return p;
-
             let p_copy = JSON.parse(JSON.stringify(p));
             p_copy.equipo[slot] = null;
             p_copy.inventario.equipamiento.push(item);
-            
-            const { stats } = recalculateStats(p_copy);
-            p_copy.statsDerivadas = stats;
+            p_copy.statsDerivadas = recalculateStats(p_copy).stats;
             notify({ title: 'Equipo Desequipado', description: `${item.nombre} devuelto a la bolsa.` });
             return p_copy;
         });
@@ -239,16 +219,95 @@ export function TrainingDashboard() {
         });
     }, [notify]);
 
-    // Lógica de Habilidades (declaraciones vacías por ahora)
-    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => { notify({ title: 'Funcionalidad en Desarrollo' })}, [notify]);
-    const handleUpgradeSkill = useCallback((skillId: string, amount: number) => { notify({ title: 'Funcionalidad en Desarrollo' })}, [notify]);
-    const handleDowngradeSkill = useCallback((skillId: string) => { notify({ title: 'Funcionalidad en Desarrollo' })}, [notify]);
-    const handleForgetSkill = useCallback((skillId: string, choiceLevel: number) => { notify({ title: 'Funcionalidad en Desarrollo' })}, [notify]);
-    const handleEquipSkill = useCallback((skill: HabilidadAprendida, slot: number) => { notify({ title: 'Funcionalidad en Desarrollo' })}, [notify]);
-    const handleUnequipSkill = useCallback((slot: number) => { notify({ title: 'Funcionalidad en Desarrollo' })}, [notify]);
+    // Battle Logic
+    const handleSelectAdversary = (selectedEnemy: Enemy) => {
+        setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
+        notify({ title: 'Adversario Seleccionado', description: `Te enfrentarás a: ${selectedEnemy.name}` });
+    };
+    
+    const handleStartBattle = () => {
+        if (!enemy) {
+            notify({ variant: 'destructive', title: 'Sin Adversario', description: 'Selecciona un alma para el maniquí enemigo primero.' });
+            return;
+        }
+        setBattleLog([{ id: crypto.randomUUID(), message: `¡${enemy.name} aparece!` }]);
+        setWinner(null);
+        setIsPlayerTurn(true);
+        setDamageEvents([]);
+        setView('arena');
+    };
+
+    const handleFlee = () => {
+        notify({ title: 'Retirada Táctica', description: 'Has vuelto a la zona de preparación.' });
+        setView('builder');
+        setEnemy(null);
+    };
+
+    const handlePlayerAttack = useCallback((skillId?: string) => {
+        if (!personaje || !enemy || !isPlayerTurn || winner) return;
+
+        let skill: Habilidad | undefined = undefined;
+        let learnedSkill: HabilidadAprendida | undefined = undefined;
+        if (skillId) {
+            learnedSkill = personaje.habilidadesAprendidas.find(s => s.habilidadId === skillId);
+            if(learnedSkill) {
+               const allSkills = [ ...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS ];
+               skill = allSkills.find(s => s.id === skillId);
+            }
+        }
+        
+        let damage = 0;
+        let logMessage = '';
+
+        if(skill) {
+            const {min, max} = calculateSkillDamage(personaje, skill, learnedSkill, equipmentBonuses);
+            damage = Math.floor(Math.random() * (max - min + 1)) + min;
+            logMessage = `${personaje.nombre} usa ${skill.nombre} e inflige ${damage} de daño.`;
+        } else {
+            damage = Math.floor(Math.random() * (personaje.statsDerivadas.ataqueFisicoMax - personaje.statsDerivadas.ataqueFisicoMin + 1)) + personaje.statsDerivadas.ataqueFisicoMin;
+            logMessage = `${personaje.nombre} ataca e inflige ${damage} de daño.`;
+        }
+
+        const newEnemyHp = enemy.hp - damage;
+        setEnemy(e => e ? ({ ...e, hp: newEnemyHp }) : null);
+        setBattleLog(prev => [{ id: crypto.randomUUID(), message: logMessage }, ...prev]);
+        setDamageEvents(prev => [...prev, { id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: false }]);
+        
+        if (newEnemyHp <= 0) {
+            setWinner('player');
+            setBattleLog(prev => [{ id: crypto.randomUUID(), message: `¡Has derrotado a ${enemy.name}!` }, ...prev]);
+        } else {
+            setIsPlayerTurn(false);
+            // Lógica del turno enemigo (placeholder)
+            setTimeout(() => {
+                const enemyDamage = 20; // Placeholder
+                setPersonaje(p => p ? ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpActual - enemyDamage } }) : p);
+                setBattleLog(prev => [{ id: crypto.randomUUID(), message: `${enemy.name} ataca e inflige ${enemyDamage} de daño.` }, ...prev]);
+                setDamageEvents(prev => [...prev, { id: crypto.randomUUID(), amount: enemyDamage, type: 'damage-crit', isPlayerTarget: true }]);
+                setIsPlayerTurn(true);
+            }, 1500);
+        }
+    }, [personaje, enemy, isPlayerTurn, winner, equipmentBonuses]);
 
     if (isLoading || !personaje) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Crisol...</div>;
+    }
+
+    if (view === 'arena' && enemy) {
+        return (
+            <BattleArena 
+                personaje={personaje}
+                enemy={enemy}
+                battleLog={battleLog}
+                damageEvents={damageEvents}
+                isPlayerTurn={isPlayerTurn}
+                winner={winner}
+                onPlayerAttack={handlePlayerAttack}
+                onUseItem={() => {}}
+                onFlee={handleFlee}
+                onRestartBattle={handleFlee}
+            />
+        )
     }
     
     return (
@@ -258,49 +317,32 @@ export function TrainingDashboard() {
                     <Swords className="size-10 text-primary" />
                     <div>
                         <h1 className="text-3xl md:text-4xl font-bold text-glow-primary tracking-wider">Crisol de Pruebas</h1>
-                        <p className="text-lg text-muted-foreground">Unifica el Banco de Clases, la Armería y la Academia de Habilidades.</p>
+                        <p className="text-lg text-muted-foreground">Forja tu leyenda. Unifica el Banco de Clases, la Armería y la Academia de Habilidades.</p>
                     </div>
                 </div>
-                 <Link href="/" passHref>
-                    <Button variant="outline">
-                        <ArrowLeft className="mr-2"/> Volver a la Realidad
-                    </Button>
-                </Link>
+                 <Link href="/" passHref><Button variant="outline"><ArrowLeft className="mr-2"/> Volver a la Realidad</Button></Link>
             </div>
             
              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                {/* Columna Izquierda: Status y Controles Principales */}
                 <div className="lg:col-span-3 flex flex-col gap-6">
                     <PlayerStatusCard personaje={personaje} />
                     <CodexSelector personaje={personaje} onClassChange={handleClassChange} />
                     <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
                     <SavedBuildsViewer builds={personaje.buildsGuardadas} />
                 </div>
-
-                {/* Columna Central: Academia de Habilidades */}
                 <div className="lg:col-span-5">
                     <SkillAcademy
-                        personaje={personaje}
-                        equipmentBonuses={equipmentBonuses}
-                        onClassChange={handleClassChange}
-                        onLearnSkill={handleLearnSkill}
-                        onUpgradeSkill={handleUpgradeSkill}
-                        onDowngradeSkill={handleDowngradeSkill}
-                        onForgetSkill={handleForgetSkill}
-                        onEquipSkill={handleEquipSkill}
-                        onUnequipSkill={handleUnequipSkill}
-                        onViewChange={()=>{}}
+                        personaje={personaje} equipmentBonuses={equipmentBonuses} onLearnSkill={()=>{}}
+                        onUpgradeSkill={()=>{}} onEquipSkill={()=>{}} onForgetSkill={()=>{}} onDowngradeSkill={()=>{}}
+                        onUnequipSkill={()=>{}} onClassChange={handleClassChange} onViewChange={()=>{}}
                     />
                 </div>
-
-                {/* Columna Derecha: Armería */}
-                <div className="lg:col-span-4">
+                <div className="lg:col-span-4 flex flex-col gap-6">
                      <SimulationArmory 
-                        personaje={personaje}
-                        onEquipItem={handleEquipItem}
-                        onUnequipItem={handleUnequipItem}
+                        personaje={personaje} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem}
                         onCheatGiveSet={handleCheatGiveSet}
                     />
+                    <AdversarySelector onSelect={handleSelectAdversary} onStartBattle={handleStartBattle} />
                 </div>
             </div>
         </div>
