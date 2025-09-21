@@ -3,7 +3,8 @@
 
 import type { Personaje, Enemy } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
-import { Swords } from 'lucide-react';
+import { Button } from './ui/button';
+import { Swords, UserCheck } from 'lucide-react';
 
 type AdvancedBattleArenaProps = {
     personaje: Personaje;
@@ -17,13 +18,18 @@ export function AdvancedBattleArena({ personaje, onStartBattle, onViewChange }: 
         <div className="w-full max-w-5xl mx-auto">
             <Card className="bg-black/30 backdrop-blur-sm border-white/10">
                 <CardHeader>
-                    <CardTitle className="text-3xl text-glow-primary flex items-center gap-2"><Swords /> Arena de Combate Avanzada</CardTitle>
-                    <CardDescription>
-                        Esta funcionalidad ha sido purgada temporalmente para una reconstrucción.
-                    </CardDescription>
+                    <div className="flex flex-col md:flex-row justify-between items-start gap-4">
+                        <div>
+                            <CardTitle className="text-3xl text-glow-primary flex items-center gap-2"><Swords /> Arena de Combate Avanzada</CardTitle>
+                            <CardDescription>
+                                Un entorno de pruebas para validar la lógica de combate, clases y habilidades.
+                            </CardDescription>
+                        </div>
+                        <Button variant="outline" className='shrink-0' onClick={() => onViewChange('class-builder')}><UserCheck className="mr-2"/> Volver al Banco de Clases</Button>
+                     </div>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-center text-muted-foreground p-8">El sistema de batalla está siendo reforjado desde cero para asegurar la máxima estabilidad y coherencia lógica.</p>
+                    <p className="text-center text-muted-foreground p-8">Esta funcionalidad está en reconstrucción. Espera la directiva del Arquitecto.</p>
                 </CardContent>
             </Card>
         </div>

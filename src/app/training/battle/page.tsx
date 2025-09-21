@@ -7,7 +7,7 @@ import { TrainingDashboard } from '@/components/training-dashboard';
 export default function BattleSimulationPage() {
     return (
         <div className="w-full h-full flex items-center justify-center">
-            <TrainingDashboard view="battle-simulation" />
+            <TrainingDashboard view="arena" />
         </div>
     );
 }
