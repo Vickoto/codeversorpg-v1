@@ -3,7 +3,7 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Swords, BookOpen, UserCheck, PlusCircle, RotateCcw, Save, Download, Ghost, ArrowLeft } from 'lucide-react';
+import { Swords, BookOpen, UserCheck, PlusCircle, RotateCcw, Save, Download, Ghost, ArrowLeft, Check } from 'lucide-react';
 import { Button } from './ui/button';
 import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, AttributeBuildPreset, EquipmentBonuses, Enemy, BattleLogEntry, Zone } from '@/lib/types';
 import { PlayerStatusCard } from './player-status-card';
@@ -18,6 +18,8 @@ import { attributeIcons } from '@/lib/icons';
 import Link from 'next/link';
 import { BattleArena } from './battle-arena';
 import { AnimatePresence, motion } from 'framer-motion';
+import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
+import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
 
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
