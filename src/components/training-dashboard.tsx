@@ -80,6 +80,8 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     
+    const [damageEvents, setDamageEvents] = useState<{ id: string; amount: number; type: DamageType; isPlayerTarget: boolean }[]>([]);
+
     const [battleArenaState, setBattleArenaState] = useState<{
         isActive: boolean;
         playerSnapshot: Personaje | null;
@@ -161,10 +163,14 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         }
     }, [user]);
     
-    // ... (El resto de los manejadores de eventos como handleClassChange, etc. se han purgado por brevedad)
-    
     const addBattleLog = useCallback((message: string) => {
         setBattleArenaState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
+    }, []);
+
+    const addDamageEvent = useCallback((amount: number, type: DamageType, isPlayerTarget: boolean) => {
+        const id = crypto.randomUUID();
+        setDamageEvents(prev => [...prev, {id, amount, type, isPlayerTarget}]);
+        setTimeout(() => setDamageEvents(prev => prev.filter(e => e.id !== id)), 2000);
     }, []);
 
     const handleEnemyTurn = useCallback(() => {
@@ -175,6 +181,9 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                 
                 const enemyDamage = 15; // Placeholder
                 const newPlayerHp = Math.max(0, s.playerSnapshot.statsDerivadas.hpActual - enemyDamage);
+                
+                addDamageEvent(enemyDamage, 'damage-min', true);
+
                 const finalPlayerSnapshot = { ...s.playerSnapshot, statsDerivadas: { ...s.playerSnapshot.statsDerivadas, hpActual: newPlayerHp } };
                 const finalLog = [{ id: crypto.randomUUID(), message: `${s.enemySnapshot.name} contraataca e inflige ${enemyDamage} de daño a ${s.playerSnapshot.nombre}.` }, ...s.battleLog];
 
@@ -184,7 +193,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                 return { ...s, playerSnapshot: finalPlayerSnapshot, battleLog: finalLog, isPlayerTurn: true };
             });
         }, 1500);
-    }, []);
+    }, [addDamageEvent]);
 
     const handleUseItem = useCallback((item: InventoryItem) => {
         setBattleArenaState(prev => {
@@ -207,6 +216,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                     if(isCritical) amount *= 2;
                     player.statsDerivadas.hpActual = Math.min(player.statsDerivadas.hpMax, player.statsDerivadas.hpActual + amount);
                     logMessage = `${player.nombre} usa ${item.nombre} y recupera ${amount} HP${isCritical ? ' (¡CURACIÓN CRÍTICA!)' : ''}.`;
+                    addDamageEvent(amount, isCritical ? 'heal-crit' : 'heal', true);
                     itemInInventory.cantidad--;
                 } else {
                     logMessage = `${player.nombre} intenta usar ${item.nombre}, pero su HP ya está al máximo.`;
@@ -224,7 +234,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
     
             return nextState;
         });
-    }, [handleEnemyTurn]);
+    }, [handleEnemyTurn, addDamageEvent]);
 
     
     const handlePlayerAttack = useCallback((skillId?: string) => {
@@ -274,17 +284,20 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             if (skillInfo) {
                 if (skillInfo.tipo.includes('Daño')) {
                     newEnemyHp = Math.max(0, newEnemyHp - finalDamage);
-                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} e inflige ${finalDamage} de daño ${damageString === 'damage-crit' ? ' (¡CRÍTICO!)' : ''} a ${prev.enemySnapshot.name}.`;
+                    logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} e inflige ${finalDamage} de daño ${isCritical ? ' (¡CRÍTICO!)' : ''} a ${prev.enemySnapshot.name}.`;
+                    addDamageEvent(finalDamage, damageString, false);
                 } else if (skillInfo.tipo === 'Curación') {
                     if (isCritical) finalDamage *= 2;
                     newPlayerHp = Math.min(prev.playerSnapshot.statsDerivadas.hpMax, newPlayerHp + finalDamage);
                     logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre} y recupera ${finalDamage} HP${isCritical ? ' (¡CURACIÓN CRÍTICA!)' : ''}.`;
+                    addDamageEvent(finalDamage, isCritical ? 'heal-crit' : 'heal', true);
                 } else {
                     logMessage = `${prev.playerSnapshot.nombre} usa ${skillInfo.nombre}, pero no tiene efecto en esta simulación.`;
                 }
             } else {
                 newEnemyHp = Math.max(0, prev.enemySnapshot.hp - finalDamage);
-                logMessage = `${prev.playerSnapshot.nombre} ataca e inflige ${finalDamage} de daño ${damageString === 'damage-crit' ? ' (¡CRÍTICO!)' : ''} a ${prev.enemySnapshot.name}.`;
+                logMessage = `${prev.playerSnapshot.nombre} ataca e inflige ${finalDamage} de daño ${isCritical ? ' (¡CRÍTICO!)' : ''} a ${prev.enemySnapshot.name}.`;
+                addDamageEvent(finalDamage, damageString, false);
             }
 
             const newLog = [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog];
@@ -300,7 +313,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             handleEnemyTurn();
             return nextState;
         });
-    }, [handleEnemyTurn, battleArenaState.isPlayerTurn, battleArenaState.winner]);
+    }, [handleEnemyTurn, battleArenaState.isPlayerTurn, battleArenaState.winner, addDamageEvent]);
 
     const handleRestartBattle = useCallback(() => {
         setBattleArenaState(prev => {
@@ -321,8 +334,6 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
     }, []);
 
     const handleReturnToPreparation = useCallback(() => {
-        // En el futuro, esto podría llevar a una pantalla de preparación.
-        // Por ahora, reinicia la batalla.
         handleRestartBattle();
     }, [handleRestartBattle]);
 
@@ -352,6 +363,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                     isPlayerTurn={battleArenaState.isPlayerTurn}
                     battleLog={battleArenaState.battleLog}
                     winner={battleArenaState.winner}
+                    damageEvents={damageEvents}
                     onPlayerAttack={handlePlayerAttack}
                     onUseItem={handleUseItem}
                     onFlee={handleFlee}

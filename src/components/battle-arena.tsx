@@ -63,8 +63,7 @@ export function BattleArena({
       <BattleScene
         player={personaje}
         enemy={enemy}
-        battleLog={battleLog}
-        damageEvents={damageEvents}
+        damageEvents={damageEvents || []}
         zone={zone}
       />
       <BattleControls 
