@@ -1,0 +1,654 @@
+/**
+ * @fileOverview El Crisol de Pruebas (v9.0).
+ * Re-forjado bajo una nueva directiva: una arquitectura de Acordeón para
+ * una interfaz compacta, ordenada y totalmente funcional.
+ */
+'use client';
+
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, HabilidadAprendida, EquipmentBonuses, Enemy, BattleLogEntry, DamageType } from '@/lib/types';
+import { useAuth } from '@/components/auth-provider';
+import { useNotification } from '@/hooks/useNotification';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles } from 'lucide-react';
+import Link from 'next/link';
+
+import { AttributeManager, CodexSelector, SavedBuildsViewer } from '@/components/class-builder';
+import { SimulationArmory } from '@/components/simulation-armory';
+import { SkillAcademy } from '@/components/skill-academy';
+import { BattleArena } from '@/components/battle-arena';
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+
+
+import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
+import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
+import { WARRIOR_SOUL } from '@/lib/data/test/personajes/warrior_soul';
+import { MAGE_SOUL } from '@/lib/data/test/personajes/mage_soul';
+import { PRIEST_SOUL } from '@/lib/data/test/personajes/priest_soul';
+import { RANGER_SOUL } from '@/lib/data/test/personajes/ranger_soul';
+import { ASSASSIN_SOUL } from '@/lib/data/test/personajes/assassin_soul';
+
+import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
+import { recalculateStats } from '@/lib/stats';
+import { calculateSkillDamage } from '@/lib/combat';
+import { attributeIcons } from '@/lib/icons';
+
+import { MONSTER_MANNEQUIN } from '@/lib/data/monsters/test/monster_mannequin';
+import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
+import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
+
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
+import { ALL_NOVICE_SKILLS } from '@/lib/data/skills/novice';
+import { ALL_WARRIOR_SKILLS } from '@/lib/data/skills/warrior';
+import { ALL_MAGE_SKILLS } from '@/lib/data/skills/mage';
+import { ALL_PRIEST_SKILLS } from '@/lib/data/skills/priest';
+import { ALL_RANGER_SKILLS } from '@/lib/data/skills/ranger';
+import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
+import { ScrollArea } from './ui/scroll-area';
+import { Separator } from './ui/separator';
+import { Input } from './ui/input';
+
+
+const SOULS: Record<string, Partial<Personaje>> = {
+    'codex-novice-test': NOVICE_SOUL, 'codex-warrior-test': WARRIOR_SOUL,
+    'codex-mage-test': MAGE_SOUL, 'codex-priest-test': PRIEST_SOUL,
+    'codex-ranger-test': RANGER_SOUL, 'codex-assassin-test': ASSASSIN_SOUL,
+};
+
+const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
+
+const ALL_SKILLS = [ ...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS];
+
+const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
+     <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col">
+        <CardHeader>
+            <CardTitle className="text-2xl text-glow-primary flex items-center gap-2"><Target /> Maniquí del Adversario</CardTitle>
+            <CardDescription>Elige un alma para el maniquí enemigo.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex-grow flex flex-col gap-4">
+             <div className='flex justify-center'>
+                 <img src={selectedAdversary?.avatarUrl || MONSTER_MANNEQUIN.avatarUrl} alt={selectedAdversary?.name || 'Adversario'} className="size-48 rounded-lg border-2 border-destructive" />
+            </div>
+            <p className="text-center font-bold text-xl">{selectedAdversary?.name || 'Sin Alma'}</p>
+            <ScrollArea className="h-48">
+                <div className="space-y-2 pr-4">
+                    {ADVERSARIES.map(adv => <Button key={adv.id} variant={selectedAdversary?.id === adv.id ? 'default' : 'outline'} className="w-full" onClick={() => onSelect(adv)}>{adv.name}</Button>)}
+                </div>
+            </ScrollArea>
+        </CardContent>
+    </Card>
+);
+
+const DerivedStatsViewer = ({ stats, bonuses }: { stats: Personaje['statsDerivadas'], bonuses: EquipmentBonuses }) => {
+    const statItems = [
+        { label: 'Ataque Físico', value: `${stats.ataqueFisicoMin}-${stats.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
+        { label: 'Ataque Mágico', value: `${stats.ataqueMagicoMin}-${stats.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
+        { label: 'Defensa Física', value: stats.defensaFisica, tooltip: 'Reduce el daño físico recibido. Escala con Constitución.', icon: attributeIcons.constitucion },
+        { label: 'Defensa Mágica', value: stats.defensaMagica, tooltip: 'Reduce el daño mágico recibido. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
+        { label: 'Precisión', value: `${stats.precision}%`, tooltip: 'Probabilidad de acertar tus ataques. Escala con Destreza.', icon: attributeIcons.destreza },
+        { label: 'Evasión', value: `${stats.evasion}%`, tooltip: 'Probabilidad de esquivar ataques enemigos. Escala con Agilidad.', icon: attributeIcons.agilidad },
+        { label: 'Prob. Crítico', value: `${stats.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><Sparkles className="inline-block size-3" /></> },
+        { label: 'Daño Crítico', value: `${stats.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
+    ];
+
+    return (
+        <Card className='bg-secondary/30'>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><BarChart3 />Estadísticas Derivadas</CardTitle>
+                <CardDescription>El poder real de tu Maniquí en combate.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <TooltipProvider>
+                    <ScrollArea className="h-48 pr-2">
+                        <div className="space-y-2">
+                            {statItems.map(stat => (
+                                <div key={stat.label} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <span className="font-semibold flex items-center gap-2 cursor-help">
+                                                {stat.label} {stat.icon} <HelpCircle className="size-3 text-muted-foreground" />
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent><p>{stat.tooltip}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{stat.value}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </ScrollArea>
+                </TooltipProvider>
+            </CardContent>
+        </Card>
+    );
+};
+
+
+const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => {
+    const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map((item: any) => [item.id, item])).values());
+    
+    return (
+    <div className='space-y-4'>
+        <div className='flex justify-between items-center bg-black/30 backdrop-blur-sm border-white/10 p-2 rounded-lg'>
+             <h2 className="text-2xl font-bold text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
+             <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline">
+                        <BookOpen className="mr-2"/>
+                        {personaje.clase}
+                        <ChevronDown className="ml-2"/>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                     {allPlayerCodex.map((codex: EquipmentItem) => (
+                         <DropdownMenuItem key={codex.id} onClick={() => onClassChange(codex)}>
+                            {codex.nombre.replace('(Prueba)', '').trim()}
+                         </DropdownMenuItem>
+                     ))}
+                </DropdownMenuContent>
+             </DropdownMenu>
+        </div>
+        
+        <Accordion type="multiple" defaultValue={['attributes']} className="w-full space-y-4">
+             <AccordionItem value="attributes" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
+                <AccordionContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                        <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                        <div className="flex flex-col gap-6">
+                            <DerivedStatsViewer stats={personaje.statsDerivadas} bonuses={equipmentBonuses} />
+                            <SavedBuildsViewer builds={personaje.buildsGuardadas} />
+                        </div>
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
+            
+            <AccordionItem value="armory" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                <AccordionTrigger className="text-xl font-semibold">Armería de Simulación</AccordionTrigger>
+                <AccordionContent>
+                    <div className="pt-4">
+                        <SimulationArmory personaje={personaje} onEquipItem={onEquipItem} onUnequipItem={onUnequipItem} onCheatGiveSet={onCheatGiveSet} />
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="skills" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
+                <AccordionContent>
+                     <div className="pt-4">
+                        <SkillAcademy 
+                            personaje={personaje}
+                            equipmentBonuses={equipmentBonuses}
+                            onClassChange={onClassChange}
+                            onLearnSkill={onLearnSkill}
+                            onUpgradeSkill={onUpgradeSkill}
+                            onDowngradeSkill={onDowngradeSkill}
+                            onEquipSkill={onEquipSkill}
+                            onForgetSkill={onForgetSkill}
+                            onUnequipSkill={onUnequipSkill}
+                            onViewChange={() => {}}
+                        />
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
+
+        </Accordion>
+    </div>
+    )
+};
+
+
+export function TrainingDashboard() {
+    const { user } = useAuth();
+    const { notify } = useNotification();
+    const [view, setView] = useState<'builder' | 'arena'>('builder');
+    const [personaje, setPersonaje] = useState<Personaje | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+
+    const [enemy, setEnemy] = useState<Enemy | null>(null);
+    const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
+    const [damageEvents, setDamageEvents] = useState<any[]>([]);
+    const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
+    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
+    const [skillCooldowns, setSkillCooldowns] = useState<Record<string, number>>({});
+
+    const { stats: recalculatedStats, bonuses: equipmentBonuses } = useMemo(() => {
+        if (!personaje) return { stats: {}, bonuses: {} } as any;
+        return recalculateStats(personaje);
+    }, [personaje]);
+
+    const initializeMannequin = useCallback(() => {
+        if (typeof window === 'undefined' || !user) return;
+        try {
+            const savedState = sessionStorage.getItem('trainingMannequin');
+            if (savedState) {
+                setPersonaje(JSON.parse(savedState));
+            } else {
+                const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
+                const soul = NOVICE_SOUL;
+                const possessedMannequin = { ...mannequin, ...soul, inventario: INVENTARIO_PRUEBA_INICIAL };
+                setPersonaje(possessedMannequin);
+            }
+        } catch (error) {
+            console.error("Error al inicializar el maniquí:", error);
+            sessionStorage.removeItem('trainingMannequin');
+        } finally {
+            setIsLoading(false);
+        }
+    }, [user]);
+
+    useEffect(() => {
+        initializeMannequin();
+    }, [initializeMannequin]);
+
+    useEffect(() => {
+        if (personaje && !isLoading) {
+            sessionStorage.setItem('trainingMannequin', JSON.stringify(personaje));
+        }
+    }, [personaje, isLoading]);
+    
+    const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
+        setPersonaje(prev => {
+            if (!prev) return null;
+            return updater(prev);
+        })
+    }, []);
+
+    const handleClassChange = useCallback((codex: EquipmentItem) => {
+        updatePersonajeState(p => {
+            const soulToPossess = SOULS[codex.id];
+            if (!soulToPossess) return p;
+            
+            const buildsGuardadas = p.buildsGuardadas;
+            const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
+            let possessedMannequin = { ...mannequin, ...soulToPossess, inventario: p.inventario, buildsGuardadas };
+            
+            possessedMannequin.equipo.codex = codex;
+            
+            const { stats } = recalculateStats(possessedMannequin as Personaje);
+            possessedMannequin.statsDerivadas = stats;
+
+
+            notify({ title: "Alma Cambiada", description: `El Maniquí ahora está poseído por: ${soulToPossess.clase}` });
+            return possessedMannequin as Personaje;
+        });
+    }, [notify, updatePersonajeState]);
+    
+    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
+        updatePersonajeState(p => {
+            if (p.puntosDisponibles <= 0) return p;
+            const newState = { ...p, puntosDisponibles: p.puntosDisponibles - 1, atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 } };
+            const { stats } = recalculateStats(newState);
+            newState.statsDerivadas = stats;
+            return newState;
+        });
+    }, [updatePersonajeState]);
+
+    const handleResetAttributes = useCallback(() => {
+        updatePersonajeState(p => {
+            const soul = SOULS[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL;
+            const baseAttributes = soul.atributos!;
+            const totalPoints = p.nivel - 1;
+            const newState = { ...p, atributos: baseAttributes, puntosDisponibles: totalPoints };
+            const { stats } = recalculateStats(newState);
+            newState.statsDerivadas = stats;
+            notify({ title: 'Atributos Reseteados', description: 'Todos los puntos han sido devueltos.' });
+            return newState;
+        });
+    }, [notify, updatePersonajeState]);
+    
+    const handleSaveBuild = useCallback(() => {
+         updatePersonajeState(p => {
+            const currentBuild: AttributeBuildPreset = { nombre: `${p.clase} - Build`, puntos: p.atributos };
+            notify({ title: "Build Guardada (Sim)", description: `Tu distribución para ${p.clase} ha sido memorizada.` });
+            return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase]: currentBuild } };
+        });
+    }, [notify, updatePersonajeState]);
+
+    const handleLoadBuild = useCallback(() => {
+       updatePersonajeState(p => {
+            if (!p.buildsGuardadas) return p;
+            const savedBuild = p.buildsGuardadas[p.clase];
+            if (!savedBuild) {
+                notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build para la clase ${p.clase}.` });
+                return p;
+            }
+            const newState = { ...p, atributos: savedBuild.puntos };
+            const { stats } = recalculateStats(newState);
+            newState.statsDerivadas = stats;
+            notify({ title: "Build Cargada (Sim)", description: `Tus atributos han sido reasignados.` });
+            return newState;
+        });
+    }, [notify, updatePersonajeState]);
+    
+    const handleEquipItem = useCallback((itemToEquip: EquipmentItem) => {
+        updatePersonajeState(p => {
+            let p_copy = JSON.parse(JSON.stringify(p));
+            const slot = itemToEquip.type as keyof Personaje['equipo'];
+            const currentItem = p_copy.equipo[slot];
+            
+            p_copy.inventario.equipamiento = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== itemToEquip.id);
+            if (currentItem) p_copy.inventario.equipamiento.push(currentItem);
+            p_copy.equipo[slot] = itemToEquip;
+            
+            if (itemToEquip.type === 'armaDosManos') {
+              if (p_copy.equipo.arma) { p_copy.inventario.equipamiento.push(p_copy.equipo.arma); p_copy.equipo.arma = null; }
+              if (p_copy.equipo.escudo) { p_copy.inventario.equipamiento.push(p_copy.equipo.escudo); p_copy.equipo.escudo = null; }
+            } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
+              if (p_copy.equipo.armaDosManos) { p_copy.inventario.equipamiento.push(p_copy.equipo.armaDosManos); p_copy.equipo.armaDosManos = null; }
+            }
+
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
+            notify({ title: 'Equipo Simulado', description: `${itemToEquip.nombre} equipado.` });
+            return p_copy;
+        });
+    }, [notify, updatePersonajeState]);
+
+    const handleUnequipItem = useCallback((slot: keyof Personaje['equipo']) => {
+        updatePersonajeState(p => {
+            const item = p.equipo[slot];
+            if (!item) return p;
+            let p_copy = JSON.parse(JSON.stringify(p));
+            p_copy.equipo[slot] = null;
+            p_copy.inventario.equipamiento.push(item);
+            
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
+            notify({ title: 'Equipo Desequipado', description: `${item.nombre} devuelto a la bolsa.` });
+            return p_copy;
+        });
+    }, [notify, updatePersonajeState]);
+    
+    const handleCheatGiveSet = useCallback((set: EquipmentItem[]) => {
+        updatePersonajeState(p => {
+            const p_copy = JSON.parse(JSON.stringify(p));
+            p_copy.inventario.equipamiento.push(...set);
+            notify({ title: 'Set de Equipo Añadido', description: 'El nuevo set está en tu bolsa.' });
+            return p_copy;
+        });
+    }, [notify, updatePersonajeState]);
+
+    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {
+        updatePersonajeState(p => {
+            const p_copy = JSON.parse(JSON.stringify(p));
+            
+            if (skill.tipo === 'Pasiva') {
+                p_copy.habilidadesPasivasEquipadas.push({ habilidadId: skill.id, nivelMaestria: 1 });
+            }
+            
+            p_copy.habilidadesAprendidas.push({ habilidadId: skill.id, nivelMaestria: 1 });
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
+            notify({ title: "Habilidad Aprendida", description: `Has aprendido: ${skill.nombre}`});
+            return p_copy;
+        });
+    }, [notify, updatePersonajeState]);
+    
+    const handleUpgradeSkill = useCallback((skillId: string, amount: number) => {
+         updatePersonajeState(p => {
+            const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+            const skillDef = ALL_SKILLS.find(s => s.id === skillId);
+            if (!learnedSkill || !skillDef) return p;
+
+            let totalCost = 0;
+            let finalLevel = learnedSkill.nivelMaestria;
+            for(let i=0; i<amount; i++) {
+                const currentLevelIndex = finalLevel - 1;
+                if(skillDef.maestria.costeMejora.length > currentLevelIndex) {
+                    const costForThisLevel = skillDef.maestria.costeMejora[currentLevelIndex];
+                    if(p.job.puntosJob - totalCost >= costForThisLevel) {
+                        totalCost += costForThisLevel;
+                        finalLevel++;
+                    } else break;
+                } else break;
+            }
+
+            if(totalCost === 0) {
+                 notify({ variant: 'destructive', title: 'Puntos Insuficientes' });
+                 return p;
+            }
+
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const skillInState = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            skillInState.nivelMaestria = finalLevel;
+            p_copy.job.puntosJob -= totalCost;
+            
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
+            notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es nivel ${finalLevel}.` });
+            return p_copy;
+        });
+    }, [notify, updatePersonajeState]);
+
+    const handleDowngradeSkill = useCallback((skillId: string) => {
+         updatePersonajeState(p => {
+            const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+            const skillDef = ALL_SKILLS.find(s => s.id === skillId);
+            if (!learnedSkill || !skillDef || learnedSkill.nivelMaestria <= 1) return p;
+
+            const refundCost = skillDef.maestria.costeMejora[learnedSkill.nivelMaestria - 2];
+            
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const skillInState = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            skillInState.nivelMaestria--;
+            p_copy.job.puntosJob += refundCost;
+
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
+            notify({ title: "Habilidad Degradada", description: `Has recuperado ${refundCost} PJ de ${skillDef.nombre}.` });
+            return p_copy;
+        });
+    }, [notify, updatePersonajeState]);
+    
+    const handleForgetSkill = useCallback((skillId: string, choiceLevel: number) => {
+        updatePersonajeState(p => {
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const skillToForget = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            if (!skillToForget) return p;
+
+            const skillDef = ALL_SKILLS.find(s => s.id === skillId);
+            let totalRefund = 0;
+            if(skillDef) {
+                 for(let i=0; i < skillToForget.nivelMaestria - 1; i++) {
+                    totalRefund += skillDef.maestria.costeMejora[i] || 0;
+                }
+            }
+
+            p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
+            p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((h: HabilidadAprendida | null) => h?.habilidadId === skillId ? null : h);
+            p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
+            p_copy.job.puntosJob += totalRefund;
+            
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
+            notify({ title: "Habilidad Olvidada", description: `Has olvidado ${skillDef?.nombre} y recuperado ${totalRefund} PJ.` });
+            return p_copy;
+        });
+    }, [notify, updatePersonajeState]);
+
+    const handleEquipSkill = useCallback((skill: HabilidadAprendida, slot: number) => {
+        updatePersonajeState(p => {
+            const p_copy = JSON.parse(JSON.stringify(p));
+            
+            p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((s: HabilidadAprendida | null) => s?.habilidadId === skill.habilidadId ? null : s);
+            
+            p_copy.habilidadesEquipadas[slot] = skill;
+
+            notify({ title: "Habilidad Equipada", description: `${ALL_SKILLS.find(s=>s.id === skill.habilidadId)?.nombre} equipada en la ranura ${slot + 1}.` });
+            return p_copy;
+        });
+    }, [notify, updatePersonajeState]);
+    
+    const handleUnequipSkill = useCallback((slotIndex: number) => {
+        updatePersonajeState(p => {
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const skillToUnequip = p_copy.habilidadesEquipadas[slotIndex];
+            if (skillToUnequip) {
+                p_copy.habilidadesEquipadas[slotIndex] = null;
+                notify({ title: "Habilidad Desequipada", description: `${ALL_SKILLS.find(s=>s.id === skillToUnequip.habilidadId)?.nombre} desequipada.` });
+            }
+            return p_copy;
+        });
+    }, [notify, updatePersonajeState]);
+
+    const handleSelectAdversary = (selectedEnemy: Enemy) => {
+        setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
+        notify({ title: 'Adversario Seleccionado', description: `Te enfrentarás a: ${selectedEnemy.name}` });
+    };
+    
+    const handleStartBattle = () => {
+        if (!enemy) {
+            notify({ variant: 'destructive', title: 'Sin Adversario', description: 'Selecciona un alma para el maniquí enemigo primero.' });
+            return;
+        }
+        setBattleLog([{ id: crypto.randomUUID(), message: `¡${enemy.name} aparece!` }]);
+        setWinner(null);
+        setIsPlayerTurn(true);
+        setDamageEvents([]);
+        setView('arena');
+    };
+
+    const handleFlee = () => {
+        notify({ title: 'Retirada Táctica', description: 'Has vuelto a la sala de guerra.' });
+        setView('builder');
+    };
+
+    const handlePlayerAttack = useCallback((skillId?: string) => {
+        if (!personaje || !enemy || !isPlayerTurn || winner) return;
+
+        let skill: Habilidad | undefined = undefined;
+        let learnedSkill: HabilidadAprendida | undefined = undefined;
+        if (skillId) {
+            learnedSkill = personaje.habilidadesAprendidas.find(s => s.habilidadId === skillId);
+            if(learnedSkill) {
+               skill = ALL_SKILLS.find(s => s.id === skillId);
+            }
+        }
+        
+        let damage = 0;
+        let logMessage = '';
+
+        if(skill && learnedSkill) {
+            if(skillCooldowns[skill.id] > 0) {
+                notify({variant: 'destructive', title: 'Habilidad no lista', description: `${skill.nombre} estará disponible en ${skillCooldowns[skill.id]} turnos.`});
+                return;
+            }
+
+            const {min, max} = calculateSkillDamage(personaje, skill, learnedSkill, equipmentBonuses);
+            damage = Math.floor(Math.random() * (max - min + 1)) + min;
+            logMessage = `${personaje.nombre} usa ${skill.nombre} e inflige ${damage} de daño.`;
+            if (skill.tipo === 'Ultimate') {
+                setSkillCooldowns(prev => ({...prev, [skill.id]: skill.reutilizacionEnTurnos!}));
+            }
+        } else {
+            damage = Math.floor(Math.random() * (personaje.statsDerivadas.ataqueFisicoMax - personaje.statsDerivadas.ataqueFisicoMin + 1)) + personaje.statsDerivadas.ataqueFisicoMin;
+            logMessage = `${personaje.nombre} ataca e inflige ${damage} de daño.`;
+        }
+
+        const newEnemyHp = enemy.hp - damage;
+        setEnemy(e => e ? ({ ...e, hp: newEnemyHp }) : null);
+        setBattleLog(prev => [{ id: crypto.randomUUID(), message: logMessage }, ...prev]);
+        setDamageEvents(prev => [...prev, { id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: false }]);
+        
+        if (newEnemyHp <= 0) {
+            setWinner('player');
+            setBattleLog(prev => [{ id: crypto.randomUUID(), message: `¡Has derrotado a ${enemy.name}!` }, ...prev]);
+        } else {
+            setIsPlayerTurn(false);
+            setTimeout(() => {
+                const enemyDamage = 20;
+                setPersonaje(p => p ? ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpActual - enemyDamage } }) : p);
+                setBattleLog(prev => [{ id: crypto.randomUUID(), message: `${enemy.name} ataca e inflige ${enemyDamage} de daño.` }, ...prev]);
+                setDamageEvents(prev => [...prev, { id: crypto.randomUUID(), amount: enemyDamage, type: 'damage-crit', isPlayerTarget: true }]);
+                
+                // Reducir cooldowns
+                setSkillCooldowns(prev => {
+                    const newCooldowns: Record<string, number> = {};
+                    for (const id in prev) {
+                        if (prev[id] > 1) {
+                            newCooldowns[id] = prev[id] - 1;
+                        }
+                    }
+                    return newCooldowns;
+                });
+
+                setIsPlayerTurn(true);
+            }, 1500);
+        }
+    }, [personaje, enemy, isPlayerTurn, winner, equipmentBonuses, notify, setPersonaje, skillCooldowns]);
+
+    if (isLoading || !personaje) {
+        return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
+    }
+
+    if (view === 'arena' && enemy) {
+        return (
+            <BattleArena 
+                personaje={{ ...personaje, statsDerivadas: recalculatedStats}}
+                enemy={enemy}
+                battleLog={battleLog}
+                damageEvents={damageEvents}
+                isPlayerTurn={isPlayerTurn}
+                winner={winner}
+                onPlayerAttack={handlePlayerAttack}
+                onUseItem={() => {}}
+                onFlee={handleFlee}
+                onRestartBattle={handleFlee}
+            />
+        )
+    }
+    
+    return (
+        <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
+            <div className="flex justify-between items-center">
+                <div className='flex items-center gap-4'>
+                    <Swords className="size-10 text-primary" />
+                    <div>
+                        <h1 className="text-3xl md:text-4xl font-bold text-glow-primary tracking-wider">Sala de Guerra</h1>
+                        <p className="text-lg text-muted-foreground">Prepara a tus campeones. La simulación espera tus órdenes.</p>
+                    </div>
+                </div>
+                 <Link href="/" passHref><Button variant="outline"><ArrowLeft className="mr-2"/> Volver a la Realidad</Button></Link>
+            </div>
+
+             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div className="lg:col-span-8">
+                     <HeroMannequinPanel {...{ 
+                        personaje: { ...personaje, statsDerivadas: recalculatedStats },
+                        equipmentBonuses,
+                        onClassChange: handleClassChange, 
+                        handleAttributeIncrease, 
+                        handleResetAttributes, 
+                        handleSaveBuild, 
+                        handleLoadBuild, 
+                        onEquipItem: handleEquipItem, 
+                        onUnequipItem: handleUnequipItem, 
+                        onCheatGiveSet: handleCheatGiveSet,
+                        onLearnSkill: handleLearnSkill,
+                        onUpgradeSkill: handleUpgradeSkill,
+                        onDowngradeSkill: handleDowngradeSkill,
+                        onEquipSkill: handleEquipSkill,
+                        onForgetSkill: handleForgetSkill,
+                        onUnequipSkill: handleUnequipSkill
+                     }} />
+                </div>
+
+                <div className="lg:col-span-4 flex flex-col gap-6">
+                    <AdversaryMannequinPanel onSelect={handleSelectAdversary} selectedAdversary={enemy} />
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10">
+                        <CardHeader className="text-center">
+                            <CardTitle className="text-2xl text-glow-primary">VS</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <Button className="w-full" onClick={handleStartBattle}>
+                                <Swords className="mr-2"/>Iniciar Simulación
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
+    );
+}
