@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Orquestador de Simulación 18.0: Reversión de Emergencia.
  * Se restaura la lógica anterior a la purga. El dashboard vuelve a ser el
