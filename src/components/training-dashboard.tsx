@@ -86,7 +86,9 @@ const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonu
         const total: any = {};
         for (const key in personaje.atributos) {
             const attrKey = key as keyof Personaje['atributos'];
-            total[attrKey] = (personaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
+            const baseValue = personaje.atributos[attrKey] || 0;
+            const bonusValue = bonuses[attrKey] || 0;
+            total[attrKey] = baseValue + bonusValue;
         }
         return total;
     }, [personaje.atributos, bonuses]);
@@ -157,7 +159,7 @@ const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonu
 };
 
 
-const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, totalAttributes, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => {
+const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => {
     const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map((item: any) => [item.id, item])).values());
     
     return (
@@ -254,6 +256,16 @@ export function TrainingDashboard() {
         if (!personaje) return null;
         return { ...personaje, statsDerivadas: recalculatedStats };
     }, [personaje, recalculatedStats]);
+
+    useEffect(() => {
+        if (personajeConStats) {
+            console.log("--- Espejo de la Verdad ---");
+            console.log("Personaje Completo:", personajeConStats);
+            console.log("Bonuses Calculados:", equipmentBonuses);
+            console.log("Atributos Totales:", totalAttributes);
+            console.log("--------------------------");
+        }
+    }, [personajeConStats, equipmentBonuses, totalAttributes]);
 
 
     const initializeMannequin = useCallback(() => {
@@ -646,7 +658,6 @@ export function TrainingDashboard() {
                      <HeroMannequinPanel {...{ 
                         personaje: personajeConStats,
                         equipmentBonuses,
-                        totalAttributes,
                         onClassChange: handleClassChange, 
                         handleAttributeIncrease, 
                         handleResetAttributes, 
