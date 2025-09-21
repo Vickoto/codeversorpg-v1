@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Orquestador de Simulación 18.0: Reversión de Emergencia.
  * Se restaura la lógica anterior a la purga. El dashboard vuelve a ser el
@@ -193,7 +192,7 @@ export function TrainingDashboard({ view: initialView = 'class-builder', activeZ
         });
     }, [updateCharacter, notify]);
     
-     const handleViewChange = useCallback((view: 'arena') => {
+    const onViewChange = useCallback((view: 'arena' | 'class-builder' | 'skill-academy') => {
         setCurrentView(view);
     }, []);
 
@@ -209,9 +208,11 @@ export function TrainingDashboard({ view: initialView = 'class-builder', activeZ
     const renderView = () => {
         switch(currentView) {
             case 'arena':
-                 return <AdvancedBattleArena personaje={personaje} onStartBattle={() => {}} onViewChange={setCurrentView} />;
+                 return <AdvancedBattleArena personaje={personaje} onStartBattle={() => {}} onViewChange={onViewChange} />;
+            case 'skill-academy':
+                return <SkillAcademy personaje={personaje} equipmentBonuses={equipmentBonuses} onClassChange={handleClassChange} onLearnSkill={()=>{}} onUpgradeSkill={()=>{}} onEquipSkill={()=>{}} onForgetSkill={()=>{}} onDowngradeSkill={()=>{}} onUnequipSkill={()=>{}} onViewChange={onViewChange}/>;
             default:
-                return <ClassBuilder personaje={personaje} onClassChange={handleClassChange} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} onViewChange={handleViewChange}/>;
+                return <ClassBuilder personaje={personaje} onClassChange={handleClassChange} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} onViewChange={onViewChange}/>;
         }
     }
 
