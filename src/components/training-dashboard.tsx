@@ -1,13 +1,13 @@
 /**
- * @fileOverview Orquestador de Simulación 4.0: El Crisol Unificado.
- * Este componente ahora presenta una única interfaz integrada para la construcción de clases y la preparación del combate.
+ * @fileOverview Orquestador de Simulación 5.0: El Crisol Unificado.
+ * Este componente ahora presenta una única interfaz integrada para la construcción de clases y la preparación del combate, restaurado a su estado funcional.
  */
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, Enemy, BattleLogEntry, Zone, AttributeBuildPreset } from '@/lib/types';
 import { useAuth } from './auth-provider';
-import { Loader2, Swords, UserCheck, BookOpen, PlusCircle, RotateCcw, Save, Download, Database, Bot, Shield, Sparkles, ArrowLeft, CheckCircle, XCircle } from 'lucide-react';
+import { Loader2, Swords, UserCheck, BookOpen, PlusCircle, RotateCcw, Save, Download, Database, Bot, Shield, ArrowLeft } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
 import { recalculateStats } from '@/lib/stats';
 import { Button } from './ui/button';
@@ -20,7 +20,7 @@ import { RANGER_SOUL } from '@/lib/data/test/personajes/ranger_soul';
 import { ASSASSIN_SOUL } from '@/lib/data/test/personajes/assassin_soul';
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
 import { PlayerStatusCard } from './player-status-card';
 import { ScrollArea } from './ui/scroll-area';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from './ui/tooltip';

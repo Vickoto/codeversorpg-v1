@@ -21,7 +21,7 @@ export default function FunctionalityTestPage() {
     return (
         // Envolvemos el dashboard en Suspense para manejar la carga de estado del cliente
         <Suspense fallback={<LoadingFallback />}>
-            <TrainingDashboard initialView="arena" />
+            <TrainingDashboard />
         </Suspense>
     );
 }
