@@ -29,7 +29,7 @@ import { ALL_MAGE_SKILLS } from '@/lib/data/skills/mage';
 import { ALL_PRIEST_SKILLS } from '@/lib/data/skills/priest';
 import { ALL_RANGER_SKILLS } from '@/lib/data/skills/ranger';
 import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
-import { ALL_CLASS_SETS } from '@/lib/data/items/equipment/sets';
+import { ALL_CLASS_SETS } from '@/lib/data/test/sets';
 
 
 import { Header } from './header';
