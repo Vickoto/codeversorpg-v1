@@ -370,8 +370,7 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
             <CardContent>
                 <ScrollArea className="h-48 pr-2">
                     <div className="grid grid-cols-2 gap-2">
-                         {slots.map((i) => {
-                            const passive = (personaje.habilidadesPasivasEquipadas || [])[i];
+                         {(personaje.habilidadesPasivasEquipadas || []).map((passive, i) => {
                             const skill = passive ? getSkillById(passive.habilidadId) : null;
                             return (
                                 <Dialog key={i}>
@@ -420,8 +419,7 @@ export function SkillAcademy({ personaje, equipmentBonuses, onClassChange, onLea
     
     return (
         <TooltipProvider>
-            <div className="w-full">
-                <div className="space-y-4">
+            <div className="w-full h-full flex flex-col gap-6">
                   <EquippedSkills personaje={personaje} onEquip={onEquipSkill} onUnequip={onUnequipSkill} />
                   <PassiveSkillsPanel personaje={personaje} />
                   <Spellbook 
@@ -432,10 +430,7 @@ export function SkillAcademy({ personaje, equipmentBonuses, onClassChange, onLea
                     onDowngrade={onDowngradeSkill}
                     onForget={onForgetSkill}
                   />
-                </div>
             </div>
         </TooltipProvider>
     );
 }
-
-    
