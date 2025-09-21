@@ -42,7 +42,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
         { key: 3 }, { key: 4 } // Ultimate slot
     ] as const;
 
-    const availableToEquip = personaje.habilidadesAprendidas.filter(ls => {
+    const availableToEquip = (personaje.habilidadesAprendidas || []).filter(ls => {
         const skillInfo = getSkillById(ls.habilidadId);
         if (!skillInfo) return false;
         const isEquipped = personaje.habilidadesEquipadas.some(equipped => equipped?.habilidadId === ls.habilidadId);
@@ -67,8 +67,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
                          <Tooltip>
                             <DropdownMenu>
                                 <TooltipTrigger asChild>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="outline" className="w-full h-auto p-2 rounded-md bg-background/50 flex justify-between items-center min-h-[50px]">
+                                    <Button variant="outline" className="w-full h-auto p-2 rounded-md bg-background/50 flex justify-between items-center min-h-[50px]">
                                         {habilidad ? (
                                                 <div className='flex-grow text-left'>
                                                     <p className='font-bold flex items-center gap-1'>{isUltimateSlot && <Diamond className="inline-block text-yellow-400 size-4"/>}{habilidad.nombre}</p>
