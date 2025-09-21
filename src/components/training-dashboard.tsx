@@ -455,7 +455,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                  player.inventario.consumibles.splice(itemIndex, 1);
             }
 
-            return { ...prev, playerSnapshot: player, battleLog: newLog };
+            return { ...prev, playerSnapshot: player, battleLog: newLog, isPlayerTurn: false };
         });
     }, []);
 

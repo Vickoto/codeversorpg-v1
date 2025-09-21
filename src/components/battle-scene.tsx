@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Image from 'next/image';
@@ -23,7 +24,6 @@ type CombatAction = {
 
 export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleSceneProps) {
     const [lastLogId, setLastLogId] = useState<string | null>(null);
-    const [lastAction, setLastAction] = useState<CombatAction | null>(null);
     const [combatActions, setCombatActions] = useState<{ id: string; target: 'player' | 'enemy'; type: string; amount: number; }[]>([]);
 
     const lastLogEntry = useMemo(() => {
@@ -40,7 +40,7 @@ export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleS
             if (message.includes(player.nombre.toLowerCase())) target = 'player';
             else if (message.includes(enemy.name.toLowerCase())) target = 'enemy';
 
-            if (!target) return;
+            if (!target && !message.includes('todos')) return;
             
             const damageMatch = message.match(/inflige (\d+)/);
             const healMatch = message.match(/recupera (\d+)|se cura (\d+)/);
@@ -48,10 +48,13 @@ export function BattleScene({ player, enemy, backgroundUrl, battleLog }: BattleS
             const id = crypto.randomUUID();
 
             if (damageMatch) {
-                setCombatActions(prev => [...prev, { id, target: target === 'player' ? 'enemy' : 'player', type: 'damage', amount: parseInt(damageMatch[1], 10) }]);
+                // If the target is the player, the enemy is the one doing the damage, and viceversa
+                const finalTarget = target === 'player' ? 'player' : 'enemy';
+                setCombatActions(prev => [...prev, { id, target: finalTarget, type: 'damage', amount: parseInt(damageMatch[1], 10) }]);
             } else if (healMatch) {
                 const amount = parseInt(healMatch[1] || healMatch[2], 10);
-                setCombatActions(prev => [...prev, { id, target, type: 'heal', amount }]);
+                const finalTarget = target || 'player'; // Default to player if target is null (e.g. "Todos los aliados se curan")
+                setCombatActions(prev => [...prev, { id, target: finalTarget, type: 'heal', amount }]);
             }
         }
     }, [lastLogEntry, lastLogId, player.nombre, enemy.name]);
