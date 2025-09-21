@@ -2,6 +2,7 @@
 
 'use client';
 
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Swords, BookOpen, UserCheck, PlusCircle, RotateCcw, Save, Download, Ghost, ArrowLeft, Check } from 'lucide-react';
 import { Button } from './ui/button';
@@ -20,6 +21,7 @@ import { BattleArena } from './battle-arena';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
+import { Input } from './ui/input';
 
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
@@ -28,11 +30,22 @@ const atributosCanónicos: (keyof Personaje['atributos'])[] = [
 
 function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild }: {
     personaje: Personaje;
-    onAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
+    onAttributeIncrease: (attr: keyof Personaje['atributos'], amount: number) => void;
     onResetAttributes: () => void;
     onSaveBuild: () => void;
     onLoadBuild: () => void;
 }) {
+    const [pointsToAdd, setPointsToAdd] = useState<Record<keyof Personaje['atributos'], number>>(
+      Object.fromEntries(atributosCanónicos.map(attr => [attr, 1])) as Record<keyof Personaje['atributos'], number>
+    );
+
+    const handlePointChange = (attr: keyof Personaje['atributos'], value: string) => {
+        const amount = parseInt(value, 10);
+        if (!isNaN(amount) && amount > 0) {
+            setPointsToAdd(prev => ({ ...prev, [attr]: amount }));
+        }
+    };
+    
     return (
         <Card className='bg-secondary/30 h-full'>
             <CardHeader>
@@ -70,11 +83,18 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
                             {attributeIcons[attr]}
                             {attr}
                         </span>
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2">
                             <span className="text-primary font-bold text-lg w-8 text-center">
                                 {personaje.atributos[attr] || 0}
                             </span>
-                            <Button size="icon" className="size-7" disabled={personaje.puntosDisponibles <= 0} onClick={() => onAttributeIncrease(attr)}>
+                             <Input 
+                                type="number" 
+                                min="1"
+                                value={pointsToAdd[attr]}
+                                onChange={(e) => handlePointChange(attr, e.target.value)}
+                                className="w-16 h-7 text-center"
+                            />
+                            <Button size="icon" className="size-7" disabled={personaje.puntosDisponibles < pointsToAdd[attr]} onClick={() => onAttributeIncrease(attr, pointsToAdd[attr])}>
                                 <PlusCircle className="size-4" />
                             </Button>
                         </div>
@@ -147,12 +167,12 @@ export function BattleSimulation({
     onClassChange: (codex: EquipmentItem) => void;
     onEnemySoulChange: (soulKey: string) => void;
     onLearnSkill: (skill: Habilidad, choiceLevel: number) => void;
-    onUpgradeSkill: (skillId: string) => void;
+    onUpgradeSkill: (skillId: string, amount: number) => void;
     onDowngradeSkill: (skillId: string) => void;
     onForgetSkill: (skillId: string, choiceLevel: number) => void;
     onEquipSkill: (skill: HabilidadAprendida, slot: number) => void;
     onUnequipSkill: (slotIndex: number) => void;
-    onAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
+    onAttributeIncrease: (attr: keyof Personaje['atributos'], amount: number) => void;
     onResetAttributes: () => void;
     onSaveBuild: () => void;
     onLoadBuild: () => void;

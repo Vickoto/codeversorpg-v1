@@ -174,16 +174,19 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         }
     }, [notify]);
 
-    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
+    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos'], amount: number) => {
         updateCharacter(p => {
-            if (p.puntosDisponibles <= 0) return p;
-            p.atributos[attr]++;
-            p.puntosDisponibles--;
+            if (p.puntosDisponibles < amount) {
+                notify({ variant: 'destructive', title: 'Puntos Insuficientes' });
+                return p;
+            }
+            p.atributos[attr] += amount;
+            p.puntosDisponibles -= amount;
             const { stats } = recalculateStats(p);
             p.statsDerivadas = stats;
             return p;
         });
-    }, [updateCharacter]);
+    }, [updateCharacter, notify]);
 
     const handleResetAttributes = useCallback(() => {
         updateCharacter(p => {
@@ -260,19 +263,31 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         });
     }, [updateCharacter, notify]);
 
-    const handleUpgradeSkill = useCallback((skillId: string) => {
+    const handleUpgradeSkill = useCallback((skillId: string, amount: number) => {
         updateCharacter(p => {
             const skillInfo = ALL_SKILLS_MAP[skillId];
             const learnedSkill = p.habilidadesAprendidas.find(s => s.habilidadId === skillId);
             if (!skillInfo || !learnedSkill) return p;
 
-            const cost = skillInfo.maestria.costeMejora[learnedSkill.nivelMaestria - 1] ?? Infinity;
+            let totalCost = 0;
+            let finalLevel = learnedSkill.nivelMaestria;
             const maxLevel = skillInfo.maestria.efectosPorNivel.valor?.length || 1;
 
-            if (learnedSkill.nivelMaestria >= maxLevel || p.job.puntosJob < cost) return p;
+            for (let i = 0; i < amount; i++) {
+                if (finalLevel >= maxLevel) break;
+                const costForNext = skillInfo.maestria.costeMejora[finalLevel - 1] ?? Infinity;
+                if (p.job.puntosJob < totalCost + costForNext) break;
+                totalCost += costForNext;
+                finalLevel++;
+            }
 
-            p.job.puntosJob -= cost;
-            learnedSkill.nivelMaestria++;
+            if (finalLevel === learnedSkill.nivelMaestria) {
+                notify({ variant: 'destructive', title: 'Mejora Fallida', description: 'Puntos de Job insuficientes o nivel máximo alcanzado.' });
+                return p;
+            }
+
+            p.job.puntosJob -= totalCost;
+            learnedSkill.nivelMaestria = finalLevel;
 
             if (skillInfo.tipo === 'Pasiva') {
                 const passiveEquipped = p.habilidadesPasivasEquipadas.find(s => s.habilidadId === skillId);
