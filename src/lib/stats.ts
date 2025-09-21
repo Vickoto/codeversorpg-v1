@@ -60,24 +60,29 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
         }
     }
     
-    // --- LÓGICA DE BONOS PASIVOS CORREGIDA ---
-    if (newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
-        for (const passive of newPersonaje.habilidadesPasivasEquipadas) {
-            if (!passive) continue;
+    // --- LÓGICA DE BONOS PASIVOS CORREGIDA (v3.0) ---
+    if (newPersonaje.habilidadesAprendidas && Array.isArray(newPersonaje.habilidadesAprendidas)) {
+        const passiveSkills = newPersonaje.habilidadesAprendidas.filter((learned: HabilidadAprendida) => {
+            const skillDef = ALL_SKILLS_MAP[learned.habilidadId];
+            return skillDef && skillDef.tipo === 'Pasiva';
+        });
+
+        for (const passive of passiveSkills) {
             const skillDef = ALL_SKILLS_MAP[passive.habilidadId];
             if (!skillDef || !skillDef.escalaCon || skillDef.escalaCon.length === 0) continue;
-            
+
             const masterIndex = passive.nivelMaestria - 1;
-            if(masterIndex < 0) continue;
+            if (masterIndex < 0) continue;
 
-            const skillValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
+            const skillValueRaw = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
+            const skillValue = typeof skillValueRaw === 'string' ? parseInt(skillValueRaw, 10) : skillValueRaw;
 
-            if (typeof skillValue !== 'number') continue;
-            
+            if (typeof skillValue !== 'number' || isNaN(skillValue)) continue;
+
             for (const escala of skillDef.escalaCon) {
                 const attrKey = escala.atributo as keyof EquipmentBonuses;
                 if (attrKey in bonuses) {
-                     (bonuses as any)[attrKey] += skillValue;
+                    (bonuses as any)[attrKey] += skillValue;
                 }
             }
         }
@@ -131,5 +136,5 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     newStatsDerivadas.resistenciaSueño = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.inteligencia * 0.2);
     newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAtributos.suerte * 0.5);
 
-    return { stats: newStatsDerivadas, bonuses, totalAttributes: totalAtributos };
+    return { stats: newStatsDerivadas, bonuses, totalAttributes };
 };
