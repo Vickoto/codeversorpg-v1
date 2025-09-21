@@ -209,6 +209,7 @@ export function TrainingDashboard() {
     const [damageEvents, setDamageEvents] = useState<any[]>([]);
     const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
     const [isPlayerTurn, setIsPlayerTurn] = useState(true);
+    const [skillCooldowns, setSkillCooldowns] = useState<Record<string, number>>({});
 
     const equipmentBonuses = useMemo(() => {
         if (!personaje) return {} as EquipmentBonuses;
@@ -513,9 +514,17 @@ export function TrainingDashboard() {
         let logMessage = '';
 
         if(skill && learnedSkill) {
+            if(skillCooldowns[skill.id] > 0) {
+                notify({variant: 'destructive', title: 'Habilidad no lista', description: `${skill.nombre} estará disponible en ${skillCooldowns[skill.id]} turnos.`});
+                return;
+            }
+
             const {min, max} = calculateSkillDamage(personaje, skill, learnedSkill, equipmentBonuses);
             damage = Math.floor(Math.random() * (max - min + 1)) + min;
             logMessage = `${personaje.nombre} usa ${skill.nombre} e inflige ${damage} de daño.`;
+            if (skill.tipo === 'Ultimate') {
+                setSkillCooldowns(prev => ({...prev, [skill.id]: skill.reutilizacionEnTurnos!}));
+            }
         } else {
             damage = Math.floor(Math.random() * (personaje.statsDerivadas.ataqueFisicoMax - personaje.statsDerivadas.ataqueFisicoMin + 1)) + personaje.statsDerivadas.ataqueFisicoMin;
             logMessage = `${personaje.nombre} ataca e inflige ${damage} de daño.`;
@@ -536,10 +545,22 @@ export function TrainingDashboard() {
                 setPersonaje(p => p ? ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpActual - enemyDamage } }) : p);
                 setBattleLog(prev => [{ id: crypto.randomUUID(), message: `${enemy.name} ataca e inflige ${enemyDamage} de daño.` }, ...prev]);
                 setDamageEvents(prev => [...prev, { id: crypto.randomUUID(), amount: enemyDamage, type: 'damage-crit', isPlayerTarget: true }]);
+                
+                // Reducir cooldowns
+                setSkillCooldowns(prev => {
+                    const newCooldowns: Record<string, number> = {};
+                    for (const id in prev) {
+                        if (prev[id] > 1) {
+                            newCooldowns[id] = prev[id] - 1;
+                        }
+                    }
+                    return newCooldowns;
+                });
+
                 setIsPlayerTurn(true);
             }, 1500);
         }
-    }, [personaje, enemy, isPlayerTurn, winner, equipmentBonuses, notify, setPersonaje]);
+    }, [personaje, enemy, isPlayerTurn, winner, equipmentBonuses, notify, setPersonaje, skillCooldowns]);
 
     if (isLoading || !personaje) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
