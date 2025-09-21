@@ -32,6 +32,12 @@ export const getCleanInitialPersonaje = (userId: string, displayName: string | n
       resistenciaParalisis: 0,
       resistenciaPetrificacion: 0,
       resistenciaSangrado: 0,
+      resistenciaQuemadura: 0,
+      resistenciaSilencio: 0,
+      resistenciaCeguera: 0,
+      resistenciaConfusion: 0,
+      resistenciaSueño: 0,
+      resistenciaMaldicion: 0,
   };
 
   // Prepara el inventario inicial asegurando copias profundas.
@@ -59,10 +65,13 @@ export const getCleanInitialPersonaje = (userId: string, displayName: string | n
       equipamiento: [], // Empieza vacío, el jugador reclama el equipo de novato.
       otro: [initialBunkerItem],
     },
-    habilidades: [],
+    habilidadesAprendidas: [],
+    habilidadesEquipadas: [],
+    habilidadesPasivasEquipadas: [],
     logros: [],
     buildsGuardadas: {},
     avatarUrl: 'https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/avatars/default-avatar.png',
+    battleSpriteUrl: '/sprites/player/novice_hero_sim.png',
     bannerUrl: 'https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/banners/default-banner.jpg',
     imageHint: 'pixel art character',
     haRecibidoEquipoNovato: false, // Inicia en false para que el jugador lo reclame.
