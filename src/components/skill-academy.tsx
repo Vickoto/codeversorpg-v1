@@ -84,7 +84,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
                                             )}
                                         </Button>
                                     </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
+                                    <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width]">
                                         {filteredAvailableToEquip.map(learnedSkill => {
                                             const skillInfo = getSkillById(learnedSkill.habilidadId);
                                             return (
