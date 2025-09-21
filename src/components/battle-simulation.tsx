@@ -5,11 +5,48 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Swords, BookOpen, Check } from 'lucide-react';
 import { ALL_TEST_CODEX } from '@/lib/data/test/codex_test';
 import { Button } from './ui/button';
-import { useState } from 'react';
-import type { EquipmentItem } from '@/lib/types';
+import { useState, useCallback } from 'react';
+import type { Personaje, EquipmentItem } from '@/lib/types';
+import { NOVICE_TEST_BLUEPRINT } from '@/lib/data/test/personajes/novice_test';
+import { WARRIOR_SOUL } from '@/lib/data/test/personajes/warrior_soul';
+import { MAGE_SOUL } from '@/lib/data/test/personajes/mage_soul';
+import { PRIEST_SOUL } from '@/lib/data/test/personajes/priest_soul';
+import { RANGER_SOUL } from '@/lib/data/test/personajes/ranger_soul';
+import { ASSASSIN_SOUL } from '@/lib/data/test/personajes/assassin_soul';
+import { CODEX_NOVATO_PRUEBA, CODEX_GUERRERO_PRUEBA, CODEX_MAGO_PRUEBA, CODEX_SACERDOTE_PRUEBA, CODEX_GUARDABOSQUES_PRUEBA, CODEX_ASESINO_PRUEBA } from '@/lib/data/test/codex_test';
+import { PlayerStatusCard } from './player-status-card';
+import { recalculateStats } from '@/lib/stats';
+import { useNotification } from '@/hooks/useNotification';
+
+
+const SOUL_MAP: Record<string, Partial<Personaje>> = {
+    [CODEX_NOVATO_PRUEBA.id]: NOVICE_TEST_BLUEPRINT,
+    [CODEX_MAGO_PRUEBA.id]: MAGE_SOUL,
+    [CODEX_GUERRERO_PRUEBA.id]: WARRIOR_SOUL,
+    [CODEX_SACERDOTE_PRUEBA.id]: PRIEST_SOUL,
+    [CODEX_GUARDABOSQUES_PRUEBA.id]: RANGER_SOUL,
+    [CODEX_ASESINO_PRUEBA.id]: ASSASSIN_SOUL,
+};
+
 
 export function BattleSimulation() {
-    const [selectedSoul, setSelectedSoul] = useState<EquipmentItem | null>(ALL_TEST_CODEX[0]);
+    const [personaje, setPersonaje] = useState<Personaje>(() => JSON.parse(JSON.stringify(NOVICE_TEST_BLUEPRINT)));
+    const { notify } = useNotification();
+
+    const handleSoulChange = useCallback((soulCodex: EquipmentItem) => {
+        const soulToPossess = SOUL_MAP[soulCodex.id];
+        if (!soulToPossess) return;
+
+        setPersonaje(p => {
+            let newCharacterBase = { ...p, ...soulToPossess, equipo: { ...p.equipo, codex: soulCodex } };
+            const { stats } = recalculateStats(newCharacterBase as Personaje);
+            newCharacterBase.statsDerivadas = stats;
+            newCharacterBase.statsDerivadas.hpActual = stats.hpMax;
+            notify({ title: `Alma Canalizada: ${newCharacterBase.clase}` });
+            return newCharacterBase as Personaje;
+        });
+
+    }, [notify]);
 
     return (
         <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -21,11 +58,22 @@ export function BattleSimulation() {
                             Arena de Simulación de Combate
                         </CardTitle>
                         <CardDescription className="text-lg">
-                            Un lienzo en blanco para forjar el sistema de batalla perfecto.
+                            Un crisol para probar la sinergia entre almas y acero.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="h-96 flex items-center justify-center border-2 border-dashed border-secondary m-6 rounded-lg">
-                        <p className="text-muted-foreground text-xl">Esperando instrucciones del Arquitecto...</p>
+                    <CardContent className="h-96 flex items-center justify-between p-6 gap-6">
+                        {/* Maniquí del Héroe */}
+                         <div className="w-1/3">
+                            <PlayerStatusCard personaje={personaje} />
+                         </div>
+
+                        <p className="text-muted-foreground text-4xl font-bold">VS</p>
+
+                        {/* Espacio para el Enemigo */}
+                        <div className="w-1/3 h-full flex items-center justify-center border-2 border-dashed border-destructive/50 rounded-lg">
+                             <p className="text-muted-foreground">Oponente...</p>
+                        </div>
+
                     </CardContent>
                 </Card>
             </div>
@@ -44,11 +92,11 @@ export function BattleSimulation() {
                         {ALL_TEST_CODEX.map(codex => (
                             <Button
                                 key={codex.id}
-                                variant={selectedSoul?.id === codex.id ? 'default' : 'outline'}
-                                onClick={() => setSelectedSoul(codex)}
+                                variant={personaje.equipo.codex?.id === codex.id ? 'default' : 'outline'}
+                                onClick={() => handleSoulChange(codex)}
                                 className="w-full justify-start text-left h-auto py-2"
                             >
-                                {selectedSoul?.id === codex.id && <Check className="mr-2" />}
+                                {personaje.equipo.codex?.id === codex.id && <Check className="mr-2" />}
                                 <div>
                                     <p className="font-bold">{codex.nombre.replace('(Prueba)', '').trim()}</p>
                                     <p className="text-xs text-muted-foreground">{codex.stats.info}</p>
