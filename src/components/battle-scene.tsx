@@ -23,7 +23,7 @@ export function BattleScene({ player, enemy, backgroundUrl }: BattleSceneProps) 
                 unoptimized
             />
             <div className="absolute inset-0 flex justify-between items-end p-8">
-                {/* Player Sprite */}
+                {/* Player Sprite (Left) */}
                 <motion.div
                     className="relative w-1/3 h-2/3"
                 >
@@ -36,7 +36,7 @@ export function BattleScene({ player, enemy, backgroundUrl }: BattleSceneProps) 
                     />
                 </motion.div>
 
-                {/* Enemy Sprite */}
+                {/* Enemy Sprite (Right) */}
                 <motion.div
                     className="relative w-1/3 h-2/3"
                 >
