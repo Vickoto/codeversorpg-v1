@@ -2,7 +2,7 @@
 'use client';
 
 import { Swords } from 'lucide-react';
-import type { Personaje, Enemy, BattleLogEntry, Zone } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, Zone, InventoryItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from 'lucide-react';
@@ -18,7 +18,7 @@ type BattleArenaProps = {
     battleLog: BattleLogEntry[];
     winner: 'player' | 'enemy' | null;
     onPlayerAttack: (skillId?: string) => void;
-    onUseItem: (itemId: string) => void;
+    onUseItem: (item: InventoryItem) => void;
     onFlee: () => void;
     onReturnToHub: () => void;
     onRestartBattle: () => void;

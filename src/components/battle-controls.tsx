@@ -49,7 +49,7 @@ type BattleControlsProps = {
     player: Personaje;
     enemy: Enemy | null;
     onAttack: (skillId?: string) => void;
-    onUseItem: (itemId: string) => void;
+    onUseItem: (item: InventoryItem) => void;
     onFlee: () => void;
     isPlayerTurn: boolean;
     battleLog: BattleLogEntry[];
@@ -123,7 +123,7 @@ export function BattleControls({ player, enemy, onAttack, onUseItem, onFlee, isP
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
                                 {consumableItems.map(item => (
-                                     <DropdownMenuItem key={item.id} onClick={() => onUseItem(item.id)}>
+                                     <DropdownMenuItem key={item.id} onClick={() => onUseItem(item)}>
                                         {item.nombre} (x{item.cantidad})
                                     </DropdownMenuItem>
                                 ))}

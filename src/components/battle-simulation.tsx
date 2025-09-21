@@ -4,9 +4,9 @@
 
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Swords, BookOpen, UserCheck, PlusCircle, RotateCcw, Save, Download, Ghost, ArrowLeft, Check } from 'lucide-react';
+import { Swords, BookOpen, UserCheck, PlusCircle, RotateCcw, Save, Download, Ghost, ArrowLeft, Check, Backpack } from 'lucide-react';
 import { Button } from './ui/button';
-import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, AttributeBuildPreset, EquipmentBonuses, Enemy, BattleLogEntry, Zone } from '@/lib/types';
+import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, AttributeBuildPreset, EquipmentBonuses, Enemy, BattleLogEntry, Zone, InventoryItem } from '@/lib/types';
 import { PlayerStatusCard } from './player-status-card';
 import { Separator } from './ui/separator';
 import { SkillAcademy } from './skill-academy';
@@ -22,6 +22,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
 import { Input } from './ui/input';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
@@ -192,7 +193,7 @@ export function BattleSimulation({
         isPlayerTurn: boolean;
     };
     onPlayerAttack: (skillId?: string) => void;
-    onUseItem: (itemId: string) => void;
+    onUseItem: (item: InventoryItem) => void;
     onFlee: () => void;
     onRestartBattle: () => void;
     onReturnToPreparation: () => void;

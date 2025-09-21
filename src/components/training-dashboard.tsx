@@ -9,7 +9,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, Enemy, BattleLogEntry, EquipmentBonuses, Zone } from '@/lib/types';
+import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, Enemy, BattleLogEntry, EquipmentBonuses, Zone, InventoryItem } from '@/lib/types';
 import { useAuth } from './auth-provider';
 import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
@@ -418,12 +418,47 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             return p;
         });
     }, [updateCharacter, notify]);
+    
+    const handleUseItem = useCallback((itemToUseId: string) => {
+        setBattleArenaState(prev => {
+            if (!prev.playerSnapshot) return prev;
+            
+            const player = { ...prev.playerSnapshot };
+            const itemIndex = player.inventario.consumibles.findIndex(i => i.id === itemToUseId);
+            if (itemIndex === -1) return prev;
+
+            const item = player.inventario.consumibles[itemIndex];
+            if(item.cantidad <= 0) return prev;
+
+            let effectApplied = false;
+            let logMessage = "";
+            
+            if (item.id.includes('hp-potion')) {
+                if (player.statsDerivadas.hpActual < player.statsDerivadas.hpMax) {
+                    const healAmount = 30;
+                    player.statsDerivadas.hpActual = Math.min(player.statsDerivadas.hpMax, player.statsDerivadas.hpActual + healAmount);
+                    logMessage = `${player.nombre} usa ${item.nombre} y recupera ${healAmount} HP.`;
+                    effectApplied = true;
+                } else {
+                    logMessage = `${player.nombre} intenta usar ${item.nombre}, pero su HP ya está al máximo.`;
+                }
+            }
+            
+            if (effectApplied) {
+                item.cantidad--;
+            }
+            
+            const newLog = [...prev.battleLog, { id: crypto.randomUUID(), message: logMessage }];
+
+            return { ...prev, playerSnapshot: player, battleLog: newLog };
+        });
+    }, []);
 
     const addBattleLog = useCallback((message: string) => {
         setBattleArenaState(prev => ({...prev, battleLog: [{ id: crypto.randomUUID(), message }, ...prev.battleLog]}));
     }, []);
     
-    const handlePlayerAttack = useCallback(() => {
+    const handlePlayerAttack = useCallback((skillId?: string) => {
         setBattleArenaState(prev => {
             if (!prev.playerSnapshot || !prev.enemySnapshot || !prev.isPlayerTurn || prev.winner) return prev;
     
@@ -503,6 +538,12 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
     const handleReturnToPreparation = useCallback(() => {
         setBattleArenaState(prev => ({ ...prev, isActive: false }));
     }, []);
+
+     const handleFlee = useCallback(() => {
+        addBattleLog(`${personaje?.nombre} ha huido de la batalla.`);
+        handleReturnToPreparation();
+        notify({ title: 'Retirada Táctica', description: 'Has huido del combate.'});
+    }, [personaje?.nombre, addBattleLog, handleReturnToPreparation, notify]);
     
     if (isLoading || !personaje) {
         return (
@@ -539,6 +580,8 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                     onStartBattle={handleStartBattle}
                     battleState={battleArenaState}
                     onPlayerAttack={handlePlayerAttack}
+                    onUseItem={handleUseItem}
+                    onFlee={handleFlee}
                     onRestartBattle={handleRestartBattle}
                     onReturnToPreparation={handleReturnToPreparation}
                 />
