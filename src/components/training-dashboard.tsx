@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 
-import { AttributeManager, CodexSelector, SavedBuildsViewer } from '@/components/class-builder';
+import { AttributeManager } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { BattleArena } from '@/components/battle-arena';
@@ -48,6 +48,7 @@ import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
 import { Input } from './ui/input';
+import { SavedBuildsViewer } from './class-builder';
 
 
 const SOULS: Record<string, Partial<Personaje>> = {
@@ -80,41 +81,61 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const DerivedStatsViewer = ({ stats, bonuses }: { stats: Personaje['statsDerivadas'], bonuses: EquipmentBonuses }) => {
+const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonuses: EquipmentBonuses }) => {
+    const totalAttributes = Object.keys(personaje.atributos).reduce((acc, key) => {
+        const attrKey = key as keyof Personaje['atributos'];
+        acc[attrKey] = (personaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
+        return acc;
+    }, {} as Record<keyof Personaje['atributos'], number>);
+
     const statItems = [
-        { label: 'Ataque Físico', value: `${stats.ataqueFisicoMin}-${stats.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
-        { label: 'Ataque Mágico', value: `${stats.ataqueMagicoMin}-${stats.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
-        { label: 'Defensa Física', value: stats.defensaFisica, tooltip: 'Reduce el daño físico recibido. Escala con Constitución.', icon: attributeIcons.constitucion },
-        { label: 'Defensa Mágica', value: stats.defensaMagica, tooltip: 'Reduce el daño mágico recibido. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
-        { label: 'Precisión', value: `${stats.precision}%`, tooltip: 'Probabilidad de acertar tus ataques. Escala con Destreza.', icon: attributeIcons.destreza },
-        { label: 'Evasión', value: `${stats.evasion}%`, tooltip: 'Probabilidad de esquivar ataques enemigos. Escala con Agilidad.', icon: attributeIcons.agilidad },
-        { label: 'Prob. Crítico', value: `${stats.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><Sparkles className="inline-block size-3" /></> },
-        { label: 'Daño Crítico', value: `${stats.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
+        { label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
+        { label: 'Ataque Mágico', value: `${personaje.statsDerivadas.ataqueMagicoMin}-${personaje.statsDerivadas.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
+        { label: 'Defensa Física', value: personaje.statsDerivadas.defensaFisica, tooltip: 'Reduce el daño físico recibido. Escala con Constitución.', icon: attributeIcons.constitucion },
+        { label: 'Defensa Mágica', value: personaje.statsDerivadas.defensaMagica, tooltip: 'Reduce el daño mágico recibido. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
+        { label: 'Precisión', value: `${personaje.statsDerivadas.precision}%`, tooltip: 'Probabilidad de acertar tus ataques. Escala con Destreza.', icon: attributeIcons.destreza },
+        { label: 'Evasión', value: `${personaje.statsDerivadas.evasion}%`, tooltip: 'Probabilidad de esquivar ataques enemigos. Escala con Agilidad.', icon: attributeIcons.agilidad },
+        { label: 'Prob. Crítico', value: `${personaje.statsDerivadas.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><Sparkles className="inline-block size-3" /></> },
+        { label: 'Daño Crítico', value: `${personaje.statsDerivadas.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
     ];
 
     return (
         <Card className='bg-secondary/30'>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><BarChart3 />Estadísticas Derivadas</CardTitle>
-                <CardDescription>El poder real de tu Maniquí en combate.</CardDescription>
+                <CardTitle className="flex items-center gap-2"><BarChart3 />Estadísticas</CardTitle>
+                <CardDescription>El poder real de tu Maniquí.</CardDescription>
             </CardHeader>
             <CardContent>
                 <TooltipProvider>
-                    <ScrollArea className="h-48 pr-2">
-                        <div className="space-y-2">
-                            {statItems.map(stat => (
-                                <div key={stat.label} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30">
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <span className="font-semibold flex items-center gap-2 cursor-help">
-                                                {stat.label} {stat.icon} <HelpCircle className="size-3 text-muted-foreground" />
-                                            </span>
-                                        </TooltipTrigger>
-                                        <TooltipContent><p>{stat.tooltip}</p></TooltipContent>
-                                    </Tooltip>
-                                    <span className="font-mono font-bold">{stat.value}</span>
-                                </div>
-                            ))}
+                    <ScrollArea className="h-[22rem] pr-2">
+                        <div className="space-y-4">
+                            <div>
+                                <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
+                                {Object.entries(totalAttributes).map(([key, value]) => (
+                                    <div key={key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                        <span className="font-semibold capitalize flex items-center gap-2">
+                                            {attributeIcons[key as keyof Personaje['atributos']]} {key}
+                                        </span>
+                                        <span className="font-mono font-bold">{value}</span>
+                                    </div>
+                                ))}
+                            </div>
+                             <div>
+                                <h4 className='font-bold text-lg mb-2 text-primary'>Estadísticas de Combate</h4>
+                                {statItems.map(stat => (
+                                    <div key={stat.label} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <span className="font-semibold flex items-center gap-2 cursor-help">
+                                                    {stat.label} {stat.icon} <HelpCircle className="size-3 text-muted-foreground" />
+                                                </span>
+                                            </TooltipTrigger>
+                                            <TooltipContent><p>{stat.tooltip}</p></TooltipContent>
+                                        </Tooltip>
+                                        <span className="font-mono font-bold">{stat.value}</span>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     </ScrollArea>
                 </TooltipProvider>
@@ -154,11 +175,11 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                 <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
                 <AccordionContent>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-                        <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
                         <div className="flex flex-col gap-6">
-                            <DerivedStatsViewer stats={personaje.statsDerivadas} bonuses={equipmentBonuses} />
+                            <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
                             <SavedBuildsViewer builds={personaje.buildsGuardadas} />
                         </div>
+                        <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} />
                     </div>
                 </AccordionContent>
             </AccordionItem>
@@ -244,8 +265,11 @@ export function TrainingDashboard() {
 
     useEffect(() => {
         if (personaje && !isLoading) {
-            const newPersonaje = { ...personaje, statsDerivadas: recalculatedStats };
-            sessionStorage.setItem('trainingMannequin', JSON.stringify(newPersonaje));
+             const newPersonaje = { ...personaje, statsDerivadas: recalculatedStats };
+             const currentSessionData = sessionStorage.getItem('trainingMannequin');
+             if(JSON.stringify(newPersonaje) !== currentSessionData) {
+                sessionStorage.setItem('trainingMannequin', JSON.stringify(newPersonaje));
+             }
         }
     }, [personaje, isLoading, recalculatedStats]);
     
@@ -272,20 +296,25 @@ export function TrainingDashboard() {
         });
     }, [notify, updatePersonajeState]);
     
-    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
+    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos'], amount: number) => {
         updatePersonajeState(p => {
-            if (p.puntosDisponibles <= 0) return p;
-            const newState = { ...p, puntosDisponibles: p.puntosDisponibles - 1, atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 } };
+            if (p.puntosDisponibles < amount) {
+                notify({ variant: 'destructive', title: 'Puntos Insuficientes' });
+                return p;
+            }
+            const newState = { ...p, puntosDisponibles: p.puntosDisponibles - amount, atributos: { ...p.atributos, [attr]: p.atributos[attr] + amount } };
             return newState;
         });
-    }, [updatePersonajeState]);
+    }, [updatePersonajeState, notify]);
 
     const handleResetAttributes = useCallback(() => {
         updatePersonajeState(p => {
             const soul = SOULS[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL;
             const baseAttributes = soul.atributos!;
-            const totalPoints = p.nivel - 1;
-            const newState = { ...p, atributos: baseAttributes, puntosDisponibles: totalPoints };
+            const totalPoints = (p.nivel - 1) * (p.clase === 'Novato' ? 2 : 1) ; // Lógica de puntos base
+            const currentPoints = Object.values(p.atributos).reduce((sum, val) => sum + val, 0) - Object.values(baseAttributes).reduce((sum, val) => sum + val, 0);
+            
+            const newState = { ...p, atributos: baseAttributes, puntosDisponibles: p.puntosDisponibles + currentPoints };
             notify({ title: 'Atributos Reseteados', description: 'Todos los puntos han sido devueltos.' });
             return newState;
         });
@@ -450,12 +479,12 @@ export function TrainingDashboard() {
     const handleEquipSkill = useCallback((skill: HabilidadAprendida, slot: number) => {
         updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
-            
+            // Desequipar la habilidad de cualquier otro slot si ya estaba equipada
             p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((s: HabilidadAprendida | null) => s?.habilidadId === skill.habilidadId ? null : s);
-            
+            // Equipar en el nuevo slot
             p_copy.habilidadesEquipadas[slot] = skill;
 
-            notify({ title: "Habilidad Equipada", description: `${ALL_SKILLS.find(s=>s.id === skill.habilidadId)?.nombre} equipada en la ranura ${slot + 1}.` });
+            notify({ title: "Habilidad Equipada", description: `${ALL_SKILLS.find(s=>s.id === skill.habilidadId)?.nombre} equipada.` });
             return p_copy;
         });
     }, [notify, updatePersonajeState]);

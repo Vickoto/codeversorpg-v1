@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Refactorización del Banco de Clases.
  * Este archivo ahora exporta los sub-componentes individuales para ser
@@ -7,6 +6,7 @@
 
 'use client';
 
+import { useState } from 'react';
 import type { Personaje, EquipmentItem, AttributeBuildPreset } from '@/lib/types';
 import { Button } from './ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
@@ -14,6 +14,7 @@ import { ScrollArea } from './ui/scroll-area';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from './ui/tooltip';
 import { Badge } from './ui/badge';
 import { BookOpen, PlusCircle, RotateCcw, Save, Download, Database } from 'lucide-react';
+import { Input } from './ui/input';
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
     'fuerza', 'agilidad', 'destreza', 'inteligencia', 'vitalidad', 'constitucion', 'suerte'
@@ -21,11 +22,32 @@ const atributosCanónicos: (keyof Personaje['atributos'])[] = [
 
 export const AttributeManager = ({ personaje, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild }: {
     personaje: Personaje;
-    onAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
+    onAttributeIncrease: (attr: keyof Personaje['atributos'], amount: number) => void;
     onResetAttributes: () => void;
     onSaveBuild: () => void;
     onLoadBuild: () => void;
 }) => {
+    const [points, setPoints] = useState<Record<keyof Personaje['atributos'], number>>({
+        fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, vitalidad: 0, constitucion: 0, suerte: 0
+    });
+
+    const handlePointChange = (attr: keyof Personaje['atributos'], value: string) => {
+        const numValue = parseInt(value, 10);
+        if (!isNaN(numValue) && numValue >= 0) {
+            setPoints(prev => ({ ...prev, [attr]: numValue }));
+        } else if (value === '') {
+            setPoints(prev => ({ ...prev, [attr]: 0 }));
+        }
+    };
+    
+    const handleAssign = (attr: keyof Personaje['atributos']) => {
+        const amount = points[attr];
+        if (amount > 0) {
+            onAttributeIncrease(attr, amount);
+            setPoints(prev => ({...prev, [attr]: 0}));
+        }
+    };
+
     return (
         <Card className='bg-secondary/30'>
             <CardHeader>
@@ -45,9 +67,18 @@ export const AttributeManager = ({ personaje, onAttributeIncrease, onResetAttrib
                 {atributosCanónicos.map((attr) => (
                     <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-background/50">
                         <span className="font-semibold capitalize">{attr}</span>
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2">
                             <span className="text-primary font-bold text-lg w-8 text-center">{personaje.atributos[attr] || 0}</span>
-                            <Button size="icon" className="size-7" disabled={personaje.puntosDisponibles <= 0} onClick={() => onAttributeIncrease(attr)}><PlusCircle className="size-4" /></Button>
+                             <Input 
+                                type="number" 
+                                value={points[attr] || ''}
+                                onChange={(e) => handlePointChange(attr, e.target.value)}
+                                className="w-16 h-8 text-center"
+                                placeholder='0'
+                                min="0"
+                                max={personaje.puntosDisponibles}
+                            />
+                            <Button size="sm" className="h-8" disabled={personaje.puntosDisponibles < (points[attr] || 0) || (points[attr] || 0) === 0} onClick={() => handleAssign(attr)}>Asignar</Button>
                         </div>
                     </div>
                 ))}
@@ -56,16 +87,6 @@ export const AttributeManager = ({ personaje, onAttributeIncrease, onResetAttrib
     );
 };
 
-export const CodexSelector = ({ personaje, onClassChange }: { personaje: Personaje; onClassChange: (codex: EquipmentItem) => void; }) => {
-    const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter(i => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map(item => [item.id, item])).values());
-    
-    return (
-        <Card className="bg-secondary/30">
-            <CardHeader><CardTitle className="flex items-center gap-2"><BookOpen/>Santuario de Almas</CardTitle><CardDescription>Elige un alma para poseer al Maniquí.</CardDescription></CardHeader>
-            <CardContent><ScrollArea className="h-48 pr-4"><div className="space-y-2">{allPlayerCodex.map(codex => (<Button key={codex.id} variant={personaje.equipo.codex?.id === codex.id ? 'default' : 'outline'} onClick={() => onClassChange(codex)} className="w-full">{codex.nombre.replace('(Prueba)', '').trim()}</Button>))}</div></ScrollArea></CardContent>
-        </Card>
-    );
-};
 
 export const SavedBuildsViewer = ({ builds }: { builds: { [claseId: string]: AttributeBuildPreset } }) => {
     const savedBuildsArray = Object.entries(builds || {});

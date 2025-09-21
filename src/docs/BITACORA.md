@@ -4,6 +4,34 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 27 de Septiembre de 2024
+
+**PROTOCOLO: La Restauración de la Lógica Fundamental**
+
+**Problema:**
+Tras la reconstrucción a una interfaz de "Acordeón", varias funcionalidades críticas del Crisol de Pruebas sufrieron una regresión catastrófica, volviendo la simulación inestable y frustrante:
+1.  **Parálisis de la Progresión:** La capacidad de asignar múltiples puntos de atributo a la vez, una funcionalidad clave para la agilidad en las pruebas, desapareció. La interfaz solo permitía incrementos de uno en uno.
+2.  **El Espejo Roto:** El panel de "Estadísticas Derivadas" estaba incompleto. Solo mostraba estadísticas de combate secundarias, omitiendo por completo los valores totales de los atributos primarios (Fuerza, Inteligencia, etc.), lo cual impedía un análisis completo de la build.
+3.  **El Arsenal Fantasma:** La funcionalidad para equipar habilidades estaba rota. Al seleccionar una habilidad aprendida para asignarla a una ranura, esta no aparecía, haciendo imposible configurar el arsenal de combate del Maniquí. La causa era una lógica defectuosa en `handleEquipSkill` que eliminaba todas las instancias de la habilidad en lugar de solo la del slot anterior.
+
+**Solución:**
+Se ejecutó una revisión y refactorización metódica de los componentes afectados para restaurar la funcionalidad perdida y corregir los errores lógicos.
+
+1.  **Restauración de la Asignación en Masa (`class-builder.tsx`):**
+    *   Se rediseñó por completo el componente `AttributeManager`. El simple botón `+` fue reemplazado por un campo de entrada numérico y un botón "Asignar" para cada atributo.
+    *   La función `handleAttributeIncrease` en `training-dashboard.tsx` fue reforjada para aceptar una cantidad variable, permitiendo de nuevo la asignación de múltiples puntos en una sola acción.
+
+2.  **Reconstrucción del `DerivedStatsViewer` (`training-dashboard.tsx`):**
+    *   El componente fue completamente reconstruido para mostrar la información en dos secciones claras: "Atributos Totales" (la suma de base + bonos) y "Estadísticas de Combate", proporcionando una visión completa y sin ambigüedades del poder del personaje.
+
+3.  **Reparación de la Lógica de Equipamiento (`training-dashboard.tsx`):**
+    *   Se depuró y corrigió la función `handleEquipSkill`. La nueva lógica asegura que al mover una habilidad a un nuevo slot, solo se libera el slot anterior del que provenía, manteniendo la habilidad visible y correctamente asignada.
+
+**Lección Aprendida:**
+Las refactorizaciones de UI, si no van acompañadas de una revisión exhaustiva de la lógica de estado subyacente, pueden introducir regresiones sutiles pero devastadoras. Un componente puede parecer funcional, pero si sus `props` y `callbacks` no están correctamente conectados al motor de estado, es una mera cáscara vacía. La solución es un enfoque holístico: cada cambio visual debe ser validado contra su correspondiente flujo de datos. **La integridad de la cadena de mando, desde la UI hasta el estado, es absoluta.**
+
+---
+
 **Fecha:** 26 de Septiembre de 2024
 
 **PROTOCOLO: El Crisol de la Arena Viviente**
