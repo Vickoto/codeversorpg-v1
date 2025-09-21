@@ -81,7 +81,7 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const DerivedStatsViewer = ({ stats }: { stats: Personaje['statsDerivadas'] }) => {
+const DerivedStatsViewer = ({ stats, bonuses }: { stats: Personaje['statsDerivadas'], bonuses: EquipmentBonuses }) => {
     const statItems = [
         { label: 'Ataque Físico', value: `${stats.ataqueFisicoMin}-${stats.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
         { label: 'Ataque Mágico', value: `${stats.ataqueMagicoMin}-${stats.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
@@ -157,7 +157,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                         <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
                         <div className="flex flex-col gap-6">
-                            <DerivedStatsViewer stats={personaje.statsDerivadas} />
+                            <DerivedStatsViewer stats={personaje.statsDerivadas} bonuses={equipmentBonuses} />
                             <SavedBuildsViewer builds={personaje.buildsGuardadas} />
                         </div>
                     </div>
@@ -245,9 +245,8 @@ export function TrainingDashboard() {
     useEffect(() => {
         if (personaje && !isLoading) {
             sessionStorage.setItem('trainingMannequin', JSON.stringify(personaje));
-             setPersonaje(p => p ? ({ ...p, statsDerivadas: recalculatedStats }) : null);
         }
-    }, [personaje, isLoading, recalculatedStats]);
+    }, [personaje, isLoading]);
 
     const handleClassChange = useCallback((codex: EquipmentItem) => {
         setPersonaje(p => {
@@ -260,6 +259,10 @@ export function TrainingDashboard() {
             let possessedMannequin = { ...mannequin, ...soulToPossess, inventario: p.inventario, buildsGuardadas };
             
             possessedMannequin.equipo.codex = codex;
+            
+            const { stats } = recalculateStats(possessedMannequin as Personaje);
+            possessedMannequin.statsDerivadas = stats;
+
 
             notify({ title: "Alma Cambiada", description: `El Maniquí ahora está poseído por: ${soulToPossess.clase}` });
             return possessedMannequin as Personaje;
@@ -270,6 +273,8 @@ export function TrainingDashboard() {
         setPersonaje(p => {
             if (!p || p.puntosDisponibles <= 0) return p;
             const newState = { ...p, puntosDisponibles: p.puntosDisponibles - 1, atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 } };
+            const { stats } = recalculateStats(newState);
+            newState.statsDerivadas = stats;
             return newState;
         });
     }, []);
@@ -281,6 +286,8 @@ export function TrainingDashboard() {
             const baseAttributes = soul.atributos!;
             const totalPoints = p.nivel - 1;
             const newState = { ...p, atributos: baseAttributes, puntosDisponibles: totalPoints };
+            const { stats } = recalculateStats(newState);
+            newState.statsDerivadas = stats;
             notify({ title: 'Atributos Reseteados', description: 'Todos los puntos han sido devueltos.' });
             return newState;
         });
@@ -304,6 +311,8 @@ export function TrainingDashboard() {
                 return p;
             }
             const newState = { ...p, atributos: savedBuild.puntos };
+            const { stats } = recalculateStats(newState);
+            newState.statsDerivadas = stats;
             notify({ title: "Build Cargada (Sim)", description: `Tus atributos han sido reasignados.` });
             return newState;
         });
@@ -327,6 +336,8 @@ export function TrainingDashboard() {
               if (p_copy.equipo.armaDosManos) { p_copy.inventario.equipamiento.push(p_copy.equipo.armaDosManos); p_copy.equipo.armaDosManos = null; }
             }
 
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
             notify({ title: 'Equipo Simulado', description: `${itemToEquip.nombre} equipado.` });
             return p_copy;
         });
@@ -340,6 +351,9 @@ export function TrainingDashboard() {
             let p_copy = JSON.parse(JSON.stringify(p));
             p_copy.equipo[slot] = null;
             p_copy.inventario.equipamiento.push(item);
+            
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
             notify({ title: 'Equipo Desequipado', description: `${item.nombre} devuelto a la bolsa.` });
             return p_copy;
         });
@@ -365,6 +379,8 @@ export function TrainingDashboard() {
             }
             
             p_copy.habilidadesAprendidas.push({ habilidadId: skill.id, nivelMaestria: 1 });
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
             notify({ title: "Habilidad Aprendida", description: `Has aprendido: ${skill.nombre}`});
             return p_copy;
         });
@@ -400,6 +416,8 @@ export function TrainingDashboard() {
             skillInState.nivelMaestria = finalLevel;
             p_copy.job.puntosJob -= totalCost;
             
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
             notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es nivel ${finalLevel}.` });
             return p_copy;
         });
@@ -419,6 +437,8 @@ export function TrainingDashboard() {
             skillInState.nivelMaestria--;
             p_copy.job.puntosJob += refundCost;
 
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
             notify({ title: "Habilidad Degradada", description: `Has recuperado ${refundCost} PJ de ${skillDef.nombre}.` });
             return p_copy;
         });
@@ -444,6 +464,8 @@ export function TrainingDashboard() {
             p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
             p_copy.job.puntosJob += totalRefund;
             
+            const { stats } = recalculateStats(p_copy);
+            p_copy.statsDerivadas = stats;
             notify({ title: "Habilidad Olvidada", description: `Has olvidado ${skillDef?.nombre} y recuperado ${totalRefund} PJ.` });
             return p_copy;
         });
@@ -569,7 +591,7 @@ export function TrainingDashboard() {
     if (view === 'arena' && enemy) {
         return (
             <BattleArena 
-                personaje={personaje}
+                personaje={{ ...personaje, statsDerivadas: recalculatedStats}}
                 enemy={enemy}
                 battleLog={battleLog}
                 damageEvents={damageEvents}
@@ -599,13 +621,13 @@ export function TrainingDashboard() {
              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div className="lg:col-span-8">
                      <HeroMannequinPanel {...{ 
-                        personaje, 
+                        personaje: { ...personaje, statsDerivadas: recalculatedStats },
+                        equipmentBonuses,
                         onClassChange: handleClassChange, 
                         handleAttributeIncrease, 
                         handleResetAttributes, 
                         handleSaveBuild, 
                         handleLoadBuild, 
-                        equipmentBonuses, 
                         onEquipItem: handleEquipItem, 
                         onUnequipItem: handleUnequipItem, 
                         onCheatGiveSet: handleCheatGiveSet,
