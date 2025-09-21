@@ -28,15 +28,16 @@ import { ALL_PRIEST_SKILLS, PRIEST_SKILL_CHOICES } from '@/lib/data/skills/pries
 import { ALL_RANGER_SKILLS, RANGER_SKILL_CHOICES } from '@/lib/data/skills/ranger';
 import { ALL_ASSASSIN_SKILLS, ASSASSIN_SKILL_CHOICES } from '@/lib/data/skills/assassin';
 
+const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS];
+const ALL_SKILLS_MAP = ALL_SKILLS.reduce((acc, s) => ({...acc, [s.id]: s}), {});
+
+
 const EquippedSkills = ({ personaje, onEquip, onUnequip }: { 
     personaje: Personaje; 
     onEquip: (skill: HabilidadAprendida, slot: number) => void;
     onUnequip: (slot: number) => void;
 }) => {
-    const getSkillById = (id: string) => {
-        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS];
-        return allSkills.find(s => s.id === id);
-    };
+    const getSkillById = (id: string) => (ALL_SKILLS_MAP as any)[id];
 
     const slots = [
         { key: 0 }, { key: 1 }, { key: 2 },
@@ -161,7 +162,7 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
     const learnedSkillIds = new Set((personaje.habilidadesAprendidas || []).map(h => h.habilidadId));
 
     return (
-        <Card className="bg-secondary/30 h-full flex flex-col">
+        <Card className="bg-secondary/30 h-full flex-grow min-h-0 flex flex-col">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><BookOpen />Libro de Hechizos de: {personaje.clase}</CardTitle>
                  <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2'>
@@ -347,10 +348,10 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
 )};
 
 const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
-    const getSkillById = (id: string) => {
-        const allSkills = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS];
-        return allSkills.find(s => s.id === id);
-    };
+    const passiveSkills = (personaje.habilidadesAprendidas || []).filter(learnedSkill => {
+        const skillDef = (ALL_SKILLS_MAP as any)[learnedSkill.habilidadId];
+        return skillDef && skillDef.tipo === 'Pasiva';
+    });
 
     return (
         <Card className="bg-secondary/30">
@@ -361,8 +362,9 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
             <CardContent>
                 <ScrollArea className="h-full max-h-48 pr-2">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                         {(personaje.habilidadesPasivasEquipadas || []).map((passive, i) => {
-                            const skill = passive ? getSkillById(passive.habilidadId) : null;
+                         {passiveSkills.length > 0 ? passiveSkills.map((passive, i) => {
+                            const skill = (ALL_SKILLS_MAP as any)[passive.habilidadId];
+                            if (!skill) return null;
                             return (
                                 <Dialog key={i}>
                                     <DialogTrigger asChild>
@@ -370,7 +372,7 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
                                             {skill ? (
                                                 <div>
                                                     <p className="font-bold text-sm">{skill.nombre}</p>
-                                                    <p className="text-xs text-muted-foreground">Nivel {passive?.nivelMaestria}</p>
+                                                    <p className="text-xs text-muted-foreground">Nivel {passive.nivelMaestria}</p>
                                                 </div>
                                             ) : (
                                                 <p className="text-xs text-muted-foreground">Ranura pasiva vacía</p>
@@ -387,7 +389,7 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
                                     )}
                                 </Dialog>
                             )
-                         })}
+                         }) : <p className="text-sm text-muted-foreground col-span-2 text-center p-8">No has aprendido ninguna habilidad pasiva.</p>}
                     </div>
                 </ScrollArea>
             </CardContent>
