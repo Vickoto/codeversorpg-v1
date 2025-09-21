@@ -38,6 +38,10 @@ const descriptions: Record<string, { title: string, description: string }> = {
     dañoCritico: { title: 'Daño Crítico', description: 'El multiplicador de daño aplicado en un golpe crítico. Calculado a partir de tu Destreza.' },
     velocidadAtaque: { title: 'Velocidad de Ataque', description: 'Afecta la frecuencia de tus ataques en combate. Calculado a partir de tu Agilidad.' },
     pasos: { title: 'Pasos', description: 'Determina la distancia de movimiento en el mapa del mundo. Calculado: 1 + piso(Agilidad Total / 15).' },
+    resistenciaVeneno: { title: 'Resistencia al Veneno', description: 'Probabilidad de resistir el efecto Veneno. Aumenta con Constitución y Suerte.' },
+    resistenciaParalisis: { title: 'Resistencia a la Parálisis', description: 'Probabilidad de resistir el efecto Parálisis/Stun. Aumenta con Fuerza y Suerte.' },
+    resistenciaPetrificacion: { title: 'Resistencia a la Petrificación', description: 'Probabilidad de resistir el efecto Petrificación. Aumenta con Inteligencia y Suerte.' },
+    resistenciaSangrado: { title: 'Resistencia al Sangrado', description: 'Probabilidad de resistir el efecto Sangrado. Aumenta con Vitalidad y Suerte.' },
 };
 
 
@@ -157,6 +161,39 @@ export function CharacterStatusModal({ personaje, equipmentBonuses }: { personaj
                                         <TooltipContent><p className="font-bold text-base">{descriptions.pasos.title}</p><p>{descriptions.pasos.description}</p></TooltipContent>
                                     </Tooltip>
                                     <span className="font-mono font-bold">{personaje.statsDerivadas.pasos}</span>
+                                </div>
+                            </div>
+                            
+                            {/* Resistencias a Estados Alterados */}
+                            <div className="space-y-1">
+                                <h3 className="font-bold text-lg text-primary border-b border-primary/50 pb-1 mb-2">Resistencias</h3>
+                                 <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Resistencia al Veneno <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.resistenciaVeneno.title}</p><p>{descriptions.resistenciaVeneno.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.resistenciaVeneno}%</span>
+                                </div>
+                                 <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Resistencia a Parálisis <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.resistenciaParalisis.title}</p><p>{descriptions.resistenciaParalisis.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.resistenciaParalisis}%</span>
+                                </div>
+                                 <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Resistencia a Petrificación <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.resistenciaPetrificacion.title}</p><p>{descriptions.resistenciaPetrificacion.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.resistenciaPetrificacion}%</span>
+                                </div>
+                                 <div className="flex justify-between text-xs">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild><span className='font-semibold flex items-center gap-1 cursor-help'>Resistencia al Sangrado <HelpCircle className="size-3 text-muted-foreground" /></span></TooltipTrigger>
+                                        <TooltipContent><p className="font-bold text-base">{descriptions.resistenciaSangrado.title}</p><p>{descriptions.resistenciaSangrado.description}</p></TooltipContent>
+                                    </Tooltip>
+                                    <span className="font-mono font-bold">{personaje.statsDerivadas.resistenciaSangrado}%</span>
                                 </div>
                             </div>
                         </div>

@@ -116,5 +116,11 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     newStatsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
     newStatsDerivadas.pasos = 1 + Math.floor(totalAtributos.agilidad / 15);
 
+    // Cálculo de nuevas resistencias
+    newStatsDerivadas.resistenciaVeneno = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
+    newStatsDerivadas.resistenciaParalisis = Math.floor(totalAtributos.fuerza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
+    newStatsDerivadas.resistenciaPetrificacion = Math.floor(totalAtributos.inteligencia * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
+    newStatsDerivadas.resistenciaSangrado = Math.floor(totalAtributos.vitalidad * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
+
     return { stats: newStatsDerivadas, bonuses };
 };

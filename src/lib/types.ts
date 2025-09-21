@@ -182,6 +182,10 @@ export type Personaje = {
     probCritico: number;
     dañoCritico: number; // Porcentaje, ej: 150
     pasos: number;
+    resistenciaVeneno: number;
+    resistenciaParalisis: number;
+    resistenciaPetrificacion: number;
+    resistenciaSangrado: number;
   };
   equipo: {
     cabeza: EquipmentItem | null;

@@ -28,6 +28,10 @@ export const getCleanInitialPersonaje = (userId: string, displayName: string | n
       probCritico: 5 + Math.floor(baseStats.destreza * 0.3),
       dañoCritico: 150,
       pasos: 1,
+      resistenciaVeneno: 0,
+      resistenciaParalisis: 0,
+      resistenciaPetrificacion: 0,
+      resistenciaSangrado: 0,
   };
 
   // Prepara el inventario inicial asegurando copias profundas.
