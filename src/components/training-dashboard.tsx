@@ -31,6 +31,9 @@ import { ALL_RANGER_SKILLS } from '@/lib/data/skills/ranger';
 import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
 import { ALL_CLASS_SETS } from '@/lib/data/test/sets';
 
+import { MONSTER_MANNEQUIN } from '@/lib/data/monsters/test/monster_mannequin';
+import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
+import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
@@ -49,10 +52,18 @@ const SOUL_MAP: Record<string, Partial<Personaje>> = {
     [CODEX_ASESINO_PRUEBA.id]: ASSASSIN_SOUL,
 };
 
-const ALL_SKILLS_MAP = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS].reduce((acc, skill) => {
+const ALL_SKILLS_MAP: Record<string, Habilidad> = [
+    ...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, 
+    ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS
+].reduce((acc, skill) => {
     acc[skill.id] = skill;
     return acc;
 }, {} as Record<string, Habilidad>);
+
+const ENEMY_SOUL_MAP: Record<string, Enemy> = {
+    'goblin': GOBLIN_DUMMY,
+    'dragon': INFERNAL_DRAGON_DUMMY,
+};
 
 
 type View = 'class-builder' | 'skill-academy' | 'arena' | 'battle' | 'battle-simulation';
@@ -69,7 +80,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
-    const [activeEnemy, setActiveEnemy] = useState<Enemy | null>(null);
+    const [activeEnemy, setActiveEnemy] = useState<Enemy | null>(MONSTER_MANNEQUIN);
     const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
     const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
     const [isPlayerTurn, setIsPlayerTurn] = useState(true);
@@ -137,6 +148,14 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
             return newCharacterBase as Personaje;
         });
     }, [updateCharacter, notify]);
+
+    const handleEnemySoulChange = useCallback((soulKey: string) => {
+        const enemySoul = ENEMY_SOUL_MAP[soulKey];
+        if (enemySoul) {
+            setActiveEnemy({ ...enemySoul });
+            notify({ title: `Adversario Invocado: ${enemySoul.name}` });
+        }
+    }, [notify]);
 
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
         updateCharacter(p => {
@@ -421,8 +440,10 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
             case 'battle-simulation':
                 return <BattleSimulation 
                             personaje={personaje}
+                            activeEnemy={activeEnemy}
                             equipmentBonuses={equipmentBonuses}
                             onClassChange={handleClassChange}
+                            onEnemySoulChange={handleEnemySoulChange}
                             onLearnSkill={handleLearnSkill}
                             onUpgradeSkill={handleUpgradeSkill}
                             onDowngradeSkill={handleDowngradeSkill}

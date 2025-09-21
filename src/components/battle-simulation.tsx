@@ -3,13 +3,14 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Swords, BookOpen, Check, UserCheck, PlusCircle, RotateCcw, Save, Download, BarChart3, Gift } from 'lucide-react';
+import { Swords, BookOpen, Check, UserCheck, PlusCircle, RotateCcw, Save, Download, BarChart3, Gift, Ghost } from 'lucide-react';
 import { Button } from './ui/button';
-import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, AttributeBuildPreset, EquipmentBonuses } from '@/lib/types';
+import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, AttributeBuildPreset, EquipmentBonuses, Enemy } from '@/lib/types';
 import { PlayerStatusCard } from './player-status-card';
 import { Separator } from './ui/separator';
 import { SkillAcademy } from './skill-academy';
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './ui/tooltip';
+import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
 import Image from 'next/image';
 import { Progress } from './ui/progress';
@@ -83,7 +84,9 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
 }
 
 
-function EnemyStatusCard({ enemy }: { enemy: typeof INFERNAL_DRAGON_DUMMY }) {
+function EnemyStatusCard({ enemy }: { enemy: Enemy | null }) {
+    if (!enemy) return null;
+
     const hpPercentage = (enemy.hp / enemy.maxHp) * 100;
     return (
          <Card className="bg-secondary/30 h-full flex flex-col justify-center">
@@ -112,9 +115,11 @@ function EnemyStatusCard({ enemy }: { enemy: typeof INFERNAL_DRAGON_DUMMY }) {
 }
 
 export function BattleSimulation({ 
-    personaje, 
+    personaje,
+    activeEnemy,
     equipmentBonuses,
     onClassChange, 
+    onEnemySoulChange,
     onLearnSkill, 
     onUpgradeSkill, 
     onDowngradeSkill, 
@@ -130,8 +135,10 @@ export function BattleSimulation({
     onCheatGiveSet,
 }: { 
     personaje: Personaje;
+    activeEnemy: Enemy | null;
     equipmentBonuses: EquipmentBonuses;
     onClassChange: (codex: EquipmentItem) => void;
+    onEnemySoulChange: (soulKey: string) => void;
     onLearnSkill: (skill: Habilidad, choiceLevel: number) => void;
     onUpgradeSkill: (skillId: string) => void;
     onDowngradeSkill: (skillId: string) => void;
@@ -178,7 +185,7 @@ export function BattleSimulation({
                             <p className="text-muted-foreground text-4xl font-bold">VS</p>
 
                             <div className="w-1/3">
-                                <EnemyStatusCard enemy={INFERNAL_DRAGON_DUMMY} />
+                                <EnemyStatusCard enemy={activeEnemy} />
                             </div>
 
                         </CardContent>
@@ -187,9 +194,9 @@ export function BattleSimulation({
                 <div className="lg:col-span-4 space-y-6">
                     <Card className="bg-black/30 backdrop-blur-sm border-white/10">
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><BookOpen className="text-primary" />Santuario de Almas</CardTitle>
+                            <CardTitle className="flex items-center gap-2"><BookOpen className="text-primary" />Santuario de Almas (Héroe)</CardTitle>
                             <CardDescription>
-                                Selecciona el alma que poseerá al Maniquí en esta simulación.
+                                Selecciona el alma que poseerá al Maniquí del Héroe.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid grid-cols-2 gap-2">
@@ -207,6 +214,18 @@ export function BattleSimulation({
                                     </div>
                                 </Button>
                             ))}
+                        </CardContent>
+                    </Card>
+                    <Card className="bg-black/30 backdrop-blur-sm border-white/10">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Ghost className="text-destructive" />Bolsa de Almas (Monstruo)</CardTitle>
+                            <CardDescription>
+                                Invoca un adversario para la simulación.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="grid grid-cols-2 gap-2">
+                            <Button variant={activeEnemy?.id === GOBLIN_DUMMY.id ? 'destructive' : 'outline'} onClick={() => onEnemySoulChange('goblin')}>Goblin</Button>
+                            <Button variant={activeEnemy?.id === INFERNAL_DRAGON_DUMMY.id ? 'destructive' : 'outline'} onClick={() => onEnemySoulChange('dragon')}>Dragón</Button>
                         </CardContent>
                     </Card>
                 </div>
