@@ -5,16 +5,14 @@
 
 import type { Personaje, Habilidad, HabilidadAprendida, EquipmentBonuses } from './types';
 
-const PHYSICAL_MODIFIER = 0.5;
-const MAGICAL_MODIFIER = 0.5;
 
 /**
- * Calcula el daño final de una habilidad basándose en los atributos del personaje.
+ * Calcula el daño o poder final de una habilidad basándose en los atributos del personaje.
  * @param personaje El objeto del personaje que usa la habilidad.
  * @param habilidad La definición de la habilidad.
  * @param learnedInfo La información de la habilidad aprendida (nivel de maestría).
  * @param equipmentBonuses Las bonificaciones de atributos provenientes del equipo.
- * @returns Un objeto con el daño mínimo y máximo.
+ * @returns Un objeto con el daño/poder mínimo y máximo.
  */
 export const calculateSkillDamage = (
     personaje: Personaje,
@@ -35,12 +33,22 @@ export const calculateSkillDamage = (
 
     let attributeBonus = 0;
 
-    if (habilidad.tipo === 'Daño Físico') {
-        const totalStrength = personaje.atributos.fuerza + (equipmentBonuses?.fuerza || 0);
-        attributeBonus = Math.floor(totalStrength * PHYSICAL_MODIFIER);
-    } else if (habilidad.tipo === 'Daño Mágico') {
-        const totalIntelligence = personaje.atributos.inteligencia + (equipmentBonuses?.inteligencia || 0);
-        attributeBonus = Math.floor(totalIntelligence * MAGICAL_MODIFIER);
+    // Nuevo motor de escalado dinámico
+    if (habilidad.escalaCon) {
+        habilidad.escalaCon.forEach(escala => {
+            const { atributo, modificador } = escala;
+            let totalAtributo = 0;
+            
+            if (atributo in personaje.atributos) {
+                const attrKey = atributo as keyof Personaje['atributos'];
+                totalAtributo = (personaje.atributos[attrKey] || 0) + (equipmentBonuses?.[attrKey] || 0);
+            } else if (atributo in personaje.statsDerivadas) {
+                const attrKey = atributo as keyof Personaje['statsDerivadas'];
+                totalAtributo = personaje.statsDerivadas[attrKey] as number || 0;
+            }
+
+            attributeBonus += Math.floor(totalAtributo * modificador);
+        });
     }
 
     const finalDamage = baseDamage + attributeBonus;

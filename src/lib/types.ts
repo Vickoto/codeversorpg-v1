@@ -20,6 +20,10 @@ export type Habilidad = {
     costeMana?: number;
     tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff' | 'Ultimate' | 'Pasiva';
     valor?: number; // e.g., cantidad de daño, porcentaje de buff, cantidad de curación
+    escalaCon?: {
+        atributo: keyof Personaje['atributos'] | 'hpMax' | 'hpActual';
+        modificador: number;
+    }[];
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
     clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
     reutilizacionEnTurnos?: number; // Cooldown for Ultimates
