@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Orquestador de Simulación 4.0: El Crisol Unificado.
  * Este componente ahora presenta una única interfaz integrada para la construcción de clases y la preparación del combate.
@@ -257,4 +256,3 @@ export function TrainingDashboard() {
         </div>
     );
 }
-
