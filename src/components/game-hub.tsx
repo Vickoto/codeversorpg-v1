@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { BookHeart, ShoppingCart, HelpCircle, UserCheck, Swords, Star, Bot } from 'lucide-react';
+import { BookHeart, ShoppingCart, HelpCircle, UserCheck, Swords, Star, Bot, TestTube2 } from 'lucide-react';
 import { Button } from './ui/button';
 
 export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
@@ -21,10 +21,10 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
             description: 'Explora y mejora el árbol de habilidades completo de cada clase.'
         },
         {
-            href: '/training/battle',
-            icon: <Swords className="size-16 text-primary mb-4" />,
-            title: 'Arena de Combate (Sim)',
-            description: 'Pon a prueba tus builds y habilidades contra enemigos de simulación.'
+            href: '/training/functionality-test',
+            icon: <TestTube2 className="size-16 text-primary mb-4" />,
+            title: 'Prueba de Funcionalidad',
+            description: 'Un universo aislado para reconstruir y validar las mecánicas de combate.'
         },
     ];
 
