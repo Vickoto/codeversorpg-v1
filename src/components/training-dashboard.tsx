@@ -214,8 +214,9 @@ export function TrainingDashboard() {
     const [skillCooldowns, setSkillCooldowns] = useState<Record<string, number>>({});
 
     const { stats: recalculatedStats, bonuses: equipmentBonuses } = useMemo(() => {
-        if (!personaje) return { stats: {}, bonuses: {} } as any;
-        return recalculateStats(personaje);
+        if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {} };
+        const updatedPersonaje = { ...personaje, statsDerivadas: { ...personaje.statsDerivadas } };
+        return recalculateStats(updatedPersonaje);
     }, [personaje]);
 
     const initializeMannequin = useCallback(() => {
@@ -247,10 +248,19 @@ export function TrainingDashboard() {
             sessionStorage.setItem('trainingMannequin', JSON.stringify(personaje));
         }
     }, [personaje, isLoading]);
+    
+    const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
+        setPersonaje(prev => {
+            if (!prev) return null;
+            const newState = updater(prev);
+            const { stats } = recalculateStats(newState);
+            newState.statsDerivadas = stats;
+            return newState;
+        })
+    }, []);
 
     const handleClassChange = useCallback((codex: EquipmentItem) => {
-        setPersonaje(p => {
-            if (!p) return null;
+        updatePersonajeState(p => {
             const soulToPossess = SOULS[codex.id];
             if (!soulToPossess) return p;
             
@@ -260,67 +270,54 @@ export function TrainingDashboard() {
             
             possessedMannequin.equipo.codex = codex;
             
-            const { stats } = recalculateStats(possessedMannequin as Personaje);
-            possessedMannequin.statsDerivadas = stats;
-
-
             notify({ title: "Alma Cambiada", description: `El Maniquí ahora está poseído por: ${soulToPossess.clase}` });
             return possessedMannequin as Personaje;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
     
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
-        setPersonaje(p => {
-            if (!p || p.puntosDisponibles <= 0) return p;
+        updatePersonajeState(p => {
+            if (p.puntosDisponibles <= 0) return p;
             const newState = { ...p, puntosDisponibles: p.puntosDisponibles - 1, atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 } };
-            const { stats } = recalculateStats(newState);
-            newState.statsDerivadas = stats;
             return newState;
         });
-    }, []);
+    }, [updatePersonajeState]);
 
     const handleResetAttributes = useCallback(() => {
-        setPersonaje(p => {
-            if (!p) return null;
+        updatePersonajeState(p => {
             const soul = SOULS[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL;
             const baseAttributes = soul.atributos!;
             const totalPoints = p.nivel - 1;
             const newState = { ...p, atributos: baseAttributes, puntosDisponibles: totalPoints };
-            const { stats } = recalculateStats(newState);
-            newState.statsDerivadas = stats;
             notify({ title: 'Atributos Reseteados', description: 'Todos los puntos han sido devueltos.' });
             return newState;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
     
     const handleSaveBuild = useCallback(() => {
-         setPersonaje(p => {
-            if (!p) return null;
+         updatePersonajeState(p => {
             const currentBuild: AttributeBuildPreset = { nombre: `${p.clase} - Build`, puntos: p.atributos };
             notify({ title: "Build Guardada (Sim)", description: `Tu distribución para ${p.clase} ha sido memorizada.` });
             return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase]: currentBuild } };
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
 
     const handleLoadBuild = useCallback(() => {
-       setPersonaje(p => {
-            if (!p || !p.buildsGuardadas) return p;
+       updatePersonajeState(p => {
+            if (!p.buildsGuardadas) return p;
             const savedBuild = p.buildsGuardadas[p.clase];
             if (!savedBuild) {
                 notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build para la clase ${p.clase}.` });
                 return p;
             }
             const newState = { ...p, atributos: savedBuild.puntos };
-            const { stats } = recalculateStats(newState);
-            newState.statsDerivadas = stats;
             notify({ title: "Build Cargada (Sim)", description: `Tus atributos han sido reasignados.` });
             return newState;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
     
     const handleEquipItem = useCallback((itemToEquip: EquipmentItem) => {
-        setPersonaje(p => {
-            if (!p) return null;
+        updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
             const slot = itemToEquip.type as keyof Personaje['equipo'];
             const currentItem = p_copy.equipo[slot];
@@ -336,42 +333,35 @@ export function TrainingDashboard() {
               if (p_copy.equipo.armaDosManos) { p_copy.inventario.equipamiento.push(p_copy.equipo.armaDosManos); p_copy.equipo.armaDosManos = null; }
             }
 
-            const { stats } = recalculateStats(p_copy);
-            p_copy.statsDerivadas = stats;
             notify({ title: 'Equipo Simulado', description: `${itemToEquip.nombre} equipado.` });
             return p_copy;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
 
     const handleUnequipItem = useCallback((slot: keyof Personaje['equipo']) => {
-        setPersonaje(p => {
-            if (!p) return null;
+        updatePersonajeState(p => {
             const item = p.equipo[slot];
             if (!item) return p;
             let p_copy = JSON.parse(JSON.stringify(p));
             p_copy.equipo[slot] = null;
             p_copy.inventario.equipamiento.push(item);
             
-            const { stats } = recalculateStats(p_copy);
-            p_copy.statsDerivadas = stats;
             notify({ title: 'Equipo Desequipado', description: `${item.nombre} devuelto a la bolsa.` });
             return p_copy;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
     
     const handleCheatGiveSet = useCallback((set: EquipmentItem[]) => {
-        setPersonaje(p => {
-            if(!p) return null;
+        updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
             p_copy.inventario.equipamiento.push(...set);
             notify({ title: 'Set de Equipo Añadido', description: 'El nuevo set está en tu bolsa.' });
             return p_copy;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
 
     const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {
-        setPersonaje(p => {
-            if (!p) return p;
+        updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
             
             if (skill.tipo === 'Pasiva') {
@@ -379,16 +369,13 @@ export function TrainingDashboard() {
             }
             
             p_copy.habilidadesAprendidas.push({ habilidadId: skill.id, nivelMaestria: 1 });
-            const { stats } = recalculateStats(p_copy);
-            p_copy.statsDerivadas = stats;
             notify({ title: "Habilidad Aprendida", description: `Has aprendido: ${skill.nombre}`});
             return p_copy;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
     
     const handleUpgradeSkill = useCallback((skillId: string, amount: number) => {
-         setPersonaje(p => {
-            if (!p) return p;
+         updatePersonajeState(p => {
             const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
             const skillDef = ALL_SKILLS.find(s => s.id === skillId);
             if (!learnedSkill || !skillDef) return p;
@@ -416,16 +403,13 @@ export function TrainingDashboard() {
             skillInState.nivelMaestria = finalLevel;
             p_copy.job.puntosJob -= totalCost;
             
-            const { stats } = recalculateStats(p_copy);
-            p_copy.statsDerivadas = stats;
             notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es nivel ${finalLevel}.` });
             return p_copy;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
 
     const handleDowngradeSkill = useCallback((skillId: string) => {
-         setPersonaje(p => {
-            if (!p) return p;
+         updatePersonajeState(p => {
             const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
             const skillDef = ALL_SKILLS.find(s => s.id === skillId);
             if (!learnedSkill || !skillDef || learnedSkill.nivelMaestria <= 1) return p;
@@ -437,16 +421,13 @@ export function TrainingDashboard() {
             skillInState.nivelMaestria--;
             p_copy.job.puntosJob += refundCost;
 
-            const { stats } = recalculateStats(p_copy);
-            p_copy.statsDerivadas = stats;
             notify({ title: "Habilidad Degradada", description: `Has recuperado ${refundCost} PJ de ${skillDef.nombre}.` });
             return p_copy;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
     
     const handleForgetSkill = useCallback((skillId: string, choiceLevel: number) => {
-        setPersonaje(p => {
-            if (!p) return p;
+        updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
             const skillToForget = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
             if (!skillToForget) return p;
@@ -464,16 +445,13 @@ export function TrainingDashboard() {
             p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
             p_copy.job.puntosJob += totalRefund;
             
-            const { stats } = recalculateStats(p_copy);
-            p_copy.statsDerivadas = stats;
             notify({ title: "Habilidad Olvidada", description: `Has olvidado ${skillDef?.nombre} y recuperado ${totalRefund} PJ.` });
             return p_copy;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
 
     const handleEquipSkill = useCallback((skill: HabilidadAprendida, slot: number) => {
-        setPersonaje(p => {
-            if (!p) return null;
+        updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
             
             p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((s: HabilidadAprendida | null) => s?.habilidadId === skill.habilidadId ? null : s);
@@ -483,11 +461,10 @@ export function TrainingDashboard() {
             notify({ title: "Habilidad Equipada", description: `${ALL_SKILLS.find(s=>s.id === skill.habilidadId)?.nombre} equipada en la ranura ${slot + 1}.` });
             return p_copy;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
     
     const handleUnequipSkill = useCallback((slotIndex: number) => {
-        setPersonaje(p => {
-            if (!p) return null;
+        updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
             const skillToUnequip = p_copy.habilidadesEquipadas[slotIndex];
             if (skillToUnequip) {
@@ -496,7 +473,7 @@ export function TrainingDashboard() {
             }
             return p_copy;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
@@ -548,7 +525,7 @@ export function TrainingDashboard() {
                 setSkillCooldowns(prev => ({...prev, [skill.id]: skill.reutilizacionEnTurnos!}));
             }
         } else {
-            damage = Math.floor(Math.random() * (personaje.statsDerivadas.ataqueFisicoMax - personaje.statsDerivadas.ataqueFisicoMin + 1)) + personaje.statsDerivadas.ataqueFisicoMin;
+            damage = Math.floor(Math.random() * (recalculatedStats.ataqueFisicoMax - recalculatedStats.ataqueFisicoMin + 1)) + recalculatedStats.ataqueFisicoMin;
             logMessage = `${personaje.nombre} ataca e inflige ${damage} de daño.`;
         }
 
@@ -582,7 +559,7 @@ export function TrainingDashboard() {
                 setIsPlayerTurn(true);
             }, 1500);
         }
-    }, [personaje, enemy, isPlayerTurn, winner, equipmentBonuses, notify, setPersonaje, skillCooldowns]);
+    }, [personaje, enemy, isPlayerTurn, winner, equipmentBonuses, notify, setPersonaje, skillCooldowns, recalculatedStats]);
 
     if (isLoading || !personaje) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -631,12 +608,12 @@ export function TrainingDashboard() {
                         onEquipItem: handleEquipItem, 
                         onUnequipItem: handleUnequipItem, 
                         onCheatGiveSet: handleCheatGiveSet,
-                        onLearnSkill: handleLearnSkill,
-                        onUpgradeSkill: handleUpgradeSkill,
-                        onEquipSkill: handleEquipSkill,
-                        onForgetSkill: handleForgetSkill,
-                        onDowngradeSkill: handleDowngradeSkill,
-                        onUnequipSkill: handleUnequipSkill
+                        onLearnSkill, 
+                        onUpgradeSkill, 
+                        onEquipSkill, 
+                        onForgetSkill, 
+                        onDowngradeSkill, 
+                        onUnequipSkill
                      }} />
                 </div>
 
