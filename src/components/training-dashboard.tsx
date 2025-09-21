@@ -428,7 +428,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         setBattleArenaState(prev => {
             if (!prev.playerSnapshot) return prev;
             
-            const player = JSON.parse(JSON.stringify(prev.playerSnapshot));
+            let player = JSON.parse(JSON.stringify(prev.playerSnapshot));
             const itemIndex = player.inventario.consumibles.findIndex((i: InventoryItem) => i.id === item.id);
             if (itemIndex === -1) return prev;
 
@@ -441,7 +441,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
             
             if (item.id.includes('hp-potion')) {
                 if (player.statsDerivadas.hpActual < player.statsDerivadas.hpMax) {
-                    amount = 30; // Valor harcodeado para la poción de prueba
+                    amount = 30;
                     player.statsDerivadas.hpActual = Math.min(player.statsDerivadas.hpMax, player.statsDerivadas.hpActual + amount);
                     logMessage = `${player.nombre} usa ${item.nombre} y recupera ${amount} HP.`;
                     effectApplied = true;
@@ -454,13 +454,28 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                 itemInInventory.cantidad--;
             }
             
-            const newLog = [...prev.battleLog, { id: crypto.randomUUID(), message: logMessage }];
+            const newLog = [{ id: crypto.randomUUID(), message: logMessage }, ...prev.battleLog];
+            const newPlayerSnapshot = { ...player, inventario: { ...player.inventario, consumibles: player.inventario.consumibles.filter((i:InventoryItem) => i.cantidad > 0) }};
 
-            if (itemInInventory.cantidad <= 0) {
-                 player.inventario.consumibles.splice(itemIndex, 1);
-            }
-
-            return { ...prev, playerSnapshot: player, battleLog: newLog, isPlayerTurn: false };
+            const nextState = { ...prev, playerSnapshot: newPlayerSnapshot, battleLog: newLog, isPlayerTurn: false };
+    
+            setTimeout(() => {
+                if (document.hidden) return;
+                setBattleArenaState(s => {
+                    if (!s.enemySnapshot || !s.playerSnapshot) return s;
+                    const enemyDamage = 15;
+                    const newPlayerHp = Math.max(0, s.playerSnapshot.statsDerivadas.hpActual - enemyDamage);
+                    const finalPlayerSnapshot = { ...s.playerSnapshot, statsDerivadas: { ...s.playerSnapshot.statsDerivadas, hpActual: newPlayerHp } };
+                    const finalLog = [{ id: crypto.randomUUID(), message: `${s.enemySnapshot.name} contraataca e inflige ${enemyDamage} de daño a ${s.playerSnapshot.nombre}.` }, ...s.battleLog];
+    
+                    if (newPlayerHp <= 0) {
+                        return { ...s, playerSnapshot: finalPlayerSnapshot, battleLog: [{ id: crypto.randomUUID(), message: `${s.playerSnapshot.nombre} ha sido derrotado.` }, ...finalLog], winner: 'enemy' };
+                    }
+                    return { ...s, playerSnapshot: finalPlayerSnapshot, battleLog: finalLog, isPlayerTurn: true };
+                });
+            }, 1500);
+    
+            return nextState;
         });
     }, []);
 
