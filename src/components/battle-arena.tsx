@@ -1,12 +1,12 @@
 
 'use client';
 
-import { Swords } from 'lucide-react';
-import type { Personaje, Enemy, BattleLogEntry, Zone, InventoryItem } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, Zone, InventoryItem, DamageType } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from 'lucide-react';
 import { BattleControls } from './battle-controls';
+import { BattleScene } from './battle-scene';
 
 
 type BattleArenaProps = {
@@ -16,6 +16,7 @@ type BattleArenaProps = {
     isPlayerTurn: boolean;
     battleLog: BattleLogEntry[];
     winner: 'player' | 'enemy' | null;
+    damageEvents: { id: string; amount: number; type: DamageType; isPlayerTarget: boolean }[];
     onPlayerAttack: (skillId?: string) => void;
     onUseItem: (item: InventoryItem) => void;
     onFlee: () => void;
@@ -30,6 +31,7 @@ export function BattleArena({
     isPlayerTurn,
     battleLog,
     winner,
+    damageEvents,
     onPlayerAttack,
     onUseItem,
     onFlee,
@@ -58,12 +60,13 @@ export function BattleArena({
 
   return (
     <div className="w-full h-full max-w-7xl mx-auto flex flex-col gap-4">
-      <Card className="w-full aspect-video rounded-lg overflow-hidden border-2 border-primary/50 shadow-lg bg-black flex items-center justify-center">
-          <CardContent className="text-center">
-              <CardTitle className="text-2xl text-muted-foreground">Escena de Batalla Purgada</CardTitle>
-              <CardDescription>Esperando directivas del Arquitecto para la reconstrucción.</CardDescription>
-          </CardContent>
-      </Card>
+      <BattleScene
+        player={personaje}
+        enemy={enemy}
+        battleLog={battleLog}
+        damageEvents={damageEvents}
+        zone={zone}
+      />
       <BattleControls 
         player={personaje}
         enemy={enemy}
