@@ -9,7 +9,7 @@ import { Swords, UserCheck, Star, Shield } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
-import { PROLOGUE_CHAPTER_BOSS } from '@/lib/data/monsters';
+import { PROLOGUE_CHAPTER_BOSS } from '@/lib/data/monsters/prologue/chapter_boss';
 
 type AdvancedBattleArenaProps = {
     personaje: Personaje;
@@ -66,7 +66,7 @@ export function AdvancedBattleArena({ personaje, onStartBattle }: AdvancedBattle
                                         width={64}
                                         height={64}
                                         className="rounded-lg border-2 border-destructive"
-                                        data-ai-hint={enemy.imageHint}
+                                        data-ai-hint={enemy.imageHint || 'monster'}
                                     />
                                     <div className="flex-grow">
                                         <p className="font-bold">{enemy.name}</p>
