@@ -347,10 +347,8 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
         });
     }, [updateCharacter, notify]);
 
-    const handleCheatGiveSet = useCallback(() => {
+    const handleCheatGiveSet = useCallback((set: EquipmentItem[]) => {
         updateCharacter(p => {
-            const classKey = p.clase.toLowerCase() as keyof typeof ALL_CLASS_SETS;
-            const set = (ALL_CLASS_SETS as any)[classKey];
             if (!set) {
                 notify({ variant: 'destructive', title: 'Error', description: 'No se encontró un set para esta clase.' });
                 return p;
@@ -361,7 +359,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
             
             p.inventario.equipamiento.push(...JSON.parse(JSON.stringify(newItems)));
 
-            notify({ title: `¡Arsenal Recibido!`, description: `Se ha añadido el set de ${p.clase} a tu bolsa.` });
+            notify({ title: `¡Arsenal Recibido!`, description: `Se ha añadido un set de ${p.clase} a tu bolsa.` });
             return p;
         });
     }, [updateCharacter, notify]);
