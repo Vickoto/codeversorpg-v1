@@ -1,12 +1,13 @@
+
 /**
- * @fileOverview Orquestador de Simulación 8.0: El Guerrero Viviente.
- * Implementa la lógica completa para el aprendizaje del guerrero.
+ * @fileOverview Orquestador de Simulación 9.0: La Arena de Batalla.
+ * Integra la nueva vista de la arena de combate avanzada.
  */
 
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida } from '@/lib/types';
+import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, Enemy } from '@/lib/types';
 import { useAuth } from './auth-provider';
 import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
@@ -30,7 +31,7 @@ import { ALL_ASSASSIN_SKILLS, ASSASSIN_SKILL_CHOICES } from '@/lib/data/skills/a
 import { Header } from './header';
 import { ClassBuilder } from './class-builder';
 import { SkillAcademy } from './skill-academy.prueba';
-import { GameHub } from './game-hub';
+import { AdvancedBattleArena } from './advanced-battle-arena';
 
 const SOUL_MAP: Record<string, Partial<Personaje>> = {
     [CODEX_NOVATO_PRUEBA.id]: NOVICE_SOUL,
@@ -43,7 +44,7 @@ const SOUL_MAP: Record<string, Partial<Personaje>> = {
 
 
 export function TrainingDashboard({ view: initialView, activeZone }: { 
-    view: 'class-builder' | 'skill-academy' | 'equipment' | 'inventory' | 'battle' | 'travel' | 'shop-test' | 'crafting-test',
+    view: 'class-builder' | 'skill-academy' | 'advanced-battle' | 'equipment' | 'inventory' | 'battle' | 'travel' | 'shop-test' | 'crafting-test',
     activeZone?: any;
 }) {
     const { user } = useAuth();
@@ -51,6 +52,7 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
     
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [activeEnemy, setActiveEnemy] = useState<Enemy | null>(null);
 
     useEffect(() => {
         if (user) {
@@ -114,9 +116,12 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
 
             if (!skillToUpgrade || !skillInfo) return p;
 
-            if (skillToUpgrade.nivelMaestria >= skillInfo.maestria.efectosPorNivel.valor.length) {
-                notify({ variant: 'destructive', title: 'Nivel Máximo Alcanzado' });
-                return p;
+            const isUltimate = skillInfo.tipo === 'Ultimate';
+            const maxLevel = (isUltimate ? skillInfo.maestria.efectosPorNivel.valor?.length : skillInfo.maestria.efectosPorNivel.valor?.length) || 1;
+            
+            if (skillToUpgrade.nivelMaestria >= maxLevel) {
+                 notify({ variant: 'destructive', title: 'Nivel Máximo Alcanzado' });
+                 return p;
             }
             
             const currentLevel = skillToUpgrade.nivelMaestria;
@@ -227,6 +232,10 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
         });
     }, [notify]);
 
+    const handleStartBattle = (enemy: Enemy) => {
+        setActiveEnemy(enemy);
+    };
+
 
     if (isLoading || !personaje) {
         return (
@@ -259,6 +268,11 @@ export function TrainingDashboard({ view: initialView, activeZone }: {
                     onEquipSkill={handleEquipSkill}
                     onUnequipSkill={handleUnequipSkill}
                 />
+            case 'advanced-battle':
+                return <AdvancedBattleArena 
+                            personaje={personaje} 
+                            onStartBattle={handleStartBattle}
+                        />
             default:
                 return (
                     <div className="text-center">

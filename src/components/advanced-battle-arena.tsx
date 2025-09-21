@@ -1,0 +1,87 @@
+
+'use client';
+
+import type { Personaje, Enemy } from '@/lib/types';
+import { PlayerStatusCard } from './player-status-card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
+import { Button } from './ui/button';
+import { Swords, UserCheck, Star, Shield } from 'lucide-react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
+import { PROLOGUE_CHAPTER_BOSS } from '@/lib/data/monsters';
+
+type AdvancedBattleArenaProps = {
+    personaje: Personaje;
+    onStartBattle: (enemy: Enemy) => void;
+};
+
+const testEnemies = [
+    { ...MANNEQUIN_BLUEPRINT, name: 'Maniquí Físico (Prueba)', id: 'mannequin-physical-test' },
+    PROLOGUE_CHAPTER_BOSS,
+];
+
+
+export function AdvancedBattleArena({ personaje, onStartBattle }: AdvancedBattleArenaProps) {
+    
+    return (
+        <div className="w-full max-w-5xl mx-auto">
+            <Card className="bg-black/30 backdrop-blur-sm border-white/10">
+                <CardHeader>
+                    <CardTitle className="text-3xl text-glow-primary flex items-center gap-2"><Swords /> Arena de Combate Avanzada</CardTitle>
+                    <CardDescription>
+                        Selecciona a tu personaje y un oponente para poner a prueba tus habilidades y estadísticas en un combate simulado.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {/* Columna del Personaje */}
+                    <div className='space-y-4'>
+                        <h3 className='text-xl font-bold text-center'>Tu Campeón</h3>
+                        <PlayerStatusCard personaje={personaje} />
+                        <div className="grid grid-cols-2 gap-2">
+                             <Link href="/training/class-builder" passHref>
+                                <Button variant="outline" className="w-full">
+                                    <UserCheck className="mr-2"/>
+                                    Banco de Clases
+                                </Button>
+                            </Link>
+                             <Link href="/training/skill-academy" passHref>
+                                <Button variant="outline" className="w-full">
+                                    <Star className="mr-2"/>
+                                    Academia
+                                </Button>
+                            </Link>
+                        </div>
+                    </div>
+
+                    {/* Columna de Oponentes */}
+                    <div className='space-y-4'>
+                         <h3 className='text-xl font-bold text-center'>Elige tu Adversario</h3>
+                         <div className="space-y-3">
+                            {testEnemies.map(enemy => (
+                                <Card key={enemy.id} className="bg-secondary/30 flex items-center p-3 gap-4">
+                                     <Image
+                                        src={enemy.avatarUrl}
+                                        alt={enemy.name}
+                                        width={64}
+                                        height={64}
+                                        className="rounded-lg border-2 border-destructive"
+                                        data-ai-hint={enemy.imageHint}
+                                    />
+                                    <div className="flex-grow">
+                                        <p className="font-bold">{enemy.name}</p>
+                                        <p className="text-sm text-muted-foreground">{enemy.enemyType || 'PNJ'}</p>
+                                    </div>
+                                    <Button onClick={() => onStartBattle(enemy as Enemy)}>
+                                        <Shield className="mr-2"/>
+                                        Luchar
+                                    </Button>
+                                </Card>
+                            ))}
+                         </div>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    );
+}
