@@ -65,8 +65,8 @@ export const AttributeManager = ({ personaje, onAttributeIncrease, onResetAttrib
             </CardHeader>
             <CardContent className="space-y-2">
                 {atributosCanónicos.map((attr) => (
-                    <div key={attr} className="flex items-center justify-between p-2 rounded-md bg-background/50">
-                        <span className="font-semibold capitalize">{attr}</span>
+                    <div key={attr} className="flex flex-wrap items-center justify-between p-2 rounded-md bg-background/50 gap-2">
+                        <span className="font-semibold capitalize flex-1">{attr}</span>
                         <div className="flex items-center gap-2">
                             <span className="text-primary font-bold text-lg w-8 text-center">{personaje.atributos[attr] || 0}</span>
                              <Input 
@@ -93,7 +93,24 @@ export const SavedBuildsViewer = ({ builds }: { builds: { [claseId: string]: Att
     return (
         <Card className='bg-secondary/30'>
             <CardHeader><CardTitle className="flex items-center gap-2"><Database/> Builds Guardadas (Sim)</CardTitle><CardDescription>Configuraciones guardadas para cada clase.</CardDescription></CardHeader>
-            <CardContent><ScrollArea className="h-48 pr-4">{savedBuildsArray.length > 0 ? (savedBuildsArray.map(([claseId, build]) => (<div key={claseId} className="mb-4 p-2 rounded-md bg-background/30"><h4 className="font-bold text-primary">{build.nombre}</h4><div className="flex flex-wrap gap-2 mt-2">{atributosCanónicos.map(attr => (<Badge key={attr} variant="outline">{attr.substring(0,3).toUpperCase()}: {build.puntos[attr]}</Badge>))}</div></div>))) : (<p className="text-sm text-muted-foreground text-center pt-8">No tienes builds guardadas.</p>)}</ScrollArea></CardContent>
+            <CardContent>
+                <ScrollArea className="h-full max-h-48 pr-4">
+                    {savedBuildsArray.length > 0 ? (
+                        savedBuildsArray.map(([claseId, build]) => (
+                            <div key={claseId} className="mb-4 p-2 rounded-md bg-background/30">
+                                <h4 className="font-bold text-primary">{build.nombre}</h4>
+                                <div className="flex flex-wrap gap-2 mt-2">
+                                    {atributosCanónicos.map(attr => (
+                                        <Badge key={attr} variant="outline">{attr.substring(0,3).toUpperCase()}: {build.puntos[attr]}</Badge>
+                                    ))}
+                                </div>
+                            </div>
+                        ))
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center pt-8">No tienes builds guardadas.</p>
+                    )}
+                </ScrollArea>
+            </CardContent>
         </Card>
     );
 };

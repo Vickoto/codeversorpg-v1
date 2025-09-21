@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v11.0).
- * Lógica de stats restaurada y transparente.
+ * @fileOverview El Crisol de Pruebas (v12.0).
+ * Re-forjado para ser totalmente responsivo en dispositivos móviles.
  */
 'use client';
 
@@ -102,7 +102,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
             </CardHeader>
             <CardContent>
                 <TooltipProvider>
-                    <ScrollArea className="h-[22rem] pr-2">
+                    <ScrollArea className="h-full max-h-[22rem] pr-2">
                         <div className="space-y-4">
                             <div>
                                 <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
@@ -154,11 +154,11 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
     
     return (
     <div className='space-y-4'>
-        <div className='flex justify-between items-center bg-black/30 backdrop-blur-sm border-white/10 p-2 rounded-lg'>
+        <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center bg-black/30 backdrop-blur-sm border-white/10 p-2 rounded-lg gap-2'>
              <h2 className="text-2xl font-bold text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline">
+                    <Button variant="outline" className="w-full sm:w-auto">
                         <BookOpen className="mr-2"/>
                         {personaje.clase}
                         <ChevronDown className="ml-2"/>
