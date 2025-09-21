@@ -4,6 +4,33 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 26 de Septiembre de 2024
+
+**PROTOCOLO: El Crisol de la Arena Viviente**
+
+**Problema:**
+Nuestra Arena de Simulación, aunque visualmente integrada, era un mero teatro de sombras. Sufría de una cascada de fallos lógicos que la hacían inútil para pruebas tácticas reales:
+1.  **Inversión Cósmica:** El héroe y el monstruo aparecían en las posiciones incorrectas. Múltiples intentos de corregir el layout fallaron porque atacaban el síntoma (el orden del JSX) y no la causa raíz: una asignación de datos invertida en `battle-scene.tsx`. Se estaba entregando el sprite del héroe al contenedor del enemigo y viceversa.
+2.  **Parálisis Alquímica:** El botón "Objetos" en combate estaba muerto. La función `onUseItem` no se estaba propagando desde el orquestador (`TrainingDashboard`) hasta los controles de la batalla (`BattleControls`), rompiendo la cadena de mando.
+3.  **El Combate Mudo:** Las habilidades equipadas se mostraban, pero no tenían efecto. "Luz Sanadora" no curaba, y los ataques especiales infligían el mismo daño que un ataque básico. El motor de combate era primitivo y no interpretaba la habilidad seleccionada.
+
+**Solución:**
+Se ejecutó una refactorización quirúrgica del núcleo de la simulación, transformando el combate de una pantomima a una simulación táctica real.
+
+1.  **Restauración del Orden Canónico (`battle-scene.tsx`):** Tras purgar el componente defectuoso, se reconstruyó desde cero, asegurando que el `player` se renderice a la izquierda y el `enemy` a la derecha, y, crucialmente, que cada uno reciba sus propios datos (`player.battleSpriteUrl` para el héroe, `enemy.battleSpriteUrl` para el monstruo).
+2.  **Reconstrucción de la Cadena de Mando (`training-dashboard.tsx` y `battle-arena.tsx`):** Se reforzaron los planos de los componentes. `TrainingDashboard` ahora pasa explícitamente la función `handleUseItem` a la `BattleArena`, que a su vez la entrega a `BattleControls`. El vínculo fue restaurado.
+3.  **Forja del Motor de Combate Dinámico (`training-dashboard.tsx`):** La función `handlePlayerAttack` fue demolida y reconstruida.
+    *   **Lógica Dinámica:** Ahora, la función recibe la `skillId` seleccionada por el jugador.
+    *   **Invocación del Grimorio:** Consulta un mapa global de todas las habilidades (`ALL_SKILLS_MAP`) para obtener la definición completa de la habilidad usada.
+    *   **Cálculo de Poder Real:** Invoca la función `calculateSkillDamage`, que determina el poder de la habilidad basándose en los atributos actuales del personaje, su equipo y el nivel de maestría de la habilidad.
+    *   **Ejecución de Efectos:** Aplica el efecto correspondiente (daño, curación, etc.) y registra la acción correcta en el log de batalla, haciendo que cada habilidad tenga un impacto único y medible.
+4.  **Habilitación de la Retirada Táctica (`battle-controls.tsx`):** Se reemplazó el inerte botón "Defender" por la función "Huir", que ahora permite al jugador abandonar el combate y regresar instantáneamente a la pantalla de preparación.
+
+**Lección Aprendida:**
+Un sistema funcional no es lo mismo que un sistema útil. La depuración de errores en cascada requiere una aproximación metódica: primero, asegurar que los datos correctos lleguen al lugar correcto (`identidad del sprite`). Segundo, verificar que los canales de comunicación estén abiertos (`flujo de props`). Tercero, y más importante, construir una lógica de "caja negra" que no asuma, sino que interprete dinámicamente los datos que recibe (el nuevo `handlePlayerAttack`). **No basta con que un botón exista; debe estar conectado a un motor que entienda sus órdenes.**
+
+---
+
 **Fecha:** 25 de Septiembre de 2024
 
 **PROTOCOLO: La Forja de la Resiliencia Total**
