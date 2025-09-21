@@ -159,7 +159,7 @@ const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonu
 };
 
 
-const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => {
+const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill, onUnequipAll, onClearInventory }: any) => {
     const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map((item: any) => [item.id, item])).values());
     
     return (
@@ -202,7 +202,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                 <AccordionTrigger className="text-xl font-semibold">Armería de Simulación</AccordionTrigger>
                 <AccordionContent>
                     <div className="pt-4">
-                        <SimulationArmory personaje={personaje} onEquipItem={onEquipItem} onUnequipItem={onUnequipItem} onCheatGiveSet={onCheatGiveSet} />
+                        <SimulationArmory personaje={personaje} onEquipItem={onEquipItem} onUnequipItem={onUnequipItem} onCheatGiveSet={onCheatGiveSet} onUnequipAll={onUnequipAll} onClearInventory={onClearInventory} />
                     </div>
                 </AccordionContent>
             </AccordionItem>
@@ -400,6 +400,42 @@ export function TrainingDashboard() {
             p_copy.inventario.equipamiento.push(item);
             
             notify({ title: 'Equipo Desequipado', description: `${item.nombre} devuelto a la bolsa.` });
+            return p_copy;
+        });
+    }, [notify, updatePersonajeState]);
+
+    const handleUnequipAll = useCallback(() => {
+        updatePersonajeState(p => {
+            let p_copy = JSON.parse(JSON.stringify(p));
+            let itemsUnequipped = 0;
+            for (const slot in p_copy.equipo) {
+                const key = slot as keyof Personaje['equipo'];
+                if (key !== 'codex' && p_copy.equipo[key]) {
+                    p_copy.inventario.equipamiento.push(p_copy.equipo[key]);
+                    p_copy.equipo[key] = null;
+                    itemsUnequipped++;
+                }
+            }
+            if (itemsUnequipped > 0) {
+                notify({ title: 'Protocolo de Purga', description: 'Todo el equipo ha sido devuelto a la bolsa.' });
+            } else {
+                notify({ title: 'Sin Equipo', description: 'No había nada que desequipar.' });
+            }
+            return p_copy;
+        });
+    }, [notify, updatePersonajeState]);
+
+    const handleClearInventory = useCallback(() => {
+        updatePersonajeState(p => {
+            let p_copy = JSON.parse(JSON.stringify(p));
+            const itemCount = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.type !== 'codex').length;
+            p_copy.inventario.equipamiento = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.type === 'codex');
+
+            if (itemCount > 0) {
+                notify({ title: 'Bolsa Vaciada', description: `Se han eliminado ${itemCount} objetos de la bolsa.` });
+            } else {
+                notify({ title: 'Bolsa Vacía', description: 'No había objetos de equipo para eliminar.' });
+            }
             return p_copy;
         });
     }, [notify, updatePersonajeState]);
@@ -671,7 +707,9 @@ export function TrainingDashboard() {
                         onDowngradeSkill: handleDowngradeSkill,
                         onEquipSkill: handleEquipSkill,
                         onForgetSkill: handleForgetSkill,
-                        onUnequipSkill: handleUnequipSkill
+                        onUnequipSkill: handleUnequipSkill,
+                        onUnequipAll: handleUnequipAll,
+                        onClearInventory: handleClearInventory,
                      }} />
                 </div>
 

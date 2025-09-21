@@ -7,9 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { ScrollArea } from './ui/scroll-area';
-import { Shield, Hammer, CircleOff, Gift, Backpack, Package, ChevronDown } from 'lucide-react';
+import { Shield, Hammer, CircleOff, Gift, Backpack, Package, ChevronDown, Trash2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { ALL_CLASS_SETS } from '@/lib/data/test/sets';
+import { Separator } from './ui/separator';
 
 
 type SimulationArmoryProps = {
@@ -17,6 +18,8 @@ type SimulationArmoryProps = {
     onEquipItem: (item: EquipmentItem) => void;
     onUnequipItem: (slot: keyof Personaje['equipo']) => void;
     onCheatGiveSet: (set: EquipmentItem[]) => void;
+    onUnequipAll: () => void;
+    onClearInventory: () => void;
 };
 
 const EquipmentSlotView = ({ slot, item, personaje, onUnequip }: { slot: string, item: EquipmentItem | null, personaje: Personaje, onUnequip: (slot: keyof Personaje['equipo']) => void }) => {
@@ -42,7 +45,7 @@ const EquipmentSlotView = ({ slot, item, personaje, onUnequip }: { slot: string,
 };
 
 
-export function SimulationArmory({ personaje, onEquipItem, onUnequipItem, onCheatGiveSet }: SimulationArmoryProps) {
+export function SimulationArmory({ personaje, onEquipItem, onUnequipItem, onCheatGiveSet, onUnequipAll, onClearInventory }: SimulationArmoryProps) {
     
     const classKey = personaje.clase;
     const availableSets = (ALL_CLASS_SETS as any)[classKey] || [];
@@ -117,6 +120,20 @@ export function SimulationArmory({ personaje, onEquipItem, onUnequipItem, onChea
                                 })}
                            </div>
                         </ScrollArea>
+                    </div>
+                </div>
+
+                <Separator className="my-4"/>
+
+                <div>
+                    <h3 className="text-lg font-semibold mb-2 text-destructive flex items-center gap-2"><Hammer /> Herramientas de Depuración</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <Button variant="destructive" onClick={onUnequipAll}>
+                            <CircleOff className="mr-2"/> Desequipar Todo
+                        </Button>
+                        <Button variant="destructive" onClick={onClearInventory}>
+                            <Trash2 className="mr-2"/> Vaciar Bolsa
+                        </Button>
                     </div>
                 </div>
             </CardContent>
