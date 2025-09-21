@@ -2,7 +2,22 @@
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
  */
 
-import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses } from './types';
+import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad } from './types';
+import { ALL_NOVICE_SKILLS } from './data/skills/novice';
+import { ALL_WARRIOR_SKILLS } from './data/skills/warrior';
+import { ALL_MAGE_SKILLS } from './data/skills/mage';
+import { ALL_PRIEST_SKILLS } from './data/skills/priest';
+import { ALL_RANGER_SKILLS } from './data/skills/ranger';
+import { ALL_ASSASSIN_SKILLS } from './data/skills/assassin';
+
+const ALL_SKILLS_MAP: Record<string, Habilidad> = [
+    ...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, 
+    ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS
+].reduce((acc, skill) => {
+    acc[skill.id] = skill;
+    return acc;
+}, {} as Record<string, Habilidad>);
+
 
 export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     const newPersonaje = JSON.parse(JSON.stringify(personaje));
@@ -44,6 +59,27 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
             else if (lowerStat.includes('defensa')) bonuses.defensaFisica += min;
         }
     }
+    
+    // --- NUEVA LÓGICA DE BONOS PASIVOS ---
+    for (const passive of newPersonaje.habilidadesPasivasEquipadas) {
+        if (!passive) continue;
+        const skillDef = ALL_SKILLS_MAP[passive.habilidadId];
+        if (!skillDef || !skillDef.escalaCon || skillDef.escalaCon.length === 0) continue;
+        
+        const masterIndex = passive.nivelMaestria - 1;
+        const skillValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
+
+        if (typeof skillValue !== 'number') continue;
+        
+        for (const escala of skillDef.escalaCon) {
+            const attrKey = escala.atributo as keyof EquipmentBonuses;
+            if (attrKey in bonuses) {
+                 bonuses[attrKey] += skillValue;
+            }
+        }
+    }
+    // --- FIN DE LA NUEVA LÓGICA ---
+
 
     const totalAtributos: { [key: string]: number } = {};
     for (const key in newPersonaje.atributos) {

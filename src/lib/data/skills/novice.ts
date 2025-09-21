@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio del Novato (Versión 3.0).
- * Forjado bajo la directiva del Arquitecto para ser coherente, lógico y seguir
- * las reglas fundamentales del Codeverso, incluyendo la dualidad activa/pasiva.
+ * @fileOverview Grimorio del Novato (Versión 3.1).
+ * Se añade una pasiva de Fuerza para pruebas de balance.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -28,6 +27,7 @@ export const DETERMINACION_DEL_NOVATO: Habilidad = {
     nombre: 'Determinación del Novato',
     descripcion: 'Tu voluntad de aprender te fortalece. Aumenta tu Vitalidad permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'vitalidad', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 1,
@@ -60,6 +60,7 @@ export const MENTE_AGIL: Habilidad = {
     nombre: 'Mente Ágil',
     descripcion: 'Aprendes a anticipar los problemas. Aumenta tu Agilidad permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'agilidad', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 2,
@@ -86,11 +87,12 @@ export const OBSERVAR_AL_ENEMIGO: Habilidad = {
     }
 };
 
-export const MANOS_HABILES: Habilidad = {
-    id: 'skill-novice-passive-skilled-hands',
-    nombre: 'Manos Hábiles',
-    descripcion: 'Tu práctica constante mejora tu precisión. Aumenta tu Destreza permanentemente.',
+export const VOLUNTAD_DE_ACERO: Habilidad = {
+    id: 'skill-novice-passive-steel-will',
+    nombre: 'Voluntad de Acero',
+    descripcion: 'Tu determinación se manifiesta como fuerza física. Aumenta tu Fuerza permanentemente.',
     tipo: 'Pasiva',
+    escalaCon: [{ atributo: 'fuerza', modificador: 1 }],
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 4,
@@ -126,7 +128,7 @@ export const GOLPE_DE_SUERTE: Habilidad = {
 export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [PRIMEROS_PASOS, DETERMINACION_DEL_NOVATO], // Ambas se aprenden automáticamente
     2: [VENDAJE_RAPIDO, MENTE_AGIL],
-    4: [OBSERVAR_AL_ENEMIGO, MANOS_HABILES],
+    4: [OBSERVAR_AL_ENEMIGO, VOLUNTAD_DE_ACERO],
 };
 
 
@@ -137,6 +139,6 @@ export const ALL_NOVICE_SKILLS: Habilidad[] = [
     VENDAJE_RAPIDO,
     MENTE_AGIL,
     OBSERVAR_AL_ENEMIGO,
-    MANOS_HABILES,
+    VOLUNTAD_DE_ACERO,
     GOLPE_DE_SUERTE,
 ];

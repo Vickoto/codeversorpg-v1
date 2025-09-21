@@ -239,6 +239,14 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
             p.job.puntosJob -= cost;
             learnedSkill.nivelMaestria++;
 
+            // Sincronizar nivel en pasivas equipadas
+            if (skillInfo.tipo === 'Pasiva') {
+                const passiveEquipped = p.habilidadesPasivasEquipadas.find(s => s.habilidadId === skillId);
+                if (passiveEquipped) {
+                    passiveEquipped.nivelMaestria = learnedSkill.nivelMaestria;
+                }
+            }
+
             const { stats } = recalculateStats(p);
             p.statsDerivadas = stats;
             notify({ title: `Habilidad Mejorada: ${skillInfo.nombre} (Nv. ${learnedSkill.nivelMaestria})` });
@@ -254,6 +262,15 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation' }: T
             const costToRefund = skillInfo.maestria.costeMejora[learnedSkill.nivelMaestria - 2];
             p.job.puntosJob += costToRefund;
             learnedSkill.nivelMaestria--;
+            
+            // Sincronizar nivel en pasivas equipadas
+            if (skillInfo.tipo === 'Pasiva') {
+                const passiveEquipped = p.habilidadesPasivasEquipadas.find(s => s.habilidadId === skillId);
+                if (passiveEquipped) {
+                    passiveEquipped.nivelMaestria = learnedSkill.nivelMaestria;
+                }
+            }
+
 
             const { stats } = recalculateStats(p);
             p.statsDerivadas = stats;
