@@ -177,7 +177,7 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
                 <CardHeader>
                     <CardTitle className="text-base flex justify-between items-start">
                         <span className="flex items-center gap-2">
-                             {skill.tipo === 'Pasiva' && <BrainCircuit className="text-accent"/>}
+                             {skill.tipo === 'Pasiva' && <Zap className="text-accent"/>}
                              {skill.nombre}
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
@@ -228,7 +228,7 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
         <DialogContent className="bg-black/50 backdrop-blur-sm border-white/10">
             <DialogHeader>
                 <DialogTitle className="text-2xl text-glow-primary flex items-center gap-2">
-                    {skill.tipo === 'Pasiva' && <BrainCircuit className="text-accent"/>}
+                    {skill.tipo === 'Pasiva' && <Zap className="text-accent"/>}
                     {skill.tipo === 'Ultimate' && <Diamond className="text-yellow-400"/>}
                     {skill.nombre}
                 </DialogTitle>
@@ -366,7 +366,7 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
                         if (!isLearned && !canLearn) return null;
 
                         return(
-                             <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo: isLearned, canUpgrade, costForNextLevel, isMaxLevel: isMaxLevel || false, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: isLearned }} />
+                             <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo: isLearned ? learnedInfo : undefined, isLearned, canUpgrade, costForNextLevel, isMaxLevel: isMaxLevel || false, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: isLearned }} />
                         )
                     })}
                     </div>
@@ -388,7 +388,7 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
     return (
         <Card className="bg-secondary/30">
              <CardHeader>
-                <CardTitle className="flex items-center gap-2"><BrainCircuit />Habilidades Pasivas</CardTitle>
+                <CardTitle className="flex items-center gap-2"><Zap />Habilidades Pasivas</CardTitle>
                 <CardDescription>Bendiciones que mejoran a tu personaje de forma permanente.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -414,7 +414,7 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
                                      {skill && (
                                         <DialogContent className="bg-black/50 backdrop-blur-sm border-white/10">
                                             <DialogHeader>
-                                                <DialogTitle className="text-2xl text-glow-primary flex items-center gap-2"><BrainCircuit className="text-accent"/>{skill.nombre}</DialogTitle>
+                                                <DialogTitle className="text-2xl text-glow-primary flex items-center gap-2"><Zap className="text-accent"/>{skill.nombre}</DialogTitle>
                                                 <DialogDescription>{skill.descripcion}</DialogDescription>
                                             </DialogHeader>
                                         </DialogContent>
