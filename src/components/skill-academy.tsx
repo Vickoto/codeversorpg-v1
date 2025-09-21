@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview La Academia de Habilidades (Versión funcional).
  * Este componente ahora recibe y utiliza las funciones del orquestador.

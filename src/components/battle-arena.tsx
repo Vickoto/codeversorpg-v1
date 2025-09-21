@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview La Arena de Combate.
  * Este componente orquesta la escena de batalla, los controles y el log.
@@ -47,7 +46,7 @@ export function BattleArena({
                             personaje={personaje}
                             onAttack={onPlayerAttack}
                             onDefend={() => {}} // Placeholder
-                            onUseItem={() => {}} // Placeholder
+                            onUseItem={onUseItem} // Se pasa la función onUseItem
                             onFlee={onFlee}
                             isPlayerTurn={isPlayerTurn}
                             winner={winner}

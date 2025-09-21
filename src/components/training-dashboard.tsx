@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v5.0).
- * Re-forjado para incluir la Arena de Combate y un ciclo de simulación completo.
+ * @fileOverview El Crisol de Pruebas (v6.0).
+ * Re-forjado para presentar la "Sala de Guerra": Héroe vs Adversario en la misma pantalla.
  */
 'use client';
 
@@ -9,7 +9,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, Zap } from 'lucide-react';
 import Link from 'next/link';
 
 import { PlayerStatusCard } from '@/components/player-status-card';
@@ -35,6 +35,15 @@ import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
+import { ALL_NOVICE_SKILLS } from '@/lib/data/skills/novice';
+import { ALL_WARRIOR_SKILLS } from '@/lib/data/skills/warrior';
+import { ALL_MAGE_SKILLS } from '@/lib/data/skills/mage';
+import { ALL_PRIEST_SKILLS } from '@/lib/data/skills/priest';
+import { ALL_RANGER_SKILLS } from '@/lib/data/skills/ranger';
+import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
+import { ScrollArea } from './ui/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+
 
 const SOULS: Record<string, Partial<Personaje>> = {
     'codex-novice-test': NOVICE_SOUL, 'codex-warrior-test': WARRIOR_SOUL,
@@ -44,18 +53,73 @@ const SOULS: Record<string, Partial<Personaje>> = {
 
 const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
 
-const ALL_SKILLS = [ ...NOVICE_SOUL.habilidadesAprendidas || [], ...WARRIOR_SOUL.habilidadesAprendidas || [], ...MAGE_SOUL.habilidadesAprendidas || [], ...PRIEST_SOUL.habilidadesAprendidas || [], ...RANGER_SOUL.habilidadesAprendidas || [], ...ASSASSIN_SOUL.habilidadesAprendidas || []]
+const ALL_SKILLS = [ ...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS];
 
-
-const AdversarySelector = ({ onSelect, onStartBattle }: { onSelect: (enemy: Enemy) => void, onStartBattle: () => void }) => (
-    <Card className="bg-secondary/30">
+const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
+     <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col">
         <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Target /> Adversario</CardTitle>
-            <CardDescription>Elige un alma para el Maniquí enemigo y comienza el combate.</CardDescription>
+            <CardTitle className="text-2xl text-glow-primary flex items-center gap-2"><Target /> Maniquí del Adversario</CardTitle>
+            <CardDescription>Elige un alma para el maniquí enemigo.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-2">
-            {ADVERSARIES.map(adv => <Button key={adv.id} variant="outline" className="w-full" onClick={() => onSelect(adv)}>{adv.name}</Button>)}
-            <Button className="w-full" onClick={onStartBattle}><Swords className="mr-2"/>Entrar a la Arena</Button>
+        <CardContent className="flex-grow flex flex-col gap-4">
+             <div className='flex justify-center'>
+                 <img src={selectedAdversary?.avatarUrl || MONSTER_MANNEQUIN.avatarUrl} alt={selectedAdversary?.name || 'Adversario'} className="size-48 rounded-lg border-2 border-destructive" />
+            </div>
+            <p className="text-center font-bold text-xl">{selectedAdversary?.name || 'Sin Alma'}</p>
+            <ScrollArea className="h-48">
+                <div className="space-y-2 pr-4">
+                    {ADVERSARIES.map(adv => <Button key={adv.id} variant={selectedAdversary?.id === adv.id ? 'default' : 'outline'} className="w-full" onClick={() => onSelect(adv)}>{adv.name}</Button>)}
+                </div>
+            </ScrollArea>
+        </CardContent>
+    </Card>
+);
+
+const HeroMannequinPanel = ({ personaje, onClassChange, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => (
+    <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col">
+        <CardHeader>
+             <CardTitle className="text-2xl text-glow-primary flex items-center gap-2"><Swords /> Maniquí del Héroe</CardTitle>
+            <CardDescription>Posee al maniquí con un alma, asigna atributos y prepáralo para el combate.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex-grow min-h-0">
+             <Tabs defaultValue="status" className="w-full h-full flex flex-col">
+                <TabsList className="grid w-full grid-cols-4">
+                    <TabsTrigger value="status"><Settings /> Estado</TabsTrigger>
+                    <TabsTrigger value="skills"><Zap /> Habilidades</TabsTrigger>
+                    <TabsTrigger value="equipment"><Shield/> Equipo</TabsTrigger>
+                    <TabsTrigger value="builds"><SavedBuildsViewer /> Builds</TabsTrigger>
+                </TabsList>
+                <TabsContent value="status" className="flex-grow min-h-0">
+                    <ScrollArea className="h-full pr-4">
+                        <div className="space-y-4">
+                            <PlayerStatusCard personaje={personaje} />
+                            <CodexSelector personaje={personaje} onClassChange={onClassChange} />
+                            <AttributeManager personaje={personaje} onAttributeIncrease={onAttributeIncrease} onResetAttributes={onResetAttributes} onSaveBuild={onSaveBuild} onLoadBuild={onLoadBuild} />
+                        </div>
+                    </ScrollArea>
+                </TabsContent>
+                 <TabsContent value="skills" className="flex-grow min-h-0">
+                     <ScrollArea className="h-[500px]">
+                        <SkillAcademy
+                            personaje={personaje} equipmentBonuses={equipmentBonuses} onLearnSkill={onLearnSkill}
+                            onUpgradeSkill={onUpgradeSkill} onEquipSkill={onEquipSkill} onForgetSkill={onForgetSkill}
+                            onDowngradeSkill={onDowngradeSkill} onUnequipSkill={onUnequipSkill}
+                            onClassChange={onClassChange} onViewChange={() => { }}
+                        />
+                     </ScrollArea>
+                 </TabsContent>
+                 <TabsContent value="equipment" className="flex-grow min-h-0">
+                     <ScrollArea className="h-[500px]">
+                        <SimulationArmory
+                            personaje={personaje} onEquipItem={onEquipItem} onUnequipItem={onUnequipItem}
+                            onCheatGiveSet={onCheatGiveSet}
+                        />
+                     </ScrollArea>
+                 </TabsContent>
+                 <TabsContent value="builds" className="flex-grow min-h-0">
+                    <SavedBuildsViewer builds={personaje.buildsGuardadas} />
+                 </TabsContent>
+            </Tabs>
         </CardContent>
     </Card>
 );
@@ -68,7 +132,6 @@ export function TrainingDashboard() {
     const [personaje, setPersonaje] = useState<Personaje | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
-    // Battle State
     const [enemy, setEnemy] = useState<Enemy | null>(null);
     const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
     const [damageEvents, setDamageEvents] = useState<any[]>([]);
@@ -219,7 +282,6 @@ export function TrainingDashboard() {
         });
     }, [notify]);
 
-    // Battle Logic
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
         notify({ title: 'Adversario Seleccionado', description: `Te enfrentarás a: ${selectedEnemy.name}` });
@@ -238,9 +300,9 @@ export function TrainingDashboard() {
     };
 
     const handleFlee = () => {
-        notify({ title: 'Retirada Táctica', description: 'Has vuelto a la zona de preparación.' });
+        notify({ title: 'Retirada Táctica', description: 'Has vuelto a la sala de guerra.' });
         setView('builder');
-        setEnemy(null);
+        // No reseteamos el enemigo para poder volver a luchar contra él.
     };
 
     const handlePlayerAttack = useCallback((skillId?: string) => {
@@ -251,15 +313,14 @@ export function TrainingDashboard() {
         if (skillId) {
             learnedSkill = personaje.habilidadesAprendidas.find(s => s.habilidadId === skillId);
             if(learnedSkill) {
-               const allSkills = [ ...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS ];
-               skill = allSkills.find(s => s.id === skillId);
+               skill = ALL_SKILLS.find(s => s.id === skillId);
             }
         }
         
         let damage = 0;
         let logMessage = '';
 
-        if(skill) {
+        if(skill && learnedSkill) {
             const {min, max} = calculateSkillDamage(personaje, skill, learnedSkill, equipmentBonuses);
             damage = Math.floor(Math.random() * (max - min + 1)) + min;
             logMessage = `${personaje.nombre} usa ${skill.nombre} e inflige ${damage} de daño.`;
@@ -278,9 +339,8 @@ export function TrainingDashboard() {
             setBattleLog(prev => [{ id: crypto.randomUUID(), message: `¡Has derrotado a ${enemy.name}!` }, ...prev]);
         } else {
             setIsPlayerTurn(false);
-            // Lógica del turno enemigo (placeholder)
             setTimeout(() => {
-                const enemyDamage = 20; // Placeholder
+                const enemyDamage = 20;
                 setPersonaje(p => p ? ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpActual - enemyDamage } }) : p);
                 setBattleLog(prev => [{ id: crypto.randomUUID(), message: `${enemy.name} ataca e inflige ${enemyDamage} de daño.` }, ...prev]);
                 setDamageEvents(prev => [...prev, { id: crypto.randomUUID(), amount: enemyDamage, type: 'damage-crit', isPlayerTarget: true }]);
@@ -290,7 +350,7 @@ export function TrainingDashboard() {
     }, [personaje, enemy, isPlayerTurn, winner, equipmentBonuses]);
 
     if (isLoading || !personaje) {
-        return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Crisol...</div>;
+        return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
 
     if (view === 'arena' && enemy) {
@@ -311,38 +371,37 @@ export function TrainingDashboard() {
     }
     
     return (
-        <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6">
-            <div className="flex justify-between items-center mb-6">
+        <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
+            <div className="flex justify-between items-center">
                 <div className='flex items-center gap-4'>
                     <Swords className="size-10 text-primary" />
                     <div>
-                        <h1 className="text-3xl md:text-4xl font-bold text-glow-primary tracking-wider">Crisol de Pruebas</h1>
-                        <p className="text-lg text-muted-foreground">Forja tu leyenda. Unifica el Banco de Clases, la Armería y la Academia de Habilidades.</p>
+                        <h1 className="text-3xl md:text-4xl font-bold text-glow-primary tracking-wider">Sala de Guerra</h1>
+                        <p className="text-lg text-muted-foreground">Prepara a tus campeones. La simulación espera tus órdenes.</p>
                     </div>
                 </div>
                  <Link href="/" passHref><Button variant="outline"><ArrowLeft className="mr-2"/> Volver a la Realidad</Button></Link>
             </div>
-            
-             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div className="lg:col-span-3 flex flex-col gap-6">
-                    <PlayerStatusCard personaje={personaje} />
-                    <CodexSelector personaje={personaje} onClassChange={handleClassChange} />
-                    <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
-                    <SavedBuildsViewer builds={personaje.buildsGuardadas} />
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Panel del Héroe */}
+                <div className="lg:col-span-8">
+                     <HeroMannequinPanel {...{ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem: handleEquipItem, onUnequipItem: handleUnequipItem, onCheatGiveSet: handleCheatGiveSet }} />
                 </div>
-                <div className="lg:col-span-5">
-                    <SkillAcademy
-                        personaje={personaje} equipmentBonuses={equipmentBonuses} onLearnSkill={()=>{}}
-                        onUpgradeSkill={()=>{}} onEquipSkill={()=>{}} onForgetSkill={()=>{}} onDowngradeSkill={()=>{}}
-                        onUnequipSkill={()=>{}} onClassChange={handleClassChange} onViewChange={()=>{}}
-                    />
-                </div>
+
+                {/* Panel del Adversario y Batalla */}
                 <div className="lg:col-span-4 flex flex-col gap-6">
-                     <SimulationArmory 
-                        personaje={personaje} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem}
-                        onCheatGiveSet={handleCheatGiveSet}
-                    />
-                    <AdversarySelector onSelect={handleSelectAdversary} onStartBattle={handleStartBattle} />
+                    <AdversaryMannequinPanel onSelect={handleSelectAdversary} selectedAdversary={enemy} />
+                     <Card className="bg-black/30 backdrop-blur-sm border-white/10">
+                        <CardHeader className="text-center">
+                            <CardTitle className="text-2xl text-glow-primary">VS</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <Button className="w-full" onClick={handleStartBattle}>
+                                <Swords className="mr-2"/>Iniciar Simulación
+                            </Button>
+                        </CardContent>
+                    </Card>
                 </div>
             </div>
         </div>
