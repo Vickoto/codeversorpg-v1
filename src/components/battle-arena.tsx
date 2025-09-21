@@ -4,8 +4,8 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Swords, Shield, Bot, BarChart3, ArrowLeft, RotateCw, FlaskConical, Sparkles, Map } from 'lucide-react';
-import type { Personaje, Enemy, BattleLogEntry, InventoryItem } from '@/lib/types';
+import { Swords, Shield, Bot, ArrowLeft, RotateCw, FlaskConical, Sparkles, Map } from 'lucide-react';
+import type { Personaje, Enemy, BattleLogEntry, InventoryItem, Habilidad } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -15,7 +15,6 @@ import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 import Link from 'next/link';
 import { Alert, AlertTitle, AlertDescription } from './ui/alert';
-import { Separator } from './ui/separator';
 
 type CharacterCardProps = {
   character: { name: string; hp: number; maxHp: number; level?: number, avatarUrl: string, imageHint:string };
@@ -102,6 +101,7 @@ type BattleArenaProps = {
     isPlayerTurn: boolean;
     isBossBattle: boolean;
     handlePlayerAttack: () => void;
+    handlePlayerSkill: (habilidad: Habilidad) => void;
     handlePlayerDefend: () => void;
     handleUseItemInBattle: (item: InventoryItem) => void;
     handleRestartBattle: () => void;
@@ -116,6 +116,7 @@ export function BattleArena({
     isPlayerTurn,
     isBossBattle,
     handlePlayerAttack,
+    handlePlayerSkill,
     handlePlayerDefend,
     handleUseItemInBattle,
     handleRestartBattle,
@@ -159,10 +160,10 @@ export function BattleArena({
           <CardDescription>No hay ningún desafío activo. Vuelve a la página de entrenamiento.</CardDescription>
         </CardHeader>
         <CardContent>
-            <Link href="/prologue" passHref>
+            <Link href="/training/advanced-battle-arena" passHref>
                 <Button>
                     <ArrowLeft className="mr-2" />
-                    Volver al Prólogo
+                    Volver a la Arena
                 </Button>
             </Link>
         </CardContent>
@@ -243,12 +244,10 @@ export function BattleArena({
             <CardFooter className="p-2 border-t border-border mt-auto">
                 {winner === 'player' ? (
                      <div className='w-full grid grid-cols-1 md:grid-cols-2 gap-2'>
-                        <Link href="/prologue" passHref>
-                            <Button variant="secondary" className='w-full'>
-                                <ArrowLeft className="mr-2"/>
-                                Continuar Aventura
-                            </Button>
-                        </Link>
+                        <Button variant="secondary" className='w-full' onClick={onReturnToHub}>
+                            <ArrowLeft className="mr-2"/>
+                            Volver a la Arena
+                        </Button>
                         <Link href="/training" passHref>
                             <Button variant="outline" className='w-full'>
                                 <Map className="mr-2"/>
@@ -256,18 +255,16 @@ export function BattleArena({
                             </Button>
                         </Link>
                     </div>
-                ) : showRestartButton ? (
+                ) : winner === 'enemy' ? (
                     <div className='w-full grid grid-cols-1 md:grid-cols-2 gap-2'>
-                         <Button onClick={() => { setShowRestartButton(false); handleRestartBattle(); }} className="w-full">
+                         <Button onClick={handleRestartBattle} className="w-full">
                             <RotateCw className="mr-2"/>
                             Intentarlo de Nuevo
                         </Button>
-                        <Link href="/prologue" passHref>
-                            <Button variant="outline" className='w-full'>
-                                <ArrowLeft className="mr-2"/>
-                                Volver al Prólogo
-                            </Button>
-                        </Link>
+                        <Button variant="outline" className='w-full' onClick={onReturnToHub}>
+                            <ArrowLeft className="mr-2"/>
+                            Huir a la Arena
+                        </Button>
                     </div>
                 ) : (
                     <div className='w-full grid grid-cols-2 gap-2'>
