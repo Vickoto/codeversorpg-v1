@@ -499,7 +499,7 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
                             onSaveBuild={handleSaveBuild}
                             onLoadBuild={handleLoadBuild}
                             onEquipItem={handleEquipItem}
-                            onUnequipItem={onUnequipItem}
+                            onUnequipItem={handleUnequipItem}
                             onCheatGiveSet={handleCheatGiveSet}
                             onStartBattle={handleStartBattle}
                         />;
@@ -522,3 +522,5 @@ export function TrainingDashboard({ view: initialView = 'battle-simulation', act
         </div>
     );
 }
+
+    
