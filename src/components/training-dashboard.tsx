@@ -1,4 +1,5 @@
 
+
 /**
  * @fileOverview Orquestador de Simulación 13.0: El Crisol Unificado y Coherente.
  * Lógica de batalla centralizada.
@@ -6,8 +7,8 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, Enemy, BattleLogEntry } from '@/lib/types';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, Enemy, BattleLogEntry, EquipmentBonuses } from '@/lib/types';
 import { useAuth } from './auth-provider';
 import { Loader2 } from 'lucide-react';
 import { useNotification } from '@/hooks/useNotification';
@@ -59,7 +60,7 @@ type TrainingDashboardProps = {
     view?: View;
 }
 
-export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashboardProps) {
+export function TrainingDashboard({ view: initialView = 'battle-simulation' }: TrainingDashboardProps) {
     const { user } = useAuth();
     const { notify } = useNotification();
     
@@ -76,12 +77,19 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
     const updateCharacter = useCallback((updater: (p: Personaje) => Personaje) => {
         setPersonaje(p => p ? updater(JSON.parse(JSON.stringify(p))) : null);
     }, []);
+    
+    const equipmentBonuses = useMemo(() => {
+        if (!personaje) return {} as EquipmentBonuses;
+        return recalculateStats(personaje).bonuses;
+    }, [personaje]);
+
 
     useEffect(() => {
         if (user) {
             const soulToPossess = SOUL_MAP[CODEX_NOVATO_PRUEBA.id];
             
             let newCharacterBase: Partial<Personaje> = {
+                ...MANNEQUIN_BLUEPRINT,
                 ...soulToPossess,
                 userId: MANNEQUIN_BLUEPRINT.userId,
                 nombre: MANNEQUIN_BLUEPRINT.nombre,
@@ -110,16 +118,13 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
             if (!soulToPossess) return p;
 
             let newCharacterBase: Partial<Personaje> = {
-                ...soulToPossess,
-                userId: p.userId,
-                nombre: p.nombre,
-                apodo: p.apodo,
-                inventario: p.inventario,
-                equipo: {
+                ...p, // Keep current mannequin state as base
+                ...soulToPossess, // Overwrite with soul data
+                buildsGuardadas: buildsGuardadas, // Preserve saved builds
+                equipo: { // Ensure equipment is correctly merged
                     ...p.equipo,
                     codex: soulCodex,
                 },
-                buildsGuardadas: buildsGuardadas,
             };
             
             const { stats } = recalculateStats(newCharacterBase as Personaje);
@@ -186,8 +191,13 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
             const totalPointsInBuild = Object.values(savedBuild.puntos).reduce((sum, val) => sum + val, 0);
             const basePoints = Object.values(soul.atributos).reduce((sum, val) => sum + val, 0);
             const requiredPoints = totalPointsInBuild - basePoints;
-            const currentTotalPoints = Object.values(p.atributos).reduce((sum, val) => sum + val, 0);
-            const availablePoints = p.puntosDisponibles + (currentTotalPoints - basePoints);
+            
+            // Recalculate available points from scratch for accuracy
+            const currentNonBasePoints = Object.keys(p.atributos).reduce((sum, attrKey) => {
+                const key = attrKey as keyof Personaje['atributos'];
+                return sum + (p.atributos[key] - (soul.atributos?.[key] || 0));
+            }, 0);
+            const availablePoints = p.puntosDisponibles + currentNonBasePoints;
             
             if (availablePoints < requiredPoints) {
                 notify({ variant: 'destructive', title: 'Puntos Insuficientes', description: 'No tienes suficientes puntos para cargar esta build.' });
@@ -329,30 +339,10 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
     
     const renderView = () => {
         switch (currentView) {
-            case 'class-builder':
-                 return <ClassBuilder personaje={personaje} onClassChange={handleClassChange} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} onViewChange={setCurrentView}/>;
-            case 'skill-academy':
-                return <SkillAcademy personaje={personaje} onClassChange={handleClassChange} onLearnSkill={handleLearnSkill} onUpgradeSkill={handleUpgradeSkill} onForgetSkill={handleForgetSkill} onDowngradeSkill={handleDowngradeSkill} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} onViewChange={setCurrentView}/>
-            case 'arena':
-                return <AdvancedBattleArena personaje={personaje} onStartBattle={handleStartBattle} onViewChange={setCurrentView} />;
-             case 'battle':
-                return <BattleArena 
-                    personaje={personaje}
-                    enemy={activeEnemy}
-                    battleLog={battleLog}
-                    winner={winner}
-                    isPlayerTurn={isPlayerTurn}
-                    isBossBattle={activeEnemy?.enemyType === 'Jefe de Capítulo'}
-                    handlePlayerAttack={handlePlayerAttack}
-                    handlePlayerSkill={handlePlayerSkill}
-                    handlePlayerDefend={() => {}}
-                    handleUseItemInBattle={() => {}}
-                    handleRestartBattle={handleRestartBattle}
-                    onReturnToHub={handleReturnToHub}
-                />;
             case 'battle-simulation':
                 return <BattleSimulation 
                             personaje={personaje}
+                            equipmentBonuses={equipmentBonuses}
                             onClassChange={handleClassChange}
                             onLearnSkill={handleLearnSkill}
                             onUpgradeSkill={handleUpgradeSkill}
@@ -384,3 +374,4 @@ export function TrainingDashboard({ view: initialView = 'arena' }: TrainingDashb
         </div>
     );
 }
+    

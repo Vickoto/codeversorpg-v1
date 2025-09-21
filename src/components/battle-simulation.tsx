@@ -3,9 +3,9 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Swords, BookOpen, Check, UserCheck, PlusCircle, RotateCcw, Save, Download } from 'lucide-react';
+import { Swords, BookOpen, Check, UserCheck, PlusCircle, RotateCcw, Save, Download, BarChart3 } from 'lucide-react';
 import { Button } from './ui/button';
-import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, AttributeBuildPreset } from '@/lib/types';
+import type { Personaje, EquipmentItem, Habilidad, HabilidadAprendida, AttributeBuildPreset, EquipmentBonuses } from '@/lib/types';
 import { PlayerStatusCard } from './player-status-card';
 import { Separator } from './ui/separator';
 import { SkillAcademy } from './skill-academy';
@@ -13,13 +13,17 @@ import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './ui/t
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
 import Image from 'next/image';
 import { Progress } from './ui/progress';
+import { Dialog, DialogTrigger, DialogContent } from './ui/dialog';
+import { CharacterStatusModal } from './character-status-modal';
+
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
     'fuerza', 'agilidad', 'destreza', 'inteligencia', 'vitalidad', 'constitucion', 'suerte'
 ];
 
-function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild }: {
+function AttributeManager({ personaje, equipmentBonuses, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild }: {
     personaje: Personaje;
+    equipmentBonuses: EquipmentBonuses;
     onAttributeIncrease: (attr: keyof Personaje['atributos']) => void;
     onResetAttributes: () => void;
     onSaveBuild: () => void;
@@ -31,8 +35,15 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
                 <CardTitle>Atributos Primarios</CardTitle>
                 <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center pt-2 gap-2'>
                     <CardDescription>Puntos: {personaje.puntosDisponibles}</CardDescription>
-                    <TooltipProvider>
-                        <div className="flex gap-2">
+                    <div className="flex gap-2 items-center">
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="secondary"><BarChart3/> Ver Stats</Button>
+                            </DialogTrigger>
+                            <CharacterStatusModal personaje={personaje} equipmentBonuses={equipmentBonuses} />
+                        </Dialog>
+                        <TooltipProvider>
+                        
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button onClick={onSaveBuild} size="icon" variant="outline"><Save/></Button>
@@ -51,8 +62,8 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
                                 </TooltipTrigger>
                                 <TooltipContent><p>Resetear Atributos</p></TooltipContent>
                             </Tooltip>
-                        </div>
-                    </TooltipProvider>
+                        </TooltipProvider>
+                    </div>
                 </div>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -74,30 +85,6 @@ function AttributeManager({ personaje, onAttributeIncrease, onResetAttributes, o
     );
 }
 
-function SavedBuildsViewer({ builds }: { builds: { [claseId: string]: AttributeBuildPreset } }) {
-    const savedBuildsArray = Object.entries(builds);
-    return (
-        <Card className='bg-secondary/30'>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Save/> Builds Guardadas (Sim)</CardTitle>
-                 <CardDescription>Configuraciones de atributos guardadas para cada clase durante esta sesión.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                 <div className="h-48 space-y-2">
-                    {savedBuildsArray.length > 0 ? (
-                        savedBuildsArray.map(([claseId, build]) => (
-                            <div key={claseId} className="mb-2 p-2 rounded-md bg-background/30">
-                                <h4 className="font-bold text-primary">{build.nombre}</h4>
-                            </div>
-                        ))
-                    ) : (
-                        <p className="text-sm text-muted-foreground text-center pt-8">No tienes builds guardadas.</p>
-                    )}
-                </div>
-            </CardContent>
-        </Card>
-    )
-}
 
 function EnemyStatusCard({ enemy }: { enemy: typeof INFERNAL_DRAGON_DUMMY }) {
     const hpPercentage = (enemy.hp / enemy.maxHp) * 100;
@@ -129,6 +116,7 @@ function EnemyStatusCard({ enemy }: { enemy: typeof INFERNAL_DRAGON_DUMMY }) {
 
 export function BattleSimulation({ 
     personaje, 
+    equipmentBonuses,
     onClassChange, 
     onLearnSkill, 
     onUpgradeSkill, 
@@ -142,6 +130,7 @@ export function BattleSimulation({
     onLoadBuild,
 }: { 
     personaje: Personaje;
+    equipmentBonuses: EquipmentBonuses;
     onClassChange: (codex: EquipmentItem) => void;
     onLearnSkill: (skill: Habilidad, choiceLevel: number) => void;
     onUpgradeSkill: (skillId: string) => void;
@@ -222,6 +211,7 @@ export function BattleSimulation({
                     </Card>
                     <AttributeManager 
                         personaje={personaje}
+                        equipmentBonuses={equipmentBonuses}
                         onAttributeIncrease={onAttributeIncrease}
                         onResetAttributes={onResetAttributes}
                         onSaveBuild={onSaveBuild}
@@ -244,3 +234,4 @@ export function BattleSimulation({
         </div>
     );
 }
+    
