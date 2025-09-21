@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v6.0).
- * Re-forjado para presentar la "Sala de Guerra": Héroe vs Adversario en la misma pantalla.
+ * @fileOverview El Crisol de Pruebas (v8.0).
+ * Re-forjado para unificar todas las herramientas del héroe en una sola
+ * vista con scroll, eliminando las pestañas.
  */
 'use client';
 
@@ -44,7 +45,7 @@ import { ALL_PRIEST_SKILLS, PRIEST_SKILL_CHOICES } from '@/lib/data/skills/pries
 import { ALL_RANGER_SKILLS, RANGER_SKILL_CHOICES } from '@/lib/data/skills/ranger';
 import { ALL_ASSASSIN_SKILLS, ASSASSIN_SKILL_CHOICES } from '@/lib/data/skills/assassin';
 import { ScrollArea } from './ui/scroll-area';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { Separator } from './ui/separator';
 
 
 const SOULS: Record<string, Partial<Personaje>> = {
@@ -121,17 +122,49 @@ const DerivedStatsViewer = ({ stats }: { stats: Personaje['statsDerivadas'] }) =
 };
 
 
-const HeroMannequinPanel = ({ personaje, onClassChange, onAttributeIncrease, onResetAttributes, onSaveBuild, onLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => (
-     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full">
-        <div className="flex flex-col gap-6">
-            <CodexSelector personaje={personaje} onClassChange={onClassChange} />
-            <DerivedStatsViewer stats={personaje.statsDerivadas} />
+const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }: any) => (
+     <ScrollArea className="h-full max-h-[80vh] pr-4">
+        <div className='space-y-6'>
+            <div>
+                 <h2 className="text-2xl font-bold mb-4 text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="flex flex-col gap-6">
+                        <CodexSelector personaje={personaje} onClassChange={onClassChange} />
+                        <DerivedStatsViewer stats={personaje.statsDerivadas} />
+                    </div>
+                    <div className="flex flex-col gap-6">
+                        <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                        <SavedBuildsViewer builds={personaje.buildsGuardadas} />
+                    </div>
+                </div>
+            </div>
+            
+            <Separator className="bg-primary/20"/>
+
+            <div>
+                 <h2 className="text-2xl font-bold mb-4 text-glow-primary flex items-center gap-2"><Shield />Armería de Simulación</h2>
+                <SimulationArmory personaje={personaje} onEquipItem={onEquipItem} onUnequipItem={onUnequipItem} onCheatGiveSet={onCheatGiveSet} />
+            </div>
+
+            <Separator className="bg-primary/20"/>
+            
+            <div>
+                 <h2 className="text-2xl font-bold mb-4 text-glow-primary flex items-center gap-2"><Zap />Academia de Habilidades</h2>
+                 <SkillAcademy 
+                    personaje={personaje}
+                    equipmentBonuses={equipmentBonuses}
+                    onClassChange={onClassChange}
+                    onLearnSkill={onLearnSkill}
+                    onUpgradeSkill={onUpgradeSkill}
+                    onDowngradeSkill={onDowngradeSkill}
+                    onEquipSkill={onEquipSkill}
+                    onForgetSkill={onForgetSkill}
+                    onUnequipSkill={onUnequipSkill}
+                    onViewChange={() => {}}
+                />
+            </div>
         </div>
-        <div className="flex flex-col gap-6">
-            <AttributeManager personaje={personaje} onAttributeIncrease={onAttributeIncrease} onResetAttributes={onResetAttributes} onSaveBuild={onSaveBuild} onLoadBuild={onLoadBuild} />
-            <SavedBuildsViewer builds={personaje.buildsGuardadas} />
-        </div>
-    </div>
+    </ScrollArea>
 );
 
 
@@ -297,12 +330,123 @@ export function TrainingDashboard() {
         });
     }, [notify]);
 
-    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {}, []);
-    const handleUpgradeSkill = useCallback((skillId: string, amount: number) => {}, []);
-    const handleDowngradeSkill = useCallback((skillId: string) => {}, []);
-    const handleEquipSkill = useCallback((skill: HabilidadAprendida, slot: number) => {}, []);
-    const handleUnequipSkill = useCallback((slotIndex: number) => {}, []);
-    const handleForgetSkill = useCallback((skillId: string, choiceLevel: number) => {}, []);
+    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {
+        setPersonaje(p => {
+            if (!p) return p;
+            const p_copy = JSON.parse(JSON.stringify(p));
+            p_copy.habilidadesAprendidas.push({ habilidadId: skill.id, nivelMaestria: 1 });
+            notify({ title: "Habilidad Aprendida", description: `Has aprendido: ${skill.nombre}`});
+            return p_copy;
+        });
+    }, [notify]);
+    
+    const handleUpgradeSkill = useCallback((skillId: string, amount: number) => {
+         setPersonaje(p => {
+            if (!p) return p;
+            const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+            const skillDef = ALL_SKILLS.find(s => s.id === skillId);
+            if (!learnedSkill || !skillDef) return p;
+
+            let totalCost = 0;
+            let finalLevel = learnedSkill.nivelMaestria;
+            for(let i=0; i<amount; i++) {
+                const currentLevelIndex = finalLevel - 1;
+                if(skillDef.maestria.costeMejora.length > currentLevelIndex) {
+                    const costForThisLevel = skillDef.maestria.costeMejora[currentLevelIndex];
+                    if(p.job.puntosJob - totalCost >= costForThisLevel) {
+                        totalCost += costForThisLevel;
+                        finalLevel++;
+                    } else break;
+                } else break;
+            }
+
+            if(totalCost === 0) {
+                 notify({ variant: 'destructive', title: 'Puntos Insuficientes' });
+                 return p;
+            }
+
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const skillInState = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            skillInState.nivelMaestria = finalLevel;
+            p_copy.job.puntosJob -= totalCost;
+            
+            notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es nivel ${finalLevel}.` });
+            return p_copy;
+        });
+    }, [notify]);
+
+    const handleDowngradeSkill = useCallback((skillId: string) => {
+         setPersonaje(p => {
+            if (!p) return p;
+            const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+            const skillDef = ALL_SKILLS.find(s => s.id === skillId);
+            if (!learnedSkill || !skillDef || learnedSkill.nivelMaestria <= 1) return p;
+
+            const refundCost = skillDef.maestria.costeMejora[learnedSkill.nivelMaestria - 2];
+            
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const skillInState = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            skillInState.nivelMaestria--;
+            p_copy.job.puntosJob += refundCost;
+
+            notify({ title: "Habilidad Degradada", description: `Has recuperado ${refundCost} PJ de ${skillDef.nombre}.` });
+            return p_copy;
+        });
+    }, [notify]);
+    
+    const handleForgetSkill = useCallback((skillId: string, choiceLevel: number) => {
+        setPersonaje(p => {
+            if (!p) return p;
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const skillToForget = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            if (!skillToForget) return p;
+
+            const skillDef = ALL_SKILLS.find(s => s.id === skillId);
+            let totalRefund = 0;
+            if(skillDef) {
+                 for(let i=0; i < skillToForget.nivelMaestria - 1; i++) {
+                    totalRefund += skillDef.maestria.costeMejora[i] || 0;
+                }
+            }
+
+            p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
+            p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((h: HabilidadAprendida | null) => h?.habilidadId === skillId ? null : h);
+            p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
+            p_copy.job.puntosJob += totalRefund;
+            
+            notify({ title: "Habilidad Olvidada", description: `Has olvidado ${skillDef?.nombre} y recuperado ${totalRefund} PJ.` });
+            return p_copy;
+        });
+    }, [notify]);
+
+    const handleEquipSkill = useCallback((skill: HabilidadAprendida, slot: number) => {
+        setPersonaje(p => {
+            if (!p) return null;
+            const p_copy = JSON.parse(JSON.stringify(p));
+            
+            // Desequipar si ya está en otra ranura
+            p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((s: HabilidadAprendida | null) => s?.habilidadId === skill.habilidadId ? null : s);
+            
+            // Equipar en la nueva ranura
+            p_copy.habilidadesEquipadas[slot] = skill;
+
+            notify({ title: "Habilidad Equipada", description: `${ALL_SKILLS.find(s=>s.id === skill.habilidadId)?.nombre} equipada en la ranura ${slot + 1}.` });
+            return p_copy;
+        });
+    }, [notify]);
+    
+    const handleUnequipSkill = useCallback((slotIndex: number) => {
+        setPersonaje(p => {
+            if (!p) return null;
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const skillToUnequip = p_copy.habilidadesEquipadas[slotIndex];
+            if (skillToUnequip) {
+                p_copy.habilidadesEquipadas[slotIndex] = null;
+                notify({ title: "Habilidad Desequipada", description: `${ALL_SKILLS.find(s=>s.id === skillToUnequip.habilidadId)?.nombre} desequipada.` });
+            }
+            return p_copy;
+        });
+    }, [notify]);
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
@@ -405,8 +549,8 @@ export function TrainingDashboard() {
             </div>
 
              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div className="lg:col-span-8 h-full">
-                     <HeroMannequinPanel {...{ personaje, onClassChange: handleClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem: handleEquipItem, onUnequipItem: handleUnequipItem, onCheatGiveSet: handleCheatGiveSet, onLearnSkill: handleLearnSkill, onUpgradeSkill: handleUpgradeSkill, onEquipSkill: handleEquipSkill, onForgetSkill: handleForgetSkill, onDowngradeSkill: handleDowngradeSkill, onUnequipSkill: handleUnequipSkill }} />
+                <div className="lg:col-span-8">
+                     <HeroMannequinPanel {...{ personaje, onClassChange: handleClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem: handleEquipItem, onUnequipItem: handleUnequipItem, onCheatGiveSet: handleCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill }} />
                 </div>
 
                 <div className="lg:col-span-4 flex flex-col gap-6">
