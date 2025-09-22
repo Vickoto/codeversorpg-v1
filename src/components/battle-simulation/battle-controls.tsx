@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Panel de Controles de Batalla (v7.0).
- * La altura se fija a 32 unidades en móviles, lo que puede causar problemas
- * con listas de habilidades largas.
+ * @fileOverview El Panel de Controles de Batalla (v8.0).
+ * Se restaura el layout flexible para el modo escritorio.
  */
 'use client';
 
@@ -32,7 +31,7 @@ type BattleControlsProps = {
 export function BattleControls({ personaje, onSkillSelect, onItemSelect, onFlee, onShowSkills, onShowItems, onBackToMain, currentView }: BattleControlsProps) {
     if (currentView === 'skills') {
         return (
-            <div className='w-full h-full md:flex-grow bg-black/50 rounded-md p-2 relative'>
+            <div className='w-full h-full flex-grow bg-black/50 rounded-md p-2 relative'>
                  <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-6 w-6 z-10" onClick={onBackToMain}>
                     <X className="h-4 w-4" />
                 </Button>
@@ -61,7 +60,7 @@ export function BattleControls({ personaje, onSkillSelect, onItemSelect, onFlee,
     
     if (currentView === 'items') {
         return (
-            <div className='w-full h-full md:flex-grow bg-black/50 rounded-md p-2 relative'>
+            <div className='w-full h-full flex-grow bg-black/50 rounded-md p-2 relative'>
                  <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-6 w-6 z-10" onClick={onBackToMain}>
                     <X className="h-4 w-4" />
                 </Button>
@@ -84,19 +83,21 @@ export function BattleControls({ personaje, onSkillSelect, onItemSelect, onFlee,
     }
 
     return (
-        <div className='w-full md:w-48 space-y-1 md:shrink-0'>
-            <Button className="w-full justify-start" variant="ghost" onClick={() => onSkillSelect('skill-novice-first-steps')}>
-                <Swords className="mr-2" /> Ataque Básico
-            </Button>
-            <Button className="w-full justify-start" variant="ghost" onClick={onShowSkills}>
-                <Sparkles className="mr-2" /> Habilidades
-            </Button>
-             <Button className="w-full justify-start" variant="ghost" onClick={onShowItems}>
-                <Package className="mr-2" /> Objetos
-            </Button>
-            <Button className="w-full justify-start" variant="ghost" onClick={onFlee}>
-                <DoorOpen className="mr-2" /> Huir
-            </Button>
+        <div className='w-full md:w-auto md:flex-shrink-0'>
+            <div className='flex flex-row md:flex-col gap-1'>
+                <Button className="flex-1 md:w-full md:justify-start" variant="ghost" onClick={() => onSkillSelect('skill-novice-first-steps')}>
+                    <Swords /> <span className="hidden md:inline ml-2">Ataque Básico</span>
+                </Button>
+                <Button className="flex-1 md:w-full md:justify-start" variant="ghost" onClick={onShowSkills}>
+                    <Sparkles /> <span className="hidden md:inline ml-2">Habilidades</span>
+                </Button>
+                 <Button className="flex-1 md:w-full md:justify-start" variant="ghost" onClick={onShowItems}>
+                    <Package /> <span className="hidden md:inline ml-2">Objetos</span>
+                </Button>
+                <Button className="flex-1 md:w-full md:justify-start" variant="ghost" onClick={onFlee}>
+                    <DoorOpen /> <span className="hidden md:inline ml-2">Huir</span>
+                </Button>
+            </div>
         </div>
     );
 }
