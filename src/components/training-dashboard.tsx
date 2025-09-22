@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v14.0).
- * Re-forjado con un motor de combate por turnos completamente funcional.
+ * @fileOverview El Crisol de Pruebas (v15.0).
+ * Lógica de combate purgada para una reconstrucción paso a paso.
  */
 'use client';
 
@@ -281,6 +281,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
     const personajeConStats = useMemo(() => {
         if (!personaje) return null;
+        // Asignar el nombre de la clase al personaje para la batalla
         return { ...personaje, statsDerivadas: recalculatedStats, nombre: personaje.clase };
     }, [personaje, recalculatedStats]);
 
@@ -598,7 +599,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             return;
         }
 
-        // Restaurar vida y recursos antes de la batalla
+        // Restaurar vida y recursos ANTES de entrar en batalla
         updatePersonajeState(p => {
             const { stats } = recalculateStats(p);
             return {
@@ -626,83 +627,17 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
     const handlePlayerAttack = useCallback((skillId?: string) => {
         if (!personajeConStats || !enemy || !isPlayerTurn || winner) return;
-    
-        const currentPersonaje = { ...personajeConStats };
-    
-        let skill: Habilidad | undefined;
-        let learnedSkill: HabilidadAprendida | undefined;
-    
-        if (skillId) {
-            learnedSkill = currentPersonaje.habilidadesAprendidas.find(s => s.habilidadId === skillId);
-            if (learnedSkill) {
-                skill = ALL_SKILLS_MAP[skillId];
+        console.log("Player attacks with skill:", skillId || "basic attack");
+        setIsPlayerTurn(false);
+        // Lógica de ataque purgada.
+        // Re-implementaremos esto paso a paso.
+        setTimeout(() => {
+            if (!winner) {
+                setIsPlayerTurn(true);
             }
-        }
-    
-        let damage = 0;
-        let logMessage = '';
-    
-        if (skill && learnedSkill) {
-            if (skillCooldowns[skill.id] > 0) {
-                notify({ variant: 'destructive', title: 'Habilidad no lista', description: `${skill.nombre} estará disponible en ${skillCooldowns[skill.id]} turnos.` });
-                return;
-            }
-    
-            const { min, max } = calculateSkillDamage(currentPersonaje, skill, learnedSkill, totalAttributes);
-            damage = Math.floor(Math.random() * (max - min + 1)) + min;
-            logMessage = `${currentPersonaje.nombre} usa ${skill.nombre} e inflige ${damage} de daño.`;
-            if (skill.tipo === 'Ultimate') {
-                setSkillCooldowns(prev => ({ ...prev, [skill.id]: skill.reutilizacionEnTurnos! + 1 }));
-            }
-        } else {
-            // Ataque básico
-            const { ataqueFisicoMin, ataqueFisicoMax } = currentPersonaje.statsDerivadas;
-            damage = Math.floor(Math.random() * (ataqueFisicoMax - ataqueFisicoMin + 1)) + ataqueFisicoMin;
-            logMessage = `${currentPersonaje.nombre} ataca e inflige ${damage} de daño.`;
-        }
-    
-        const newEnemyHp = Math.max(0, enemy.hp - damage);
-        setEnemy(e => e ? { ...e, hp: newEnemyHp } : null);
-        setBattleLog(prev => [{ id: crypto.randomUUID(), message: logMessage }, ...prev]);
-        setDamageEvents(prev => [...prev, { id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: false }]);
-    
-        if (newEnemyHp <= 0) {
-            setWinner('player');
-            setBattleLog(prev => [{ id: crypto.randomUUID(), message: `¡Has derrotado a ${enemy.name}!` }, ...prev]);
-        } else {
-            setIsPlayerTurn(false);
-            // Turno del enemigo
-            setTimeout(() => {
-                const enemyDamage = Math.floor(Math.random() * 11) + 20; // 20-30 de daño
-                
-                updatePersonajeState(p => {
-                    const newHp = Math.max(0, p.statsDerivadas.hpActual - enemyDamage);
-                    if (newHp <= 0) {
-                        setWinner('enemy');
-                        setBattleLog(prev => [{ id: crypto.randomUUID(), message: `¡Has sido derrotado!` }, ...prev]);
-                    }
-                    return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
-                });
+        }, 1500)
 
-                setBattleLog(prev => [{ id: crypto.randomUUID(), message: `${enemy.name} ataca e inflige ${enemyDamage} de daño.` }, ...prev]);
-                setDamageEvents(prev => [...prev, { id: crypto.randomUUID(), amount: enemyDamage, type: 'damage-crit', isPlayerTarget: true }]);
-    
-                setSkillCooldowns(prev => {
-                    const newCooldowns: Record<string, number> = {};
-                    for (const id in prev) {
-                        if (prev[id] > 1) {
-                            newCooldowns[id] = prev[id] - 1;
-                        }
-                    }
-                    return newCooldowns;
-                });
-    
-                if (winner !== 'enemy') {
-                    setIsPlayerTurn(true);
-                }
-            }, 1500);
-        }
-    }, [personajeConStats, enemy, isPlayerTurn, winner, totalAttributes, notify, updatePersonajeState, skillCooldowns]);
+    }, [personajeConStats, enemy, isPlayerTurn, winner, notify]);
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;

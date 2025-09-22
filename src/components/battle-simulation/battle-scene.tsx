@@ -1,7 +1,6 @@
 /**
- * @fileOverview La Escena de Batalla Renacida (v3.0).
- * Este componente es ahora un presentador visual puro, con lógica de barras
- * de estado dinámicas y un layout robusto.
+ * @fileOverview La Escena de Batalla Renacida (v4.0).
+ * Lógica de recursos unificada para mostrar solo la barra relevante (Maná o Energía).
  */
 'use client';
 
