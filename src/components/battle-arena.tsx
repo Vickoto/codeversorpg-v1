@@ -1,16 +1,17 @@
 /**
- * @fileOverview La Nueva Arena de Batalla (v2.0).
- * Ahora invoca a los combatientes en sus posiciones correctas.
+ * @fileOverview La Arena de Batalla (v3.0).
+ * Ahora gestiona la aparición del panel de selección de objetivos.
  */
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import type { Personaje, Enemy } from '@/lib/types';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Swords, Zap, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
+import { TargetSelection } from './battle-simulation/target-selection';
 
 type BattleArenaProps = {
     isOpen: boolean;
@@ -20,9 +21,26 @@ type BattleArenaProps = {
 };
 
 export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleArenaProps) {
+    const [isTargeting, setIsTargeting] = useState(false);
+
+    const handleAttackClick = () => {
+        setIsTargeting(true);
+    };
+
+    const handleSkillClick = () => {
+        setIsTargeting(true);
+    };
+    
+    const handleTargetSelection = (target: Personaje | Enemy) => {
+        console.log("Objetivo seleccionado:", target.nombre || (target as Enemy).name);
+        setIsTargeting(false);
+    }
+    
+    const allies = personaje ? [personaje] : [];
+    const enemies = enemy ? [enemy] : [];
 
     return (
-        <Dialog open={isOpen} onOpenChange={onOpenChange}>
+        <Dialog open={isOpen} onOpenChange={(open) => { onOpenChange(open); setIsTargeting(false); }}>
             <DialogContent className="max-w-7xl h-[90vh] p-0 border-4 border-primary bg-black">
                 <div className="relative w-full h-full">
                     {/* Fondo de la Arena */}
@@ -39,7 +57,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleAr
                     {personaje && (
                         <div className="absolute bottom-[20%] left-[10%] w-48 h-48 md:w-64 md:h-64 z-10">
                             <Image
-                                src={personaje.battleSpriteUrl || personaje.avatarUrl}
+                                src={personaje.battleSpriteUrl}
                                 alt={personaje.nombre}
                                 fill
                                 style={{ objectFit: 'contain' }}
@@ -50,7 +68,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleAr
                     {enemy && (
                         <div className="absolute bottom-[20%] right-[10%] w-48 h-48 md:w-64 md:h-64 z-10">
                             <Image
-                                src={enemy.battleSpriteUrl || enemy.avatarUrl}
+                                src={enemy.battleSpriteUrl}
                                 alt={enemy.name}
                                 fill
                                 style={{ objectFit: 'contain' }}
@@ -58,14 +76,14 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleAr
                         </div>
                     )}
                     
-                    {/* Consola de Control Mínima */}
-                    <div className="absolute bottom-4 left-4 z-10">
+                    {/* Consola de Control */}
+                    <div className="absolute bottom-4 left-4 z-20 flex gap-4">
                         <Card className="w-48 bg-black/50 backdrop-blur-sm border-white/20">
                             <CardContent className="p-2 space-y-1">
-                                <Button className="w-full justify-start" variant="ghost">
+                                <Button className="w-full justify-start" variant="ghost" onClick={handleAttackClick}>
                                     <Swords className="mr-2" /> Ataque
                                 </Button>
-                                <Button className="w-full justify-start" variant="ghost">
+                                <Button className="w-full justify-start" variant="ghost" onClick={handleSkillClick}>
                                     <Zap className="mr-2" /> Habilidad
                                 </Button>
                                 <Button className="w-full justify-start" variant="ghost" onClick={() => onOpenChange(false)}>
@@ -73,6 +91,15 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleAr
                                 </Button>
                             </CardContent>
                         </Card>
+
+                        {isTargeting && (
+                             <TargetSelection 
+                                allies={allies}
+                                enemies={enemies}
+                                onSelect={handleTargetSelection}
+                                onCancel={() => setIsTargeting(false)}
+                            />
+                        )}
                     </div>
                 </div>
             </DialogContent>
