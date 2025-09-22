@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v12.0).
- * Se reconstruye por completo la lógica de visualización y gestión de habilidades
- * para corregir errores de renderizado y añadir funcionalidad al detalle de habilidades.
+ * @fileOverview La Academia de Habilidades (v13.0 - Renacimiento).
+ * Se reconstruye por completo la interfaz y la lógica para seguir las
+ * reglas de diseño establecidas y corregir todos los errores previos.
  */
 
 'use client';
@@ -269,7 +269,7 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
     return(
     <Dialog>
         <DialogTrigger asChild>
-            <Card className={`bg-background/40 hover:border-primary transition-colors h-full ${isChoiceMade ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
+            <Card className={`bg-background/40 hover:border-primary transition-colors h-full flex flex-col ${isChoiceMade ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
                 <CardHeader>
                     <CardTitle className="text-base flex justify-between items-start">
                         <span className="flex items-center gap-2">
@@ -277,9 +277,9 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
                              {skill.nombre}
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
-                            {skill.escalaCon?.map(escala => (
-                                <TooltipProvider key={escala.atributo}>
-                                    <Tooltip>
+                            <TooltipProvider>
+                                {skill.escalaCon?.map(escala => (
+                                    <Tooltip key={escala.atributo}>
                                         <TooltipTrigger>
                                             <span className="text-muted-foreground">{attributeIcons[escala.atributo as keyof Personaje['atributos']]}</span>
                                         </TooltipTrigger>
@@ -287,12 +287,12 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
                                             <p>Escala con {escala.atributo}</p>
                                         </TooltipContent>
                                     </Tooltip>
-                                </TooltipProvider>
-                            ))}
+                                ))}
+                            </TooltipProvider>
                         </div>
                     </CardTitle>
                 </CardHeader>
-                <CardContent className="h-12">
+                <CardContent className="h-12 flex-grow">
                      {isLearned && learnedInfo && (
                         <SkillCardDialogContent skill={skill} personaje={personaje} equipmentBonuses={equipmentBonuses} learnedInfo={learnedInfo} isLearned={isLearned} />
                     )}

@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v30.0 - Purga del Grimorio).
- * Se ha purgado la interfaz de la SkillAcademy a la espera de una nueva implementación.
+ * @fileOverview El Crisol de Pruebas (v31.0 - El Renacimiento del Grimorio).
+ * Se restaura la Academia de Habilidades con una arquitectura completamente nueva y robusta.
  */
 'use client';
 
@@ -223,13 +223,18 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                 <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
                 <AccordionContent>
                      <div className="pt-4">
-                        <Alert variant="destructive">
-                            <Bot className="h-4 w-4" />
-                            <AlertTitle>En Mantenimiento</AlertTitle>
-                            <AlertDescription>
-                                El Grimorio está siendo re-forjado por orden del Arquitecto. Esperando nuevas directivas.
-                            </AlertDescription>
-                        </Alert>
+                        <SkillAcademy 
+                            personaje={personaje}
+                            equipmentBonuses={equipmentBonuses}
+                            onClassChange={onClassChange}
+                            onLearnSkill={onLearnSkill}
+                            onUpgradeSkill={onUpgradeSkill}
+                            onDowngradeSkill={onDowngradeSkill}
+                            onEquipSkill={onEquipSkill}
+                            onForgetSkill={onForgetSkill}
+                            onUnequipSkill={onUnequipSkill}
+                            onViewChange={() => {}}
+                        />
                     </div>
                 </AccordionContent>
             </AccordionItem>
