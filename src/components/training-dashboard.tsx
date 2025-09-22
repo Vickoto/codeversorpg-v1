@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v39.0 - El Grimorio Abierto).
- * La Academia de Habilidades ahora lee y muestra las habilidades del Novato,
- * importando los datos desde el universo de prueba.
+ * @fileOverview El Crisol de Pruebas (v40.0 - El Contador de Poder).
+ * Se añade el contador de Puntos de Job a la Academia de Habilidades.
  */
 'use client';
 
@@ -10,7 +9,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -237,6 +236,10 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
             <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                 <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
                 <AccordionContent className="pt-4 space-y-4">
+                    <div className="flex justify-end items-center gap-2 p-2 rounded-md bg-secondary/50">
+                        <span className="font-bold text-lg text-glow-primary">Puntos de Job (PJ) Disponibles:</span>
+                        <span className="text-2xl font-bold text-primary">{personaje.job.puntosJob}</span>
+                    </div>
                     {skillTiers.length > 0 ? skillTiers.map(([level, skills]) => (
                         <div key={level}>
                             <h4 className="font-bold text-lg text-primary mb-2">Nivel de Job {level}</h4>
