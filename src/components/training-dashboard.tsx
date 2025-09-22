@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v41.0 - El Pacto del Conocimiento).
- * Se implementa la lógica y el botón para "Aprender" habilidades.
+ * @fileOverview El Crisol de Pruebas (v43.0 - El Olvido Selectivo).
+ * Se añade la lógica y el botón para "olvidar" una habilidad y recuperar los PJ.
  */
 'use client';
 
@@ -9,7 +9,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -166,7 +166,6 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
 const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, totalAttributes, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill, onUnequipAll, onClearInventory }: any) => {
     const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map((item: any) => [item.id, item])).values());
     
-    // Obtener las habilidades para la clase actual
     const classSkillChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
     const skillTiers = Object.entries(classSkillChoices);
     
@@ -236,45 +235,63 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
             <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                 <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
                 <AccordionContent className="pt-4 space-y-4">
-                     <div className="flex justify-end items-center gap-2 p-2 rounded-md bg-secondary/50">
+                    <div className="flex justify-end items-center gap-2 p-2 rounded-md bg-secondary/50">
                         <span className="font-bold text-lg text-glow-primary">Puntos de Job (PJ) Disponibles:</span>
                         <span className="text-2xl font-bold text-primary">{personaje.job.puntosJob}</span>
                     </div>
-                    {skillTiers.length > 0 ? skillTiers.map(([level, skills]) => {
-                        const hasLearnedFromTier = (skills as Habilidad[]).some(skill => personaje.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === skill.id));
-                        return (
-                            <div key={level}>
-                                <h4 className="font-bold text-lg text-primary mb-2">Nivel de Job {level}</h4>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {(skills as Habilidad[]).map(skill => {
-                                        const isLearned = personaje.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === skill.id);
-                                        return (
-                                            <Card key={skill.id} className='bg-secondary/30 flex flex-col'>
-                                                <CardHeader>
-                                                    <CardTitle>{skill.nombre}</CardTitle>
-                                                    <CardDescription>{skill.tipo}</CardDescription>
-                                                </CardHeader>
-                                                <CardContent className='flex-grow'>
-                                                    <p className='text-sm'>{skill.descripcion}</p>
-                                                </CardContent>
-                                                <CardFooter>
-                                                    <Button 
-                                                        className="w-full"
-                                                        disabled={isLearned}
-                                                        onClick={() => onLearnSkill(skill, level, hasLearnedFromTier)}
-                                                    >
-                                                        {isLearned ? 'Aprendido' : `Aprender ${hasLearnedFromTier ? '(Coste: 1 PJ)' : '(Gratis)'}`}
-                                                    </Button>
-                                                </CardFooter>
-                                            </Card>
-                                        );
-                                    })}
+                    <ScrollArea className='h-96 pr-2'>
+                        {skillTiers.length > 0 ? skillTiers.map(([level, skills]) => {
+                            const learnedFromTier = (skills as Habilidad[]).filter(skill => personaje.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === skill.id));
+                            return (
+                                <div key={level} className="mb-4">
+                                    <div className='flex justify-between items-center mb-2'>
+                                        <h4 className="font-bold text-lg text-primary">Nivel de Job {level}</h4>
+                                        {learnedFromTier.length > 0 && (
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button variant="destructive" size="sm"><RotateCcw className='mr-2'/> Olvidar</Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent>
+                                                    {learnedFromTier.map(skill => (
+                                                        <DropdownMenuItem key={`forget-${skill.id}`} onClick={() => onForgetSkill(skill.id, level)}>
+                                                            Olvidar {skill.nombre}
+                                                        </DropdownMenuItem>
+                                                    ))}
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                        )}
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        {(skills as Habilidad[]).map(skill => {
+                                            const isLearned = personaje.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === skill.id);
+                                            return (
+                                                <Card key={skill.id} className='bg-secondary/30 flex flex-col'>
+                                                    <CardHeader>
+                                                        <CardTitle>{skill.nombre}</CardTitle>
+                                                        <CardDescription>{skill.tipo}</CardDescription>
+                                                    </CardHeader>
+                                                    <CardContent className='flex-grow'>
+                                                        <p className='text-sm'>{skill.descripcion}</p>
+                                                    </CardContent>
+                                                    <CardFooter>
+                                                        <Button 
+                                                            className="w-full"
+                                                            disabled={isLearned}
+                                                            onClick={() => onLearnSkill(skill, level, learnedFromTier.length > 0)}
+                                                        >
+                                                            {isLearned ? 'Aprendido' : `Aprender ${learnedFromTier.length > 0 ? '(Coste: 1 PJ)' : '(Gratis)'}`}
+                                                        </Button>
+                                                    </CardFooter>
+                                                </Card>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
-                            </div>
-                        );
-                    }) : (
-                         <p className="text-center text-muted-foreground p-4">Esta clase aún no tiene habilidades definidas en el grimorio.</p>
-                    )}
+                            );
+                        }) : (
+                            <p className="text-center text-muted-foreground p-4">Esta clase aún no tiene habilidades definidas en el grimorio.</p>
+                        )}
+                    </ScrollArea>
                 </AccordionContent>
             </AccordionItem>
 
@@ -586,18 +603,24 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         });
     }, [notify, updatePersonajeState]);
     
-    const handleForgetSkill = useCallback((skillId: string, choiceLevel: number) => {
+    const handleForgetSkill = useCallback((skillId: string, choiceLevel: string | number) => {
         updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
             const skillToForget = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
             if (!skillToForget) return p;
 
             const skillDef = ALL_SKILLS_MAP[skillId];
-            let totalRefund = 0;
-            if(skillDef) {
-                 for(let i=0; i < skillToForget.nivelMaestria - 1; i++) {
-                    totalRefund += skillDef.maestria.costeMejora[i] || 0;
-                }
+            if (!skillDef) return p;
+            
+            const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
+            const tierSkills = classChoices[choiceLevel as number] || [];
+            const learnedInTier = tierSkills.filter(skill => p_copy.habilidadesAprendidas.some(h => h.habilidadId === skill.id));
+            const wasSecondChoice = learnedInTier.length > 1;
+
+            let totalRefund = wasSecondChoice ? 1 : 0;
+            
+            for(let i=0; i < skillToForget.nivelMaestria - 1; i++) {
+                totalRefund += skillDef.maestria.costeMejora[i] || 0;
             }
 
             p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
