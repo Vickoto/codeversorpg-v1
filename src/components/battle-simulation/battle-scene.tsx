@@ -1,7 +1,8 @@
 /**
- * @fileOverview La Escena de Batalla (v3.0).
- * Los combatientes ahora son componentes `motion` que se pueden
- * arrastrar y redimensionar en el "Modo Arquitecto".
+ * @fileOverview La Escena de Batalla (v4.0).
+ * Corregido el error que impedía el arrastre. Los combatientes ahora
+ * usan la prop 'initial' de framer-motion para su posición inicial,
+ * permitiendo un arrastre libre en "Modo Arquitecto".
  */
 'use client';
 
@@ -24,12 +25,14 @@ const CombatantStatus = ({ combatant, isPlayer, isDesignerMode }: { combatant: P
         <motion.div
             drag={isDesignerMode}
             dragMomentum={false}
+            initial={{ 
+                x: isPlayer ? 100 : window.innerWidth - size.width - 100,
+                y: window.innerHeight - size.height - 200
+            }}
             className="absolute cursor-grab active:cursor-grabbing"
             style={{ 
                 width: size.width, 
                 height: size.height,
-                x: isPlayer ? 100 : window.innerWidth - size.width - 100,
-                y: window.innerHeight - size.height - 200,
             }}
         >
             <div className={`relative w-full h-full ${isDesignerMode ? 'border-2 border-dashed border-primary/50' : ''}`}>
