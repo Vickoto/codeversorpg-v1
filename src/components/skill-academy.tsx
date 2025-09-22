@@ -1,12 +1,12 @@
 /**
- * @fileOverview La Academia de Habilidades (v10.0).
- * Se revierte la lógica a un 'switch' robusto y se consume directamente
- * del índice de habilidades canónico para máxima estabilidad.
+ * @fileOverview La Academia de Habilidades (v12.0).
+ * Se reconstruye por completo la lógica de visualización y gestión de habilidades
+ * para corregir errores de renderizado y añadir funcionalidad al detalle de habilidades.
  */
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import type { Personaje, Habilidad, EquipmentItem, HabilidadAprendida, EquipmentBonuses } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,24 @@ import {
     ALL_NOVICE_SKILLS, ALL_WARRIOR_SKILLS, ALL_MAGE_SKILLS,
     ALL_PRIEST_SKILLS, ALL_RANGER_SKILLS, ALL_ASSASSIN_SKILLS
 } from '@/lib/data/skills';
+
+const CLASS_SKILL_CHOICES_MAP: Record<string, Record<number, Habilidad[]>> = {
+    'Novato': NOVICE_SKILL_CHOICES,
+    'Guerrero': WARRIOR_SKILL_CHOICES,
+    'Mago': MAGE_SKILL_CHOICES,
+    'Sacerdote': PRIEST_SKILL_CHOICES,
+    'Guardabosques': RANGER_SKILL_CHOICES,
+    'Asesino': ASSASSIN_SKILL_CHOICES,
+};
+
+const CLASS_SKILLS_MAP: Record<string, Habilidad[]> = {
+    'Novato': ALL_NOVICE_SKILLS,
+    'Guerrero': ALL_WARRIOR_SKILLS,
+    'Mago': ALL_MAGE_SKILLS,
+    'Sacerdote': ALL_PRIEST_SKILLS,
+    'Guardabosques': ALL_RANGER_SKILLS,
+    'Asesino': ALL_ASSASSIN_SKILLS,
+};
 
 
 const EquippedSkills = ({ personaje, onEquip, onUnequip }: { 
@@ -104,12 +122,13 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
                                 </DialogTrigger>
                                 )}
                             </div>
-                             {habilidad && (
+                             {habilidad && habilidadEquipada && (
                                 <DialogContent>
                                      <DialogHeader>
                                         <DialogTitle className="text-2xl text-glow-primary">{habilidad.nombre}</DialogTitle>
                                         <DialogDescription>{habilidad.descripcion}</DialogDescription>
                                     </DialogHeader>
+                                    <SkillCardDialogContent skill={habilidad} personaje={personaje} equipmentBonuses={equipmentBonuses} learnedInfo={habilidadEquipada} isLearned={true} />
                                 </DialogContent>
                             )}
                         </Dialog>
@@ -128,40 +147,8 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
     onDowngrade: (skillId: string) => void;
     onForget: (skillId: string, choiceLevel: number) => void;
 }) => {
-    let SKILL_CHOICES: Record<number, Habilidad[]> = {};
-    let ALL_SKILLS_FOR_CLASS: Habilidad[] = [];
-
-    switch(personaje.clase) {
-        case 'Novato':
-            SKILL_CHOICES = NOVICE_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_NOVICE_SKILLS;
-            break;
-        case 'Guerrero':
-            SKILL_CHOICES = WARRIOR_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_WARRIOR_SKILLS;
-            break;
-        case 'Mago':
-            SKILL_CHOICES = MAGE_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_MAGE_SKILLS;
-            break;
-        case 'Sacerdote':
-            SKILL_CHOICES = PRIEST_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_PRIEST_SKILLS;
-            break;
-        case 'Guardabosques':
-            SKILL_CHOICES = RANGER_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_RANGER_SKILLS;
-            break;
-        case 'Asesino':
-            SKILL_CHOICES = ASSASSIN_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_ASSASSIN_SKILLS;
-            break;
-        default:
-            SKILL_CHOICES = {};
-            ALL_SKILLS_FOR_CLASS = [];
-            break;
-    }
-
+    const SKILL_CHOICES = CLASS_SKILL_CHOICES_MAP[personaje.clase] || {};
+    const ALL_CLASS_SKILLS = CLASS_SKILLS_MAP[personaje.clase] || [];
 
     const learnedSkillIds = new Set((personaje.habilidadesAprendidas || []).map(h => h.habilidadId));
 
@@ -194,15 +181,8 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
                                 </h4>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                      {choices.map(skill => {
-                                        const isLearned = learnedSkillIds.has(skill.id);
-                                        const learnedInfo = (personaje.habilidadesAprendidas || []).find(h => h.habilidadId === skill.id);
-                                        
-                                        const costForNextLevel = learnedInfo && skill.maestria.costeMejora.length > learnedInfo.nivelMaestria -1 ? (skill.maestria.costeMejora[learnedInfo.nivelMaestria -1] ?? Infinity) : 0;
-                                        const canUpgrade = personaje.job.puntosJob >= costForNextLevel;
-                                        
-                                        const isMaxLevel = learnedInfo && skill.maestria.efectosPorNivel.valor && learnedInfo.nivelMaestria >= skill.maestria.efectosPorNivel.valor.length;
-
-                                        return <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo, isLearned, canUpgrade, costForNextLevel, isMaxLevel, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: !!learnedSkillFromChoice }} />
+                                        const isLearned = learnedSkillFromChoice?.id === skill.id;
+                                        return <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo: learnedSkillFromChoice, isLearned, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: !!learnedSkillFromChoice && !isLearned }} />
                                      })}
                                 </div>
                             </div>
@@ -212,20 +192,15 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
                     {/* Habilidades Ultimate */}
                     <h4 className="text-lg font-semibold mb-2 border-b border-primary/20 pb-1">Habilidades Ultimate</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {ALL_SKILLS_FOR_CLASS.filter(s => s.tipo === 'Ultimate').map(skill => {
+                    {ALL_CLASS_SKILLS.filter(s => s.tipo === 'Ultimate').map(skill => {
                          const learnedInfo = (personaje.habilidadesAprendidas || []).find(h => h.habilidadId === skill.id);
                          const isLearned = !!learnedInfo;
                          const canLearn = personaje.job.nivelJob >= skill.nivelRequerido;
-                         
-                         const costForNextLevel = learnedInfo && skill.maestria.costeMejora.length > learnedInfo.nivelMaestria -1 ? (skill.maestria.costeMejora[learnedInfo.nivelMaestria -1] ?? Infinity) : 0;
-                         const canUpgrade = personaje.job.puntosJob >= costForNextLevel;
-                         
-                         const isMaxLevel = learnedInfo && learnedInfo.nivelMaestria >= (skill.maestria.efectosPorNivel.valor?.length || 1);
 
                         if (!isLearned && !canLearn) return null;
 
                         return(
-                             <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo: isLearned ? learnedInfo : undefined, isLearned, canUpgrade, costForNextLevel, isMaxLevel: isMaxLevel || false, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: isLearned }} />
+                             <SkillCard key={skill.id} {...{skill, personaje, equipmentBonuses, learnedInfo: isLearned ? learnedInfo : undefined, isLearned, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade: false }} />
                         )
                     })}
                     </div>
@@ -235,29 +210,66 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
     );
 };
 
-const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned, canUpgrade, costForNextLevel, isMaxLevel, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade }: {
+const SkillCardDialogContent = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned }: { 
     skill: Habilidad;
     personaje: Personaje;
     equipmentBonuses: EquipmentBonuses;
     learnedInfo?: HabilidadAprendida;
     isLearned: boolean;
-    canUpgrade: boolean;
-    costForNextLevel: number;
-    isMaxLevel: boolean;
+}) => {
+    const isDamageSkill = skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico';
+    const calculatedDamage = isDamageSkill ? calculateSkillDamage(personaje, skill, learnedInfo) : null;
+    
+    return (
+        <div className="space-y-4">
+            {isLearned && learnedInfo ? (
+                <>
+                    <p>Nivel de Maestría: <span className="font-bold text-primary">{learnedInfo?.nivelMaestria} / {skill.maestria.efectosPorNivel.valor?.length || 'MAX'}</span></p>
+                    {skill.maestria.efectosPorNivel.valor && (
+                        <div className="text-center space-y-1 p-4 bg-secondary/30 rounded-md">
+                            <p className="text-sm text-muted-foreground">Progresión de Poder</p>
+                            <div className="flex justify-center gap-2">
+                                {skill.maestria.efectosPorNivel.valor?.map((val, i) => (
+                                    <span key={i} className={`font-bold p-1 rounded-sm ${learnedInfo?.nivelMaestria === i+1 ? 'text-glow-primary text-lg bg-primary/20' : 'text-muted-foreground text-base'}`}>{val}</span>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                     {isDamageSkill && calculatedDamage && (
+                         <div className="text-center space-y-1 p-4 bg-secondary/30 rounded-md">
+                            <p className="text-sm text-muted-foreground">Daño Calculado (con stats actuales)</p>
+                            <p className="text-2xl font-bold text-glow-primary">{calculatedDamage.min} - {calculatedDamage.max}</p>
+                         </div>
+                    )}
+                </>
+            ) : (
+                <p className="text-muted-foreground text-center">Aprende esta habilidad para ver sus detalles de maestría.</p>
+            )}
+        </div>
+    )
+}
+
+const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned, onLearn, onUpgrade, onDowngrade, onForget, isChoiceMade }: {
+    skill: Habilidad;
+    personaje: Personaje;
+    equipmentBonuses: EquipmentBonuses;
+    learnedInfo?: HabilidadAprendida;
+    isLearned: boolean;
     onLearn: (skill: Habilidad, choiceLevel: number) => void;
     onUpgrade: (skillId: string, amount: number) => void;
     onDowngrade: (skillId: string) => void;
     onForget: (skillId: string, choiceLevel: number) => void;
     isChoiceMade: boolean;
 }) => {
-    const isDamageSkill = skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico';
-    const calculatedDamage = isDamageSkill ? calculateSkillDamage(personaje, skill, learnedInfo) : null;
     const [pointsToUpgrade, setPointsToUpgrade] = useState(1);
+    const costForNextLevel = learnedInfo && skill.maestria.costeMejora.length > learnedInfo.nivelMaestria -1 ? (skill.maestria.costeMejora[learnedInfo.nivelMaestria -1] ?? Infinity) : 0;
+    const canUpgrade = personaje.job.puntosJob >= costForNextLevel;
+    const isMaxLevel = learnedInfo && skill.maestria.efectosPorNivel.valor && learnedInfo.nivelMaestria >= skill.maestria.efectosPorNivel.valor.length;
 
     return(
     <Dialog>
         <DialogTrigger asChild>
-            <Card className="bg-background/40 cursor-pointer hover:border-primary transition-colors">
+            <Card className={`bg-background/40 hover:border-primary transition-colors ${isChoiceMade ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
                 <CardHeader>
                     <CardTitle className="text-base flex justify-between items-start">
                         <span className="flex items-center gap-2">
@@ -281,19 +293,8 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="h-12">
-                     {isLearned && (
-                        <div className="text-center space-y-1">
-                            <p className="text-xs text-muted-foreground">{isDamageSkill ? "Daño Calculado" : "Poder Actual"}</p>
-                            <div className="flex justify-center gap-1">
-                                {isDamageSkill && calculatedDamage ? (
-                                     <span className='text-glow-primary text-base font-bold'>{calculatedDamage.min}</span>
-                                ) : skill.maestria.efectosPorNivel.valor ? (
-                                    skill.maestria.efectosPorNivel.valor?.map((val, i) => (
-                                    <span key={i} className={`font-bold p-1 rounded-sm ${learnedInfo?.nivelMaestria === i+1 ? 'text-glow-primary text-base bg-primary/20' : 'text-muted-foreground text-sm'}`}>{val}</span>
-                                    ))
-                                ) : null}
-                            </div>
-                        </div>
+                     {isLearned && learnedInfo && (
+                        <SkillCardDialogContent skill={skill} personaje={personaje} equipmentBonuses={equipmentBonuses} learnedInfo={learnedInfo} isLearned={isLearned} />
                     )}
                 </CardContent>
                 <CardFooter>
@@ -316,19 +317,9 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
                 </DialogTitle>
                 <DialogDescription>{skill.descripcion}</DialogDescription>
             </DialogHeader>
-             {isLearned ? (
+             {isLearned && learnedInfo ? (
                 <div className="space-y-4">
-                    <p>Nivel de Maestría: <span className="font-bold text-primary">{learnedInfo?.nivelMaestria} / {skill.maestria.efectosPorNivel.valor?.length || 'MAX'}</span></p>
-                    {skill.maestria.efectosPorNivel.valor && (
-                        <div className="text-center space-y-1 p-4 bg-secondary/30 rounded-md">
-                            <p className="text-sm text-muted-foreground">Progresión de Poder</p>
-                            <div className="flex justify-center gap-2">
-                                {skill.maestria.efectosPorNivel.valor?.map((val, i) => (
-                                    <span key={i} className={`font-bold p-1 rounded-sm ${learnedInfo?.nivelMaestria === i+1 ? 'text-glow-primary text-lg bg-primary/20' : 'text-muted-foreground text-base'}`}>{val}</span>
-                                ))}
-                            </div>
-                        </div>
-                    )}
+                    <SkillCardDialogContent skill={skill} personaje={personaje} equipmentBonuses={equipmentBonuses} learnedInfo={learnedInfo} isLearned={isLearned} />
                     <div className="flex flex-col sm:flex-row gap-2 w-full">
                         <Button onClick={() => onDowngrade(skill.id)} size="lg" variant="outline" className="flex-1" disabled={!learnedInfo || learnedInfo.nivelMaestria <= 1}><Minus className="mr-2"/>Bajar Nivel</Button>
                          <div className="flex gap-1 items-center flex-1">
@@ -394,6 +385,7 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
                                                 <DialogTitle className="text-2xl text-glow-primary flex items-center gap-2"><Zap className="text-accent"/>{skill.nombre}</DialogTitle>
                                                 <DialogDescription>{skill.descripcion}</DialogDescription>
                                             </DialogHeader>
+                                            <SkillCardDialogContent skill={skill} personaje={personaje} equipmentBonuses={equipmentBonuses} learnedInfo={passive} isLearned={true} />
                                         </DialogContent>
                                     )}
                                 </Dialog>
