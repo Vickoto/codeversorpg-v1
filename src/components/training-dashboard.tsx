@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v28.0).
- * Se integra la visualización de Resistencias y se corrige la lógica
- * de renderizado de habilidades y pasivas.
+ * @fileOverview El Crisol de Pruebas (v29.0 - Reversión Táctica).
+ * Se revierte a la arquitectura estable del Grimorio del Recuerdo para purgar
+ * errores de renderizado y se adapta a las nuevas estructuras de datos.
  */
 'use client';
 
