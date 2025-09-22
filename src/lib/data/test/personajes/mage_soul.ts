@@ -30,6 +30,15 @@ export const MAGE_SOUL: Partial<Personaje> = {
         constitucion: 8,
         suerte: 14,
     },
+    statsDerivadas: {
+      hpActual: 1, hpMax: 1, ppActual: 0, ppMax: 0, energiaActual: 1, energiaMax: 1,
+      manaActual: 1, manaMax: 1, ataqueFisicoMin: 0, ataqueFisicoMax: 0,
+      ataqueMagicoMin: 0, ataqueMagicoMax: 0, defensaFisica: 0, defensaMagica: 0,
+      precision: 0, evasion: 0, velocidadAtaque: 1, probCritico: 0, dañoCritico: 150,
+      pasos: 1, resistenciaVeneno: 0, resistenciaParalisis: 0, resistenciaPetrificacion: 0,
+      resistenciaSangrado: 0, resistenciaQuemadura: 0, resistenciaSilencio: 0, resistenciaCeguera: 0,
+      resistenciaConfusion: 0, resistenciaSueño: 0, resistenciaMaldicion: 0,
+    },
     equipo: {
         cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null,
         arma: null, escudo: null, armaDosManos: null, amuleto: null, anillo1: null,
