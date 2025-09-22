@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Escena de Batalla (v10.0).
- * Se implementa el sistema de "Crisol del Lienzo", permitiendo al Arquitecto
- * ocultar, restaurar y purgar permanentemente elementos de la UI en modo diseñador.
+ * @fileOverview La Escena de Batalla (v11.0).
+ * Se implementa el sistema de "Crisol del Lienzo" con Papelera de Reciclaje
+ * y almacenamiento persistente para los elementos ocultos.
  */
 'use client';
 
@@ -12,9 +12,12 @@ import { motion } from 'framer-motion';
 import { Progress } from '../ui/progress';
 import { Button } from '../ui/button';
 import { EyeOff, Trash2, RotateCcw, Cog } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '../ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
-const LOCAL_STORAGE_KEY = 'battleSceneHiddenElements';
+
+const LOCAL_STORAGE_KEY = 'permanentlyHiddenElements';
 
 type CanvasElement = 'player-status' | 'enemy-status' | 'player-sprite' | 'enemy-sprite';
 
@@ -32,11 +35,14 @@ const CanvasCrucible = ({ trashedItems, onRestore, onEmptyTrash }: {
         <DialogContent>
             <DialogHeader>
                 <DialogTitle>Crisol del Lienzo</DialogTitle>
+                <DialogDescription>
+                    Gestiona los elementos visuales de la arena. Los elementos en la papelera están ocultos temporalmente.
+                </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
+             <div className="space-y-4">
                 <h3 className="font-semibold">Papelera de Reciclaje</h3>
                 {trashedItems.length > 0 ? (
-                    <div className="space-y-2">
+                    <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
                         {trashedItems.map(item => (
                             <div key={item} className="flex justify-between items-center p-2 bg-secondary rounded-md">
                                 <span className="capitalize">{item.replace('-', ' ')}</span>
@@ -47,11 +53,27 @@ const CanvasCrucible = ({ trashedItems, onRestore, onEmptyTrash }: {
                         ))}
                     </div>
                 ) : (
-                    <p className="text-sm text-muted-foreground">La papelera está vacía.</p>
+                    <p className="text-sm text-muted-foreground text-center py-4">La papelera está vacía.</p>
                 )}
-                <Button variant="destructive" className="w-full" onClick={onEmptyTrash} disabled={trashedItems.length === 0}>
-                    <Trash2 className="mr-2" /> Vaciar Papelera (Permanente)
-                </Button>
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive" className="w-full" disabled={trashedItems.length === 0}>
+                            <Trash2 className="mr-2" /> Vaciar Papelera
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>¿Confirmas la Purga Permanente?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Esta acción eliminará permanentemente los elementos de la vista. No podrás recuperarlos reiniciando la arena. Esta configuración se guardará en tu navegador.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction onClick={onEmptyTrash}>Confirmar Purga</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </div>
         </DialogContent>
     </Dialog>
@@ -117,14 +139,18 @@ const CombatantSprite = ({ combatant, isPlayer, onHide, isDesignerMode }: { comb
 };
 
 export function BattleScene({ player, enemy, isDesignerMode }: { player: Personaje | null, enemy: Enemy | null, isDesignerMode: boolean }) {
-    const [hiddenElements, setHiddenElements] = useState<Set<CanvasElement>>(new Set());
+    const [permanentlyHidden, setPermanentlyHidden] = useState<Set<CanvasElement>>(new Set());
     const [trashedElements, setTrashedElements] = useState<Set<CanvasElement>>(new Set());
 
     useEffect(() => {
         try {
-            const permanentlyHidden = localStorage.getItem(LOCAL_STORAGE_KEY);
-            if (permanentlyHidden) {
-                setHiddenElements(new Set(JSON.parse(permanentlyHidden)));
+            const storedPermanentlyHidden = localStorage.getItem(LOCAL_STORAGE_KEY);
+            if (storedPermanentlyHidden) {
+                setPermanentlyHidden(new Set(JSON.parse(storedPermanentlyHidden)));
+            }
+             const storedSessionHidden = sessionStorage.getItem('sessionHiddenElements');
+             if (storedSessionHidden) {
+                setTrashedElements(new Set(JSON.parse(storedSessionHidden)));
             }
         } catch (error) {
             console.error("Error al cargar configuración del lienzo:", error);
@@ -132,25 +158,31 @@ export function BattleScene({ player, enemy, isDesignerMode }: { player: Persona
     }, []);
 
     const handleHide = (id: CanvasElement) => {
-        setTrashedElements(prev => new Set(prev).add(id));
+        setTrashedElements(prev => {
+            const newSet = new Set(prev).add(id);
+            sessionStorage.setItem('sessionHiddenElements', JSON.stringify(Array.from(newSet)));
+            return newSet;
+        });
     };
 
     const handleRestore = (id: CanvasElement) => {
         setTrashedElements(prev => {
             const newSet = new Set(prev);
             newSet.delete(id);
+            sessionStorage.setItem('sessionHiddenElements', JSON.stringify(Array.from(newSet)));
             return newSet;
         });
     };
 
     const handleEmptyTrash = () => {
-        const newPermanentlyHidden = new Set([...hiddenElements, ...trashedElements]);
-        setHiddenElements(newPermanentlyHidden);
+        const newPermanentlyHidden = new Set([...permanentlyHidden, ...trashedElements]);
+        setPermanentlyHidden(newPermanentlyHidden);
         setTrashedElements(new Set());
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(Array.from(newPermanentlyHidden)));
+        sessionStorage.removeItem('sessionHiddenElements');
     };
     
-    const isVisible = (id: CanvasElement) => !hiddenElements.has(id) && !trashedElements.has(id);
+    const isVisible = (id: CanvasElement) => !permanentlyHidden.has(id) && !trashedElements.has(id);
 
 
     return (
@@ -173,4 +205,3 @@ export function BattleScene({ player, enemy, isDesignerMode }: { player: Persona
         </>
     )
 }
-

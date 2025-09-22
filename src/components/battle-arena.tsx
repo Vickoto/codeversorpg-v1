@@ -1,7 +1,6 @@
 /**
- * @fileOverview La Arena de Batalla (v19.0).
- * Se corrige la altura del panel de control en móviles para asegurar que
- * las listas de habilidades y objetos sean siempre visibles.
+ * @fileOverview La Arena de Batalla (v20.0).
+ * Se corrige el bug de posicionamiento de la consola en modo diseñador.
  */
 'use client';
 
@@ -38,6 +37,8 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
     const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
     const [consoleSize, setConsoleSize] = useState({ width: 896, height: 140 });
+    const [consolePosition, setConsolePosition] = useState<{ x: number, y: number } | null>(null);
+
 
     const allies = personaje ? [personaje] : [];
     const enemies = enemy ? [enemy] : [];
@@ -141,10 +142,35 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                      <motion.div
                         drag={isDesignerMode}
                         dragMomentum={false}
-                        className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 cursor-grab active:cursor-grabbing w-[95%] md:w-auto"
-                        style={ isDesignerMode ? { width: consoleSize.width, height: consoleSize.height } : {} }
+                        onDragEnd={(event, info) => {
+                            if (consolePosition) {
+                                setConsolePosition({ x: consolePosition.x + info.offset.x, y: consolePosition.y + info.offset.y });
+                            } else {
+                                // This is tricky because initial position is centered.
+                                // A better approach would be to get the element's position on drag start.
+                                // For now, we estimate based on being centered initially.
+                                const { innerWidth, innerHeight } = window;
+                                const initialX = (innerWidth - consoleSize.width) / 2;
+                                const initialY = innerHeight - consoleSize.height - 16; // 16 is bottom-4
+                                setConsolePosition({ x: initialX + info.offset.x, y: initialY + info.offset.y });
+                            }
+                        }}
+                        className="absolute z-20 cursor-grab active:cursor-grabbing w-[95%] md:w-auto"
+                        style={ isDesignerMode && consolePosition ? { 
+                            position: 'fixed',
+                            width: consoleSize.width, 
+                            height: consoleSize.height,
+                            left: consolePosition.x,
+                            top: consolePosition.y,
+                            bottom: 'auto', // override default tailwind
+                            transform: 'none' // override default tailwind
+                        } : {
+                            bottom: '1rem',
+                            left: '50%',
+                            transform: 'translateX(-50%)'
+                        } }
                      >
-                        <div className="w-full h-32 md:h-auto bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex flex-col md:flex-row gap-4 p-2">
+                        <div className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex flex-col md:flex-row gap-4 p-2">
                             <BattleControls 
                                 personaje={personaje}
                                 onSkillSelect={handleSkillSelect}
