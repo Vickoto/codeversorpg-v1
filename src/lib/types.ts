@@ -119,6 +119,11 @@ export type InventoryItem = {
     cantidad: number;
     precioCompra: number;
     precioVenta: number;
+    efecto?: {
+        tipo: 'curacion' | 'restaurarMana' | 'restaurarEnergia';
+        valor: number;
+    };
+    objetivo?: 'Propio' | 'Aliado';
 };
 
 export type BattleResult = {

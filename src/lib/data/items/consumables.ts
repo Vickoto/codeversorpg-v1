@@ -11,6 +11,8 @@ export const POCION_CURACION_PEQUENA: InventoryItem = {
     cantidad: 1,
     precioCompra: 50,
     precioVenta: 12,
+    efecto: { tipo: 'curacion', valor: 50 },
+    objetivo: 'Aliado',
 };
 
 export const POCION_MANA_PEQUENA: InventoryItem = {
@@ -20,4 +22,6 @@ export const POCION_MANA_PEQUENA: InventoryItem = {
     cantidad: 1,
     precioCompra: 75,
     precioVenta: 18,
+    efecto: { tipo: 'restaurarMana', valor: 30 },
+    objetivo: 'Aliado',
 };
