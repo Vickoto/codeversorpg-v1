@@ -1,6 +1,7 @@
 /**
- * @fileOverview La Escena de Batalla (v8.0).
- * Ruta de fondo corregida a la extensión .png canónica.
+ * @fileOverview La Escena de Batalla (v9.0).
+ * Se introducen tamaños y posiciones responsivas para los sprites y
+ * barras de estado, mejorando la visualización en móviles.
  */
 'use client';
 
@@ -11,33 +12,24 @@ import { motion } from 'framer-motion';
 import { Progress } from '../ui/progress';
 
 const CombatantStatus = ({ combatant, isPlayer, isDesignerMode }: { combatant: Personaje | Enemy, isPlayer: boolean, isDesignerMode: boolean }) => {
-    const name = isPlayer ? (combatant as Personaje).clase : (combatant as Enemy).name;
+    const name = isPlayer ? (combatant as Personaje).nombre : (combatant as Enemy).name;
     const hp = isPlayer ? (combatant as Personaje).statsDerivadas.hpActual : (combatant as Enemy).hp;
     const maxHp = isPlayer ? (combatant as Personaje).statsDerivadas.hpMax : (combatant as Enemy).maxHp;
     const hpPercentage = (hp / maxHp) * 100;
     
-    const [initialPosition, setInitialPosition] = useState<{ x: number; y: number } | null>(null);
-
-    useEffect(() => {
-        if (typeof window !== 'undefined') {
-            setInitialPosition({
-                x: isPlayer ? 150 : window.innerWidth - 450,
-                y: 100,
-            });
-        }
-    }, [isPlayer]);
-
-    if (!initialPosition) return null;
-
     return (
         <motion.div
             drag={isDesignerMode}
             dragMomentum={false}
-            initial={initialPosition}
-            className="absolute cursor-grab active:cursor-grabbing w-64 p-2 text-white text-center bg-black/30 backdrop-blur-sm rounded-md border border-white/10"
+            className="absolute p-2 text-white text-center bg-black/30 backdrop-blur-sm rounded-md border border-white/10 w-48 md:w-64"
+            style={
+              isPlayer 
+              ? { top: '5%', left: '5%' } 
+              : { top: '5%', right: '5%' }
+            }
         >
-            <p className="font-bold drop-shadow-lg">{name}</p>
-            <Progress value={hpPercentage} className="h-3 bg-gray-700/80" />
+            <p className="font-bold drop-shadow-lg truncate">{name}</p>
+            <Progress value={hpPercentage} className="h-2 md:h-3 bg-gray-700/80" />
             <p className="text-xs drop-shadow-lg">{Math.ceil(hp)} / {maxHp} HP</p>
         </motion.div>
     );
@@ -47,27 +39,11 @@ const CombatantSprite = ({ combatant, isPlayer, isDesignerMode }: { combatant: P
     const name = isPlayer ? (combatant as Personaje).nombre : (combatant as Enemy).name;
     const spriteUrl = isPlayer ? (combatant as Personaje).battleSpriteUrl : (combatant as Enemy).battleSpriteUrl;
 
-    const [size, setSize] = useState({ width: 300, height: 400 });
-    const [initialPosition, setInitialPosition] = useState<{ x: number; y: number } | null>(null);
-
-    useEffect(() => {
-        if (typeof window !== 'undefined') {
-            setInitialPosition({
-                x: isPlayer ? 100 : window.innerWidth - size.width - 100,
-                y: window.innerHeight - size.height - 200,
-            });
-        }
-    }, [isPlayer, size.width, size.height]);
-
-    if (!initialPosition) return null;
-
     return (
         <motion.div
             drag={isDesignerMode}
             dragMomentum={false}
-            initial={initialPosition}
-            className="absolute cursor-grab active:cursor-grabbing"
-            style={{ width: size.width, height: size.height }}
+            className={`absolute bottom-20 md:bottom-32 ${isPlayer ? 'left-0 md:left-10' : 'right-0 md:right-10'} w-48 h-64 md:w-72 md:h-96 cursor-grab active:cursor-grabbing`}
         >
             <div className={`relative w-full h-full ${isDesignerMode ? 'border-2 border-dashed border-primary/50' : ''}`}>
                 <Image
@@ -78,17 +54,6 @@ const CombatantSprite = ({ combatant, isPlayer, isDesignerMode }: { combatant: P
                     objectPosition="bottom center"
                     draggable={false}
                 />
-                {isDesignerMode && (
-                     <motion.div
-                        className="absolute -bottom-2 -right-2 w-4 h-4 bg-primary rounded-full cursor-se-resize"
-                        onPan={(event, info) => {
-                            setSize(prev => ({
-                                width: Math.max(100, prev.width + info.delta.x),
-                                height: Math.max(100, prev.height + info.delta.y),
-                            }));
-                        }}
-                    />
-                )}
             </div>
         </motion.div>
     );

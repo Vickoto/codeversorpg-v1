@@ -1,7 +1,6 @@
 /**
- * @fileOverview La Arena de Batalla (v17.0).
- * Componente purgado para actuar como un intermediario puro,
- * obedeciendo las funciones que recibe sin lógica propia.
+ * @fileOverview La Arena de Batalla (v18.0).
+ * Se implementa un diseño responsivo para la consola de batalla en móviles.
  */
 'use client';
 
@@ -59,21 +58,28 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
         } else if (skill.objetivo === 'Enemigo' || skill.objetivo === 'Aliado') {
             setView('targeting');
         } else { // Asume 'Propio'
-             onSkillExecute(skillId, allies); 
+             onSkillExecute(skillId, [personaje!]); 
              setView('main'); 
              setSelectedSkillId(null);
         }
     };
     
     const handleItemSelect = (item: InventoryItem) => {
-        // En la reversión, volvemos a la lógica de auto-uso directo.
-        onItemExecute(item.id, allies);
-        setView('main');
+        if (item.objetivo === 'Aliado') {
+            setSelectedItemId(item.id);
+            setView('targeting');
+        } else {
+             // Lógica de auto-uso
+            onItemExecute(item.id, [personaje!]);
+            setView('main');
+        }
     };
 
     const handleTargetSelection = (target: Personaje | Enemy) => {
         if (selectedSkillId) {
             onSkillExecute(selectedSkillId, [target]);
+        } else if (selectedItemId) {
+            onItemExecute(selectedItemId, [target]);
         }
         setView('main');
         setSelectedSkillId(null);
@@ -99,9 +105,15 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     let availableAllies: Personaje[] = [];
     let availableEnemies: Enemy[] = [];
 
-    if (view === 'targeting' && currentSkill) {
-        if (currentSkill.objetivo === 'Enemigo') availableEnemies = enemies;
-        if (currentSkill.objetivo === 'Aliado') availableAllies = allies;
+    if (view === 'targeting') {
+       if (selectedSkillId) {
+            const skill = ALL_SKILLS_MAP[selectedSkillId];
+            if (skill?.objetivo === 'Enemigo') availableEnemies = enemies;
+            if (skill?.objetivo === 'Aliado') availableAllies = allies;
+       } else if (selectedItemId) {
+           // Asumimos que los objetos solo pueden ser para aliados por ahora
+           availableAllies = allies;
+       }
     }
 
 
@@ -128,10 +140,10 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                      <motion.div
                         drag={isDesignerMode}
                         dragMomentum={false}
-                        className="absolute bottom-4 left-4 z-20 cursor-grab active:cursor-grabbing"
-                        style={{ width: consoleSize.width, height: consoleSize.height }}
+                        className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 cursor-grab active:cursor-grabbing w-[95%] md:w-auto"
+                        style={ isDesignerMode ? { width: consoleSize.width, height: consoleSize.height } : {} }
                      >
-                        <div className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex gap-4 p-2">
+                        <div className="w-full h-full md:h-auto bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex flex-col md:flex-row gap-4 p-2">
                             <BattleControls 
                                 personaje={personaje}
                                 onSkillSelect={handleSkillSelect}
@@ -154,7 +166,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                         </div>
                         {isDesignerMode && (
                              <motion.div
-                                className="absolute -bottom-1 -right-1 w-4 h-4 bg-primary rounded-full cursor-se-resize"
+                                className="absolute -bottom-1 -right-1 w-4 h-4 bg-primary rounded-full cursor-se-resize hidden md:block"
                                 onPan={(event, info) => {
                                     setConsoleSize(prev => ({
                                         width: Math.max(300, prev.width + info.delta.x),
