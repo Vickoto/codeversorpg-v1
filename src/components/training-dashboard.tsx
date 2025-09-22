@@ -268,18 +268,24 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
 
                                             const renderAction = () => {
                                                 if (!isLearned) {
-                                                     let cost = learnedFromTier.length > 0 ? 1 : 0;
-                                                      if (learnedFromTier.length > 0 && skill.tipo === 'Ultimate') {
-                                                        if (personaje.clase === 'Novato') {
-                                                            cost = 5;
+                                                    let cost = 0;
+                                                    const hasLearnedFromTier = learnedFromTier.length > 0;
+                                                    if (hasLearnedFromTier) {
+                                                        if (skill.tipo === 'Ultimate') {
+                                                            if (personaje.clase === 'Novato') {
+                                                                cost = 5;
+                                                            } else {
+                                                                const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
+                                                                cost = levelNum >= 20 ? 20 : 10;
+                                                            }
                                                         } else {
-                                                            cost = parseInt(level, 10) >= 20 ? 20 : 10;
+                                                            cost = 1;
                                                         }
                                                     }
                                                     return (
                                                          <Button 
                                                             className="w-full"
-                                                            onClick={() => onLearnSkill(skill, level, learnedFromTier.length > 0)}
+                                                            onClick={() => onLearnSkill(skill, level, hasLearnedFromTier)}
                                                         >
                                                             Aprender {cost > 0 ? `(Coste: ${cost} PJ)` : '(Gratis)'}
                                                         </Button>
@@ -287,6 +293,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                 }
                                                 
                                                 const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
+
                                                 const { min: finalMin, max: finalMax } = calculateSkillDamage(personaje, skill, learnedSkill, totalAttributes);
                                                 const finalDamageString = `${finalMin}${finalMax > finalMin ? `-${finalMax}` : ''}`;
                                                 
