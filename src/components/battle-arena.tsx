@@ -1,72 +1,64 @@
 /**
- * @fileOverview La Arena de Combate (v2.0 - Re-forjada).
- * Este componente orquesta la escena de batalla y la consola de control,
- * siguiendo fielmente el diseño de dos columnas del Arquitecto.
+ * @fileOverview La Nueva Arena de Batalla (v1.0).
+ * Forjada desde cero siguiendo las directivas del Arquitecto.
+ * Es un modal que contiene la escena de batalla y una consola de control mínima.
  */
 'use client';
 
 import React from 'react';
-import type { Personaje, Enemy, BattleLogEntry, InventoryItem } from '@/lib/types';
+import type { Personaje, Enemy } from '@/lib/types';
+import { Dialog, DialogContent, DialogOverlay } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { BattleScene } from '@/components/battle-simulation/battle-scene';
-import { BattleControls } from '@/components/battle-simulation/battle-controls';
+import { Button } from '@/components/ui/button';
+import { Swords, Zap, ArrowLeft } from 'lucide-react';
+import Image from 'next/image';
 
 type BattleArenaProps = {
-    personaje: Personaje;
-    enemy: Enemy;
-    battleLog: BattleLogEntry[];
-    damageEvents: any[];
-    isPlayerTurn: boolean;
-    winner: 'player' | 'enemy' | null;
-    onPlayerAttack: (skillId?: string) => void;
-    onUseItem: (item: InventoryItem) => void;
-    onFlee: () => void;
-    onRestartBattle: () => void;
+    isOpen: boolean;
+    onOpenChange: (isOpen: boolean) => void;
+    personaje: Personaje | null;
+    enemy: Enemy | null;
 };
 
-export function BattleArena({
-    personaje,
-    enemy,
-    battleLog,
-    damageEvents,
-    isPlayerTurn,
-    winner,
-    onPlayerAttack,
-    onUseItem,
-    onFlee,
-    onRestartBattle,
-}: BattleArenaProps) {
+export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleArenaProps) {
+    if (!personaje || !enemy) {
+        return null; // No renderizar nada si falta información esencial.
+    }
+
     return (
-        <Card className="w-full max-w-7xl mx-auto bg-black/30 backdrop-blur-sm border-white/10">
-            <CardContent className="p-4 space-y-4">
-                <BattleScene player={personaje} enemy={enemy} damageEvents={damageEvents} />
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 h-64">
-                    <div className="md:col-span-2">
-                        <BattleControls
-                            personaje={personaje}
-                            onAttack={onPlayerAttack}
-                            onDefend={() => {}}
-                            onUseItem={onUseItem}
-                            onFlee={onFlee}
-                            isPlayerTurn={isPlayerTurn}
-                            winner={winner}
-                            onRestart={onRestartBattle}
-                        />
+        <Dialog open={isOpen} onOpenChange={onOpenChange}>
+            <DialogContent className="max-w-7xl h-[90vh] p-0 border-4 border-primary bg-black">
+                <div className="relative w-full h-full">
+                    {/* Fondo de la Arena */}
+                    <Image
+                        src="/sprites/training_arena_sim.jpg"
+                        alt="Arena de batalla"
+                        layout="fill"
+                        objectFit="cover"
+                        className="z-0"
+                    />
+                    <div className="absolute inset-0 bg-black/10" />
+
+                    {/* TODO: Aquí irán los combatientes (Héroe y Enemigo) */}
+                    
+                    {/* Consola de Control Mínima */}
+                    <div className="absolute bottom-4 left-4 z-10">
+                        <Card className="w-48 bg-black/50 backdrop-blur-sm border-white/20">
+                            <CardContent className="p-2 space-y-1">
+                                <Button className="w-full justify-start" variant="ghost">
+                                    <Swords className="mr-2" /> Ataque
+                                </Button>
+                                <Button className="w-full justify-start" variant="ghost">
+                                    <Zap className="mr-2" /> Habilidad
+                                </Button>
+                                <Button className="w-full justify-start" variant="ghost" onClick={() => onOpenChange(false)}>
+                                    <ArrowLeft className="mr-2" /> Volver
+                                </Button>
+                            </CardContent>
+                        </Card>
                     </div>
-                    <Card className="bg-secondary/30">
-                        <CardContent className="p-2 h-full">
-                            <ScrollArea className="h-full">
-                                <div className="p-2 space-y-2 text-sm">
-                                    {battleLog.map(entry => (
-                                        <p key={entry.id} className="font-mono">{`> ${entry.message}`}</p>
-                                    ))}
-                                </div>
-                            </ScrollArea>
-                        </CardContent>
-                    </Card>
                 </div>
-            </CardContent>
-        </Card>
+            </DialogContent>
+        </Dialog>
     );
 }
