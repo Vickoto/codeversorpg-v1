@@ -148,6 +148,10 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
             SKILL_CHOICES = ASSASSIN_SKILL_CHOICES;
             ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'assassin');
             break;
+        default:
+            SKILL_CHOICES = {};
+            ALL_SKILLS_FOR_CLASS = [];
+            break;
     }
 
     const learnedSkillIds = new Set((personaje.habilidadesAprendidas || []).map(h => h.habilidadId));
