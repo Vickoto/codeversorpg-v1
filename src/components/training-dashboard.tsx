@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v52.0 - La Ley de los Ultimates).
- * Se implementa la nueva economía de Puntos de Job para Ultimates.
+ * @fileOverview El Crisol de Pruebas (v56.0 - La Ley de los Ultimates).
+ * Se implementa la nueva economía de Puntos de Job para Ultimates con lógica if/elif/else.
  */
 'use client';
 
@@ -169,6 +169,25 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
     const classSkillChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
     const skillTiers = Object.entries(classSkillChoices);
     
+    const getLearnCost = (skill: Habilidad, level: string | number) => {
+        const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
+        const tierSkills = classChoices[level as number] || [];
+        const hasLearnedFromTier = tierSkills.some(s => personaje.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
+        const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
+        
+        if (!hasLearnedFromTier) {
+            return 0; // First skill in a tier is free
+        } else if (skill.tipo === 'Ultimate') {
+            if (personaje.clase === 'Novato') {
+                return 5;
+            } else {
+                return levelNum >= 20 ? 20 : 10;
+            }
+        } else {
+            return 1; // Default cost for second non-ultimate skill
+        }
+    };
+    
     return (
     <div className='space-y-4'>
         <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center bg-black/30 backdrop-blur-sm border-white/10 p-2 rounded-lg gap-2'>
@@ -265,24 +284,10 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                         {(skills as Habilidad[]).map(skill => {
                                             const learnedSkill = personaje.habilidadesAprendidas.find((learned: HabilidadAprendida) => learned.habilidadId === skill.id);
                                             const isLearned = !!learnedSkill;
-
+                                            
                                             const renderAction = () => {
                                                 if (!isLearned) {
-                                                    let cost = 0;
-                                                    const hasLearnedFromTier = learnedFromTier.length > 0;
-                                                    const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
-
-                                                    if (hasLearnedFromTier) {
-                                                        if (skill.tipo === 'Ultimate') {
-                                                            if (personaje.clase === 'Novato') {
-                                                                cost = 5;
-                                                            } else {
-                                                                cost = levelNum >= 20 ? 20 : 10;
-                                                            }
-                                                        } else {
-                                                            cost = 1;
-                                                        }
-                                                    }
+                                                    const cost = getLearnCost(skill, level);
                                                     return (
                                                          <Button 
                                                             className="w-full"
@@ -295,33 +300,33 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                 }
                                                 
                                                 const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
-
+                                                
                                                 const { min: finalMin, max: finalMax } = calculateSkillDamage(personaje, skill, learnedSkill, totalAttributes);
-                                                const finalDamageString = `${finalMin}${finalMax > finalMin ? `-${finalMax}` : ''}`;
+                                                const finalValueString = `${finalMin}${finalMax > finalMin ? `-${finalMax}` : ''}`;
                                                 
                                                 return (
                                                     <div className="space-y-2">
                                                         {(skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico' || skill.tipo === 'Curación') && (
-                                                            <div className="text-center p-2 bg-primary/10 rounded-md">
-                                                                <p className="text-sm font-bold text-primary">Poder Actual</p>
-                                                                <p className="text-2xl font-black text-white">{finalDamageString}</p>
-                                                            </div>
+                                                          <div className="text-center p-2 bg-primary/10 rounded-md">
+                                                              <p className="text-sm font-bold text-primary">Poder Actual</p>
+                                                              <p className="text-2xl font-black text-white">{finalValueString}</p>
+                                                          </div>
                                                         )}
 
                                                         {Array.from({ length: maxLevel }, (_, i) => i + 1).map(lvl => {
-                                                            const isCurrentLevel = learnedSkill.nivelMaestria === lvl;
                                                             const rawValue = skill.maestria.efectosPorNivel.valor[lvl-1];
                                                             let displayValue: string;
                                                             
-                                                            if (skill.tipo === 'Pasiva' && skill.escalaCon && skill.escalaCon.length > 0) {
-                                                                displayValue = `+${rawValue} ${skill.escalaCon?.[0]?.atributo}`;
+                                                            if (skill.tipo === 'Pasiva') {
+                                                                const bonusValue = rawValue || 0;
+                                                                displayValue = `+${bonusValue} ${skill.escalaCon?.[0]?.atributo || ''}`;
                                                             } else {
                                                                 displayValue = `${rawValue}`;
                                                             }
 
                                                             return (
-                                                                <div key={lvl} className={`flex justify-between items-center p-1 px-2 rounded ${isCurrentLevel ? 'bg-primary/20 border border-primary' : ''}`}>
-                                                                    <span className={`font-semibold text-sm ${isCurrentLevel ? 'text-primary' : ''}`}>Nivel {lvl}</span>
+                                                                <div key={lvl} className={`flex justify-between items-center p-1 px-2 rounded ${learnedSkill.nivelMaestria === lvl ? 'bg-primary/20 border border-primary' : ''}`}>
+                                                                    <span className={`font-semibold text-sm ${learnedSkill.nivelMaestria === lvl ? 'text-primary' : ''}`}>Nivel {lvl}</span>
                                                                     <span className='text-sm font-mono text-right'>
                                                                          {skill.tipo === 'Pasiva' ? displayValue : `Poder Base: ${displayValue}`}
                                                                     </span>
@@ -598,23 +603,24 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             return p_copy;
         });
     }, [notify, updatePersonajeState]);
-
-    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: string | number) => {
+    
+    const handleLearnSkill = useCallback((skill: Habilidad, level: string | number) => {
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
-            
             const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-            const tierSkills = classChoices[choiceLevel as number] || [];
+            const tierSkills = classChoices[level as number] || [];
             const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
-
+            const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
+            
             let cost = 0;
             if (hasLearnedFromTier) {
                 if (skill.tipo === 'Ultimate') {
                     if (p_copy.clase === 'Novato') {
                         cost = 5;
+                    } else if (levelNum >= 20) {
+                        cost = 20;
                     } else {
-                        const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
-                        cost = levelNum >= 20 ? 20 : 10;
+                        cost = 10;
                     }
                 } else {
                     cost = 1;
@@ -711,7 +717,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
             const skillToForget = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
-            if (!skillToForget) return p;
+            if (!skillToForget) return p_copy;
 
             const skillDef = ALL_SKILLS_MAP[skillId];
             if (!skillDef) return p;
@@ -723,12 +729,14 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
             let totalRefund = 0;
              if (wasSecondChoice) {
+                const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
                 if (skillDef.tipo === 'Ultimate') {
                     if (p_copy.clase === 'Novato') {
                         totalRefund += 5;
+                    } else if (levelNum >= 20) {
+                        totalRefund += 20;
                     } else {
-                        const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
-                        totalRefund += levelNum >= 20 ? 20 : 10;
+                        totalRefund += 10;
                     }
                 } else {
                     totalRefund += 1;
