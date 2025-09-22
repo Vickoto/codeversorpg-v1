@@ -3,12 +3,12 @@
  * Este es el índice canónico para acceder a cualquier habilidad.
  */
 
-import { ALL_NOVICE_SKILLS } from './novice';
-import { ALL_WARRIOR_SKILLS } from './warrior';
-import { ALL_MAGE_SKILLS } from './mage';
-import { ALL_PRIEST_SKILLS } from './priest';
-import { ALL_RANGER_SKILLS } from './ranger';
-import { ALL_ASSASSIN_SKILLS } from './assassin';
+import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from './novice';
+import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from './warrior';
+import { ALL_MAGE_SKILLS, MAGE_SKILL_CHOICES } from './mage';
+import { ALL_PRIEST_SKILLS, PRIEST_SKILL_CHOICES } from './priest';
+import { ALL_RANGER_SKILLS, RANGER_SKILL_CHOICES } from './ranger';
+import { ALL_ASSASSIN_SKILLS, ASSASSIN_SKILL_CHOICES } from './assassin';
 import type { Habilidad } from '@/lib/types';
 
 export const ALL_SKILLS: Habilidad[] = [
@@ -33,4 +33,10 @@ export {
     ALL_PRIEST_SKILLS,
     ALL_RANGER_SKILLS,
     ALL_ASSASSIN_SKILLS,
+    NOVICE_SKILL_CHOICES,
+    WARRIOR_SKILL_CHOICES,
+    MAGE_SKILL_CHOICES,
+    PRIEST_SKILL_CHOICES,
+    RANGER_SKILL_CHOICES,
+    ASSASSIN_SKILL_CHOICES
 };

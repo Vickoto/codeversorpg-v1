@@ -21,7 +21,7 @@ import { calculateSkillDamage } from '@/lib/combat';
 import { Input } from './ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import { ALL_SKILLS_MAP, ALL_SKILLS, NOVICE_SKILL_CHOICES, WARRIOR_SKILL_CHOICES, MAGE_SKILL_CHOICES, PRIEST_SKILL_CHOICES, RANGER_SKILL_CHOICES, ASSASSIN_SKILL_CHOICES } from '@/lib/data/skills';
+import { ALL_SKILLS_MAP, ALL_SKILLS, NOVICE_SKILL_CHOICES, WARRIOR_SKILL_CHOICES, MAGE_SKILL_CHOICES, PRIEST_SKILL_CHOICES, RANGER_SKILL_CHOICES, ASSASSIN_SKILL_CHOICES, ALL_NOVICE_SKILLS, ALL_WARRIOR_SKILLS, ALL_MAGE_SKILLS, ALL_PRIEST_SKILLS, ALL_RANGER_SKILLS, ALL_ASSASSIN_SKILLS } from '@/lib/data/skills';
 
 
 const EquippedSkills = ({ personaje, onEquip, onUnequip }: { 
@@ -123,12 +123,12 @@ const CLASS_SKILL_CHOICES_MAP: Record<string, Record<number, Habilidad[]>> = {
 };
 
 const CLASS_SKILLS_MAP: Record<string, Habilidad[]> = {
-    'Novato': ALL_SKILLS.filter(s => s.clase === 'novice'),
-    'Guerrero': ALL_SKILLS.filter(s => s.clase === 'warrior'),
-    'Mago': ALL_SKILLS.filter(s => s.clase === 'mage'),
-    'Sacerdote': ALL_SKILLS.filter(s => s.clase === 'priest'),
-    'Guardabosques': ALL_SKILLS.filter(s => s.clase === 'ranger'),
-    'Asesino': ALL_SKILLS.filter(s => s.clase === 'assassin'),
+    'Novato': ALL_NOVICE_SKILLS,
+    'Guerrero': ALL_WARRIOR_SKILLS,
+    'Mago': ALL_MAGE_SKILLS,
+    'Sacerdote': ALL_PRIEST_SKILLS,
+    'Guardabosques': ALL_RANGER_SKILLS,
+    'Asesino': ALL_ASSASSIN_SKILLS,
 };
 
 const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrade, onForget }: { 
@@ -245,7 +245,16 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
                             {skill.escalaCon?.map(escala => (
-                                <span key={escala.atributo} className="text-muted-foreground">{attributeIcons[escala.atributo as keyof Personaje['atributos']]}</span>
+                                <TooltipProvider key={escala.atributo}>
+                                    <Tooltip>
+                                        <TooltipTrigger>
+                                            <span className="text-muted-foreground">{attributeIcons[escala.atributo as keyof Personaje['atributos']]}</span>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Escala con {escala.atributo}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
                             ))}
                         </div>
                     </CardTitle>
