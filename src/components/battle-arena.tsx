@@ -66,29 +66,23 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     };
     
     const handleItemSelect = (item: InventoryItem) => {
-        setSelectedItemId(item.id);
-        if (item.objetivo === 'Aliado' || item.objetivo === 'Enemigo') {
-            setView('targeting');
-        } else { 
-            onItemExecute(item.id, allies);
-            setView('main');
-            setSelectedItemId(null);
-        }
+        // Lógica simplificada de auto-uso
+        onItemExecute(item.id, allies);
+        setView('main');
     };
 
     const handleTargetSelection = (target: Personaje | Enemy) => {
         if (selectedSkillId) {
             onSkillExecute(selectedSkillId, [target]);
-        } else if (selectedItemId) {
-            onItemExecute(selectedItemId, [target]);
         }
+        // La lógica de item ya no pasa por aquí
         setView('main');
         setSelectedSkillId(null);
         setSelectedItemId(null);
     }
     
     const handleCancelSelection = () => {
-        setView(selectedSkillId ? 'skills' : 'items');
+        setView(selectedSkillId ? 'skills' : 'main'); // Vuelve a skills o al menú principal
         setSelectedSkillId(null);
         setSelectedItemId(null);
     }
@@ -102,19 +96,13 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     }
 
     const currentSkill = selectedSkillId ? ALL_SKILLS_MAP[selectedSkillId] : null;
-    const currentItem = selectedItemId ? personaje?.inventario.consumibles.find(i => i.id === selectedItemId) : null;
     
     let availableAllies: Personaje[] = [];
     let availableEnemies: Enemy[] = [];
 
-    if (view === 'targeting') {
-        if (currentSkill) {
-            if (currentSkill.objetivo === 'Enemigo') availableEnemies = enemies;
-            if (currentSkill.objetivo === 'Aliado') availableAllies = allies;
-        } else if (currentItem) {
-            if (currentItem.objetivo === 'Aliado') availableAllies = allies;
-            if (currentItem.objetivo === 'Enemigo') availableEnemies = enemies;
-        }
+    if (view === 'targeting' && currentSkill) {
+        if (currentSkill.objetivo === 'Enemigo') availableEnemies = enemies;
+        if (currentSkill.objetivo === 'Aliado') availableAllies = allies;
     }
 
 
