@@ -1,6 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v7.0).
- * Se corrige la lógica de renderizado de habilidades Ultimate y Pasivas.
+ * @fileOverview La Academia de Habilidades (v8.0).
+ * Se refactoriza para usar un mapa de grimorios en lugar de un switch,
+ * solucionando definitivamente el error de `SKILL_CHOICES`.
  */
 
 'use client';
@@ -112,6 +113,24 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
     );
 };
 
+const CLASS_SKILL_CHOICES_MAP: Record<string, Record<number, Habilidad[]>> = {
+    'Novato': NOVICE_SKILL_CHOICES,
+    'Guerrero': WARRIOR_SKILL_CHOICES,
+    'Mago': MAGE_SKILL_CHOICES,
+    'Sacerdote': PRIEST_SKILL_CHOICES,
+    'Guardabosques': RANGER_SKILL_CHOICES,
+    'Asesino': ASSASSIN_SKILL_CHOICES,
+};
+
+const CLASS_SKILLS_MAP: Record<string, Habilidad[]> = {
+    'Novato': ALL_SKILLS.filter(s => s.clase === 'novice'),
+    'Guerrero': ALL_SKILLS.filter(s => s.clase === 'warrior'),
+    'Mago': ALL_SKILLS.filter(s => s.clase === 'mage'),
+    'Sacerdote': ALL_SKILLS.filter(s => s.clase === 'priest'),
+    'Guardabosques': ALL_SKILLS.filter(s => s.clase === 'ranger'),
+    'Asesino': ALL_SKILLS.filter(s => s.clase === 'assassin'),
+};
+
 const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrade, onForget }: { 
     personaje: Personaje;
     equipmentBonuses: EquipmentBonuses;
@@ -120,39 +139,8 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
     onDowngrade: (skillId: string) => void;
     onForget: (skillId: string, choiceLevel: number) => void;
 }) => {
-    let SKILL_CHOICES: Record<number, Habilidad[]> = {};
-    let ALL_SKILLS_FOR_CLASS: Habilidad[] = [];
-
-    switch (personaje.clase) {
-        case 'Novato':
-            SKILL_CHOICES = NOVICE_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'novice');
-            break;
-        case 'Mago':
-            SKILL_CHOICES = MAGE_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'mage');
-            break;
-        case 'Guerrero':
-            SKILL_CHOICES = WARRIOR_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'warrior');
-            break;
-        case 'Sacerdote':
-            SKILL_CHOICES = PRIEST_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'priest');
-            break;
-        case 'Guardabosques':
-            SKILL_CHOICES = RANGER_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'ranger');
-            break;
-        case 'Asesino':
-            SKILL_CHOICES = ASSASSIN_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'assassin');
-            break;
-        default:
-            SKILL_CHOICES = {};
-            ALL_SKILLS_FOR_CLASS = [];
-            break;
-    }
+    const SKILL_CHOICES = CLASS_SKILL_CHOICES_MAP[personaje.clase] || {};
+    const ALL_SKILLS_FOR_CLASS = CLASS_SKILLS_MAP[personaje.clase] || [];
 
     const learnedSkillIds = new Set((personaje.habilidadesAprendidas || []).map(h => h.habilidadId));
 
