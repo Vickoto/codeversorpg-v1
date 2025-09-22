@@ -67,9 +67,10 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     
     const handleItemSelect = (item: InventoryItem) => {
         setSelectedItemId(item.id);
-        if (item.objetivo) { // Si el item tiene un objetivo definido ('Aliado', 'Enemigo')...
-            setView('targeting'); // ...siempre vamos a la pantalla de selección.
-        } else { // Si no tiene objetivo, se asume que es para 'Propio'.
+        // Si el item tiene un objetivo definido ('Aliado', 'Enemigo'), SIEMPRE vamos a la pantalla de selección.
+        if (item.objetivo) {
+            setView('targeting');
+        } else { // Si no tiene objetivo, se asume que es para 'Propio' y se ejecuta inmediatamente.
             onItemExecute(item.id, allies);
             setView('main');
             setSelectedItemId(null);
