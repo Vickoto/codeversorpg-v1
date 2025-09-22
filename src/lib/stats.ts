@@ -5,7 +5,7 @@
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
 
-export const recalculateStats = (personaje: Personaje, skillsMap: Record<string, Habilidad>): RecalculatedStats => {
+export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string, Habilidad>): RecalculatedStats => {
     const newPersonaje = JSON.parse(JSON.stringify(personaje));
 
     const parseStat = (value: string | undefined): [number, number] => {
@@ -46,13 +46,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap: Record<string,
         }
     }
     
-    if (newPersonaje.habilidadesAprendidas && Array.isArray(newPersonaje.habilidadesAprendidas)) {
-        const passiveSkills = newPersonaje.habilidadesAprendidas.filter((learned: HabilidadAprendida) => {
-            const skillDef = skillsMap[learned.habilidadId];
-            return skillDef && skillDef.tipo === 'Pasiva';
-        });
-
-        for (const passive of passiveSkills) {
+    if (skillsMap && newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
+        for (const passive of newPersonaje.habilidadesPasivasEquipadas) {
             const skillDef = skillsMap[passive.habilidadId];
             if (!skillDef) continue;
             
@@ -61,7 +56,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap: Record<string,
 
             if (skillDef.maestria.efectosPorNivel.valor && skillDef.maestria.efectosPorNivel.valor.length > masterIndex) {
                  const skillValueRaw = skillDef.maestria.efectosPorNivel.valor[masterIndex];
-                 const skillValue = typeof skillValueRaw === 'string' ? parseInt(skillValueRaw, 10) : skillValueRaw;
+                 const skillValue = typeof skillValueRaw === 'string' ? parseInt(skillValueRaw.replace(/\D/g, ''), 10) : skillValueRaw;
                  
                  if (typeof skillValue === 'number' && !isNaN(skillValue)) {
                      if (skillDef.escalaCon && skillDef.escalaCon.length > 0) {
@@ -86,7 +81,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap: Record<string,
     const newStatsDerivadas = { ...newPersonaje.statsDerivadas };
 
     newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
-    newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;
+    newStatsDerivadas.hpActual = newPersonaje.statsDerivadas.hpActual > newStatsDerivadas.hpMax ? newStatsDerivadas.hpMax : newPersonaje.statsDerivadas.hpActual;
+
 
     newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5);
     newStatsDerivadas.energiaMax = 90 + (totalAtributos.constitucion * 10);
