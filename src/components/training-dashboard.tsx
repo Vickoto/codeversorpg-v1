@@ -9,7 +9,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw, Plus, Minus } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw, Plus, Minus, HeartPulse, ZapCircle } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -96,12 +96,36 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
         'resistenciaSilencio', 'resistenciaCeguera', 'resistenciaConfusion', 'resistenciaSueño', 'resistenciaMaldicion'
     ];
 
+    const isMagicClass = ['Mago', 'Sacerdote'].includes(personaje.clase);
+    const isPhysicalClass = ['Guerrero', 'Guardabosques', 'Asesino'].includes(personaje.clase);
+
 
     return (
         <Card className='bg-secondary/30 h-full flex flex-col'>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><BarChart3 />Espejo del Alma</CardTitle>
                 <CardDescription>El poder real de tu Maniquí, calculado con equipo y pasivas.</CardDescription>
+                <div className="flex gap-4 pt-2">
+                    <div className="flex items-center gap-2 text-red-400">
+                        <HeartPulse className="size-5" />
+                        <span className="font-bold text-lg">{personaje.statsDerivadas.hpMax}</span>
+                        <span className="text-xs">HP Max</span>
+                    </div>
+                    {isMagicClass && (
+                         <div className="flex items-center gap-2 text-blue-400">
+                            <ZapCircle className="size-5" />
+                            <span className="font-bold text-lg">{personaje.statsDerivadas.manaMax}</span>
+                            <span className="text-xs">Maná Max</span>
+                        </div>
+                    )}
+                    {isPhysicalClass && (
+                         <div className="flex items-center gap-2 text-yellow-400">
+                            <Zap className="size-5" />
+                            <span className="font-bold text-lg">{personaje.statsDerivadas.energiaMax}</span>
+                            <span className="text-xs">Energía Max</span>
+                        </div>
+                    )}
+                </div>
             </CardHeader>
             <CardContent className='flex-grow min-h-0'>
                 <ScrollArea className="h-full pr-2">
@@ -179,18 +203,12 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
             return 0;
         }
 
-        if ((personaje.clase === 'Novato' && levelNum === 5)) {
-            return 5;
+        if ((levelNum === 5 && personaje.clase === 'Novato') || (levelNum === 10 && personaje.clase !== 'Novato') || (levelNum === 20 && personaje.clase !== 'Novato')) {
+            if (personaje.clase === 'Novato') return 5;
+            if (levelNum === 10) return 10;
+            if (levelNum === 20) return 20;
         }
         
-        if (personaje.clase !== 'Novato' && levelNum === 10) {
-            return 10;
-        }
-
-        if (personaje.clase !== 'Novato' && levelNum === 20) {
-            return 20;
-        }
-
         return 1;
     };
     
@@ -316,19 +334,18 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                           </div>
                                                         )}
                                                          {skill.tipo === 'Pasiva' && (
-                                                                <div className="text-center p-2 bg-primary/10 rounded-md">
-                                                                    <p className="text-sm font-bold text-primary">Bono Actual</p>
-                                                                    <p className="text-2xl font-black text-white">+{skill.maestria.efectosPorNivel.valor[learnedSkill.nivelMaestria - 1]}</p>
-                                                                </div>
+                                                            <div className="text-center p-2 bg-primary/10 rounded-md">
+                                                                <p className="text-sm font-bold text-primary">Bono Actual</p>
+                                                                <p className="text-2xl font-black text-white">+{skill.maestria.efectosPorNivel.valor[learnedSkill.nivelMaestria - 1]}</p>
+                                                            </div>
                                                         )}
 
                                                         {Array.from({ length: maxLevel }, (_, i) => i + 1).map(lvl => {
                                                             const rawValue = skill.maestria.efectosPorNivel.valor[lvl-1];
                                                             let displayValue: string;
                                                             
-                                                            if (skill.tipo === 'Pasiva') {
-                                                                const bonusValue = rawValue || 0;
-                                                                displayValue = `+${bonusValue} ${skill.escalaCon?.[0]?.atributo || ''}`;
+                                                             if (skill.tipo === 'Pasiva') {
+                                                                displayValue = `+${rawValue}`;
                                                             } else {
                                                                 displayValue = `${rawValue}`;
                                                             }
@@ -624,15 +641,18 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             let cost = 0;
             if (!hasLearnedFromTier) {
                 cost = 0;
-            } else if (p_copy.clase === 'Novato' && levelNum === 5) {
-                cost = 5;
-            } else if (p_copy.clase !== 'Novato' && levelNum === 10) {
-                cost = 10;
-            } else if (p_copy.clase !== 'Novato' && levelNum === 20) {
-                cost = 20;
+            } else if ((levelNum === 5 && p_copy.clase === 'Novato') || (levelNum === 10 && p_copy.clase !== 'Novato') || (levelNum === 20 && p_copy.clase !== 'Novato')) {
+                if (p_copy.clase === 'Novato') {
+                    cost = 5;
+                } else if (levelNum === 10) {
+                    cost = 10;
+                } else {
+                    cost = 20;
+                }
             } else {
                 cost = 1;
             }
+
 
             if (p_copy.job.puntosJob < cost) {
                 notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes', description: `Necesitas ${cost} PJ para aprender esta habilidad.` });
@@ -737,12 +757,14 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             let totalRefund = 0;
              if (wasSecondChoice) {
                 const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
-                 if (p_copy.clase === 'Novato' && levelNum === 5) {
-                    totalRefund += 5;
-                } else if (p_copy.clase !== 'Novato' && levelNum === 10) {
-                    totalRefund += 10;
-                } else if (p_copy.clase !== 'Novato' && levelNum === 20) {
-                    totalRefund += 20;
+                if ((levelNum === 5 && p_copy.clase === 'Novato') || (levelNum === 10 && p_copy.clase !== 'Novato') || (levelNum === 20 && p_copy.clase !== 'Novato')) {
+                    if (p_copy.clase === 'Novato') {
+                        totalRefund += 5;
+                    } else if (levelNum === 10) {
+                        totalRefund += 10;
+                    } else {
+                        totalRefund += 20;
+                    }
                 } else {
                     totalRefund += 1;
                 }
