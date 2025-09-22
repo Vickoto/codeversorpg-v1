@@ -1,7 +1,6 @@
 /**
- * @fileOverview La Escena de Batalla (v11.0).
- * Se implementa el sistema de "Crisol del Lienzo" con Papelera de Reciclaje
- * y almacenamiento persistente para los elementos ocultos.
+ * @fileOverview La Escena de Batalla (v12.0).
+ * Se implementa el botón de "Reiniciar Posiciones".
  */
 'use client';
 
@@ -11,20 +10,20 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Progress } from '../ui/progress';
 import { Button } from '../ui/button';
-import { EyeOff, Trash2, RotateCcw, Cog } from 'lucide-react';
+import { EyeOff, Trash2, RotateCcw, Cog, LayoutReset } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '../ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 
 const LOCAL_STORAGE_KEY = 'permanentlyHiddenElements';
 
 type CanvasElement = 'player-status' | 'enemy-status' | 'player-sprite' | 'enemy-sprite';
 
-const CanvasCrucible = ({ trashedItems, onRestore, onEmptyTrash }: {
+const CanvasCrucible = ({ trashedItems, onRestore, onEmptyTrash, onResetLayout }: {
     trashedItems: CanvasElement[],
     onRestore: (id: CanvasElement) => void,
     onEmptyTrash: () => void,
+    onResetLayout: () => void,
 }) => (
     <Dialog>
         <DialogTrigger asChild>
@@ -36,25 +35,33 @@ const CanvasCrucible = ({ trashedItems, onRestore, onEmptyTrash }: {
             <DialogHeader>
                 <DialogTitle>Crisol del Lienzo</DialogTitle>
                 <DialogDescription>
-                    Gestiona los elementos visuales de la arena. Los elementos en la papelera están ocultos temporalmente.
+                    Gestiona los elementos visuales de la arena.
                 </DialogDescription>
             </DialogHeader>
              <div className="space-y-4">
-                <h3 className="font-semibold">Papelera de Reciclaje</h3>
-                {trashedItems.length > 0 ? (
-                    <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
-                        {trashedItems.map(item => (
-                            <div key={item} className="flex justify-between items-center p-2 bg-secondary rounded-md">
-                                <span className="capitalize">{item.replace('-', ' ')}</span>
-                                <Button size="sm" variant="outline" onClick={() => onRestore(item)}>
-                                    <RotateCcw className="mr-2" /> Restaurar
-                                </Button>
-                            </div>
-                        ))}
-                    </div>
-                ) : (
-                    <p className="text-sm text-muted-foreground text-center py-4">La papelera está vacía.</p>
-                )}
+                 <div>
+                    <h3 className="font-semibold mb-2">Restauración</h3>
+                     <Button variant="outline" className="w-full" onClick={onResetLayout}>
+                        <LayoutReset className="mr-2" /> Reiniciar Posiciones
+                    </Button>
+                </div>
+                <div>
+                    <h3 className="font-semibold mb-2">Papelera de Reciclaje</h3>
+                    {trashedItems.length > 0 ? (
+                        <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
+                            {trashedItems.map(item => (
+                                <div key={item} className="flex justify-between items-center p-2 bg-secondary rounded-md">
+                                    <span className="capitalize">{item.replace('-', ' ')}</span>
+                                    <Button size="sm" variant="outline" onClick={() => onRestore(item)}>
+                                        <RotateCcw className="mr-2" /> Restaurar
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center py-4">La papelera está vacía.</p>
+                    )}
+                </div>
                  <AlertDialog>
                     <AlertDialogTrigger asChild>
                         <Button variant="destructive" className="w-full" disabled={trashedItems.length === 0}>
@@ -138,7 +145,7 @@ const CombatantSprite = ({ combatant, isPlayer, onHide, isDesignerMode }: { comb
     );
 };
 
-export function BattleScene({ player, enemy, isDesignerMode }: { player: Personaje | null, enemy: Enemy | null, isDesignerMode: boolean }) {
+export function BattleScene({ player, enemy, isDesignerMode, onResetLayout }: { player: Personaje | null, enemy: Enemy | null, isDesignerMode: boolean, onResetLayout: () => void }) {
     const [permanentlyHidden, setPermanentlyHidden] = useState<Set<CanvasElement>>(new Set());
     const [trashedElements, setTrashedElements] = useState<Set<CanvasElement>>(new Set());
 
@@ -195,7 +202,7 @@ export function BattleScene({ player, enemy, isDesignerMode }: { player: Persona
                 className="z-0"
                 priority
             />
-             {isDesignerMode && <CanvasCrucible trashedItems={Array.from(trashedElements)} onRestore={handleRestore} onEmptyTrash={handleEmptyTrash} />}
+             {isDesignerMode && <CanvasCrucible trashedItems={Array.from(trashedElements)} onRestore={handleRestore} onEmptyTrash={handleEmptyTrash} onResetLayout={onResetLayout} />}
             <div className="absolute inset-0 z-10">
                 {player && isVisible('player-sprite') && <CombatantSprite combatant={player} isPlayer={true} onHide={() => handleHide('player-sprite')} isDesignerMode={isDesignerMode} />}
                 {player && isVisible('player-status') && <CombatantStatus combatant={player} isPlayer={true} onHide={() => handleHide('player-status')} isDesignerMode={isDesignerMode} />}

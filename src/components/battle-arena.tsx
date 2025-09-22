@@ -1,10 +1,10 @@
 /**
- * @fileOverview La Arena de Batalla (v20.0).
- * Se corrige el bug de posicionamiento de la consola en modo diseñador.
+ * @fileOverview La Arena de Batalla (v21.0).
+ * Se implementa la función de reseteo de layout.
  */
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { Personaje, Enemy, Habilidad, InventoryItem } from '@/lib/types';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -36,8 +36,9 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     const [isDesignerMode, setIsDesignerMode] = useState(false);
     const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
     const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
-    const [consoleSize, setConsoleSize] = useState({ width: 896, height: 140 });
+    const [consoleSize, setConsoleSize] = useState<{ width: number, height: number } | null>(null);
     const [consolePosition, setConsolePosition] = useState<{ x: number, y: number } | null>(null);
+    const consoleRef = React.useRef<HTMLDivElement>(null);
 
 
     const allies = personaje ? [personaje] : [];
@@ -101,6 +102,12 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
         setSelectedSkillId(null);
         setSelectedItemId(null);
     }
+    
+    const handleResetLayout = () => {
+        setConsolePosition(null);
+        setConsoleSize(null);
+        // Aquí también se resetearían las posiciones de los sprites si estuvieran en este componente.
+    }
 
     const currentSkill = selectedSkillId ? ALL_SKILLS_MAP[selectedSkillId] : null;
     
@@ -137,37 +144,34 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                         player={personaje} 
                         enemy={enemy} 
                         isDesignerMode={isDesignerMode} 
+                        onResetLayout={handleResetLayout}
                     />
                     
                      <motion.div
+                        ref={consoleRef}
                         drag={isDesignerMode}
                         dragMomentum={false}
                         onDragEnd={(event, info) => {
-                            if (consolePosition) {
-                                setConsolePosition({ x: consolePosition.x + info.offset.x, y: consolePosition.y + info.offset.y });
-                            } else {
-                                // This is tricky because initial position is centered.
-                                // A better approach would be to get the element's position on drag start.
-                                // For now, we estimate based on being centered initially.
-                                const { innerWidth, innerHeight } = window;
-                                const initialX = (innerWidth - consoleSize.width) / 2;
-                                const initialY = innerHeight - consoleSize.height - 16; // 16 is bottom-4
-                                setConsolePosition({ x: initialX + info.offset.x, y: initialY + info.offset.y });
+                            if (consoleRef.current) {
+                                const rect = consoleRef.current.getBoundingClientRect();
+                                setConsolePosition({ x: rect.left, y: rect.top });
                             }
                         }}
                         className="absolute z-20 cursor-grab active:cursor-grabbing w-[95%] md:w-auto"
                         style={ isDesignerMode && consolePosition ? { 
                             position: 'fixed',
-                            width: consoleSize.width, 
-                            height: consoleSize.height,
+                            width: consoleSize ? consoleSize.width : 896,
+                            height: consoleSize ? consoleSize.height : 'auto',
                             left: consolePosition.x,
                             top: consolePosition.y,
-                            bottom: 'auto', // override default tailwind
-                            transform: 'none' // override default tailwind
+                            bottom: 'auto',
+                            transform: 'none'
                         } : {
                             bottom: '1rem',
                             left: '50%',
-                            transform: 'translateX(-50%)'
+                            transform: 'translateX(-50%)',
+                            width: 896,
+                            height: 'auto'
                         } }
                      >
                         <div className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex flex-col md:flex-row gap-4 p-2">
@@ -195,10 +199,11 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                              <motion.div
                                 className="absolute -bottom-1 -right-1 w-4 h-4 bg-primary rounded-full cursor-se-resize hidden md:block"
                                 onPan={(event, info) => {
-                                    setConsoleSize(prev => ({
-                                        width: Math.max(300, prev.width + info.delta.x),
-                                        height: Math.max(100, prev.height + info.delta.y),
-                                    }));
+                                    if(consoleRef.current) {
+                                        const newWidth = Math.max(300, consoleRef.current.offsetWidth + info.delta.x);
+                                        const newHeight = Math.max(100, consoleRef.current.offsetHeight + info.delta.y);
+                                        setConsoleSize({ width: newWidth, height: newHeight });
+                                    }
                                 }}
                             />
                         )}
