@@ -19,20 +19,31 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 - [x] **8. Banco de Pruebas de Clases y Builds:**
     - [x] Crear una página de simulación dedicada al cambio de clase.
     - [x] Implementar la funcionalidad para guardar y cargar builds de atributos.
-- [x] **9. Forja y Academia de Habilidades:**
-    - [x] Crear la UI para visualizar el árbol de habilidades y el sistema de mejora con Puntos de Job (PJ).
-    - [x] Implementar la lógica para aprender nuevas habilidades.
+- [ ] **9. Forja y Academia de Habilidades:**
+    - [ ] Crear la UI para visualizar el árbol de habilidades y el sistema de mejora con Puntos de Job (PJ).
+    - [ ] Implementar la lógica para aprender nuevas habilidades.
+    - [ ] **[NUEVO]** Implementar el "Glosario de Escalado" (iconos de atributos que potencian la habilidad).
+    - [ ] **[NUEVO]** Implementar la "Sinergia de Habilidades" (etiquetas de combo, ej. `Aplica Quemadura`).
+    - [ ] **[NUEVO]** Asegurar que las bonificaciones de habilidades pasivas se sumen al total de atributos `(+X)`.
 - [ ] **10. Arena de Combate Avanzada:**
     - [ ] Crear un banco de pruebas de batalla contra el jefe final del Prólogo (`El Compilador Corrupto`).
     - [ ] Implementar el uso de habilidades en combate (tanto del jugador como del enemigo).
     - [ ] Equipar al Maniquí de pruebas con el nuevo equipo (Físico y Mágico) para probar diferentes escenarios.
 
-### **Fase IV: La Aventura y la Progresión**
+### **Fase IV: La Aventura y la Progresión (Juego Base)**
 - [ ] **11. El Mundo Interactivo:** Crear los sistemas para NPCs, diálogos con opciones y tiendas en el mundo real.
-- [ ] **12. El Sistema de Compañeros del Gremio:** Implementar la contratación de hasta 2 mercenarios NPC controlados por IA.
+- [ ] **12. Sistema de Gremio (Más Adelante):**
+    - [ ] Implementar la contratación de hasta 2 mercenarios NPC controlados por IA.
+    - [ ] **[NUEVO]** Forjar el "Árbol de Habilidades de Gremio" (talentos utilitarios universales).
 - [ ] **13. La Arena de Ecos (PvP Asíncrono):** Construir la arena para combates contra "sombras" de otros jugadores.
 - [ ] **14. El Bestiario del Cronista:** Crear una sección en el Hub para visualizar los monstruos descubiertos.
 
-### **Fase V: El Futuro del Codeverso (Expansiones)**
-- [ ] **15. El Abismo del Algoritmo:** Diseñar el concepto para una mazmorra infinita generada proceduralmente.
-- [ ] **16. Mascotas de Código:** Diseñar el sistema de compañeros coleccionables basados en conceptos de programación.
+### **Fase V: El Futuro del Codeverso (Expansión / DLC)**
+- [ ] **15. El Alma del Equipo (Afinidad):** Crear un sistema de niveles para el equipo, desbloqueando stats y lore.
+- [ ] **16. La Forja de Runas (Alquimia):** Diseñar el sistema para crear y engarzar runas en el equipo.
+- [ ] **17. Sistema de Reputación por Facciones:** Crear facciones con misiones y recompensas exclusivas.
+- [ ] **18. El Mundo Vivo:** Implementar ciclos de día/noche y clima dinámico que afecten el gameplay.
+- [ ] **19. Sistema de Némesis:** Crear un sistema de rivales persistentes que evolucionan.
+- [ ] **20. Contratos de Caza de Élites:** Diseñar misiones para cazar jefes opcionales y súper poderosos.
+- [ ] **21. El Abismo del Algoritmo:** Diseñar el concepto para una mazmorra infinita generada proceduralmente.
+- [ ] **22. Mascotas de Código:** Diseñar el sistema de compañeros coleccionables basados en conceptos de programación.
