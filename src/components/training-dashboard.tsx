@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v48.0 - El Oráculo de Claridad).
- * Se implementa la distinción entre Poder Base y Poder Actual en las habilidades.
+ * @fileOverview El Crisol de Pruebas (v50.0 - La Reforma Económica).
+ * Se implementa la nueva economía de Puntos de Job y se corrige la lógica de costes.
  */
 'use client';
 
@@ -293,8 +293,8 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
 
                                                         {Array.from({ length: maxLevel }, (_, i) => i + 1).map(lvl => {
                                                             const isCurrentLevel = learnedSkill.nivelMaestria === lvl;
-                                                            let displayValue: string;
                                                             const rawValue = skill.maestria.efectosPorNivel.valor[lvl-1];
+                                                            let displayValue: string;
 
                                                             if (skill.tipo === 'Pasiva' && skill.escalaCon && skill.escalaCon.length > 0) {
                                                                 const attrName = skill.escalaCon[0].atributo;
@@ -309,8 +309,9 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                                     <span className={`font-semibold text-sm ${isCurrentLevel ? 'text-primary' : ''}`}>Nivel {lvl}</span>
                                                                     <span className='text-sm font-mono text-right'>
                                                                          {skill.tipo === 'Pasiva' ? displayValue : `Poder Base: ${displayValue}`}
-                                                                        <br/>
-                                                                        <span className='text-xs text-muted-foreground'>Coste: {costToUpgrade || 0} PJ</span>
+                                                                        {costToUpgrade !== undefined && lvl < maxLevel && (
+                                                                            <br/>
+                                                                        )}
                                                                     </span>
                                                                 </div>
                                                             )
@@ -325,6 +326,9 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                             <Button size="icon" className='h-8 w-8' onClick={() => onUpgradeSkill(skill.id, 1)} disabled={personaje.job.puntosJob < (skill.maestria.costeMejora[learnedSkill.nivelMaestria - 1] || Infinity) || learnedSkill.nivelMaestria >= maxLevel}>
                                                                 <Plus className='h-4 w-4'/>
                                                             </Button>
+                                                        </div>
+                                                        <div className="text-center text-xs text-muted-foreground mt-1">
+                                                          {learnedSkill.nivelMaestria < maxLevel ? `Coste para Nivel ${learnedSkill.nivelMaestria + 1}: ${skill.maestria.costeMejora[learnedSkill.nivelMaestria -1] || 0} PJ` : 'Nivel Máximo'}
                                                         </div>
                                                     </div>
                                                 );

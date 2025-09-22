@@ -19,7 +19,7 @@ export const NOVICE_SOUL: Partial<Personaje> = {
         nivelJob: 100,
         xpJob: 0,
         xpSiguienteNivelJob: getXpParaSiguienteNivelJob(100),
-        puntosJob: 198, // Doble de puntos por ser Novato
+        puntosJob: 300, // 3 por nivel de Job
     },
     atributos: {
         fuerza: 10,

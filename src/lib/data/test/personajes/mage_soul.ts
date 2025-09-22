@@ -19,7 +19,7 @@ export const MAGE_SOUL: Partial<Personaje> = {
         nivelJob: 100,
         xpJob: 0,
         xpSiguienteNivelJob: getXpParaSiguienteNivelJob(100),
-        puntosJob: 100,
+        puntosJob: 200, // 2 por nivel de Job
     },
     atributos: {
         fuerza: 5,

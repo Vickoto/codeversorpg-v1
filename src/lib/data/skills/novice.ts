@@ -18,9 +18,7 @@ export const PRIMEROS_PASOS: Habilidad = {
     escalaCon: [{ atributo: 'fuerza', modificador: 0.8 }],
     maestria: {
         costeMejora: [1, 1, 2, 2, 3], // Coste para nivel 2, 3, 4, 5, 6
-        efectosPorNivel: {
-            valor: [10, 12, 15, 18, 22, 28], // Daño base por nivel 1 a 6
-        },
+        efectosPorNivel: { valor: [10, 12, 15, 18, 22, 28] },
     },
 };
 
@@ -35,9 +33,7 @@ export const DETERMINACION_DEL_NOVATO: Habilidad = {
     escalaCon: [{ atributo: 'vitalidad', modificador: 1 }],
     maestria: {
         costeMejora: [1, 1, 2, 2, 2],
-        efectosPorNivel: {
-            valor: [1, 2, 3, 4, 5, 6], // Puntos de Vitalidad extra por nivel
-        },
+        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6] },
     },
 };
 
@@ -54,9 +50,7 @@ export const CURACION_BASICA: Habilidad = {
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.2 }],
     maestria: {
         costeMejora: [1, 1, 2, 2, 3],
-        efectosPorNivel: {
-            valor: [25, 35, 45, 55, 70, 90], // Curación base por nivel
-        },
+        efectosPorNivel: { valor: [25, 35, 45, 55, 70, 90] },
     },
 };
 
@@ -71,9 +65,7 @@ export const FORTALEZA_INTERIOR: Habilidad = {
     escalaCon: [{ atributo: 'fuerza', modificador: 1 }],
     maestria: {
         costeMejora: [1, 1, 2, 2, 2],
-        efectosPorNivel: {
-            valor: [1, 2, 3, 4, 5, 6], // Puntos de Fuerza extra por nivel
-        },
+        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6] },
     },
 };
 
@@ -93,9 +85,7 @@ export const POTENCIAL_DESATADO: Habilidad = {
     ],
     maestria: {
         costeMejora: [2, 3, 4, 5, 6],
-        efectosPorNivel: {
-            valor: [100, 120, 145, 175, 210, 250], // Daño base por nivel
-        },
+        efectosPorNivel: { valor: [100, 120, 145, 175, 210, 250] },
     },
 };
 
@@ -110,9 +100,7 @@ export const SEGUNDO_AIREN: Habilidad = {
     escalaCon: [{ atributo: 'hpMax', modificador: 1 }],
     maestria: {
         costeMejora: [1, 2, 2, 3, 3],
-        efectosPorNivel: {
-            valor: [10, 25, 45, 70, 100, 135], // HP extra por nivel
-        },
+        efectosPorNivel: { valor: [10, 25, 45, 70, 100, 135] },
     },
 };
 
@@ -129,9 +117,7 @@ export const GOLPE_DESESTABILIZADOR: Habilidad = {
     escalaCon: [{ atributo: 'destreza', modificador: 1.1 }],
     maestria: {
         costeMejora: [1, 2, 2, 3, 3],
-        efectosPorNivel: {
-            valor: [25, 30, 35, 40, 45, 55],
-        },
+        efectosPorNivel: { valor: [25, 30, 35, 40, 45, 55] },
     },
 };
 
@@ -146,9 +132,7 @@ export const MENTE_AGUDA: Habilidad = {
     escalaCon: [{ atributo: 'inteligencia', modificador: 1 }],
     maestria: {
         costeMejora: [1, 1, 2, 2, 2],
-        efectosPorNivel: {
-            valor: [1, 2, 3, 4, 5, 6],
-        },
+        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6] },
     },
 };
 
@@ -164,9 +148,7 @@ export const PROVOCACION: Habilidad = {
     costeEnergia: 10,
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],
-        efectosPorNivel: {
-            valor: ['10%', '12%', '15%', '18%', '22%', '25%'], // Aumento de defensa
-        },
+        efectosPorNivel: { valor: ['10%', '12%', '15%', '18%', '22%', '25%'] },
     },
 };
 
@@ -181,9 +163,7 @@ export const PERSPICACIA_DEL_AVENTURERO: Habilidad = {
     escalaCon: [{ atributo: 'suerte', modificador: 1 }],
     maestria: {
         costeMejora: [1, 1, 2, 2, 2],
-        efectosPorNivel: {
-            valor: [1, 2, 3, 4, 5, 6],
-        },
+        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6] },
     },
 };
 
