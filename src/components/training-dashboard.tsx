@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v43.0 - El Olvido Selectivo).
- * Se añade la lógica y el botón para "olvidar" una habilidad y recuperar los PJ.
+ * @fileOverview El Crisol de Pruebas (v44.0 - La Lógica de Maestría).
+ * Se implementan las funciones `handleUpgradeSkill` y `handleDowngradeSkill`
+ * y se añade el botón "Mejorar" a las habilidades aprendidas.
  */
 'use client';
 
@@ -9,7 +10,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw, Plus, Minus } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -263,7 +264,27 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         {(skills as Habilidad[]).map(skill => {
-                                            const isLearned = personaje.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === skill.id);
+                                            const learnedSkill = personaje.habilidadesAprendidas.find((learned: HabilidadAprendida) => learned.habilidadId === skill.id);
+                                            const isLearned = !!learnedSkill;
+                                            
+                                            const renderAction = () => {
+                                                if (!isLearned) {
+                                                    return (
+                                                         <Button 
+                                                            className="w-full"
+                                                            onClick={() => onLearnSkill(skill, level, learnedFromTier.length > 0)}
+                                                        >
+                                                            Aprender {learnedFromTier.length > 0 ? '(Coste: 1 PJ)' : '(Gratis)'}
+                                                        </Button>
+                                                    );
+                                                }
+                                                return (
+                                                    <Button className="w-full" variant="secondary">
+                                                        <Star className="mr-2"/> Mejorar
+                                                    </Button>
+                                                );
+                                            };
+
                                             return (
                                                 <Card key={skill.id} className='bg-secondary/30 flex flex-col'>
                                                     <CardHeader>
@@ -274,13 +295,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                         <p className='text-sm'>{skill.descripcion}</p>
                                                     </CardContent>
                                                     <CardFooter>
-                                                        <Button 
-                                                            className="w-full"
-                                                            disabled={isLearned}
-                                                            onClick={() => onLearnSkill(skill, level, learnedFromTier.length > 0)}
-                                                        >
-                                                            {isLearned ? 'Aprendido' : `Aprender ${learnedFromTier.length > 0 ? '(Coste: 1 PJ)' : '(Gratis)'}`}
-                                                        </Button>
+                                                        {renderAction()}
                                                     </CardFooter>
                                                 </Card>
                                             );
@@ -575,6 +590,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
             if (levelsUpgraded > 0) {
                 learnedSkill.nivelMaestria += levelsUpgraded;
+                
+                // Actualizar la habilidad en las pasivas si es pasiva
+                if (skillDef.tipo === 'Pasiva') {
+                    const passiveInState = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+                    if(passiveInState) passiveInState.nivelMaestria = learnedSkill.nivelMaestria;
+                }
+
                 p_copy.job.puntosJob -= totalCost;
                 notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es nivel ${learnedSkill.nivelMaestria}.` });
             } else {
@@ -597,6 +619,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             const skillInState = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
             skillInState.nivelMaestria--;
             p_copy.job.puntosJob += refundCost;
+            
+            // Actualizar la habilidad en las pasivas si es pasiva
+            if (skillDef.tipo === 'Pasiva') {
+                const passiveInState = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+                if(passiveInState) passiveInState.nivelMaestria = skillInState.nivelMaestria;
+            }
 
             notify({ title: "Habilidad Degradada", description: `Has recuperado ${refundCost} PJ de ${skillDef.nombre}.` });
             return p_copy;
