@@ -1,7 +1,6 @@
 /**
- * @fileOverview La Academia de Habilidades (v5.0).
- * Re-forjada con un sistema de pestañas para separar el Arsenal (equipamiento)
- * del Grimorio (aprendizaje y mejora).
+ * @fileOverview La Academia de Habilidades (v6.0).
+ * Se corrige la importación de ALL_SKILLS_MAP para restaurar la visualización de detalles de habilidades.
  */
 
 'use client';
@@ -21,15 +20,7 @@ import { calculateSkillDamage } from '@/lib/combat';
 import { Input } from './ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
-import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
-import { ALL_MAGE_SKILLS, MAGE_SKILL_CHOICES } from '@/lib/data/skills/mage';
-import { ALL_PRIEST_SKILLS, PRIEST_SKILL_CHOICES } from '@/lib/data/skills/priest';
-import { ALL_RANGER_SKILLS, RANGER_SKILL_CHOICES } from '@/lib/data/skills/ranger';
-import { ALL_ASSASSIN_SKILLS, ASSASSIN_SKILL_CHOICES } from '@/lib/data/skills/assassin';
-
-const ALL_SKILLS = [...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS];
-const ALL_SKILLS_MAP = ALL_SKILLS.reduce((acc, s) => ({...acc, [s.id]: s}), {});
+import { ALL_SKILLS_MAP, ALL_SKILLS, NOVICE_SKILL_CHOICES, WARRIOR_SKILL_CHOICES, MAGE_SKILL_CHOICES, PRIEST_SKILL_CHOICES, RANGER_SKILL_CHOICES, ASSASSIN_SKILL_CHOICES } from '@/lib/data/skills';
 
 
 const EquippedSkills = ({ personaje, onEquip, onUnequip }: { 
@@ -135,27 +126,27 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
     switch (personaje.clase) {
         case 'Novato':
             SKILL_CHOICES = NOVICE_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_NOVICE_SKILLS;
+            ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'novice');
             break;
         case 'Mago':
             SKILL_CHOICES = MAGE_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_MAGE_SKILLS;
+            ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'mage');
             break;
         case 'Guerrero':
             SKILL_CHOICES = WARRIOR_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_WARRIOR_SKILLS;
+            ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'warrior');
             break;
         case 'Sacerdote':
             SKILL_CHOICES = PRIEST_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_PRIEST_SKILLS;
+            ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'priest');
             break;
         case 'Guardabosques':
             SKILL_CHOICES = RANGER_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_RANGER_SKILLS;
+            ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'ranger');
             break;
         case 'Asesino':
             SKILL_CHOICES = ASSASSIN_SKILL_CHOICES;
-            ALL_SKILLS_FOR_CLASS = ALL_ASSASSIN_SKILLS;
+            ALL_SKILLS_FOR_CLASS = ALL_SKILLS.filter(s => s.clase === 'assassin');
             break;
     }
 

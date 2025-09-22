@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v23.0).
- * Se corrige la cadena de mando de la lógica de combate para solucionar
- * errores de referencia (TypeError) al ejecutar habilidades u objetos.
+ * @fileOverview El Crisol de Pruebas (v24.0).
+ * Se reconstruye el `DerivedStatsViewer` para que muestre el desglose completo
+ * de atributos (base + bonos = total).
  */
 'use client';
 
@@ -79,9 +79,7 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonuses: EquipmentBonuses }) => {
-    const { totalAttributes } = useMemo(() => recalculateStats(personaje), [personaje]);
-
+const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje: Personaje, bonuses: EquipmentBonuses, totalAttributes: any }) => {
     const statItems = [
         { label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
         { label: 'Ataque Mágico', value: `${personaje.statsDerivadas.ataqueMagicoMin}-${personaje.statsDerivadas.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
@@ -165,7 +163,7 @@ const DerivedStatsViewer = ({ personaje, bonuses }: { personaje: Personaje, bonu
 };
 
 
-const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill, onUnequipAll, onClearInventory }: any) => {
+const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, totalAttributes, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill, onUnequipAll, onClearInventory }: any) => {
     const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map((item: any) => [item.id, item])).values());
     
     return (
@@ -206,7 +204,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                             </div>
                         </TabsContent>
                         <TabsContent value="analysis" className="mt-4">
-                            <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} />
+                            <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} totalAttributes={totalAttributes} />
                         </TabsContent>
                     </Tabs>
                 </AccordionContent>
@@ -709,6 +707,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                      <HeroMannequinPanel {...{ 
                         personaje: personajeConStats,
                         equipmentBonuses,
+                        totalAttributes,
                         onClassChange: handleClassChange, 
                         handleAttributeIncrease, 
                         handleResetAttributes, 
