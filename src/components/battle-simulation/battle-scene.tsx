@@ -1,8 +1,7 @@
 /**
- * @fileOverview La Escena de Batalla (v4.0).
- * Corregido el error que impedía el arrastre. Los combatientes ahora
- * usan la prop 'initial' de framer-motion para su posición inicial,
- * permitiendo un arrastre libre en "Modo Arquitecto".
+ * @fileOverview La Escena de Batalla (v5.0).
+ * Corregido el error de arrastre usando useEffect para calcular la posición
+ * inicial solo en el lado del cliente, evitando conflictos de renderizado.
  */
 'use client';
 
@@ -20,15 +19,28 @@ const CombatantStatus = ({ combatant, isPlayer, isDesignerMode }: { combatant: P
     const spriteUrl = isPlayer ? (combatant as Personaje).battleSpriteUrl : (combatant as Enemy).battleSpriteUrl;
 
     const [size, setSize] = React.useState({ width: 300, height: 400 });
+    const [initialPosition, setInitialPosition] = React.useState<{ x: number; y: number } | null>(null);
+
+    React.useEffect(() => {
+        // Este efecto solo se ejecuta en el cliente
+        if (typeof window !== 'undefined') {
+            setInitialPosition({
+                x: isPlayer ? 100 : window.innerWidth - size.width - 100,
+                y: window.innerHeight - size.height - 200,
+            });
+        }
+    }, [isPlayer, size.width, size.height]);
+
+
+    if (!initialPosition) {
+        return null; // No renderizar nada hasta que la posición inicial esté calculada en el cliente
+    }
 
     return (
         <motion.div
             drag={isDesignerMode}
             dragMomentum={false}
-            initial={{ 
-                x: isPlayer ? 100 : window.innerWidth - size.width - 100,
-                y: window.innerHeight - size.height - 200
-            }}
+            initial={initialPosition}
             className="absolute cursor-grab active:cursor-grabbing"
             style={{ 
                 width: size.width, 
