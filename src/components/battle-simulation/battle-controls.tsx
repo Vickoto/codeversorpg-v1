@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Panel de Controles de Batalla (v12.0).
- * Re-forjado basado en la arquitectura del Grimorio para asegurar un layout
- * 100% fluido y adaptable. Se restaura la lógica `flex-wrap` correcta.
+ * @fileOverview El Panel de Controles de Batalla (v13.0).
+ * Se elimina el ancho fijo del panel de acciones para permitir que la consola se compacte completamente.
  */
 'use client';
 
@@ -23,7 +22,7 @@ type BattleControlsProps = {
 };
 
 const MainActions = ({ onSkillSelect, onShowSkills, onShowItems, onFlee }: Pick<BattleControlsProps, 'onSkillSelect' | 'onShowSkills' | 'onShowItems' | 'onFlee'>) => (
-    <div className='w-full md:w-36 md:flex-shrink-0'>
+    <div className='w-full md:flex-shrink-0'>
         <div className='flex flex-row flex-wrap md:flex-col gap-1'>
             <Button className="flex-grow md:w-full md:justify-start" variant="ghost" onClick={() => onSkillSelect('skill-novice-first-steps')}>
                 <Swords /> <span className="ml-2">Ataque Básico</span>
