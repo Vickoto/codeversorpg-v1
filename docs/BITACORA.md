@@ -4,6 +4,209 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 29 de Septiembre de 2024
+
+**PROTOCOLO: La Guerra de la Alquimia Rota y la Reversión Táctica Controlada**
+
+**Problema:**
+Tras la exitosa implementación del sistema de habilidades, el intento de añadir una funcionalidad aparentemente simple —el uso de objetos en combate— desencadenó una catastrófica e incomprensible cascada de fallos lógicos. La misión era simple: permitir que el jugador usara una poción de curación sobre un objetivo de su elección. Sin embargo, el sistema se rebeló de formas cada vez más perversas:
+1.  **El Heraldo Terco:** A pesar de definir el plano del objeto con `objetivo: 'Aliado'`, el sistema ignoraba la directiva y aplicaba la curación automáticamente al propio jugador, sin mostrar el panel de selección.
+2.  **El Fantasma del HP Máximo:** En un intento de corregir la lógica, el sistema comenzó a vetar el uso de pociones por completo, mostrando el error "Salud al Máximo" incluso cuando el personaje estaba herido en combate. La causa era una desincronización total: la lógica de validación estaba consultando el estado del personaje *fuera* de la batalla (con HP lleno) en lugar del estado *dentro* de la batalla (con HP reducido).
+3.  **La Consola Indecisa:** En el intento final de reparación, la interfaz se rompió por completo. Al seleccionar una poción, la consola de combate simplemente se reiniciaba, volviendo al menú de acciones principal sin ejecutar ninguna acción ni mostrar ningún error. La lógica de transición de estados estaba corrupta.
+
+**Solución:**
+Tras múltiples intentos fallidos que solo añadían más complejidad y fallos, se obedeció la directiva magistral del Arquitecto: **"Deshacer nuestros intentos"**. Se ejecutó una Reversión Táctica Controlada.
+
+1.  **Purga de la Complejidad:** Se eliminó toda la lógica experimental y fallida relacionada con la selección de objetivos para los objetos.
+2.  **Restauración del Núcleo Funcional:** Se restauró la lógica a un estado simple, predecible y robusto: la **auto-sanación**. Al usar una poción, el personaje se cura a sí mismo.
+3.  **Re-implementación de la Inteligencia (Lógica de Anticipación):** Se re-forjó una única pieza de inteligencia en el motor de ejecución de objetos. Ahora, antes de consumir una poción, el sistema comprueba si el jugador ya tiene la salud al máximo. Si es así, la acción se cancela y se notifica al jugador, evitando el desperdicio de recursos.
+
+**Lección Aprendida:**
+Cuando una funcionalidad, por simple que parezca, se enreda en una espiral de complejidad irresoluble, la solución más sabia no es añadir más capas, sino ejecutar una **Reversión Táctica Controlada**. Volver a un estado funcional conocido y simple es una victoria, no una derrota. La lección más importante es reconocer cuándo la batalla contra un bug se ha vuelto demasiado costosa y es mejor retirarse, reagruparse y construir sobre una base sólida, aunque sea más simple. **La simplicidad funcional siempre prevalecerá sobre la complejidad rota.**
+
+---
+
+**Fecha:** 28 de Septiembre de 2024
+
+**PROTOCOLO: La Gran Calibración del Poder Universal**
+
+**Problema:**
+Aunque el motor de combate se había vuelto dinámico, la mayoría de las habilidades de las clases no-físicas (Mago, Sacerdote, etc.) seguían sin escalar correctamente. Sus planos de habilidad en `src/lib/data/skills/` carecían de la propiedad `escalaCon` o esta apuntaba incorrectamente a `fuerza`. Esto dejaba a las clases mágicas y de agilidad sin poder real, a pesar de las mejoras en la arquitectura del motor de combate. El motor era flexible, pero los planos que leía eran rígidos.
+
+**Solución:**
+Se ejecutó una "Gran Calibración" masiva sobre todos los grimorios de habilidades, actualizando los planos de cada habilidad para que reflejaran su verdadera fuente de poder.
+
+1.  **Revisión y Expansión de Todos los Grimorios (`src/lib/data/skills/*.ts`):**
+    *   Se auditó y modificó cada archivo de habilidad (`mage.ts`, `priest.ts`, `ranger.ts`, `assassin.ts`).
+    *   A cada habilidad se le asignó la propiedad `escalaCon` correcta, asegurando que:
+        *   Los hechizos de **Mago** y **Sacerdote** escalen con `inteligencia`.
+        *   Las técnicas de **Guardabosques** y **Asesino** escalen con `agilidad` y/o `destreza`.
+        *   Las habilidades de curación escalen con `inteligencia` o `vitalidad` según su naturaleza.
+        *   Las habilidades de **Guerrero** se mantuvieran escalando con `fuerza`.
+2.  **Verificación del Motor de Combate (`src/lib/combat.ts`):**
+    *   Se realizó una revisión final del `calculateSkillDamage` para confirmar su capacidad de manejar cualquier atributo, preparando el sistema para futuras habilidades que podrían escalar con estadísticas derivadas como `hpMax`.
+
+**Lección Aprendida:**
+Un motor de juego dinámico es inútil si los datos que consume son estáticos. La verdadera escalabilidad y flexibilidad no provienen solo de la lógica del motor, sino de la simbiosis entre esa lógica y los "planos de datos" (nuestros archivos de habilidades) que la alimentan. **La arquitectura de datos y la arquitectura de la lógica deben evolucionar en paralelo.**
+
+---
+
+**Fecha:** 27 de Septiembre de 2024
+
+**PROTOCOLO: La Restauración de la Lógica Fundamental**
+
+**Problema:**
+Tras la reconstrucción a una interfaz de "Acordeón", varias funcionalidades críticas del Crisol de Pruebas sufrieron una regresión catastrófica, volviendo la simulación inestable y frustrante:
+1.  **Parálisis de la Progresión:** La capacidad de asignar múltiples puntos de atributo a la vez, una funcionalidad clave para la agilidad en las pruebas, desapareció. La interfaz solo permitía incrementos de uno en uno.
+2.  **El Espejo Roto:** El panel de "Estadísticas Derivadas" estaba incompleto. Solo mostraba estadísticas de combate secundarias, omitiendo por completo los valores totales de los atributos primarios (Fuerza, Inteligencia, etc.), lo cual impedía un análisis completo de la build.
+3.  **El Arsenal Fantasma:** La funcionalidad para equipar habilidades estaba rota. Al seleccionar una habilidad aprendida para asignarla a una ranura, esta no aparecía, haciendo imposible configurar el arsenal de combate del Maniquí. La causa era una lógica defectuosa en `handleEquipSkill` que eliminaba todas las instancias de la habilidad en lugar de solo la del slot anterior.
+
+**Solución:**
+Se ejecutó una revisión y refactorización metódica de los componentes afectados para restaurar la funcionalidad perdida y corregir los errores lógicos.
+
+1.  **Restauración de la Asignación en Masa (`class-builder.tsx`):**
+    *   Se rediseñó por completo el componente `AttributeManager`. El simple botón `+` fue reemplazado por un campo de entrada numérico y un botón "Asignar" para cada atributo.
+    *   La función `handleAttributeIncrease` en `training-dashboard.tsx` fue reforjada para aceptar una cantidad variable, permitiendo de nuevo la asignación de múltiples puntos en una sola acción.
+
+2.  **Reconstrucción del `DerivedStatsViewer` (`training-dashboard.tsx`):**
+    *   El componente fue completamente reconstruido para mostrar la información en dos secciones claras: "Atributos Totales" (la suma de base + bonos) y "Estadísticas de Combate", proporcionando una visión completa y sin ambigüedades del poder del personaje.
+
+3.  **Reparación de la Lógica de Equipamiento (`training-dashboard.tsx`):**
+    *   Se depuró y corrigió la función `handleEquipSkill`. La nueva lógica asegura que al mover una habilidad a un nuevo slot, solo se libera el slot anterior del que provenía, manteniendo la habilidad visible y correctamente asignada.
+
+**Lección Aprendida:**
+Las refactorizaciones de UI, si no van acompañadas de una revisión exhaustiva de la lógica de estado subyacente, pueden introducir regresiones sutiles pero devastadoras. Un componente puede parecer funcional, pero si sus `props` y `callbacks` no están correctamente conectados al motor de estado, es una mera cáscara vacía. La solución es un enfoque holístico: cada cambio visual debe ser validado contra su correspondiente flujo de datos. **La integridad de la cadena de mando, desde la UI hasta el estado, es absoluta.**
+
+---
+
+**Fecha:** 26 de Septiembre de 2024
+
+**PROTOCOLO: El Crisol de la Arena Viviente**
+
+**Problema:**
+Nuestra Arena de Simulación, aunque visualmente integrada, era un mero teatro de sombras. Sufría de una cascada de fallos lógicos que la hacían inútil para pruebas tácticas reales:
+1.  **Inversión Cósmica:** El héroe y el monstruo aparecían en las posiciones incorrectas. Múltiples intentos de corregir el layout fallaron porque atacaban el síntoma (el orden del JSX) y no la causa raíz: una asignación de datos invertida en `battle-scene.tsx`. Se estaba entregando el sprite del héroe al contenedor del enemigo y viceversa.
+2.  **Parálisis Alquímica:** El botón "Objetos" en combate estaba muerto. La función `onUseItem` no se estaba propagando desde el orquestador (`TrainingDashboard`) hasta los controles de la batalla (`BattleControls`), rompiendo la cadena de mando.
+3.  **El Combate Mudo:** Las habilidades equipadas se mostraban, pero no tenían efecto. "Luz Sanadora" no curaba, y los ataques especiales infligían el mismo daño que un ataque básico. El motor de combate era primitivo y no interpretaba la habilidad seleccionada.
+
+**Solución:**
+Se ejecutó una refactorización quirúrgica del núcleo de la simulación, transformando el combate de una pantomima a una simulación táctica real.
+
+1.  **Restauración del Orden Canónico (`battle-scene.tsx`):** Tras purgar el componente defectuoso, se reconstruyó desde cero, asegurando que el `player` se renderice a la izquierda y el `enemy` a la derecha, y, crucialmente, que cada uno reciba sus propios datos (`player.battleSpriteUrl` para el héroe, `enemy.battleSpriteUrl` para el monstruo).
+2.  **Reconstrucción de la Cadena de Mando (`training-dashboard.tsx` y `battle-arena.tsx`):** Se reforzaron los planos de los componentes. `TrainingDashboard` ahora pasa explícitamente la función `handleUseItem` a la `BattleArena`, que a su vez la entrega a `BattleControls`. El vínculo fue restaurado.
+3.  **Forja del Motor de Combate Dinámico (`training-dashboard.tsx`):** La función `handlePlayerAttack` fue demolida y reconstruida.
+    *   **Lógica Dinámica:** Ahora, la función recibe la `skillId` seleccionada por el jugador.
+    *   **Invocación del Grimorio:** Consulta un mapa global de todas las habilidades (`ALL_SKILLS_MAP`) para obtener la definición completa de la habilidad usada.
+    *   **Cálculo de Poder Real:** Invoca la función `calculateSkillDamage`, que determina el poder de la habilidad basándose en los atributos actuales del personaje, su equipo y el nivel de maestría de la habilidad.
+    *   **Ejecución de Efectos:** Aplica el efecto correspondiente (daño, curación, etc.) y registra la acción correcta en el log de batalla, haciendo que cada habilidad tenga un impacto único y medible.
+4.  **Habilitación de la Retirada Táctica (`battle-controls.tsx`):** Se reemplazó el inerte botón "Defender" por la función "Huir", que ahora permite al jugador abandonar el combate y regresar instantáneamente a la pantalla de preparación.
+
+**Lección Aprendida:**
+Un sistema funcional no es lo mismo que un sistema útil. La depuración de errores en cascada requiere una aproximación metódica: primero, asegurar que los datos correctos lleguen al lugar correcto (`identidad del sprite`). Segundo, verificar que los canales de comunicación estén abiertos (`flujo de props`). Tercero, y más importante, construir una lógica de "caja negra" que no asuma, sino que interprete dinámicamente los datos que recibe (el nuevo `handlePlayerAttack`). **No basta con que un botón exista; debe estar conectado a un motor que entienda sus órdenes.**
+
+---
+
+**Fecha:** 25 de Septiembre de 2024
+
+**PROTOCOLO: La Forja de la Resiliencia Total**
+
+**Problema:**
+Nuestro sistema de combate, aunque funcional, carecía de profundidad estratégica. Los personajes podían recibir daño, pero no sufrían sus consecuencias a largo plazo. Para crear un RPG verdaderamente desafiante y táctico, necesitábamos un sistema completo de estados alterados (veneno, parálisis, etc.) y una forma para que los jugadores pudieran mitigar estos efectos a través de sus atributos.
+
+**Solución:**
+Siguiendo la directiva del Arquitecto de anticipar futuras mecánicas, se ejecutó un forjado completo del "Sistema de Resiliencia", sentando las bases para todos los estados alterados del universo del juego.
+
+1.  **Expansión del Alma del Personaje (`types.ts`):** Se amplió la definición del tipo `Personaje`, añadiendo un conjunto exhaustivo de nuevas resistencias a `statsDerivadas`. La lista incluye:
+    *   `resistenciaVeneno`, `resistenciaParalisis`, `resistenciaPetrificacion`, `resistenciaSangrado`, `resistenciaQuemadura`, `resistenciaSilencio`, `resistenciaCeguera`, `resistenciaConfusion`, `resistenciaSueño`, y `resistenciaMaldicion`.
+    *   Esto prepara la arquitectura de datos para cualquier tipo de aflicción que deseemos implementar en el futuro.
+
+2.  **Reforjado del Motor de Estadísticas (`stats.ts`):** La función `recalculateStats` fue imbuida con nuevo conocimiento. Ahora, calcula cada una de estas nuevas resistencias basándose en una combinación lógica de los atributos totales del personaje (ej. `resistenciaVeneno` escala con `Constitución` y `Suerte`). Esto hace que la elección de atributos sea aún más significativa.
+
+3.  **Visualización en el Espejo del Alma (`character-status-modal.tsx`):** El panel de "Atributos Detallados" fue actualizado para incluir una nueva sección de "Resistencias". Cada estadística nueva se muestra con su valor porcentual y un `Tooltip` que explica su propósito, sirviendo como una guía de juego integrada.
+
+**Lección Aprendida:**
+Un buen diseño de sistemas no solo resuelve el problema de hoy, sino que construye el camino para las soluciones de mañana. Al definir una arquitectura de datos exhaustiva para los estados alterados *antes* de implementar las habilidades que los aplican, hemos creado una base de código robusta y preparada para el futuro. Ahora podemos añadir mecánicas complejas de forma modular, sabiendo que el "alma" de nuestro personaje ya está preparada para entenderlas y reaccionar a ellas. **Construir la armadura antes de forjar la espada que la golpeará es una señal de previsión estratégica.**
+
+---
+
+**Fecha:** 25 de Septiembre de 2024
+
+**PROTOCOLO: El Lenguaje de los Glifos**
+
+**Problema:**
+La conexión entre los atributos de un personaje y el poder de sus habilidades era puramente numérica y requería que el jugador leyera descripciones para entenderla. El sistema carecía de un lenguaje visual intuitivo que comunicara rápidamente qué estadística potenciaba qué habilidad, haciendo la personalización menos accesible.
+
+**Solución:**
+Siguiendo una directiva magistral del Arquitecto, se forjó un lenguaje visual universal basado en iconos para representar los atributos primarios, creando un puente intuitivo entre la hoja de personaje y el libro de hechizos.
+
+1.  **Forja del Glosario de Iconos (`src/lib/icons.tsx`):** Se creó un nuevo archivo centralizado que mapea cada atributo a un icono único de `lucide-react` (`Fuerza -> Martillo`, `Inteligencia -> Cerebro`, etc.). Esto establece una fuente de verdad canónica para el lenguaje visual de los atributos.
+
+2.  **Integración en el Panel de Atributos (`battle-simulation.tsx`):** Se modificó el `AttributeManager` para mostrar el icono correspondiente junto al nombre de cada atributo, enseñando al jugador el nuevo lenguaje visual.
+
+3.  **Integración en el Libro de Hechizos (`skill-academy.tsx`):** Se actualizó el componente `SkillCard`. Ahora, junto al nombre de cada habilidad (activa y pasiva), se muestran los iconos de los atributos con los que escala, según su propiedad `escalaCon`. Un `Tooltip` proporciona detalles textuales al pasar el ratón.
+
+4.  **Corrección de Iconografía:** Se detectó y corrigió un error donde las habilidades pasivas usaban incorrectamente el icono de Inteligencia. Se reemplazó por el icono `Zap`, que representa un poder innato, para evitar confusiones.
+
+**Lección Aprendida:**
+Una buena interfaz de usuario es aquella que enseña sin dar lecciones. Al crear un lenguaje de "glifos" (iconos) consistente y aplicarlo en todos los sistemas relevantes, hemos reducido la carga cognitiva del jugador. Ahora, el vínculo entre causa (asignar un punto a `Fuerza` [Martillo]) y efecto (ver el icono del `Martillo` en la habilidad `Corte Poderoso`) es instantáneo y visual. **La información más efectiva no es la que se lee, sino la que se reconoce.**
+
+---
+
+**Fecha:** 25 de Septiembre de 2024
+
+**PROTOCOLO: El Motor de Poder Universal**
+
+**Problema:**
+La lógica inicial para calcular el daño de las habilidades era rígida y estaba codificada para escalar únicamente con `Fuerza` o `Inteligencia`. Esto creaba un cuello de botella arquitectónico, impidiendo la creación de habilidades más complejas y únicas que pudieran escalar con otros atributos como `Agilidad`, `Destreza` o incluso un porcentaje de la vida del personaje.
+
+**Solución:**
+Se ejecutó una demolición y reconstrucción completa del motor de cálculo de daño, transformándolo de una simple calculadora a un sistema de reglas dinámico y universal.
+
+1.  **Evolución del Alma de la Habilidad (`types.ts`):** Se modificó la definición del tipo `Habilidad`, añadiendo una nueva propiedad `escalaCon`. Esta propiedad es un array que permite definir explícitamente con qué atributos y con qué modificador escala cada habilidad, abriendo la puerta a una personalización sin precedentes.
+
+2.  **Reconstrucción del Motor de Combate (`combat.ts`):** La función `calculateSkillDamage` fue completamente re-forjada. En lugar de una lógica fija, ahora lee la propiedad `escalaCon` de la habilidad. Itera sobre las reglas definidas y calcula la bonificación total basándose en los atributos especificados. El motor ahora puede calcular el daño de cualquier habilidad, sin importar cuán exótica sea su fuente de poder, sin necesidad de modificar su propio código.
+
+3.  **Corrección del Flujo de Poder (Bug de Atributos de Equipo):** Se detectó y corrigió un error crítico donde el motor de cálculo solo consideraba los atributos base del personaje, ignorando las bonificaciones del equipo (los "números verdes"). La arquitectura de componentes (`battle-simulation.tsx`, `skill-academy.tsx`) fue refactorizada para asegurar que los `equipmentBonuses` se propagaran correctamente hasta la función `calculateSkillDamage`, unificando el poder innato y el poder adquirido.
+
+4.  **Verificación del Poder Pasivo:** Se descubrió que las bonificaciones de las habilidades pasivas tampoco se estaban aplicando. Se re-forjó `recalculateStats` para que iterara sobre las pasivas equipadas y sumara sus bonos a los del equipo. Se modificó la lógica de mejora de habilidades para que el `nivelMaestria` se sincronizara correctamente entre el libro de hechizos y el panel de pasivas.
+
+**Lección Aprendida:**
+Un sistema escalable no se basa en reglas fijas, sino en un motor que interpreta reglas flexibles. Al desacoplar la *definición* del poder de una habilidad (los datos en el plano de la habilidad) de su *cálculo* (la lógica en el motor de combate), hemos creado un sistema que puede crecer indefinidamente. La causa raíz de muchos bugs de cálculo no está en la fórmula final, sino en la **cadena de suministro de datos** que la alimenta. Asegurar que todos los componentes del poder (base, equipo, pasivas) lleguen correctamente al motor de cálculo es tan importante como el propio motor.
+
+---
+
+**Fecha:** 24 de Septiembre de 2024
+
+**PROTOCOLO BANCO DE ALMAS: La Forja de las Cinco Leyendas**
+
+**Problema:**
+Nuestra arquitectura de simulación, aunque funcional, estaba incompleta. Solo el Novato, el Mago y el Guerrero existían como arquetipos de prueba, y sus habilidades y atributos no estaban completamente definidos ni equilibrados. Para validar la robustez de nuestra arquitectura de clases y prepararnos para el mundo real, necesitábamos un banco de pruebas completo para las cinco clases avanzadas, con árboles de habilidades profundos y una correcta representación de su identidad de rol.
+
+**Solución:**
+Bajo la directiva del Arquitecto, se ejecutó una campaña de forjado masiva para dar vida a las cinco clases legendarias en el entorno de simulación, culminando en la creación del "Banco de Almas".
+
+1.  **Forja de las Almas Restantes:** Siguiendo un protocolo iterativo, se crearon los "planos de alma" para las clases que faltaban, definiendo sus atributos base de nivel 22:
+    *   Se forjó `priest_soul.ts` para el **Sacerdote**.
+    *   Se forjó `ranger_soul.ts` para el **Guardabosques**.
+    *   Se forjó `assassin_soul.ts` para el **Asesino**.
+
+2.  **Forja de los Grimorios de Habilidades:** Se crearon los archivos de habilidades (`.ts`) para cada clase, poblándolos progresivamente con un árbol de talentos completo hasta el nivel de Job 22. Cada grimorio fue diseñado con:
+    *   **Elecciones Dicotómicas:** En cada nivel clave de progresión, se presentó una elección estratégica entre una habilidad **Activa** (una acción de combate) y una **Pasiva** (una mejora permanente).
+    *   **Múltiples Ultimates:** Cada clase recibió dos habilidades "Ultimate" en los niveles 10 y 20, ofreciendo diferentes picos de poder y estilos de juego.
+    *   **Habilidades de Área (AoE) y de Apoyo:** Se implementaron habilidades cruciales como `Círculo de Sanación` para el Sacerdote, demostrando la flexibilidad del sistema para manejar diferentes tipos de objetivos.
+
+3.  **Depuración y Refinamiento Arquitectónico en Tiempo Real:**
+    *   **Reparación de la Mejora de Ultimates:** Se detectó y corrigió un bug que impedía mejorar el nivel de maestría de las habilidades Ultimate. La lógica en `skill-academy.prueba.tsx` fue refactorizada para tratar las Ultimates como cualquier otra habilidad mejorable.
+    *   **Solución de Accesibilidad Móvil:** Se descubrió que la información de las habilidades (tooltips) no era accesible en dispositivos móviles. La arquitectura de `skill-academy.prueba.tsx` fue re-forjada, reemplazando los `Tooltip` por `Dialog`, garantizando que un simple toque en cualquier tarjeta de habilidad revele su descripción completa en cualquier dispositivo.
+    *   **Calibración Final de Atributos:** Se realizó una revisión y ajuste final de todos los archivos `*_soul.ts` para asegurar que los atributos base de cada clase (Fuerza, Agilidad, Inteligencia, etc.) reflejaran fielmente su rol primario en combate.
+
+4.  **Promoción de Planos a Producción:** Como fase final, todos los grimorios de habilidades (`warrior.ts`, `mage.ts`, etc.) fueron movidos de la carpeta de `test` a la canónica `src/lib/data/skills/`, convirtiéndolos en los "planos" oficiales para el futuro juego real.
+
+**Lección Aprendida:**
+Un sistema de clases robusto no se construye de una sola vez. Se forja a través de la **iteración, la prueba y el refinamiento**. La creación de un entorno de simulación completo ("Banco de Almas") es la prueba de fuego que valida la arquitectura fundamental. Nos permite no solo añadir contenido (nuevas clases y habilidades), sino también descubrir y arreglar fallos sistémicos (bugs de mejora, problemas de UI) en un entorno aislado. La verdadera fuerza de una arquitectura no reside en su diseño inicial, sino en su capacidad para soportar la expansión y la corrección sin colapsar. **Probar la base con la carga completa del edificio es la única forma de saber si los cimientos son sólidos.**
+
+---
+
 **Fecha:** 6 de Septiembre de 2024
 
 **PROTOCOLO UNIVERSO PARALELO (FASE II): La Forja de la Memoria Persistente**
