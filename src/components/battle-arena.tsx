@@ -67,7 +67,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     
     const handleItemSelect = (item: InventoryItem) => {
         setSelectedItemId(item.id);
-        if (item.objetivo) {
+        if (item.objetivo === 'Aliado' || item.objetivo === 'Enemigo') {
             setView('targeting');
         } else { 
             onItemExecute(item.id, allies);
