@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Arena de Batalla (v21.0).
- * Se implementa la función de reseteo de layout.
+ * @fileOverview La Arena de Batalla (v22.0).
+ * Se corrige el layout de la consola para restaurar su comportamiento flexible.
  */
 'use client';
 
@@ -129,7 +129,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     return (
         <Dialog open={isOpen} onOpenChange={handleCloseArena}>
             <DialogContent className="w-screen h-screen max-w-full rounded-none p-0 border-4 border-primary bg-black">
-                <div className="relative w-full h-full">
+                <div className="relative w-full h-full flex flex-col justify-end items-center">
                     
                     <div className="absolute top-4 right-4 z-30 flex gap-2">
                          <Button variant="ghost" size="icon" onClick={() => setIsDesignerMode(prev => !prev)}>
@@ -140,12 +140,14 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                         </Button>
                     </div>
                     
-                    <BattleScene 
-                        player={personaje} 
-                        enemy={enemy} 
-                        isDesignerMode={isDesignerMode} 
-                        onResetLayout={handleResetLayout}
-                    />
+                    <div className="absolute inset-0 z-0">
+                      <BattleScene 
+                          player={personaje} 
+                          enemy={enemy} 
+                          isDesignerMode={isDesignerMode} 
+                          onResetLayout={handleResetLayout}
+                      />
+                    </div>
                     
                      <motion.div
                         ref={consoleRef}
@@ -157,22 +159,19 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                                 setConsolePosition({ x: rect.left, y: rect.top });
                             }
                         }}
-                        className="absolute z-20 cursor-grab active:cursor-grabbing w-[95%] md:w-auto"
-                        style={ isDesignerMode && consolePosition ? { 
-                            position: 'fixed',
-                            width: consoleSize ? consoleSize.width : 896,
-                            height: consoleSize ? consoleSize.height : 'auto',
-                            left: consolePosition.x,
-                            top: consolePosition.y,
-                            bottom: 'auto',
-                            transform: 'none'
-                        } : {
-                            bottom: '1rem',
-                            left: '50%',
-                            transform: 'translateX(-50%)',
-                            width: 896,
-                            height: 'auto'
-                        } }
+                        className="relative z-20 cursor-grab active:cursor-grabbing w-[95%] md:w-auto mb-4"
+                        style={
+                           consolePosition && isDesignerMode ? {
+                                position: 'fixed',
+                                left: consolePosition.x,
+                                top: consolePosition.y,
+                                width: consoleSize?.width,
+                                height: consoleSize?.height,
+                            } : {
+                                width: consoleSize?.width,
+                                height: consoleSize?.height,
+                            }
+                        }
                      >
                         <div className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex flex-col md:flex-row gap-4 p-2">
                             <BattleControls 
