@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v24.0).
- * Se reconstruye el `DerivedStatsViewer` para que muestre el desglose completo
- * de atributos (base + bonos = total).
+ * @fileOverview El Crisol de Pruebas (v28.0).
+ * Se integra la visualización de Resistencias y se corrige la lógica
+ * de renderizado de habilidades y pasivas.
  */
 'use client';
 

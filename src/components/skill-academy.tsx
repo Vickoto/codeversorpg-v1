@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Academia de Habilidades (v6.0).
- * Se corrige la importación de ALL_SKILLS_MAP para restaurar la visualización de detalles de habilidades.
+ * @fileOverview La Academia de Habilidades (v7.0).
+ * Se corrige la lógica de renderizado de habilidades Ultimate y Pasivas.
  */
 
 'use client';
@@ -46,7 +46,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
         <Card className="bg-secondary/30 h-full">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Swords />Habilidades Equipadas</CardTitle>
-                <CardDescription>Tu arsenal para el combate. Todas las ranuras están abiertas.</CardDescription>
+                <CardDescription>Tu arsenal para el combate. La 5ta ranura es solo para Ultimates.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
                 {slots.map(({ key: index }) => {
@@ -340,7 +340,7 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
 
 const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
     const passiveSkills = (personaje.habilidadesAprendidas || []).filter(learnedSkill => {
-        const skillDef = (ALL_SKILLS_MAP as any)[learnedSkill.habilidadId];
+        const skillDef = ALL_SKILLS_MAP[learnedSkill.habilidadId];
         return skillDef && skillDef.tipo === 'Pasiva';
     });
 
@@ -354,7 +354,7 @@ const PassiveSkillsPanel = ({ personaje }: { personaje: Personaje }) => {
                 <ScrollArea className="h-full max-h-48 pr-2">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                          {passiveSkills.length > 0 ? passiveSkills.map((passive, i) => {
-                            const skill = (ALL_SKILLS_MAP as any)[passive.habilidadId];
+                            const skill = ALL_SKILLS_MAP[passive.habilidadId];
                             if (!skill) return null;
                             return (
                                 <Dialog key={i}>
@@ -407,13 +407,13 @@ export function SkillAcademy({ personaje, equipmentBonuses, onLearnSkill, onUpgr
                 <TabsTrigger value="arsenal">Arsenal</TabsTrigger>
                 <TabsTrigger value="spellbook">Grimorio</TabsTrigger>
             </TabsList>
-            <TabsContent value="arsenal" className="flex-grow min-h-0">
+            <TabsContent value="arsenal" className="flex-grow min-h-0 mt-4">
                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 h-full">
                     <EquippedSkills personaje={personaje} onEquip={onEquipSkill} onUnequip={onUnequipSkill} />
                     <PassiveSkillsPanel personaje={personaje} />
                 </div>
             </TabsContent>
-            <TabsContent value="spellbook" className="flex-grow min-h-0 flex flex-col">
+            <TabsContent value="spellbook" className="flex-grow min-h-0 mt-4 flex flex-col">
                  <Spellbook 
                     personaje={personaje} 
                     equipmentBonuses={equipmentBonuses}
