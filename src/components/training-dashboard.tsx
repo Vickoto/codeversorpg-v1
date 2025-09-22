@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v34.0 - Reconstrucción del Espejo).
- * Se reconstruye el componente `DerivedStatsViewer` para asegurar que los iconos de atributos se muestren.
+ * @fileOverview El Crisol de Pruebas (v35.0 - La Liberación del Espejo).
+ * Se elimina la altura máxima del ScrollArea en el Espejo del Alma para permitir
+ * que se muestren todas las estadísticas sin ser cortadas.
  */
 'use client';
 
@@ -104,7 +105,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
                 <CardDescription>El poder real de tu Maniquí, calculado con equipo y pasivas.</CardDescription>
             </CardHeader>
             <CardContent className='flex-grow min-h-0'>
-                <ScrollArea className="h-full max-h-[30rem] pr-2">
+                <ScrollArea className="h-full pr-2">
                     <TooltipProvider>
                         <div className="space-y-4">
                             <div>
