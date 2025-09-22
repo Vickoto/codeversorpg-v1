@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v38.0 - La Academia Dividida).
- * Se separa el concepto de "Academia" en dos: "Armería de Habilidades" (lo que está equipado)
- * y "Academia de Habilidades" (donde se aprenden y mejoran), cada una en su propio
- * acordeón, siguiendo la nueva directiva del Arquitecto.
+ * @fileOverview El Crisol de Pruebas (v39.0 - El Grimorio Abierto).
+ * La Academia de Habilidades ahora lee y muestra las habilidades del Novato,
+ * importando los datos desde el universo de prueba.
  */
 'use client';
 
@@ -42,7 +41,7 @@ import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
-import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
+import { ALL_SKILLS_MAP, ALL_SKILL_CHOICES } from '@/lib/data/test/skills';
 
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
@@ -168,6 +167,10 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
 const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, totalAttributes, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill, onUnequipAll, onClearInventory }: any) => {
     const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map((item: any) => [item.id, item])).values());
     
+    // Obtener las habilidades para la clase actual
+    const classSkillChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
+    const skillTiers = Object.entries(classSkillChoices);
+    
     return (
     <div className='space-y-4'>
         <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center bg-black/30 backdrop-blur-sm border-white/10 p-2 rounded-lg gap-2'>
@@ -233,8 +236,27 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
 
             <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                 <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
-                <AccordionContent className="pt-4">
-                    <p className="text-center text-muted-foreground p-4">El Grimorio del Alma se está forjando. Pronto podrás aprender y mejorar tus habilidades aquí.</p>
+                <AccordionContent className="pt-4 space-y-4">
+                    {skillTiers.length > 0 ? skillTiers.map(([level, skills]) => (
+                        <div key={level}>
+                            <h4 className="font-bold text-lg text-primary mb-2">Nivel de Job {level}</h4>
+                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {(skills as Habilidad[]).map(skill => (
+                                    <Card key={skill.id} className='bg-secondary/30'>
+                                        <CardHeader>
+                                            <CardTitle>{skill.nombre}</CardTitle>
+                                            <CardDescription>{skill.tipo}</CardDescription>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <p className='text-sm'>{skill.descripcion}</p>
+                                        </CardContent>
+                                    </Card>
+                                ))}
+                            </div>
+                        </div>
+                    )) : (
+                         <p className="text-center text-muted-foreground p-4">Esta clase aún no tiene habilidades definidas en el grimorio.</p>
+                    )}
                 </AccordionContent>
             </AccordionItem>
 
