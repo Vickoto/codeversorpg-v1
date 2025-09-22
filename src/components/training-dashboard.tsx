@@ -173,19 +173,20 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
         const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
         const tierSkills = classChoices[level as number] || [];
         const hasLearnedFromTier = tierSkills.some(s => personaje.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
+        
+        if (!hasLearnedFromTier) return 0;
+        
         const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
         
-        if (!hasLearnedFromTier) {
-            return 0; // First skill in a tier is free
-        } else if (skill.tipo === 'Ultimate') {
-            if (personaje.clase === 'Novato') {
-                return 5;
-            } else {
-                return levelNum >= 20 ? 20 : 10;
-            }
-        } else {
-            return 1; // Default cost for second non-ultimate skill
+        const isUltimateTier = (personaje.clase === 'Novato' && levelNum === 5) || (personaje.clase !== 'Novato' && (levelNum === 10 || levelNum === 20));
+
+        if (isUltimateTier) {
+            if (personaje.clase === 'Novato') return 5;
+            if (levelNum === 10) return 10;
+            if (levelNum === 20) return 20;
         }
+
+        return 1;
     };
     
     return (
@@ -301,15 +302,12 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                 
                                                 const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
                                                 
-                                                const { min: finalMin, max: finalMax } = calculateSkillDamage(personaje, skill, learnedSkill, totalAttributes);
-                                                const finalValueString = `${finalMin}${finalMax > finalMin ? `-${finalMax}` : ''}`;
-                                                
                                                 return (
                                                     <div className="space-y-2">
-                                                        {(skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico' || skill.tipo === 'Curación') && (
+                                                        {(skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico' || skill.tipo === 'Curación') && learnedSkill && (
                                                           <div className="text-center p-2 bg-primary/10 rounded-md">
                                                               <p className="text-sm font-bold text-primary">Poder Actual</p>
-                                                              <p className="text-2xl font-black text-white">{finalValueString}</p>
+                                                              <p className="text-2xl font-black text-white">{calculateSkillDamage(personaje, skill, learnedSkill, totalAttributes).min}</p>
                                                           </div>
                                                         )}
 
@@ -613,14 +611,17 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
             
             let cost = 0;
-            if (hasLearnedFromTier) {
-                if (skill.tipo === 'Ultimate') {
+            if (!hasLearnedFromTier) {
+                cost = 0;
+            } else {
+                const isUltimateTier = (p_copy.clase === 'Novato' && levelNum === 5) || (p_copy.clase !== 'Novato' && (levelNum === 10 || levelNum === 20));
+                if (isUltimateTier) {
                     if (p_copy.clase === 'Novato') {
                         cost = 5;
-                    } else if (levelNum >= 20) {
-                        cost = 20;
-                    } else {
+                    } else if (levelNum === 10) {
                         cost = 10;
+                    } else { // levelNum === 20
+                        cost = 20;
                     }
                 } else {
                     cost = 1;
@@ -730,13 +731,15 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             let totalRefund = 0;
              if (wasSecondChoice) {
                 const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
-                if (skillDef.tipo === 'Ultimate') {
+                 const isUltimateTier = (p_copy.clase === 'Novato' && levelNum === 5) || (p_copy.clase !== 'Novato' && (levelNum === 10 || levelNum === 20));
+
+                if (isUltimateTier) {
                     if (p_copy.clase === 'Novato') {
                         totalRefund += 5;
-                    } else if (levelNum >= 20) {
-                        totalRefund += 20;
-                    } else {
+                    } else if (levelNum === 10) {
                         totalRefund += 10;
+                    } else { // levelNum === 20
+                        totalRefund += 20;
                     }
                 } else {
                     totalRefund += 1;
@@ -877,3 +880,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
+
+
+    
