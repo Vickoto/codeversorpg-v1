@@ -59,8 +59,9 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
         } else if (skill.objetivo === 'Enemigo' || skill.objetivo === 'Aliado') {
             setView('targeting');
         } else {
-            setView('main'); 
-            setSelectedSkillId(null);
+             onSkillExecute(skillId, allies); // Asume 'Propio'
+             setView('main'); 
+             setSelectedSkillId(null);
         }
     };
     
