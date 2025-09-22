@@ -636,38 +636,28 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         
     }, [playerInBattle, notify]);
 
-    const handleItemExecution = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
-        if (!playerInBattle) return;
-
-        let itemUsed = false;
-        
+    const handleItemExecution = useCallback((itemId: string) => {
         setPlayerInBattle(p => {
             if (!p) return null;
+
             const itemToUse = p.inventario.consumibles.find(i => i.id === itemId);
             if (!itemToUse || itemToUse.cantidad <= 0) {
                 notify({ variant: 'destructive', title: 'Sin objetos', description: 'No tienes más de este objeto.' });
                 return p;
             }
 
+            if (p.statsDerivadas.hpActual >= p.statsDerivadas.hpMax) {
+                notify({ variant: 'destructive', title: 'Salud al Máximo', description: 'No puedes usar esta poción ahora.' });
+                return p;
+            }
+            
             let p_copy = JSON.parse(JSON.stringify(p));
 
-            targets.forEach(target => {
-                if ('userId' in target) { // Solo afecta a personajes
-                    const targetAsPersonaje = target as Personaje;
-                     if (itemToUse.efecto?.tipo === 'curacion') {
-                        if (targetAsPersonaje.statsDerivadas.hpActual >= targetAsPersonaje.statsDerivadas.hpMax) {
-                            notify({ variant: 'destructive', title: 'Sin efecto', description: `${targetAsPersonaje.nombre} ya tiene la salud al máximo.` });
-                            return;
-                        }
-                        const healAmount = itemToUse.efecto.valor;
-                        p_copy.statsDerivadas.hpActual = Math.min(p_copy.statsDerivadas.hpMax, p_copy.statsDerivadas.hpActual + healAmount);
-                        notify({ title: '¡Poción Usada!', description: `${p_copy.nombre} recupera ${healAmount} HP.` });
-                        itemUsed = true;
-                    }
-                }
-            });
+            if (itemToUse.efecto?.tipo === 'curacion') {
+                const healAmount = itemToUse.efecto.valor;
+                p_copy.statsDerivadas.hpActual = Math.min(p_copy.statsDerivadas.hpMax, p_copy.statsDerivadas.hpActual + healAmount);
+                notify({ title: '¡Poción Usada!', description: `${p_copy.nombre} recupera ${healAmount} HP.` });
 
-            if (itemUsed) {
                 const existing = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === itemId);
                 if (existing) existing.cantidad -= 1;
                 p_copy.inventario.consumibles = p_copy.inventario.consumibles.filter((i: InventoryItem) => i.cantidad > 0);
@@ -675,8 +665,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
             return p_copy;
         });
-
-    }, [playerInBattle, notify]);
+    }, [notify]);
 
 
     if (isLoading || !personajeConStats) {
@@ -691,7 +680,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 personaje={playerInBattle}
                 enemy={enemyInBattle}
                 onSkillExecute={handleSkillExecution}
-                onItemExecute={handleItemExecution}
+                onItemExecute={(itemId) => handleItemExecution(itemId)}
                 onFlee={handleFleeBattle}
             />
 

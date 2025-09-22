@@ -14,7 +14,7 @@ const initialSouls: Personaje['inventario']['equipamiento'] = [
 const pocionDePrueba: InventoryItem = {
     ...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)),
     cantidad: 10,
-    objetivo: 'Propio' // Revertido a auto-sanación para asegurar funcionalidad.
+    objetivo: 'Propio'
 };
 
 const initialConsumables: Personaje['inventario']['consumibles'] = [

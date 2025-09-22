@@ -66,7 +66,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     };
     
     const handleItemSelect = (item: InventoryItem) => {
-        // Lógica simplificada de auto-uso
+        // En la reversión, volvemos a la lógica de auto-uso directo.
         onItemExecute(item.id, allies);
         setView('main');
     };
@@ -75,14 +75,13 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
         if (selectedSkillId) {
             onSkillExecute(selectedSkillId, [target]);
         }
-        // La lógica de item ya no pasa por aquí
         setView('main');
         setSelectedSkillId(null);
         setSelectedItemId(null);
     }
     
     const handleCancelSelection = () => {
-        setView(selectedSkillId ? 'skills' : 'main'); // Vuelve a skills o al menú principal
+        setView(selectedSkillId ? 'skills' : 'items'); // Vuelve a skills o items
         setSelectedSkillId(null);
         setSelectedItemId(null);
     }
