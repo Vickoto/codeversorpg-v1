@@ -32,8 +32,8 @@ export const DETERMINACION_DEL_NOVATO: Habilidad = {
     nivelRequerido: 1,
     escalaCon: [{ atributo: 'vitalidad', modificador: 1 }],
     maestria: {
-        costeMejora: [1, 1, 2, 2, 2],
-        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6] },
+        costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
+        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
     },
 };
 
@@ -64,8 +64,8 @@ export const FORTALEZA_INTERIOR: Habilidad = {
     nivelRequerido: 3,
     escalaCon: [{ atributo: 'fuerza', modificador: 1 }],
     maestria: {
-        costeMejora: [1, 1, 2, 2, 2],
-        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6] },
+        costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
+        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
     },
 };
 
@@ -131,8 +131,8 @@ export const MENTE_AGUDA: Habilidad = {
     nivelRequerido: 7,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1 }],
     maestria: {
-        costeMejora: [1, 1, 2, 2, 2],
-        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6] },
+        costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
+        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
     },
 };
 
@@ -162,8 +162,8 @@ export const PERSPICACIA_DEL_AVENTURERO: Habilidad = {
     nivelRequerido: 9,
     escalaCon: [{ atributo: 'suerte', modificador: 1 }],
     maestria: {
-        costeMejora: [1, 1, 2, 2, 2],
-        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6] },
+        costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
+        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
     },
 };
 

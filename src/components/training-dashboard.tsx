@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v50.0 - La Reforma Económica).
- * Se implementa la nueva economía de Puntos de Job y se corrige la lógica de costes.
+ * @fileOverview El Crisol de Pruebas (v52.0 - La Ley de los Ultimates).
+ * Se implementa la nueva economía de Puntos de Job para Ultimates.
  */
 'use client';
 
@@ -265,26 +265,34 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                         {(skills as Habilidad[]).map(skill => {
                                             const learnedSkill = personaje.habilidadesAprendidas.find((learned: HabilidadAprendida) => learned.habilidadId === skill.id);
                                             const isLearned = !!learnedSkill;
-                                            
+
                                             const renderAction = () => {
                                                 if (!isLearned) {
-                                                     return (
+                                                     let cost = learnedFromTier.length > 0 ? 1 : 0;
+                                                      if (learnedFromTier.length > 0 && skill.tipo === 'Ultimate') {
+                                                        if (personaje.clase === 'Novato') {
+                                                            cost = 5;
+                                                        } else {
+                                                            cost = parseInt(level, 10) >= 20 ? 20 : 10;
+                                                        }
+                                                    }
+                                                    return (
                                                          <Button 
                                                             className="w-full"
                                                             onClick={() => onLearnSkill(skill, level, learnedFromTier.length > 0)}
                                                         >
-                                                            Aprender {learnedFromTier.length > 0 ? '(Coste: 1 PJ)' : '(Gratis)'}
+                                                            Aprender {cost > 0 ? `(Coste: ${cost} PJ)` : '(Gratis)'}
                                                         </Button>
                                                     );
                                                 }
                                                 
                                                 const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
-                                                const {min: finalMin, max: finalMax} = calculateSkillDamage(personaje, skill, learnedSkill, totalAttributes);
+                                                const { min: finalMin, max: finalMax } = calculateSkillDamage(personaje, skill, learnedSkill, totalAttributes);
                                                 const finalDamageString = `${finalMin}${finalMax > finalMin ? `-${finalMax}` : ''}`;
                                                 
                                                 return (
                                                     <div className="space-y-2">
-                                                        {skill.tipo !== 'Pasiva' && (
+                                                        {(skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico' || skill.tipo === 'Curación') && (
                                                             <div className="text-center p-2 bg-primary/10 rounded-md">
                                                                 <p className="text-sm font-bold text-primary">Poder Actual</p>
                                                                 <p className="text-2xl font-black text-white">{finalDamageString}</p>
@@ -297,8 +305,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                             let displayValue: string;
 
                                                             if (skill.tipo === 'Pasiva' && skill.escalaCon && skill.escalaCon.length > 0) {
-                                                                const attrName = skill.escalaCon[0].atributo;
-                                                                displayValue = `+${rawValue} ${attrName}`;
+                                                                displayValue = `+${rawValue}`;
                                                             } else {
                                                                 displayValue = `${rawValue}`;
                                                             }
@@ -308,10 +315,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                                 <div key={lvl} className={`flex justify-between items-center p-1 px-2 rounded ${isCurrentLevel ? 'bg-primary/20 border border-primary' : ''}`}>
                                                                     <span className={`font-semibold text-sm ${isCurrentLevel ? 'text-primary' : ''}`}>Nivel {lvl}</span>
                                                                     <span className='text-sm font-mono text-right'>
-                                                                         {skill.tipo === 'Pasiva' ? displayValue : `Poder Base: ${displayValue}`}
-                                                                        {costToUpgrade !== undefined && lvl < maxLevel && (
-                                                                            <br/>
-                                                                        )}
+                                                                         {skill.tipo === 'Pasiva' ? `${displayValue} ${skill.escalaCon?.[0]?.atributo}` : `Poder Base: ${displayValue}`}
                                                                     </span>
                                                                 </div>
                                                             )
@@ -323,7 +327,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                             <div className="text-center font-bold">
                                                                 Maestría {learnedSkill.nivelMaestria} / {maxLevel}
                                                             </div>
-                                                            <Button size="icon" className='h-8 w-8' onClick={() => onUpgradeSkill(skill.id, 1)} disabled={personaje.job.puntosJob < (skill.maestria.costeMejora[learnedSkill.nivelMaestria - 1] || Infinity) || learnedSkill.nivelMaestria >= maxLevel}>
+                                                            <Button size="icon" className='h-8 w-8' onClick={() => onUpgradeSkill(skill.id, 1)} disabled={personaje.job.puntosJob < (skill.maestria.costeMejora[learnedSkill.nivelMaestria -1] || Infinity) || learnedSkill.nivelMaestria >= maxLevel}>
                                                                 <Plus className='h-4 w-4'/>
                                                             </Button>
                                                         </div>
@@ -590,7 +594,20 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: string | number, hasLearnedFromTier: boolean) => {
         updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
-            const cost = hasLearnedFromTier ? 1 : 0;
+            
+            let cost = 0;
+            if (hasLearnedFromTier) {
+                if (skill.tipo === 'Ultimate') {
+                    if (p_copy.clase === 'Novato') {
+                        cost = 5;
+                    } else {
+                        const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
+                        cost = levelNum >= 20 ? 20 : 10;
+                    }
+                } else {
+                    cost = 1;
+                }
+            }
 
             if (p_copy.job.puntosJob < cost) {
                 notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes', description: `Necesitas ${cost} PJ para aprender esta habilidad.` });
@@ -640,7 +657,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             if (levelsUpgraded > 0) {
                 learnedSkill.nivelMaestria += levelsUpgraded;
                 
-                // Actualizar la habilidad en las pasivas si es pasiva
                 if (skillDef.tipo === 'Pasiva') {
                     const passiveInState = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
                     if(passiveInState) passiveInState.nivelMaestria = learnedSkill.nivelMaestria;
@@ -669,7 +685,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             skillInState.nivelMaestria--;
             p_copy.job.puntosJob += refundCost;
             
-            // Actualizar la habilidad en las pasivas si es pasiva
             if (skillDef.tipo === 'Pasiva') {
                 const passiveInState = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
                 if(passiveInState) passiveInState.nivelMaestria = skillInState.nivelMaestria;
@@ -694,7 +709,18 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             const learnedInTier = tierSkills.filter(skill => p_copy.habilidadesAprendidas.some(h => h.habilidadId === skill.id));
             const wasSecondChoice = learnedInTier.length > 1;
 
-            let totalRefund = wasSecondChoice ? 1 : 0;
+            let totalRefund = 0;
+            if (wasSecondChoice) {
+                if (skillDef.tipo === 'Ultimate') {
+                    if (p_copy.clase === 'Novato') {
+                        totalRefund += 5;
+                    } else {
+                        totalRefund += (choiceLevel as number) >= 20 ? 20 : 10;
+                    }
+                } else {
+                    totalRefund += 1;
+                }
+            }
             
             for(let i=0; i < skillToForget.nivelMaestria - 1; i++) {
                 totalRefund += skillDef.maestria.costeMejora[i] || 0;

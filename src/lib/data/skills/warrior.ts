@@ -17,7 +17,6 @@ export const CORTE_PODEROSO: Habilidad = {
     costeEnergia: 15,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.5 }],
     maestria: {
-        nivel: 1,
         costeMejora: [1, 2, 2, 3, 4],
         efectosPorNivel: { valor: [30, 40, 50, 65, 80, 100] },
     },
@@ -33,7 +32,6 @@ export const PIEL_DE_HIERRO: Habilidad = {
     nivelRequerido: 1,
     escalaCon: [{ atributo: 'defensaFisica', modificador: 1 }],
     maestria: {
-        nivel: 1,
         costeMejora: [1, 1, 2, 2, 3],
         efectosPorNivel: { valor: [2, 4, 6, 8, 11, 15] },
     },
@@ -50,7 +48,6 @@ export const GRITO_DE_GUERRA: Habilidad = {
     nivelRequerido: 5,
     costeEnergia: 20,
     maestria: {
-        nivel: 1,
         costeMejora: [2, 2, 3, 3, 4],
         efectosPorNivel: { valor: ['10%', '12%', '15%', '18%', '22%', '25%'] },
     },
@@ -66,7 +63,6 @@ export const VETERANO_DE_BATALLA: Habilidad = {
     nivelRequerido: 5,
     escalaCon: [{ atributo: 'constitucion', modificador: 2 }],
     maestria: {
-        nivel: 1,
         costeMejora: [1, 2, 2, 3, 3],
         efectosPorNivel: { valor: [2, 4, 6, 8, 10, 13] },
     },
@@ -84,7 +80,6 @@ export const BARRIDO_CICLONICO: Habilidad = {
     reutilizacionEnTurnos: 5,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.8 }],
     maestria: {
-        nivel: 1,
         costeMejora: [3, 4, 5, 6, 7],
         efectosPorNivel: { valor: [80, 100, 125, 155, 190, 230] },
     },
@@ -99,22 +94,53 @@ export const INQUEBRANTABLE: Habilidad = {
     clase: 'warrior',
     nivelRequerido: 10,
     maestria: {
-        nivel: 1,
         costeMejora: [2, 3, 3, 4, 5],
         efectosPorNivel: { valor: ['2%', '3%', '4%', '5%', '6%', '7%'] },
     },
 };
 
-// ... y así sucesivamente hasta el nivel 22
+// --- Habilidades de Nivel de Job 20 (Ultimate) ---
+export const HOJA_DEL_BERSERKER: Habilidad = {
+    id: 'skill-warrior-berserker-blade',
+    nombre: 'Hoja del Berserker',
+    descripcion: 'Aumenta masivamente tu daño a costa de reducir tu defensa por 3 turnos.',
+    tipo: 'Ultimate',
+    objetivo: 'Propio',
+    clase: 'warrior',
+    nivelRequerido: 20,
+    reutilizacionEnTurnos: 8,
+    maestria: {
+        costeMejora: [5, 6, 7, 8, 10],
+        efectosPorNivel: { valor: ['+50% Daño, -30% Defensa', '+60% Daño, -30% Defensa', '+70% Daño, -25% Defensa', '+80% Daño, -25% Defensa', '+100% Daño, -20% Defensa'] },
+    },
+};
+
+export const ULTIMA_DEFENSA: Habilidad = {
+    id: 'skill-warrior-last-stand',
+    nombre: 'Última Defensa',
+    descripcion: 'Te vuelves inmune al daño por 1 turno. Si tu HP es bajo, dura 2 turnos.',
+    tipo: 'Ultimate',
+    objetivo: 'Propio',
+    clase: 'warrior',
+    nivelRequerido: 20,
+    reutilizacionEnTurnos: 10,
+    maestria: {
+        costeMejora: [5, 6, 7, 8, 10],
+        efectosPorNivel: { valor: ['Inmune 1 turno', 'Inmune 1 turno', 'Inmune 1 turno, recupera 5% HP', 'Inmune 1 turno, recupera 10% HP', 'Inmune 2 turnos'] },
+    },
+};
+
 
 export const ALL_WARRIOR_SKILLS: Habilidad[] = [
     CORTE_PODEROSO, PIEL_DE_HIERRO,
     GRITO_DE_GUERRA, VETERANO_DE_BATALLA,
-    BARRIDO_CICLONICO, INQUEBRANTABLE
+    BARRIDO_CICLONICO, INQUEBRANTABLE,
+    HOJA_DEL_BERSERKER, ULTIMA_DEFENSA
 ];
 
 export const WARRIOR_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [CORTE_PODEROSO, PIEL_DE_HIERRO],
     5: [GRITO_DE_GUERRA, VETERANO_DE_BATALLA],
     10: [BARRIDO_CICLONICO, INQUEBRANTABLE],
+    20: [HOJA_DEL_BERSERKER, ULTIMA_DEFENSA],
 };
