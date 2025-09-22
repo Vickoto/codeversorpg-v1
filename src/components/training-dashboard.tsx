@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v44.0 - La Lógica de Maestría).
- * Se implementan las funciones `handleUpgradeSkill` y `handleDowngradeSkill`
- * y se añade el botón "Mejorar" a las habilidades aprendidas.
+ * @fileOverview El Crisol de Pruebas (v45.0 - La Interfaz de Maestría).
+ * Se implementa la UI para mejorar y degradar habilidades.
  */
 'use client';
 
@@ -269,7 +268,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                             
                                             const renderAction = () => {
                                                 if (!isLearned) {
-                                                    return (
+                                                     return (
                                                          <Button 
                                                             className="w-full"
                                                             onClick={() => onLearnSkill(skill, level, learnedFromTier.length > 0)}
@@ -278,15 +277,30 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                         </Button>
                                                     );
                                                 }
+                                                
+                                                const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
+                                                const costToUpgrade = learnedSkill.nivelMaestria < maxLevel ? skill.maestria.costeMejora[learnedSkill.nivelMaestria - 1] : Infinity;
+                                                
                                                 return (
-                                                    <Button className="w-full" variant="secondary">
-                                                        <Star className="mr-2"/> Mejorar
-                                                    </Button>
+                                                     <div className="space-y-2">
+                                                        <div className="flex items-center justify-center gap-2">
+                                                            <Button size="icon" variant="outline" className='h-8 w-8' onClick={() => onDowngradeSkill(skill.id)} disabled={learnedSkill.nivelMaestria <= 1}>
+                                                                <Minus className='h-4 w-4' />
+                                                            </Button>
+                                                            <div className="text-center font-bold">
+                                                                Nivel {learnedSkill.nivelMaestria} / {maxLevel}
+                                                            </div>
+                                                            <Button size="icon" className='h-8 w-8' onClick={() => onUpgradeSkill(skill.id, 1)} disabled={personaje.job.puntosJob < costToUpgrade || learnedSkill.nivelMaestria >= maxLevel}>
+                                                                <Plus className='h-4 w-4'/>
+                                                            </Button>
+                                                        </div>
+                                                        <p className='text-xs text-center text-muted-foreground'>Coste de mejora: {costToUpgrade !== Infinity ? `${costToUpgrade} PJ` : 'MAX'}</p>
+                                                    </div>
                                                 );
                                             };
 
                                             return (
-                                                <Card key={skill.id} className='bg-secondary/30 flex flex-col'>
+                                                <Card key={skill.id} className={`bg-secondary/30 flex flex-col ${isLearned ? 'border-primary' : ''}`}>
                                                     <CardHeader>
                                                         <CardTitle>{skill.nombre}</CardTitle>
                                                         <CardDescription>{skill.tipo}</CardDescription>
