@@ -1,6 +1,6 @@
 /**
  * @fileOverview Grimorio de Habilidades del Novato.
- * Contiene todas las habilidades y elecciones de la clase Novato.
+ * Contiene todas las habilidades y elecciones de la clase Novato, ahora con progresión de maestría completa.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -17,10 +17,9 @@ export const PRIMEROS_PASOS: Habilidad = {
     costeEnergia: 5,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.8 }],
     maestria: {
-        nivel: 1,
-        costeMejora: [1, 1, 1, 2, 2, 2, 3, 3, 4],
+        costeMejora: [1, 1, 2, 2, 3], // Coste para nivel 2, 3, 4, 5, 6
         efectosPorNivel: {
-            valor: [10, 12, 14, 16, 18, 20, 22, 24, 26, 30],
+            valor: [10, 12, 15, 18, 22, 28], // Daño base por nivel 1 a 6
         },
     },
 };
@@ -35,10 +34,9 @@ export const DETERMINACION_DEL_NOVATO: Habilidad = {
     nivelRequerido: 1,
     escalaCon: [{ atributo: 'vitalidad', modificador: 1 }],
     maestria: {
-        nivel: 1,
-        costeMejora: [1, 1, 1, 1, 1],
+        costeMejora: [1, 1, 2, 2, 2],
         efectosPorNivel: {
-            valor: [1, 2, 3, 4, 5],
+            valor: [1, 2, 3, 4, 5, 6], // Puntos de Vitalidad extra por nivel
         },
     },
 };
@@ -55,10 +53,9 @@ export const CURACION_BASICA: Habilidad = {
     costeMana: 10,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.2 }],
     maestria: {
-        nivel: 1,
         costeMejora: [1, 1, 2, 2, 3],
         efectosPorNivel: {
-            valor: [25, 35, 45, 55, 65, 80],
+            valor: [25, 35, 45, 55, 70, 90], // Curación base por nivel
         },
     },
 };
@@ -73,10 +70,9 @@ export const FORTALEZA_INTERIOR: Habilidad = {
     nivelRequerido: 3,
     escalaCon: [{ atributo: 'fuerza', modificador: 1 }],
     maestria: {
-        nivel: 1,
-        costeMejora: [1, 1, 1, 1, 1],
+        costeMejora: [1, 1, 2, 2, 2],
         efectosPorNivel: {
-            valor: [1, 2, 3, 4, 5],
+            valor: [1, 2, 3, 4, 5, 6], // Puntos de Fuerza extra por nivel
         },
     },
 };
@@ -96,10 +92,9 @@ export const POTENCIAL_DESATADO: Habilidad = {
         { atributo: 'inteligencia', modificador: 2.0 },
     ],
     maestria: {
-        nivel: 1,
-        costeMejora: [2, 2, 3, 3, 4],
+        costeMejora: [2, 3, 4, 5, 6],
         efectosPorNivel: {
-            valor: [100, 120, 140, 160, 180, 220],
+            valor: [100, 120, 145, 175, 210, 250], // Daño base por nivel
         },
     },
 };
@@ -114,10 +109,9 @@ export const SEGUNDO_AIREN: Habilidad = {
     nivelRequerido: 5,
     escalaCon: [{ atributo: 'hpMax', modificador: 1 }],
     maestria: {
-        nivel: 1,
-        costeMejora: [1, 1, 2, 2, 2],
+        costeMejora: [1, 2, 2, 3, 3],
         efectosPorNivel: {
-            valor: ['+10 HP', '+20 HP', '+30 HP', '+40 HP', '+50 HP'],
+            valor: [10, 25, 45, 70, 100, 135], // HP extra por nivel
         },
     },
 };
@@ -134,7 +128,6 @@ export const GOLPE_DESESTABILIZADOR: Habilidad = {
     costeEnergia: 15,
     escalaCon: [{ atributo: 'destreza', modificador: 1.1 }],
     maestria: {
-        nivel: 1,
         costeMejora: [1, 2, 2, 3, 3],
         efectosPorNivel: {
             valor: [25, 30, 35, 40, 45, 55],
@@ -152,10 +145,9 @@ export const MENTE_AGUDA: Habilidad = {
     nivelRequerido: 7,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1 }],
     maestria: {
-        nivel: 1,
-        costeMejora: [1, 1, 1, 1, 1],
+        costeMejora: [1, 1, 2, 2, 2],
         efectosPorNivel: {
-            valor: [1, 2, 3, 4, 5],
+            valor: [1, 2, 3, 4, 5, 6],
         },
     },
 };
@@ -171,10 +163,9 @@ export const PROVOCACION: Habilidad = {
     nivelRequerido: 9,
     costeEnergia: 10,
     maestria: {
-        nivel: 1,
-        costeMejora: [2, 2, 2, 2, 2],
+        costeMejora: [2, 2, 3, 3, 4],
         efectosPorNivel: {
-            valor: ['+10% Defensa', '+12% Defensa', '+14% Defensa', '+16% Defensa', '+20% Defensa'],
+            valor: ['10%', '12%', '15%', '18%', '22%', '25%'], // Aumento de defensa
         },
     },
 };
@@ -182,17 +173,16 @@ export const PROVOCACION: Habilidad = {
 export const PERSPICACIA_DEL_AVENTURERO: Habilidad = {
     id: 'skill-novice-adventurer-insight',
     nombre: 'Perspicacia del Aventurero',
-    descripcion: 'Aumenta permanentemente la probabilidad de encontrar objetos raros (Suerte).',
+    descripcion: 'Aumenta permanentemente la Suerte base.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 9,
     escalaCon: [{ atributo: 'suerte', modificador: 1 }],
     maestria: {
-        nivel: 1,
-        costeMejora: [1, 1, 1, 1, 1],
+        costeMejora: [1, 1, 2, 2, 2],
         efectosPorNivel: {
-            valor: [1, 2, 3, 4, 5],
+            valor: [1, 2, 3, 4, 5, 6],
         },
     },
 };

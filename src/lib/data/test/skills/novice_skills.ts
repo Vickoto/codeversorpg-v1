@@ -1,6 +1,6 @@
 /**
  * @fileOverview Grimorio de Prueba del Novato.
- * Contiene las habilidades para la simulación.
+ * Contiene las habilidades para la simulación, reflejando el estado de producción.
  */
 
 import type { Habilidad } from '@/lib/types';
