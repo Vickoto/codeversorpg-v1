@@ -281,7 +281,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
     const personajeConStats = useMemo(() => {
         if (!personaje) return null;
-        return { ...personaje, statsDerivadas: recalculatedStats, equipo: personaje.equipo };
+        return { ...personaje, statsDerivadas: recalculatedStats, nombre: personaje.clase };
     }, [personaje, recalculatedStats]);
 
 
@@ -592,10 +592,26 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     };
     
     const handleStartBattle = () => {
+        if (!personajeConStats) return;
         if (!enemy) {
             notify({ variant: 'destructive', title: 'Sin Adversario', description: 'Selecciona un alma para el maniquí enemigo primero.' });
             return;
         }
+
+        // Restaurar vida y recursos antes de la batalla
+        updatePersonajeState(p => {
+            const { stats } = recalculateStats(p);
+            return {
+                ...p,
+                statsDerivadas: {
+                    ...stats,
+                    hpActual: stats.hpMax,
+                    manaActual: stats.manaMax,
+                    energiaActual: stats.energiaMax,
+                }
+            };
+        });
+
         setBattleLog([{ id: crypto.randomUUID(), message: `¡${enemy.name} aparece!` }]);
         setWinner(null);
         setIsPlayerTurn(true);
