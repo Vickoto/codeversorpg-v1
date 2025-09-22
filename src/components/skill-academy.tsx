@@ -269,7 +269,7 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
     return(
     <Dialog>
         <DialogTrigger asChild>
-            <Card className={`bg-background/40 hover:border-primary transition-colors ${isChoiceMade ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
+            <Card className={`bg-background/40 hover:border-primary transition-colors h-full ${isChoiceMade ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
                 <CardHeader>
                     <CardTitle className="text-base flex justify-between items-start">
                         <span className="flex items-center gap-2">
