@@ -47,29 +47,25 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     
     if (skillsMap && newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
-        for (const passive of newPersonaje.habilidadesPasivasEquipadas) {
+        newPersonaje.habilidadesPasivasEquipadas.forEach((passive: HabilidadAprendida) => {
             const skillDef = skillsMap[passive.habilidadId];
-            if (!skillDef) continue;
-            
+            if (!skillDef || skillDef.tipo !== 'Pasiva' || !skillDef.escalaCon) return;
+    
             const masterIndex = passive.nivelMaestria - 1;
-            if (masterIndex < 0) continue;
-
-            if (skillDef.maestria.efectosPorNivel.valor && skillDef.maestria.efectosPorNivel.valor.length > masterIndex) {
-                 const skillValueRaw = skillDef.maestria.efectosPorNivel.valor[masterIndex];
-                 const skillValue = typeof skillValueRaw === 'string' ? parseInt(skillValueRaw.replace(/\D/g, ''), 10) : skillValueRaw;
-                 
-                 if (typeof skillValue === 'number' && !isNaN(skillValue)) {
-                     if (skillDef.escalaCon && skillDef.escalaCon.length > 0) {
-                          for (const escala of skillDef.escalaCon) {
-                            const attrKey = escala.atributo as keyof EquipmentBonuses;
-                            if (attrKey in bonuses) {
-                                (bonuses as any)[attrKey] += skillValue;
-                            }
-                        }
-                     }
-                 }
+            if (masterIndex < 0 || !skillDef.maestria.efectosPorNivel.valor || skillDef.maestria.efectosPorNivel.valor.length <= masterIndex) return;
+    
+            const skillValueRaw = skillDef.maestria.efectosPorNivel.valor[masterIndex];
+            const skillValueNum = typeof skillValueRaw === 'string' ? parseInt(skillValueRaw, 10) : skillValueRaw;
+    
+            if (typeof skillValueNum === 'number' && !isNaN(skillValueNum)) {
+                skillDef.escalaCon.forEach(escala => {
+                    const attrKey = escala.atributo as keyof EquipmentBonuses;
+                    if (bonuses.hasOwnProperty(attrKey)) {
+                        (bonuses as any)[attrKey] += skillValueNum;
+                    }
+                });
             }
-        }
+        });
     }
 
     const totalAtributos: { [key: string]: number } = {};
@@ -82,7 +78,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
 
     newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
-    newStatsDerivadas.hpActual = newPersonaje.statsDerivadas?.hpActual > newStatsDerivadas.hpMax ? newStatsDerivadas.hpMax : newPersonaje.statsDerivadas?.hpActual || newStatsDerivadas.hpMax;
+    newStatsDerivadas.hpActual = newPersonaje.statsDerivadas?.hpActual > newStatsDerivadas.hpMax ? newStatsDerivadas.hpMax : (newPersonaje.statsDerivadas?.hpActual || newStatsDerivadas.hpMax);
 
 
     newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5);
