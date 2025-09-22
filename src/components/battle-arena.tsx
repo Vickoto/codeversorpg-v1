@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Arena de Batalla (v9.0).
- * Re-forjada para gestionar el flujo de selección de habilidad anidado.
+ * @fileOverview La Arena de Batalla (v10.0).
+ * Re-forjada para hacer la consola de control móvil y para corregir la lógica de selección de objetivos de curación.
  */
 'use client';
 
@@ -10,6 +10,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { DoorOpen, Lock, Unlock } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { TargetSelection } from './battle-simulation/target-selection';
 import { BattleScene } from './battle-simulation/battle-scene';
 import { BattleControls } from './battle-simulation/battle-controls';
@@ -34,6 +35,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     const [view, setView] = useState<'main' | 'skills' | 'targeting'>('main');
     const [isDesignerMode, setIsDesignerMode] = useState(false);
     const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
+    const [consoleSize, setConsoleSize] = useState({ width: 896, height: 140 });
 
     const allies = personaje ? [personaje] : [];
     const enemies = enemy ? [enemy] : [];
@@ -115,9 +117,14 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                         isDesignerMode={isDesignerMode} 
                     />
                     
-                    <div className="absolute bottom-4 left-4 right-4 z-20">
-                         <Card className="w-full max-w-4xl mx-auto bg-black/50 backdrop-blur-sm border-t-2 border-white/20 rounded-lg">
-                            <CardContent className="p-2 flex gap-4 min-h-[140px]">
+                     <motion.div
+                        drag={isDesignerMode}
+                        dragMomentum={false}
+                        className="absolute bottom-4 left-4 z-20 cursor-grab active:cursor-grabbing"
+                        style={{ width: consoleSize.width, height: consoleSize.height }}
+                     >
+                        <Card className="w-full h-full bg-black/50 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden">
+                            <CardContent className="p-2 flex gap-4 h-full">
                                 <BattleControls 
                                     personaje={personaje}
                                     onSkillSelect={handleSkillSelect}
@@ -137,7 +144,18 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                                 )}
                             </CardContent>
                         </Card>
-                    </div>
+                        {isDesignerMode && (
+                             <motion.div
+                                className="absolute -bottom-1 -right-1 w-4 h-4 bg-primary rounded-full cursor-se-resize"
+                                onPan={(event, info) => {
+                                    setConsoleSize(prev => ({
+                                        width: Math.max(300, prev.width + info.delta.x),
+                                        height: Math.max(100, prev.height + info.delta.y),
+                                    }));
+                                }}
+                            />
+                        )}
+                    </motion.div>
                 </div>
             </DialogContent>
         </Dialog>
