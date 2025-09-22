@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Panel de Controles de Batalla (v11.0).
+ * @fileOverview El Panel de Controles de Batalla (v12.0).
  * Re-forjado basado en la arquitectura del Grimorio para asegurar un layout
- * 100% fluido y adaptable. Se restaura el flex-wrap.
+ * 100% fluido y adaptable. Se restaura la lógica `flex-wrap` correcta.
  */
 'use client';
 
@@ -89,11 +89,22 @@ const ItemList = ({ personaje, onItemSelect, onBackToMain }: Pick<BattleControls
 export function BattleControls(props: BattleControlsProps) {
     const { currentView } = props;
 
+    const renderContent = () => {
+        switch (currentView) {
+            case 'skills':
+                return <SkillList {...props} />;
+            case 'items':
+                return <ItemList {...props} />;
+            case 'main':
+            default:
+                return null;
+        }
+    };
+
     return (
         <div className="flex-grow flex flex-col md:flex-row gap-2 min-h-[120px]">
-            {currentView === 'main' && <MainActions {...props} />}
-            {currentView === 'skills' && <SkillList {...props} />}
-            {currentView === 'items' && <ItemList {...props} />}
+            <MainActions {...props} />
+            {renderContent()}
         </div>
     );
 }
