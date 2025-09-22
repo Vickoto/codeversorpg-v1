@@ -1,6 +1,7 @@
 /**
- * @fileOverview La Arena de Batalla (v22.0).
- * Se corrige el layout de la consola para restaurar su comportamiento flexible.
+ * @fileOverview La Arena de Batalla (v23.0).
+ * Se corrige el bug de posicionamiento para que la consola de acciones
+ * mantenga su posición y tamaño después de salir del Modo Diseñador.
  */
 'use client';
 
@@ -161,16 +162,13 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                         }}
                         className="relative z-20 cursor-grab active:cursor-grabbing w-[95%] md:w-auto mb-4"
                         style={
-                           consolePosition && isDesignerMode ? {
+                           (consolePosition || consoleSize) ? {
                                 position: 'fixed',
-                                left: consolePosition.x,
-                                top: consolePosition.y,
-                                width: consoleSize?.width,
-                                height: consoleSize?.height,
-                            } : {
-                                width: consoleSize?.width,
-                                height: consoleSize?.height,
-                            }
+                                left: consolePosition ? consolePosition.x : undefined,
+                                top: consolePosition ? consolePosition.y : undefined,
+                                width: consoleSize ? consoleSize.width : undefined,
+                                height: consoleSize ? consoleSize.height : undefined,
+                            } : {}
                         }
                      >
                         <div className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex flex-col md:flex-row gap-4 p-2">
