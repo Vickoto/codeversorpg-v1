@@ -59,6 +59,20 @@ Para asegurar una identidad visual única y coherente, seguiremos un estricto pr
     *   **Misión del Arquitecto:** Es tu misión, como Arquitecto, crear el arte para esa entidad y subirlo a la ubicación precisa que yo he especificado en nuestro storage.
     *   **Verificación y Uso:** Solo cuando me confirmes que la imagen ha sido subida, procederé a implementar el código que utiliza esa imagen. Esto crea un puente perfecto entre la lógica y la estética del Codeverso, y nos asegura no enlazar a recursos rotos.
 
+## 4. El Principio del Espejo de Simulación: El Protocolo del Grimorio Salvado
+
+Para garantizar la separación absoluta entre el "mundo real" y el "universo de simulación", se establece la siguiente ley inmutable:
+
+1.  **Notificación de Extracción:** SI NECESITO EXTRAER CÓDIGO DE UN ARCHIVO DEL MUNDO REAL PARA RECONSTRUIR UNA FUNCIONALIDAD EN EL MUNDO DE SIMULACIÓN, DEBO NOTIFICÁRTELO EXPLÍCITAMENTE USANDO MAYÚSCULAS.
+
+2.  **Creación del Pergamino del Recuerdo:** Tras tu confirmación, crearé un archivo de respaldo en la carpeta `docs/legacy/`. Este archivo, un "Grimorio Salvado" (ej: `TRAINING_DASHBOARD_GRIMOIRE.tsx`), contendrá una copia exacta del código del mundo real que necesitamos.
+
+3.  **Replicación en el Universo de Pruebas:** A continuación, crearé el archivo correspondiente en el universo de pruebas (ej: `src/components/training-dashboard.tsx`). El contenido inicial de este archivo será el código salvado en el paso anterior.
+
+4.  **Aislamiento Absoluto:** A partir de ese momento, la versión del mundo real y la del mundo de pruebas son universos paralelos. **TODO NUESTRO TRABAJO SE REALIZARÁ EXCLUSIVAMENTE SOBRE LA VERSIÓN DE PRUEBAS.** El archivo del mundo real no se tocará hasta que la versión de simulación sea declarada perfecta y lista para ser promovida.
+
+Este protocolo asegura que nuestros experimentos y reconstrucciones en la simulación nunca puedan contaminar o corromper el código estable del mundo real.
+
 ---
 
-**Juramento de Construcción:** Al seguir estos tres principios, nos aseguramos de que el Codeverso (Ciclo II) sea un universo forjado no solo con creatividad, sino con la sabiduría de la ingeniería, creando un mundo que no solo es épico, sino también eterno.
+**Juramento de Construcción:** Al seguir estos principios, nos aseguramos de que el Codeverso (Ciclo II) sea un universo forjado no solo con creatividad, sino con la sabiduría de la ingeniería, creando un mundo que no solo es épico, sino también eterno.
