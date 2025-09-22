@@ -1,27 +1,70 @@
 /**
- * @fileOverview La Escena de Batalla (v2.0).
- * Renderiza a los combatientes y el fondo.
+ * @fileOverview La Escena de Batalla (v3.0).
+ * Los combatientes ahora son componentes `motion` que se pueden
+ * arrastrar y redimensionar en el "Modo Arquitecto".
  */
 'use client';
 
+import React from 'react';
 import type { Personaje, Enemy } from '@/lib/types';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
+import { Progress } from '../ui/progress';
 
-const CombatantStatus = ({ combatant }: { combatant: Personaje | Enemy }) => {
-    const isPlayer = 'userId' in combatant;
-    const name = isPlayer ? combatant.nombre : combatant.name;
-    const hp = isPlayer ? combatant.statsDerivadas.hpActual : combatant.hp;
-    const maxHp = isPlayer ? combatant.statsDerivadas.hpMax : combatant.maxHp;
+const CombatantStatus = ({ combatant, isPlayer, isDesignerMode }: { combatant: Personaje | Enemy, isPlayer: boolean, isDesignerMode: boolean }) => {
+    const name = isPlayer ? (combatant as Personaje).nombre : (combatant as Enemy).name;
+    const hp = isPlayer ? (combatant as Personaje).statsDerivadas.hpActual : (combatant as Enemy).hp;
+    const maxHp = isPlayer ? (combatant as Personaje).statsDerivadas.hpMax : (combatant as Enemy).maxHp;
+    const hpPercentage = (hp / maxHp) * 100;
+    const spriteUrl = isPlayer ? (combatant as Personaje).battleSpriteUrl : (combatant as Enemy).battleSpriteUrl;
+
+    const [size, setSize] = React.useState({ width: 300, height: 400 });
 
     return (
-        <div className="absolute bottom-0 left-0 right-0 bg-black/50 p-2 text-white text-center">
-            <p className="font-bold">{name}</p>
-            <p className="text-sm">{Math.ceil(hp)} / {maxHp} HP</p>
-        </div>
-    )
-}
+        <motion.div
+            drag={isDesignerMode}
+            dragMomentum={false}
+            className="absolute cursor-grab active:cursor-grabbing"
+            style={{ 
+                width: size.width, 
+                height: size.height,
+                x: isPlayer ? 100 : window.innerWidth - size.width - 100,
+                y: window.innerHeight - size.height - 200,
+            }}
+        >
+            <div className={`relative w-full h-full ${isDesignerMode ? 'border-2 border-dashed border-primary/50' : ''}`}>
+                <Image
+                    src={spriteUrl}
+                    alt={name}
+                    layout="fill"
+                    objectFit="contain"
+                    objectPosition="bottom center"
+                    draggable={false}
+                />
+                
+                <div className="absolute -top-12 left-0 right-0 p-2 text-white text-center">
+                    <p className="font-bold drop-shadow-lg">{name}</p>
+                    <Progress value={hpPercentage} className="h-3 bg-gray-700/80" />
+                    <p className="text-xs drop-shadow-lg">{Math.ceil(hp)} / {maxHp} HP</p>
+                </div>
 
-export function BattleScene({ player, enemy }: { player: Personaje | null, enemy: Enemy | null }) {
+                {isDesignerMode && (
+                     <motion.div
+                        className="absolute -bottom-2 -right-2 w-4 h-4 bg-primary rounded-full cursor-se-resize"
+                        onPan={(event, info) => {
+                            setSize(prev => ({
+                                width: Math.max(100, prev.width + info.delta.x),
+                                height: Math.max(100, prev.height + info.delta.y),
+                            }));
+                        }}
+                    />
+                )}
+            </div>
+        </motion.div>
+    );
+};
+
+export function BattleScene({ player, enemy, isDesignerMode }: { player: Personaje | null, enemy: Enemy | null, isDesignerMode: boolean }) {
     return (
         <>
             {/* Fondo de la Arena */}
@@ -31,40 +74,12 @@ export function BattleScene({ player, enemy }: { player: Personaje | null, enemy
                 layout="fill"
                 objectFit="cover"
                 className="z-0"
+                priority
             />
             {/* Contenedor de Combatientes */}
-            <div className="absolute inset-0 z-10 flex justify-between items-end p-8">
-                {/* Héroe */}
-                <div className="relative w-1/3 h-2/3">
-                    {player && (
-                        <div className="relative w-full h-full">
-                            <Image
-                                src={player.battleSpriteUrl || player.avatarUrl}
-                                alt={player.nombre}
-                                layout="fill"
-                                objectFit="contain"
-                                objectPosition="bottom left"
-                            />
-                            <CombatantStatus combatant={player} />
-                        </div>
-                    )}
-                </div>
-
-                {/* Enemigo */}
-                <div className="relative w-1/3 h-2/3">
-                     {enemy && (
-                        <div className="relative w-full h-full">
-                            <Image
-                                src={enemy.battleSpriteUrl || enemy.avatarUrl}
-                                alt={enemy.name}
-                                layout="fill"
-                                objectFit="contain"
-                                objectPosition="bottom right"
-                            />
-                            <CombatantStatus combatant={enemy} />
-                        </div>
-                    )}
-                </div>
+            <div className="absolute inset-0 z-10">
+                {player && <CombatantStatus combatant={player} isPlayer={true} isDesignerMode={isDesignerMode} />}
+                {enemy && <CombatantStatus combatant={enemy} isPlayer={false} isDesignerMode={isDesignerMode} />}
             </div>
         </>
     )
