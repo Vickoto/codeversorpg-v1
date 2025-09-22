@@ -1,6 +1,7 @@
 /**
- * @fileOverview La Arena de Batalla (v3.0).
- * Ahora gestiona la aparición del panel de selección de objetivos.
+ * @fileOverview La Arena de Batalla (v4.0).
+ * Reforjada para usar un único panel de control expandido en la parte inferior,
+ * unificando acciones y selección de objetivos.
  */
 'use client';
 
@@ -76,30 +77,31 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleAr
                         </div>
                     )}
                     
-                    {/* Consola de Control */}
-                    <div className="absolute bottom-4 left-4 z-20 flex gap-4">
-                        <Card className="w-48 bg-black/50 backdrop-blur-sm border-white/20">
-                            <CardContent className="p-2 space-y-1">
-                                <Button className="w-full justify-start" variant="ghost" onClick={handleAttackClick}>
-                                    <Swords className="mr-2" /> Ataque
-                                </Button>
-                                <Button className="w-full justify-start" variant="ghost" onClick={handleSkillClick}>
-                                    <Zap className="mr-2" /> Habilidad
-                                </Button>
-                                <Button className="w-full justify-start" variant="ghost" onClick={() => onOpenChange(false)}>
-                                    <ArrowLeft className="mr-2" /> Volver
-                                </Button>
+                    {/* Consola de Control Unificada */}
+                    <div className="absolute bottom-4 left-4 right-4 z-20">
+                         <Card className="w-full bg-black/50 backdrop-blur-sm border-white/20">
+                            <CardContent className="p-2 flex gap-4">
+                                <div className='w-48 space-y-1'>
+                                     <Button className="w-full justify-start" variant="ghost" onClick={handleAttackClick}>
+                                        <Swords className="mr-2" /> Ataque
+                                    </Button>
+                                    <Button className="w-full justify-start" variant="ghost" onClick={handleSkillClick}>
+                                        <Zap className="mr-2" /> Habilidad
+                                    </Button>
+                                    <Button className="w-full justify-start" variant="ghost" onClick={() => onOpenChange(false)}>
+                                        <ArrowLeft className="mr-2" /> Volver
+                                    </Button>
+                                </div>
+                                {isTargeting && (
+                                     <TargetSelection 
+                                        allies={allies}
+                                        enemies={enemies}
+                                        onSelect={handleTargetSelection}
+                                        onCancel={() => setIsTargeting(false)}
+                                    />
+                                )}
                             </CardContent>
                         </Card>
-
-                        {isTargeting && (
-                             <TargetSelection 
-                                allies={allies}
-                                enemies={enemies}
-                                onSelect={handleTargetSelection}
-                                onCancel={() => setIsTargeting(false)}
-                            />
-                        )}
                     </div>
                 </div>
             </DialogContent>

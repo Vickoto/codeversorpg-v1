@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Panel de Selección de Objetivos (v2.0).
- * Ahora con una altura compacta para no obstruir la vista de la arena.
+ * @fileOverview El Panel de Selección de Objetivos (v3.0).
+ * Ahora está diseñado para ocupar el espacio restante dentro de la consola expandida.
  */
 'use client';
 
@@ -39,37 +39,34 @@ const TargetListItem = ({ combatant, onSelect }: { combatant: Personaje | Enemy,
 
 export function TargetSelection({ allies, enemies, onSelect, onCancel }: TargetSelectionProps) {
     return (
-        <Card className="w-48 bg-black/50 backdrop-blur-sm border-white/20">
-            <CardHeader className="p-2 relative">
-                <CardTitle className="text-lg text-center">Seleccionar Objetivo</CardTitle>
-                 <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={onCancel}>
-                    <X className="h-4 w-4" />
-                </Button>
-            </CardHeader>
-            <CardContent className="p-2">
-                <Tabs defaultValue="enemies" className="w-full">
-                    <TabsList className="grid w-full grid-cols-2">
-                        <TabsTrigger value="enemies">Enemigos</TabsTrigger>
-                        <TabsTrigger value="allies">Aliados</TabsTrigger>
-                    </TabsList>
-                    <ScrollArea className="h-[148px] mt-2">
+        <div className="flex-grow bg-black/30 rounded-md p-2 relative">
+            <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-6 w-6 z-10" onClick={onCancel}>
+                <X className="h-4 w-4" />
+            </Button>
+            <Tabs defaultValue="enemies" className="w-full h-full flex flex-col">
+                <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="enemies">Enemigos</TabsTrigger>
+                    <TabsTrigger value="allies">Aliados</TabsTrigger>
+                </TabsList>
+                <div className="flex-grow min-h-0 mt-1">
+                    <ScrollArea className="h-full pr-2">
                         <TabsContent value="enemies">
-                            <div className="space-y-1">
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
                                 {enemies.map(enemy => (
                                     <TargetListItem key={enemy.id} combatant={enemy} onSelect={onSelect} />
                                 ))}
                             </div>
                         </TabsContent>
                         <TabsContent value="allies">
-                            <div className="space-y-1">
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
                                 {allies.map(ally => (
                                     <TargetListItem key={ally.userId} combatant={ally} onSelect={onSelect} />
                                 ))}
                             </div>
                         </TabsContent>
                     </ScrollArea>
-                </Tabs>
-            </CardContent>
-        </Card>
+                </div>
+            </Tabs>
+        </div>
     );
 }
