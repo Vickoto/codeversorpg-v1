@@ -1,7 +1,6 @@
 /**
- * @fileOverview La Escena de Batalla (v7.0).
- * Ahora los sprites y sus paneles de estado son elementos independientes y
- * arrastrables en el "Modo Arquitecto". Se corrigió la ruta del fondo.
+ * @fileOverview La Escena de Batalla (v8.0).
+ * Ruta de fondo corregida a la extensión .png canónica.
  */
 'use client';
 
@@ -99,7 +98,7 @@ export function BattleScene({ player, enemy, isDesignerMode }: { player: Persona
     return (
         <>
             <Image
-                src="/sprites/training_arena_sim.jpg"
+                src="/sprites/training_arena_sim.png"
                 alt="Arena de batalla"
                 layout="fill"
                 objectFit="cover"
