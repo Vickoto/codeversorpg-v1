@@ -1,0 +1,20 @@
+/**
+ * @fileOverview Unifica y exporta todos los grimorios de habilidades del juego.
+ * Este es el índice canónico para acceder a cualquier habilidad.
+ */
+
+import { ALL_NOVICE_SKILLS } from './novice';
+import { ALL_WARRIOR_SKILLS } from './warrior';
+import { ALL_MAGE_SKILLS } from './mage';
+import { ALL_PRIEST_SKILLS } from './priest';
+import { ALL_RANGER_SKILLS } from './ranger';
+import { ALL_ASSASSIN_SKILLS } from './assassin';
+
+export {
+    ALL_NOVICE_SKILLS,
+    ALL_WARRIOR_SKILLS,
+    ALL_MAGE_SKILLS,
+    ALL_PRIEST_SKILLS,
+    ALL_RANGER_SKILLS,
+    ALL_ASSASSIN_SKILLS,
+};

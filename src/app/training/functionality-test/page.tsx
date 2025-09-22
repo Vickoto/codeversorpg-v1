@@ -1,4 +1,5 @@
-
+// Este archivo ha sido purgado por orden del Arquitecto.
+// La lógica de batalla se gestionará dentro del TrainingDashboard.
 'use client';
 
 import { TrainingDashboard } from "@/components/training-dashboard";

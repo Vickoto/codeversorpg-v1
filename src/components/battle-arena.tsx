@@ -1,11 +1,12 @@
 /**
- * @fileOverview La Arena de Combate.
- * Este componente orquesta la escena de batalla, los controles y el log.
+ * @fileOverview La Arena de Combate (v2.0 - Re-forjada).
+ * Este componente orquesta la escena de batalla y la consola de control,
+ * siguiendo fielmente el diseño de dos columnas del Arquitecto.
  */
 'use client';
 
 import React from 'react';
-import type { Personaje, Enemy, BattleLogEntry, InventoryItem, DamageType } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, InventoryItem } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { BattleScene } from '@/components/battle-simulation/battle-scene';
@@ -15,7 +16,7 @@ type BattleArenaProps = {
     personaje: Personaje;
     enemy: Enemy;
     battleLog: BattleLogEntry[];
-    damageEvents: any[]; // Se deja como any por simplicidad temporal
+    damageEvents: any[];
     isPlayerTurn: boolean;
     winner: 'player' | 'enemy' | null;
     onPlayerAttack: (skillId?: string) => void;
@@ -45,8 +46,8 @@ export function BattleArena({
                         <BattleControls
                             personaje={personaje}
                             onAttack={onPlayerAttack}
-                            onDefend={() => {}} // Placeholder
-                            onUseItem={onUseItem} // Se pasa la función onUseItem
+                            onDefend={() => {}}
+                            onUseItem={onUseItem}
                             onFlee={onFlee}
                             isPlayerTurn={isPlayerTurn}
                             winner={winner}

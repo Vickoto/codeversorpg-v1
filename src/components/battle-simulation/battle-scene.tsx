@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Escena de Batalla Renacida (v4.0).
- * Lógica de recursos unificada para mostrar solo la barra relevante (Maná o Energía).
+ * @fileOverview La Escena de Batalla (v2.0 - Re-forjada).
+ * Posicionamiento y sprites corregidos según la visión del Arquitecto.
  */
 'use client';
 
@@ -36,11 +36,13 @@ const CombatantStatus = ({ combatant }: { combatant: Personaje | Enemy }) => {
     const energiaMax = isPlayer ? combatant.statsDerivadas.energiaMax : 0;
     const energiaActual = isPlayer ? combatant.statsDerivadas.energiaActual : 0;
     const energiaPercentage = energiaMax > 0 ? (energiaActual / energiaMax) * 100 : 0;
+    
+    const name = isPlayer ? combatant.clase : combatant.name;
 
     return (
         <div className={`w-64 rounded-lg p-2 bg-black/50 backdrop-blur-sm border-2 ${isPlayer ? 'border-primary' : 'border-destructive'}`}>
             <div className="flex justify-between items-baseline mb-1">
-                <p className={`font-bold truncate ${isPlayer ? 'text-primary' : 'text-destructive'}`}>{combatant.nombre}</p>
+                <p className={`font-bold truncate ${isPlayer ? 'text-primary' : 'text-destructive'}`}>{name}</p>
                 <p className="text-xs font-mono">{Math.ceil(hp)}/{maxHp}</p>
             </div>
             <Progress value={hpPercentage} className="h-3 mb-1" />
@@ -56,7 +58,6 @@ const CombatantStatus = ({ combatant }: { combatant: Personaje | Enemy }) => {
 
 
 export function BattleScene({ player, enemy, damageEvents }: BattleSceneProps) {
-    // Guardia de seguridad para el array de eventos de daño
     const safeDamageEvents = Array.isArray(damageEvents) ? damageEvents : [];
 
     return (
@@ -69,7 +70,7 @@ export function BattleScene({ player, enemy, damageEvents }: BattleSceneProps) {
             />
             <div className="relative z-10 w-full h-full flex justify-between items-end p-8">
                 {/* --- Player Side --- */}
-                <div className="flex flex-col items-center gap-4">
+                <div className="flex flex-col items-center gap-2">
                     <CombatantStatus combatant={player} />
                     <motion.div 
                         className="relative w-64 h-64"
@@ -89,7 +90,7 @@ export function BattleScene({ player, enemy, damageEvents }: BattleSceneProps) {
                 </div>
 
                 {/* --- Enemy Side --- */}
-                <div className="flex flex-col items-center gap-4">
+                <div className="flex flex-col items-center gap-2">
                      <CombatantStatus combatant={enemy as any} />
                     <motion.div 
                         className="relative w-64 h-64"
