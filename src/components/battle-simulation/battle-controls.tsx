@@ -1,6 +1,8 @@
 /**
- * @fileOverview El Panel de Controles de Batalla (v7.0).
- * Se adapta el layout para móviles, usando flex-wrap y centrando los botones.
+ * @fileOverview El Panel de Controles de Batalla (v8.0).
+ * Se elimina la altura fija en móviles para que el contenedor de habilidades
+ * se expanda correctamente y se ocultan los textos en los botones principales
+ * para una UI más limpia en pantallas pequeñas.
  */
 'use client';
 
@@ -31,11 +33,11 @@ type BattleControlsProps = {
 export function BattleControls({ personaje, onSkillSelect, onItemSelect, onFlee, onShowSkills, onShowItems, onBackToMain, currentView }: BattleControlsProps) {
     if (currentView === 'skills') {
         return (
-            <div className='flex-grow bg-black/50 rounded-md p-2 relative h-32 md:h-auto'>
+            <div className='flex-grow bg-black/50 rounded-md p-2 relative flex flex-col min-h-0'>
                  <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-6 w-6 z-10" onClick={onBackToMain}>
                     <X className="h-4 w-4" />
                 </Button>
-                <ScrollArea className="h-full">
+                <ScrollArea className="flex-grow">
                     <div className='flex flex-wrap gap-2 pr-2 justify-center'>
                         {personaje?.habilidadesEquipadas.map((learnedSkill, index) => {
                             if (!learnedSkill) return null;
@@ -49,6 +51,9 @@ export function BattleControls({ personaje, onSkillSelect, onItemSelect, onFlee,
                                 </Button>
                             )
                         })}
+                         {personaje?.habilidadesEquipadas.filter(Boolean).length === 0 && (
+                            <p className='text-sm text-muted-foreground p-4 text-center w-full'>No tienes habilidades equipadas.</p>
+                         )}
                     </div>
                 </ScrollArea>
             </div>
@@ -57,11 +62,11 @@ export function BattleControls({ personaje, onSkillSelect, onItemSelect, onFlee,
     
     if (currentView === 'items') {
         return (
-            <div className='flex-grow bg-black/50 rounded-md p-2 relative h-32 md:h-auto'>
+            <div className='flex-grow bg-black/50 rounded-md p-2 relative flex flex-col min-h-0'>
                  <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-6 w-6 z-10" onClick={onBackToMain}>
                     <X className="h-4 w-4" />
                 </Button>
-                 <ScrollArea className="h-full">
+                 <ScrollArea className="flex-grow">
                     <div className='flex flex-wrap gap-2 pr-2 justify-center'>
                         {(personaje?.inventario.consumibles.filter(c => c.cantidad > 0) || []).map((item, index) => {
                              return (
@@ -82,16 +87,16 @@ export function BattleControls({ personaje, onSkillSelect, onItemSelect, onFlee,
     return (
         <div className='w-full md:w-48 space-y-1 md:shrink-0 flex flex-row md:flex-col flex-wrap justify-center gap-1'>
              <Button className="flex-grow md:flex-grow-0 md:w-full justify-center md:justify-start" variant="ghost" onClick={() => onSkillSelect('skill-novice-first-steps')}>
-                <Swords className="md:mr-2" /> <span className="hidden md:inline">Ataque Básico</span>
+                <Swords /> <span className="hidden md:inline">Ataque Básico</span>
             </Button>
             <Button className="flex-grow md:flex-grow-0 md:w-full justify-center md:justify-start" variant="ghost" onClick={onShowSkills}>
-                <Sparkles className="md:mr-2" /> <span className="hidden md:inline">Habilidades</span>
+                <Sparkles /> <span className="hidden md:inline">Habilidades</span>
             </Button>
              <Button className="flex-grow md:flex-grow-0 md:w-full justify-center md:justify-start" variant="ghost" onClick={onShowItems}>
-                <Package className="md:mr-2" /> <span className="hidden md:inline">Objetos</span>
+                <Package /> <span className="hidden md:inline">Objetos</span>
             </Button>
             <Button className="flex-grow md:flex-grow-0 md:w-full justify-center md:justify-start" variant="ghost" onClick={onFlee}>
-                <DoorOpen className="md:mr-2" /> <span className="hidden md:inline">Huir</span>
+                <DoorOpen /> <span className="hidden md:inline">Huir</span>
             </Button>
         </div>
     );
