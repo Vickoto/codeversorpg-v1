@@ -39,7 +39,7 @@ const TargetListItem = ({ combatant, onSelect }: { combatant: Personaje | Enemy,
 
 export function TargetSelection({ allies, enemies, onSelect, onCancel }: TargetSelectionProps) {
     return (
-        <Card className="w-72 bg-black/50 backdrop-blur-sm border-white/20">
+        <Card className="w-48 bg-black/50 backdrop-blur-sm border-white/20">
             <CardHeader className="p-2 relative">
                 <CardTitle className="text-lg text-center">Seleccionar Objetivo</CardTitle>
                  <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={onCancel}>
@@ -52,7 +52,7 @@ export function TargetSelection({ allies, enemies, onSelect, onCancel }: TargetS
                         <TabsTrigger value="enemies">Enemigos</TabsTrigger>
                         <TabsTrigger value="allies">Aliados</TabsTrigger>
                     </TabsList>
-                    <ScrollArea className="h-48 mt-2">
+                    <ScrollArea className="h-[148px] mt-2">
                         <TabsContent value="enemies">
                             <div className="space-y-1">
                                 {enemies.map(enemy => (
