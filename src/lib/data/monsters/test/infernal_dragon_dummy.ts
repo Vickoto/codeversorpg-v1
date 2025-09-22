@@ -20,7 +20,7 @@ export const INFERNAL_DRAGON_DUMMY: Enemy = {
     hp: 1000,
     maxHp: 1000,
     avatarUrl: 'https://picsum.photos/seed/infernaldragon/400/400',
-    battleSpriteUrl: '/sprites/monster/infernal_dragon_sim.png',
+    battleSpriteUrl: '/sprites/infernal_dragon_sim.png',
     imageHint: 'red dragon monster',
     battleRewards: {
         xpGained: 0,
