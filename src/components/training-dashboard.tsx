@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v40.0 - El Contador de Poder).
- * Se añade el contador de Puntos de Job a la Academia de Habilidades.
+ * @fileOverview El Crisol de Pruebas (v41.0 - El Pacto del Conocimiento).
+ * Se implementa la lógica y el botón para "Aprender" habilidades.
  */
 'use client';
 
@@ -39,7 +39,7 @@ import { MONSTER_MANNEQUIN } from '@/lib/data/monsters/test/monster_mannequin';
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { ALL_SKILLS_MAP, ALL_SKILL_CHOICES } from '@/lib/data/test/skills';
 
 import { ScrollArea } from './ui/scroll-area';
@@ -236,28 +236,43 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
             <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                 <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
                 <AccordionContent className="pt-4 space-y-4">
-                    <div className="flex justify-end items-center gap-2 p-2 rounded-md bg-secondary/50">
+                     <div className="flex justify-end items-center gap-2 p-2 rounded-md bg-secondary/50">
                         <span className="font-bold text-lg text-glow-primary">Puntos de Job (PJ) Disponibles:</span>
                         <span className="text-2xl font-bold text-primary">{personaje.job.puntosJob}</span>
                     </div>
-                    {skillTiers.length > 0 ? skillTiers.map(([level, skills]) => (
-                        <div key={level}>
-                            <h4 className="font-bold text-lg text-primary mb-2">Nivel de Job {level}</h4>
-                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {(skills as Habilidad[]).map(skill => (
-                                    <Card key={skill.id} className='bg-secondary/30'>
-                                        <CardHeader>
-                                            <CardTitle>{skill.nombre}</CardTitle>
-                                            <CardDescription>{skill.tipo}</CardDescription>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className='text-sm'>{skill.descripcion}</p>
-                                        </CardContent>
-                                    </Card>
-                                ))}
+                    {skillTiers.length > 0 ? skillTiers.map(([level, skills]) => {
+                        const hasLearnedFromTier = (skills as Habilidad[]).some(skill => personaje.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === skill.id));
+                        return (
+                            <div key={level}>
+                                <h4 className="font-bold text-lg text-primary mb-2">Nivel de Job {level}</h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {(skills as Habilidad[]).map(skill => {
+                                        const isLearned = personaje.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === skill.id);
+                                        return (
+                                            <Card key={skill.id} className='bg-secondary/30 flex flex-col'>
+                                                <CardHeader>
+                                                    <CardTitle>{skill.nombre}</CardTitle>
+                                                    <CardDescription>{skill.tipo}</CardDescription>
+                                                </CardHeader>
+                                                <CardContent className='flex-grow'>
+                                                    <p className='text-sm'>{skill.descripcion}</p>
+                                                </CardContent>
+                                                <CardFooter>
+                                                    <Button 
+                                                        className="w-full"
+                                                        disabled={isLearned}
+                                                        onClick={() => onLearnSkill(skill, level, hasLearnedFromTier)}
+                                                    >
+                                                        {isLearned ? 'Aprendido' : `Aprender ${hasLearnedFromTier ? '(Coste: 1 PJ)' : '(Gratis)'}`}
+                                                    </Button>
+                                                </CardFooter>
+                                            </Card>
+                                        );
+                                    })}
+                                </div>
                             </div>
-                        </div>
-                    )) : (
+                        );
+                    }) : (
                          <p className="text-center text-muted-foreground p-4">Esta clase aún no tiene habilidades definidas en el grimorio.</p>
                     )}
                 </AccordionContent>
@@ -491,16 +506,25 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         });
     }, [notify, updatePersonajeState]);
 
-    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number) => {
+    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number | string, hasLearnedFromTier: boolean) => {
         updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
+            const cost = hasLearnedFromTier ? 1 : 0;
+
+            if (p_copy.job.puntosJob < cost) {
+                notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes', description: `Necesitas ${cost} PJ para aprender esta habilidad.` });
+                return p_copy;
+            }
+
+            p_copy.job.puntosJob -= cost;
             
             if (skill.tipo === 'Pasiva') {
                 p_copy.habilidadesPasivasEquipadas.push({ habilidadId: skill.id, nivelMaestria: 1 });
             }
             
             p_copy.habilidadesAprendidas.push({ habilidadId: skill.id, nivelMaestria: 1 });
-            notify({ title: "Habilidad Aprendida", description: `Has aprendido: ${skill.nombre}`});
+            notify({ title: "Habilidad Aprendida", description: `Has aprendido: ${skill.nombre}${cost > 0 ? ` (Coste: ${cost} PJ)`: ''}`});
+            
             return p_copy;
         });
     }, [notify, updatePersonajeState]);
