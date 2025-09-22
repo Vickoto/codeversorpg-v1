@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v22.0).
- * Se unifica la lógica de batalla para usar un solo estado de personaje y enemigo,
- * y se pasa la gestión del layout a la BattleArena. Se corrige la lógica de curación de objetos.
+ * @fileOverview El Crisol de Pruebas (v23.0).
+ * Se corrige la cadena de mando de la lógica de combate para solucionar
+ * errores de referencia (TypeError) al ejecutar habilidades u objetos.
  */
 'use client';
 
@@ -41,7 +41,7 @@ import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
-import { ALL_SKILLS } from '@/lib/data/skills';
+import { ALL_SKILLS_MAP } from '@/lib/data/skills';
 
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
@@ -57,11 +57,6 @@ const SOULS: Record<string, Partial<Personaje>> = {
 };
 
 const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
-
-const ALL_SKILLS_MAP = ALL_SKILLS.reduce((acc, skill) => {
-    acc[skill.id] = skill;
-    return acc;
-}, {} as Record<string, Habilidad>);
 
 
 const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
@@ -614,10 +609,14 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
         const skill = ALL_SKILLS_MAP[skillId];
         const learnedSkill = personajeConStats.habilidadesAprendidas.find(hs => hs.habilidadId === skillId);
-        if (!skill) return;
+        if (!skill) {
+            console.error(`Error: Habilidad con id ${skillId} no encontrada en ALL_SKILLS_MAP.`);
+            notify({ variant: 'destructive', title: 'Error de Habilidad', description: 'La habilidad no pudo ser encontrada.' });
+            return;
+        }
         
         targets.forEach(target => {
-            const { min, max } = calculateSkillDamage(personajeConStats, skill, learnedSkill);
+            const { min, max } = calculateSkillDamage(personajeConStats, skill, learnedSkill, totalAttributes);
             const value = Math.floor(Math.random() * (max - min + 1)) + min;
             const targetName = 'userId' in target ? target.nombre : target.name;
 
@@ -639,37 +638,37 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             }
         });
         
-    }, [personajeConStats, notify, updatePersonajeState]);
+    }, [personajeConStats, notify, updatePersonajeState, totalAttributes]);
 
     const handleItemExecution = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
         updatePersonajeState(p => {
-            const target = targets[0]; // Simplificado a un solo objetivo por ahora
+            const target = targets[0] as Personaje; // Simplificado a un solo objetivo por ahora
             if (!p || !target) return p;
-    
+            
             const itemToUse = p.inventario.consumibles.find(i => i.id === itemId);
+
             if (!itemToUse || itemToUse.cantidad <= 0) {
                 notify({ variant: 'destructive', title: 'Sin objetos', description: 'No tienes más de este objeto.' });
                 return p;
             }
             
-            if ('userId' in target) {
-                 if (target.statsDerivadas.hpActual >= target.statsDerivadas.hpMax) {
-                    notify({ variant: 'destructive', title: 'Salud al Máximo', description: `${target.nombre} ya tiene la salud al máximo.` });
-                    return p;
-                }
+            if (target.statsDerivadas.hpActual >= target.statsDerivadas.hpMax) {
+                notify({ variant: 'destructive', title: 'Salud al Máximo', description: `${target.nombre} ya tiene la salud al máximo.` });
+                return p;
             }
     
             let p_copy = JSON.parse(JSON.stringify(p));
-            const playerInCopy = p_copy as Personaje;
-    
+            
             if (itemToUse.efecto?.tipo === 'curacion') {
                 const healAmount = itemToUse.efecto.valor;
-                playerInCopy.statsDerivadas.hpActual = Math.min(playerInCopy.statsDerivadas.hpMax, playerInCopy.statsDerivadas.hpActual + healAmount);
-                notify({ title: '¡Poción Usada!', description: `${playerInCopy.nombre} recupera ${healAmount} HP.` });
+                p_copy.statsDerivadas.hpActual = Math.min(p_copy.statsDerivadas.hpMax, p_copy.statsDerivadas.hpActual + healAmount);
+                notify({ title: '¡Poción Usada!', description: `${p_copy.nombre} recupera ${healAmount} HP.` });
     
-                const existing = playerInCopy.inventario.consumibles.find((i: InventoryItem) => i.id === itemId);
-                if (existing) existing.cantidad -= 1;
-                playerInCopy.inventario.consumibles = playerInCopy.inventario.consumibles.filter((i: InventoryItem) => i.cantidad > 0);
+                const existing = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === itemId);
+                if (existing) {
+                  existing.cantidad -= 1;
+                }
+                p_copy.inventario.consumibles = p_copy.inventario.consumibles.filter((i: InventoryItem) => i.cantidad > 0);
             }
             return p_copy;
         });
