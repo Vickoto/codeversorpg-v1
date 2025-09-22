@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v29.0 - Reversión Táctica).
- * Se revierte a la arquitectura estable del Grimorio del Recuerdo para purgar
- * errores de renderizado y se adapta a las nuevas estructuras de datos.
+ * @fileOverview El Crisol de Pruebas (v30.0 - Purga del Grimorio).
+ * Se ha purgado la interfaz de la SkillAcademy a la espera de una nueva implementación.
  */
 'use client';
 
@@ -10,7 +9,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -48,6 +47,7 @@ import { Separator } from './ui/separator';
 import { Input } from './ui/input';
 import { SavedBuildsViewer } from './class-builder';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 
 const SOULS: Record<string, Partial<Personaje>> = {
@@ -223,18 +223,13 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                 <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
                 <AccordionContent>
                      <div className="pt-4">
-                        <SkillAcademy 
-                            personaje={personaje}
-                            equipmentBonuses={equipmentBonuses}
-                            onClassChange={onClassChange}
-                            onLearnSkill={onLearnSkill}
-                            onUpgradeSkill={onUpgradeSkill}
-                            onDowngradeSkill={onDowngradeSkill}
-                            onEquipSkill={onEquipSkill}
-                            onForgetSkill={onForgetSkill}
-                            onUnequipSkill={onUnequipSkill}
-                            onViewChange={() => {}}
-                        />
+                        <Alert variant="destructive">
+                            <Bot className="h-4 w-4" />
+                            <AlertTitle>En Mantenimiento</AlertTitle>
+                            <AlertDescription>
+                                El Grimorio está siendo re-forjado por orden del Arquitecto. Esperando nuevas directivas.
+                            </AlertDescription>
+                        </Alert>
                     </div>
                 </AccordionContent>
             </AccordionItem>
