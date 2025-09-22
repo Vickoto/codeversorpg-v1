@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Panel de Controles de Batalla (v8.0).
- * Se restaura el layout flexible para el modo escritorio.
+ * @fileOverview El Panel de Controles de Batalla (v9.0).
+ * Se corrige el layout para que los botones se adapten al tamaño de la consola.
  */
 'use client';
 
@@ -84,17 +84,17 @@ export function BattleControls({ personaje, onSkillSelect, onItemSelect, onFlee,
 
     return (
         <div className='w-full md:w-auto md:flex-shrink-0'>
-            <div className='flex flex-row md:flex-col gap-1'>
-                <Button className="flex-1 md:w-full md:justify-start" variant="ghost" onClick={() => onSkillSelect('skill-novice-first-steps')}>
+            <div className='flex flex-row flex-wrap md:flex-col gap-1'>
+                <Button className="flex-grow md:w-full md:justify-start" variant="ghost" onClick={() => onSkillSelect('skill-novice-first-steps')}>
                     <Swords /> <span className="hidden md:inline ml-2">Ataque Básico</span>
                 </Button>
-                <Button className="flex-1 md:w-full md:justify-start" variant="ghost" onClick={onShowSkills}>
+                <Button className="flex-grow md:w-full md:justify-start" variant="ghost" onClick={onShowSkills}>
                     <Sparkles /> <span className="hidden md:inline ml-2">Habilidades</span>
                 </Button>
-                 <Button className="flex-1 md:w-full md:justify-start" variant="ghost" onClick={onShowItems}>
+                 <Button className="flex-grow md:w-full md:justify-start" variant="ghost" onClick={onShowItems}>
                     <Package /> <span className="hidden md:inline ml-2">Objetos</span>
                 </Button>
-                <Button className="flex-1 md:w-full md:justify-start" variant="ghost" onClick={onFlee}>
+                <Button className="flex-grow md:w-full md:justify-start" variant="ghost" onClick={onFlee}>
                     <DoorOpen /> <span className="hidden md:inline ml-2">Huir</span>
                 </Button>
             </div>
