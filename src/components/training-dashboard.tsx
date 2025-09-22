@@ -33,7 +33,7 @@ import { ASSASSIN_SOUL } from '@/lib/data/test/personajes/assassin_soul';
 import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
 import { recalculateStats } from '@/lib/stats';
 import { calculateSkillDamage } from '@/lib/combat';
-import { attributeIcons, ZapCircle, Zap } from '@/lib/icons';
+import { attributeIcons } from '@/lib/icons';
 
 import { MONSTER_MANNEQUIN } from '@/lib/data/monsters/test/monster_mannequin';
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
@@ -113,14 +113,14 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
                     </div>
                     {isMagicClass && (
                          <div className="flex items-center gap-2 text-blue-400">
-                            <ZapCircle className="size-5" />
+                            <Sparkles className="size-5" />
                             <span className="font-bold text-lg">{personaje.statsDerivadas.manaMax}</span>
                             <span className="text-xs">Maná Max</span>
                         </div>
                     )}
                     {isPhysicalClass && (
                          <div className="flex items-center gap-2 text-yellow-400">
-                            <Zap className="size-5" />
+                            <Hammer className="size-5" />
                             <span className="font-bold text-lg">{personaje.statsDerivadas.energiaMax}</span>
                             <span className="text-xs">Energía Max</span>
                         </div>
