@@ -12,13 +12,14 @@ import type { Personaje, Habilidad, HabilidadAprendida } from './types';
  * @param habilidad La definición de la habilidad.
  * @param learnedInfo La información de la habilidad aprendida (nivel de maestria).
  * @param totalAttributes Los atributos totales del personaje (base + asignado + equipo + pasivas).
+ * @param skillsMap El mapa de todas las habilidades disponibles para buscar la definición.
  * @returns Un objeto con el daño/poder mínimo y máximo.
  */
 export const calculateSkillDamage = (
     personaje: Personaje,
     habilidad: Habilidad,
-    learnedInfo?: HabilidadAprendida,
-    totalAttributes?: Record<keyof Personaje['atributos'], number>
+    learnedInfo: HabilidadAprendida | undefined,
+    totalAttributes: Record<keyof Personaje['atributos'], number>
 ): { min: number; max: number } => {
     const maestriaLevel = learnedInfo ? learnedInfo.nivelMaestria : 1;
     let baseDamage = 0;

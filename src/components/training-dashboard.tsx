@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v31.0 - El Renacimiento del Grimorio).
- * Se restaura la Academia de Habilidades con una arquitectura completamente nueva y robusta.
+ * @fileOverview El Crisol de Pruebas (v32.0 - Aislamiento Absoluto).
+ * El dashboard ahora importa y provee el mapa de habilidades de prueba
+ * a los motores de lógica, completando el desacoplamiento.
  */
 'use client';
 
@@ -264,7 +265,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
     const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
         if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos };
-        return recalculateStats(personaje);
+        return recalculateStats(personaje, ALL_SKILLS_MAP);
     }, [personaje]);
 
     const personajeConStats = useMemo(() => {

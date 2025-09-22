@@ -1,28 +1,11 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * ADVERTENCIA: Este archivo ahora lee desde los datos de prueba de habilidades.
+ * ADVERTENCIA: Este archivo ahora es agnóstico a la fuente de datos.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
-// INICIO DE LA MODIFICACIÓN: Se cambia la fuente de datos a los archivos de prueba.
-import { ALL_NOVICE_SKILLS_TEST } from './data/test/skills/novice_skills';
-import { ALL_WARRIOR_SKILLS_TEST } from './data/test/skills/warrior_skills';
-import { ALL_MAGE_SKILLS_TEST } from './data/test/skills/mage_skills';
-import { ALL_PRIEST_SKILLS_TEST } from './data/test/skills/priest_skills';
-import { ALL_RANGER_SKILLS_TEST } from './data/test/skills/ranger_skills';
-import { ALL_ASSASSIN_SKILLS_TEST } from './data/test/skills/assassin_skills';
 
-const ALL_SKILLS_MAP: Record<string, Habilidad> = [
-    ...ALL_NOVICE_SKILLS_TEST, ...ALL_WARRIOR_SKILLS_TEST, ...ALL_MAGE_SKILLS_TEST, 
-    ...ALL_PRIEST_SKILLS_TEST, ...ALL_RANGER_SKILLS_TEST, ...ALL_ASSASSIN_SKILLS_TEST
-].reduce((acc, skill) => {
-    acc[skill.id] = skill;
-    return acc;
-}, {} as Record<string, Habilidad>);
-// FIN DE LA MODIFICACIÓN
-
-
-export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
+export const recalculateStats = (personaje: Personaje, skillsMap: Record<string, Habilidad>): RecalculatedStats => {
     const newPersonaje = JSON.parse(JSON.stringify(personaje));
 
     const parseStat = (value: string | undefined): [number, number] => {
@@ -65,12 +48,12 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     
     if (newPersonaje.habilidadesAprendidas && Array.isArray(newPersonaje.habilidadesAprendidas)) {
         const passiveSkills = newPersonaje.habilidadesAprendidas.filter((learned: HabilidadAprendida) => {
-            const skillDef = ALL_SKILLS_MAP[learned.habilidadId];
+            const skillDef = skillsMap[learned.habilidadId];
             return skillDef && skillDef.tipo === 'Pasiva';
         });
 
         for (const passive of passiveSkills) {
-            const skillDef = ALL_SKILLS_MAP[passive.habilidadId];
+            const skillDef = skillsMap[passive.habilidadId];
             if (!skillDef) continue;
             
             const masterIndex = passive.nivelMaestria - 1;
