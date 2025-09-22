@@ -15,6 +15,7 @@ import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from './ui/t
 import { Badge } from './ui/badge';
 import { BookOpen, PlusCircle, RotateCcw, Save, Download, Database } from 'lucide-react';
 import { Input } from './ui/input';
+import { attributeIcons } from '@/lib/icons';
 
 const atributosCanónicos: (keyof Personaje['atributos'])[] = [
     'fuerza', 'agilidad', 'destreza', 'inteligencia', 'vitalidad', 'constitucion', 'suerte'
@@ -66,7 +67,10 @@ export const AttributeManager = ({ personaje, onAttributeIncrease, onResetAttrib
             <CardContent className="space-y-2">
                 {atributosCanónicos.map((attr) => (
                     <div key={attr} className="flex flex-wrap items-center justify-between p-2 rounded-md bg-background/50 gap-2">
-                        <span className="font-semibold capitalize flex-1">{attr}</span>
+                        <span className="font-semibold capitalize flex-1 flex items-center gap-2">
+                            {attributeIcons[attr]}
+                            {attr}
+                        </span>
                         <div className="flex items-center gap-2">
                             <span className="text-primary font-bold text-lg w-8 text-center">{personaje.atributos[attr] || 0}</span>
                              <Input 
