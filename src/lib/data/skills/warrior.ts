@@ -1,6 +1,7 @@
 /**
- * @fileOverview Grimorio del Guerrero (Versión 2.1).
+ * @fileOverview Grimorio del Guerrero (Versión 2.2).
  * Calibrado con escalado de atributos correcto.
+ * Se corrige el objetivo de "Segundo Aliento" a Aliado.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -128,7 +129,7 @@ export const IRA_DEL_BERSERKER: Habilidad = {
 };
 
 // --- Elección Nivel 12 ---
-export const SEGUNDO_ALIENTO: Habilidad = { id: 'skill-warrior-second-wind', nombre: 'Segundo Aliento', descripcion: 'Recuperas una porción de tu vida en medio del combate.', tipo: 'Curación', escalaCon: [{ atributo: 'vitalidad', modificador: 1.2 }], objetivo: 'Propio', clase: 'warrior', nivelRequerido: 12, costeEnergia: 30, maestria: { nivel: 1, costeMejora: [4,4,5,5,6], efectosPorNivel: { valor: [50,65,80,100,120] }}};
+export const SEGUNDO_ALIENTO: Habilidad = { id: 'skill-warrior-second-wind', nombre: 'Segundo Aliento', descripcion: 'Recuperas una porción de tu vida en medio del combate.', tipo: 'Curación', escalaCon: [{ atributo: 'vitalidad', modificador: 1.2 }], objetivo: 'Aliado', clase: 'warrior', nivelRequerido: 12, costeEnergia: 30, maestria: { nivel: 1, costeMejora: [4,4,5,5,6], efectosPorNivel: { valor: [50,65,80,100,120] }}};
 export const MAESTRIA_EN_ARMAS: Habilidad = { id: 'skill-warrior-passive-weapon-mastery', nombre: 'Maestría en Armas', descripcion: 'Tu dominio con las armas aumenta tu probabilidad de crítico.', tipo: 'Pasiva', escalaCon: [{ atributo: 'probCritico', modificador: 1 }], objetivo: 'Propio', clase: 'warrior', nivelRequerido: 12, maestria: { nivel: 1, costeMejora: [4,4,5,5,6], efectosPorNivel: { valor: [1,2,3,4,5] }}};
 
 // --- Elección Nivel 15 ---
