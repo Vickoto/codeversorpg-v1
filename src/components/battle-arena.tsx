@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Arena de Batalla (v14.0).
- * Ahora maneja la selección de objetos.
+ * @fileOverview La Arena de Batalla (v15.0).
+ * Lógica de uso de objetos reforjada para obedecer la selección de objetivo.
  */
 'use client';
 
@@ -58,8 +58,8 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
              setSelectedSkillId(null);
         } else if (skill.objetivo === 'Enemigo' || skill.objetivo === 'Aliado') {
             setView('targeting');
-        } else {
-             onSkillExecute(skillId, allies); // Asume 'Propio'
+        } else { // Asume 'Propio'
+             onSkillExecute(skillId, allies); 
              setView('main'); 
              setSelectedSkillId(null);
         }
@@ -67,10 +67,10 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     
     const handleItemSelect = (item: InventoryItem) => {
         setSelectedItemId(item.id);
-        if (item.objetivo === 'Aliado') {
-            setView('targeting');
-        } else {
-            onItemExecute(item.id, allies); // Asume 'Propio' si no es 'Aliado'
+        if (item.objetivo) { // Si el item tiene un objetivo definido ('Aliado', 'Enemigo')...
+            setView('targeting'); // ...siempre vamos a la pantalla de selección.
+        } else { // Si no tiene objetivo, se asume que es para 'Propio'.
+            onItemExecute(item.id, allies);
             setView('main');
             setSelectedItemId(null);
         }
@@ -113,6 +113,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
             if (currentSkill.objetivo === 'Aliado') availableAllies = allies;
         } else if (currentItem) {
             if (currentItem.objetivo === 'Aliado') availableAllies = allies;
+            if (currentItem.objetivo === 'Enemigo') availableEnemies = enemies;
         }
     }
 
