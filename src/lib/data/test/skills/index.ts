@@ -23,9 +23,12 @@ export const ALL_SKILLS_TEST: Habilidad[] = [
 
 // --- Mapa de Habilidades para Acceso Rápido ---
 export const ALL_SKILLS_MAP: Record<string, Habilidad> = ALL_SKILLS_TEST.reduce((acc, skill) => {
-    acc[skill.id] = skill;
+    if (skill) {
+      acc[skill.id] = skill;
+    }
     return acc;
 }, {} as Record<string, Habilidad>);
+
 
 // --- Agregación de Todas las Elecciones de Habilidad por Clase ---
 export const ALL_SKILL_CHOICES = {
