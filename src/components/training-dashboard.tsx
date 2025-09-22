@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v35.0 - La Liberación del Espejo).
- * Se elimina la altura máxima del ScrollArea en el Espejo del Alma para permitir
- * que se muestren todas las estadísticas sin ser cortadas.
+ * @fileOverview El Crisol de Pruebas (v36.0 - La Academia Reconstruida).
+ * Se actualiza la forma en que se invoca SkillAcademy para renderizar
+ * el nuevo componente "Arsenal de Habilidades".
  */
 'use client';
 
@@ -191,11 +191,11 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
         
         <Accordion type="multiple" defaultValue={['attributes']} className="w-full space-y-4">
              <AccordionItem value="attributes" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
-                <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
+                <AccordionTrigger className="text-xl font-semibold">El Alma del Maniquí</AccordionTrigger>
                 <AccordionContent>
                     <Tabs defaultValue="control" className="w-full pt-4">
                         <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="control"><SlidersHorizontal className="mr-2"/>Panel de Control</TabsTrigger>
+                            <TabsTrigger value="control"><SlidersHorizontal className="mr-2"/>Forja del Alma</TabsTrigger>
                             <TabsTrigger value="analysis"><Eye className="mr-2"/>Espejo del Alma</TabsTrigger>
                         </TabsList>
                         <TabsContent value="control" className="mt-4">
@@ -219,24 +219,14 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                     </div>
                 </AccordionContent>
             </AccordionItem>
-
+            
             <AccordionItem value="skills" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                 <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
-                <AccordionContent>
-                     <div className="pt-4">
-                       <SkillAcademy 
-                            personaje={personaje}
-                            equipmentBonuses={equipmentBonuses}
-                            onClassChange={onClassChange}
-                            onLearnSkill={onLearnSkill}
-                            onUpgradeSkill={onUpgradeSkill}
-                            onDowngradeSkill={onDowngradeSkill}
-                            onEquipSkill={onEquipSkill}
-                            onForgetSkill={onForgetSkill}
-                            onUnequipSkill={onUnequipSkill}
-                            onViewChange={() => {}}
-                        />
-                    </div>
+                <AccordionContent className="pt-4">
+                    <SkillAcademy 
+                        personaje={personajeConStats}
+                        onUnequipSkill={onUnequipSkill}
+                    />
                 </AccordionContent>
             </AccordionItem>
 
