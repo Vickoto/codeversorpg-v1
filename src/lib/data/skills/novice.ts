@@ -126,7 +126,7 @@ export const SEGUNDO_AIREN: Habilidad = {
 export const GOLPE_DESESTABILIZADOR: Habilidad = {
     id: 'skill-novice-destabilizing-strike',
     nombre: 'Golpe Desestabilizador',
-    descripcion: 'Un ataque preciso que tiene una pequeña probabilidad de reducir la defensa del enemigo por un corto tiempo.',
+    descripcion: 'Un ataque preciso que tiene una pequeña probabilidad de reducir la defensa del enemigo por 2 turnos.',
     tipo: 'Daño Físico',
     objetivo: 'Enemigo',
     clase: 'novice',
