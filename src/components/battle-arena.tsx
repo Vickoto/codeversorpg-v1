@@ -144,7 +144,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                         className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 cursor-grab active:cursor-grabbing w-[95%] md:w-auto"
                         style={ isDesignerMode ? { width: consoleSize.width, height: consoleSize.height } : {} }
                      >
-                        <div className="w-full h-36 md:h-auto bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex flex-col md:flex-row gap-4 p-2">
+                        <div className="w-full h-32 md:h-auto bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex flex-col md:flex-row gap-4 p-2">
                             <BattleControls 
                                 personaje={personaje}
                                 onSkillSelect={handleSkillSelect}
