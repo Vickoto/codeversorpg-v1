@@ -1,13 +1,13 @@
 /**
- * @fileOverview La Arena de Batalla (v16.0).
- * Reforjado para recibir el estado de batalla aislado (`playerInBattle`, `enemyInBattle`).
+ * @fileOverview La Arena de Batalla (v17.0).
+ * Componente purgado para actuar como un intermediario puro,
+ * obedeciendo las funciones que recibe sin lógica propia.
  */
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { Personaje, Enemy, Habilidad, InventoryItem } from '@/lib/types';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { DoorOpen, Lock, Unlock } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -144,29 +144,27 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                         className="absolute bottom-4 left-4 z-20 cursor-grab active:cursor-grabbing"
                         style={{ width: consoleSize.width, height: consoleSize.height }}
                      >
-                        <Card className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden">
-                            <CardContent className="p-2 flex gap-4 h-full">
-                                <BattleControls 
-                                    personaje={personaje}
-                                    onSkillSelect={handleSkillSelect}
-                                    onItemSelect={handleItemSelect}
-                                    onFlee={onFlee}
-                                    onShowSkills={() => setView('skills')}
-                                    onShowItems={() => setView('items')}
-                                    onBackToMain={() => setView('main')}
-                                    currentView={view}
+                        <div className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex gap-4 p-2">
+                            <BattleControls 
+                                personaje={personaje}
+                                onSkillSelect={handleSkillSelect}
+                                onItemSelect={handleItemSelect}
+                                onFlee={onFlee}
+                                onShowSkills={() => setView('skills')}
+                                onShowItems={() => setView('items')}
+                                onBackToMain={() => setView('main')}
+                                currentView={view}
+                            />
+                            
+                            {view === 'targeting' && (
+                                 <TargetSelection 
+                                    allies={availableAllies}
+                                    enemies={availableEnemies}
+                                    onSelect={handleTargetSelection}
+                                    onCancel={handleCancelSelection}
                                 />
-                                
-                                {view === 'targeting' && (
-                                     <TargetSelection 
-                                        allies={availableAllies}
-                                        enemies={availableEnemies}
-                                        onSelect={handleTargetSelection}
-                                        onCancel={handleCancelSelection}
-                                    />
-                                )}
-                            </CardContent>
-                        </Card>
+                            )}
+                        </div>
                         {isDesignerMode && (
                              <motion.div
                                 className="absolute -bottom-1 -right-1 w-4 h-4 bg-primary rounded-full cursor-se-resize"

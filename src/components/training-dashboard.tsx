@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v20.0).
- * Se refactoriza el estado de batalla para que sea aislado, permitiendo que la curación funcione.
+ * @fileOverview El Crisol de Pruebas (v21.0).
+ * La lógica de uso de objetos es finalmente corregida para respetar la selección del objetivo antes de validar la curación.
  */
 'use client';
 
@@ -645,28 +645,29 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             return;
         }
     
-        let effectAppliedOnSomeone = false;
+        let itemConsumed = false;
     
         targets.forEach(target => {
             if (itemToUse.efecto?.tipo === 'curacion' && 'userId' in target) {
-                const healAmount = itemToUse.efecto.valor;
-                
-                if (target.userId === playerInBattle.userId) {
-                    if (playerInBattle.statsDerivadas.hpActual < playerInBattle.statsDerivadas.hpMax) {
-                        setPlayerInBattle(p => {
-                            if (!p) return null;
-                            const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + healAmount);
-                            notify({ title: '¡Poción Usada!', description: `${p.nombre} recupera ${healAmount} HP.` });
-                            effectAppliedOnSomeone = true;
-                            return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
-                        });
+                const targetAsPersonaje = target as Personaje;
+                if (targetAsPersonaje.statsDerivadas.hpActual < targetAsPersonaje.statsDerivadas.hpMax) {
+                    const healAmount = itemToUse.efecto.valor;
+                    setPlayerInBattle(p => {
+                        if (!p || p.userId !== target.userId) return p;
+                        const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + healAmount);
+                        notify({ title: '¡Poción Usada!', description: `${p.nombre} recupera ${healAmount} HP.` });
+                        return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
+                    });
+                     if (!itemConsumed) {
+                        itemConsumed = true;
                     }
+                } else {
+                     notify({ variant: 'destructive', title: 'Sin efecto', description: 'El objetivo ya tiene la salud al máximo.' });
                 }
-                // Aquí iría la lógica para otros aliados
             }
         });
     
-        if (effectAppliedOnSomeone) {
+        if (itemConsumed) {
             setPlayerInBattle(p => {
                 if (!p) return null;
                 const newConsumables = p.inventario.consumibles.map(i => 
@@ -674,8 +675,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 ).filter(i => i.cantidad > 0);
                 return { ...p, inventario: { ...p.inventario, consumibles: newConsumables } };
             });
-        } else {
-            notify({ variant: 'destructive', title: 'Sin efecto', description: 'El objetivo ya tiene la salud al máximo.' });
         }
     }, [playerInBattle, notify]);
 
