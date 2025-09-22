@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Arena de Batalla (v25.0).
- * Se simplifica el layout para que el motion.div sea un simple contenedor flex,
- * cediendo el control del layout interno a sus hijos.
+ * @fileOverview La Arena de Batalla (v26.0).
+ * Introduce el estado para las posiciones y tamaños de los elementos del lienzo,
+ * permitiendo una manipulación y reseteo centralizados.
  */
 'use client';
 
@@ -27,15 +27,23 @@ type BattleArenaProps = {
     onFlee: () => void;
 };
 
+type LayoutState = {
+    position?: { x: number, y: number };
+    size?: { width: number, height: number };
+}
+
 export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExecute, onItemExecute, onFlee }: BattleArenaProps) {
     const [view, setView] = useState<'main' | 'skills' | 'items' | 'targeting'>('main');
     const [isDesignerMode, setIsDesignerMode] = useState(false);
     const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
     const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
-    const [consoleSize, setConsoleSize] = useState<{ width: number, height: number } | null>(null);
-    const [consolePosition, setConsolePosition] = useState<{ x: number, y: number } | null>(null);
-    const consoleRef = React.useRef<HTMLDivElement>(null);
-
+    
+    // Centralized layout state
+    const [consoleLayout, setConsoleLayout] = useState<LayoutState>({});
+    const [playerSpriteLayout, setPlayerSpriteLayout] = useState<LayoutState>({});
+    const [enemySpriteLayout, setEnemySpriteLayout] = useState<LayoutState>({});
+    const [playerStatusLayout, setPlayerStatusLayout] = useState<LayoutState>({});
+    const [enemyStatusLayout, setEnemyStatusLayout] = useState<LayoutState>({});
 
     const allies = personaje ? [personaje] : [];
     const enemies = enemy ? [enemy] : [];
@@ -100,8 +108,11 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     }
     
     const handleResetLayout = () => {
-        setConsolePosition(null);
-        setConsoleSize(null);
+        setConsoleLayout({});
+        setPlayerSpriteLayout({});
+        setEnemySpriteLayout({});
+        setPlayerStatusLayout({});
+        setEnemyStatusLayout({});
     }
 
     const currentSkill = selectedSkillId ? ALL_SKILLS_MAP[selectedSkillId] : null;
@@ -141,31 +152,36 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                           enemy={enemy} 
                           isDesignerMode={isDesignerMode} 
                           onResetLayout={handleResetLayout}
+                          layouts={{
+                              playerSprite: playerSpriteLayout,
+                              enemySprite: enemySpriteLayout,
+                              playerStatus: playerStatusLayout,
+                              enemyStatus: enemyStatusLayout,
+                          }}
+                          setLayouts={{
+                              setPlayerSpriteLayout,
+                              setEnemySpriteLayout,
+                              setPlayerStatusLayout,
+                              setEnemyStatusLayout,
+                          }}
                       />
                     </div>
                     
-                     <motion.div
-                        ref={consoleRef}
+                    <motion.div
                         drag={isDesignerMode}
                         dragMomentum={false}
                         onDragEnd={(event, info) => {
-                            if (consoleRef.current) {
-                                const rect = consoleRef.current.getBoundingClientRect();
-                                setConsolePosition({ x: rect.left, y: rect.top });
-                            }
+                           setConsoleLayout(prev => ({...prev, position: { x: info.offset.x, y: info.offset.y }}));
                         }}
+                        animate={consoleLayout}
                         className="relative z-20 cursor-grab active:cursor-grabbing w-[95%] md:w-auto mb-4"
-                        style={
-                           (consolePosition || consoleSize) ? {
-                                position: 'fixed',
-                                left: consolePosition ? consolePosition.x : undefined,
-                                top: consolePosition ? consolePosition.y : undefined,
-                                width: consoleSize ? consoleSize.width : undefined,
-                                height: consoleSize ? consoleSize.height : undefined,
-                            } : {}
-                        }
+                        style={{
+                           position: (consoleLayout.position || consoleLayout.size) ? 'relative' : 'relative', // Changed to relative
+                           ...(consoleLayout.position && { top: consoleLayout.position.y, left: consoleLayout.position.x }),
+                           ...(consoleLayout.size && { width: consoleLayout.size.width, height: consoleLayout.size.height }),
+                        }}
                      >
-                        <div className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex gap-4 p-2">
+                        <div className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative flex gap-4 p-2">
                             <BattleControls 
                                 personaje={personaje}
                                 onSkillSelect={handleSkillSelect}
@@ -186,15 +202,21 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                                 />
                             )}
                         </div>
-                        {isDesignerMode && (
+                         {isDesignerMode && (
                              <motion.div
-                                className="absolute -bottom-1 -right-1 w-4 h-4 bg-primary rounded-full cursor-se-resize hidden md:block"
+                                className="absolute -bottom-1 -right-1 w-4 h-4 bg-primary rounded-full cursor-se-resize hidden md:block z-30"
                                 onPan={(event, info) => {
-                                    if(consoleRef.current) {
-                                        const newWidth = Math.max(300, consoleRef.current.offsetWidth + info.delta.x);
-                                        const newHeight = Math.max(100, consoleRef.current.offsetHeight + info.delta.y);
-                                        setConsoleSize({ width: newWidth, height: newHeight });
-                                    }
+                                    setConsoleLayout(prev => {
+                                        const currentWidth = prev.size?.width || 500; // default width
+                                        const currentHeight = prev.size?.height || 140; // default height
+                                        return {
+                                            ...prev,
+                                            size: {
+                                                width: Math.max(300, currentWidth + info.delta.x),
+                                                height: Math.max(100, currentHeight + info.delta.y)
+                                            }
+                                        }
+                                    });
                                 }}
                             />
                         )}
