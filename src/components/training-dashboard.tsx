@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v56.0 - La Ley de los Ultimates).
- * Se implementa la nueva economía de Puntos de Job para Ultimates con lógica if/elif/else.
+ * @fileOverview El Crisol de Pruebas (v57.0 - La Ley Universal de los Ultimates).
+ * Se extiende la lógica de costes de PJ para Ultimates a todas las clases.
  */
 'use client';
 
@@ -173,17 +173,22 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
         const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
         const tierSkills = classChoices[level as number] || [];
         const hasLearnedFromTier = tierSkills.some(s => personaje.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
-        
-        if (!hasLearnedFromTier) return 0;
-        
         const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
         
-        const isUltimateTier = (personaje.clase === 'Novato' && levelNum === 5) || (personaje.clase !== 'Novato' && (levelNum === 10 || levelNum === 20));
+        if (!hasLearnedFromTier) {
+            return 0;
+        }
 
-        if (isUltimateTier) {
-            if (personaje.clase === 'Novato') return 5;
-            if (levelNum === 10) return 10;
-            if (levelNum === 20) return 20;
+        if ((personaje.clase === 'Novato' && levelNum === 5)) {
+            return 5;
+        }
+        
+        if (personaje.clase !== 'Novato' && levelNum === 10) {
+            return 10;
+        }
+
+        if (personaje.clase !== 'Novato' && levelNum === 20) {
+            return 20;
         }
 
         return 1;
@@ -310,6 +315,12 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                               <p className="text-2xl font-black text-white">{calculateSkillDamage(personaje, skill, learnedSkill, totalAttributes).min}</p>
                                                           </div>
                                                         )}
+                                                         {skill.tipo === 'Pasiva' && (
+                                                                <div className="text-center p-2 bg-primary/10 rounded-md">
+                                                                    <p className="text-sm font-bold text-primary">Bono Actual</p>
+                                                                    <p className="text-2xl font-black text-white">+{skill.maestria.efectosPorNivel.valor[learnedSkill.nivelMaestria - 1]}</p>
+                                                                </div>
+                                                        )}
 
                                                         {Array.from({ length: maxLevel }, (_, i) => i + 1).map(lvl => {
                                                             const rawValue = skill.maestria.efectosPorNivel.valor[lvl-1];
@@ -326,7 +337,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                                 <div key={lvl} className={`flex justify-between items-center p-1 px-2 rounded ${learnedSkill.nivelMaestria === lvl ? 'bg-primary/20 border border-primary' : ''}`}>
                                                                     <span className={`font-semibold text-sm ${learnedSkill.nivelMaestria === lvl ? 'text-primary' : ''}`}>Nivel {lvl}</span>
                                                                     <span className='text-sm font-mono text-right'>
-                                                                         {skill.tipo === 'Pasiva' ? displayValue : `Poder Base: ${displayValue}`}
+                                                                         Poder Base: {displayValue}
                                                                     </span>
                                                                 </div>
                                                             )
@@ -613,19 +624,14 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             let cost = 0;
             if (!hasLearnedFromTier) {
                 cost = 0;
+            } else if (p_copy.clase === 'Novato' && levelNum === 5) {
+                cost = 5;
+            } else if (p_copy.clase !== 'Novato' && levelNum === 10) {
+                cost = 10;
+            } else if (p_copy.clase !== 'Novato' && levelNum === 20) {
+                cost = 20;
             } else {
-                const isUltimateTier = (p_copy.clase === 'Novato' && levelNum === 5) || (p_copy.clase !== 'Novato' && (levelNum === 10 || levelNum === 20));
-                if (isUltimateTier) {
-                    if (p_copy.clase === 'Novato') {
-                        cost = 5;
-                    } else if (levelNum === 10) {
-                        cost = 10;
-                    } else { // levelNum === 20
-                        cost = 20;
-                    }
-                } else {
-                    cost = 1;
-                }
+                cost = 1;
             }
 
             if (p_copy.job.puntosJob < cost) {
@@ -716,12 +722,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     
     const handleForgetSkill = useCallback((skillId: string, choiceLevel: string | number) => {
         updatePersonajeState(p => {
-            const p_copy = JSON.parse(JSON.stringify(p));
+            let p_copy = JSON.parse(JSON.stringify(p));
             const skillToForget = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
             if (!skillToForget) return p_copy;
 
             const skillDef = ALL_SKILLS_MAP[skillId];
-            if (!skillDef) return p;
+            if (!skillDef) return p_copy;
             
             const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
             const tierSkills = classChoices[choiceLevel as number] || [];
@@ -731,16 +737,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             let totalRefund = 0;
              if (wasSecondChoice) {
                 const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
-                 const isUltimateTier = (p_copy.clase === 'Novato' && levelNum === 5) || (p_copy.clase !== 'Novato' && (levelNum === 10 || levelNum === 20));
-
-                if (isUltimateTier) {
-                    if (p_copy.clase === 'Novato') {
-                        totalRefund += 5;
-                    } else if (levelNum === 10) {
-                        totalRefund += 10;
-                    } else { // levelNum === 20
-                        totalRefund += 20;
-                    }
+                 if (p_copy.clase === 'Novato' && levelNum === 5) {
+                    totalRefund += 5;
+                } else if (p_copy.clase !== 'Novato' && levelNum === 10) {
+                    totalRefund += 10;
+                } else if (p_copy.clase !== 'Novato' && levelNum === 20) {
+                    totalRefund += 20;
                 } else {
                     totalRefund += 1;
                 }
@@ -880,6 +882,3 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
-
-
-    
