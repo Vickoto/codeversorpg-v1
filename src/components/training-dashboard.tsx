@@ -15,7 +15,6 @@ import Link from 'next/link';
 import { AttributeManager } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
-import { BattleArena } from '@/components/battle-arena';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -268,11 +267,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const [isLoading, setIsLoading] = useState(true);
 
     const [enemy, setEnemy] = useState<Enemy | null>(null);
-    const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
-    const [damageEvents, setDamageEvents] = useState<any[]>([]);
-    const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
-    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
-    const [skillCooldowns, setSkillCooldowns] = useState<Record<string, number>>({});
 
     const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
         if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos };
@@ -592,53 +586,19 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     };
     
     const handleStartBattle = () => {
-        if (!personajeConStats) return;
-        if (!enemy) {
-            notify({ variant: 'destructive', title: 'Sin Adversario', description: 'Selecciona un alma para el maniquí enemigo primero.' });
-            return;
-        }
-
-        updatePersonajeState(p => ({
-            ...p,
-            statsDerivadas: {
-                ...p.statsDerivadas,
-                hpActual: p.statsDerivadas.hpMax,
-                manaActual: p.statsDerivadas.manaMax,
-                energiaActual: p.statsDerivadas.energiaMax,
-            }
-        }));
-
-        setView('arena');
-    };
-
-    const handleFlee = () => {
-        notify({ title: 'Retirada Táctica', description: 'Has vuelto a la sala de guerra.' });
-        setView('builder');
+        // Lógica de inicio de batalla purgada.
+        // Será reconstruida paso a paso.
+        console.log("Punto de entrada para la nueva lógica de batalla.");
     };
 
     const handlePlayerAttack = useCallback((skillId?: string) => {
-        console.log("Attack logic has been purged. Ready for reconstruction.");
+        // Lógica de ataque purgada.
     }, []);
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
-    if (view === 'arena' && enemy) {
-        return <BattleArena 
-            personaje={personajeConStats}
-            enemy={enemy}
-            battleLog={battleLog}
-            damageEvents={damageEvents}
-            isPlayerTurn={isPlayerTurn}
-            winner={winner}
-            onPlayerAttack={handlePlayerAttack}
-            onUseItem={() => {}}
-            onFlee={handleFlee}
-            onRestartBattle={handleFlee}
-        />
-    }
-
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
             <div className="flex justify-between items-center">
