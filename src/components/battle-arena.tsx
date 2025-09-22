@@ -1,42 +1,53 @@
 /**
- * @fileOverview La Arena de Batalla (v6.0).
- * Re-forjada con un "Modo Arquitecto" que permite arrastrar y
- * redimensionar a los combatientes usando framer-motion.
+ * @fileOverview La Arena de Batalla (v7.0).
+ * Refactorizada para gestionar el flujo completo de selección de habilidad y objetivo.
  */
 'use client';
 
 import React, { useState } from 'react';
-import type { Personaje, Enemy } from '@/lib/types';
+import type { Personaje, Enemy, Habilidad, HabilidadAprendida } from '@/lib/types';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Swords, Zap, DoorOpen, Lock, Unlock } from 'lucide-react';
+import { DoorOpen, Lock, Unlock } from 'lucide-react';
 import { TargetSelection } from './battle-simulation/target-selection';
 import { BattleScene } from './battle-simulation/battle-scene';
 import { BattleControls } from './battle-simulation/battle-controls';
+import { ALL_SKILLS } from '@/lib/data/skills';
+
+const ALL_SKILLS_MAP = ALL_SKILLS.reduce((acc, skill) => {
+    acc[skill.id] = skill;
+    return acc;
+}, {} as Record<string, Habilidad>);
+
 
 type BattleArenaProps = {
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
     personaje: Personaje | null;
     enemy: Enemy | null;
+    onSkillExecute: (skillId: string, target: Personaje | Enemy) => void;
 };
 
-export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleArenaProps) {
+export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExecute }: BattleArenaProps) {
     const [isTargeting, setIsTargeting] = useState(false);
-    const [isDesignerMode, setIsDesignerMode] = useState(false); // Nuevo estado
+    const [isDesignerMode, setIsDesignerMode] = useState(false);
+    const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
 
-    const handleAttackClick = () => {
-        setIsTargeting(true);
-    };
+    const handleSkillClick = (skillId: string) => {
+        const skill = ALL_SKILLS_MAP[skillId];
+        if (!skill) return;
 
-    const handleSkillClick = () => {
+        setSelectedSkillId(skillId);
         setIsTargeting(true);
     };
     
     const handleTargetSelection = (target: Personaje | Enemy) => {
-        console.log("Objetivo seleccionado:", target.nombre || (target as Enemy).name);
+        if (selectedSkillId) {
+            onSkillExecute(selectedSkillId, target);
+        }
         setIsTargeting(false);
+        setSelectedSkillId(null);
     }
     
     const allies = personaje ? [personaje] : [];
@@ -45,8 +56,23 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleAr
     const handleCloseArena = () => {
         onOpenChange(false);
         setIsTargeting(false);
-        setIsDesignerMode(false); // Reset on close
+        setIsDesignerMode(false);
+        setSelectedSkillId(null);
     }
+
+    const currentSkill = selectedSkillId ? ALL_SKILLS_MAP[selectedSkillId] : null;
+    let availableAllies = allies;
+    let availableEnemies = enemies;
+
+    if (currentSkill) {
+        if (currentSkill.objetivo === 'Enemigo' || currentSkill.objetivo === 'Todos los Enemigos') {
+            availableAllies = [];
+        }
+        if (currentSkill.objetivo === 'Aliado' || currentSkill.objetivo === 'Todos los Aliados' || currentSkill.objetivo === 'Propio') {
+            availableEnemies = [];
+        }
+    }
+
 
     return (
         <Dialog open={isOpen} onOpenChange={handleCloseArena}>
@@ -68,16 +94,18 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleAr
                         isDesignerMode={isDesignerMode} 
                     />
                     
-                    {/* Consola de Control Unificada */}
                     <div className="absolute bottom-4 left-4 right-4 z-20">
                          <Card className="w-full max-w-4xl mx-auto bg-black/50 backdrop-blur-sm border-t-2 border-white/20 rounded-lg">
                             <CardContent className="p-2 flex gap-4">
-                                <BattleControls onAttack={handleAttackClick} onSkill={handleSkillClick} />
+                                <BattleControls 
+                                    personaje={personaje}
+                                    onSkillClick={handleSkillClick} 
+                                />
                                 
                                 {isTargeting && (
                                      <TargetSelection 
-                                        allies={allies}
-                                        enemies={enemies}
+                                        allies={availableAllies}
+                                        enemies={availableEnemies}
                                         onSelect={handleTargetSelection}
                                         onCancel={() => setIsTargeting(false)}
                                     />

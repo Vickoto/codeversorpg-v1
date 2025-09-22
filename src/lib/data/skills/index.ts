@@ -10,6 +10,15 @@ import { ALL_PRIEST_SKILLS } from './priest';
 import { ALL_RANGER_SKILLS } from './ranger';
 import { ALL_ASSASSIN_SKILLS } from './assassin';
 
+export const ALL_SKILLS = [
+    ...ALL_NOVICE_SKILLS,
+    ...ALL_WARRIOR_SKILLS,
+    ...ALL_MAGE_SKILLS,
+    ...ALL_PRIEST_SKILLS,
+    ...ALL_RANGER_SKILLS,
+    ...ALL_ASSASSIN_SKILLS,
+];
+
 export {
     ALL_NOVICE_SKILLS,
     ALL_WARRIOR_SKILLS,

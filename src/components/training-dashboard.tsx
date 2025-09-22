@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v16.0).
- * Se reintroduce la arena como un Dialog modal, controlado desde el Crisol.
+ * @fileOverview El Crisol de Pruebas (v17.0).
+ * Se implementa la lógica de ejecución de habilidades con selección de objetivo.
  */
 'use client';
 
@@ -40,12 +40,8 @@ import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
-import { ALL_NOVICE_SKILLS } from '@/lib/data/skills/novice';
-import { ALL_WARRIOR_SKILLS } from '@/lib/data/skills/warrior';
-import { ALL_MAGE_SKILLS } from '@/lib/data/skills/mage';
-import { ALL_PRIEST_SKILLS } from '@/lib/data/skills/priest';
-import { ALL_RANGER_SKILLS } from '@/lib/data/skills/ranger';
-import { ALL_ASSASSIN_SKILLS } from '@/lib/data/skills/assassin';
+import { ALL_SKILLS } from '@/lib/data/skills';
+
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
 import { Input } from './ui/input';
@@ -60,7 +56,6 @@ const SOULS: Record<string, Partial<Personaje>> = {
 
 const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
 
-const ALL_SKILLS = [ ...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS];
 const ALL_SKILLS_MAP = ALL_SKILLS.reduce((acc, skill) => {
     acc[skill.id] = skill;
     return acc;
@@ -257,7 +252,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
 
 type TrainingDashboardProps = {
     view?: 'builder' | 'arena';
-    activeZone?: any; // Temporalmente any
+    activeZone?: any;
 }
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
@@ -269,6 +264,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
     const [enemy, setEnemy] = useState<Enemy | null>(null);
     const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
+    const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
 
     const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
         if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos };
@@ -277,7 +273,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
     const personajeConStats = useMemo(() => {
         if (!personaje) return null;
-        return { ...personaje, statsDerivadas: recalculatedStats, nombre: personaje.clase };
+        let final = { ...personaje, statsDerivadas: recalculatedStats, nombre: personaje.clase };
+        if (final.statsDerivadas.hpActual > final.statsDerivadas.hpMax) {
+            final.statsDerivadas.hpActual = final.statsDerivadas.hpMax;
+        }
+        return final;
     }, [personaje, recalculatedStats]);
 
 
@@ -592,8 +592,42 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             notify({ variant: 'destructive', title: 'Faltan Combatientes', description: 'Asegúrate de que tanto el héroe como el adversario estén listos.' });
             return;
         }
+        setBattleLog([{ id: crypto.randomUUID(), message: `¡${enemy.name} aparece!` }]);
         setIsBattleArenaOpen(true);
     };
+
+    const handleSkillExecution = useCallback((skillId: string, target: Personaje | Enemy) => {
+        if (!personajeConStats) return;
+
+        const skill = ALL_SKILLS_MAP[skillId];
+        const learnedSkill = personajeConStats.habilidadesAprendidas.find(hs => hs.habilidadId === skillId);
+        if (!skill) return;
+        
+        const { min, max } = calculateSkillDamage(personajeConStats, skill, learnedSkill);
+        const value = Math.floor(Math.random() * (max - min + 1)) + min;
+
+        if(skill.tipo.includes('Daño')) {
+            const targetIsPlayer = 'userId' in target;
+            if(targetIsPlayer) {
+                 // No debería pasar con la lógica de objetivos, pero por si acaso.
+                 return;
+            } else {
+                 setEnemy(e => e ? {...e, hp: e.hp - value} : null);
+                 notify({ title: '¡Impacto!', description: `${personajeConStats.nombre} usa ${skill.nombre} e inflige ${value} de daño a ${target.name}.` });
+            }
+        } else if (skill.tipo === 'Curación') {
+            const targetIsPlayer = 'userId' in target;
+            if(targetIsPlayer) {
+                updatePersonajeState(p => {
+                    const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + value);
+                    notify({ title: '¡Sanación!', description: `${skill.nombre} restaura ${value} HP a ${target.nombre}.` });
+                    return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
+                });
+            }
+        }
+        
+    }, [personajeConStats, notify, updatePersonajeState]);
+
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -606,6 +640,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onOpenChange={setIsBattleArenaOpen}
                 personaje={personajeConStats}
                 enemy={enemy}
+                onSkillExecute={handleSkillExecution}
             />
 
             <div className="flex justify-between items-center">
