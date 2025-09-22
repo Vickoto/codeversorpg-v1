@@ -100,9 +100,8 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     const newStatsDerivadas = { ...newPersonaje.statsDerivadas };
 
     newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
-    if (newStatsDerivadas.hpActual > newStatsDerivadas.hpMax) {
-        newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;
-    }
+    newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;
+
     newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5);
     newStatsDerivadas.energiaMax = 90 + (totalAtributos.constitucion * 10);
 
