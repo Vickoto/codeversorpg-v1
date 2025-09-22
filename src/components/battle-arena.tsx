@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Arena de Batalla (v24.0).
- * Se corrige el layout de la consola principal para que sea un contenedor flex,
- * permitiendo que sus hijos (controles, selección de objetivo) se organicen correctamente.
+ * @fileOverview La Arena de Batalla (v25.0).
+ * Se simplifica el layout para que el motion.div sea un simple contenedor flex,
+ * cediendo el control del layout interno a sus hijos.
  */
 'use client';
 
@@ -165,7 +165,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                             } : {}
                         }
                      >
-                        <div className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex flex-col md:flex-row gap-4 p-2">
+                        <div className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden flex gap-4 p-2">
                             <BattleControls 
                                 personaje={personaje}
                                 onSkillSelect={handleSkillSelect}

@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Panel de Controles de Batalla (v10.0).
- * Re-forjado para un layout flexible que evita el recorte de contenido
- * y se adapta fluidamente al tamaño de la consola.
+ * @fileOverview El Panel de Controles de Batalla (v11.0).
+ * Re-forjado basado en la arquitectura del Grimorio para asegurar un layout
+ * 100% fluido y adaptable. Se restaura el flex-wrap.
  */
 'use client';
 
@@ -90,10 +90,10 @@ export function BattleControls(props: BattleControlsProps) {
     const { currentView } = props;
 
     return (
-        <>
+        <div className="flex-grow flex flex-col md:flex-row gap-2 min-h-[120px]">
             {currentView === 'main' && <MainActions {...props} />}
             {currentView === 'skills' && <SkillList {...props} />}
             {currentView === 'items' && <ItemList {...props} />}
-        </>
+        </div>
     );
 }
