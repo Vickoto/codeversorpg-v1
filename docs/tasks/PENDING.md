@@ -20,8 +20,8 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
     - [x] Crear una página de simulación dedicada al cambio de clase.
     - [x] Implementar la funcionalidad para guardar y cargar builds de atributos.
 - [ ] **9. Forja y Academia de Habilidades:**
-    - [ ] Crear la UI para visualizar el árbol de habilidades y el sistema de mejora con Puntos de Job (PJ).
-    - [ ] Implementar la lógica para aprender nuevas habilidades.
+    - [ ] **[NUEVO]** Separar "Armería de Habilidades" (gestión de equipo) de "Academia de Habilidades" (aprendizaje y mejora).
+    - [ ] **[NUEVO]** Forjar el "Grimorio del Alma": crear la UI para visualizar el árbol de habilidades y el sistema de mejora con Puntos de Job (PJ).
     - [ ] **[NUEVO]** Implementar el "Glosario de Escalado" (iconos de atributos que potencian la habilidad).
     - [ ] **[NUEVO]** Implementar la "Sinergia de Habilidades" (etiquetas de combo, ej. `Aplica Quemadura`).
     - [ ] **[NUEVO]** Asegurar que las bonificaciones de habilidades pasivas se sumen al total de atributos `(+X)`.
@@ -34,7 +34,7 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 - [ ] **11. El Mundo Interactivo:** Crear los sistemas para NPCs, diálogos con opciones y tiendas en el mundo real.
 - [ ] **12. Sistema de Gremio (Más Adelante):**
     - [ ] Implementar la contratación de hasta 2 mercenarios NPC controlados por IA.
-    - [ ] **[NUEVO]** Forjar el "Árbol de Habilidades de Gremio" (talentos utilitarios universales).
+    - [ ] Forjar el "Árbol de Habilidades de Gremio" (talentos utilitarios universales).
 - [ ] **13. La Arena de Ecos (PvP Asíncrono):** Construir la arena para combates contra "sombras" de otros jugadores.
 - [ ] **14. El Bestiario del Cronista:** Crear una sección en el Hub para visualizar los monstruos descubiertos.
 

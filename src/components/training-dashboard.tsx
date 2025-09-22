@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v36.0 - La Academia Reconstruida).
- * Se actualiza la forma en que se invoca SkillAcademy para renderizar
- * el nuevo componente "Arsenal de Habilidades".
+ * @fileOverview El Crisol de Pruebas (v38.0 - La Academia Dividida).
+ * Se separa el concepto de "Academia" en dos: "Armería de Habilidades" (lo que está equipado)
+ * y "Academia de Habilidades" (donde se aprenden y mejoran), cada una en su propio
+ * acordeón, siguiendo la nueva directiva del Arquitecto.
  */
 'use client';
 
@@ -220,13 +221,20 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                 </AccordionContent>
             </AccordionItem>
             
-            <AccordionItem value="skills" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
-                <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
+            <AccordionItem value="skill-arsenal" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                <AccordionTrigger className="text-xl font-semibold">Armería de Habilidades</AccordionTrigger>
                 <AccordionContent className="pt-4">
                     <SkillAcademy 
                         personaje={personaje}
                         onUnequipSkill={onUnequipSkill}
                     />
+                </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
+                <AccordionContent className="pt-4">
+                    <p className="text-center text-muted-foreground p-4">El Grimorio del Alma se está forjando. Pronto podrás aprender y mejorar tus habilidades aquí.</p>
                 </AccordionContent>
             </AccordionItem>
 
