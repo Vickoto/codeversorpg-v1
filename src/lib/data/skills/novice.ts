@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio del Novato (Versión 3.1).
- * Se añade una pasiva de Fuerza para pruebas de balance.
+ * @fileOverview Grimorio del Novato (Versión 3.2).
+ * Se corrige el objetivo de Vendaje Rápido para permitir la selección de objetivo.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -45,7 +45,7 @@ export const VENDAJE_RAPIDO: Habilidad = {
     descripcion: 'Usa conocimientos básicos de primeros auxilios para restaurar una pequeña cantidad de HP.',
     tipo: 'Curación',
     escalaCon: [{ atributo: 'inteligencia', modificador: 0.3 }],
-    objetivo: 'Propio',
+    objetivo: 'Aliado',
     clase: 'novice',
     nivelRequerido: 2,
     maestria: {
