@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Arena de Batalla (v11.0).
- * Re-forjada con lógica de selección de objetivos para aliados y una consola de control móvil y redimensionable.
+ * @fileOverview La Arena de Batalla (v12.0).
+ * Lógica de selección de objetivo corregida para permitir la sanación de aliados.
  */
 'use client';
 
@@ -50,18 +50,15 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
             onSkillExecute(skillId, enemies);
             setView('main');
             setSelectedSkillId(null);
-        } else if (skill.objetivo === 'Todos los Aliados') {
-            onSkillExecute(skillId, allies);
-            setView('main');
-            setSelectedSkillId(null);
-        } else if (skill.objetivo === 'Propio') {
-             onSkillExecute(skillId, allies.filter(a => a.userId === personaje?.userId));
+        } else if (skill.objetivo === 'Todos los Aliados' || skill.objetivo === 'Propio') {
+             onSkillExecute(skillId, allies);
              setView('main');
              setSelectedSkillId(null);
         } else if (skill.objetivo === 'Enemigo' || skill.objetivo === 'Aliado') {
             setView('targeting');
         } else {
-            setView('main'); // Failsafe
+            // Failsafe for unexpected skill targets
+            setView('main'); 
             setSelectedSkillId(null);
         }
     };
