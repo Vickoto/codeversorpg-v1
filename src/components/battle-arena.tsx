@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Arena de Batalla (v4.0).
- * Reforjada para usar un único panel de control expandido en la parte inferior,
- * unificando acciones y selección de objetivos.
+ * @fileOverview La Arena de Batalla (v5.0).
+ * Re-forjada para ser una experiencia cinematográfica a pantalla casi completa,
+ * con controles optimizados para máxima visibilidad.
  */
 'use client';
 
@@ -10,9 +10,11 @@ import type { Personaje, Enemy } from '@/lib/types';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Swords, Zap, ArrowLeft } from 'lucide-react';
+import { Swords, Zap, DoorOpen } from 'lucide-react';
 import Image from 'next/image';
 import { TargetSelection } from './battle-simulation/target-selection';
+import { BattleScene } from './battle-simulation/battle-scene';
+import { BattleControls } from './battle-simulation/battle-controls';
 
 type BattleArenaProps = {
     isOpen: boolean;
@@ -40,58 +42,28 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleAr
     const allies = personaje ? [personaje] : [];
     const enemies = enemy ? [enemy] : [];
 
+    const handleCloseArena = () => {
+        onOpenChange(false);
+        setIsTargeting(false);
+    }
+
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => { onOpenChange(open); setIsTargeting(false); }}>
-            <DialogContent className="max-w-7xl h-[90vh] p-0 border-4 border-primary bg-black">
+        <Dialog open={isOpen} onOpenChange={handleCloseArena}>
+            <DialogContent className="w-screen h-screen max-w-full rounded-none p-0 border-4 border-primary bg-black">
                 <div className="relative w-full h-full">
-                    {/* Fondo de la Arena */}
-                    <Image
-                        src="/sprites/training_arena_sim.jpg"
-                        alt="Arena de batalla"
-                        layout="fill"
-                        objectFit="cover"
-                        className="z-0"
-                    />
-                    <div className="absolute inset-0 bg-black/10" />
-
-                    {/* Combatientes */}
-                    {personaje && (
-                        <div className="absolute bottom-[20%] left-[10%] w-48 h-48 md:w-64 md:h-64 z-10">
-                            <Image
-                                src={personaje.battleSpriteUrl}
-                                alt={personaje.nombre}
-                                fill
-                                style={{ objectFit: 'contain' }}
-                            />
-                        </div>
-                    )}
-
-                    {enemy && (
-                        <div className="absolute bottom-[20%] right-[10%] w-48 h-48 md:w-64 md:h-64 z-10">
-                            <Image
-                                src={enemy.battleSpriteUrl}
-                                alt={enemy.name}
-                                fill
-                                style={{ objectFit: 'contain' }}
-                            />
-                        </div>
-                    )}
+                    
+                    <Button variant="ghost" size="icon" className="absolute top-4 right-12 z-30" onClick={handleCloseArena}>
+                        <DoorOpen />
+                    </Button>
+                    
+                    <BattleScene player={personaje} enemy={enemy} />
                     
                     {/* Consola de Control Unificada */}
-                    <div className="absolute bottom-4 left-4 right-4 z-20">
-                         <Card className="w-full bg-black/50 backdrop-blur-sm border-white/20">
+                    <div className="absolute bottom-0 left-0 right-0 z-20">
+                         <Card className="w-full bg-black/50 backdrop-blur-sm border-t-2 border-white/20 rounded-none">
                             <CardContent className="p-2 flex gap-4">
-                                <div className='w-48 space-y-1'>
-                                     <Button className="w-full justify-start" variant="ghost" onClick={handleAttackClick}>
-                                        <Swords className="mr-2" /> Ataque
-                                    </Button>
-                                    <Button className="w-full justify-start" variant="ghost" onClick={handleSkillClick}>
-                                        <Zap className="mr-2" /> Habilidad
-                                    </Button>
-                                    <Button className="w-full justify-start" variant="ghost" onClick={() => onOpenChange(false)}>
-                                        <ArrowLeft className="mr-2" /> Volver
-                                    </Button>
-                                </div>
+                                <BattleControls onAttack={handleAttackClick} onSkill={handleSkillClick} />
+                                
                                 {isTargeting && (
                                      <TargetSelection 
                                         allies={allies}
