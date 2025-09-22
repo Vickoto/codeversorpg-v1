@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Arena de Batalla (v12.0).
- * Lógica de selección de objetivo corregida para permitir la sanación de aliados.
+ * @fileOverview La Arena de Batalla (v13.0).
+ * Lógica de sanación corregida para permitir la selección de aliados.
  */
 'use client';
 
@@ -50,14 +50,17 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
             onSkillExecute(skillId, enemies);
             setView('main');
             setSelectedSkillId(null);
-        } else if (skill.objetivo === 'Todos los Aliados' || skill.objetivo === 'Propio') {
+        } else if (skill.objetivo === 'Todos los Aliados') {
              onSkillExecute(skillId, allies);
+             setView('main');
+             setSelectedSkillId(null);
+        } else if (skill.objetivo === 'Propio') {
+             onSkillExecute(skillId, allies.filter(a => a.userId === personaje?.userId));
              setView('main');
              setSelectedSkillId(null);
         } else if (skill.objetivo === 'Enemigo' || skill.objetivo === 'Aliado') {
             setView('targeting');
         } else {
-            // Failsafe for unexpected skill targets
             setView('main'); 
             setSelectedSkillId(null);
         }
@@ -72,7 +75,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     }
     
     const handleCancelSelection = () => {
-        setView('main');
+        setView('skills');
         setSelectedSkillId(null);
     }
 
