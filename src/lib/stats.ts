@@ -78,7 +78,11 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
 
     newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
-    newStatsDerivadas.hpActual = newPersonaje.statsDerivadas?.hpActual > newStatsDerivadas.hpMax ? newStatsDerivadas.hpMax : (newPersonaje.statsDerivadas?.hpActual || newStatsDerivadas.hpMax);
+    if (!newPersonaje.statsDerivadas?.hpActual) {
+        newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;
+    } else {
+        newStatsDerivadas.hpActual = newPersonaje.statsDerivadas.hpActual > newStatsDerivadas.hpMax ? newStatsDerivadas.hpMax : newPersonaje.statsDerivadas.hpActual;
+    }
 
 
     newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5);

@@ -284,14 +284,22 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                     <div className="space-y-2">
                                                         {Array.from({ length: maxLevel }, (_, i) => i + 1).map(lvl => {
                                                             const isCurrentLevel = learnedSkill.nivelMaestria === lvl;
-                                                            const { min, max } = calculateSkillDamage(personaje, skill, { ...learnedSkill, nivelMaestria: lvl }, totalAttributes);
+                                                            let displayValue: string;
+                                                            if (skill.tipo === 'Pasiva' && skill.escalaCon && skill.escalaCon.length > 0) {
+                                                                const bonusValue = skill.maestria.efectosPorNivel.valor[lvl - 1];
+                                                                const attrName = skill.escalaCon[0].atributo;
+                                                                displayValue = `+${bonusValue} ${attrName}`;
+                                                            } else {
+                                                                const { min, max } = calculateSkillDamage(personaje, skill, { ...learnedSkill, nivelMaestria: lvl }, totalAttributes);
+                                                                displayValue = `${min}${max > min ? `-${max}` : ''}`;
+                                                            }
                                                             const costToUpgrade = skill.maestria.costeMejora[lvl - 1];
 
                                                             return (
                                                                 <div key={lvl} className={`flex justify-between items-center p-1 px-2 rounded ${isCurrentLevel ? 'bg-primary/20 border border-primary' : ''}`}>
                                                                     <span className={`font-semibold text-sm ${isCurrentLevel ? 'text-primary' : ''}`}>Nivel {lvl}</span>
                                                                     <span className='text-sm font-mono text-right'>
-                                                                        Poder: {min}{max > min ? `-${max}` : ''} <br/>
+                                                                        Poder: {displayValue} <br/>
                                                                         <span className='text-xs text-muted-foreground'>Coste: {costToUpgrade || 0} PJ</span>
                                                                     </span>
                                                                 </div>
@@ -565,7 +573,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         });
     }, [notify, updatePersonajeState]);
 
-    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: number | string, hasLearnedFromTier: boolean) => {
+    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: string | number, hasLearnedFromTier: boolean) => {
         updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
             const cost = hasLearnedFromTier ? 1 : 0;
