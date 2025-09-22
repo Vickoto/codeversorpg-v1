@@ -3,7 +3,7 @@
  * Mapea cada atributo a su icono correspondiente para unificar el lenguaje visual.
  */
 
-import { Hammer, Wind, Crosshair, BrainCircuit, Heart, Shield, Sparkles, ZapCircle } from 'lucide-react';
+import { Hammer, Wind, Crosshair, BrainCircuit, Heart, Shield, Sparkles, ZapCircle, Zap } from 'lucide-react';
 import type { Personaje } from './types';
 
 export const attributeIcons: Record<keyof Personaje['atributos'], React.ReactNode> = {
@@ -16,4 +16,4 @@ export const attributeIcons: Record<keyof Personaje['atributos'], React.ReactNod
     suerte: <Sparkles className="inline-block size-4" />,
 };
 
-export { ZapCircle };
+export { ZapCircle, Zap };

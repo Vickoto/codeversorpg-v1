@@ -9,7 +9,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, Zap, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw, Plus, Minus, HeartPulse, ZapCircle } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw, Plus, Minus, HeartPulse } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -33,7 +33,7 @@ import { ASSASSIN_SOUL } from '@/lib/data/test/personajes/assassin_soul';
 import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
 import { recalculateStats } from '@/lib/stats';
 import { calculateSkillDamage } from '@/lib/combat';
-import { attributeIcons } from '@/lib/icons';
+import { attributeIcons, ZapCircle, Zap } from '@/lib/icons';
 
 import { MONSTER_MANNEQUIN } from '@/lib/data/monsters/test/monster_mannequin';
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
