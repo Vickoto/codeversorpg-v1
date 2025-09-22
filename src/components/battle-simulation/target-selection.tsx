@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Panel de Selección de Objetivos.
- * Permite al jugador elegir a quién atacar o ayudar.
+ * @fileOverview El Panel de Selección de Objetivos (v2.0).
+ * Ahora con una altura compacta para no obstruir la vista de la arena.
  */
 'use client';
 
