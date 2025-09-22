@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Panel de Selección de Objetivos (v5.0).
- * Aumentada la opacidad para una legibilidad perfecta.
+ * @fileOverview El Panel de Selección de Objetivos (v6.0).
+ * Opacidad aumentada al 100% para una legibilidad perfecta.
  */
 'use client';
 
@@ -39,7 +39,7 @@ const TargetListItem = ({ combatant, onSelect }: { combatant: Personaje | Enemy,
 
 export function TargetSelection({ allies, enemies, onSelect, onCancel }: TargetSelectionProps) {
     return (
-        <div className="flex-grow bg-black/80 rounded-md p-2 relative">
+        <div className="flex-grow bg-black rounded-md p-2 relative">
             <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-6 w-6 z-10" onClick={onCancel}>
                 <X className="h-4 w-4" />
             </Button>
