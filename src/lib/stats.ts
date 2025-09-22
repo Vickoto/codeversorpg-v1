@@ -55,7 +55,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             if (masterIndex < 0 || !skillDef.maestria.efectosPorNivel.valor || skillDef.maestria.efectosPorNivel.valor.length <= masterIndex) return;
     
             const skillValueRaw = skillDef.maestria.efectosPorNivel.valor[masterIndex];
-            const skillValueNum = typeof skillValueRaw === 'string' ? parseInt(skillValueRaw, 10) : skillValueRaw;
+            const skillValueNum = typeof skillValueRaw === 'string' ? parseInt(skillValueRaw.replace(/\D/g, ''), 10) : skillValueRaw;
     
             if (typeof skillValueNum === 'number' && !isNaN(skillValueNum)) {
                 skillDef.escalaCon.forEach(escala => {
