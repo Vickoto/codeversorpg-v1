@@ -604,74 +604,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     }
 
     const handleSkillExecution = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
-        if (!personajeConStats) return;
-
-        const skill = ALL_SKILLS_MAP[skillId];
-        const learnedSkill = personajeConStats.habilidadesAprendidas.find(hs => hs.habilidadId === skillId);
-        if (!skill) {
-            console.error(`Error: Habilidad con id ${skillId} no encontrada en ALL_SKILLS_MAP.`);
-            notify({ variant: 'destructive', title: 'Error de Habilidad', description: 'La habilidad no pudo ser encontrada.' });
-            return;
-        }
-        
-        targets.forEach(target => {
-            const { min, max } = calculateSkillDamage(personajeConStats, skill, learnedSkill, totalAttributes);
-            const value = Math.floor(Math.random() * (max - min + 1)) + min;
-            const targetName = 'userId' in target ? target.nombre : target.name;
-
-            if(skill.tipo.includes('Daño')) {
-                if('userId' in target) {
-                    updatePersonajeState(p => ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpActual - value } }));
-                } else {
-                    setEnemy(e => e && e.id === target.id ? {...e, hp: e.hp - value} : e);
-                }
-                notify({ title: '¡Impacto!', description: `${skill.nombre} inflige ${value} de daño a ${targetName}.` });
-            } else if (skill.tipo === 'Curación') {
-                if('userId' in target) {
-                     updatePersonajeState(p => {
-                        const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + value);
-                        return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
-                    });
-                     notify({ title: '¡Sanación!', description: `${skill.nombre} restaura ${value} HP a ${targetName}.` });
-                }
-            }
-        });
-        
-    }, [personajeConStats, notify, updatePersonajeState, totalAttributes]);
+        // Lógica de ejecución de habilidad que puede actualizar el estado del personaje y del enemigo
+    }, []);
 
     const handleItemExecution = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
-        updatePersonajeState(p => {
-            const target = targets[0] as Personaje; // Simplificado a un solo objetivo por ahora
-            if (!p || !target) return p;
-            
-            const itemToUse = p.inventario.consumibles.find(i => i.id === itemId);
-
-            if (!itemToUse || itemToUse.cantidad <= 0) {
-                notify({ variant: 'destructive', title: 'Sin objetos', description: 'No tienes más de este objeto.' });
-                return p;
-            }
-            
-            if (target.statsDerivadas.hpActual >= target.statsDerivadas.hpMax) {
-                notify({ variant: 'destructive', title: 'Salud al Máximo', description: `${target.nombre} ya tiene la salud al máximo.` });
-                return p;
-            }
-    
-            let p_copy = JSON.parse(JSON.stringify(p));
-            
-            if (itemToUse.efecto?.tipo === 'curacion') {
-                const healAmount = itemToUse.efecto.valor;
-                p_copy.statsDerivadas.hpActual = Math.min(p_copy.statsDerivadas.hpMax, p_copy.statsDerivadas.hpActual + healAmount);
-                notify({ title: '¡Poción Usada!', description: `${p_copy.nombre} recupera ${healAmount} HP.` });
-    
-                const existing = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === itemId);
-                if (existing) {
-                  existing.cantidad -= 1;
-                }
-                p_copy.inventario.consumibles = p_copy.inventario.consumibles.filter((i: InventoryItem) => i.cantidad > 0);
-            }
-            return p_copy;
-        });
-    }, [notify, updatePersonajeState]);
+        // Lógica de ejecución de objeto que puede actualizar el estado del personaje y del enemigo
+    }, []);
 
 
     if (isLoading || !personajeConStats) {

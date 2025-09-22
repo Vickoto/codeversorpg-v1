@@ -13,7 +13,7 @@ import { motion } from 'framer-motion';
 import { TargetSelection } from './battle-simulation/target-selection';
 import { BattleScene, LayoutState } from './battle-simulation/battle-scene';
 import { BattleControls } from './battle-simulation/battle-controls';
-import { ALL_SKILLS_MAP } from '@/lib/data/skills';
+import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 
 
 type BattleArenaProps = {
