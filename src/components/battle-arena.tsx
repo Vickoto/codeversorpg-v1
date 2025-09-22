@@ -1,13 +1,12 @@
 /**
- * @fileOverview La Nueva Arena de Batalla (v1.0).
- * Forjada desde cero siguiendo las directivas del Arquitecto.
- * Es un modal que contiene la escena de batalla y una consola de control mínima.
+ * @fileOverview La Nueva Arena de Batalla (v2.0).
+ * Ahora invoca a los combatientes en sus posiciones correctas.
  */
 'use client';
 
 import React from 'react';
 import type { Personaje, Enemy } from '@/lib/types';
-import { Dialog, DialogContent, DialogOverlay } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Swords, Zap, ArrowLeft } from 'lucide-react';
@@ -21,9 +20,6 @@ type BattleArenaProps = {
 };
 
 export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleArenaProps) {
-    if (!personaje || !enemy) {
-        return null; // No renderizar nada si falta información esencial.
-    }
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -39,7 +35,28 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy }: BattleAr
                     />
                     <div className="absolute inset-0 bg-black/10" />
 
-                    {/* TODO: Aquí irán los combatientes (Héroe y Enemigo) */}
+                    {/* Combatientes */}
+                    {personaje && (
+                        <div className="absolute bottom-[20%] left-[10%] w-48 h-48 md:w-64 md:h-64 z-10">
+                            <Image
+                                src={personaje.battleSpriteUrl || personaje.avatarUrl}
+                                alt={personaje.nombre}
+                                fill
+                                style={{ objectFit: 'contain' }}
+                            />
+                        </div>
+                    )}
+
+                    {enemy && (
+                        <div className="absolute bottom-[20%] right-[10%] w-48 h-48 md:w-64 md:h-64 z-10">
+                            <Image
+                                src={enemy.battleSpriteUrl || enemy.avatarUrl}
+                                alt={enemy.name}
+                                fill
+                                style={{ objectFit: 'contain' }}
+                            />
+                        </div>
+                    )}
                     
                     {/* Consola de Control Mínima */}
                     <div className="absolute bottom-4 left-4 z-10">
