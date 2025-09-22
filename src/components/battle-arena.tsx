@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Arena de Batalla (v7.0).
- * Refactorizada para gestionar el flujo completo de selección de habilidad y objetivo.
+ * @fileOverview La Arena de Batalla (v9.0).
+ * Re-forjada para gestionar el flujo de selección de habilidad anidado.
  */
 'use client';
 
@@ -26,50 +26,71 @@ type BattleArenaProps = {
     onOpenChange: (isOpen: boolean) => void;
     personaje: Personaje | null;
     enemy: Enemy | null;
-    onSkillExecute: (skillId: string, target: Personaje | Enemy) => void;
+    onSkillExecute: (skillId: string, targets: (Personaje | Enemy)[]) => void;
+    onFlee: () => void;
 };
 
-export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExecute }: BattleArenaProps) {
-    const [isTargeting, setIsTargeting] = useState(false);
+export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExecute, onFlee }: BattleArenaProps) {
+    const [view, setView] = useState<'main' | 'skills' | 'targeting'>('main');
     const [isDesignerMode, setIsDesignerMode] = useState(false);
     const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
 
-    const handleSkillClick = (skillId: string) => {
+    const allies = personaje ? [personaje] : [];
+    const enemies = enemy ? [enemy] : [];
+
+    const handleSkillSelect = (skillId: string) => {
         const skill = ALL_SKILLS_MAP[skillId];
         if (!skill) return;
 
         setSelectedSkillId(skillId);
-        setIsTargeting(true);
+
+        if (skill.objetivo === 'Todos los Enemigos') {
+            onSkillExecute(skillId, enemies);
+            setView('main');
+            setSelectedSkillId(null);
+        } else if (skill.objetivo === 'Todos los Aliados') {
+            onSkillExecute(skillId, allies);
+            setView('main');
+            setSelectedSkillId(null);
+        } else if (skill.objetivo === 'Propio') {
+             onSkillExecute(skillId, allies.filter(a => a.userId === personaje?.userId));
+             setView('main');
+             setSelectedSkillId(null);
+        } else {
+            setView('targeting');
+        }
     };
     
     const handleTargetSelection = (target: Personaje | Enemy) => {
         if (selectedSkillId) {
-            onSkillExecute(selectedSkillId, target);
+            onSkillExecute(selectedSkillId, [target]);
         }
-        setIsTargeting(false);
+        setView('main');
         setSelectedSkillId(null);
     }
     
-    const allies = personaje ? [personaje] : [];
-    const enemies = enemy ? [enemy] : [];
+    const handleCancelSelection = () => {
+        setView('main');
+        setSelectedSkillId(null);
+    }
 
     const handleCloseArena = () => {
         onOpenChange(false);
-        setIsTargeting(false);
+        setView('main');
         setIsDesignerMode(false);
         setSelectedSkillId(null);
     }
 
     const currentSkill = selectedSkillId ? ALL_SKILLS_MAP[selectedSkillId] : null;
-    let availableAllies = allies;
-    let availableEnemies = enemies;
+    let availableAllies: Personaje[] = [];
+    let availableEnemies: Enemy[] = [];
 
-    if (currentSkill) {
-        if (currentSkill.objetivo === 'Enemigo' || currentSkill.objetivo === 'Todos los Enemigos') {
-            availableAllies = [];
+    if (currentSkill && view === 'targeting') {
+        if (currentSkill.objetivo === 'Enemigo') {
+            availableEnemies = enemies;
         }
-        if (currentSkill.objetivo === 'Aliado' || currentSkill.objetivo === 'Todos los Aliados' || currentSkill.objetivo === 'Propio') {
-            availableEnemies = [];
+        if (currentSkill.objetivo === 'Aliado') {
+            availableAllies = allies;
         }
     }
 
@@ -96,18 +117,22 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                     
                     <div className="absolute bottom-4 left-4 right-4 z-20">
                          <Card className="w-full max-w-4xl mx-auto bg-black/50 backdrop-blur-sm border-t-2 border-white/20 rounded-lg">
-                            <CardContent className="p-2 flex gap-4">
+                            <CardContent className="p-2 flex gap-4 min-h-[140px]">
                                 <BattleControls 
                                     personaje={personaje}
-                                    onSkillClick={handleSkillClick} 
+                                    onSkillSelect={handleSkillSelect}
+                                    onFlee={onFlee}
+                                    onShowSkills={() => setView('skills')}
+                                    onBackToMain={() => setView('main')}
+                                    currentView={view}
                                 />
                                 
-                                {isTargeting && (
+                                {view === 'targeting' && (
                                      <TargetSelection 
                                         allies={availableAllies}
                                         enemies={availableEnemies}
                                         onSelect={handleTargetSelection}
-                                        onCancel={() => setIsTargeting(false)}
+                                        onCancel={handleCancelSelection}
                                     />
                                 )}
                             </CardContent>

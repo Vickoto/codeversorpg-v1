@@ -1,12 +1,12 @@
 /**
- * @fileOverview El Panel de Controles de Batalla (v3.0).
- * Ahora muestra dinámicamente las habilidades equipadas del personaje.
+ * @fileOverview El Panel de Controles de Batalla (v4.0).
+ * Re-forjado para tener un menú principal y un submenú de habilidades.
  */
 'use client';
 
 import type { Personaje, Habilidad, HabilidadAprendida } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Swords, Zap } from 'lucide-react';
+import { Swords, Zap, Shield, Sparkles, X, DoorOpen } from 'lucide-react';
 import { ALL_SKILLS } from '@/lib/data/skills';
 
 const ALL_SKILLS_MAP = ALL_SKILLS.reduce((acc, skill) => {
@@ -17,33 +17,53 @@ const ALL_SKILLS_MAP = ALL_SKILLS.reduce((acc, skill) => {
 
 type BattleControlsProps = {
     personaje: Personaje | null;
-    onSkillClick: (skillId: string) => void;
+    onSkillSelect: (skillId: string) => void;
+    onFlee: () => void;
+    onShowSkills: () => void;
+    onBackToMain: () => void;
+    currentView: 'main' | 'skills' | 'targeting';
 };
 
 
-export function BattleControls({ personaje, onSkillClick }: BattleControlsProps) {
+export function BattleControls({ personaje, onSkillSelect, onFlee, onShowSkills, onBackToMain, currentView }: BattleControlsProps) {
+    if (currentView === 'skills') {
+        return (
+            <div className='flex-grow bg-black/20 rounded-md p-2 relative'>
+                 <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-6 w-6 z-10" onClick={onBackToMain}>
+                    <X className="h-4 w-4" />
+                </Button>
+                <div className='grid grid-cols-2 md:grid-cols-3 gap-2'>
+                    {personaje?.habilidadesEquipadas.map((learnedSkill, index) => {
+                        if (!learnedSkill) return null;
+
+                        const skillInfo = ALL_SKILLS_MAP[learnedSkill.habilidadId];
+                        if (!skillInfo) return null;
+
+                        return (
+                            <Button key={skillInfo.id} className="w-full justify-start" variant="ghost" onClick={() => onSkillSelect(skillInfo.id)}>
+                                <Zap className="mr-2" /> {skillInfo.nombre}
+                            </Button>
+                        )
+                    })}
+                </div>
+            </div>
+        )
+    }
 
     return (
         <div className='w-48 space-y-1 shrink-0'>
-             <Button className="w-full justify-start" variant="ghost" onClick={() => onSkillClick('skill-novice-first-steps')}>
+             <Button className="w-full justify-start" variant="ghost" onClick={() => onSkillSelect('skill-novice-first-steps')}>
                 <Swords className="mr-2" /> Ataque Básico
             </Button>
-            
-            {personaje?.habilidadesEquipadas.map((learnedSkill, index) => {
-                if (!learnedSkill) {
-                    return <Button key={index} className="w-full justify-start" variant="ghost" disabled>Ranura {index + 1} Vacía</Button>
-                }
-                const skillInfo = ALL_SKILLS_MAP[learnedSkill.habilidadId];
-                if (!skillInfo) {
-                    return <Button key={index} className="w-full justify-start" variant="ghost" disabled>Habilidad Desconocida</Button>
-                }
-
-                return (
-                     <Button key={skillInfo.id} className="w-full justify-start" variant="ghost" onClick={() => onSkillClick(skillInfo.id)}>
-                        <Zap className="mr-2" /> {skillInfo.nombre}
-                    </Button>
-                )
-            })}
+            <Button className="w-full justify-start" variant="ghost" onClick={onShowSkills}>
+                <Sparkles className="mr-2" /> Habilidades
+            </Button>
+            <Button className="w-full justify-start" variant="ghost" disabled>
+                <Shield className="mr-2" /> Defender
+            </Button>
+            <Button className="w-full justify-start" variant="ghost" onClick={onFlee}>
+                <DoorOpen className="mr-2" /> Huir
+            </Button>
         </div>
     );
 }
