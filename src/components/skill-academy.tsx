@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v1.0 - Arsenal).
- * Reconstruido para mostrar el arsenal de habilidades equipadas, separando
- * las activas de las pasivas en pestañas.
+ * @fileOverview La Academia de Habilidades (v2.0 - Arsenal Forjado).
+ * Reconstruido para mostrar el "Arsenal de Habilidades" con un acordeón que
+ * separa las habilidades activas de las pasivas en pestañas, según la directiva del Arquitecto.
  */
 'use client';
 
@@ -17,7 +17,7 @@ import { ScrollArea } from './ui/scroll-area';
 type SkillAcademyProps = {
     personaje: Personaje;
     onUnequipSkill: (slotIndex: number) => void;
-    // onUnequipPassive: (skillId: string) => void; // A implementar en el futuro
+    // Las demás props se añadirán a medida que construyamos el Grimorio.
 };
 
 export function SkillAcademy({ personaje, onUnequipSkill }: SkillAcademyProps) {
