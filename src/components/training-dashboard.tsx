@@ -598,25 +598,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             notify({ variant: 'destructive', title: 'Sin Adversario', description: 'Selecciona un alma para el maniquí enemigo primero.' });
             return;
         }
-
-        // Restaurar vida y recursos ANTES de entrar en batalla
-        updatePersonajeState(p => {
-            const { stats } = recalculateStats(p);
-            return {
-                ...p,
-                statsDerivadas: {
-                    ...stats,
-                    hpActual: stats.hpMax,
-                    manaActual: stats.manaMax,
-                    energiaActual: stats.energiaMax,
-                }
-            };
-        });
-
-        setBattleLog([{ id: crypto.randomUUID(), message: `¡${enemy.name} aparece!` }]);
-        setWinner(null);
-        setIsPlayerTurn(true);
-        setDamageEvents([]);
         setView('arena');
     };
 
@@ -626,38 +607,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     };
 
     const handlePlayerAttack = useCallback((skillId?: string) => {
-        if (!personajeConStats || !enemy || !isPlayerTurn || winner) return;
-        console.log("Player attacks with skill:", skillId || "basic attack");
-        setIsPlayerTurn(false);
-        // Lógica de ataque purgada.
-        // Re-implementaremos esto paso a paso.
-        setTimeout(() => {
-            if (!winner) {
-                setIsPlayerTurn(true);
-            }
-        }, 1500)
-
-    }, [personajeConStats, enemy, isPlayerTurn, winner, notify]);
+        console.log("Attack logic has been purged. Ready for reconstruction.");
+    }, []);
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
-    }
-
-    if (view === 'arena' && enemy) {
-        return (
-            <BattleArena 
-                personaje={personajeConStats}
-                enemy={enemy}
-                battleLog={battleLog}
-                damageEvents={damageEvents}
-                isPlayerTurn={isPlayerTurn}
-                winner={winner}
-                onPlayerAttack={handlePlayerAttack}
-                onUseItem={() => {}}
-                onFlee={handleFlee}
-                onRestartBattle={handleFlee}
-            />
-        )
     }
     
     return (
