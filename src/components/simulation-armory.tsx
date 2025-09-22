@@ -47,8 +47,8 @@ const EquipmentSlotView = ({ slot, item, personaje, onUnequip }: { slot: string,
 
 export function SimulationArmory({ personaje, onEquipItem, onUnequipItem, onCheatGiveSet, onUnequipAll, onClearInventory }: SimulationArmoryProps) {
     
-    const classKey = personaje.clase;
-    const availableSets = (ALL_CLASS_SETS as any)[classKey] || [];
+    const classKey = personaje.clase as keyof typeof ALL_CLASS_SETS;
+    const availableSets = ALL_CLASS_SETS[classKey] || [];
 
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10">

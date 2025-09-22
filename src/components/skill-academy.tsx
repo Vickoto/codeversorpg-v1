@@ -292,7 +292,7 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
                         </div>
                     </CardTitle>
                 </CardHeader>
-                <CardContent className="h-24">
+                <CardContent className="h-12">
                      {isLearned && learnedInfo && (
                         <SkillCardDialogContent skill={skill} personaje={personaje} equipmentBonuses={equipmentBonuses} learnedInfo={learnedInfo} isLearned={isLearned} />
                     )}
