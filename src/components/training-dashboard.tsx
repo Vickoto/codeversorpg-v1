@@ -281,7 +281,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
     const personajeConStats = useMemo(() => {
         if (!personaje) return null;
-        // Asignar el nombre de la clase al personaje para la batalla
         return { ...personaje, statsDerivadas: recalculatedStats, nombre: personaje.clase };
     }, [personaje, recalculatedStats]);
 
@@ -598,6 +597,17 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             notify({ variant: 'destructive', title: 'Sin Adversario', description: 'Selecciona un alma para el maniquí enemigo primero.' });
             return;
         }
+
+        updatePersonajeState(p => ({
+            ...p,
+            statsDerivadas: {
+                ...p.statsDerivadas,
+                hpActual: p.statsDerivadas.hpMax,
+                manaActual: p.statsDerivadas.manaMax,
+                energiaActual: p.statsDerivadas.energiaMax,
+            }
+        }));
+
         setView('arena');
     };
 
@@ -614,6 +624,21 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
+    if (view === 'arena' && enemy) {
+        return <BattleArena 
+            personaje={personajeConStats}
+            enemy={enemy}
+            battleLog={battleLog}
+            damageEvents={damageEvents}
+            isPlayerTurn={isPlayerTurn}
+            winner={winner}
+            onPlayerAttack={handlePlayerAttack}
+            onUseItem={() => {}}
+            onFlee={handleFlee}
+            onRestartBattle={handleFlee}
+        />
+    }
+
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
             <div className="flex justify-between items-center">
