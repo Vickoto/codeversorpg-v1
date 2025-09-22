@@ -270,12 +270,13 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                 if (!isLearned) {
                                                     let cost = 0;
                                                     const hasLearnedFromTier = learnedFromTier.length > 0;
+                                                    const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
+
                                                     if (hasLearnedFromTier) {
                                                         if (skill.tipo === 'Ultimate') {
                                                             if (personaje.clase === 'Novato') {
                                                                 cost = 5;
                                                             } else {
-                                                                const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
                                                                 cost = levelNum >= 20 ? 20 : 10;
                                                             }
                                                         } else {
@@ -285,7 +286,8 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                     return (
                                                          <Button 
                                                             className="w-full"
-                                                            onClick={() => onLearnSkill(skill, level, hasLearnedFromTier)}
+                                                            onClick={() => onLearnSkill(skill, level)}
+                                                            disabled={personaje.job.puntosJob < cost}
                                                         >
                                                             Aprender {cost > 0 ? `(Coste: ${cost} PJ)` : '(Gratis)'}
                                                         </Button>
@@ -310,19 +312,18 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                             const isCurrentLevel = learnedSkill.nivelMaestria === lvl;
                                                             const rawValue = skill.maestria.efectosPorNivel.valor[lvl-1];
                                                             let displayValue: string;
-
+                                                            
                                                             if (skill.tipo === 'Pasiva' && skill.escalaCon && skill.escalaCon.length > 0) {
-                                                                displayValue = `+${rawValue}`;
+                                                                displayValue = `+${rawValue} ${skill.escalaCon?.[0]?.atributo}`;
                                                             } else {
                                                                 displayValue = `${rawValue}`;
                                                             }
-                                                            const costToUpgrade = skill.maestria.costeMejora[lvl - 1];
 
                                                             return (
                                                                 <div key={lvl} className={`flex justify-between items-center p-1 px-2 rounded ${isCurrentLevel ? 'bg-primary/20 border border-primary' : ''}`}>
                                                                     <span className={`font-semibold text-sm ${isCurrentLevel ? 'text-primary' : ''}`}>Nivel {lvl}</span>
                                                                     <span className='text-sm font-mono text-right'>
-                                                                         {skill.tipo === 'Pasiva' ? `${displayValue} ${skill.escalaCon?.[0]?.atributo}` : `Poder Base: ${displayValue}`}
+                                                                         {skill.tipo === 'Pasiva' ? displayValue : `Poder Base: ${displayValue}`}
                                                                     </span>
                                                                 </div>
                                                             )
@@ -598,10 +599,14 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         });
     }, [notify, updatePersonajeState]);
 
-    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: string | number, hasLearnedFromTier: boolean) => {
+    const handleLearnSkill = useCallback((skill: Habilidad, choiceLevel: string | number) => {
         updatePersonajeState(p => {
-            const p_copy = JSON.parse(JSON.stringify(p));
+            let p_copy = JSON.parse(JSON.stringify(p));
             
+            const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
+            const tierSkills = classChoices[choiceLevel as number] || [];
+            const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
+
             let cost = 0;
             if (hasLearnedFromTier) {
                 if (skill.tipo === 'Ultimate') {
@@ -717,12 +722,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             const wasSecondChoice = learnedInTier.length > 1;
 
             let totalRefund = 0;
-            if (wasSecondChoice) {
+             if (wasSecondChoice) {
                 if (skillDef.tipo === 'Ultimate') {
                     if (p_copy.clase === 'Novato') {
                         totalRefund += 5;
                     } else {
-                        totalRefund += (choiceLevel as number) >= 20 ? 20 : 10;
+                        const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
+                        totalRefund += levelNum >= 20 ? 20 : 10;
                     }
                 } else {
                     totalRefund += 1;
