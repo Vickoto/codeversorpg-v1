@@ -646,14 +646,19 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         targets.forEach(target => {
             if (itemToUse.efecto?.tipo === 'curacion' && 'userId' in target) {
                 const healAmount = itemToUse.efecto.valor;
-                updatePersonajeState(p => {
-                    const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + healAmount);
-                     if (newHp > p.statsDerivadas.hpActual) {
-                        effectApplied = true;
-                        notify({ title: '¡Poción Usada!', description: `${p.nombre} recupera ${healAmount} HP.` });
-                    }
-                    return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
-                });
+                
+                // La lógica ahora se aplica al 'target'
+                if (target.userId === personajeConStats.userId) {
+                    updatePersonajeState(p => {
+                        const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + healAmount);
+                        if (newHp > p.statsDerivadas.hpActual) {
+                           effectApplied = true;
+                           notify({ title: '¡Poción Usada!', description: `${target.nombre} recupera ${healAmount} HP.` });
+                        }
+                        return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
+                    });
+                }
+                // Aquí iría la lógica para curar a otros aliados si existieran en el array `targets`
             }
         });
         
