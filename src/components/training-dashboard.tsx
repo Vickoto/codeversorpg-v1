@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v33.0 - Restauración Visual).
- * Se restauran los iconos de atributos en el panel de análisis.
+ * @fileOverview El Crisol de Pruebas (v34.0 - Reconstrucción del Espejo).
+ * Se reconstruye el componente `DerivedStatsViewer` para asegurar que los iconos de atributos se muestren.
  */
 'use client';
 
