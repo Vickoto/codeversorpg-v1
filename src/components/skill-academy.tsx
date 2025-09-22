@@ -16,6 +16,7 @@ import { BookOpen, Diamond, PlusCircle, Sparkles, Star, Swords, Zap, Minus, Rota
 import { Separator } from './ui/separator';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { attributeIcons } from '@/lib/icons';
 import { calculateSkillDamage } from '@/lib/combat';
 import { Input } from './ui/input';
