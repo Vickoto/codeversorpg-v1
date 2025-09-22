@@ -7,7 +7,7 @@
 import type { Personaje, Habilidad, InventoryItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Swords, Zap, Shield, Sparkles, X, DoorOpen, Package } from 'lucide-react';
-import { ALL_SKILLS_MAP } from '@/lib/data/skills';
+import { ALL_SKILLS_MAP } from '@/lib/data/skills/index';
 import { ScrollArea } from '../ui/scroll-area';
 
 type BattleControlsProps = {
@@ -22,7 +22,7 @@ type BattleControlsProps = {
 };
 
 const MainActions = ({ onSkillSelect, onShowSkills, onShowItems, onFlee }: Pick<BattleControlsProps, 'onSkillSelect' | 'onShowSkills' | 'onShowItems' | 'onFlee'>) => (
-    <div className='w-full md:flex-shrink-0'>
+    <div className='md:flex-shrink-0'>
         <div className='flex flex-row flex-wrap md:flex-col gap-1'>
             <Button className="flex-grow md:w-full md:justify-start" variant="ghost" onClick={() => onSkillSelect('skill-novice-first-steps')}>
                 <Swords /> <span className="ml-2">Ataque Básico</span>
