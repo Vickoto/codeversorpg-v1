@@ -224,7 +224,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                 <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
                 <AccordionContent className="pt-4">
                     <SkillAcademy 
-                        personaje={personajeConStats}
+                        personaje={personaje}
                         onUnequipSkill={onUnequipSkill}
                     />
                 </AccordionContent>
