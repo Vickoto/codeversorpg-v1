@@ -1,11 +1,11 @@
 /**
- * @fileOverview La Arena de Batalla (v13.0).
- * Lógica de sanación corregida para permitir la selección de aliados.
+ * @fileOverview La Arena de Batalla (v14.0).
+ * Ahora maneja la selección de objetos.
  */
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import type { Personaje, Enemy, Habilidad, HabilidadAprendida } from '@/lib/types';
+import type { Personaje, Enemy, Habilidad, InventoryItem } from '@/lib/types';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -28,13 +28,15 @@ type BattleArenaProps = {
     personaje: Personaje | null;
     enemy: Enemy | null;
     onSkillExecute: (skillId: string, targets: (Personaje | Enemy)[]) => void;
+    onItemExecute: (itemId: string, targets: (Personaje | Enemy)[]) => void;
     onFlee: () => void;
 };
 
-export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExecute, onFlee }: BattleArenaProps) {
-    const [view, setView] = useState<'main' | 'skills' | 'targeting'>('main');
+export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExecute, onItemExecute, onFlee }: BattleArenaProps) {
+    const [view, setView] = useState<'main' | 'skills' | 'items' | 'targeting'>('main');
     const [isDesignerMode, setIsDesignerMode] = useState(false);
     const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
+    const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
     const [consoleSize, setConsoleSize] = useState({ width: 896, height: 140 });
 
     const allies = personaje ? [personaje] : [];
@@ -54,10 +56,6 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
              onSkillExecute(skillId, allies);
              setView('main');
              setSelectedSkillId(null);
-        } else if (skill.objetivo === 'Propio') {
-             onSkillExecute(skillId, allies.filter(a => a.userId === personaje?.userId));
-             setView('main');
-             setSelectedSkillId(null);
         } else if (skill.objetivo === 'Enemigo' || skill.objetivo === 'Aliado') {
             setView('targeting');
         } else {
@@ -66,17 +64,32 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
         }
     };
     
+    const handleItemSelect = (item: InventoryItem) => {
+        setSelectedItemId(item.id);
+        if (item.objetivo === 'Aliado') {
+            setView('targeting');
+        } else {
+            onItemExecute(item.id, allies); // Asume 'Propio' si no es 'Aliado'
+            setView('main');
+            setSelectedItemId(null);
+        }
+    };
+
     const handleTargetSelection = (target: Personaje | Enemy) => {
         if (selectedSkillId) {
             onSkillExecute(selectedSkillId, [target]);
+        } else if (selectedItemId) {
+            onItemExecute(selectedItemId, [target]);
         }
         setView('main');
         setSelectedSkillId(null);
+        setSelectedItemId(null);
     }
     
     const handleCancelSelection = () => {
-        setView('skills');
+        setView(selectedSkillId ? 'skills' : 'items');
         setSelectedSkillId(null);
+        setSelectedItemId(null);
     }
 
     const handleCloseArena = () => {
@@ -84,18 +97,21 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
         setView('main');
         setIsDesignerMode(false);
         setSelectedSkillId(null);
+        setSelectedItemId(null);
     }
 
     const currentSkill = selectedSkillId ? ALL_SKILLS_MAP[selectedSkillId] : null;
+    const currentItem = selectedItemId ? personaje?.inventario.consumibles.find(i => i.id === selectedItemId) : null;
+    
     let availableAllies: Personaje[] = [];
     let availableEnemies: Enemy[] = [];
 
-    if (currentSkill && view === 'targeting') {
-        if (currentSkill.objetivo === 'Enemigo') {
-            availableEnemies = enemies;
-        }
-        if (currentSkill.objetivo === 'Aliado') {
-            availableAllies = allies;
+    if (view === 'targeting') {
+        if (currentSkill) {
+            if (currentSkill.objetivo === 'Enemigo') availableEnemies = enemies;
+            if (currentSkill.objetivo === 'Aliado') availableAllies = allies;
+        } else if (currentItem) {
+            if (currentItem.objetivo === 'Aliado') availableAllies = allies;
         }
     }
 
@@ -126,13 +142,15 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                         className="absolute bottom-4 left-4 z-20 cursor-grab active:cursor-grabbing"
                         style={{ width: consoleSize.width, height: consoleSize.height }}
                      >
-                        <Card className="w-full h-full bg-black/50 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden">
+                        <Card className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative overflow-hidden">
                             <CardContent className="p-2 flex gap-4 h-full">
                                 <BattleControls 
                                     personaje={personaje}
                                     onSkillSelect={handleSkillSelect}
+                                    onItemSelect={handleItemSelect}
                                     onFlee={onFlee}
                                     onShowSkills={() => setView('skills')}
+                                    onShowItems={() => setView('items')}
                                     onBackToMain={() => setView('main')}
                                     currentView={view}
                                 />

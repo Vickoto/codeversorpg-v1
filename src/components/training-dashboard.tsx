@@ -1,11 +1,11 @@
 /**
- * @fileOverview El Crisol de Pruebas (v18.0).
- * Se actualiza la ejecución de habilidades para manejar múltiples objetivos.
+ * @fileOverview El Crisol de Pruebas (v19.0).
+ * Se implementa la lógica de uso de objetos en combate.
  */
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, HabilidadAprendida, EquipmentBonuses, Enemy, BattleLogEntry, DamageType } from '@/lib/types';
+import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, HabilidadAprendida, EquipmentBonuses, Enemy, BattleLogEntry, InventoryItem, DamageType } from '@/lib/types';
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
@@ -635,6 +635,40 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         
     }, [personajeConStats, notify, updatePersonajeState]);
 
+    const handleItemExecution = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
+        if (!personajeConStats) return;
+
+        const itemToUse = personajeConStats.inventario.consumibles.find(i => i.id === itemId);
+        if (!itemToUse || itemToUse.cantidad <= 0) return;
+
+        let effectApplied = false;
+
+        targets.forEach(target => {
+            if (itemToUse.efecto?.tipo === 'curacion' && 'userId' in target) {
+                const healAmount = itemToUse.efecto.valor;
+                updatePersonajeState(p => {
+                    const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + healAmount);
+                     if (newHp > p.statsDerivadas.hpActual) {
+                        effectApplied = true;
+                        notify({ title: '¡Poción Usada!', description: `${p.nombre} recupera ${healAmount} HP.` });
+                    }
+                    return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
+                });
+            }
+        });
+        
+        if(effectApplied) {
+            updatePersonajeState(p => {
+                const newConsumables = p.inventario.consumibles.map(i => 
+                    i.id === itemId ? { ...i, cantidad: i.cantidad - 1 } : i
+                ).filter(i => i.cantidad > 0);
+                return { ...p, inventario: { ...p.inventario, consumibles: newConsumables }};
+            });
+        } else {
+             notify({ variant: 'destructive', title: 'Sin efecto', description: 'El objetivo ya tiene la salud al máximo.' });
+        }
+    }, [personajeConStats, notify, updatePersonajeState]);
+
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -648,6 +682,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 personaje={personajeConStats}
                 enemy={enemy}
                 onSkillExecute={handleSkillExecution}
+                onItemExecute={handleItemExecution}
                 onFlee={handleFleeBattle}
             />
 
