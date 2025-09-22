@@ -45,8 +45,8 @@ export function TargetSelection({ allies, enemies, onSelect, onCancel }: TargetS
             </Button>
             <Tabs defaultValue="enemies" className="w-full h-full flex flex-col">
                 <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="enemies">Enemigos</TabsTrigger>
-                    <TabsTrigger value="allies">Aliados</TabsTrigger>
+                    <TabsTrigger value="enemies" disabled={enemies.length === 0}>Enemigos</TabsTrigger>
+                    <TabsTrigger value="allies" disabled={allies.length === 0}>Aliados</TabsTrigger>
                 </TabsList>
                 <div className="flex-grow min-h-0 mt-1">
                     <ScrollArea className="h-full pr-2">
