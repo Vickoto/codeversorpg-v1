@@ -173,7 +173,10 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Reutilización (Cooldown):** Los Ultimates no usan Maná ni Energía, pero tendrán un tiempo de reutilización medido en turnos (ej. 3 o más).
 
 ### 5.5. Adquisición y Evolución de Habilidades
-- **Elección por Nivel:** En ciertos niveles clave (ej. cada 2 o 3 niveles), al personaje se le presentará una **elección entre dos o más habilidades nuevas**. Esta decisión es permanente para ese nivel.
+- **Elección por Nivel y la Regla de la Segunda Oportunidad:**
+    - En ciertos niveles de Job, al personaje se le presentará una elección estratégica entre dos habilidades (típicamente una activa y una pasiva).
+    - Al elegir una, la habilidad no seleccionada **no se pierde permanentemente**. En su lugar, queda disponible en el grimorio para ser desbloqueada más tarde.
+    - **Coste de Desbloqueo:** Para aprender esta habilidad "dejada atrás", el jugador deberá pagar un coste simbólico de **1 Punto de Job (PJ)**. Esto permite recuperar habilidades pasadas sin penalizar severamente la progresión actual, fomentando la experimentación.
 - **Regla de la Evolución:** En niveles superiores, los jugadores tendrán la oportunidad de aprender versiones evolucionadas y más potentes de sus habilidades anteriores (ej. `Bola de Fuego` -> `Meteoro de Fuego`). Estas habilidades evolucionadas pueden coexistir con las originales o reemplazarlas, dependiendo del diseño específico.
 - **Por Tutor:** Además de la elección por nivel, los jugadores podrán visitar a un **Tutor de Habilidades** para aprender habilidades adicionales a cambio de Mapples.
 - **Por Requisitos de Atributos:** Existirá un "pull" de habilidades generales que el jugador podrá desbloquear al alcanzar ciertos requisitos de nivel y de puntos de atributo.
