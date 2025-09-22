@@ -241,10 +241,6 @@ const SkillCard = ({ skill, personaje, equipmentBonuses, learnedInfo, isLearned,
     const calculatedDamage = isDamageSkill ? calculateSkillDamage(personaje, skill, learnedInfo) : null;
     const [pointsToUpgrade, setPointsToUpgrade] = useState(1);
 
-    const scalingTooltip = skill.escalaCon && skill.escalaCon.length > 0
-        ? `Escala con: ${skill.escalaCon.map(s => s.atributo).join(', ')}`
-        : 'No escala con atributos';
-
     return(
     <Dialog>
         <DialogTrigger asChild>
