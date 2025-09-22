@@ -1,2 +1,8 @@
-// Archivo purgado por orden del Arquitecto.
-// El Grimorio del Guerrero será forjado de nuevo cuando se solicite.
+/**
+ * @fileOverview Grimorio de Prueba del Guerrero.
+ */
+
+import type { Habilidad } from '@/lib/types';
+
+export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {};
+export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [];

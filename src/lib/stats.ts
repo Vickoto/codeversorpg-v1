@@ -1,22 +1,25 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
+ * ADVERTENCIA: Este archivo ahora lee desde los datos de prueba de habilidades.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
-import { ALL_NOVICE_SKILLS } from './data/skills/novice';
-import { ALL_WARRIOR_SKILLS } from './data/skills/warrior';
-import { ALL_MAGE_SKILLS } from './data/skills/mage';
-import { ALL_PRIEST_SKILLS } from './data/skills/priest';
-import { ALL_RANGER_SKILLS } from './data/skills/ranger';
-import { ALL_ASSASSIN_SKILLS } from './data/skills/assassin';
+// INICIO DE LA MODIFICACIÓN: Se cambia la fuente de datos a los archivos de prueba.
+import { ALL_NOVICE_SKILLS_TEST } from './data/test/skills/novice_skills';
+import { ALL_WARRIOR_SKILLS_TEST } from './data/test/skills/warrior_skills';
+import { ALL_MAGE_SKILLS_TEST } from './data/test/skills/mage_skills';
+import { ALL_PRIEST_SKILLS_TEST } from './data/test/skills/priest_skills';
+import { ALL_RANGER_SKILLS_TEST } from './data/test/skills/ranger_skills';
+import { ALL_ASSASSIN_SKILLS_TEST } from './data/test/skills/assassin_skills';
 
 const ALL_SKILLS_MAP: Record<string, Habilidad> = [
-    ...ALL_NOVICE_SKILLS, ...ALL_WARRIOR_SKILLS, ...ALL_MAGE_SKILLS, 
-    ...ALL_PRIEST_SKILLS, ...ALL_RANGER_SKILLS, ...ALL_ASSASSIN_SKILLS
+    ...ALL_NOVICE_SKILLS_TEST, ...ALL_WARRIOR_SKILLS_TEST, ...ALL_MAGE_SKILLS_TEST, 
+    ...ALL_PRIEST_SKILLS_TEST, ...ALL_RANGER_SKILLS_TEST, ...ALL_ASSASSIN_SKILLS_TEST
 ].reduce((acc, skill) => {
     acc[skill.id] = skill;
     return acc;
 }, {} as Record<string, Habilidad>);
+// FIN DE LA MODIFICACIÓN
 
 
 export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
