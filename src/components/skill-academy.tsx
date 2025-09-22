@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v8.0).
- * Se refactoriza para usar un mapa de grimorios en lugar de un switch,
- * solucionando definitivamente el error de `SKILL_CHOICES`.
+ * @fileOverview La Academia de Habilidades (v10.0).
+ * Se revierte la lógica a un 'switch' robusto y se consume directamente
+ * del índice de habilidades canónico para máxima estabilidad.
  */
 
 'use client';
@@ -21,7 +21,13 @@ import { calculateSkillDamage } from '@/lib/combat';
 import { Input } from './ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import { ALL_SKILLS_MAP, ALL_SKILLS, NOVICE_SKILL_CHOICES, WARRIOR_SKILL_CHOICES, MAGE_SKILL_CHOICES, PRIEST_SKILL_CHOICES, RANGER_SKILL_CHOICES, ASSASSIN_SKILL_CHOICES, ALL_NOVICE_SKILLS, ALL_WARRIOR_SKILLS, ALL_MAGE_SKILLS, ALL_PRIEST_SKILLS, ALL_RANGER_SKILLS, ALL_ASSASSIN_SKILLS } from '@/lib/data/skills';
+import { 
+    ALL_SKILLS_MAP,
+    NOVICE_SKILL_CHOICES, WARRIOR_SKILL_CHOICES, MAGE_SKILL_CHOICES, 
+    PRIEST_SKILL_CHOICES, RANGER_SKILL_CHOICES, ASSASSIN_SKILL_CHOICES,
+    ALL_NOVICE_SKILLS, ALL_WARRIOR_SKILLS, ALL_MAGE_SKILLS,
+    ALL_PRIEST_SKILLS, ALL_RANGER_SKILLS, ALL_ASSASSIN_SKILLS
+} from '@/lib/data/skills';
 
 
 const EquippedSkills = ({ personaje, onEquip, onUnequip }: { 
@@ -29,7 +35,7 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
     onEquip: (skill: HabilidadAprendida, slot: number) => void;
     onUnequip: (slot: number) => void;
 }) => {
-    const getSkillById = (id: string) => (ALL_SKILLS_MAP as any)[id];
+    const getSkillById = (id: string) => ALL_SKILLS_MAP[id];
 
     const slots = [
         { key: 0 }, { key: 1 }, { key: 2 },
@@ -113,24 +119,6 @@ const EquippedSkills = ({ personaje, onEquip, onUnequip }: {
     );
 };
 
-const CLASS_SKILL_CHOICES_MAP: Record<string, Record<number, Habilidad[]>> = {
-    'Novato': NOVICE_SKILL_CHOICES,
-    'Guerrero': WARRIOR_SKILL_CHOICES,
-    'Mago': MAGE_SKILL_CHOICES,
-    'Sacerdote': PRIEST_SKILL_CHOICES,
-    'Guardabosques': RANGER_SKILL_CHOICES,
-    'Asesino': ASSASSIN_SKILL_CHOICES,
-};
-
-const CLASS_SKILLS_MAP: Record<string, Habilidad[]> = {
-    'Novato': ALL_NOVICE_SKILLS,
-    'Guerrero': ALL_WARRIOR_SKILLS,
-    'Mago': ALL_MAGE_SKILLS,
-    'Sacerdote': ALL_PRIEST_SKILLS,
-    'Guardabosques': ALL_RANGER_SKILLS,
-    'Asesino': ALL_ASSASSIN_SKILLS,
-};
-
 const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrade, onForget }: { 
     personaje: Personaje;
     equipmentBonuses: EquipmentBonuses;
@@ -139,8 +127,40 @@ const Spellbook = ({ personaje, equipmentBonuses, onLearn, onUpgrade, onDowngrad
     onDowngrade: (skillId: string) => void;
     onForget: (skillId: string, choiceLevel: number) => void;
 }) => {
-    const SKILL_CHOICES = CLASS_SKILL_CHOICES_MAP[personaje.clase] || {};
-    const ALL_SKILLS_FOR_CLASS = CLASS_SKILLS_MAP[personaje.clase] || [];
+    let SKILL_CHOICES: Record<number, Habilidad[]> = {};
+    let ALL_SKILLS_FOR_CLASS: Habilidad[] = [];
+
+    switch(personaje.clase) {
+        case 'Novato':
+            SKILL_CHOICES = NOVICE_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_NOVICE_SKILLS;
+            break;
+        case 'Guerrero':
+            SKILL_CHOICES = WARRIOR_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_WARRIOR_SKILLS;
+            break;
+        case 'Mago':
+            SKILL_CHOICES = MAGE_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_MAGE_SKILLS;
+            break;
+        case 'Sacerdote':
+            SKILL_CHOICES = PRIEST_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_PRIEST_SKILLS;
+            break;
+        case 'Guardabosques':
+            SKILL_CHOICES = RANGER_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_RANGER_SKILLS;
+            break;
+        case 'Asesino':
+            SKILL_CHOICES = ASSASSIN_SKILL_CHOICES;
+            ALL_SKILLS_FOR_CLASS = ALL_ASSASSIN_SKILLS;
+            break;
+        default:
+            SKILL_CHOICES = {};
+            ALL_SKILLS_FOR_CLASS = [];
+            break;
+    }
+
 
     const learnedSkillIds = new Set((personaje.habilidadesAprendidas || []).map(h => h.habilidadId));
 
