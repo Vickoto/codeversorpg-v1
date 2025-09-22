@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v46.0 - El Oráculo de Poder).
- * Se implementa la UI para visualizar el poder de una habilidad en cada nivel.
+ * @fileOverview El Crisol de Pruebas (v48.0 - El Oráculo de Claridad).
+ * Se implementa la distinción entre Poder Base y Poder Actual en las habilidades.
  */
 'use client';
 
@@ -279,19 +279,28 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                 }
                                                 
                                                 const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
+                                                const {min: finalMin, max: finalMax} = calculateSkillDamage(personaje, skill, learnedSkill, totalAttributes);
+                                                const finalDamageString = `${finalMin}${finalMax > finalMin ? `-${finalMax}` : ''}`;
                                                 
                                                 return (
                                                     <div className="space-y-2">
+                                                        {skill.tipo !== 'Pasiva' && (
+                                                            <div className="text-center p-2 bg-primary/10 rounded-md">
+                                                                <p className="text-sm font-bold text-primary">Poder Actual</p>
+                                                                <p className="text-2xl font-black text-white">{finalDamageString}</p>
+                                                            </div>
+                                                        )}
+
                                                         {Array.from({ length: maxLevel }, (_, i) => i + 1).map(lvl => {
                                                             const isCurrentLevel = learnedSkill.nivelMaestria === lvl;
                                                             let displayValue: string;
+                                                            const rawValue = skill.maestria.efectosPorNivel.valor[lvl-1];
+
                                                             if (skill.tipo === 'Pasiva' && skill.escalaCon && skill.escalaCon.length > 0) {
-                                                                const bonusValue = skill.maestria.efectosPorNivel.valor[lvl - 1];
                                                                 const attrName = skill.escalaCon[0].atributo;
-                                                                displayValue = `+${bonusValue} ${attrName}`;
+                                                                displayValue = `+${rawValue} ${attrName}`;
                                                             } else {
-                                                                const { min, max } = calculateSkillDamage(personaje, skill, { ...learnedSkill, nivelMaestria: lvl }, totalAttributes);
-                                                                displayValue = `${min}${max > min ? `-${max}` : ''}`;
+                                                                displayValue = `${rawValue}`;
                                                             }
                                                             const costToUpgrade = skill.maestria.costeMejora[lvl - 1];
 
@@ -299,7 +308,8 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                                 <div key={lvl} className={`flex justify-between items-center p-1 px-2 rounded ${isCurrentLevel ? 'bg-primary/20 border border-primary' : ''}`}>
                                                                     <span className={`font-semibold text-sm ${isCurrentLevel ? 'text-primary' : ''}`}>Nivel {lvl}</span>
                                                                     <span className='text-sm font-mono text-right'>
-                                                                        Poder: {displayValue} <br/>
+                                                                         {skill.tipo === 'Pasiva' ? displayValue : `Poder Base: ${displayValue}`}
+                                                                        <br/>
                                                                         <span className='text-xs text-muted-foreground'>Coste: {costToUpgrade || 0} PJ</span>
                                                                     </span>
                                                                 </div>
