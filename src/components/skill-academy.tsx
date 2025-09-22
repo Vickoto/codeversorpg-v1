@@ -217,8 +217,8 @@ const SkillCardDialogContent = ({ skill, personaje, equipmentBonuses, learnedInf
     learnedInfo?: HabilidadAprendida;
     isLearned: boolean;
 }) => {
-    const isDamageSkill = skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico';
-    const calculatedDamage = isDamageSkill ? calculateSkillDamage(personaje, skill, learnedInfo) : null;
+    const isDamageSkill = skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico' || skill.tipo === 'Curación';
+    const calculatedDamage = isLearned && isDamageSkill ? calculateSkillDamage(personaje, skill, learnedInfo) : null;
     
     return (
         <div className="space-y-4">
@@ -237,7 +237,7 @@ const SkillCardDialogContent = ({ skill, personaje, equipmentBonuses, learnedInf
                     )}
                      {isDamageSkill && calculatedDamage && (
                          <div className="text-center space-y-1 p-4 bg-secondary/30 rounded-md">
-                            <p className="text-sm text-muted-foreground">Daño Calculado (con stats actuales)</p>
+                            <p className="text-sm text-muted-foreground">Poder Calculado (con stats actuales)</p>
                             <p className="text-2xl font-bold text-glow-primary">{calculatedDamage.min} - {calculatedDamage.max}</p>
                          </div>
                     )}
