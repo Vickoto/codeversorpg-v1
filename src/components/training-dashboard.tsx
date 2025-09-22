@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v19.0).
- * Se implementa la lógica de uso de objetos en combate.
+ * @fileOverview El Crisol de Pruebas (v20.0).
+ * Se refactoriza el estado de batalla para que sea aislado, permitiendo que la curación funcione.
  */
 'use client';
 
@@ -263,8 +263,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const [isLoading, setIsLoading] = useState(true);
 
     const [enemy, setEnemy] = useState<Enemy | null>(null);
+    const [playerInBattle, setPlayerInBattle] = useState<Personaje | null>(null);
+    const [enemyInBattle, setEnemyInBattle] = useState<Enemy | null>(null);
     const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
-    const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
 
     const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
         if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos };
@@ -592,7 +593,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             notify({ variant: 'destructive', title: 'Faltan Combatientes', description: 'Asegúrate de que tanto el héroe como el adversario estén listos.' });
             return;
         }
-        setBattleLog([{ id: crypto.randomUUID(), message: `¡${enemy.name} aparece!` }]);
+        setPlayerInBattle(JSON.parse(JSON.stringify(personajeConStats)));
+        setEnemyInBattle(JSON.parse(JSON.stringify({ ...enemy, hp: enemy.maxHp })));
         setIsBattleArenaOpen(true);
     };
 
@@ -602,29 +604,28 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     }
 
     const handleSkillExecution = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
-        if (!personajeConStats) return;
+        if (!playerInBattle) return;
 
         const skill = ALL_SKILLS_MAP[skillId];
-        const learnedSkill = personajeConStats.habilidadesAprendidas.find(hs => hs.habilidadId === skillId);
+        const learnedSkill = playerInBattle.habilidadesAprendidas.find(hs => hs.habilidadId === skillId);
         if (!skill) return;
         
         targets.forEach(target => {
-            const { min, max } = calculateSkillDamage(personajeConStats, skill, learnedSkill);
+            const { min, max } = calculateSkillDamage(playerInBattle, skill, learnedSkill);
             const value = Math.floor(Math.random() * (max - min + 1)) + min;
             const targetName = 'userId' in target ? target.nombre : target.name;
 
             if(skill.tipo.includes('Daño')) {
                 if('userId' in target) {
-                    // Daño al jugador/aliados
-                    updatePersonajeState(p => ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpActual - value }}));
+                    setPlayerInBattle(p => p ? { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpActual - value } } : p);
                 } else {
-                    // Daño al enemigo
-                    setEnemy(e => e && e.id === target.id ? {...e, hp: e.hp - value} : e);
+                    setEnemyInBattle(e => e && e.id === target.id ? {...e, hp: e.hp - value} : e);
                 }
                 notify({ title: '¡Impacto!', description: `${skill.nombre} inflige ${value} de daño a ${targetName}.` });
             } else if (skill.tipo === 'Curación') {
                 if('userId' in target) {
-                    updatePersonajeState(p => {
+                     setPlayerInBattle(p => {
+                         if (!p) return null;
                         const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + value);
                         return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
                     });
@@ -633,46 +634,50 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             }
         });
         
-    }, [personajeConStats, notify, updatePersonajeState]);
+    }, [playerInBattle, notify]);
 
     const handleItemExecution = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
-        if (!personajeConStats) return;
-
-        const itemToUse = personajeConStats.inventario.consumibles.find(i => i.id === itemId);
-        if (!itemToUse || itemToUse.cantidad <= 0) return;
-
-        let effectApplied = false;
-
+        if (!playerInBattle) return;
+    
+        const itemToUse = playerInBattle.inventario.consumibles.find(i => i.id === itemId);
+        if (!itemToUse || itemToUse.cantidad <= 0) {
+            notify({ variant: 'destructive', title: 'Sin objetos', description: 'No tienes más de este objeto.' });
+            return;
+        }
+    
+        let effectAppliedOnSomeone = false;
+    
         targets.forEach(target => {
             if (itemToUse.efecto?.tipo === 'curacion' && 'userId' in target) {
                 const healAmount = itemToUse.efecto.valor;
                 
-                // La lógica ahora se aplica al 'target'
-                if (target.userId === personajeConStats.userId) {
-                    updatePersonajeState(p => {
-                        const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + healAmount);
-                        if (newHp > p.statsDerivadas.hpActual) {
-                           effectApplied = true;
-                           notify({ title: '¡Poción Usada!', description: `${target.nombre} recupera ${healAmount} HP.` });
-                        }
-                        return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
-                    });
+                if (target.userId === playerInBattle.userId) {
+                    if (playerInBattle.statsDerivadas.hpActual < playerInBattle.statsDerivadas.hpMax) {
+                        setPlayerInBattle(p => {
+                            if (!p) return null;
+                            const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + healAmount);
+                            notify({ title: '¡Poción Usada!', description: `${p.nombre} recupera ${healAmount} HP.` });
+                            effectAppliedOnSomeone = true;
+                            return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
+                        });
+                    }
                 }
-                // Aquí iría la lógica para curar a otros aliados si existieran en el array `targets`
+                // Aquí iría la lógica para otros aliados
             }
         });
-        
-        if(effectApplied) {
-            updatePersonajeState(p => {
+    
+        if (effectAppliedOnSomeone) {
+            setPlayerInBattle(p => {
+                if (!p) return null;
                 const newConsumables = p.inventario.consumibles.map(i => 
                     i.id === itemId ? { ...i, cantidad: i.cantidad - 1 } : i
                 ).filter(i => i.cantidad > 0);
-                return { ...p, inventario: { ...p.inventario, consumibles: newConsumables }};
+                return { ...p, inventario: { ...p.inventario, consumibles: newConsumables } };
             });
         } else {
-             notify({ variant: 'destructive', title: 'Sin efecto', description: 'El objetivo ya tiene la salud al máximo.' });
+            notify({ variant: 'destructive', title: 'Sin efecto', description: 'El objetivo ya tiene la salud al máximo.' });
         }
-    }, [personajeConStats, notify, updatePersonajeState]);
+    }, [playerInBattle, notify]);
 
 
     if (isLoading || !personajeConStats) {
@@ -684,8 +689,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             <BattleArena 
                 isOpen={isBattleArenaOpen}
                 onOpenChange={setIsBattleArenaOpen}
-                personaje={personajeConStats}
-                enemy={enemy}
+                personaje={playerInBattle}
+                enemy={enemyInBattle}
                 onSkillExecute={handleSkillExecution}
                 onItemExecute={handleItemExecution}
                 onFlee={handleFleeBattle}

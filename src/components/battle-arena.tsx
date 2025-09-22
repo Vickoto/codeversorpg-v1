@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Arena de Batalla (v15.0).
- * Lógica de uso de objetos reforjada para obedecer la selección de objetivo.
+ * @fileOverview La Arena de Batalla (v16.0).
+ * Reforjado para recibir el estado de batalla aislado (`playerInBattle`, `enemyInBattle`).
  */
 'use client';
 
@@ -67,10 +67,9 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     
     const handleItemSelect = (item: InventoryItem) => {
         setSelectedItemId(item.id);
-        // Si el item tiene un objetivo definido ('Aliado', 'Enemigo'), SIEMPRE vamos a la pantalla de selección.
         if (item.objetivo) {
             setView('targeting');
-        } else { // Si no tiene objetivo, se asume que es para 'Propio' y se ejecuta inmediatamente.
+        } else { 
             onItemExecute(item.id, allies);
             setView('main');
             setSelectedItemId(null);
