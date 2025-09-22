@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v45.0 - La Interfaz de Maestría).
- * Se implementa la UI para mejorar y degradar habilidades.
+ * @fileOverview El Crisol de Pruebas (v46.0 - El Oráculo de Poder).
+ * Se implementa la UI para visualizar el poder de una habilidad en cada nivel.
  */
 'use client';
 
@@ -279,22 +279,35 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                 }
                                                 
                                                 const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
-                                                const costToUpgrade = learnedSkill.nivelMaestria < maxLevel ? skill.maestria.costeMejora[learnedSkill.nivelMaestria - 1] : Infinity;
                                                 
                                                 return (
-                                                     <div className="space-y-2">
-                                                        <div className="flex items-center justify-center gap-2">
+                                                    <div className="space-y-2">
+                                                        {Array.from({ length: maxLevel }, (_, i) => i + 1).map(lvl => {
+                                                            const isCurrentLevel = learnedSkill.nivelMaestria === lvl;
+                                                            const { min, max } = calculateSkillDamage(personaje, skill, { ...learnedSkill, nivelMaestria: lvl }, totalAttributes);
+                                                            const costToUpgrade = skill.maestria.costeMejora[lvl - 1];
+
+                                                            return (
+                                                                <div key={lvl} className={`flex justify-between items-center p-1 px-2 rounded ${isCurrentLevel ? 'bg-primary/20 border border-primary' : ''}`}>
+                                                                    <span className={`font-semibold text-sm ${isCurrentLevel ? 'text-primary' : ''}`}>Nivel {lvl}</span>
+                                                                    <span className='text-sm font-mono text-right'>
+                                                                        Poder: {min}{max > min ? `-${max}` : ''} <br/>
+                                                                        <span className='text-xs text-muted-foreground'>Coste: {costToUpgrade || 0} PJ</span>
+                                                                    </span>
+                                                                </div>
+                                                            )
+                                                        })}
+                                                         <div className="flex items-center justify-center gap-2 pt-2">
                                                             <Button size="icon" variant="outline" className='h-8 w-8' onClick={() => onDowngradeSkill(skill.id)} disabled={learnedSkill.nivelMaestria <= 1}>
                                                                 <Minus className='h-4 w-4' />
                                                             </Button>
                                                             <div className="text-center font-bold">
-                                                                Nivel {learnedSkill.nivelMaestria} / {maxLevel}
+                                                                Maestría {learnedSkill.nivelMaestria} / {maxLevel}
                                                             </div>
-                                                            <Button size="icon" className='h-8 w-8' onClick={() => onUpgradeSkill(skill.id, 1)} disabled={personaje.job.puntosJob < costToUpgrade || learnedSkill.nivelMaestria >= maxLevel}>
+                                                            <Button size="icon" className='h-8 w-8' onClick={() => onUpgradeSkill(skill.id, 1)} disabled={personaje.job.puntosJob < (skill.maestria.costeMejora[learnedSkill.nivelMaestria - 1] || Infinity) || learnedSkill.nivelMaestria >= maxLevel}>
                                                                 <Plus className='h-4 w-4'/>
                                                             </Button>
                                                         </div>
-                                                        <p className='text-xs text-center text-muted-foreground'>Coste de mejora: {costToUpgrade !== Infinity ? `${costToUpgrade} PJ` : 'MAX'}</p>
                                                     </div>
                                                 );
                                             };
