@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Panel de Selección de Objetivos (v3.0).
- * Ahora está diseñado para ocupar el espacio restante dentro de la consola expandida.
+ * @fileOverview El Panel de Selección de Objetivos (v4.0).
+ * Se aumenta la opacidad del fondo para mejorar la legibilidad.
  */
 'use client';
 
@@ -39,7 +39,7 @@ const TargetListItem = ({ combatant, onSelect }: { combatant: Personaje | Enemy,
 
 export function TargetSelection({ allies, enemies, onSelect, onCancel }: TargetSelectionProps) {
     return (
-        <div className="flex-grow bg-black/30 rounded-md p-2 relative">
+        <div className="flex-grow bg-black/50 rounded-md p-2 relative">
             <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-6 w-6 z-10" onClick={onCancel}>
                 <X className="h-4 w-4" />
             </Button>
