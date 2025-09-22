@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v57.0 - La Ley Universal de los Ultimates).
- * Se extiende la lógica de costes de PJ para Ultimates a todas las clases.
+ * @fileOverview El Crisol de Pruebas (v59.0 - El Espejo de Recursos Vivos).
+ * Se implementan las barras de recursos contextuales e interactivas en el Espejo del Alma.
  */
 'use client';
 
@@ -48,6 +48,7 @@ import { Input } from './ui/input';
 import { SavedBuildsViewer } from './class-builder';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { Progress } from './ui/progress';
 
 
 const SOULS: Record<string, Partial<Personaje>> = {
@@ -98,6 +99,10 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
 
     const isMagicClass = ['Mago', 'Sacerdote'].includes(personaje.clase);
     const isPhysicalClass = ['Guerrero', 'Guardabosques', 'Asesino'].includes(personaje.clase);
+    
+    const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
+    const manaPercentage = (personaje.statsDerivadas.manaMax > 0) ? (personaje.statsDerivadas.manaActual / personaje.statsDerivadas.manaMax) * 100 : 0;
+    const energyPercentage = (personaje.statsDerivadas.energiaMax > 0) ? (personaje.statsDerivadas.energiaActual / personaje.statsDerivadas.energiaMax) * 100 : 0;
 
 
     return (
@@ -105,26 +110,59 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><BarChart3 />Espejo del Alma</CardTitle>
                 <CardDescription>El poder real de tu Maniquí, calculado con equipo y pasivas.</CardDescription>
-                <div className="flex gap-4 pt-2">
-                    <div className="flex items-center gap-2 text-red-400">
-                        <HeartPulse className="size-5" />
-                        <span className="font-bold text-lg">{personaje.statsDerivadas.hpMax}</span>
-                        <span className="text-xs">HP Max</span>
-                    </div>
-                    {isMagicClass && (
-                         <div className="flex items-center gap-2 text-blue-400">
-                            <Sparkles className="size-5" />
-                            <span className="font-bold text-lg">{personaje.statsDerivadas.manaMax}</span>
-                            <span className="text-xs">Maná Max</span>
+                <div className="space-y-3 pt-2">
+                     <TooltipProvider>
+                        <div className="grid gap-2">
+                            <div className="flex items-center gap-2">
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <div className='text-red-400'><HeartPulse className="size-6"/></div>
+                                    </TooltipTrigger>
+                                    <TooltipContent><p>HP: {Math.round(hpPercentage)}%</p></TooltipContent>
+                                </Tooltip>
+                                <div className="relative w-full">
+                                    <Progress value={hpPercentage} className="h-6 [&>div]:bg-red-600" />
+                                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white mix-blend-exclusion">
+                                        {personaje.statsDerivadas.hpActual} / {personaje.statsDerivadas.hpMax}
+                                    </span>
+                                </div>
+                            </div>
+                           
+                            {isMagicClass && (
+                                <div className="flex items-center gap-2">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <div className='text-blue-400'><Sparkles className="size-6"/></div>
+                                        </TooltipTrigger>
+                                        <TooltipContent><p>Maná: {Math.round(manaPercentage)}%</p></TooltipContent>
+                                    </Tooltip>
+                                    <div className="relative w-full">
+                                        <Progress value={manaPercentage} className="h-6 [&>div]:bg-blue-600" />
+                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white mix-blend-exclusion">
+                                            {personaje.statsDerivadas.manaActual} / {personaje.statsDerivadas.manaMax}
+                                        </span>
+                                    </div>
+                                </div>
+                            )}
+
+                             {isPhysicalClass && (
+                                <div className="flex items-center gap-2">
+                                     <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <div className='text-yellow-400'><Hammer className="size-6"/></div>
+                                        </TooltipTrigger>
+                                        <TooltipContent><p>Energía: {Math.round(energyPercentage)}%</p></TooltipContent>
+                                    </Tooltip>
+                                    <div className="relative w-full">
+                                        <Progress value={energyPercentage} className="h-6 [&>div]:bg-yellow-500" />
+                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white mix-blend-exclusion">
+                                            {personaje.statsDerivadas.energiaActual} / {personaje.statsDerivadas.energiaMax}
+                                        </span>
+                                    </div>
+                                </div>
+                            )}
                         </div>
-                    )}
-                    {isPhysicalClass && (
-                         <div className="flex items-center gap-2 text-yellow-400">
-                            <Hammer className="size-5" />
-                            <span className="font-bold text-lg">{personaje.statsDerivadas.energiaMax}</span>
-                            <span className="text-xs">Energía Max</span>
-                        </div>
-                    )}
+                     </TooltipProvider>
                 </div>
             </CardHeader>
             <CardContent className='flex-grow min-h-0'>
