@@ -1,10 +1,10 @@
 /**
- * @fileOverview La Arena de Batalla (v10.0).
- * Re-forjada para hacer la consola de control móvil y para corregir la lógica de selección de objetivos de curación.
+ * @fileOverview La Arena de Batalla (v11.0).
+ * Re-forjada con lógica de selección de objetivos para aliados y una consola de control móvil y redimensionable.
  */
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { Personaje, Enemy, Habilidad, HabilidadAprendida } from '@/lib/types';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
@@ -58,8 +58,11 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
              onSkillExecute(skillId, allies.filter(a => a.userId === personaje?.userId));
              setView('main');
              setSelectedSkillId(null);
-        } else {
+        } else if (skill.objetivo === 'Enemigo' || skill.objetivo === 'Aliado') {
             setView('targeting');
+        } else {
+            setView('main'); // Failsafe
+            setSelectedSkillId(null);
         }
     };
     

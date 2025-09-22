@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Panel de Controles de Batalla (v4.0).
- * Re-forjado para tener un menú principal y un submenú de habilidades.
+ * @fileOverview El Panel de Controles de Batalla (v5.0).
+ * Re-forjado para que los botones se reorganicen en espacios pequeños.
  */
 'use client';
 
@@ -32,7 +32,7 @@ export function BattleControls({ personaje, onSkillSelect, onFlee, onShowSkills,
                  <Button variant="ghost" size="icon" className="absolute top-1 right-1 h-6 w-6 z-10" onClick={onBackToMain}>
                     <X className="h-4 w-4" />
                 </Button>
-                <div className='grid grid-cols-2 md:grid-cols-3 gap-2'>
+                <div className='flex flex-wrap gap-2'>
                     {personaje?.habilidadesEquipadas.map((learnedSkill, index) => {
                         if (!learnedSkill) return null;
 
@@ -40,7 +40,7 @@ export function BattleControls({ personaje, onSkillSelect, onFlee, onShowSkills,
                         if (!skillInfo) return null;
 
                         return (
-                            <Button key={skillInfo.id} className="w-full justify-start" variant="ghost" onClick={() => onSkillSelect(skillInfo.id)}>
+                            <Button key={skillInfo.id} className="w-auto justify-start" variant="ghost" onClick={() => onSkillSelect(skillInfo.id)}>
                                 <Zap className="mr-2" /> {skillInfo.nombre}
                             </Button>
                         )
@@ -51,7 +51,7 @@ export function BattleControls({ personaje, onSkillSelect, onFlee, onShowSkills,
     }
 
     return (
-        <div className='w-48 space-y-1 shrink-0'>
+        <div className='w-48 space-y-1 shrink-0 flex flex-col flex-wrap'>
              <Button className="w-full justify-start" variant="ghost" onClick={() => onSkillSelect('skill-novice-first-steps')}>
                 <Swords className="mr-2" /> Ataque Básico
             </Button>
