@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v32.0 - Aislamiento Absoluto).
- * El dashboard ahora importa y provee el mapa de habilidades de prueba
- * a los motores de lógica, completando el desacoplamiento.
+ * @fileOverview El Crisol de Pruebas (v33.0 - Restauración Visual).
+ * Se restauran los iconos de atributos en el panel de análisis.
  */
 'use client';
 
@@ -101,7 +100,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
     return (
         <Card className='bg-secondary/30 h-full flex flex-col'>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><BarChart3 />Estadísticas Derivadas</CardTitle>
+                <CardTitle className="flex items-center gap-2"><BarChart3 />Espejo del Alma</CardTitle>
                 <CardDescription>El poder real de tu Maniquí, calculado con equipo y pasivas.</CardDescription>
             </CardHeader>
             <CardContent className='flex-grow min-h-0'>
