@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v21.0).
- * La lógica de uso de objetos es finalmente corregida para respetar la selección del objetivo antes de validar la curación.
+ * @fileOverview El Crisol de Pruebas (v22.0).
+ * Se unifica la lógica de batalla para usar un solo estado de personaje y enemigo,
+ * y se pasa la gestión del layout a la BattleArena. Se corrige la lógica de curación de objetos.
  */
 'use client';
 
@@ -16,7 +17,7 @@ import { AttributeManager } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { BattleArena } from '@/components/battle-arena';
-import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { LayoutState } from '@/components/battle-simulation/battle-scene';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -46,6 +47,7 @@ import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
 import { Input } from './ui/input';
 import { SavedBuildsViewer } from './class-builder';
+import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 
 const SOULS: Record<string, Partial<Personaje>> = {
@@ -263,9 +265,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const [isLoading, setIsLoading] = useState(true);
 
     const [enemy, setEnemy] = useState<Enemy | null>(null);
-    const [playerInBattle, setPlayerInBattle] = useState<Personaje | null>(null);
-    const [enemyInBattle, setEnemyInBattle] = useState<Enemy | null>(null);
     const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
+    const [battleLayouts, setBattleLayouts] = useState<Record<string, LayoutState>>({});
+
 
     const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
         if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos };
@@ -286,17 +288,20 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         if (typeof window === 'undefined' || !user) return;
         try {
             const savedState = sessionStorage.getItem('trainingMannequin');
-            if (savedState) {
-                setPersonaje(JSON.parse(savedState));
-            } else {
+            const savedLayouts = sessionStorage.getItem('trainingLayouts');
+            if (savedState) setPersonaje(JSON.parse(savedState));
+            else {
                 const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
                 const soul = NOVICE_SOUL;
                 const possessedMannequin = { ...mannequin, ...soul, inventario: INVENTARIO_PRUEBA_INICIAL };
                 setPersonaje(possessedMannequin);
             }
+            if (savedLayouts) setBattleLayouts(JSON.parse(savedLayouts));
+
         } catch (error) {
             console.error("Error al inicializar el maniquí:", error);
             sessionStorage.removeItem('trainingMannequin');
+            sessionStorage.removeItem('trainingLayouts');
         } finally {
             setIsLoading(false);
         }
@@ -314,6 +319,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
              }
         }
     }, [personajeConStats, isLoading]);
+
+    useEffect(() => {
+        if (Object.keys(battleLayouts).length > 0 && !isLoading) {
+            sessionStorage.setItem('trainingLayouts', JSON.stringify(battleLayouts));
+        }
+    }, [battleLayouts, isLoading]);
     
     const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
         setPersonaje(prev => {
@@ -561,11 +572,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleEquipSkill = useCallback((skill: HabilidadAprendida, slot: number) => {
         updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
-            // Desequipar la habilidad de cualquier otro slot si ya estaba equipada
             p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((s: HabilidadAprendida | null) => s?.habilidadId === skill.habilidadId ? null : s);
-            // Equipar en el nuevo slot
             p_copy.habilidadesEquipadas[slot] = skill;
-
             notify({ title: "Habilidad Equipada", description: `${ALL_SKILLS_MAP[skill.habilidadId]?.nombre} equipada.` });
             return p_copy;
         });
@@ -593,8 +601,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             notify({ variant: 'destructive', title: 'Faltan Combatientes', description: 'Asegúrate de que tanto el héroe como el adversario estén listos.' });
             return;
         }
-        setPlayerInBattle(JSON.parse(JSON.stringify(personajeConStats)));
-        setEnemyInBattle(JSON.parse(JSON.stringify({ ...enemy, hp: enemy.maxHp })));
         setIsBattleArenaOpen(true);
     };
 
@@ -604,28 +610,27 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     }
 
     const handleSkillExecution = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
-        if (!playerInBattle) return;
+        if (!personajeConStats) return;
 
         const skill = ALL_SKILLS_MAP[skillId];
-        const learnedSkill = playerInBattle.habilidadesAprendidas.find(hs => hs.habilidadId === skillId);
+        const learnedSkill = personajeConStats.habilidadesAprendidas.find(hs => hs.habilidadId === skillId);
         if (!skill) return;
         
         targets.forEach(target => {
-            const { min, max } = calculateSkillDamage(playerInBattle, skill, learnedSkill);
+            const { min, max } = calculateSkillDamage(personajeConStats, skill, learnedSkill);
             const value = Math.floor(Math.random() * (max - min + 1)) + min;
             const targetName = 'userId' in target ? target.nombre : target.name;
 
             if(skill.tipo.includes('Daño')) {
                 if('userId' in target) {
-                    setPlayerInBattle(p => p ? { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpActual - value } } : p);
+                    updatePersonajeState(p => ({ ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: p.statsDerivadas.hpActual - value } }));
                 } else {
-                    setEnemyInBattle(e => e && e.id === target.id ? {...e, hp: e.hp - value} : e);
+                    setEnemy(e => e && e.id === target.id ? {...e, hp: e.hp - value} : e);
                 }
                 notify({ title: '¡Impacto!', description: `${skill.nombre} inflige ${value} de daño a ${targetName}.` });
             } else if (skill.tipo === 'Curación') {
                 if('userId' in target) {
-                     setPlayerInBattle(p => {
-                         if (!p) return null;
+                     updatePersonajeState(p => {
                         const newHp = Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + value);
                         return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
                     });
@@ -634,38 +639,41 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             }
         });
         
-    }, [playerInBattle, notify]);
+    }, [personajeConStats, notify, updatePersonajeState]);
 
-    const handleItemExecution = useCallback((itemId: string) => {
-        setPlayerInBattle(p => {
-            if (!p) return null;
-
+    const handleItemExecution = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
+        updatePersonajeState(p => {
+            const target = targets[0]; // Simplificado a un solo objetivo por ahora
+            if (!p || !target) return p;
+    
             const itemToUse = p.inventario.consumibles.find(i => i.id === itemId);
             if (!itemToUse || itemToUse.cantidad <= 0) {
                 notify({ variant: 'destructive', title: 'Sin objetos', description: 'No tienes más de este objeto.' });
                 return p;
             }
-
-            if (p.statsDerivadas.hpActual >= p.statsDerivadas.hpMax) {
-                notify({ variant: 'destructive', title: 'Salud al Máximo', description: 'No puedes usar esta poción ahora.' });
-                return p;
-            }
             
+            if ('userId' in target) {
+                 if (target.statsDerivadas.hpActual >= target.statsDerivadas.hpMax) {
+                    notify({ variant: 'destructive', title: 'Salud al Máximo', description: `${target.nombre} ya tiene la salud al máximo.` });
+                    return p;
+                }
+            }
+    
             let p_copy = JSON.parse(JSON.stringify(p));
-
+            const playerInCopy = p_copy as Personaje;
+    
             if (itemToUse.efecto?.tipo === 'curacion') {
                 const healAmount = itemToUse.efecto.valor;
-                p_copy.statsDerivadas.hpActual = Math.min(p_copy.statsDerivadas.hpMax, p_copy.statsDerivadas.hpActual + healAmount);
-                notify({ title: '¡Poción Usada!', description: `${p_copy.nombre} recupera ${healAmount} HP.` });
-
-                const existing = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === itemId);
+                playerInCopy.statsDerivadas.hpActual = Math.min(playerInCopy.statsDerivadas.hpMax, playerInCopy.statsDerivadas.hpActual + healAmount);
+                notify({ title: '¡Poción Usada!', description: `${playerInCopy.nombre} recupera ${healAmount} HP.` });
+    
+                const existing = playerInCopy.inventario.consumibles.find((i: InventoryItem) => i.id === itemId);
                 if (existing) existing.cantidad -= 1;
-                p_copy.inventario.consumibles = p_copy.inventario.consumibles.filter((i: InventoryItem) => i.cantidad > 0);
+                playerInCopy.inventario.consumibles = playerInCopy.inventario.consumibles.filter((i: InventoryItem) => i.cantidad > 0);
             }
-
             return p_copy;
         });
-    }, [notify]);
+    }, [notify, updatePersonajeState]);
 
 
     if (isLoading || !personajeConStats) {
@@ -677,11 +685,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             <BattleArena 
                 isOpen={isBattleArenaOpen}
                 onOpenChange={setIsBattleArenaOpen}
-                personaje={playerInBattle}
-                enemy={enemyInBattle}
+                personaje={personajeConStats}
+                enemy={enemy}
                 onSkillExecute={handleSkillExecution}
-                onItemExecute={(itemId) => handleItemExecution(itemId)}
+                onItemExecute={handleItemExecution}
                 onFlee={handleFleeBattle}
+                layouts={battleLayouts}
+                setLayouts={setBattleLayouts}
             />
 
             <div className="flex justify-between items-center">

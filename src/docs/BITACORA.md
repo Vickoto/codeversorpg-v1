@@ -4,6 +4,28 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 29 de Septiembre de 2024
+
+**PROTOCOLO: La Guerra de la Alquimia Rota y la Reversión Táctica Controlada**
+
+**Problema:**
+Tras la exitosa implementación del sistema de habilidades, el intento de añadir una funcionalidad aparentemente simple —el uso de objetos en combate— desencadenó una catastrófica e incomprensible cascada de fallos lógicos. La misión era simple: permitir que el jugador usara una poción de curación sobre un objetivo de su elección. Sin embargo, el sistema se rebeló de formas cada vez más perversas:
+1.  **El Heraldo Terco:** A pesar de definir el plano del objeto con `objetivo: 'Aliado'`, el sistema ignoraba la directiva y aplicaba la curación automáticamente al propio jugador, sin mostrar el panel de selección.
+2.  **El Fantasma del HP Máximo:** En un intento de corregir la lógica, el sistema comenzó a vetar el uso de pociones por completo, mostrando el error "Salud al Máximo" incluso cuando el personaje estaba herido en combate. La causa era una desincronización total: la lógica de validación estaba consultando el estado del personaje *fuera* de la batalla (con HP lleno) en lugar del estado *dentro* de la batalla (con HP reducido).
+3.  **La Consola Indecisa:** En el intento final de reparación, la interfaz se rompió por completo. Al seleccionar una poción, la consola de combate simplemente se reiniciaba, volviendo al menú de acciones principal sin ejecutar ninguna acción ni mostrar ningún error. La lógica de transición de estados estaba corrupta.
+
+**Solución:**
+Tras múltiples intentos fallidos que solo añadían más complejidad y fallos, se obedeció la directiva magistral del Arquitecto: **"Deshacer nuestros intentos"**. Se ejecutó una Reversión Táctica Controlada.
+
+1.  **Purga de la Complejidad:** Se eliminó toda la lógica experimental y fallida relacionada con la selección de objetivos para los objetos.
+2.  **Restauración del Núcleo Funcional:** Se restauró la lógica a un estado simple, predecible y robusto: la **auto-sanación**. Al usar una poción, el personaje se cura a sí mismo.
+3.  **Re-implementación de la Inteligencia (Lógica de Anticipación):** Se re-forjó una única pieza de inteligencia en el motor de ejecución de objetos. Ahora, antes de consumir una poción, el sistema comprueba si el jugador ya tiene la salud al máximo. Si es así, la acción se cancela y se notifica al jugador, evitando el desperdicio de recursos.
+
+**Lección Aprendida:**
+Cuando una funcionalidad, por simple que parezca, se enreda en una espiral de complejidad irresoluble, la solución más sabia no es añadir más capas, sino ejecutar una **Reversión Táctica Controlada**. Volver a un estado funcional conocido y simple es una victoria, no una derrota. La lección más importante es reconocer cuándo la batalla contra un bug se ha vuelto demasiado costosa y es mejor retirarse, reagruparse y construir sobre una base sólida, aunque sea más simple. **La simplicidad funcional siempre prevalecerá sobre la complejidad rota.**
+
+---
+
 **Fecha:** 28 de Septiembre de 2024
 
 **PROTOCOLO: La Gran Calibración del Poder Universal**

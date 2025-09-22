@@ -1,7 +1,6 @@
 /**
- * @fileOverview La Arena de Batalla (v26.0).
- * Introduce el estado para las posiciones y tamaños de los elementos del lienzo,
- * permitiendo una manipulación y reseteo centralizados.
+ * @fileOverview La Arena de Batalla (v27.0).
+ * El estado del layout ahora se gestiona aquí, en el orquestador principal de la arena.
  */
 'use client';
 
@@ -12,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { DoorOpen, Lock, Unlock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { TargetSelection } from './battle-simulation/target-selection';
-import { BattleScene } from './battle-simulation/battle-scene';
+import { BattleScene, LayoutState } from './battle-simulation/battle-scene';
 import { BattleControls } from './battle-simulation/battle-controls';
 import { ALL_SKILLS_MAP } from '@/lib/data/skills';
 
@@ -25,26 +24,17 @@ type BattleArenaProps = {
     onSkillExecute: (skillId: string, targets: (Personaje | Enemy)[]) => void;
     onItemExecute: (itemId: string, targets: (Personaje | Enemy)[]) => void;
     onFlee: () => void;
+    layouts: Record<string, LayoutState>;
+    setLayouts: (updater: (layouts: Record<string, LayoutState>) => Record<string, LayoutState>) => void;
 };
 
-type LayoutState = {
-    position?: { x: number, y: number };
-    size?: { width: number, height: number };
-}
 
-export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExecute, onItemExecute, onFlee }: BattleArenaProps) {
+export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExecute, onItemExecute, onFlee, layouts, setLayouts }: BattleArenaProps) {
     const [view, setView] = useState<'main' | 'skills' | 'items' | 'targeting'>('main');
     const [isDesignerMode, setIsDesignerMode] = useState(false);
     const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
     const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
     
-    // Centralized layout state
-    const [consoleLayout, setConsoleLayout] = useState<LayoutState>({});
-    const [playerSpriteLayout, setPlayerSpriteLayout] = useState<LayoutState>({});
-    const [enemySpriteLayout, setEnemySpriteLayout] = useState<LayoutState>({});
-    const [playerStatusLayout, setPlayerStatusLayout] = useState<LayoutState>({});
-    const [enemyStatusLayout, setEnemyStatusLayout] = useState<LayoutState>({});
-
     const allies = personaje ? [personaje] : [];
     const enemies = enemy ? [enemy] : [];
 
@@ -94,7 +84,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     }
     
     const handleCancelSelection = () => {
-        setView(selectedSkillId ? 'skills' : 'items'); // Vuelve a skills o items
+        setView(selectedSkillId ? 'skills' : 'items');
         setSelectedSkillId(null);
         setSelectedItemId(null);
     }
@@ -108,11 +98,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     }
     
     const handleResetLayout = () => {
-        setConsoleLayout({});
-        setPlayerSpriteLayout({});
-        setEnemySpriteLayout({});
-        setPlayerStatusLayout({});
-        setEnemyStatusLayout({});
+        setLayouts(() => ({}));
     }
 
     const currentSkill = selectedSkillId ? ALL_SKILLS_MAP[selectedSkillId] : null;
@@ -126,7 +112,6 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
             if (skill?.objetivo === 'Enemigo') availableEnemies = enemies;
             if (skill?.objetivo === 'Aliado') availableAllies = allies;
        } else if (selectedItemId) {
-           // Asumimos que los objetos solo pueden ser para aliados por ahora
            availableAllies = allies;
        }
     }
@@ -152,18 +137,8 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                           enemy={enemy} 
                           isDesignerMode={isDesignerMode} 
                           onResetLayout={handleResetLayout}
-                          layouts={{
-                              playerSprite: playerSpriteLayout,
-                              enemySprite: enemySpriteLayout,
-                              playerStatus: playerStatusLayout,
-                              enemyStatus: enemyStatusLayout,
-                          }}
-                          setLayouts={{
-                              setPlayerSpriteLayout,
-                              setEnemySpriteLayout,
-                              setPlayerStatusLayout,
-                              setEnemyStatusLayout,
-                          }}
+                          layouts={layouts}
+                          setLayouts={setLayouts}
                       />
                     </div>
                     
@@ -171,15 +146,17 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                         drag={isDesignerMode}
                         dragMomentum={false}
                         onDragEnd={(event, info) => {
-                           setConsoleLayout(prev => ({...prev, position: { x: info.offset.x, y: info.offset.y }}));
+                           setLayouts(prev => ({...prev, console: { ...prev.console, position: {x: info.offset.x, y: info.offset.y}}}));
                         }}
-                        animate={consoleLayout}
+                        animate={layouts['console'] || {}}
                         className="relative z-20 cursor-grab active:cursor-grabbing w-[95%] md:w-auto mb-4"
-                        style={{
-                           position: (consoleLayout.position || consoleLayout.size) ? 'relative' : 'relative', // Changed to relative
-                           ...(consoleLayout.position && { top: consoleLayout.position.y, left: consoleLayout.position.x }),
-                           ...(consoleLayout.size && { width: consoleLayout.size.width, height: consoleLayout.size.height }),
-                        }}
+                        style={layouts['console']?.position || layouts['console']?.size ? {
+                           position: 'relative',
+                           top: layouts['console']?.position?.y,
+                           left: layouts['console']?.position?.x,
+                           width: layouts['console']?.size?.width,
+                           height: layouts['console']?.size?.height,
+                        } : {}}
                      >
                         <div className="w-full h-full bg-black/80 backdrop-blur-sm border-t-2 border-white/20 rounded-lg relative flex gap-4 p-2">
                             <BattleControls 
@@ -206,14 +183,17 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
                              <motion.div
                                 className="absolute -bottom-1 -right-1 w-4 h-4 bg-primary rounded-full cursor-se-resize hidden md:block z-30"
                                 onPan={(event, info) => {
-                                    setConsoleLayout(prev => {
-                                        const currentWidth = prev.size?.width || 500; // default width
-                                        const currentHeight = prev.size?.height || 140; // default height
+                                    setLayouts(prev => {
+                                        const currentWidth = prev.console?.size?.width || 500;
+                                        const currentHeight = prev.console?.size?.height || 140;
                                         return {
                                             ...prev,
-                                            size: {
-                                                width: Math.max(300, currentWidth + info.delta.x),
-                                                height: Math.max(100, currentHeight + info.delta.y)
+                                            console: {
+                                                ...prev.console,
+                                                size: {
+                                                    width: Math.max(300, currentWidth + info.delta.x),
+                                                    height: Math.max(100, currentHeight + info.delta.y)
+                                                }
                                             }
                                         }
                                     });
