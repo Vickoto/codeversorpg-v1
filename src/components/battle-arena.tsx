@@ -1,12 +1,12 @@
 /**
- * @fileOverview La Arena de Batalla (v23.0).
- * Se corrige el bug de posicionamiento para que la consola de acciones
- * mantenga su posición y tamaño después de salir del Modo Diseñador.
+ * @fileOverview La Arena de Batalla (v24.0).
+ * Se corrige el layout de la consola principal para que sea un contenedor flex,
+ * permitiendo que sus hijos (controles, selección de objetivo) se organicen correctamente.
  */
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import type { Personaje, Enemy, Habilidad, InventoryItem } from '@/lib/types';
+import React, { useState, useEffect, useCallback } from 'react';
+import type { Personaje, Enemy } from '@/lib/types';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { DoorOpen, Lock, Unlock } from 'lucide-react';
@@ -14,12 +14,7 @@ import { motion } from 'framer-motion';
 import { TargetSelection } from './battle-simulation/target-selection';
 import { BattleScene } from './battle-simulation/battle-scene';
 import { BattleControls } from './battle-simulation/battle-controls';
-import { ALL_SKILLS } from '@/lib/data/skills';
-
-const ALL_SKILLS_MAP = ALL_SKILLS.reduce((acc, skill) => {
-    acc[skill.id] = skill;
-    return acc;
-}, {} as Record<string, Habilidad>);
+import { ALL_SKILLS_MAP } from '@/lib/data/skills';
 
 
 type BattleArenaProps = {
@@ -68,7 +63,7 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
         }
     };
     
-    const handleItemSelect = (item: InventoryItem) => {
+    const handleItemSelect = (item: any) => {
         if (item.objetivo === 'Aliado') {
             setSelectedItemId(item.id);
             setView('targeting');
@@ -107,7 +102,6 @@ export function BattleArena({ isOpen, onOpenChange, personaje, enemy, onSkillExe
     const handleResetLayout = () => {
         setConsolePosition(null);
         setConsoleSize(null);
-        // Aquí también se resetearían las posiciones de los sprites si estuvieran en este componente.
     }
 
     const currentSkill = selectedSkillId ? ALL_SKILLS_MAP[selectedSkillId] : null;
