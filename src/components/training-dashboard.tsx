@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v61.0 - El Coste del Poder).
- * Muestra el coste de Maná o Energía en la tarjeta de cada habilidad.
+ * @fileOverview El Crisol de Pruebas (v62.0 - Los Conductos de Poder).
+ * Se han añadido controles para modificar manualmente el Maná y la Energía.
  */
 'use client';
 
@@ -80,7 +80,7 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje: Personaje, bonuses: EquipmentBonuses, totalAttributes: any }) => {
+const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceChange }: { personaje: Personaje, bonuses: EquipmentBonuses, totalAttributes: any, onResourceChange: (type: 'mana'|'energia', amount: number) => void }) => {
     const statItems = [
         { label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
         { label: 'Ataque Mágico', value: `${personaje.statsDerivadas.ataqueMagicoMin}-${personaje.statsDerivadas.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
@@ -113,7 +113,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
                 <div className="space-y-3 pt-2">
                      <TooltipProvider>
                         <div className="grid gap-2">
-                            <div className="flex items-center gap-2">
+                             <div className="flex items-center gap-2">
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <div className='text-red-400'><HeartPulse className="size-6"/></div>
@@ -142,6 +142,10 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
                                             {personaje.statsDerivadas.manaActual} / {personaje.statsDerivadas.manaMax}
                                         </span>
                                     </div>
+                                    <div className="flex gap-1">
+                                        <Button size="icon" variant="outline" className="size-6" onClick={() => onResourceChange('mana', -10)}><Minus className="size-4" /></Button>
+                                        <Button size="icon" variant="outline" className="size-6" onClick={() => onResourceChange('mana', 10)}><Plus className="size-4" /></Button>
+                                    </div>
                                 </div>
                             )}
 
@@ -158,6 +162,10 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
                                         <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white mix-blend-exclusion">
                                             {personaje.statsDerivadas.energiaActual} / {personaje.statsDerivadas.energiaMax}
                                         </span>
+                                    </div>
+                                     <div className="flex gap-1">
+                                        <Button size="icon" variant="outline" className="size-6" onClick={() => onResourceChange('energia', -10)}><Minus className="size-4" /></Button>
+                                        <Button size="icon" variant="outline" className="size-6" onClick={() => onResourceChange('energia', 10)}><Plus className="size-4" /></Button>
                                     </div>
                                 </div>
                             )}
@@ -225,7 +233,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes }: { personaje
 };
 
 
-const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, totalAttributes, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill, onUnequipAll, onClearInventory }: any) => {
+const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild, equipmentBonuses, totalAttributes, onEquipItem, onUnequipItem, onCheatGiveSet, onLearnSkill, onUpgradeSkill, onEquipSkill, onForgetSkill, onDowngradeSkill, onUnequipSkill, onUnequipAll, onClearInventory, onResourceChange }: any) => {
     const allPlayerCodex = Array.from(new Map([...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map((item: any) => [item.id, item])).values());
     
     const classSkillChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
@@ -288,7 +296,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                             </div>
                         </TabsContent>
                         <TabsContent value="analysis" className="mt-4">
-                            <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} totalAttributes={totalAttributes} />
+                            <DerivedStatsViewer personaje={personaje} bonuses={equipmentBonuses} totalAttributes={totalAttributes} onResourceChange={onResourceChange} />
                         </TabsContent>
                     </Tabs>
                 </AccordionContent>
@@ -874,6 +882,18 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         // Lógica de ejecución de objeto que puede actualizar el estado del personaje y del enemigo
     }, []);
 
+    const handleResourceChange = useCallback((type: 'mana' | 'energia', amount: number) => {
+        updatePersonajeState(p => {
+            const p_copy = JSON.parse(JSON.stringify(p));
+            if (type === 'mana') {
+                p_copy.statsDerivadas.manaActual = Math.max(0, Math.min(p_copy.statsDerivadas.manaMax, p_copy.statsDerivadas.manaActual + amount));
+            } else if (type === 'energia') {
+                 p_copy.statsDerivadas.energiaActual = Math.max(0, Math.min(p_copy.statsDerivadas.energiaMax, p_copy.statsDerivadas.energiaActual + amount));
+            }
+            return p_copy;
+        });
+    }, [updatePersonajeState]);
+
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -926,6 +946,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         onUnequipSkill: handleUnequipSkill,
                         onUnequipAll: handleUnequipAll,
                         onClearInventory: handleClearInventory,
+                        onResourceChange: handleResourceChange,
                      }} />
                 </div>
 
