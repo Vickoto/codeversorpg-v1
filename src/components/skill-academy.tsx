@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Academia de Habilidades (v4.0 - El Botón Transparente).
- * El botón de aprendizaje ahora muestra el coste contextual en Puntos de Job.
+ * @fileOverview La Academia de Habilidades (v5.0 - El Precio del Poder).
+ * El coste para la siguiente mejora de maestría ahora es visible en la interfaz.
  */
 'use client';
 
@@ -51,7 +51,13 @@ const SkillCardComponent = ({
         if (skill.tipo !== 'Pasiva') return null;
         
         const masterIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
-        let effectValue = skill.maestria.efectosPorNivel.valor?.[masterIndex];
+        let effectValue: string | number | undefined;
+
+        if (maestriaLevel === 0) { // Si no se ha aprendido, mostrar el valor del nivel 1
+             effectValue = skill.maestria.efectosPorNivel.valor?.[0];
+        } else {
+             effectValue = skill.maestria.efectosPorNivel.valor?.[masterIndex];
+        }
 
         if (effectValue === undefined) return null;
         
@@ -63,10 +69,6 @@ const SkillCardComponent = ({
             label = `Bono ${attr.charAt(0).toUpperCase() + attr.slice(1)}`;
         }
         
-        if (maestriaLevel === 0) { // Si no se ha aprendido, mostrar el valor del nivel 1
-             effectValue = skill.maestria.efectosPorNivel.valor?.[0];
-        }
-
         return { label, value: `${typeof effectValue === 'number' && effectValue > 0 && !String(effectValue).includes('%') ? '+' : ''}${effectValue}` };
 
     }, [skill, maestriaLevel]);
@@ -86,6 +88,12 @@ const SkillCardComponent = ({
         }
         return 1;
     }, [personaje, choiceLevel, isUltimate, skill.id]);
+    
+    const nextUpgradeCost = useMemo(() => {
+        if (!learned || maestriaLevel >= maxLevel) return null;
+        const cost = skill.maestria.costeMejora[maestriaLevel - 1]; // El coste para ir de nivel X a X+1 está en el índice X-1
+        return cost;
+    }, [learned, maestriaLevel, maxLevel, skill.maestria.costeMejora]);
 
 
     return (
@@ -97,10 +105,15 @@ const SkillCardComponent = ({
                         <CardDescription className="text-xs">{isUltimate ? `Ultimate (${skill.tipo})` : skill.tipo}</CardDescription>
                     </div>
                     {learned && (
-                         <div className="flex items-center gap-2">
-                            <Button size="icon" variant="outline" className="size-6" onClick={() => onDowngrade(skill.id)} disabled={maestriaLevel <= 1}><Minus className="size-4"/></Button>
-                            <Badge variant="secondary">Nivel {maestriaLevel}/{maxLevel}</Badge>
-                            <Button size="icon" variant="outline" className="size-6" onClick={() => onUpgrade(skill.id, 1)} disabled={maestriaLevel >= maxLevel}><Plus className="size-4"/></Button>
+                         <div className="flex flex-col items-end gap-1">
+                            <div className="flex items-center gap-2">
+                                <Button size="icon" variant="outline" className="size-6" onClick={() => onDowngrade(skill.id)} disabled={maestriaLevel <= 1}><Minus className="size-4"/></Button>
+                                <Badge variant="secondary">Nivel {maestriaLevel}/{maxLevel}</Badge>
+                                <Button size="icon" variant="outline" className="size-6" onClick={() => onUpgrade(skill.id, 1)} disabled={maestriaLevel >= maxLevel}><Plus className="size-4"/></Button>
+                            </div>
+                             {nextUpgradeCost !== null && (
+                                <span className="text-xs text-muted-foreground">(Próximo: {nextUpgradeCost} PJ)</span>
+                            )}
                         </div>
                     )}
                 </div>
