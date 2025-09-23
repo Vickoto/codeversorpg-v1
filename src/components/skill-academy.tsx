@@ -1,10 +1,10 @@
 /**
- * @fileOverview La Academia de Habilidades (v3.0 - La Restauración de la Lógica).
- * Se ha refundido para mostrar correctamente los efectos de las pasivas y unificar el poder.
+ * @fileOverview La Academia de Habilidades (v4.0 - El Botón Transparente).
+ * El botón de aprendizaje ahora muestra el coste contextual en Puntos de Job.
  */
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import type { Personaje, Habilidad, HabilidadAprendida } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -40,38 +40,52 @@ const SkillCardComponent = ({
     const learned = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
     const maestriaLevel = learned ? learned.nivelMaestria : 0;
     const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
-
-    const power = skill.tipo !== 'Pasiva' ? calculateSkillDamage(personaje, skill, learned, totalAttributes) : 0;
-    
     const isUltimate = skill.tipo === 'Ultimate';
 
-    const getPassiveEffectDisplay = () => {
-        if (skill.tipo !== 'Pasiva' || !learned) return null;
+    const power = useMemo(() => {
+        if (skill.tipo === 'Pasiva') return 0;
+        return calculateSkillDamage(personaje, skill, learned, totalAttributes);
+    }, [personaje, skill, learned, totalAttributes, calculateSkillDamage]);
 
-        const masterIndex = maestriaLevel - 1;
+    const passiveEffect = useMemo(() => {
+        if (skill.tipo !== 'Pasiva') return null;
+        
+        const masterIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
         let effectValue = skill.maestria.efectosPorNivel.valor?.[masterIndex];
 
         if (effectValue === undefined) return null;
         
-        let label = "Efecto Actual";
-        if (skill.nombre.includes('Mente Arcanista')) {
-            label = "Maná Máx.";
-            effectValue = `+${effectValue}`;
-        }
-        else if (skill.nombre.includes('Afinidad Elemental')) {
-             label = "Bono Mágico";
-             effectValue = `+${effectValue}%`;
-        }
-         else if (skill.escalaCon && skill.escalaCon.length > 0) {
+        let label = "Efecto";
+        if (skill.nombre.includes('Mente Arcanista')) label = "Maná Máx.";
+        else if (skill.nombre.includes('Afinidad Elemental')) label = "Bono Mágico";
+        else if (skill.escalaCon && skill.escalaCon.length > 0) {
             const attr = skill.escalaCon[0].atributo;
             label = `Bono ${attr.charAt(0).toUpperCase() + attr.slice(1)}`;
-            effectValue = `+${effectValue}`;
+        }
+        
+        if (maestriaLevel === 0) { // Si no se ha aprendido, mostrar el valor del nivel 1
+             effectValue = skill.maestria.efectosPorNivel.valor?.[0];
         }
 
-        return { label, value: effectValue };
-    }
+        return { label, value: `${typeof effectValue === 'number' && effectValue > 0 && !String(effectValue).includes('%') ? '+' : ''}${effectValue}` };
+
+    }, [skill, maestriaLevel]);
     
-    const passiveEffect = getPassiveEffectDisplay();
+    const learnCost = useMemo(() => {
+        const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
+        const tierSkills = classChoices[choiceLevel as number] || [];
+        const hasLearnedFromTier = tierSkills.some(s => personaje.habilidadesAprendidas.some(h => h.habilidadId === s.id));
+        const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
+
+        if (!hasLearnedFromTier) return 0;
+
+        if (isUltimate) {
+            if (levelNum === 5 && personaje.clase === 'Novato') return 5;
+            if (levelNum === 10) return 10;
+            if (levelNum === 20) return 20;
+        }
+        return 1;
+    }, [personaje, choiceLevel, isUltimate, skill.id]);
 
 
     return (
@@ -122,6 +136,11 @@ const SkillCardComponent = ({
                                 </Tooltip>
                              </TooltipProvider>
                         ))}
+                         {skill.tipo === 'Pasiva' && !skill.escalaCon && (
+                             <div className="p-2 rounded-md bg-secondary/30">
+                                <Zap className="inline-block size-4" />
+                            </div>
+                        )}
                     </div>
                 </div>
             </CardContent>
@@ -129,7 +148,9 @@ const SkillCardComponent = ({
                  {learned ? (
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar</Button>
                 ) : (
-                    <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)}>Aprender</Button>
+                    <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)}>
+                       Aprender {learnCost > 0 && `(Coste: ${learnCost} PJ)`}
+                    </Button>
                 )}
             </CardFooter>
         </Card>
