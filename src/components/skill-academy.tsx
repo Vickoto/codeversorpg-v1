@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
-import { GraduationCap, Plus, Minus, Zap, Lock } from 'lucide-react';
+import { GraduationCap, Plus, Minus, Zap, Lock, Flame } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -136,7 +136,7 @@ const SkillCardComponent = ({
                     </div>
                 </div>
                  <div>
-                    <span className="font-bold text-primary text-xs">Escala Con:</span>
+                    <span className="font-bold text-primary text-xs">Atributos y Efectos</span>
                     <div className="flex gap-2 mt-1">
                         {skill.escalaCon?.map((escala, index) => (
                              <TooltipProvider key={index}>
@@ -154,6 +154,18 @@ const SkillCardComponent = ({
                              <div className="p-2 rounded-md bg-secondary/30">
                                 <Zap className="inline-block size-4" />
                             </div>
+                        )}
+                        {skill.descripcion.includes('Quemadura') && (
+                             <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <div className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400">
+                                            <Flame className="inline-block size-4" />
+                                        </div>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Esta habilidad puede aplicar Quemadura.</TooltipContent>
+                                </Tooltip>
+                             </TooltipProvider>
                         )}
                     </div>
                 </div>
