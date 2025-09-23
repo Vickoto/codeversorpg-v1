@@ -14,7 +14,7 @@ export const DISPARO_PRECISO: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'ranger',
     nivelRequerido: 1,
-    costeEnergia: 12,
+    costeEnergia: 10,
     escalaCon: [{ atributo: 'destreza', modificador: 1.4 }],
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
@@ -46,7 +46,7 @@ export const TIRO_TRIPLE: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'ranger',
     nivelRequerido: 5,
-    costeEnergia: 25,
+    costeEnergia: 22,
     escalaCon: [{ atributo: 'agilidad', modificador: 0.8 }, { atributo: 'destreza', modificador: 0.8 }],
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],

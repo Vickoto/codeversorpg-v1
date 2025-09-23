@@ -76,17 +76,34 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     
     const newStatsDerivadas = { ...(newPersonaje.statsDerivadas || {}) } as Personaje['statsDerivadas'];
 
+    // --- Ganancia de Recursos por Nivel ---
+    const levelBonusHp = (newPersonaje.nivel - 1) * 10;
+    let levelBonusMana = 0;
+    let levelBonusEnergia = 0;
 
-    newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10);
-    if (!newPersonaje.statsDerivadas?.hpActual) {
-        newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;
-    } else {
-        newStatsDerivadas.hpActual = newPersonaje.statsDerivadas.hpActual > newStatsDerivadas.hpMax ? newStatsDerivadas.hpMax : newPersonaje.statsDerivadas.hpActual;
+    const magicClasses = ['Mago', 'Sacerdote'];
+    const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
+
+    if (magicClasses.includes(newPersonaje.clase)) {
+        levelBonusMana = (newPersonaje.nivel - 1) * 5;
+    } else if (physicalClasses.includes(newPersonaje.clase)) {
+        levelBonusEnergia = (newPersonaje.nivel - 1) * 7;
     }
 
+    newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10) + levelBonusHp;
+    newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5) + levelBonusMana;
+    newStatsDerivadas.energiaMax = 90 + (totalAtributos.constitucion * 10) + levelBonusEnergia;
 
-    newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5);
-    newStatsDerivadas.energiaMax = 90 + (totalAtributos.constitucion * 10);
+    if (!newPersonaje.statsDerivadas?.hpActual || newPersonaje.statsDerivadas.hpActual > newStatsDerivadas.hpMax) {
+        newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;
+    }
+    if (!newPersonaje.statsDerivadas?.manaActual || newPersonaje.statsDerivadas.manaActual > newStatsDerivadas.manaMax) {
+        newStatsDerivadas.manaActual = newStatsDerivadas.manaMax;
+    }
+     if (!newPersonaje.statsDerivadas?.energiaActual || newPersonaje.statsDerivadas.energiaActual > newStatsDerivadas.energiaMax) {
+        newStatsDerivadas.energiaActual = newStatsDerivadas.energiaMax;
+    }
+
 
     const baseDamageFromStr = Math.floor(totalAtributos.fuerza * 1.5);
     const baseDamageFromInt = Math.floor(totalAtributos.inteligencia * 1.5);

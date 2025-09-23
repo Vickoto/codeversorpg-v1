@@ -14,7 +14,7 @@ export const CORTE_PODEROSO: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'warrior',
     nivelRequerido: 1,
-    costeEnergia: 15,
+    costeEnergia: 12,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.5 }],
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
@@ -46,7 +46,7 @@ export const GRITO_DE_GUERRA: Habilidad = {
     objetivo: 'Propio',
     clase: 'warrior',
     nivelRequerido: 5,
-    costeEnergia: 20,
+    costeEnergia: 18,
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],
         efectosPorNivel: { valor: ['10%', '12%', '15%', '18%', '22%', '25%'] },

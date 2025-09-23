@@ -14,7 +14,7 @@ export const LUZ_SANADORA: Habilidad = {
     objetivo: 'Aliado',
     clase: 'priest',
     nivelRequerido: 1,
-    costeMana: 12,
+    costeMana: 9,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.8 }],
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
@@ -46,7 +46,7 @@ export const CASTIGO_DIVINO: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'priest',
     nivelRequerido: 5,
-    costeMana: 18,
+    costeMana: 14,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],

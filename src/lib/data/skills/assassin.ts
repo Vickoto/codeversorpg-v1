@@ -14,7 +14,7 @@ export const ATAQUE_FURTIVO: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'assassin',
     nivelRequerido: 1,
-    costeEnergia: 18,
+    costeEnergia: 14,
     escalaCon: [{ atributo: 'agilidad', modificador: 1.2 }, { atributo: 'fuerza', modificador: 0.5 }],
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
@@ -46,7 +46,7 @@ export const CUCHILLO_ENVENENADO: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'assassin',
     nivelRequerido: 5,
-    costeEnergia: 22,
+    costeEnergia: 18,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.8 }],
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],

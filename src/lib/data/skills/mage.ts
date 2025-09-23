@@ -14,7 +14,7 @@ export const BOLA_DE_FUEGO: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 1,
-    costeMana: 15,
+    costeMana: 7,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.6 }],
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
@@ -46,7 +46,7 @@ export const RAYO_DE_ESCARCHA: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 5,
-    costeMana: 20,
+    costeMana: 12,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.4 }],
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],

@@ -46,7 +46,7 @@ export const CURACION_BASICA: Habilidad = {
     objetivo: 'Aliado',
     clase: 'novice',
     nivelRequerido: 3,
-    costeMana: 10,
+    costeMana: 8,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.2 }],
     maestria: {
         costeMejora: [1, 1, 2, 2, 3],
@@ -113,7 +113,7 @@ export const GOLPE_DESESTABILIZADOR: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'novice',
     nivelRequerido: 7,
-    costeEnergia: 15,
+    costeEnergia: 12,
     escalaCon: [{ atributo: 'destreza', modificador: 1.1 }],
     maestria: {
         costeMejora: [1, 2, 2, 3, 3],
