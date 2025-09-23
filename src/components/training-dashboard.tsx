@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v70.0 - El Arsenal Desatado).
- * Se ha refactorizado la conexión con SkillAcademy para pasar correctamente
- * la lógica de equipamiento de habilidades (`handleEquipSkill`), solucionando
- * el bug que impedía asignar habilidades a las ranuras activas.
+ * @fileOverview El Crisol de Pruebas (v71.0 - La Restauración de la Claridad).
+ * Se restaura la estructura del acordeón para separar claramente las responsabilidades
+ * de Atributos, Armería de Equipo y Academia de Habilidades, atendiendo a la intuición del Arquitecto.
  */
 'use client';
 
@@ -284,11 +283,11 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
         
         <Accordion type="multiple" defaultValue={['attributes']} className="w-full space-y-4">
              <AccordionItem value="attributes" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
-                <AccordionTrigger className="text-xl font-semibold">El Alma del Maniquí</AccordionTrigger>
+                <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
                 <AccordionContent>
                     <Tabs defaultValue="control" className="w-full pt-4">
                         <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="control"><SlidersHorizontal className="mr-2"/>Forja del Alma</TabsTrigger>
+                            <TabsTrigger value="control"><SlidersHorizontal className="mr-2"/>Forja de Atributos</TabsTrigger>
                             <TabsTrigger value="analysis"><Eye className="mr-2"/>Espejo del Alma</TabsTrigger>
                         </TabsList>
                         <TabsContent value="control" className="mt-4">
@@ -717,7 +716,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
             
-            // Check if already equipped
             if (p_copy.habilidadesEquipadas.some((s: HabilidadAprendida | null) => s?.habilidadId === skill.habilidadId)) {
                 notify({ variant: 'destructive', title: 'Habilidad ya equipada' });
                 return p_copy;
