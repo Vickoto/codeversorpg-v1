@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v75.0 - Los Controles del Arquitecto).
- * Ahora el Arquitecto puede manipular directamente el Nivel y el Nivel de Job del Maniquí.
- * Se ha corregido el cálculo y la visualización de los Puntos de Job.
+ * @fileOverview El Crisol de Pruebas (v76.0 - El Reflejo de los Ecos).
+ * El "Espejo del Alma" ahora muestra el poder potencial de todos los efectos
+ * sobre el tiempo (DoTs y HoTs), completando la visión del poder total del Maniquí.
  */
 'use client';
 
@@ -10,7 +10,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw, Plus, Minus, HeartPulse, GraduationCap } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw, Plus, Minus, HeartPulse, GraduationCap, Flame, Droplets, Bone, Waves, TestTube, Leaf, ShieldAlert, Zap, Hourglass, Syringe } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -99,6 +99,25 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
      const resistances: (keyof Personaje['statsDerivadas'])[] = [
         'resistenciaVeneno', 'resistenciaParalisis', 'resistenciaPetrificacion', 'resistenciaSangrado', 'resistenciaQuemadura',
         'resistenciaSilencio', 'resistenciaCeguera', 'resistenciaConfusion', 'resistenciaSueño', 'resistenciaMaldicion'
+    ];
+
+    const dotHotItems = [
+        // DoTs
+        { key: 'dañoQuemaduraPorTurno', label: 'Quemadura', tooltip: 'Daño de Fuego infligido por turno.', icon: <Flame className="size-4 text-orange-400" /> },
+        { key: 'dañoVenenoPorTurno', label: 'Veneno', tooltip: 'Daño de Naturaleza infligido por turno.', icon: <TestTube className="size-4 text-green-400" /> },
+        { key: 'dañoSangradoPorTurno', label: 'Sangrado', tooltip: 'Daño Físico que ignora parte de la armadura, infligido por turno.', icon: <Droplets className="size-4 text-red-500" /> },
+        { key: 'dañoCorrupcionArcanaPorTurno', label: 'Corrupción Arcana', tooltip: 'Daño Mágico que aumenta el coste de maná del objetivo, por turno.', icon: <ShieldAlert className="size-4 text-purple-400" /> },
+        { key: 'dañoMaldicionNecroticaPorTurno', label: 'Maldición Necrótica', tooltip: 'Daño de Oscuridad que reduce la curación recibida, por turno.', icon: <Bone className="size-4 text-gray-400" /> },
+        { key: 'dañoCongelacionProfundaPorTurno', label: 'Congelación', tooltip: 'Daño de Hielo que reduce la agilidad del objetivo, por turno.', icon: <Waves className="size-4 text-blue-300" /> },
+        { key: 'dañoElectrocuciónPorTurno', label: 'Electrocución', tooltip: 'Daño de Rayo por turno, puede saltar a otros enemigos.', icon: <Zap className="size-4 text-yellow-300" /> },
+        { key: 'dañoDescomposicionAcidaPorTurno', label: 'Ácido', tooltip: 'Daño que reduce la defensa física del objetivo, por turno.', icon: <TestTube className="size-4 text-lime-500" /> },
+        { key: 'dañoPlagaDeLangostasPorTurno', label: 'Plaga', tooltip: 'Daño de Oscuridad a todos los enemigos, por turno.', icon: <Leaf className="size-4 text-amber-800" /> },
+        { key: 'drenadoTormentoPsiquicoPorTurno', label: 'Drenaje Psíquico', tooltip: 'Drena Maná o Energía del objetivo, por turno.', icon: <BrainCircuit className="size-4 text-pink-400" /> },
+        // HoTs
+        { key: 'curacionRegeneracionPorTurno', label: 'Regeneración', tooltip: 'Cura HP por turno.', icon: <Heart className="size-4 text-green-500" /> },
+        { key: 'restauracionManaPorTurno', label: 'Rest. Maná', tooltip: 'Restaura Maná por turno.', icon: <Sparkles className="size-4 text-blue-500" /> },
+        { key: 'restauracionEnergiaPorTurno', label: 'Rest. Energía', tooltip: 'Restaura Energía por turno.', icon: <Hammer className="size-4 text-yellow-500" /> },
+        { key: 'escudoDeLuzPorTurno', label: 'Escudo de Luz', tooltip: 'Otorga un escudo que absorbe daño y se regenera por turno.', icon: <Shield className="size-4 text-yellow-200" /> },
     ];
 
     const isMagicClass = ['Mago', 'Sacerdote'].includes(personaje.clase);
@@ -217,6 +236,24 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                     </div>
                                 ))}
                             </div>
+                             <div>
+                                <h4 className='font-bold text-lg mb-2 text-primary'>Efectos Sobre el Tiempo (Potencial)</h4>
+                                {dotHotItems.map(item => (
+                                    <div key={item.key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <span className="font-semibold flex items-center gap-2 cursor-help">
+                                                    {item.icon} {item.label} <HelpCircle className="size-3 text-muted-foreground" />
+                                                </span>
+                                            </TooltipTrigger>
+                                            <TooltipContent><p>{item.tooltip}</p></TooltipContent>
+                                        </Tooltip>
+                                        <span className="font-mono font-bold">
+                                            {personaje.statsDerivadas[item.key as keyof Personaje['statsDerivadas']] || 0} / turno
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
                             <div>
                                 <h4 className='font-bold text-lg mb-2 text-primary'>Resistencias</h4>
                                 {resistances.map(res => (
@@ -224,7 +261,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                         <span className="font-semibold capitalize flex items-center gap-2">
                                             {(res.replace('resistencia', 'Res. '))}
                                         </span>
-                                        <span className="font-mono font-bold">{personaje.statsDerivadas[res]}%</span>
+                                        <span className="font-mono font-bold">{personaje.statsDerivadas[res] || 0}%</span>
                                     </div>
                                 ))}
                             </div>
