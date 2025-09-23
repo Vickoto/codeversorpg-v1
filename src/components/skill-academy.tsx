@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v10.0 - Arquitectura Modular).
- * La interfaz ha sido re-forjada para mostrar bloques de niveles (1-10, 11-20, etc.),
- * leyendo la nueva estructura de datos atomizada.
+ * @fileOverview La Academia de Habilidades (v11.0 - El Glifo del Conocimiento).
+ * Se ha añadido un tooltip detallado que explica las mecánicas de cada habilidad,
+ * incluyendo efectos secundarios como la ralentización.
  */
 'use client';
 
@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
-import { GraduationCap, Plus, Minus, Zap, Lock, Flame } from 'lucide-react';
+import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -136,19 +136,35 @@ const SkillCardComponent = ({
                     </div>
                 </div>
                  <div>
-                    <span className="font-bold text-primary text-xs">Atributos y Efectos</span>
+                    <div className="flex items-center gap-2">
+                         <span className="font-bold text-primary text-xs">Atributos y Efectos</span>
+                         <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger>
+                                    <HelpCircle className="size-4 text-muted-foreground cursor-help" />
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-xs">
+                                    <h4 className="font-bold mb-1">Detalles de la Habilidad</h4>
+                                    {skill.escalaCon && skill.escalaCon.length > 0 && (
+                                        <p>Escala con: {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}.</p>
+                                    )}
+                                    {skill.efectoSecundario && (
+                                        <p className="mt-1">
+                                            Tiene un {skill.efectoSecundario.probabilidad * 100}% de probabilidad de aplicar un debuff de {skill.efectoSecundario.valor} a la estadística '{skill.efectoSecundario.stat}' durante {skill.efectoSecundario.duracion} turnos.
+                                        </p>
+                                    )}
+                                     {!skill.escalaCon && !skill.efectoSecundario && (
+                                        <p>Esta habilidad no escala con atributos primarios o no tiene efectos secundarios registrables.</p>
+                                    )}
+                                </TooltipContent>
+                            </Tooltip>
+                         </TooltipProvider>
+                    </div>
                     <div className="flex gap-2 mt-1">
                         {skill.escalaCon?.map((escala, index) => (
-                             <TooltipProvider key={index}>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <div className="p-2 rounded-md bg-secondary/30 cursor-help">
-                                            {attributeIcons[escala.atributo as keyof typeof attributeIcons]}
-                                        </div>
-                                    </TooltipTrigger>
-                                    <TooltipContent>Modificador: x{escala.modificador}</TooltipContent>
-                                </Tooltip>
-                             </TooltipProvider>
+                             <div key={index} className="p-2 rounded-md bg-secondary/30 cursor-help">
+                                {attributeIcons[escala.atributo as keyof typeof attributeIcons]}
+                            </div>
                         ))}
                          {skill.tipo === 'Pasiva' && !skill.escalaCon && (
                              <div className="p-2 rounded-md bg-secondary/30">
@@ -156,16 +172,9 @@ const SkillCardComponent = ({
                             </div>
                         )}
                         {skill.descripcion.includes('Quemadura') && (
-                             <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <div className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400">
-                                            <Flame className="inline-block size-4" />
-                                        </div>
-                                    </TooltipTrigger>
-                                    <TooltipContent>Esta habilidad puede aplicar Quemadura.</TooltipContent>
-                                </Tooltip>
-                             </TooltipProvider>
+                             <div className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400">
+                                <Flame className="inline-block size-4" />
+                            </div>
                         )}
                     </div>
                 </div>
