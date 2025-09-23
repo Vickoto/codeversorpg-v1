@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Batalla (v19.0 - Glifos Parlantes).
- * Se ha restaurado el texto en los botones de acción flotantes para que
- * cada comando sea claro y legible.
+ * @fileOverview El Crisol de Batalla (v21.0 - Glifos de Poder).
+ * Se ha añadido estilo de texto brillante a los botones de acción flotantes
+ * para asegurar su legibilidad sobre el campo de batalla.
  */
 'use client';
 
@@ -51,7 +51,7 @@ const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMod
             animate={{ x: currentPosition.x, y: currentPosition.y }}
             className="absolute z-20"
         >
-            <Button onClick={onAction} className="shadow-lg border border-primary/50 bg-black/50 backdrop-blur-sm hover:bg-black/70">
+            <Button onClick={onAction} className="shadow-lg border border-primary/50 bg-black/50 backdrop-blur-sm hover:bg-black/70 text-white">
                 {children}
             </Button>
         </motion.div>
@@ -146,7 +146,7 @@ export function BattleArena({
         const screenWidth = typeof window !== 'undefined' ? window.innerWidth : 1024;
         const screenHeight = typeof window !== 'undefined' ? window.innerHeight : 768;
         
-        const buttonWidth = 120;
+        const buttonWidth = 140;
         const buttonSpacing = 20;
         const totalWidth = (4 * buttonWidth) + (3 * buttonSpacing);
         const startX = (screenWidth - totalWidth) / 2;
@@ -156,16 +156,16 @@ export function BattleArena({
             return (
                 <>
                     <ActionButton id="attack" onAction={() => handleActionSelection('skill', 'skill-novice-first-steps')} layout={layouts.attackButton || {}} setLayout={createSetLayoutUpdater('attackButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX, y: yPos}}>
-                        <Swords /> <span className="ml-2">Ataque</span>
+                        <Swords /> <span className="ml-2 font-bold text-glow-primary">Ataque</span>
                     </ActionButton>
                     <ActionButton id="skills" onAction={() => setControlsView('skills')} layout={layouts.skillsButton || {}} setLayout={createSetLayoutUpdater('skillsButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX + buttonWidth + buttonSpacing, y: yPos}}>
-                        <Sparkles /> <span className="ml-2">Habilidades</span>
+                        <Sparkles /> <span className="ml-2 font-bold text-glow-primary">Habilidades</span>
                     </ActionButton>
                     <ActionButton id="items" onAction={() => setControlsView('items')} layout={layouts.itemsButton || {}} setLayout={createSetLayoutUpdater('itemsButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX + 2 * (buttonWidth + buttonSpacing), y: yPos}}>
-                        <Package /> <span className="ml-2">Objetos</span>
+                        <Package /> <span className="ml-2 font-bold text-glow-primary">Objetos</span>
                     </ActionButton>
                     <ActionButton id="flee" onAction={onFlee} layout={layouts.fleeButton || {}} setLayout={createSetLayoutUpdater('fleeButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX + 3 * (buttonWidth + buttonSpacing), y: yPos}}>
-                        <DoorOpen /> <span className="ml-2">Huir</span>
+                        <DoorOpen /> <span className="ml-2 font-bold text-glow-primary">Huir</span>
                     </ActionButton>
                 </>
             )
