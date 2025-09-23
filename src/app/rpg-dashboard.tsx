@@ -26,7 +26,6 @@ import { GameIntroduction } from './game-introduction';
 import { WelcomeGuide } from './welcome-guide';
 import { DialogueSystem } from './dialogue-system';
 import { TravelSystem } from './travel-system';
-import { BattleArena } from './battle-arena';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
 
 type RpgDashboardProps = {
@@ -111,7 +110,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
             setShowWelcomeGuide(true);
         }
     }
-}, [user, initialData, initialView]);
+}, [user, initialData, initialView, setPersonaje]);
 
   const handleGuideComplete = () => {
     if (personaje && !personaje.haVistoGuiaHub) {
@@ -162,7 +161,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: showIntro ? 0 : 1 }}
         transition={{ duration: 0.5, delay: showIntro ? 0 : 0.5 }}
-        className="flex flex-col min-h-screen"
+        className="w-full flex flex-col min-h-screen"
       >
         <WelcomeGuide isOpen={showWelcomeGuide} onGuideComplete={handleGuideComplete} onOpenChange={setShowWelcomeGuide}/>
         <>
