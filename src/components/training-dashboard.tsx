@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v72.0 - La Restauración de la Separación).
- * Se revierte la fusión de la Academia y la Armería de Habilidades, separándolas
- * en componentes y secciones de acordeón distintas para restaurar la claridad de la UI.
+ * @fileOverview El Crisol de Pruebas (v73.0 - La Restauración del Flujo).
+ * Se asegura de que el componente principal pase la función `calculateSkillDamage`
+ * correctamente a la SkillAcademy, completando el puente lógico.
  */
 'use client';
 

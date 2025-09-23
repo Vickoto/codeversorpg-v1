@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v4.0 - El Grimorio Purificado).
- * Este componente ahora se enfoca únicamente en el aprendizaje y mejora de habilidades.
- * La lógica de equipamiento ha sido extraída.
+ * @fileOverview La Academia de Habilidades (v5.0 - La Restauración de la Lógica).
+ * Se restaura la visualización de datos completa en las Skill Cards, incluyendo
+ * el poder actual calculado, los costes y la maestría, como fue decretado.
  */
 'use client';
 
@@ -21,7 +21,7 @@ type SkillCardProps = {
     skill: Habilidad;
     learned: HabilidadAprendida | undefined;
     onLearn?: (skill: Habilidad, level: number) => void;
-    onUpgrade?: (skillId: string) => void;
+    onUpgrade?: (skillId: string, amount: number) => void;
     onDowngrade?: (skillId: string) => void;
     onForget?: (skillId: string, level: number) => void;
     isLearnable: boolean;
@@ -33,6 +33,7 @@ type SkillCardProps = {
 const SkillCardComponent = ({ skill, learned, onLearn, onUpgrade, onDowngrade, onForget, isLearnable, learnCost, jobPoints, calculateSkillDamage }: SkillCardProps) => {
     
     const damage = learned ? calculateSkillDamage(skill, learned) : null;
+    const maestriaMax = skill.maestria.efectosPorNivel.valor?.length || 1;
 
     if (!isLearnable && !learned) return null;
 
@@ -60,19 +61,22 @@ const SkillCardComponent = ({ skill, learned, onLearn, onUpgrade, onDowngrade, o
                     </div>
                 </div>
             </CardHeader>
-            <CardContent className="text-sm flex-grow">
+            <CardContent className="text-sm flex-grow space-y-2">
                 <p>{skill.descripcion}</p>
+                 {(skill.costeEnergia || skill.costeMana) && (
+                    <p className='font-semibold text-xs'>Coste: {skill.costeEnergia || skill.costeMana} {skill.costeEnergia ? 'Energía' : 'Maná'}</p>
+                 )}
                 {damage && <p className='font-bold mt-2 text-primary'>Poder Actual: {damage.min}-{damage.max}</p>}
                  {learned && skill.maestria && (
-                    <div className='mt-2 text-xs'>
-                        <p>Nivel de Maestría: {learned.nivelMaestria}/{skill.maestria.efectosPorNivel.valor.length}</p>
+                    <div className='mt-2 text-xs text-muted-foreground'>
+                        <p>Nivel de Maestría: {learned.nivelMaestria}/{maestriaMax}</p>
                     </div>
                 )}
             </CardContent>
             <CardFooter className='flex flex-col gap-2 !p-3'>
                 {learned ? (
                     <div className="grid grid-cols-3 gap-1 w-full">
-                        <Button size="icon" variant="outline" className="h-8" onClick={() => onUpgrade?.(skill.id)} disabled={(learned.nivelMaestria >= skill.maestria.efectosPorNivel.valor.length) || (jobPoints < (skill.maestria.costeMejora[learned.nivelMaestria - 1] || 999))}>
+                        <Button size="icon" variant="outline" className="h-8" onClick={() => onUpgrade?.(skill.id, 1)} disabled={(learned.nivelMaestria >= maestriaMax) || (jobPoints < (skill.maestria.costeMejora[learned.nivelMaestria - 1] || 999))}>
                             <Plus/>
                         </Button>
                          <Button size="icon" variant="outline" className="h-8" onClick={() => onDowngrade?.(skill.id)} disabled={learned.nivelMaestria <= 1}>
@@ -153,7 +157,7 @@ export function SkillAcademy({ personaje, onLearnSkill, onUpgradeSkill, onDowngr
                                             skill={skill}
                                             learned={personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id)}
                                             onLearn={onLearnSkill}
-                                            onUpgrade={(id) => onUpgradeSkill(id, 1)}
+                                            onUpgrade={onUpgradeSkill}
                                             onDowngrade={onDowngradeSkill}
                                             onForget={onForgetSkill}
                                             isLearnable={true}
