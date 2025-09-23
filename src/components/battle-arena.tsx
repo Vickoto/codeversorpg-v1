@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Batalla (v18.0 - Controles Anclados).
- * Se ha corregido la posición inicial de los botones de acción flotantes para que
- * aparezcan correctamente en la parte inferior central de la pantalla.
+ * @fileOverview El Crisol de Batalla (v19.0 - Glifos Parlantes).
+ * Se ha restaurado el texto en los botones de acción flotantes para que
+ * cada comando sea claro y legible.
  */
 'use client';
 
@@ -42,12 +42,6 @@ const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMod
 }) => {
     const currentPosition = layout.position || defaultPosition;
     
-    const style: React.CSSProperties = {
-        position: 'absolute',
-        left: 0, // Set to 0 and use transform for centering
-        top: 0,
-    };
-
     return (
         <motion.div
             drag={isDesignerMode}
@@ -56,7 +50,6 @@ const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMod
             initial={false}
             animate={{ x: currentPosition.x, y: currentPosition.y }}
             className="absolute z-20"
-            style={style}
         >
             <Button onClick={onAction} className="shadow-lg border border-primary/50 bg-black/50 backdrop-blur-sm hover:bg-black/70">
                 {children}
@@ -181,7 +174,7 @@ export function BattleArena({
         return (
             <div className="absolute bottom-4 left-4 right-4 z-20">
                 <Card className="bg-black/50 backdrop-blur-sm border-primary/30 max-w-xl mx-auto">
-                    <CardContent className="p-2 min-h-48">
+                    <CardContent className="p-2 min-h-[12rem]">
                         {controlsView === 'targeting' && (
                              <TargetSelection 
                                 allies={[battlePersonaje]} 
