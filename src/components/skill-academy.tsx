@@ -1,7 +1,8 @@
 /**
- * @fileOverview La Academia de Habilidades (v13.0 - El Papiro del Poder Real).
- * El tooltip de detalles de habilidad (`?`) ahora lee directamente del "Espejo del Alma"
- * para mostrar el poder real y calculado de los efectos sobre el tiempo (DoTs/HoTs).
+ * @fileOverview La Academia de Habilidades (v14.0 - El Tooltip Inteligente).
+ * El tooltip de detalles de habilidad (`?`) ahora calcula y muestra dinámicamente
+ * el poder real de los efectos sobre el tiempo (DoTs/HoTs) basado en las estadísticas
+ * y maestría actuales.
  */
 'use client';
 
@@ -98,10 +99,15 @@ const SkillCardComponent = ({
 
     const dotDamage = useMemo(() => {
         if (!skill.efectoSecundario || skill.efectoSecundario.tipo !== 'DoT') return null;
-        const effectId = skill.efectoSecundario.efectoId;
-        const statKey = `daño${effectId.charAt(0).toUpperCase() + effectId.slice(1)}PorTurno` as keyof Personaje['statsDerivadas'];
-        return personaje.statsDerivadas[statKey] || 0;
-    }, [personaje.statsDerivadas, skill.efectoSecundario]);
+        
+        let dotPower = skill.efectoSecundario.dañoBase || 0;
+        if(skill.efectoSecundario.escalaCon) {
+            skill.efectoSecundario.escalaCon.forEach(escala => {
+                dotPower += (totalAttributes[escala.atributo as keyof typeof totalAttributes] || 0) * escala.modificador;
+            })
+        }
+        return Math.floor(dotPower);
+    }, [personaje.statsDerivadas, skill.efectoSecundario, totalAttributes]);
 
 
     return (
@@ -181,7 +187,7 @@ const SkillCardComponent = ({
                                 <Zap className="inline-block size-4" />
                             </div>
                         )}
-                        {skill.descripcion.includes('Quemadura') && (
+                        {skill.efectoSecundario?.efectoId === 'quemadura' && (
                              <div className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400">
                                 <Flame className="inline-block size-4" />
                             </div>
