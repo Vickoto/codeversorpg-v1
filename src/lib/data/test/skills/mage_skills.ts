@@ -7,13 +7,15 @@ import type { Habilidad } from '@/lib/types';
 import { MAGE_SKILLS_1_10 } from '@/lib/data/skills/mage/1-10';
 import { MAGE_SKILLS_11_20 } from '@/lib/data/skills/mage/11-20';
 import { MAGE_SKILLS_21_30 } from '@/lib/data/skills/mage/21-30';
+import { MAGE_SKILLS_31_40 } from '@/lib/data/skills/mage/31-40';
 // Importaciones futuras para otros bloques de nivel
 
 export const ALL_MAGE_SKILLS_TEST: Habilidad[] = [
     ...MAGE_SKILLS_1_10,
     ...MAGE_SKILLS_11_20,
     ...MAGE_SKILLS_21_30,
-    // ...MAGE_SKILLS_31_40, etc.
+    ...MAGE_SKILLS_31_40,
+    // ...MAGE_SKILLS_41_50, etc.
 ];
 
 export const MAGE_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -35,4 +37,10 @@ export const MAGE_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     27: [MAGE_SKILLS_21_30[6], MAGE_SKILLS_21_30[7]],
     29: [MAGE_SKILLS_21_30[8], MAGE_SKILLS_21_30[9]],
     30: [MAGE_SKILLS_21_30[10], MAGE_SKILLS_21_30[11]],
+    31: [MAGE_SKILLS_31_40[0], MAGE_SKILLS_31_40[1]],
+    33: [MAGE_SKILLS_31_40[2], MAGE_SKILLS_31_40[3]],
+    35: [MAGE_SKILLS_31_40[4], MAGE_SKILLS_31_40[5]],
+    37: [MAGE_SKILLS_31_40[6], MAGE_SKILLS_31_40[7]],
+    39: [MAGE_SKILLS_31_40[8], MAGE_SKILLS_31_40[9]],
+    40: [MAGE_SKILLS_31_40[10], MAGE_SKILLS_31_40[11]],
 };
