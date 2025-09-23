@@ -767,7 +767,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                              </DropdownMenu>
                         </div>
                         
-                        <Accordion type="multiple" defaultValue={['attributes']} className="w-full space-y-4">
+                        <Accordion type="multiple" defaultValue={['skill-academy']} className="w-full space-y-4">
                              <AccordionItem value="attributes" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
                                 <AccordionContent>
