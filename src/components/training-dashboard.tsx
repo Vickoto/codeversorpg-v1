@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v73.0 - La Restauración del Flujo).
- * Se asegura de que el componente principal pase la función `calculateSkillDamage`
- * correctamente a la SkillAcademy, completando el puente lógico.
+ * @fileOverview El Crisol de Pruebas (v74.0 - El Espejo de la Dualidad).
+ * La interfaz ahora muestra tanto el Nivel de Personaje como el Nivel de Job.
+ * Se ha corregido el contador de Puntos de Job.
  */
 'use client';
 
@@ -51,6 +51,7 @@ import { SavedBuildsViewer } from './class-builder';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Progress } from './ui/progress';
+import { Badge } from './ui/badge';
 
 
 const SOULS: Record<string, Partial<Personaje>> = {
@@ -747,8 +748,14 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div className="lg:col-span-8">
                      <div className='space-y-4'>
-                        <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center bg-black/30 backdrop-blur-sm border-white/10 p-2 rounded-lg gap-2'>
-                             <h2 className="text-2xl font-bold text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
+                        <div className='flex flex-wrap justify-between items-center bg-black/30 backdrop-blur-sm border-white/10 p-2 rounded-lg gap-2'>
+                             <div className='flex items-center gap-4'>
+                                <h2 className="text-2xl font-bold text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
+                                <div className='text-sm text-muted-foreground'>
+                                    <span>Nivel: {personajeConStats.nivel}</span>
+                                    <span className="text-primary font-bold"> / Job: {personajeConStats.job.nivelJob}</span>
+                                </div>
+                             </div>
                              <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button variant="outline" className="w-full sm:w-auto">
@@ -806,7 +813,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                             </AccordionItem>
 
                             <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades (Aprender/Mejorar)</AccordionTrigger>
+                                <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
+                                    <span>Academia de Habilidades (Aprender/Mejorar)</span>
+                                    <Badge variant="default" className="text-base">PJ: {personajeConStats.job.puntosJob}</Badge>
+                                </AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                      <SkillAcademy 
                                         personaje={personajeConStats}
