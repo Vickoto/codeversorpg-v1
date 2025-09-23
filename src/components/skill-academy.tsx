@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v11.0 - El Glifo del Conocimiento).
- * Se ha añadido un tooltip detallado que explica las mecánicas de cada habilidad,
- * incluyendo efectos secundarios como la ralentización.
+ * @fileOverview La Academia de Habilidades (v12.0 - El Glifo del Conocimiento Unificado).
+ * Se ha corregido y unificado la lógica para que el tooltip de detalles de habilidad
+ * (`?`) aparezca en todas las habilidades, no solo en las que tienen efectos secundarios.
  */
 'use client';
 
@@ -153,8 +153,8 @@ const SkillCardComponent = ({
                                             Tiene un {skill.efectoSecundario.probabilidad * 100}% de probabilidad de aplicar un debuff de {skill.efectoSecundario.valor} a la estadística '{skill.efectoSecundario.stat}' durante {skill.efectoSecundario.duracion} turnos.
                                         </p>
                                     )}
-                                     {!skill.escalaCon && !skill.efectoSecundario && (
-                                        <p>Esta habilidad no escala con atributos primarios o no tiene efectos secundarios registrables.</p>
+                                     {(!skill.escalaCon || skill.escalaCon.length === 0) && !skill.efectoSecundario && (
+                                        <p>Esta habilidad no tiene escalados ni efectos secundarios directos.</p>
                                     )}
                                 </TooltipContent>
                             </Tooltip>
