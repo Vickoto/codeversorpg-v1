@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v67.0 - La Batalla Viviente).
- * Se ha implementado la lógica de daño y el registro de batalla.
- * Los ataques ahora reducen el HP y las acciones se muestran en la consola.
+ * @fileOverview El Crisol de Pruebas (v69.0 - El Golpe Infalible).
+ * Se ha corregido la lógica de combate para que el ataque básico
+ * no requiera estar en la lista de habilidades aprendidas, solucionando
+ * el error de "Habilidad no encontrada".
  */
 'use client';
 
@@ -882,7 +883,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         if (!personajeConStats) return { damageEvents, battleLog };
 
         const skill = ALL_SKILLS_MAP[skillId];
-        const learnedSkill = personajeConStats.habilidadesAprendidas.find(s => s.habilidadId === skillId);
+        let learnedSkill: HabilidadAprendida | { habilidadId: string; nivelMaestria: number } | undefined;
+        
+        if (skillId === 'skill-novice-first-steps') {
+            learnedSkill = { habilidadId: skillId, nivelMaestria: 1 };
+        } else {
+            learnedSkill = personajeConStats.habilidadesAprendidas.find(s => s.habilidadId === skillId);
+        }
         
         if (!skill || !learnedSkill) {
             battleLog.push({id: crypto.randomUUID(), message: 'Error: Habilidad no encontrada.'});
@@ -957,8 +964,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         equipmentBonuses,
                         totalAttributes,
                         onClassChange: handleClassChange, 
-                        handleAttributeIncrease, 
-                        handleResetAttributes, 
+                        handleAttributeIncrease, _handleResetAttributes: handleResetAttributes, 
                         handleSaveBuild, 
                         handleLoadBuild, 
                         onEquipItem: handleEquipItem, 
