@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v74.0 - El Espejo de la Dualidad).
- * La interfaz ahora muestra tanto el Nivel de Personaje como el Nivel de Job.
- * Se ha corregido el contador de Puntos de Job.
+ * @fileOverview El Crisol de Pruebas (v75.0 - Los Controles del Arquitecto).
+ * Ahora el Arquitecto puede manipular directamente el Nivel y el Nivel de Job del Maniquí.
+ * Se ha corregido el cálculo y la visualización de los Puntos de Job.
  */
 'use client';
 
@@ -52,6 +52,7 @@ import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/comp
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Progress } from './ui/progress';
 import { Badge } from './ui/badge';
+import { Label } from './ui/label';
 
 
 const SOULS: Record<string, Partial<Personaje>> = {
@@ -253,6 +254,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const [battleLayouts, setBattleLayouts] = useState<Record<string, LayoutState>>({});
     const [isPlayerTurn, setIsPlayerTurn] = useState(true);
 
+    // State for Architect Controls
+    const [charLevelInput, setCharLevelInput] = useState('100');
+    const [jobLevelInput, setJobLevelInput] = useState('50');
+
     const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
         if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos };
         return recalculateStats(personaje, ALL_SKILLS_MAP);
@@ -273,12 +278,18 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         try {
             const savedState = sessionStorage.getItem('trainingMannequin');
             const savedLayouts = sessionStorage.getItem('trainingLayouts');
-            if (savedState) setPersonaje(JSON.parse(savedState));
-            else {
+            if (savedState) {
+                const parsedState = JSON.parse(savedState);
+                setPersonaje(parsedState);
+                setCharLevelInput(String(parsedState.nivel));
+                setJobLevelInput(String(parsedState.job.nivelJob));
+            } else {
                 const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
                 const soul = NOVICE_SOUL;
                 const possessedMannequin = { ...mannequin, ...soul, inventario: INVENTARIO_PRUEBA_INICIAL };
                 setPersonaje(possessedMannequin);
+                setCharLevelInput(String(possessedMannequin.nivel));
+                setJobLevelInput(String(possessedMannequin.job.nivelJob));
             }
             if (savedLayouts) setBattleLayouts(JSON.parse(savedLayouts));
 
@@ -316,6 +327,67 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             return updater(prev);
         })
     }, []);
+
+    const handleLevelChange = useCallback(() => {
+        const newCharLevel = parseInt(charLevelInput, 10);
+        const newJobLevel = parseInt(jobLevelInput, 10);
+
+        if (isNaN(newCharLevel) || isNaN(newJobLevel) || newCharLevel < 1 || newJobLevel < 1) {
+            notify({ variant: 'destructive', title: 'Niveles Inválidos' });
+            return;
+        }
+
+        updatePersonajeState(p => {
+            const p_copy = { ...p };
+
+            // Recalculate Attribute Points
+            const baseAttributes = SOULS[p_copy.equipo.codex?.id || 'codex-novice-test']?.atributos || MANNEQUIN_BLUEPRINT.atributos;
+            const spentAttributePoints = Object.keys(p_copy.atributos).reduce((acc, key) => {
+                const attrKey = key as keyof typeof baseAttributes;
+                return acc + (p_copy.atributos[attrKey] - (baseAttributes[attrKey] || 0));
+            }, 0);
+            p_copy.puntosDisponibles = (newCharLevel - 1) - spentAttributePoints;
+
+            // Recalculate Job Points based on the new Law of Progression
+            let totalJobPoints = 0;
+            if (p_copy.clase === 'Novato') {
+                // Ley del Novato (hasta nivel 10)
+                const milestones = [
+                    { level: 1, points: 1 }, { level: 2, points: 2 }, { level: 3, points: 3 },
+                    { level: 4, points: 2 }, { level: 5, points: 5 }, { level: 6, points: 2 },
+                    { level: 7, points: 3 }, { level: 8, points: 2 }, { level: 9, points: 3 },
+                    { level: 10, points: 7 }
+                ];
+                for (let i = 1; i <= newJobLevel; i++) {
+                    const milestone = milestones.find(m => m.level === i);
+                    if(milestone) totalJobPoints += milestone.points;
+                }
+            } else {
+                // Ley de Hitos para Clases Avanzadas
+                for (let i = 1; i <= newJobLevel; i++) {
+                    if (i % 10 === 0) totalJobPoints += 10;
+                    else if (i % 5 === 0) totalJobPoints += 5;
+                    else totalJobPoints += 2;
+                }
+            }
+            
+            const spentJobPoints = p_copy.habilidadesAprendidas.reduce((acc, h) => {
+                 const skillDef = ALL_SKILLS_MAP[h.habilidadId];
+                 if (!skillDef) return acc;
+                 for (let i = 0; i < h.nivelMaestria - 1; i++) {
+                     acc += skillDef.maestria.costeMejora[i] || 0;
+                 }
+                 return acc;
+            }, 0);
+
+            p_copy.job.puntosJob = totalJobPoints - spentJobPoints;
+            p_copy.nivel = newCharLevel;
+            p_copy.job.nivelJob = newJobLevel;
+            
+            notify({ title: 'Niveles Ajustados', description: `Personaje Nv. ${newCharLevel}, Job Nv. ${newJobLevel}` });
+            return p_copy;
+        });
+    }, [charLevelInput, jobLevelInput, updatePersonajeState, notify]);
 
     const handleClassChange = useCallback((codex: EquipmentItem) => {
         updatePersonajeState(p => {
@@ -775,7 +847,25 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         </div>
                         
                         <Accordion type="multiple" defaultValue={['skill-academy']} className="w-full space-y-4">
-                             <AccordionItem value="attributes" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                            <AccordionItem value="architect-tools" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="char-level">Nivel de Personaje</Label>
+                                            <Input id="char-level" type="number" value={charLevelInput} onChange={(e) => setCharLevelInput(e.target.value)} />
+                                        </div>
+                                         <div className="space-y-2">
+                                            <Label htmlFor="job-level">Nivel de Job</Label>
+                                            <Input id="job-level" type="number" value={jobLevelInput} onChange={(e) => setJobLevelInput(e.target.value)} />
+                                        </div>
+                                        <Button onClick={handleLevelChange} className="self-end">
+                                            Aplicar Niveles
+                                        </Button>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
                                 <AccordionContent>
                                     <Tabs defaultValue="control" className="w-full pt-4">
@@ -796,7 +886,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
                             
-                            <AccordionItem value="equipment-armory" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                            <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="pt-4">
@@ -805,7 +895,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
                             
-                            <AccordionItem value="skill-armory" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                            <AccordionItem value="skill-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Armería de Habilidades (Equipar)</AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                      <SkillArmory personaje={personajeConStats} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
