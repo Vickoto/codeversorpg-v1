@@ -72,6 +72,13 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Carga:** Un botón de "Cargar Build" permitirá al jugador reasignar automáticamente sus puntos de atributo según la distribución guardada para su clase actual. Esto solo es posible si el jugador tiene suficientes puntos disponibles para recrear la build.
 - **Visualización:** Existirá una interfaz donde el jugador podrá ver los detalles de la build guardada para cada clase (ej. "Guerrero: Fuerza +20, Vitalidad +15, Agilidad +10").
 
+### 2.4. El Espejo del Alma Inteligente (Visualización de Estadísticas)
+- **Principio:** El panel de estadísticas detalladas (`DerivedStatsViewer`) debe ser contextual y no abrumador. Solo mostrará las estadísticas y efectos (DoTs, HoTs, resistencias) que son relevantes para la clase actualmente equipada.
+- **Arquitectura:**
+    - Se crearán archivos de configuración por clase (ej. `src/lib/data/classes/warrior.ts`) que exportarán una lista de las claves de `statsDerivadas` que son pertinentes para esa clase.
+    - El componente `DerivedStatsViewer` importará estas configuraciones y filtrará dinámicamente lo que muestra basándose en la `personaje.clase` actual.
+    - Esto asegura que un Guerrero no vea estadísticas de Maná, y un Mago no vea estadísticas de Energía, manteniendo la interfaz limpia y relevante.
+
 ## 3. El Mundo y la Historia
 
 ### 3.1. Geografía del Mundo
@@ -168,7 +175,7 @@ Este documento es una transcripción estructurada de nuestra sesión colaborativ
 - **Habilidades en Reserva:** Las habilidades aprendidas que no estén equipadas se guardarán en una "reserva", permitiendo al jugador intercambiarlas fuera de combate.
 
 ### 5.4. Ataques "Ultimate"
-- **Desbloqueo:** El primer ataque "Ultimate" se desbloquea al alcanzar el **Nivel de Job 10** para clases avanzadas, y al **Nivel de Job 5** para la clase "Novato". Se desbloquearán nuevos Ultimates cada 10 niveles a partir de entonces (ej. Nivel 20, 30, etc.).
+- **Desbloqueo:** El primer ataque "Ultimate" se desbloqueará al alcanzar el **Nivel de Job 10** para clases avanzadas, y al **Nivel de Job 5** para la clase "Novato". Se desbloquearán nuevos Ultimates cada 10 niveles a partir de entonces (ej. Nivel 20, 30, etc.).
 - **Equipamiento:** El jugador tendrá una ranura especial para equipar **un solo Ultimate** a la vez. Si se aprende un nuevo Ultimate, el jugador debe elegir cuál equipar.
 - **Reutilización (Cooldown):** Los Ultimates no usan Maná ni Energía, pero tendrán un tiempo de reutilización medido en turnos (ej. 3 o más).
 

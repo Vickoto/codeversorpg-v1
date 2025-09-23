@@ -4,6 +4,53 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 6 de Octubre de 2024
+
+**PROTOCOLO: La Forja del Espejo del Alma Inteligente y la Gran Calibración**
+
+**Problema:**
+El "Espejo del Alma", nuestro panel de estadísticas detalladas, aunque funcional, se había convertido en un pergamino abrumador y poco inteligente. Mostraba una lista estática de los 20 efectos sobre el tiempo (DoTs/HoTs) posibles, independientemente de la clase del Maniquí. Esto resultaba en una interfaz sobrecargada con información irrelevante: un Guerrero veía estadísticas de regeneración de maná, y un Mago, de energía. Adicionalmente, el poder de estos efectos estaba completamente desbalanceado, con valores absurdos que hacían imposible cualquier prueba táctica real.
+
+**Solución:**
+Siguiendo una directiva magistral del Arquitecto, se diseñó un protocolo para transformar el Espejo de un simple reflector a un artefacto con conciencia contextual.
+
+1.  **Diseño de la Arquitectura de Relevancia:** Se conceptualizó la creación de "Grimorios de Relevancia" en `src/lib/data/classes/`. Cada clase (`warrior.ts`, `mage.ts`, etc.) tendrá un archivo que define explícitamente qué DoTs, HoTs y resistencias son pertinentes para ella.
+
+2.  **Imbuir el Espejo con Conocimiento (Plan de Acción):** Se estableció el plan para que el componente `DerivedStatsViewer` lea el grimorio de la clase activa y filtre dinámicamente las estadísticas que muestra. De esta forma, el Espejo solo reflejará el poder potencial que es relevante para el arquetipo seleccionado.
+
+3.  **La Gran Calibración de Efectos Persistentes:** Se ejecutó una revisión y balanceo completo de las 20 fórmulas de efectos sobre el tiempo en la función `recalculateStats`. Se ajustaron los daños base y los modificadores de escalado para asegurar que cada efecto tuviera un poder justo, lógico y acorde a su utilidad estratégica, eliminando los valores desproporcionados.
+
+**Lección Aprendida:**
+Una interfaz de usuario no solo debe mostrar datos, debe presentar **información relevante**. La solución más elegante para una sobrecarga de información no es una mejor organización, sino un **filtrado inteligente basado en el contexto**. Al desacoplar la *presentación* de los datos de su *relevancia* (definida en archivos de configuración por clase), creamos una UI que se adapta al usuario, en lugar de obligar al usuario a adaptarse a ella. La verdadera sabiduría no reside en mostrar todo lo que sabes, sino en mostrar exactamente lo que se necesita en el momento preciso.
+
+---
+
+**Fecha:** 5 de Octubre de 2024
+
+**PROTOCOLO: La Ley de la Segunda Oportunidad**
+
+**Problema:**
+La Academia de Habilidades, aunque funcional en su nueva estructura, carecía de una regla fundamental de progresión que habíamos discutido: el coste de aprendizaje de las habilidades. El sistema actual no diferenciaba entre aprender la primera o la segunda habilidad de un nivel de elección, y no aplicaba los costes especiales para las habilidades Ultimate. Esto eliminaba una capa de decisión estratégica y no reflejaba la economía de Puntos de Job que habíamos diseñado.
+
+**Solución:**
+Siguiendo la directiva del Arquitecto, se ha forjado e implementado la **"Ley de la Segunda Oportunidad"** en el núcleo lógico de la Academia.
+
+1.  **Forja de la Lógica de Coste (`training-dashboard.tsx`):** La función `handleLearnSkill` ha sido imbuida con la nueva ley. Ahora, al intentar aprender una habilidad:
+    *   **Verifica el Historial:** Comprueba si ya se ha aprendido otra habilidad del mismo nivel de elección.
+    *   **Aplica el Coste Apropiado:**
+        *   Si es la **primera habilidad** de ese nivel, el coste es **0 PJ**.
+        *   Si es la **segunda habilidad**, aplica la tabla de costes que definimos:
+            *   **Normal:** 1 PJ.
+            *   **Ultimate (Novato Lv 5):** 5 PJ.
+            *   **Ultimate (Avanzado Lv 10):** 10 PJ.
+            *   **Ultimate (Avanzado Lv 20):** 20 PJ.
+    *   **Valida los Fondos:** Antes de completar el aprendizaje, el sistema comprueba si el jugador posee los Puntos de Job necesarios.
+
+**Lección Aprendida:**
+Un sistema de progresión no solo se basa en qué se puede aprender, sino en *cuándo* y a qué *coste*. La implementación de una economía de puntos clara y con reglas de excepción (como la primera habilidad gratuita) añade una capa de profundidad estratégica que obliga al jugador a tomar decisiones significativas. No es solo "qué habilidad quiero", sino "¿merezco gastar mis valiosos puntos en esta segunda opción ahora, o guardarlos para mejorar mis habilidades principales?". **La estrategia nace de la escasez y la oportunidad.**
+
+---
+
 **Fecha:** 4 de Octubre de 2024
 
 **PROTOCOLO: La Gran Calibración Salomónica y el Motor de Supervivencia**
@@ -526,7 +573,7 @@ Se ejecutó una **Re-arquitectura Completa del Flujo de Subida de Archivos**, ab
 3.  **Re-ingeniería del Diálogo de Imagen (`image-dialog.tsx`):** El componente de la ventana emergente se convirtió en el actor principal del proceso:
     *   Al seleccionar un archivo, primero llama a la acción `getSignedUploadUrl` para obtener el "ticket".
     *   Luego, usa la API `fetch` del navegador para enviar el archivo directamente a la URL firmada de R2. El archivo ya no pasa por nuestro servidor Next.js, eludiendo el límite de 1MB.
-4.  **Configuración de Permisos CORS en R2 (Acción del Arquitecto):** Se guio al Arquitecto para que configurara manualmente la política de **Cross-Origin Resource Sharing (CORS)** en el panel de Cloudflare R2. Se añadió una regla JSON que permite explícitamente las peticiones `PUT` y `GET` que se originan desde el dominio de nuestra Forja, autorizando así las subidas directas desde el navegador.
+4.  **Configuración de Permisos CORS en R2 (Acción del Arquitecto):** Se guio al Arquitecto para que configurara manually la política de **Cross-Origin Resource Sharing (CORS)** en el panel de Cloudflare R2. Se añadió una regla JSON que permite explícitamente las peticiones `PUT` y `GET` que se originan desde el dominio de nuestra Forja, autorizando así las subidas directas desde el navegador.
 
 **Lección Aprendida:**
 Las `Server Actions` de Next.js son poderosas, pero no están diseñadas para la transferencia de archivos grandes por defecto. Para la subida de archivos multimedia, la arquitectura más robusta, escalable y eficiente es la **subida directa del cliente al servicio de storage**. Este patrón evita sobrecargar el servidor de la aplicación y elude los límites de tamaño del cuerpo de la petición. Sin embargo, esta arquitectura requiere una configuración de seguridad explícita (CORS) en el proveedor de storage para permitir que los navegadores de los usuarios interactúen con él directamente. **La solución completa no reside solo en el código, sino en la correcta configuración de la infraestructura en la nube.**
