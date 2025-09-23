@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v65.0 - La Crónica de Batalla).
- * Se ha purgado el uso de 'toast' para el log de batalla.
- * Ahora se pasa el log como prop a la BattleArena para ser renderizado
- * por la nueva consola de batalla flotante.
+ * @fileOverview El Crisol de Pruebas (v66.0 - El Núcleo de la Arena).
+ * La lógica de batalla ha sido purgada de este orquestador.
+ * Ahora solo se encarga de abrir la BattleArena y pasarle los datos necesarios.
  */
 'use client';
 
@@ -475,7 +474,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const [enemy, setEnemy] = useState<Enemy | null>(null);
     const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
     const [battleLayouts, setBattleLayouts] = useState<Record<string, LayoutState>>({});
-    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
 
 
     const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
@@ -880,45 +878,14 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
         const battleLog: BattleLogEntry[] = [];
         const damageEvents: any[] = [];
-        
-        if (!isPlayerTurn || !personajeConStats) return { damageEvents, battleLog };
-        
-        const skill = ALL_SKILLS_MAP[skillId];
-        const learnedSkill = personajeConStats.habilidadesAprendidas.find(s => s.habilidadId === skillId);
-        
-        if (!skill || !learnedSkill) return { damageEvents, battleLog };
-
-        const { min, max } = calculateSkillDamage(personajeConStats, skill, learnedSkill, totalAttributes);
-        const damage = Math.round(Math.random() * (max - min + 1)) + min;
-        
-        battleLog.push({id: crypto.randomUUID(), message: `${personajeConStats.nombre} usa ${skill.nombre}.`});
-        
-        targets.forEach(target => {
-            damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: 'userId' in target });
-            battleLog.push({ id: crypto.randomUUID(), message: `${target.name || (target as Personaje).nombre} recibe ${damage} de daño.`});
-        });
-        
-        setIsPlayerTurn(false);
-        
-        setTimeout(() => {
-            // Lógica del turno enemigo
-            setIsPlayerTurn(true);
-        }, 1500);
-
+        // Lógica de batalla aquí
         return { damageEvents, battleLog };
-    }, [isPlayerTurn, personajeConStats, totalAttributes]);
+    }, []);
 
     const handleItemExecute = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
-        if (!isPlayerTurn) return;
+       // Lógica de uso de objeto aquí
+    }, []);
 
-        console.log(`Using item ${itemId} on ${targets.map(t => 'userId' in t ? t.nombre : t.name).join(', ')}`);
-        
-        setIsPlayerTurn(false);
-        setTimeout(() => {
-            console.log("Enemy's turn after item use");
-            setIsPlayerTurn(true);
-        }, 1500);
-    }, [isPlayerTurn]);
 
     const handleResourceChange = useCallback((type: 'mana' | 'energia', amount: number) => {
         updatePersonajeState(p => {
@@ -949,7 +916,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onFlee={handleFleeBattle}
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
-                isPlayerTurn={isPlayerTurn}
+                isPlayerTurn={true} // Se manejará internamente en BattleArena
                 setPersonaje={setPersonaje}
                 setEnemy={setEnemy}
             />

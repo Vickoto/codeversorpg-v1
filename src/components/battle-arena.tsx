@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Batalla (v23.0 - La Crónica Flotante).
- * Se ha purgado el sistema de notificaciones 'toast' para el log de batalla.
- * Ahora se renderiza una consola de texto móvil y se gestiona el estado de daño y curación.
+ * @fileOverview El Crisol de Batalla (v24.0 - El Lienzo Seguro).
+ * Se ha desactivado la funcionalidad de los botones de acción cuando el
+ * Modo Lienzo está activo para permitir su libre manipulación.
  */
 'use client';
 
@@ -55,7 +55,7 @@ const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMod
             animate={{ x: currentPosition.x, y: currentPosition.y }}
             className="absolute z-20"
         >
-            <Button onClick={onAction} className="shadow-lg border border-primary/50 bg-black/50 backdrop-blur-sm hover:bg-black/70 text-white" disabled={disabled}>
+            <Button onClick={isDesignerMode ? undefined : onAction} className="shadow-lg border border-primary/50 bg-black/50 backdrop-blur-sm hover:bg-black/70 text-white" disabled={disabled}>
                 {children}
             </Button>
         </motion.div>
