@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Escena de Batalla (v17.0 - Glifos de Vitalidad).
- * Las barras de HP, Maná y Energía han sido atomizadas en componentes
- * flotantes e independientes, otorgando control total sobre su posición.
+ * @fileOverview La Escena de Batalla (v18.0 - Glifos de Luz Blanca).
+ * Los números dentro de las barras de estado ahora son de un blanco brillante
+ * para máxima legibilidad, como dictó el Arquitecto.
  */
 'use client';
 
@@ -190,7 +190,7 @@ export function BattleScene({ player, enemy, isDesignerMode, onResetLayout, layo
                        <HeartPulse className="text-red-400 size-5" />
                        <div className="relative w-full">
                           <Progress value={hpPercentage} className="h-4 bg-gray-700/80 [&>div]:bg-red-500" />
-                          <p className="absolute inset-0 text-xs font-bold flex items-center justify-center mix-blend-exclusion">{Math.ceil(hp)} / {maxHp}</p>
+                          <p className="absolute inset-0 text-xs font-bold text-white flex items-center justify-center [text-shadow:0_0_4px_black]">{Math.ceil(hp)} / {maxHp}</p>
                        </div>
                     </div>
                 </DraggableBattleElement>
@@ -202,7 +202,7 @@ export function BattleScene({ player, enemy, isDesignerMode, onResetLayout, layo
                            <Sparkles className="text-blue-400 size-5" />
                            <div className="relative w-full">
                               <Progress value={manaPercentage} className="h-4 bg-gray-700/80 [&>div]:bg-blue-500" />
-                              <p className="absolute inset-0 text-xs font-bold flex items-center justify-center mix-blend-exclusion">{Math.ceil(mana)} / {maxMana}</p>
+                              <p className="absolute inset-0 text-xs font-bold text-white flex items-center justify-center [text-shadow:0_0_4px_black]">{Math.ceil(mana)} / {maxMana}</p>
                            </div>
                         </div>
                     </DraggableBattleElement>
@@ -215,7 +215,7 @@ export function BattleScene({ player, enemy, isDesignerMode, onResetLayout, layo
                            <Hammer className="text-yellow-400 size-5" />
                            <div className="relative w-full">
                               <Progress value={energyPercentage} className="h-4 bg-gray-700/80 [&>div]:bg-yellow-500" />
-                              <p className="absolute inset-0 text-xs font-bold flex items-center justify-center mix-blend-exclusion">{Math.ceil(energy)} / {maxEnergy}</p>
+                              <p className="absolute inset-0 text-xs font-bold text-white flex items-center justify-center [text-shadow:0_0_4px_black]">{Math.ceil(energy)} / {maxEnergy}</p>
                            </div>
                         </div>
                     </DraggableBattleElement>
