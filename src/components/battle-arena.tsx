@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Batalla (v17.0 - Controles Liberados).
- * Los controles de batalla ahora son componentes flotantes e individuales
- * que pueden ser reposicionados en el Modo Lienzo.
+ * @fileOverview El Crisol de Batalla (v18.0 - Controles Anclados).
+ * Se ha corregido la posición inicial de los botones de acción flotantes para que
+ * aparezcan correctamente en la parte inferior central de la pantalla.
  */
 'use client';
 
@@ -31,30 +31,30 @@ type BattleArenaProps = {
     setLayouts: (updater: (layouts: Record<string, LayoutState>) => Record<string, LayoutState>) => void;
 };
 
-const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMode }: {
+const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMode, defaultPosition }: {
     id: string;
     onAction: () => void;
     children: React.ReactNode;
     layout: LayoutState;
     setLayout: (updater: (layouts: LayoutState) => LayoutState) => void;
     isDesignerMode: boolean;
+    defaultPosition: { x: number, y: number };
 }) => {
+    const currentPosition = layout.position || defaultPosition;
+    
     const style: React.CSSProperties = {
         position: 'absolute',
-        bottom: layout.position ? 'auto' : '2rem',
-        left: layout.position ? layout.position.x : 'auto',
-        right: layout.position ? 'auto' : undefined,
-        top: layout.position?.y,
-        transform: layout.position ? undefined : 'translateX(-50%)'
+        left: 0, // Set to 0 and use transform for centering
+        top: 0,
     };
 
     return (
         <motion.div
             drag={isDesignerMode}
             dragMomentum={false}
-            onDragEnd={(e, info) => setLayout(prev => ({ ...prev, position: { x: info.offset.x + (prev.position?.x || e.target.offsetLeft), y: info.offset.y + (prev.position?.y || e.target.offsetTop) } }))}
+            onDragEnd={(e, info) => setLayout(prev => ({ ...prev, position: { x: info.offset.x + currentPosition.x, y: info.offset.y + currentPosition.y } }))}
             initial={false}
-            animate={{ x: layout.position?.x || 0, y: layout.position?.y || 0 }}
+            animate={{ x: currentPosition.x, y: currentPosition.y }}
             className="absolute z-20"
             style={style}
         >
@@ -96,9 +96,33 @@ export function BattleArena({
     }, [isOpen, personaje, enemy]);
 
     const handleActionSelection = useCallback((type: 'skill' | 'item', id: string) => {
-        setActionToConfirm({ type, id });
-        setControlsView('targeting');
-    }, []);
+        const itemDef = (type === 'item')
+            ? personaje?.inventario.consumibles.find(i => i.id === id)
+            : null;
+            
+        const skillDef = (type === 'skill')
+            ? ALL_SKILLS_MAP[id]
+            : null;
+            
+        const targetType = itemDef?.objetivo || skillDef?.objetivo;
+        
+        if (targetType === 'Propio' || targetType === 'Todos los Aliados' || targetType === 'Todos los Enemigos') {
+             if (battlePersonaje) {
+                const targets = targetType.includes('Enemigo') ? [battleEnemy] : [battlePersonaje];
+                if (type === 'skill') {
+                    onSkillExecute(id, targets as (Personaje|Enemy)[]);
+                } else {
+                    onItemExecute(id, targets as (Personaje|Enemy)[]);
+                }
+             }
+             setControlsView('main');
+             setActionToConfirm(null);
+        } else {
+            setActionToConfirm({ type, id });
+            setControlsView('targeting');
+        }
+
+    }, [personaje, battlePersonaje, battleEnemy, onSkillExecute, onItemExecute]);
 
     const handleTargetSelection = (target: Personaje | Enemy) => {
         if (actionToConfirm) {
@@ -126,19 +150,28 @@ export function BattleArena({
     }
 
     const renderControls = () => {
+        const screenWidth = typeof window !== 'undefined' ? window.innerWidth : 1024;
+        const screenHeight = typeof window !== 'undefined' ? window.innerHeight : 768;
+        
+        const buttonWidth = 120;
+        const buttonSpacing = 20;
+        const totalWidth = (4 * buttonWidth) + (3 * buttonSpacing);
+        const startX = (screenWidth - totalWidth) / 2;
+        const yPos = screenHeight - 80;
+
         if (controlsView === 'main') {
             return (
                 <>
-                    <ActionButton id="attack" onAction={() => handleActionSelection('skill', 'skill-novice-first-steps')} layout={{...layouts.attackButton, position: layouts.attackButton?.position || {x: window.innerWidth / 2 - 150, y: window.innerHeight - 80}}} setLayout={createSetLayoutUpdater('attackButton')} isDesignerMode={isDesignerMode}>
+                    <ActionButton id="attack" onAction={() => handleActionSelection('skill', 'skill-novice-first-steps')} layout={layouts.attackButton || {}} setLayout={createSetLayoutUpdater('attackButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX, y: yPos}}>
                         <Swords /> <span className="ml-2">Ataque</span>
                     </ActionButton>
-                    <ActionButton id="skills" onAction={() => setControlsView('skills')} layout={{...layouts.skillsButton, position: layouts.skillsButton?.position || {x: window.innerWidth / 2 - 50, y: window.innerHeight - 80}}} setLayout={createSetLayoutUpdater('skillsButton')} isDesignerMode={isDesignerMode}>
+                    <ActionButton id="skills" onAction={() => setControlsView('skills')} layout={layouts.skillsButton || {}} setLayout={createSetLayoutUpdater('skillsButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX + buttonWidth + buttonSpacing, y: yPos}}>
                         <Sparkles /> <span className="ml-2">Habilidades</span>
                     </ActionButton>
-                    <ActionButton id="items" onAction={() => setControlsView('items')} layout={{...layouts.itemsButton, position: layouts.itemsButton?.position || {x: window.innerWidth / 2 + 50, y: window.innerHeight - 80}}} setLayout={createSetLayoutUpdater('itemsButton')} isDesignerMode={isDesignerMode}>
+                    <ActionButton id="items" onAction={() => setControlsView('items')} layout={layouts.itemsButton || {}} setLayout={createSetLayoutUpdater('itemsButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX + 2 * (buttonWidth + buttonSpacing), y: yPos}}>
                         <Package /> <span className="ml-2">Objetos</span>
                     </ActionButton>
-                    <ActionButton id="flee" onAction={onFlee} layout={{...layouts.fleeButton, position: layouts.fleeButton?.position || {x: window.innerWidth / 2 + 150, y: window.innerHeight - 80}}} setLayout={createSetLayoutUpdater('fleeButton')} isDesignerMode={isDesignerMode}>
+                    <ActionButton id="flee" onAction={onFlee} layout={layouts.fleeButton || {}} setLayout={createSetLayoutUpdater('fleeButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX + 3 * (buttonWidth + buttonSpacing), y: yPos}}>
                         <DoorOpen /> <span className="ml-2">Huir</span>
                     </ActionButton>
                 </>
@@ -147,8 +180,8 @@ export function BattleArena({
         
         return (
             <div className="absolute bottom-4 left-4 right-4 z-20">
-                <Card className="bg-black/50 backdrop-blur-sm border-primary/30">
-                    <CardContent className="p-2">
+                <Card className="bg-black/50 backdrop-blur-sm border-primary/30 max-w-xl mx-auto">
+                    <CardContent className="p-2 min-h-48">
                         {controlsView === 'targeting' && (
                              <TargetSelection 
                                 allies={[battlePersonaje]} 
