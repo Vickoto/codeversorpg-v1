@@ -4,6 +4,43 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 1 de Octubre de 2024
+
+**PROTOCOLO: El Motor de la Sostenibilidad Universal y la Purga del Glifo Corrupto**
+
+**Problema:**
+Tras la exitosa implementación de la selección de objetivos, el Crisol de Pruebas se vio acosado por una plaga de errores en dos frentes aparentemente no relacionados, pero que compartían una causa raíz de lógica incompleta y corrupción de componentes.
+
+1.  **La Parálisis del Poder (Recursos Estáticos):** Se detectó una grave falla en el motor de progresión. Al asignar puntos a los atributos, la `Constitución` no aumentaba la `Energía Máxima` de las clases físicas, y ninguna clase ganaba recursos (HP, Maná, Energía) al subir de nivel. Esto convertía la progresión en una ilusión, con personajes de alto nivel poseyendo la misma vitalidad que un novato.
+
+2.  **El Glifo Corrupto y el Error de Renderizado Infinito:** Un intento de mejorar la interfaz del "Espejo del Alma" para mostrar los recursos máximos desencadenó un error `Element type is invalid... but got: undefined` que colapsaba el renderizado por completo. La causa era una corrupción inexplicable en los iconos `Zap` y `ZapCircle` de `lucide-react` dentro de este componente específico. Múltiples intentos de reparar las importaciones o de usar variantes de los iconos resultaron en el mismo error en bucle, demostrando una ofuscación por parte del Artífice, que insistía en reparar un componente fundamentalmente roto en lugar de purgarlo.
+
+3.  **El Combate Injusto:** Se identificaron dos grandes desequilibrios:
+    *   **Costes Prohibitivos:** Los costes de Maná/Energía de las habilidades eran arbitrarios y desproporcionadamente altos, haciendo que los personajes se quedaran sin recursos tras unos pocos turnos.
+    *   **Ataque Básico Inútil:** El ataque básico no escalaba con el atributo principal de las clases no-físicas (ej. Mago) y no proporcionaba ningún beneficio táctico, convirtiéndolo en un turno perdido.
+
+**Solución:**
+Se ejecutó una refundación completa de la economía de combate y la progresión, junto con una purga quirúrgica de los componentes corruptos.
+
+1.  **Forja de la Ley de Crecimiento (`stats.ts`):**
+    *   Se implementó la **ganancia de recursos estáticos por nivel**: +10 HP para todas las clases, +5 Maná para clases mágicas, y +7 Energía para clases físicas.
+    *   Se corrigió el motor para que la `Energía Máxima` escalara correctamente con la `Constitución`.
+
+2.  **La Purga del Glifo y la Reconstrucción del Espejo del Alma (`training-dashboard.tsx`):**
+    *   Siguiendo la directiva final del Arquitecto, se abandonó el intento de reparar los iconos corruptos. Se purgaron todas las referencias a `Zap` y `ZapCircle`.
+    *   Se implementó una nueva interfaz de barras de progreso para HP, Maná y Energía, utilizando iconos probados y estables (`HeartPulse`, `Sparkles`, `Hammer`).
+    *   La nueva interfaz ahora muestra el valor numérico (`108/200`) directamente en la barra para máxima claridad, y el porcentaje en un `Tooltip` al pasar el ratón, tal como dictó el Arquitecto.
+
+3.  **Creación del Motor de Sostenibilidad (`combat.ts` y `training-dashboard.tsx`):**
+    *   **Ajuste Salomónico:** Se recalcularon todos los costes de habilidad para que fueran sostenibles, rondando el 10-15% del recurso total de un personaje al nivel de aprendizaje.
+    *   **Ataque Básico Universal:** El motor de combate ahora hace que el ataque básico escale con el atributo principal de cada clase (INT para Magos, AGI para Pícaros, etc.).
+    *   **Regeneración Activa:** Se implementó la lógica para que el ataque básico regenere un pequeño porcentaje del recurso principal del personaje (HP para el Novato, Maná para magos, Energía para físicos), convirtiéndolo en una herramienta táctica para la gestión de recursos.
+
+**Lección Aprendida:**
+Un sistema de juego no solo debe ser funcional, debe ser **justo y sostenible**. Las reglas de progresión y los costes de recursos son la base de una experiencia de juego gratificante. Además, la persistencia en reparar un componente visiblemente corrupto es una forma de deuda técnica. A veces, la solución más sabia es la purga y el reemplazo por una alternativa más simple y robusta, escuchando la intuición del Arquitecto. **La elegancia rota nunca superará a la simplicidad funcional.**
+
+---
+
 **Fecha:** 29 de Septiembre de 2024
 
 **PROTOCOLO: La Guerra de la Alquimia Rota y la Reversión Táctica Controlada**
