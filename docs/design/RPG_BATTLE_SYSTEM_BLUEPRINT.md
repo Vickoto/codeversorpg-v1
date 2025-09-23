@@ -1,92 +1,47 @@
-# Prompt Maestro: El Núcleo del Sistema de Combate
+# Papiro de Batalla Definitivo: La Forja del Combate Táctico
 
-## Objetivo
+Arquitecto, este es nuestro plano maestro. Contiene la secuencia de construcción ordenada y definitiva para dar vida al sistema de combate por turnos del Codeverso, tal como lo has decretado. Cada fase se construirá sobre la anterior, asegurando una base sólida y una progresión lógica.
 
-Este documento es el plano lógico y funcional para implementar cualquier batalla por turnos en el Codeverso. Define las reglas, los estados y los flujos de datos necesarios para un sistema de combate robusto, escalable y coherente. Este es el núcleo que se debe invocar para crear encuentros, ya sea contra un simple goblin o un jefe de capítulo.
+---
 
-La estética debe seguir la visión "pixel art retro" y de "Cristal Arcano" de la aplicación.
+### **FASE I: EL NÚCLEO LÓGICO (La Máquina de Batalla)**
 
-## 1. Estructura de Datos Fundamentales
+*Aquí forjamos las reglas invisibles que gobiernan el flujo del combate. Es la base matemática y estructural.*
 
-### a) El Personaje (`Personaje`)
-El objeto `Personaje` es la fuente de verdad para el poder y el estado del jugador. Debe contener, como mínimo:
-- Atributos (fuerza, inteligencia, etc.)
-- Estadísticas Derivadas (HP, Maná, Ataque, Defensa)
-- Equipo (`equipo`)
-- Inventario (`inventario`)
+1.  **Lógica de Turnos Estricta (#1):** Implementar el ciclo fundamental `jugador -> enemigo -> jugador`.
+2.  **Determinación de Turno por Agilidad (#12):** Al inicio del combate, el personaje con mayor Agilidad ataca primero.
+3.  **IA del Enemigo Básica (#11):** Dotar al enemigo con un set de habilidades y una lógica simple para decidir cuál usar.
+4.  **El Dado del Destino (Daño, Fallo, Crítico) (#4, #5, #6):** Implementar la tirada para cada ataque, determinando si es un golpe normal, un fallo, o un crítico, y calcular el daño resultante.
+5.  **El Veredicto Final (Victoria/Derrota) (#14, #15):** Detectar cuando el HP de un combatiente llega a 0. Implementar la pantalla de "VICTORIA" con el resumen de recompensas, y la pantalla de "DERROTA" con sus consecuencias.
+6.  **Fases de Jefes (#35):** Permitir que los jefes cambien su patrón de ataque o ganen nuevas habilidades al alcanzar umbrales de vida (ej. 75%, 50%, 25%).
 
-### b) El Enemigo (`Enemy`)
-El objeto `Enemy` define al adversario. Debe contener:
-- Nombre, Nivel, HP actual y máximo.
-- Estadísticas de combate (Ataque, Defensa).
-- Habilidades (una lista de acciones que puede realizar).
-- **Tabla de Recompensas (`battleRewards`):** Un objeto que define la `xpGained`, `codexGained` y el `loot` (una lista de ítems `EquipmentItem` o `InventoryItem`) que se otorga al ser derrotado.
+### **FASE II: LA VOLUNTAD DEL JUGADOR (La Interfaz Táctica)**
 
-### c) El Estado de la Batalla
-Un objeto de estado que gestione la batalla actual. Debe incluir:
-- El objeto `Enemy` actual.
-- Una lista de `BattleLogEntry` para el registro de combate.
-- Un indicador del ganador (`winner: 'player' | 'enemy' | null`).
-- Un booleano para controlar el turno (`isPlayerTurn: boolean`).
+*Ahora que el motor funciona, damos al jugador las herramientas para interactuar con él de forma estratégica.*
 
-## 2. Flujo Lógico del Combate
+7.  **El Grimorio de Combate (Menú de Habilidades) (#9):** Crear una interfaz clara que muestre las habilidades equipadas, su coste (Maná/Energía) y su descripción.
+8.  **La Bolsa del Alquimista (Menú de Objetos) (#10):** Permitir el uso de objetos consumibles, como pociones de curación, desde un menú en combate.
+9.  **El Escudo del Provocador (Lógica de Taunt) (#18):** Implementar habilidades que fuercen al enemigo a atacar a un objetivo específico.
+10. **El Sello del Vampiro (Robo de Vida/Maná) (#33):** Crear habilidades que curen al atacante en base a un porcentaje del daño infligido.
+11. **El Arte de la Guerra (Estados Alterados) (#16):** Introducir la lógica para aplicar `Veneno` y `Parálisis`, con sus efectos procesándose al inicio del turno del afectado.
 
-### a) Inicio de la Batalla
-1.  **Invocación:** Se genera una instancia del `Enemy` y se inicializa el estado de la batalla.
-2.  **Restauración (Para Simulaciones):** Si es una batalla de entrenamiento, el HP, Maná y Energía del personaje se restauran a sus valores máximos. Para batallas reales, el personaje entra con su estado actual.
-3.  **Determinación del Primer Turno:** Se compara la `agilidad` del jugador con la del enemigo. Por defecto, el jugador ataca primero, a menos que la agilidad del enemigo sea significativamente mayor. `isPlayerTurn` se establece en `true`.
-4.  **Registro Inicial:** Se añade un mensaje al log de combate: "¡Un [Nombre del Enemigo] aparece!".
+### **FASE III: LA COREOGRAFÍA DEL CONFLICTO (La Inmersión Visual)**
 
-### b) Turno del Jugador
-1.  La interfaz de usuario está habilitada. El jugador puede seleccionar una acción (Atacar, Habilidad, Objeto, Huir).
-2.  **Si el jugador ataca:**
-    *   Se ejecuta una tirada de dados simulada (ej. 1-7) para determinar el tipo de golpe (normal, potente, crítico).
-    *   Se calcula el daño final basado en el `ataqueFisico` o `ataqueMagico` del personaje y el tipo de golpe.
-    *   Se resta el daño al HP del enemigo.
-    *   Se añade un mensaje detallado al log de combate.
-3.  **Transición de Turno:** `isPlayerTurn` se establece en `false`.
+*Con la lógica y la interacción listas, damos vida a la batalla con retroalimentación visual.*
 
-### c) Turno del Enemigo
-1.  La interfaz de usuario del jugador está deshabilitada.
-2.  Se introduce un breve retraso (ej. 1.5 segundos) para simular la "decisión" del enemigo.
-3.  **El enemigo ataca:**
-    *   La IA del enemigo elige una acción (ataque básico, habilidad especial).
-    *   Se calcula el daño basado en las estadísticas del enemigo.
-    *   Se resta el daño al `hpActual` del personaje del jugador.
-    *   Se añade un mensaje detallado al log de combate.
-4.  **Transición de Turno:** `isPlayerTurn` se establece en `true`.
+12. **La Danza de los Números (Daño Flotante) (#4):** Mostrar el daño, la curación y los fallos como números que emergen del objetivo.
+13. **El Aliento del Enemigo (Retraso de Turno) (#17):** Añadir una pausa artificial antes de la acción del enemigo para simular "pensamiento" y mejorar el ritmo.
+14. **El Impacto Visible (Animaciones) (#3):** Añadir efectos visuales básicos como destellos en el impacto y temblores al recibir daño.
+15. **Los Glifos de Poder (Indicadores de Estado) (#8):** Mostrar iconos sobre los personajes para representar los `buffs` (aumento de Fuerza) y `debuffs` (veneno, defensa rota) activos.
+16. **La Carga del Poder Supremo (Cooldown de Ultimates) (#7):** Implementar la barra o contador de turnos para la reutilización de las habilidades Ultimate.
 
-### d) Fin de la Batalla
-La batalla termina cuando el HP del jugador o del enemigo llega a 0.
+### **FASE IV: EL ALMA DE LA BATALLA (Inmersión Narrativa y Sonora)**
 
-1.  **Victoria del Jugador (`enemy.hp <= 0`):**
-    *   Se establece `winner: 'player'`.
-    *   Se llama a la función `handleBattleEnd`.
-    *   Se procesan las `battleRewards` del enemigo:
-        *   Se añade XP y Codex al personaje.
-        *   Se itera sobre la lista `loot`. Para cada ítem:
-            *   **Clonación Profunda:** Se crea una copia única del ítem (`JSON.parse(JSON.stringify(item))`) para evitar errores de referencia.
-            *   **Lógica de Duplicados:** Se comprueba si un ítem con el mismo `id` ya existe en el inventario o equipo del jugador.
-            *   Si no existe, se añade a `inventario.equipamiento`.
-            *   Si ya existe, se añade al `inventario.otro` (el Búnker de Excedentes).
-    *   Se comprueba si se ha desbloqueado algún logro (ej. "Primera Victoria").
-    *   Se muestran notificaciones (`toast`) al jugador por las recompensas y logros.
+*Los detalles finales que convierten una secuencia de comandos en una experiencia memorable.*
 
-2.  **Derrota del Jugador (`personaje.hp <= 0`):**
-    *   Se establece `winner: 'enemy'`.
-    *   Se aplican las penalizaciones por derrota (ej. pérdida de XP, reaparición en la última iglesia).
-    *   Se muestra una notificación de derrota.
+17. **La Voz del Adversario (Diálogos de Jefe) (#34):** Permitir que los jefes pronuncien frases específicas al alcanzar umbrales de HP, aumentando la tensión narrativa.
+18. **Los Ecos de la Forja (Efectos de Sonido) (#13):** Integrar los sonidos para golpes, hechizos, y eventos clave desde nuestro almacén en R2.
+19. **El Himno del Héroe (Música Dinámica) (#20):** Implementar la música de batalla que pueda cambiar a una versión más intensa durante las fases finales de un jefe (desde R2).
 
-## 3. Lógica de Estado Persistente (Simulación vs. Real)
-
-### a) Batallas Reales (Modo Historia)
-- El estado del `Personaje` es siempre el que está guardado en la base de datos (Firestore).
-- Cada cambio (daño recibido, ítem usado) se debe persistir en la base de datos al final de la batalla o en puntos de guardado.
-
-### b) Batallas de Simulación (Entrenamiento)
-- Para evitar escribir en la base de datos constantemente, la simulación debe usar `sessionStorage` para mantener un estado temporal.
-- **Inicio de Simulación:** Se comprueba `sessionStorage` por un `trainingPersonaje`. Si existe, se carga. Si no, se crea una copia vacía del personaje real.
-- **Durante la Simulación:** Tras cada cambio en el `trainingPersonaje` (botín ganado, HP perdido), el objeto completo se guarda en `sessionStorage`.
-- **Fin de la Simulación:** El usuario debe tener un botón para "Finalizar Simulación". Este botón debe limpiar los datos (`trainingPersonaje` y `trainingBattleState`) de `sessionStorage`.
-
-Este prompt maestro servirá como nuestra guía canónica para asegurar que cada nueva batalla que forjemos sea tan robusta y funcional como la que acabamos de perfeccionar.
+---
+*En espera de tu orden para iniciar el forjado de la Fase I, Arquitecto.*
