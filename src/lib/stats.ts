@@ -193,7 +193,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
     newStatsDerivadas.pasos = 1 + Math.floor(totalAtributos.agilidad / 15);
 
-    // --- CÁLCULO DE PODER DE DoTs y HoTs ---
+    // --- CÁLCULO DE PODER DE DoTs y HoTs (CALIBRADO) ---
     const bonoMagicoPct = 1 + (newStatsDerivadas.bonoDañoMagicoPorcentual / 100);
     const bonoFisicoPct = 1 + (newStatsDerivadas.bonoDañoFisicoPorcentual / 100);
     const bonoCuracionPct = 1 + (newStatsDerivadas.bonoCuracionPorcentual / 100);
@@ -205,7 +205,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.dañoMaldicionNecroticaPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2) * bonoMagicoPct);
     newStatsDerivadas.dañoCongelacionProfundaPorTurno = Math.floor((5 + totalAtributos.inteligencia * 0.1) * bonoMagicoPct);
     newStatsDerivadas.dañoElectrocuciónPorTurno = Math.floor((8 + totalAtributos.inteligencia * 0.18) * bonoMagicoPct);
-    newStatsDerivadas.dañoDescomposicionAcidaPorTurno = Math.floor((10 + totalAtributos.constitucion * 0.15)); // Daño verdadero
+    newStatsDerivadas.dañoDescomposicionAcidaPorTurno = Math.floor((10 + totalAtributos.constitucion * 0.15));
     newStatsDerivadas.dañoPlagaDeLangostasPorTurno = Math.floor((18 + totalAtributos.inteligencia * 0.1) * bonoMagicoPct);
     newStatsDerivadas.drenadoTormentoPsiquicoPorTurno = Math.floor(10 + totalAtributos.inteligencia * 0.1);
     
