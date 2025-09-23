@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v62.0 - Los Conductos de Poder).
- * Se han añadido controles para modificar manualmente el Maná y la Energía.
+ * @fileOverview El Crisol de Pruebas (v63.0 - El Espejo Reparado).
+ * Se han purgado los iconos corruptos que impedían la renderización de las barras de recursos.
+ * Ahora se usan `Sparkles` para Maná y `Hammer` para Energía, y se muestra el valor numérico en la barra.
  */
 'use client';
 
