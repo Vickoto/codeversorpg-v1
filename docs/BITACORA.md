@@ -4,6 +4,31 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 3 de Octubre de 2024
+
+**PROTOCOLO: La Forja del Motor de Estadísticas Maestro**
+
+**Problema:**
+Tras la implementación de las habilidades pasivas, nos enfrentamos a un grave fallo de sinergia. Una habilidad pasiva como `Afinidad Elemental` del Mago, que debía aumentar el daño de los hechizos, no tenía ningún efecto. El motor de cálculo de daño (`calculateSkillDamage`) era ignorante de las bonificaciones que otorgaban las pasivas equipadas. El personaje podía invertir Puntos de Job en mejorar una pasiva, pero su poder de combate permanecía estancado, volviendo inútil una parte fundamental de la personalización de la build.
+
+**Solución:**
+Siguiendo una directiva de diseño magistral del Arquitecto, se descartó la idea de que la función de daño "buscara" pasivas individualmente. En su lugar, se forjó una arquitectura más robusta y centralizada: El **Motor de Estadísticas Maestro**.
+
+1.  **Expansión del Alma (`types.ts`):** Se expandió el tipo `Personaje` para incluir nuevos campos acumuladores en `statsDerivadas`, como `bonoDañoMagicoPorcentual`, `bonoCuracionPorcentual`, etc. Estos campos servirían como el receptáculo final de todas las bonificaciones pasivas.
+
+2.  **Forja del Motor Maestro (`stats.ts`):** La función `recalculateStats` fue ascendida a "Motor Maestro". Su responsabilidad ahora es total:
+    *   Primero, calcula los bonos del equipo como antes.
+    *   Segundo, y más importante, **itera sobre todas las `habilidadesPasivasEquipadas` del personaje**.
+    *   Lee el efecto de cada pasiva (ej. "+5% daño mágico") y lo **suma** al campo acumulador correspondiente (`bonoDañoMagicoPorcentual`).
+    *   El resultado es un objeto `statsDerivadas` que contiene las estadísticas *finales y totales* del personaje en todo momento.
+
+3.  **Simplificación del Cálculo de Combate (`combat.ts`):** La función `calculateSkillDamage` fue purgada de toda complejidad. Ahora, su lógica es simple y eficiente: calcula el daño base de la habilidad y sus atributos, y al final, simplemente **lee el valor pre-calculado** de `personaje.statsDerivadas.bonoDañoMagicoPorcentual` y lo aplica. No necesita saber qué pasivas existen, solo cuál es el bono final.
+
+**Lección Aprendida:**
+La lógica de un sistema no debe estar fragmentada. La solución más elegante y escalable ante un problema de sinergias complejas es la **centralización del cálculo**. En lugar de que múltiples funciones intenten interpretar datos sobre la marcha, es infinitamente superior tener una **única función maestra** (`recalculateStats`) que actúe como un "motor" que prepara, limpia y consolida todos los datos en un estado final y predecible. Las demás funciones se convierten en simples "consumidoras" de esa verdad ya calculada. **No construyas diez calculadoras simples; forja una sola computadora poderosa.**
+
+---
+
 **Fecha:** 2 de Octubre de 2024
 
 **PROTOCOLO: La Forja de los Papiros de Guerra y la Víspera de la Batalla**
