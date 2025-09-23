@@ -5,6 +5,8 @@
  */
 
 import type { Personaje, Habilidad, HabilidadAprendida } from './types';
+import { ALL_SKILLS_MAP } from './data/test/skills';
+
 
 /**
  * Calcula el daño o poder final de una habilidad basándose en los atributos del personaje.
@@ -94,38 +96,52 @@ export const calculateSkillDamage = (
 /**
  * Calcula el poder de un efecto de estado sobre el tiempo (DoT/HoT).
  * @param personaje El objeto del personaje que usa la habilidad.
- * @param habilidad La habilidad que aplica el efecto.
+ * @param aplicandoHabilidad La habilidad que aplica el efecto.
  * @returns El daño o curación por turno del efecto, o null si no hay efecto.
  */
-export const calculateDotHocPower = (personaje: Personaje, habilidad: Habilidad): number | null => {
-    if (!habilidad.efectoSecundario || (habilidad.efectoSecundario.tipo !== 'DoT' && habilidad.efectoSecundario.tipo !== 'HoT')) {
+export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: Habilidad, aplicandoLearnedInfo: HabilidadAprendida): number | null => {
+    if (!aplicandoHabilidad.efectoSecundario || (aplicandoHabilidad.efectoSecundario.tipo !== 'DoT' && aplicandoHabilidad.efectoSecundario.tipo !== 'HoT')) {
         return null;
     }
 
-    const { efectoSecundario } = habilidad;
+    const essenceSkillIdMap: Record<string, string> = {
+        'quemadura': 'skill-mage-burn',
+        // ... otros mapeos para veneno, sangrado, etc.
+    };
+
+    const effectId = aplicandoHabilidad.efectoSecundario.efectoId;
+    const essenceSkillId = essenceSkillIdMap[effectId];
+    if (!essenceSkillId) return null;
+
+    const essenceSkill = ALL_SKILLS_MAP[essenceSkillId];
+    if (!essenceSkill) return null;
+
+    const essenceLearnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === essenceSkillId);
+    
+    const effectiveMasteryLevel = Math.max(
+        aplicandoLearnedInfo?.nivelMaestria || 1, 
+        essenceLearnedInfo?.nivelMaestria || 1
+    );
+
+    const basePowerRaw = essenceSkill.maestria.efectosPorNivel.valor?.[effectiveMasteryLevel - 1];
+    const basePower = typeof basePowerRaw === 'number' ? basePowerRaw : 0;
+
     const { ataqueMagicoMin, ataqueMagicoMax, ataqueFisicoMin, ataqueFisicoMax } = personaje.statsDerivadas;
 
-    let dañoBase = efectoSecundario.dañoBase || 0;
     let poderDeAtaque = 0;
-    let modificador = 0.2; // Modificador por defecto si no se especifica
+    let modificador = 0.2; // Modificador por defecto
 
-    // Determinar qué poder de ataque usar
-    if (habilidad.tipo === 'Daño Mágico' || habilidad.tipo === 'Curación' || efectoSecundario.tipo === 'HoT') {
+    if (aplicandoHabilidad.tipo === 'Daño Mágico' || aplicandoHabilidad.tipo === 'Curación' || aplicandoHabilidad.efectoSecundario.tipo === 'HoT') {
         poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
-    } else if (habilidad.tipo === 'Daño Físico') {
+    } else if (aplicandoHabilidad.tipo === 'Daño Físico') {
         poderDeAtaque = (ataqueFisicoMin + ataqueFisicoMax) / 2;
-    } else { // Fallback para DoTs en habilidades que no son de daño, como un buff que aplica DoT
-        poderDeAtaque = (ataqueFisicoMin + ataqueFisicoMax) > (ataqueMagicoMin + ataqueMagicoMax) 
-            ? (ataqueFisicoMin + ataqueFisicoMax) / 2 
-            : (ataqueMagicoMin + ataqueMagicoMax) / 2;
     }
 
-    // Usar modificador específico si existe
-    if (efectoSecundario.escalaCon && efectoSecundario.escalaCon.length > 0) {
-        modificador = efectoSecundario.escalaCon[0].modificador;
+    if (essenceSkill.efectoSecundario?.escalaCon && essenceSkill.efectoSecundario.escalaCon.length > 0) {
+        modificador = essenceSkill.efectoSecundario.escalaCon[0].modificador;
     }
 
-    const poderTotal = dañoBase + (poderDeAtaque * modificador);
+    const poderTotal = basePower + (poderDeAtaque * modificador);
 
     return Math.floor(poderTotal);
 };

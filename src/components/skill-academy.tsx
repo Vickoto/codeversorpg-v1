@@ -16,7 +16,7 @@ import { Badge } from './ui/badge';
 import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { calculateDotHocPower } from '@/lib/combat';
+import { calculateDotHocPower, calculateSkillDamage } from '@/lib/combat';
 
 
 const SkillCardComponent = ({
@@ -27,7 +27,6 @@ const SkillCardComponent = ({
     onUpgrade,
     onDowngrade,
     onForget,
-    calculateSkillDamage,
     totalAttributes,
 }: {
     skill: Habilidad;
@@ -37,7 +36,6 @@ const SkillCardComponent = ({
     onUpgrade: (skillId: string, amount: number) => void;
     onDowngrade: (skillId: string) => void;
     onForget: (skillId: string, level: number | string) => void;
-    calculateSkillDamage: (personaje: Personaje, habilidad: Habilidad, learnedInfo: HabilidadAprendida | undefined, totalAttributes: any) => number;
     totalAttributes: any;
 }) => {
     const learned = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
@@ -46,9 +44,9 @@ const SkillCardComponent = ({
     const isUltimate = skill.tipo === 'Ultimate';
 
     const power = useMemo(() => {
-        if (skill.tipo === 'Pasiva') return 0;
+        if (skill.tipo === 'Pasiva' || (skill.efectoSecundario?.probabilidad === 1 && skill.efectoSecundario.tipo === 'DoT')) return 0;
         return calculateSkillDamage(personaje, skill, learned, totalAttributes);
-    }, [personaje, skill, learned, totalAttributes, calculateSkillDamage]);
+    }, [personaje, skill, learned, totalAttributes]);
 
     const passiveEffect = useMemo(() => {
         if (skill.tipo !== 'Pasiva') return null;
@@ -97,34 +95,13 @@ const SkillCardComponent = ({
         const cost = skill.maestria.costeMejora[maestriaLevel - 1]; // El coste para ir de nivel X a X+1 está en el índice X-1
         return cost;
     }, [learned, maestriaLevel, maxLevel, skill.maestria.costeMejora]);
-
+    
     const dotHocDisplayPower = useMemo(() => {
         if (!skill.efectoSecundario || (skill.efectoSecundario.tipo !== 'DoT' && skill.efectoSecundario.tipo !== 'HoT')) return null;
-    
-        const effectId = skill.efectoSecundario.efectoId;
-        const keyMap: Record<string, keyof Personaje['statsDerivadas']> = {
-            'quemadura': 'dañoQuemaduraPorTurno',
-            'veneno': 'dañoVenenoPorTurno',
-            'sangrado': 'dañoSangradoPorTurno',
-            'regeneracion': 'curacionRegeneracionPorTurno',
-            'corrupcion_arcana': 'dañoCorrupcionArcanaPorTurno',
-            'maldicion_necrotica': 'dañoMaldicionNecroticaPorTurno',
-            'congelacion_profunda': 'dañoCongelacionProfundaPorTurno',
-            'electrocucion': 'dañoElectrocuciónPorTurno',
-            'descomposicion_acida': 'dañoDescomposicionAcidaPorTurno',
-            'plaga_de_langostas': 'dañoPlagaDeLangostasPorTurno',
-            'tormento_psiquico': 'drenadoTormentoPsiquicoPorTurno',
-            'restauracion_mana': 'restauracionManaPorTurno',
-            'restauracion_energia': 'restauracionEnergiaPorTurno',
-            'escudo_de_luz': 'escudoDeLuzPorTurno'
-        };
-    
-        const statKey = keyMap[effectId];
-        if (statKey && statKey in personaje.statsDerivadas) {
-            return personaje.statsDerivadas[statKey] as number;
-        }
-    
-        return calculateDotHocPower(personaje, skill);
+
+        const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id) || { habilidadId: skill.id, nivelMaestria: 1};
+
+        return calculateDotHocPower(personaje, skill, learnedInfo);
     
     }, [personaje, skill]);
 
@@ -183,7 +160,7 @@ const SkillCardComponent = ({
                                         <p className="mt-1">
                                             Tiene un {skill.efectoSecundario.probabilidad * 100}% de probabilidad de aplicar 
                                             {' '}{skill.efectoSecundario.efectoId}
-                                            {dotHocDisplayPower !== null && dotHocDisplayPower !== undefined && (skill.efectoSecundario.tipo === 'DoT' || skill.efectoSecundario.tipo === 'HoT') ? `, infligiendo ${dotHocDisplayPower} por turno` : ''}
+                                            {dotHocDisplayPower !== null && dotHocDisplayPower !== undefined && (skill.efectoSecundario.tipo === 'DoT' || skill.efectoSecundario.tipo === 'HoT') ? `, infligiendo ${dotHocDisplayPower} de daño por turno` : ''}
                                             {skill.efectoSecundario.tipo === 'Debuff' ? ` un debuff de ${skill.efectoSecundario.valorFijo} a la estadística '${skill.efectoSecundario.stat}'` : ''}
                                             {' '}durante {skill.efectoSecundario.duracion} turnos.
                                         </p>
@@ -245,7 +222,6 @@ export function SkillAcademy({
     onUpgradeSkill,
     onDowngradeSkill,
     onForgetSkill,
-    calculateSkillDamage,
     totalAttributes,
 }: {
     personaje: Personaje;
@@ -253,7 +229,6 @@ export function SkillAcademy({
     onUpgradeSkill: (skillId: string, amount: number) => void;
     onDowngradeSkill: (skillId: string) => void;
     onForgetSkill: (skillId: string, level: number | string) => void;
-    calculateSkillDamage: any;
     totalAttributes: any;
 }) {
     const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
@@ -311,7 +286,6 @@ export function SkillAcademy({
                                                             onUpgrade={onUpgradeSkill}
                                                             onDowngrade={onDowngradeSkill}
                                                             onForget={onForgetSkill}
-                                                            calculateSkillDamage={calculateSkillDamage}
                                                             totalAttributes={totalAttributes}
                                                         />
                                                     ))}

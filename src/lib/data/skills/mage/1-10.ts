@@ -22,8 +22,7 @@ export const BOLA_DE_FUEGO: Habilidad = {
         efectoId: 'quemadura',
         probabilidad: 0.3,
         duracion: 3,
-        dañoBase: 0, // El daño proviene del escalado
-        escalaCon: [{ atributo: 'ataqueMagicoMin', modificador: 0.2 }], // Escala con el Ataque Mágico
+        // El poder de la quemadura se hereda de la habilidad 'Quemadura' (skill-mage-burn)
     },
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
@@ -118,16 +117,16 @@ export const AFINIDAD_ELEMENTAL: Habilidad = {
 };
 
 // --- Habilidades de Nivel de Job 7 ---
-export const IGNICION: Habilidad = {
-    id: 'skill-mage-ignite',
-    nombre: 'Ignición',
-    descripcion: 'Aplica un efecto de quemadura a un enemigo, infligiendo daño de fuego durante 3 turnos.',
+export const QUEMADURA: Habilidad = {
+    id: 'skill-mage-burn',
+    nombre: 'Quemadura',
+    descripcion: 'El grimorio que define el poder de todas tus quemaduras. Mejorar esta habilidad aumenta el daño por turno de este efecto.',
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 7,
     costeMana: 15,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 0.8 }],
+    escalaCon: [],
     efectoSecundario: {
         tipo: 'DoT',
         efectoId: 'quemadura',
@@ -221,7 +220,7 @@ export const MAGE_SKILLS_1_10: Habilidad[] = [
     BOLA_DE_FUEGO, MENTE_ARCANISTA,
     FLECHA_DE_HIELO, PIEL_DE_PIEDRA,
     RAYO_DE_ESCARCHA, AFINIDAD_ELEMENTAL,
-    IGNICION, RESERVA_DE_MANA,
+    QUEMADURA, RESERVA_DE_MANA,
     GLIFO_PARALIZANTE, CONCENTRACION_ARCANA,
     LLUVIA_DE_METEOROS, ESCUDO_DE_MANA,
 ];
