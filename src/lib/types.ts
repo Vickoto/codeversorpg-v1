@@ -25,12 +25,17 @@ export type Habilidad = {
         modificador: number;
     }[];
     efectoSecundario?: {
-      tipo: 'Debuff' | 'Buff';
-      stat: keyof Personaje['statsDerivadas'] | keyof Personaje['atributos'];
-      valor: string; // ej: '-15%', '+20'
-      duracion: number; // en turnos
+      tipo: 'Debuff' | 'Buff' | 'DoT' | 'HoT';
+      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'maldicion' | 'ralentizar' | 'aturdir';
       probabilidad: number; // 0 a 1
-    },
+      duracion: number; // en turnos
+      dañoBase?: number;
+      escalaCon?: {
+        atributo: keyof Personaje['atributos'];
+        modificador: number;
+      };
+      valorFijo?: string | number; // Para debuffs/buffs sin escalado (ej: -15%)
+    };
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
     clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
     reutilizacionEnTurnos?: number; // Cooldown for Ultimates

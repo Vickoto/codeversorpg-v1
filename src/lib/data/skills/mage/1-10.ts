@@ -1,7 +1,7 @@
 /**
  * @fileOverview Habilidades del Mago para los niveles 1 a 10.
  * RE-FORJADO: Ahora incluye las elecciones de habilidad para todos los niveles impares.
- * Bola de Fuego ahora tiene su efecto de Quemadura implementado.
+ * Bola de Fuego ahora tiene su efecto de Quemadura implementado con escalado dinámico.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -18,11 +18,12 @@ export const BOLA_DE_FUEGO: Habilidad = {
     costeMana: 7,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.6 }],
     efectoSecundario: {
-        tipo: 'Debuff',
-        stat: 'quemadura' as any, // Placeholder for DoT effect
-        valor: '10', // Daño por turno
-        duracion: 2,
+        tipo: 'DoT',
+        efectoId: 'quemadura',
         probabilidad: 0.3,
+        duracion: 3,
+        dañoBase: 10,
+        escalaCon: { atributo: 'inteligencia', modificador: 0.2 },
     },
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
@@ -58,10 +59,10 @@ export const FLECHA_DE_HIELO: Habilidad = {
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.3 }],
     efectoSecundario: {
         tipo: 'Debuff',
-        stat: 'velocidadAtaque',
-        valor: '-10%',
-        duracion: 2,
+        efectoId: 'ralentizar',
         probabilidad: 0.5,
+        duracion: 2,
+        valorFijo: '-10%',
     },
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
