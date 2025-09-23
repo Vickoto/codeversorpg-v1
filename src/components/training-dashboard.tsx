@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v64.0 - La Ley del Turno).
- * Se ha forjado la lógica de turnos estricta. El combate ahora fluye en un ciclo
- * Jugador -> Enemigo, con la interfaz desactivada durante el turno del adversario.
+ * @fileOverview El Crisol de Pruebas (v65.0 - La Crónica de Batalla).
+ * Se ha purgado el uso de 'toast' para el log de batalla.
+ * Ahora se pasa el log como prop a la BattleArena para ser renderizado
+ * por la nueva consola de batalla flotante.
  */
 'use client';
 
@@ -877,37 +878,47 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     }
 
     const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
-        if (!isPlayerTurn) return;
+        const battleLog: BattleLogEntry[] = [];
+        const damageEvents: any[] = [];
         
-        console.log(`Executing skill ${skillId} on ${targets.map(t => 'userId' in t ? t.nombre : t.name).join(', ')}`);
-        // Turno del Jugador
+        if (!isPlayerTurn || !personajeConStats) return { damageEvents, battleLog };
+        
+        const skill = ALL_SKILLS_MAP[skillId];
+        const learnedSkill = personajeConStats.habilidadesAprendidas.find(s => s.habilidadId === skillId);
+        
+        if (!skill || !learnedSkill) return { damageEvents, battleLog };
+
+        const { min, max } = calculateSkillDamage(personajeConStats, skill, learnedSkill, totalAttributes);
+        const damage = Math.round(Math.random() * (max - min + 1)) + min;
+        
+        battleLog.push({id: crypto.randomUUID(), message: `${personajeConStats.nombre} usa ${skill.nombre}.`});
+        
+        targets.forEach(target => {
+            damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: 'userId' in target });
+            battleLog.push({ id: crypto.randomUUID(), message: `${target.name || (target as Personaje).nombre} recibe ${damage} de daño.`});
+        });
+        
         setIsPlayerTurn(false);
-        notify({ title: "Acción Ejecutada", description: "Es el turno del enemigo." });
-
-        // Simulación del turno enemigo después de un retraso
+        
         setTimeout(() => {
-            console.log("Enemy's turn");
-            // Aquí iría la lógica de la IA del enemigo
+            // Lógica del turno enemigo
             setIsPlayerTurn(true);
-            notify({ title: "Tu Turno", description: "Elige tu próxima acción." });
-        }, 1500); // 1.5s de retraso para el turno enemigo
+        }, 1500);
 
-    }, [isPlayerTurn, notify]);
+        return { damageEvents, battleLog };
+    }, [isPlayerTurn, personajeConStats, totalAttributes]);
 
     const handleItemExecute = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
         if (!isPlayerTurn) return;
 
         console.log(`Using item ${itemId} on ${targets.map(t => 'userId' in t ? t.nombre : t.name).join(', ')}`);
-        // Lógica de uso de objeto
-        setIsPlayerTurn(false);
-        notify({ title: "Acción Ejecutada", description: "Es el turno del enemigo." });
         
+        setIsPlayerTurn(false);
         setTimeout(() => {
             console.log("Enemy's turn after item use");
             setIsPlayerTurn(true);
-            notify({ title: "Tu Turno", description: "Elige tu próxima acción." });
         }, 1500);
-    }, [isPlayerTurn, notify]);
+    }, [isPlayerTurn]);
 
     const handleResourceChange = useCallback((type: 'mana' | 'energia', amount: number) => {
         updatePersonajeState(p => {
@@ -939,6 +950,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
                 isPlayerTurn={isPlayerTurn}
+                setPersonaje={setPersonaje}
+                setEnemy={setEnemy}
             />
 
             <div className="flex justify-between items-center">

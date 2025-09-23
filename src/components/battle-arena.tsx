@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Batalla (v22.0 - La Ley del Turno).
- * Los botones de acción ahora se desactivan si no es el turno del jugador,
- * imponiendo la lógica de turnos estricta.
+ * @fileOverview El Crisol de Batalla (v23.0 - La Crónica Flotante).
+ * Se ha purgado el sistema de notificaciones 'toast' para el log de batalla.
+ * Ahora se renderiza una consola de texto móvil y se gestiona el estado de daño y curación.
  */
 'use client';
 
@@ -24,12 +24,14 @@ type BattleArenaProps = {
     onOpenChange: (isOpen: boolean) => void;
     personaje: Personaje | null;
     enemy: Enemy | null;
-    onSkillExecute: (skillId: string, targets: (Personaje | Enemy)[]) => void;
+    onSkillExecute: (skillId: string, targets: (Personaje | Enemy)[]) => { damageEvents: any[], battleLog: BattleLogEntry[] };
     onItemExecute: (itemId: string, targets: (Personaje | Enemy)[]) => void;
     onFlee: () => void;
     layouts: Record<string, LayoutState>;
     setLayouts: (updater: (layouts: Record<string, LayoutState>) => Record<string, LayoutState>) => void;
     isPlayerTurn: boolean;
+    setPersonaje: React.Dispatch<React.SetStateAction<Personaje | null>>;
+    setEnemy: React.Dispatch<React.SetStateAction<Enemy | null>>;
 };
 
 const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMode, defaultPosition, disabled }: {
@@ -70,12 +72,15 @@ export function BattleArena({
     onFlee,
     layouts,
     setLayouts,
-    isPlayerTurn
+    isPlayerTurn,
+    setPersonaje,
+    setEnemy
 }: BattleArenaProps) {
     const { notify } = useNotification();
 
-    const [battlePersonaje, setBattlePersonaje] = useState<Personaje | null>(personaje);
-    const [battleEnemy, setBattleEnemy] = useState<Enemy | null>(enemy);
+    const [battlePersonaje, setBattlePersonaje] = useState<Personaje | null>(null);
+    const [battleEnemy, setBattleEnemy] = useState<Enemy | null>(null);
+    const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
     const [damageEvents, setDamageEvents] = useState<{ id: string, amount: number, type: DamageType, isPlayerTarget: boolean }[]>([]);
     const [isDesignerMode, setIsDesignerMode] = useState(false);
 
@@ -84,12 +89,43 @@ export function BattleArena({
 
     useEffect(() => {
         if (isOpen) {
-            setBattlePersonaje(personaje ? { ...personaje, statsDerivadas: { ...personaje.statsDerivadas, hpActual: personaje.statsDerivadas.hpMax, manaActual: personaje.statsDerivadas.manaMax, energiaActual: personaje.statsDerivadas.energiaMax } } : null);
-            setBattleEnemy(enemy ? { ...enemy, hp: enemy.maxHp } : null);
-            setControlsView('main');
+            const freshPersonaje = personaje ? { ...personaje, statsDerivadas: { ...personaje.statsDerivadas, hpActual: personaje.statsDerivadas.hpMax, manaActual: personaje.statsDerivadas.manaMax, energiaActual: personaje.statsDerivadas.energiaMax } } : null;
+            const freshEnemy = enemy ? { ...enemy, hp: enemy.maxHp } : null;
+
+            setBattlePersonaje(freshPersonaje);
+            setBattleEnemy(freshEnemy);
+            setBattleLog(freshEnemy ? [{id: crypto.randomUUID(), message: `¡${freshEnemy.name} aparece!`}] : []);
             setDamageEvents([]);
         }
     }, [isOpen, personaje, enemy]);
+
+    const executeAction = useCallback((type: 'skill' | 'item', id: string, targets: (Personaje | Enemy)[]) => {
+        if (!battlePersonaje || !battleEnemy) return;
+
+        let result;
+        if (type === 'skill') {
+            result = onSkillExecute(id, targets);
+        } else {
+            // onItemExecute(id, targets);
+            // Placeholder for item execution logic
+            result = { damageEvents: [], battleLog: [] };
+        }
+        
+        setDamageEvents(prev => [...prev, ...result.damageEvents]);
+        setBattleLog(prev => [...result.battleLog, ...prev]);
+
+        result.damageEvents.forEach(event => {
+            if (event.isPlayerTarget) {
+                setBattlePersonaje(p => p ? {...p, statsDerivadas: {...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - event.amount)}} : null);
+            } else {
+                setBattleEnemy(e => e ? {...e, hp: Math.max(0, e.hp - event.amount)} : null);
+            }
+        });
+        
+        setControlsView('main');
+        setActionToConfirm(null);
+    }, [battlePersonaje, battleEnemy, onSkillExecute]);
+    
 
     const handleActionSelection = useCallback((type: 'skill' | 'item', id: string) => {
         const itemDef = (type === 'item')
@@ -103,33 +139,21 @@ export function BattleArena({
         const targetType = itemDef?.objetivo || skillDef?.objetivo;
         
         if (targetType === 'Propio' || targetType === 'Todos los Aliados' || targetType === 'Todos los Enemigos') {
-             if (battlePersonaje) {
+             if (battlePersonaje && battleEnemy) {
                 const targets = targetType.includes('Enemigo') ? [battleEnemy] : [battlePersonaje];
-                if (type === 'skill') {
-                    onSkillExecute(id, targets as (Personaje|Enemy)[]);
-                } else {
-                    onItemExecute(id, targets as (Personaje|Enemy)[]);
-                }
+                executeAction(type, id, targets as (Personaje|Enemy)[]);
              }
-             setControlsView('main');
-             setActionToConfirm(null);
         } else {
             setActionToConfirm({ type, id });
             setControlsView('targeting');
         }
 
-    }, [personaje, battlePersonaje, battleEnemy, onSkillExecute, onItemExecute]);
+    }, [personaje, battlePersonaje, battleEnemy, executeAction]);
 
     const handleTargetSelection = (target: Personaje | Enemy) => {
         if (actionToConfirm) {
-            if (actionToConfirm.type === 'skill') {
-                onSkillExecute(actionToConfirm.id, [target]);
-            } else {
-                onItemExecute(actionToConfirm.id, [target]);
-            }
+            executeAction(actionToConfirm.type, actionToConfirm.id, [target]);
         }
-        setControlsView('main');
-        setActionToConfirm(null);
     };
 
     const handleResetLayout = () => {
@@ -221,6 +245,7 @@ export function BattleArena({
                         <BattleScene
                             player={battlePersonaje}
                             enemy={battleEnemy}
+                            battleLog={battleLog}
                             isDesignerMode={isDesignerMode}
                             onResetLayout={handleResetLayout}
                             layouts={layouts}
