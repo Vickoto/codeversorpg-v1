@@ -128,6 +128,14 @@ export const IGNICION: Habilidad = {
     nivelRequerido: 7,
     costeMana: 15,
     escalaCon: [{ atributo: 'inteligencia', modificador: 0.8 }],
+    efectoSecundario: {
+        tipo: 'DoT',
+        efectoId: 'quemadura',
+        probabilidad: 1,
+        duracion: 3,
+        dañoBase: 15,
+        escalaCon: [{ atributo: 'inteligencia', modificador: 0.25 }]
+    },
     maestria: {
         costeMejora: [2, 3, 3, 4, 4],
         efectosPorNivel: { valor: [10, 15, 20, 25, 30, 40] },

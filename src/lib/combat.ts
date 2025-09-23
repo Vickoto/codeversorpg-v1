@@ -110,19 +110,18 @@ export const calculateDotHocPower = (personaje: Personaje, habilidad: Habilidad)
     let modificador = 0.2; // Modificador por defecto si no se especifica
 
     // Determinar qué poder de ataque usar
-    if (habilidad.tipo === 'Daño Mágico') {
+    if (habilidad.tipo === 'Daño Mágico' || habilidad.tipo === 'Curación' || efectoSecundario.tipo === 'HoT') {
         poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
     } else if (habilidad.tipo === 'Daño Físico') {
         poderDeAtaque = (ataqueFisicoMin + ataqueFisicoMax) / 2;
-    } else if (habilidad.tipo === 'Curación') {
-        // Las curaciones por tiempo pueden escalar con ataque mágico
-        poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
+    } else { // Fallback para DoTs en habilidades que no son de daño, como un buff que aplica DoT
+        poderDeAtaque = (ataqueFisicoMin + ataqueFisicoMax) > (ataqueMagicoMin + ataqueMagicoMax) 
+            ? (ataqueFisicoMin + ataqueFisicoMax) / 2 
+            : (ataqueMagicoMin + ataqueMagicoMax) / 2;
     }
 
     // Usar modificador específico si existe
     if (efectoSecundario.escalaCon && efectoSecundario.escalaCon.length > 0) {
-        // Asumimos un solo modificador para simplificar, pero se podría expandir
-        // Aquí no usamos el atributo, sino que ya determinamos el poder de ataque
         modificador = efectoSecundario.escalaCon[0].modificador;
     }
 
