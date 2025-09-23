@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v12.0 - El Glifo del Conocimiento Unificado).
- * Se ha corregido y unificado la lógica para que el tooltip de detalles de habilidad
- * (`?`) aparezca en todas las habilidades, no solo en las que tienen efectos secundarios.
+ * @fileOverview La Academia de Habilidades (v13.0 - El Papiro del Poder Real).
+ * El tooltip de detalles de habilidad (`?`) ahora lee directamente del "Espejo del Alma"
+ * para mostrar el poder real y calculado de los efectos sobre el tiempo (DoTs/HoTs).
  */
 'use client';
 
@@ -96,6 +96,13 @@ const SkillCardComponent = ({
         return cost;
     }, [learned, maestriaLevel, maxLevel, skill.maestria.costeMejora]);
 
+    const dotDamage = useMemo(() => {
+        if (!skill.efectoSecundario || skill.efectoSecundario.tipo !== 'DoT') return null;
+        const effectId = skill.efectoSecundario.efectoId;
+        const statKey = `daño${effectId.charAt(0).toUpperCase() + effectId.slice(1)}PorTurno` as keyof Personaje['statsDerivadas'];
+        return personaje.statsDerivadas[statKey] || 0;
+    }, [personaje.statsDerivadas, skill.efectoSecundario]);
+
 
     return (
         <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''}`}>
@@ -150,7 +157,10 @@ const SkillCardComponent = ({
                                     )}
                                     {skill.efectoSecundario && (
                                         <p className="mt-1">
-                                            Tiene un {skill.efectoSecundario.probabilidad * 100}% de probabilidad de aplicar un debuff de {skill.efectoSecundario.valor} a la estadística '{skill.efectoSecundario.stat}' durante {skill.efectoSecundario.duracion} turnos.
+                                            Tiene un {skill.efectoSecundario.probabilidad * 100}% de probabilidad de aplicar 
+                                            {skill.efectoSecundario.tipo === 'DoT' && dotDamage !== null ? ` ${skill.efectoSecundario.efectoId}, infligiendo ${dotDamage} de daño por turno` : ''}
+                                            {skill.efectoSecundario.tipo === 'Debuff' ? ` un debuff de ${skill.efectoSecundario.valorFijo} a la estadística '${skill.efectoSecundario.stat}'` : ''}
+                                            {' '}durante {skill.efectoSecundario.duracion} turnos.
                                         </p>
                                     )}
                                      {(!skill.escalaCon || skill.escalaCon.length === 0) && !skill.efectoSecundario && (
