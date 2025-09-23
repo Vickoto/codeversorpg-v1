@@ -7,7 +7,7 @@
 
 import React, { useMemo } from 'react';
 import type { Personaje, Habilidad, HabilidadAprendida } from '@/lib/types';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
@@ -171,7 +171,7 @@ const SkillCardComponent = ({
     );
 };
 
-const getSkillChoicesForLevelBlock = (classChoices: Record<number, Habilidad[]>, startLevel: number, endLevel: number) => {
+const getSkillChoicesForLevelBlock = (classChoices: Record<string, Habilidad[]>, startLevel: number, endLevel: number) => {
     const relevantLevels = Object.keys(classChoices)
         .map(Number)
         .filter(level => level >= startLevel && level <= endLevel)
