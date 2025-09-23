@@ -1,7 +1,8 @@
 /**
- * @fileOverview La Escena de Batalla (v14.0 - Lienzo Restaurado).
- * Se corrige la lógica de posicionamiento para que los elementos no desaparezcan
- * al ser arrastrados. Se añade un botón para resetear el lienzo.
+ * @fileOverview La Escena de Batalla (v15.0 - Orden Restaurado).
+ * El botón de resetear ahora funciona correctamente, volviendo los elementos
+ * a su posición original predefinida. Se corrigió el bug que hacía desaparecer
+ * los elementos al arrastrarlos.
  */
 'use client';
 
@@ -34,21 +35,23 @@ const CombatantStatus = ({ combatant, isPlayer, onHide, isDesignerMode, layout, 
     const maxHp = isPlayer ? (combatant as Personaje).statsDerivadas.hpMax : (combatant as Enemy).maxHp;
     const hpPercentage = (hp / maxHp) * 100;
     
+    const style: React.CSSProperties = {
+        width: layout.size?.width || 256,
+        height: layout.size?.height || undefined,
+        top: layout.position ? layout.position.y : '5%',
+        left: layout.position ? layout.position.x : (isPlayer ? '5%' : 'auto'),
+        right: layout.position ? 'auto' : (isPlayer ? 'auto' : '5%'),
+    };
+
     return (
         <motion.div
             drag={isDesignerMode}
             dragMomentum={false}
-            onDragEnd={(e, info) => setLayout(prev => ({...prev, position: {x: info.offset.x + (prev.position?.x || 0), y: info.offset.y + (prev.position?.y || 0)}}))}
-            initial={layout.position || {}}
-            animate={layout.position || {}}
+            onDragEnd={(e, info) => setLayout(prev => ({...prev, position: {x: info.offset.x + (prev.position?.x || e.target.offsetLeft), y: info.offset.y + (prev.position?.y || e.target.offsetTop)}}))}
+            initial={false} // Evitar animación al cargar
+            animate={{ x: layout.position?.x || 0, y: layout.position?.y || 0}}
             className="absolute p-2 text-white text-center bg-black/30 backdrop-blur-sm rounded-md border border-white/10"
-            style={{
-              width: layout.size?.width || (isPlayer ? 256 : 256),
-              height: layout.size?.height,
-              top: layout.position === undefined ? '5%' : undefined,
-              left: layout.position === undefined && isPlayer ? '5%' : undefined,
-              right: layout.position === undefined && !isPlayer ? '5%' : undefined,
-            }}
+            style={style}
         >
             {isDesignerMode && (
                 <>
@@ -79,22 +82,24 @@ const CombatantSprite = ({ combatant, isPlayer, onHide, isDesignerMode, layout, 
     const name = isPlayer ? (combatant as Personaje).nombre : (combatant as Enemy).name;
     const spriteUrl = isPlayer ? (combatant as Personaje).battleSpriteUrl : (combatant as Enemy).battleSpriteUrl;
 
+    const style: React.CSSProperties = {
+        width: layout.size?.width || 288,
+        height: layout.size?.height || 384,
+        bottom: layout.position ? 'auto' : '5rem',
+        top: layout.position?.y,
+        left: layout.position ? layout.position.x : (isPlayer ? '2.5rem' : 'auto'),
+        right: layout.position ? 'auto' : (isPlayer ? 'auto' : '2.5rem'),
+    };
+
     return (
         <motion.div
             drag={isDesignerMode}
             dragMomentum={false}
-            onDragEnd={(e, info) => setLayout(prev => ({...prev, position: {x: info.offset.x + (prev.position?.x || 0), y: info.offset.y + (prev.position?.y || 0)}}))}
-            initial={layout.position || {}}
-            animate={layout.position || {}}
+            onDragEnd={(e, info) => setLayout(prev => ({...prev, position: {x: info.offset.x + (prev.position?.x || e.target.offsetLeft), y: info.offset.y + (prev.position?.y || e.target.offsetTop)}}))}
+            initial={false} // Evitar animación al cargar
+            animate={{ x: layout.position?.x || 0, y: layout.position?.y || 0}}
             className={`absolute cursor-grab active:cursor-grabbing`}
-            style={{
-                width: layout.size?.width || 288,
-                height: layout.size?.height || 384,
-                bottom: layout.position === undefined ? '5rem' : undefined,
-                top: layout.position?.y,
-                left: layout.position === undefined && isPlayer ? '2.5rem' : undefined,
-                right: layout.position === undefined && !isPlayer ? '2.5rem' : undefined,
-            }}
+            style={style}
         >
              {isDesignerMode && (
                 <>
@@ -143,6 +148,11 @@ export function BattleScene({ player, enemy, isDesignerMode, onResetLayout, layo
         setLayouts(prev => ({ ...prev, [key]: updater(prev[key] || {}) }));
     };
 
+    const handleResetWithUnhide = () => {
+        setHiddenElements(new Set());
+        onResetLayout();
+    }
+
     return (
         <>
             <Image
@@ -155,7 +165,7 @@ export function BattleScene({ player, enemy, isDesignerMode, onResetLayout, layo
             />
              {isDesignerMode && (
                  <div className="absolute top-2 left-2 z-50">
-                    <Button variant="outline" size="sm" onClick={onResetLayout}>
+                    <Button variant="outline" size="sm" onClick={handleResetWithUnhide}>
                         <RotateCcw className="mr-2 h-4 w-4" /> Resetear Lienzo
                     </Button>
                 </div>
