@@ -4,7 +4,7 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
-**Fecha:** 3 de Octubre de 2024
+**Fecha:** 4 de Octubre de 2024
 
 **PROTOCOLO: La Gran Calibración Salomónica y el Motor de Supervivencia**
 
@@ -18,9 +18,10 @@ Siguiendo la directiva estratégica del Arquitecto, se ejecutó una "Gran Calibr
     *   **Arquetipos Mágicos (Mago, Sacerdote):** Ahora ganan `Defensa Física` con cada nivel.
     *   **Arquetipos Físicos (Guerrero, Asesino, Guardabosques):** Ahora ganan `Defensa Mágica` con cada nivel.
     *   **El Novato:** Gana una cantidad equilibrada de ambas defensas, fiel a su naturaleza adaptable.
+2.  **Expansión a la Supervivencia Universal:** La calibración no se limitó a las defensas. Se aplicó la misma filosofía a otras estadísticas de combate clave como `Precisión`, `Evasión` y `Probabilidad de Crítico`, asegurando que todas las clases tengan una base funcional en todos los aspectos del combate al llegar a niveles altos. La ganancia por nivel es asimétrica: las clases ganan más en sus estadísticas débiles y menos en las fuertes, promoviendo el equilibrio.
 
 **Lección Aprendida:**
-Un sistema de progresión robusto no solo debe escalar las fortalezas de una clase, sino también mitigar sus debilidades para asegurar su viabilidad en todas las fases del juego. El crecimiento de un héroe no solo es volverse más fuerte en lo que es bueno, sino también volverse más resistente en lo que es débil. La supervivencia básica no puede depender únicamente de la suerte con el equipo; debe ser una ley fundamental grabada en el alma del personaje a medida que gana experiencia.
+Un sistema de progresión robusto no solo debe escalar las fortalezas de una clase, sino también mitigar sus debilidades para asegurar su viabilidad en todas las fases del juego. El crecimiento de un héroe no solo es volverse más fuerte en lo que es bueno, sino también volverse más resistente en lo que es débil. La supervivencia y la competencia básica no pueden depender únicamente de la suerte con el equipo; deben ser una ley fundamental grabada en el alma del personaje a medida que gana experiencia.
 
 ---
 

@@ -65,17 +65,17 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             const masterIndex = passive.nivelMaestria - 1;
             const skillValueRaw = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
             
-            // Ignorar los que no tienen valor definido para el nivel actual
             if(skillValueRaw === undefined) return;
             
             const skillValueNum = typeof skillValueRaw === 'string' ? parseFloat(skillValueRaw.replace('%','')) : skillValueRaw as number;
 
             if (typeof skillValueNum !== 'number' || isNaN(skillValueNum)) return;
             
+            // Lógica para Bonos Porcentuales
             if (skillDef.nombre.includes('Afinidad Elemental')) newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
             else if (skillDef.nombre.includes('Voluntad Divina')) newStatsDerivadas.bonoCuracionPorcentual += skillValueNum;
-            // Aquí se añadirían más 'else if' para otros tipos de pasivas porcentuales
-
+            
+            // Lógica para Bonos de Atributos Planos desde Pasivas
             if(skillDef.escalaCon) {
                 skillDef.escalaCon.forEach(escala => {
                     const attrKey = escala.atributo as keyof EquipmentBonuses;
@@ -95,26 +95,51 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
 
+    // --- LEY DE CRECIMIENTO POR NIVEL ---
     const level = newPersonaje.nivel > 1 ? newPersonaje.nivel - 1 : 0;
+    
+    // Ganancias de Recursos Base
     const levelBonusHp = level * 10;
     let levelBonusMana = 0;
     let levelBonusEnergia = 0;
-    let levelBonusDefensaFisica = 0;
-    let levelBonusDefensaMagica = 0;
+    
+    // Ganancias de Estadísticas Defensivas (Calibración Salomónica)
+    let levelBonusDefensaFisica = Math.floor(level * 0.2); // Base mínima para todos
+    let levelBonusDefensaMagica = Math.floor(level * 0.2); // Base mínima para todos
+
+    // Ganancias de Estadísticas Ofensivas y de Utilidad (Calibración Asimétrica)
+    let levelBonusPrecision = Math.floor(level * 0.05);
+    let levelBonusEvasion = Math.floor(level * 0.05);
+    let levelBonusProbCritico = Math.floor(level * 0.02);
+
 
     const magicClasses = ['Mago', 'Sacerdote'];
     const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
 
     if (magicClasses.includes(newPersonaje.clase)) {
         levelBonusMana = level * 5;
-        levelBonusDefensaFisica = Math.floor(level * 0.75);
+        levelBonusDefensaFisica += Math.floor(level * 0.8); // Ganan más defensa física
+        levelBonusPrecision += Math.floor(level * 0.15); // Ayuda a su precisión base baja
     } else if (physicalClasses.includes(newPersonaje.clase)) {
         levelBonusEnergia = level * 7;
-        levelBonusDefensaMagica = Math.floor(level * 0.75);
+        levelBonusDefensaMagica += Math.floor(level * 0.8); // Ganan más defensa mágica
+        
+        if(newPersonaje.clase === 'Guerrero') {
+            levelBonusEvasion += Math.floor(level * 0.15); // El guerrero necesita más ayuda en evasión
+        }
+        if (newPersonaje.clase === 'Asesino' || newPersonaje.clase === 'Guardabosques') {
+             levelBonusProbCritico += Math.floor(level * 0.05); // Un pequeño extra para clases de crítico
+        }
+
     } else if (newPersonaje.clase === 'Novato') {
-        levelBonusDefensaFisica = Math.floor(level * 0.5);
-        levelBonusDefensaMagica = Math.floor(level * 0.5);
+        levelBonusDefensaFisica += Math.floor(level * 0.5);
+        levelBonusDefensaMagica += Math.floor(level * 0.5);
+        levelBonusPrecision += Math.floor(level * 0.1);
+        levelBonusEvasion += Math.floor(level * 0.1);
+        levelBonusProbCritico += Math.floor(level * 0.05);
     }
+    
+    // --- CÁLCULO FINAL DE ESTADÍSTICAS DERIVADAS ---
 
     newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10) + levelBonusHp;
     newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5) + levelBonusMana;
@@ -141,9 +166,9 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.defensaFisica = Math.floor(totalAtributos.constitucion * 0.5) + bonuses.defensaFisica + levelBonusDefensaFisica;
     newStatsDerivadas.defensaMagica = Math.floor(totalAtributos.inteligencia * 0.5) + levelBonusDefensaMagica;
 
-    newStatsDerivadas.precision = 90 + Math.floor(totalAtributos.destreza * 0.5) + Math.floor(level * 0.1);
-    newStatsDerivadas.evasion = 5 + Math.floor(totalAtributos.agilidad * 0.25) + Math.floor(level * 0.1);
-    newStatsDerivadas.probCritico = 5 + Math.floor(totalAtributos.destreza * 0.3) + Math.floor(totalAtributos.suerte * 0.1) + Math.floor(level * 0.05);
+    newStatsDerivadas.precision = 90 + Math.floor(totalAtributos.destreza * 0.5) + levelBonusPrecision;
+    newStatsDerivadas.evasion = 5 + Math.floor(totalAtributos.agilidad * 0.25) + levelBonusEvasion;
+    newStatsDerivadas.probCritico = 5 + Math.floor(totalAtributos.destreza * 0.3) + Math.floor(totalAtributos.suerte * 0.1) + levelBonusProbCritico;
     newStatsDerivadas.dañoCritico = 150 + Math.floor(totalAtributos.destreza * 0.5);
 
     newStatsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
