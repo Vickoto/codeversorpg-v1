@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Escena de Batalla (v13.0 - Control Total del Lienzo).
- * Los elementos ahora son controlados por un estado externo para permitir
- * la personalización persistente de su posición y tamaño.
+ * @fileOverview La Escena de Batalla (v14.0 - Lienzo Restaurado).
+ * Se corrige la lógica de posicionamiento para que los elementos no desaparezcan
+ * al ser arrastrados. Se añade un botón para resetear el lienzo.
  */
 'use client';
 
@@ -38,15 +38,16 @@ const CombatantStatus = ({ combatant, isPlayer, onHide, isDesignerMode, layout, 
         <motion.div
             drag={isDesignerMode}
             dragMomentum={false}
-            onDragEnd={(e, info) => setLayout(prev => ({...prev, position: {x: info.offset.x, y: info.offset.y}}))}
-            animate={layout}
+            onDragEnd={(e, info) => setLayout(prev => ({...prev, position: {x: info.offset.x + (prev.position?.x || 0), y: info.offset.y + (prev.position?.y || 0)}}))}
+            initial={layout.position || {}}
+            animate={layout.position || {}}
             className="absolute p-2 text-white text-center bg-black/30 backdrop-blur-sm rounded-md border border-white/10"
             style={{
               width: layout.size?.width || (isPlayer ? 256 : 256),
               height: layout.size?.height,
-              top: layout.position?.y || '5%',
-              left: layout.position?.x || (isPlayer ? '5%' : undefined),
-              right: layout.position?.x === undefined && !isPlayer ? '5%' : undefined,
+              top: layout.position === undefined ? '5%' : undefined,
+              left: layout.position === undefined && isPlayer ? '5%' : undefined,
+              right: layout.position === undefined && !isPlayer ? '5%' : undefined,
             }}
         >
             {isDesignerMode && (
@@ -82,16 +83,17 @@ const CombatantSprite = ({ combatant, isPlayer, onHide, isDesignerMode, layout, 
         <motion.div
             drag={isDesignerMode}
             dragMomentum={false}
-            onDragEnd={(e, info) => setLayout(prev => ({...prev, position: {x: info.offset.x, y: info.offset.y}}))}
-            animate={layout}
+            onDragEnd={(e, info) => setLayout(prev => ({...prev, position: {x: info.offset.x + (prev.position?.x || 0), y: info.offset.y + (prev.position?.y || 0)}}))}
+            initial={layout.position || {}}
+            animate={layout.position || {}}
             className={`absolute cursor-grab active:cursor-grabbing`}
             style={{
                 width: layout.size?.width || 288,
                 height: layout.size?.height || 384,
-                bottom: layout.position?.y !== undefined ? undefined : '5rem',
+                bottom: layout.position === undefined ? '5rem' : undefined,
                 top: layout.position?.y,
-                left: layout.position?.x || (isPlayer ? '2.5rem' : undefined),
-                right: layout.position?.x === undefined && !isPlayer ? '2.5rem' : undefined,
+                left: layout.position === undefined && isPlayer ? '2.5rem' : undefined,
+                right: layout.position === undefined && !isPlayer ? '2.5rem' : undefined,
             }}
         >
              {isDesignerMode && (
@@ -151,6 +153,13 @@ export function BattleScene({ player, enemy, isDesignerMode, onResetLayout, layo
                 className="z-0"
                 priority
             />
+             {isDesignerMode && (
+                 <div className="absolute top-2 left-2 z-50">
+                    <Button variant="outline" size="sm" onClick={onResetLayout}>
+                        <RotateCcw className="mr-2 h-4 w-4" /> Resetear Lienzo
+                    </Button>
+                </div>
+            )}
             <div className="absolute inset-0 z-10">
                 {player && isVisible('player-sprite') && <CombatantSprite combatant={player} isPlayer={true} onHide={() => handleHide('player-sprite')} isDesignerMode={isDesignerMode} layout={layouts.playerSprite || {}} setLayout={createSetLayoutUpdater('playerSprite')} />}
                 {player && isVisible('player-status') && <CombatantStatus combatant={player} isPlayer={true} onHide={() => handleHide('player-status')} isDesignerMode={isDesignerMode} layout={layouts.playerStatus || {}} setLayout={createSetLayoutUpdater('playerStatus')} />}

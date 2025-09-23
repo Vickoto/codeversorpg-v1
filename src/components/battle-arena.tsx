@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Batalla (v4.0 - La Consola Táctica).
- * Reconstruido para usar un panel de acciones flotante y centrado.
+ * @fileOverview El Crisol de Batalla (v5.0 - Lienzo Restaurado).
+ * La lógica del botón de reseteo del lienzo se propaga correctamente.
  */
 'use client';
 
