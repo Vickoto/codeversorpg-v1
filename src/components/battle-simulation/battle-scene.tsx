@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Escena de Batalla (v14.0).
- * Se purga localStorage y la lógica de ocultamiento permanente. La papelera ahora
- * solo usa sessionStorage y se limpia al reiniciar el layout.
+ * @fileOverview La Escena de Batalla (v13.0 - Control Total del Lienzo).
+ * Los elementos ahora son controlados por un estado externo para permitir
+ * la personalización persistente de su posición y tamaño.
  */
 'use client';
 
@@ -11,71 +11,14 @@ import Image from 'next/image';
 import { motion, PanInfo } from 'framer-motion';
 import { Progress } from '../ui/progress';
 import { Button } from '../ui/button';
-import { EyeOff, Trash2, RotateCcw, Cog, LayoutReset } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
-
-
-type CanvasElement = 'player-status' | 'enemy-status' | 'player-sprite' | 'enemy-sprite';
+import { EyeOff, Trash2, RotateCcw } from 'lucide-react';
 
 export type LayoutState = {
     position?: { x: number, y: number };
     size?: { width: number, height: number };
 }
 
-type SetLayouts = React.Dispatch<React.SetStateAction<Record<string, LayoutState>>>;
-
-
-const CanvasCrucible = ({ trashedItems, onRestore, onResetLayout, onClearSessionTrash }: {
-    trashedItems: CanvasElement[],
-    onRestore: (id: CanvasElement) => void,
-    onResetLayout: () => void,
-    onClearSessionTrash: () => void
-}) => (
-    <Dialog>
-        <DialogTrigger asChild>
-            <Button variant="ghost" size="icon" className="absolute top-4 left-4 z-30">
-                <Cog />
-            </Button>
-        </DialogTrigger>
-        <DialogContent>
-            <DialogHeader>
-                <DialogTitle>Crisol del Lienzo</DialogTitle>
-                <DialogDescription>
-                    Gestiona los elementos visuales de la arena.
-                </DialogDescription>
-            </DialogHeader>
-             <div className="space-y-4">
-                 <div>
-                    <h3 className="font-semibold mb-2">Restauración</h3>
-                     <Button variant="outline" className="w-full" onClick={onResetLayout}>
-                        <LayoutReset className="mr-2" /> Reiniciar Posiciones y Tamaños
-                    </Button>
-                </div>
-                <div>
-                    <h3 className="font-semibold mb-2">Papelera de Reciclaje de Sesión</h3>
-                    {trashedItems.length > 0 ? (
-                        <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
-                            {trashedItems.map(item => (
-                                <div key={item} className="flex justify-between items-center p-2 bg-secondary rounded-md">
-                                    <span className="capitalize">{item.replace('-', ' ')}</span>
-                                    <Button size="sm" variant="outline" onClick={() => onRestore(item)}>
-                                        <RotateCcw className="mr-2" /> Restaurar
-                                    </Button>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="text-sm text-muted-foreground text-center py-4">La papelera está vacía.</p>
-                    )}
-                </div>
-                 <Button variant="destructive" className="w-full" disabled={trashedItems.length === 0} onClick={onClearSessionTrash}>
-                    <Trash2 className="mr-2" /> Vaciar Papelera de Sesión
-                </Button>
-            </div>
-        </DialogContent>
-    </Dialog>
-);
+type SetLayouts = (updater: (layouts: Record<string, LayoutState>) => Record<string, LayoutState>) => void;
 
 
 const CombatantStatus = ({ combatant, isPlayer, onHide, isDesignerMode, layout, setLayout }: { 
@@ -186,52 +129,17 @@ interface BattleSceneProps {
 }
 
 export function BattleScene({ player, enemy, isDesignerMode, onResetLayout, layouts, setLayouts }: BattleSceneProps) {
-    const [trashedElements, setTrashedElements] = useState<Set<CanvasElement>>(new Set());
+    const [hiddenElements, setHiddenElements] = useState<Set<string>>(new Set());
 
-    useEffect(() => {
-        try {
-             const storedSessionHidden = sessionStorage.getItem('sessionHiddenElements');
-             if (storedSessionHidden) {
-                setTrashedElements(new Set(JSON.parse(storedSessionHidden)));
-            }
-        } catch (error) {
-            console.error("Error al cargar configuración del lienzo de la sesión:", error);
-        }
-    }, []);
-
-    const handleHide = (id: CanvasElement) => {
-        setTrashedElements(prev => {
-            const newSet = new Set(prev).add(id);
-            sessionStorage.setItem('sessionHiddenElements', JSON.stringify(Array.from(newSet)));
-            return newSet;
-        });
+    const handleHide = (id: string) => {
+        setHiddenElements(prev => new Set(prev).add(id));
     };
 
-    const handleRestore = (id: CanvasElement) => {
-        setTrashedElements(prev => {
-            const newSet = new Set(prev);
-            newSet.delete(id);
-            sessionStorage.setItem('sessionHiddenElements', JSON.stringify(Array.from(newSet)));
-            return newSet;
-        });
-    };
-    
-    const handleClearSessionTrash = () => {
-        setTrashedElements(new Set());
-        sessionStorage.removeItem('sessionHiddenElements');
-    };
-
-    const handleFullReset = () => {
-        onResetLayout();
-        handleClearSessionTrash();
-    }
-    
-    const isVisible = (id: CanvasElement) => !trashedElements.has(id);
+    const isVisible = (id: string) => !hiddenElements.has(id);
     
     const createSetLayoutUpdater = (key: string) => (updater: (layout: LayoutState) => LayoutState) => {
         setLayouts(prev => ({ ...prev, [key]: updater(prev[key] || {}) }));
     };
-
 
     return (
         <>
@@ -243,7 +151,6 @@ export function BattleScene({ player, enemy, isDesignerMode, onResetLayout, layo
                 className="z-0"
                 priority
             />
-             {isDesignerMode && <CanvasCrucible trashedItems={Array.from(trashedElements)} onRestore={handleRestore} onResetLayout={handleFullReset} onClearSessionTrash={handleClearSessionTrash} />}
             <div className="absolute inset-0 z-10">
                 {player && isVisible('player-sprite') && <CombatantSprite combatant={player} isPlayer={true} onHide={() => handleHide('player-sprite')} isDesignerMode={isDesignerMode} layout={layouts.playerSprite || {}} setLayout={createSetLayoutUpdater('playerSprite')} />}
                 {player && isVisible('player-status') && <CombatantStatus combatant={player} isPlayer={true} onHide={() => handleHide('player-status')} isDesignerMode={isDesignerMode} layout={layouts.playerStatus || {}} setLayout={createSetLayoutUpdater('playerStatus')} />}
