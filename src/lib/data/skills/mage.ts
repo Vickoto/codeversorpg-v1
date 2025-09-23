@@ -8,7 +8,7 @@ import { MAGE_SKILLS_1_10 } from './mage/1-10';
 import { MAGE_SKILLS_11_20 } from './mage/11-20';
 import { MAGE_SKILLS_21_30 } from './mage/21-30';
 import { MAGE_SKILLS_31_40 } from './mage/31-40';
-// import { MAGE_SKILLS_41_50 } from './mage/41-50'; // Placeholder
+import { MAGE_SKILLS_41_50 } from './mage/41-50';
 
 
 export const ALL_MAGE_SKILLS: Habilidad[] = [
@@ -16,7 +16,7 @@ export const ALL_MAGE_SKILLS: Habilidad[] = [
     ...MAGE_SKILLS_11_20,
     ...MAGE_SKILLS_21_30,
     ...MAGE_SKILLS_31_40,
-    // ...MAGE_SKILLS_41_50,
+    ...MAGE_SKILLS_41_50,
 ];
 
 export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {
@@ -44,5 +44,10 @@ export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     37: [MAGE_SKILLS_31_40[6], MAGE_SKILLS_31_40[7]],
     39: [MAGE_SKILLS_31_40[8], MAGE_SKILLS_31_40[9]],
     40: [MAGE_SKILLS_31_40[10], MAGE_SKILLS_31_40[11]],
-    // Aquí irían las elecciones de los siguientes bloques
+    41: [MAGE_SKILLS_41_50[0], MAGE_SKILLS_41_50[1]],
+    43: [MAGE_SKILLS_41_50[2], MAGE_SKILLS_41_50[3]],
+    45: [MAGE_SKILLS_41_50[4], MAGE_SKILLS_41_50[5]],
+    47: [MAGE_SKILLS_41_50[6], MAGE_SKILLS_41_50[7]],
+    49: [MAGE_SKILLS_41_50[8], MAGE_SKILLS_41_50[9]],
+    50: [MAGE_SKILLS_41_50[10], MAGE_SKILLS_41_50[11]],
 };
