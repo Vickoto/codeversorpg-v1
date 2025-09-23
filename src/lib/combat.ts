@@ -1,14 +1,15 @@
 /**
  * @fileOverview Grimorio de Lógica de Combate.
  * Contiene las fórmulas y funciones puras para los cálculos de batalla.
- * Ahora aplica los bonos de daño porcentuales pre-calculados.
+ * Ahora aplica los bonos de daño porcentuales pre-calculados y utiliza los
+ * atributos totales correctamente.
  */
 
 import type { Personaje, Habilidad, HabilidadAprendida } from './types';
 
 /**
  * Calcula el daño o poder final de una habilidad basándose en los atributos del personaje.
- * @param personaje El objeto del personaje que usa la habilidad, con stats ya recalculadas.
+ * @param personaje El objeto del personaje que usa la habilidad.
  * @param habilidad La definición de la habilidad.
  * @param learnedInfo La información de la habilidad aprendida (nivel de maestria).
  * @param totalAttributes Los atributos totales del personaje (base + asignado + equipo + pasivas).

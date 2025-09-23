@@ -814,7 +814,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         onUpgradeSkill={handleUpgradeSkill}
                                         onDowngradeSkill={handleDowngradeSkill}
                                         onForgetSkill={handleForgetSkill}
-                                        calculateSkillDamage={(skill, learned) => calculateSkillDamage(personajeConStats, skill, learned, totalAttributes)}
+                                        calculateSkillDamage={calculateSkillDamage}
+                                        totalAttributes={totalAttributes}
                                     />
                                 </AccordionContent>
                             </AccordionItem>

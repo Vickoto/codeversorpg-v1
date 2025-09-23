@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v5.0 - La Restauración de la Lógica).
- * Se restaura la visualización de datos completa en las Skill Cards, incluyendo
- * el poder actual calculado, los costes y la maestría, como fue decretado.
+ * @fileOverview La Academia de Habilidades (v6.0 - La Restauración Final).
+ * El componente se reconstruye para mostrar correctamente el poder de la habilidad,
+ * costes y maestría, restaurando la lógica y el flujo de datos perdidos.
  */
 'use client';
 
@@ -20,19 +20,21 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 type SkillCardProps = {
     skill: Habilidad;
     learned: HabilidadAprendida | undefined;
-    onLearn?: (skill: Habilidad, level: number) => void;
+    onLearn?: (skill: Habilidad, level: number | string) => void;
     onUpgrade?: (skillId: string, amount: number) => void;
     onDowngrade?: (skillId: string) => void;
-    onForget?: (skillId: string, level: number) => void;
+    onForget?: (skillId: string, level: number | string) => void;
     isLearnable: boolean;
     learnCost: number;
     jobPoints: number;
-    calculateSkillDamage: (skill: Habilidad, learned: HabilidadAprendida) => {min: number, max: number};
+    personaje: Personaje;
+    totalAttributes: Record<keyof Personaje['atributos'], number>;
+    calculateSkillDamage: (personaje: Personaje, skill: Habilidad, learned: HabilidadAprendida, totalAttributes: any) => {min: number, max: number};
 };
 
-const SkillCardComponent = ({ skill, learned, onLearn, onUpgrade, onDowngrade, onForget, isLearnable, learnCost, jobPoints, calculateSkillDamage }: SkillCardProps) => {
+const SkillCardComponent = ({ skill, learned, onLearn, onUpgrade, onDowngrade, onForget, isLearnable, learnCost, jobPoints, personaje, totalAttributes, calculateSkillDamage }: SkillCardProps) => {
     
-    const damage = learned ? calculateSkillDamage(skill, learned) : null;
+    const damage = learned ? calculateSkillDamage(personaje, skill, learned, totalAttributes) : null;
     const maestriaMax = skill.maestria.efectosPorNivel.valor?.length || 1;
 
     if (!isLearnable && !learned) return null;
@@ -109,13 +111,14 @@ const SkillCardComponent = ({ skill, learned, onLearn, onUpgrade, onDowngrade, o
     )
 }
 
-export function SkillAcademy({ personaje, onLearnSkill, onUpgradeSkill, onDowngradeSkill, onForgetSkill, calculateSkillDamage }: { 
+export function SkillAcademy({ personaje, onLearnSkill, onUpgradeSkill, onDowngradeSkill, onForgetSkill, calculateSkillDamage, totalAttributes }: { 
     personaje: Personaje, 
-    onLearnSkill: (skill: Habilidad, level: number) => void,
+    totalAttributes: Record<keyof Personaje['atributos'], number>,
+    onLearnSkill: (skill: Habilidad, level: number | string) => void,
     onUpgradeSkill: (skillId: string, amount: number) => void,
     onDowngradeSkill: (skillId: string) => void,
-    onForgetSkill: (skillId: string, level: number) => void,
-    calculateSkillDamage: (skill: Habilidad, learned: HabilidadAprendida) => {min: number, max: number},
+    onForgetSkill: (skillId: string, level: number | string) => void,
+    calculateSkillDamage: (personaje: Personaje, skill: Habilidad, learned: HabilidadAprendida, totalAttributes: any) => {min: number, max: number},
  }) {
     
     const classSkillChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
@@ -163,6 +166,8 @@ export function SkillAcademy({ personaje, onLearnSkill, onUpgradeSkill, onDowngr
                                             isLearnable={true}
                                             learnCost={getLearnCost(skill, parseInt(level))}
                                             jobPoints={personaje.job.puntosJob}
+                                            personaje={personaje}
+                                            totalAttributes={totalAttributes}
                                             calculateSkillDamage={calculateSkillDamage}
                                         />
                                     ))}
