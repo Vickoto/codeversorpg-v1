@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v17.0 - La Esencia Pura).
- * El poder de las habilidades de "Esencia" como Quemadura ahora se muestra
- * directamente en la tarjeta, reflejando su rol como grimorios de poder.
+ * @fileOverview La Academia de Habilidades (v18.0 - Accesibilidad Total).
+ * Se reemplaza el Tooltip de detalles por un Dialog para una compatibilidad
+ * perfecta con dispositivos móviles.
  */
 'use client';
 
@@ -10,13 +10,13 @@ import type { Personaje, Habilidad, HabilidadAprendida } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
-import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { calculateDotHocPower, calculateSkillDamage } from '@/lib/combat';
+import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 
 
 const SkillCardComponent = ({
@@ -44,29 +44,32 @@ const SkillCardComponent = ({
     const isUltimate = skill.tipo === 'Ultimate';
 
     const dotHocDisplayPower = useMemo(() => {
-        const isEssenceDot = skill.tipo === 'Pasiva' && skill.nombre.toLowerCase() === (skill.efectoSecundario?.efectoId || '');
-        if (isEssenceDot || (skill.efectoSecundario && (skill.efectoSecundario.tipo === 'DoT' || skill.efectoSecundario.tipo === 'HoT'))) {
-             return calculateDotHocPower(personaje, skill, learned || { habilidadId: skill.id, nivelMaestria: 1 });
-        }
-        return null;
+        if (!skill.efectoSecundario || (skill.efectoSecundario.tipo !== 'DoT' && skill.efectoSecundario.tipo !== 'HoT')) return null;
+
+        const essenceSkillIdMap: Record<string, string> = { 'quemadura': 'skill-mage-burn-essence' };
+        const effectId = skill.efectoSecundario.efectoId;
+        const essenceSkillId = essenceSkillIdMap[effectId];
+
+        const essenceLearned = essenceSkillId ? personaje.habilidadesAprendidas.find(h => h.habilidadId === essenceSkillId) : undefined;
+        const skillToCalculateFrom = essenceLearned || learned;
+        const levelToUse = skillToCalculateFrom?.nivelMaestria || 1;
+
+        return calculateDotHocPower(personaje, skill, levelToUse);
     }, [personaje, skill, learned]);
 
     const power = useMemo(() => {
-        if (skill.tipo === 'Pasiva') {
-            if (dotHocDisplayPower !== null) return dotHocDisplayPower;
-            return 0;
-        };
+        if (skill.tipo === 'Pasiva') return 0;
         return calculateSkillDamage(personaje, skill, learned, totalAttributes);
-    }, [personaje, skill, learned, totalAttributes, dotHocDisplayPower]);
-
+    }, [personaje, skill, learned, totalAttributes]);
+    
     const passiveEffect = useMemo(() => {
         if (skill.tipo !== 'Pasiva') return null;
-        if (dotHocDisplayPower !== null) return null;
+        if (skill.nombre.toLowerCase() === (skill.efectoSecundario?.efectoId || '')) return null; // Es una esencia de DoT
         
         const masterIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
         let effectValue: string | number | undefined;
 
-        if (maestriaLevel === 0) { // Si no se ha aprendido, mostrar el valor del nivel 1
+        if (maestriaLevel === 0) {
              effectValue = skill.maestria.efectosPorNivel.valor?.[0];
         } else {
              effectValue = skill.maestria.efectosPorNivel.valor?.[masterIndex];
@@ -75,16 +78,13 @@ const SkillCardComponent = ({
         if (effectValue === undefined) return null;
         
         let label = "Efecto";
-        if (skill.nombre.includes('Mente Arcanista')) label = "Maná Máx.";
-        else if (skill.nombre.includes('Afinidad Elemental')) label = "Bono Mágico";
-        else if (skill.escalaCon && skill.escalaCon.length > 0) {
+        if (skill.escalaCon && skill.escalaCon.length > 0) {
             const attr = skill.escalaCon[0].atributo;
             label = `Bono ${attr.charAt(0).toUpperCase() + attr.slice(1)}`;
         }
         
         return { label, value: `${typeof effectValue === 'number' && effectValue > 0 && !String(effectValue).includes('%') ? '+' : ''}${effectValue}` };
-
-    }, [skill, maestriaLevel, dotHocDisplayPower]);
+    }, [skill, maestriaLevel]);
     
     const learnCost = useMemo(() => {
         const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
@@ -104,12 +104,13 @@ const SkillCardComponent = ({
     
     const nextUpgradeCost = useMemo(() => {
         if (!learned || maestriaLevel >= maxLevel) return null;
-        const cost = skill.maestria.costeMejora[maestriaLevel - 1]; // El coste para ir de nivel X a X+1 está en el índice X-1
+        const cost = skill.maestria.costeMejora[maestriaLevel - 1];
         return cost;
     }, [learned, maestriaLevel, maxLevel, skill.maestria.costeMejora]);
     
     const renderPowerDisplay = () => {
-        if (dotHocDisplayPower !== null) {
+        const isEssenceDot = skill.tipo === 'Pasiva' && skill.nombre.toLowerCase() === (skill.efectoSecundario?.efectoId || '');
+        if (isEssenceDot) {
             return (
                 <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                     <span className="font-bold text-primary">Daño por Turno</span>
@@ -119,6 +120,7 @@ const SkillCardComponent = ({
                 </div>
             );
         }
+
         if (passiveEffect) {
              return (
                 <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
@@ -129,6 +131,7 @@ const SkillCardComponent = ({
                 </div>
             );
         }
+        
         return (
             <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                 <span className="font-bold text-primary">Poder Actual</span>
@@ -175,13 +178,15 @@ const SkillCardComponent = ({
                  <div>
                     <div className="flex items-center gap-2">
                          <span className="font-bold text-primary text-xs">Atributos y Efectos</span>
-                         <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger>
-                                    <HelpCircle className="size-4 text-muted-foreground cursor-help" />
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-xs">
-                                    <h4 className="font-bold mb-1">Detalles de la Habilidad</h4>
+                          <Dialog>
+                            <DialogTrigger asChild>
+                                <button><HelpCircle className="size-4 text-muted-foreground cursor-pointer" /></button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-xs">
+                                <DialogHeader>
+                                    <DialogTitle>Detalles de: {skill.nombre}</DialogTitle>
+                                </DialogHeader>
+                                <div className="space-y-2 text-sm">
                                     {skill.escalaCon && skill.escalaCon.length > 0 && (
                                         <p>Escala con: {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}.</p>
                                     )}
@@ -189,17 +194,16 @@ const SkillCardComponent = ({
                                         <p className="mt-1">
                                             Tiene un {skill.efectoSecundario.probabilidad * 100}% de probabilidad de aplicar 
                                             {' '}{skill.efectoSecundario.efectoId}
-                                            {(skill.efectoSecundario.tipo === 'DoT' || skill.efectoSecundario.tipo === 'HoT') ? `, infligiendo ${dotHocDisplayPower} de daño por turno` : ''}
-                                            {skill.efectoSecundario.tipo === 'Debuff' ? ` un debuff de ${skill.efectoSecundario.valorFijo} a la estadística '${skill.efectoSecundario.stat}'` : ''}
+                                            {(dotHocDisplayPower !== null) ? `, infligiendo ${dotHocDisplayPower} de daño por turno` : ''}
                                             {' '}durante {skill.efectoSecundario.duracion} turnos.
                                         </p>
                                     )}
                                      {(!skill.escalaCon || skill.escalaCon.length === 0) && !skill.efectoSecundario && (
                                         <p>Esta habilidad no tiene escalados ni efectos secundarios directos.</p>
                                     )}
-                                </TooltipContent>
-                            </Tooltip>
-                         </TooltipProvider>
+                                </div>
+                            </DialogContent>
+                          </Dialog>
                     </div>
                     <div className="flex gap-2 mt-1">
                         {skill.escalaCon?.map((escala, index) => (
