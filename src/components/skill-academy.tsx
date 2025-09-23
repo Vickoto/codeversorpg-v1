@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Academia de Habilidades (v3.1 - La Forja Conectada).
- * Se corrige un error de referencia al importar el componente Badge.
+ * @fileOverview La Academia de Habilidades (v3.2 - La Forja Completa).
+ * Se corrige la importación de CardFooter para evitar el error de referencia.
  */
 'use client';
 
@@ -9,12 +9,12 @@ import { Button } from '@/components/ui/button';
 import { Zap, CircleOff, GraduationCap, Minus, Plus, Trash2 } from 'lucide-react';
 import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from './ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from './ui/card';
 import { Badge } from './ui/badge';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from './ui/tooltip';
 import { attributeIcons } from '@/lib/icons';
 import { Separator } from './ui/separator';
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter as DialogFooterComponent } from './ui/dialog';
 
 type SkillCardProps = {
     skill: Habilidad;
@@ -96,9 +96,9 @@ const SkillCardComponent = ({ skill, learned, onEquip, isEquipped, onLearn, onUp
                                             Perderás la habilidad y recuperarás los Puntos de Job invertidos en sus mejoras. Si era una habilidad de elección, volverá a estar disponible para aprender (con coste).
                                         </DialogDescription>
                                     </DialogHeader>
-                                    <DialogFooter>
+                                    <DialogFooterComponent>
                                         <Button variant="destructive" onClick={() => onForget?.(skill.id, skill.nivelRequerido)}>Confirmar Olvido</Button>
-                                    </DialogFooter>
+                                    </DialogFooterComponent>
                                 </DialogContent>
                             </Dialog>
                         </div>
