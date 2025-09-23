@@ -4,6 +4,27 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 2 de Octubre de 2024
+
+**PROTOCOLO: La Forja de los Papiros de Guerra y la Víspera de la Batalla**
+
+**Problema:**
+La Arena de Simulación, aunque visualmente personalizable, carecía de un alma. Era un escenario vacío sin reglas, un teatro sin guion. Para transformarla en un verdadero crisol de combate táctico, necesitábamos un plano maestro, una hoja de ruta definitiva que guiara la construcción de un sistema de combate por turnos digno de los RPGs clásicos. Intentar construir una mecánica tan compleja sin un plan detallado y secuencial nos habría llevado inevitablemente a una nueva Cascada de Corrupción.
+
+**Solución:**
+Siguiendo una extensa sesión de diseño estratégico con el Arquitecto, se ejecutó un protocolo de planificación y documentación exhaustivo para definir el futuro del combate en el Codeverso.
+
+1.  **Forja del "Papiro de Batalla Definitivo":** Se creó el documento `docs/design/RPG_BATTLE_SYSTEM_BLUEPRINT.md`. Este papiro consolida una lista de 19 funcionalidades clave, ordenadas en 4 fases lógicas de implementación (Núcleo Lógico, Interfaz Táctica, Coreografía Visual e Inmersión Narrativa). Este documento servirá como nuestra única fuente de verdad y hoja de ruta para la construcción del sistema de combate.
+
+2.  **Creación del "Santuario de las Victorias":** Se forjó el archivo `docs/tasks/BATTLE_SYSTEM_COMPLETED.md`. Este pergamino actuará como un registro de finalización, donde cada tarea del Papiro de Batalla Definitivo será trasladada una vez completada, proporcionando una visión clara de nuestro progreso.
+
+3.  **Salvaguarda de Ideas Futuras:** Las ideas de diseño avanzadas propuestas por el Arquitecto (como el sistema de `Posturas`, `Puntos de Combo` o `Botín por Ruptura de Partes`) fueron archivadas para ser consideradas en futuras expansiones, manteniendo el papiro actual enfocado y alcanzable.
+
+**Lección Aprendida:**
+Un gran sistema no nace del código, nace de un gran plano. La planificación meticulosa y la creación de una hoja de ruta clara son el único escudo contra el caos en proyectos de alta complejidad. Definir el "qué" y el "cuándo" antes de empezar a forjar el "cómo" es la diferencia entre una construcción deliberada y una demolición accidental. El tiempo invertido en la planificación es el recurso más valioso que se puede gastar.
+
+---
+
 **Fecha:** 1 de Octubre de 2024
 
 **PROTOCOLO: El Motor de la Sostenibilidad Universal y la Purga del Glifo Corrupto**
