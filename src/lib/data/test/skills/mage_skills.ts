@@ -1,34 +1,20 @@
 /**
  * @fileOverview Grimorio de Prueba del Mago.
+ * Se alinea con la nueva arquitectura modular de habilidades.
  */
 
 import type { Habilidad } from '@/lib/types';
-import {
-    BOLA_DE_FUEGO, MENTE_ARCANISTA,
-    RAYO_DE_ESCARCHA, AFINIDAD_ELEMENTAL,
-    LLUVIA_DE_METEOROS, ESCUDO_DE_MANA,
-    SINGULARIDAD, CONOCIMIENTO_ANTIGUO,
-    DESCARGA_ELECTRICA, PRESENCIA_ARCANICA,
-    MURO_DE_HIELO, SABIDURIA_DEL_ARCHIMAGO,
-    ARMAGEDON, DISTORSION_TEMPORAL,
-} from '@/lib/data/skills/mage';
+import { MAGE_SKILLS_1_10 } from '@/lib/data/skills/mage/1-10';
+// Importaciones futuras para otros bloques de nivel
 
 export const ALL_MAGE_SKILLS_TEST: Habilidad[] = [
-    BOLA_DE_FUEGO, MENTE_ARCANISTA,
-    RAYO_DE_ESCARCHA, AFINIDAD_ELEMENTAL,
-    LLUVIA_DE_METEOROS, ESCUDO_DE_MANA,
-    SINGULARIDAD, CONOCIMIENTO_ANTIGUO,
-    DESCARGA_ELECTRICA, PRESENCIA_ARCANICA,
-    MURO_DE_HIELO, SABIDURIA_DEL_ARCHIMAGO,
-    ARMAGEDON, DISTORSION_TEMPORAL,
+    ...MAGE_SKILLS_1_10,
+    // ...MAGE_SKILLS_11_20, etc.
 ];
 
 export const MAGE_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
-    1: [BOLA_DE_FUEGO, MENTE_ARCANISTA],
-    5: [RAYO_DE_ESCARCHA, AFINIDAD_ELEMENTAL],
-    10: [LLUVIA_DE_METEOROS, ESCUDO_DE_MANA],
-    20: [SINGULARIDAD, CONOCIMIENTO_ANTIGUO],
-    30: [DESCARGA_ELECTRICA, PRESENCIA_ARCANICA],
-    40: [MURO_DE_HIELO, SABIDURIA_DEL_ARCHIMAGO],
-    50: [ARMAGEDON, DISTORSION_TEMPORAL],
+    1: [MAGE_SKILLS_1_10[0], MAGE_SKILLS_1_10[1]],
+    5: [MAGE_SKILLS_1_10[2], MAGE_SKILLS_1_10[3]],
+    10: [MAGE_SKILLS_1_10[4], MAGE_SKILLS_1_10[5]],
+    // Placeholder para futuras elecciones
 };

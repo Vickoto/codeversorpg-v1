@@ -1,0 +1,111 @@
+/**
+ * @fileOverview Habilidades del Mago para los niveles 1 a 10.
+ */
+
+import type { Habilidad } from '@/lib/types';
+
+// --- Habilidades de Nivel de Job 1 ---
+export const BOLA_DE_FUEGO: Habilidad = {
+    id: 'skill-mage-fireball',
+    nombre: 'Bola de Fuego',
+    descripcion: 'Lanza una esfera de fuego que inflige daño y puede causar Quemadura.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Enemigo',
+    clase: 'mage',
+    nivelRequerido: 1,
+    costeMana: 7,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.6 }],
+    maestria: {
+        nivel: 1,
+        costeMejora: [1, 2, 2, 3, 4],
+        efectosPorNivel: { valor: [40, 50, 60, 75, 90, 110] },
+    },
+};
+
+export const MENTE_ARCANISTA: Habilidad = {
+    id: 'skill-mage-arcanist-mind',
+    nombre: 'Mente Arcanista',
+    descripcion: 'Aumenta permanentemente el Maná máximo.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'mage',
+    nivelRequerido: 1,
+    escalaCon: [{ atributo: 'manaMax', modificador: 1 }],
+    maestria: {
+        nivel: 1,
+        costeMejora: [1, 1, 2, 2, 3],
+        efectosPorNivel: { valor: [10, 20, 30, 45, 60, 80] },
+    },
+};
+
+// --- Habilidades de Nivel de Job 5 ---
+export const RAYO_DE_ESCARCHA: Habilidad = {
+    id: 'skill-mage-frostbolt',
+    nombre: 'Rayo de Escarcha',
+    descripcion: 'Un rayo de hielo que inflige daño y puede Congelar al enemigo por 1 turno.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Enemigo',
+    clase: 'mage',
+    nivelRequerido: 5,
+    costeMana: 12,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.4 }],
+    maestria: {
+        nivel: 1,
+        costeMejora: [2, 2, 3, 3, 4],
+        efectosPorNivel: { valor: [35, 45, 55, 65, 80, 100] },
+    },
+};
+
+export const AFINIDAD_ELEMENTAL: Habilidad = {
+    id: 'skill-mage-elemental-attunement',
+    nombre: 'Afinidad Elemental',
+    descripcion: 'Aumenta el daño de todos los hechizos elementales.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'mage',
+    nivelRequerido: 5,
+    maestria: {
+        nivel: 1,
+        costeMejora: [2, 2, 3, 4, 5],
+        efectosPorNivel: { valor: ['2%', '3%', '4%', '5%', '7%', '9%'] },
+    },
+};
+
+// --- Habilidades de Nivel de Job 10 (Ultimate) ---
+export const LLUVIA_DE_METEOROS: Habilidad = {
+    id: 'skill-mage-meteor-swarm',
+    nombre: 'Lluvia de Meteoros',
+    descripcion: 'Invoca una lluvia de rocas ígneas que golpea a todos los enemigos.',
+    tipo: 'Ultimate',
+    objetivo: 'Todos los Enemigos',
+    clase: 'mage',
+    nivelRequerido: 10,
+    reutilizacionEnTurnos: 6,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 2.5 }],
+    maestria: {
+        nivel: 1,
+        costeMejora: [3, 4, 5, 6, 7],
+        efectosPorNivel: { valor: [150, 180, 215, 255, 300, 350] },
+    },
+};
+
+export const ESCUDO_DE_MANA: Habilidad = {
+    id: 'skill-mage-mana-shield',
+    nombre: 'Escudo de Maná',
+    descripcion: 'Un porcentaje del daño recibido se absorbe del Maná en lugar del HP.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'mage',
+    nivelRequerido: 10,
+    maestria: {
+        nivel: 1,
+        costeMejora: [2, 3, 4, 4, 5],
+        efectosPorNivel: { valor: ['10%', '12%', '14%', '16%', '18%', '20%'] },
+    },
+};
+
+export const MAGE_SKILLS_1_10: Habilidad[] = [
+    BOLA_DE_FUEGO, MENTE_ARCANISTA,
+    RAYO_DE_ESCARCHA, AFINIDAD_ELEMENTAL,
+    LLUVIA_DE_METEOROS, ESCUDO_DE_MANA,
+];

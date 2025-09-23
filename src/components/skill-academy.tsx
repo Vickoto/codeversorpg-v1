@@ -1,18 +1,19 @@
 /**
- * @fileOverview La Academia de Habilidades (v5.0 - El Precio del Poder).
- * El coste para la siguiente mejora de maestría ahora es visible en la interfaz.
+ * @fileOverview La Academia de Habilidades (v10.0 - Arquitectura Modular).
+ * La interfaz ha sido re-forjada para mostrar bloques de niveles (1-10, 11-20, etc.),
+ * leyendo la nueva estructura de datos atomizada.
  */
 'use client';
 
 import React, { useMemo } from 'react';
 import type { Personaje, Habilidad, HabilidadAprendida } from '@/lib/types';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
-import { GraduationCap, Plus, Minus, Zap } from 'lucide-react';
+import { GraduationCap, Plus, Minus, Zap, Lock } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -170,6 +171,18 @@ const SkillCardComponent = ({
     );
 };
 
+const getSkillChoicesForLevelBlock = (classChoices: Record<number, Habilidad[]>, startLevel: number, endLevel: number) => {
+    const relevantLevels = Object.keys(classChoices)
+        .map(Number)
+        .filter(level => level >= startLevel && level <= endLevel)
+        .sort((a, b) => a - b);
+    
+    return relevantLevels.map(level => ({
+        level,
+        skills: classChoices[level]
+    }));
+};
+
 export function SkillAcademy({
     personaje,
     onLearnSkill,
@@ -188,7 +201,18 @@ export function SkillAcademy({
     totalAttributes: any;
 }) {
     const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-    const choiceLevels = Object.keys(classChoices).map(Number).sort((a, b) => a - b);
+    const levelBlocks = [
+        { start: 1, end: 10 },
+        { start: 11, end: 20 },
+        { start: 21, end: 30 },
+        { start: 31, end: 40 },
+        { start: 41, end: 50 },
+    ];
+    
+    const skillsByBlock = levelBlocks.map(block => ({
+        ...block,
+        choices: getSkillChoicesForLevelBlock(classChoices, block.start, block.end)
+    }));
 
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
@@ -198,42 +222,50 @@ export function SkillAcademy({
                 </CardTitle>
                 <CardDescription className="flex justify-between items-center">
                     <span>Invierte Puntos de Job (PJ) para aprender y mejorar las habilidades de tu Maniquí.</span>
-                    <Badge variant="default" className="text-lg">PJ: {personaje.job.puntosJob}</Badge>
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <ScrollArea className="h-[48rem] pr-4">
-                    <Accordion type="multiple" defaultValue={['1']} className="w-full space-y-4">
-                        {choiceLevels.map((level) => {
-                             const skillsForLevel = classChoices[level] || [];
-                             const isUltimateTier = skillsForLevel.some(s => s.tipo === 'Ultimate');
-
-                             return (
-                                <AccordionItem key={level} value={String(level)} className="bg-black/20 border-white/10 rounded-lg px-4">
-                                     <AccordionTrigger className="text-lg font-semibold">
-                                        Nivel de Job {level} {isUltimateTier && <Badge variant="destructive" className="ml-2">ULTIMATE</Badge>}
-                                    </AccordionTrigger>
-                                    <AccordionContent className="pt-4">
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            {skillsForLevel.map(skill => (
-                                                <SkillCardComponent
-                                                    key={skill.id}
-                                                    skill={skill}
-                                                    personaje={personaje}
-                                                    choiceLevel={level}
-                                                    onLearn={onLearnSkill}
-                                                    onUpgrade={onUpgradeSkill}
-                                                    onDowngrade={onDowngradeSkill}
-                                                    onForget={onForgetSkill}
-                                                    calculateSkillDamage={calculateSkillDamage}
-                                                    totalAttributes={totalAttributes}
-                                                />
-                                            ))}
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                             )
-                        })}
+                    <Accordion type="multiple" defaultValue={['1-10']} className="w-full space-y-4">
+                        {skillsByBlock.map(({ start, end, choices }) => (
+                             <AccordionItem key={`${start}-${end}`} value={`${start}-${end}`} className="bg-black/20 border-white/10 rounded-lg px-4" disabled={choices.length === 0}>
+                                 <AccordionTrigger className="text-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <div className="flex items-center gap-4">
+                                        <span>Nivel de Job {start}-{end}</span>
+                                        {choices.length === 0 && <Lock className="size-5" />}
+                                    </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="pt-4 space-y-6">
+                                    {choices.map(({ level, skills }) => {
+                                        const isUltimateTier = skills.some(s => s.tipo === 'Ultimate');
+                                        return (
+                                             <div key={level}>
+                                                <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
+                                                    Elección de Nivel {level}
+                                                    {isUltimateTier && <Badge variant="destructive">ULTIMATE</Badge>}
+                                                </h3>
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                    {skills.map(skill => (
+                                                        <SkillCardComponent
+                                                            key={skill.id}
+                                                            skill={skill}
+                                                            personaje={personaje}
+                                                            choiceLevel={level}
+                                                            onLearn={onLearnSkill}
+                                                            onUpgrade={onUpgradeSkill}
+                                                            onDowngrade={onDowngradeSkill}
+                                                            onForget={onForgetSkill}
+                                                            calculateSkillDamage={calculateSkillDamage}
+                                                            totalAttributes={totalAttributes}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )
+                                    })}
+                                </AccordionContent>
+                             </AccordionItem>
+                        ))}
                     </Accordion>
                 </ScrollArea>
             </CardContent>
