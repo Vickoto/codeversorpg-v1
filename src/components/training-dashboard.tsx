@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v76.0 - El Reflejo de los Ecos).
- * El "Espejo del Alma" ahora muestra el poder potencial de todos los efectos
- * sobre el tiempo (DoTs y HoTs), completando la visión del poder total del Maniquí.
+ * @fileOverview El Crisol de Pruebas (v77.0 - El Espejo Inteligente).
+ * El "Espejo del Alma" ahora es contextual a la clase, mostrando solo
+ * los DoTs, HoTs y resistencias relevantes para el arquetipo seleccionado.
  */
 'use client';
 
@@ -36,6 +36,8 @@ import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
 import { recalculateStats } from '@/lib/stats';
 import { calculateSkillDamage } from '@/lib/combat';
 import { attributeIcons } from '@/lib/icons';
+import { CLASS_RELEVANT_STATS } from '@/lib/data/classes';
+
 
 import { MONSTER_MANNEQUIN } from '@/lib/data/monsters/test/monster_mannequin';
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
@@ -85,6 +87,9 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
 );
 
 const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceChange }: { personaje: Personaje, bonuses: EquipmentBonuses, totalAttributes: any, onResourceChange: (type: 'mana'|'energia', amount: number) => void }) => {
+    
+    const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], resistances: [] };
+
     const statItems = [
         { label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
         { label: 'Ataque Mágico', value: `${personaje.statsDerivadas.ataqueMagicoMin}-${personaje.statsDerivadas.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
@@ -96,13 +101,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
         { label: 'Daño Crítico', value: `${personaje.statsDerivadas.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
     ];
     
-     const resistances: (keyof Personaje['statsDerivadas'])[] = [
-        'resistenciaVeneno', 'resistenciaParalisis', 'resistenciaPetrificacion', 'resistenciaSangrado', 'resistenciaQuemadura',
-        'resistenciaSilencio', 'resistenciaCeguera', 'resistenciaConfusion', 'resistenciaSueño', 'resistenciaMaldicion'
-    ];
-
-    const dotHotItems = [
-        // DoTs
+    const dotHotDefinitions = [
         { key: 'dañoQuemaduraPorTurno', label: 'Quemadura', tooltip: 'Daño de Fuego infligido por turno.', icon: <Flame className="size-4 text-orange-400" /> },
         { key: 'dañoVenenoPorTurno', label: 'Veneno', tooltip: 'Daño de Naturaleza infligido por turno.', icon: <TestTube className="size-4 text-green-400" /> },
         { key: 'dañoSangradoPorTurno', label: 'Sangrado', tooltip: 'Daño Físico que ignora parte de la armadura, infligido por turno.', icon: <Droplets className="size-4 text-red-500" /> },
@@ -113,12 +112,16 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
         { key: 'dañoDescomposicionAcidaPorTurno', label: 'Ácido', tooltip: 'Daño que reduce la defensa física del objetivo, por turno.', icon: <TestTube className="size-4 text-lime-500" /> },
         { key: 'dañoPlagaDeLangostasPorTurno', label: 'Plaga', tooltip: 'Daño de Oscuridad a todos los enemigos, por turno.', icon: <Leaf className="size-4 text-amber-800" /> },
         { key: 'drenadoTormentoPsiquicoPorTurno', label: 'Drenaje Psíquico', tooltip: 'Drena Maná o Energía del objetivo, por turno.', icon: <BrainCircuit className="size-4 text-pink-400" /> },
-        // HoTs
         { key: 'curacionRegeneracionPorTurno', label: 'Regeneración', tooltip: 'Cura HP por turno.', icon: <Heart className="size-4 text-green-500" /> },
         { key: 'restauracionManaPorTurno', label: 'Rest. Maná', tooltip: 'Restaura Maná por turno.', icon: <Sparkles className="size-4 text-blue-500" /> },
         { key: 'restauracionEnergiaPorTurno', label: 'Rest. Energía', tooltip: 'Restaura Energía por turno.', icon: <Hammer className="size-4 text-yellow-500" /> },
         { key: 'escudoDeLuzPorTurno', label: 'Escudo de Luz', tooltip: 'Otorga un escudo que absorbe daño y se regenera por turno.', icon: <Shield className="size-4 text-yellow-200" /> },
     ];
+    
+    const relevantDotHotItems = dotHotDefinitions.filter(item => 
+        relevantStats.dots.includes(item.key as keyof Personaje['statsDerivadas']) ||
+        relevantStats.hots.includes(item.key as keyof Personaje['statsDerivadas'])
+    );
 
     const isMagicClass = ['Mago', 'Sacerdote'].includes(personaje.clase);
     const isPhysicalClass = ['Guerrero', 'Guardabosques', 'Asesino'].includes(personaje.clase);
@@ -236,35 +239,39 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                     </div>
                                 ))}
                             </div>
-                             <div>
-                                <h4 className='font-bold text-lg mb-2 text-primary'>Efectos Sobre el Tiempo (Potencial)</h4>
-                                {dotHotItems.map(item => (
-                                    <div key={item.key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <span className="font-semibold flex items-center gap-2 cursor-help">
-                                                    {item.icon} {item.label} <HelpCircle className="size-3 text-muted-foreground" />
-                                                </span>
-                                            </TooltipTrigger>
-                                            <TooltipContent><p>{item.tooltip}</p></TooltipContent>
-                                        </Tooltip>
-                                        <span className="font-mono font-bold">
-                                            {personaje.statsDerivadas[item.key as keyof Personaje['statsDerivadas']] || 0} / turno
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                            <div>
-                                <h4 className='font-bold text-lg mb-2 text-primary'>Resistencias</h4>
-                                {resistances.map(res => (
-                                    <div key={res} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                        <span className="font-semibold capitalize flex items-center gap-2">
-                                            {(res.replace('resistencia', 'Res. '))}
-                                        </span>
-                                        <span className="font-mono font-bold">{personaje.statsDerivadas[res] || 0}%</span>
-                                    </div>
-                                ))}
-                            </div>
+                             {relevantDotHotItems.length > 0 && (
+                                <div>
+                                    <h4 className='font-bold text-lg mb-2 text-primary'>Efectos Relevantes (Potencial)</h4>
+                                    {relevantDotHotItems.map(item => (
+                                        <div key={item.key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <span className="font-semibold flex items-center gap-2 cursor-help">
+                                                        {item.icon} {item.label} <HelpCircle className="size-3 text-muted-foreground" />
+                                                    </span>
+                                                </TooltipTrigger>
+                                                <TooltipContent><p>{item.tooltip}</p></TooltipContent>
+                                            </Tooltip>
+                                            <span className="font-mono font-bold">
+                                                {personaje.statsDerivadas[item.key as keyof Personaje['statsDerivadas']] || 0} / turno
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                             )}
+                            {relevantStats.resistances.length > 0 && (
+                                <div>
+                                    <h4 className='font-bold text-lg mb-2 text-primary'>Resistencias Relevantes</h4>
+                                    {relevantStats.resistances.map((resKey: keyof Personaje['statsDerivadas']) => (
+                                        <div key={resKey} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                            <span className="font-semibold capitalize flex items-center gap-2">
+                                                {(resKey.replace('resistencia', 'Res. '))}
+                                            </span>
+                                            <span className="font-mono font-bold">{personaje.statsDerivadas[resKey] || 0}%</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     </TooltipProvider>
                 </ScrollArea>
