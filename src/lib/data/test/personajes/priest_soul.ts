@@ -1,6 +1,6 @@
 /**
  * @fileOverview Plano del Alma del Sacerdote.
- * Define la esencia de un Sacerdote de prueba a nivel 100 para poseer al Maniquí.
+ * Define la esencia de un Sacerdote de prueba a nivel 50 para poseer al Maniquí.
  * AHORA CON LA NUEVA LEY DE PROGRESIÓN POR HITOS.
  */
 import type { Personaje } from '@/lib/types';
@@ -11,20 +11,20 @@ const getXpParaSiguienteNivelJob = (nivel: number): number => {
 };
 
 // --- LEY DE PROGRESIÓN DE JOB POR HITOS ---
-const PUNTOS_JOB_CLASE_AVANZADA_LVL_100 = (70 * 2) + (10 * 5) + (10 * 10); // 140 + 50 + 100 = 290
+const PUNTOS_JOB_CLASE_AVANZADA_LVL_50 = (35 * 2) + (5 * 5) + (5 * 10); // 70 + 25 + 50 = 145
 
 
 export const PRIEST_SOUL: Partial<Personaje> = {
     clase: 'Sacerdote',
-    nivel: 100,
-    puntosDisponibles: 99,
+    nivel: 50,
+    puntosDisponibles: 49,
     job: {
         jobId: 'priest',
         nombreJob: 'Sacerdote',
-        nivelJob: 100,
+        nivelJob: 50,
         xpJob: 0,
-        xpSiguienteNivelJob: getXpParaSiguienteNivelJob(100),
-        puntosJob: PUNTOS_JOB_CLASE_AVANZADA_LVL_100,
+        xpSiguienteNivelJob: getXpParaSiguienteNivelJob(50),
+        puntosJob: PUNTOS_JOB_CLASE_AVANZADA_LVL_50,
     },
     atributos: {
         fuerza: 7,
