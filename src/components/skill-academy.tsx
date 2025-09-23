@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v16.0 - El Espejo del Alma en el Grimorio).
- * El tooltip de habilidad ahora muestra el poder REAL de los DoTs/HoTs, calculado
- * directamente desde las statsDerivadas del personaje.
+ * @fileOverview La Academia de Habilidades (v17.0 - La Esencia Pura).
+ * El poder de las habilidades de "Esencia" como Quemadura ahora se muestra
+ * directamente en la tarjeta, reflejando su rol como grimorios de poder.
  */
 'use client';
 
@@ -43,13 +43,25 @@ const SkillCardComponent = ({
     const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
     const isUltimate = skill.tipo === 'Ultimate';
 
+    const dotHocDisplayPower = useMemo(() => {
+        const isEssenceDot = skill.tipo === 'Pasiva' && skill.nombre.toLowerCase() === (skill.efectoSecundario?.efectoId || '');
+        if (isEssenceDot || (skill.efectoSecundario && (skill.efectoSecundario.tipo === 'DoT' || skill.efectoSecundario.tipo === 'HoT'))) {
+             return calculateDotHocPower(personaje, skill, learned || { habilidadId: skill.id, nivelMaestria: 1 });
+        }
+        return null;
+    }, [personaje, skill, learned]);
+
     const power = useMemo(() => {
-        if (skill.tipo === 'Pasiva' || (skill.efectoSecundario?.probabilidad === 1 && skill.efectoSecundario.tipo === 'DoT')) return 0;
+        if (skill.tipo === 'Pasiva') {
+            if (dotHocDisplayPower !== null) return dotHocDisplayPower;
+            return 0;
+        };
         return calculateSkillDamage(personaje, skill, learned, totalAttributes);
-    }, [personaje, skill, learned, totalAttributes]);
+    }, [personaje, skill, learned, totalAttributes, dotHocDisplayPower]);
 
     const passiveEffect = useMemo(() => {
         if (skill.tipo !== 'Pasiva') return null;
+        if (dotHocDisplayPower !== null) return null;
         
         const masterIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
         let effectValue: string | number | undefined;
@@ -72,7 +84,7 @@ const SkillCardComponent = ({
         
         return { label, value: `${typeof effectValue === 'number' && effectValue > 0 && !String(effectValue).includes('%') ? '+' : ''}${effectValue}` };
 
-    }, [skill, maestriaLevel]);
+    }, [skill, maestriaLevel, dotHocDisplayPower]);
     
     const learnCost = useMemo(() => {
         const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
@@ -96,14 +108,36 @@ const SkillCardComponent = ({
         return cost;
     }, [learned, maestriaLevel, maxLevel, skill.maestria.costeMejora]);
     
-    const dotHocDisplayPower = useMemo(() => {
-        if (!skill.efectoSecundario || (skill.efectoSecundario.tipo !== 'DoT' && skill.efectoSecundario.tipo !== 'HoT')) return null;
-
-        const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id) || { habilidadId: skill.id, nivelMaestria: 1};
-
-        return calculateDotHocPower(personaje, skill, learnedInfo);
-    
-    }, [personaje, skill]);
+    const renderPowerDisplay = () => {
+        if (dotHocDisplayPower !== null) {
+            return (
+                <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                    <span className="font-bold text-primary">Daño por Turno</span>
+                    <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                        {dotHocDisplayPower}
+                    </span>
+                </div>
+            );
+        }
+        if (passiveEffect) {
+             return (
+                <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                    <span className="font-bold text-primary">{passiveEffect.label}</span>
+                    <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                        {passiveEffect.value}
+                    </span>
+                </div>
+            );
+        }
+        return (
+            <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                <span className="font-bold text-primary">Poder Actual</span>
+                <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                    {power}
+                </span>
+            </div>
+        )
+    };
 
     return (
         <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''}`}>
@@ -130,12 +164,7 @@ const SkillCardComponent = ({
             <CardContent className="text-sm flex-grow space-y-3">
                 <p className="text-muted-foreground">{skill.descripcion}</p>
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                     <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                        <span className="font-bold text-primary">{passiveEffect ? passiveEffect.label : "Poder Actual"}</span>
-                        <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
-                            {passiveEffect ? passiveEffect.value : power}
-                        </span>
-                    </div>
+                     {renderPowerDisplay()}
                      <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                         <span className="font-bold text-primary">Coste / Cooldown</span>
                          <span className="font-mono text-lg">
@@ -160,7 +189,7 @@ const SkillCardComponent = ({
                                         <p className="mt-1">
                                             Tiene un {skill.efectoSecundario.probabilidad * 100}% de probabilidad de aplicar 
                                             {' '}{skill.efectoSecundario.efectoId}
-                                            {dotHocDisplayPower !== null && dotHocDisplayPower !== undefined && (skill.efectoSecundario.tipo === 'DoT' || skill.efectoSecundario.tipo === 'HoT') ? `, infligiendo ${dotHocDisplayPower} de daño por turno` : ''}
+                                            {(skill.efectoSecundario.tipo === 'DoT' || skill.efectoSecundario.tipo === 'HoT') ? `, infligiendo ${dotHocDisplayPower} de daño por turno` : ''}
                                             {skill.efectoSecundario.tipo === 'Debuff' ? ` un debuff de ${skill.efectoSecundario.valorFijo} a la estadística '${skill.efectoSecundario.stat}'` : ''}
                                             {' '}durante {skill.efectoSecundario.duracion} turnos.
                                         </p>

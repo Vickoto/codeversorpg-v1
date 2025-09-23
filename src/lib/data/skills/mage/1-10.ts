@@ -2,6 +2,7 @@
  * @fileOverview Habilidades del Mago para los niveles 1 a 10.
  * RE-FORJADO: Ahora incluye las elecciones de habilidad para todos los niveles impares.
  * Bola de Fuego ahora tiene su efecto de Quemadura implementado con escalado dinámico.
+ * QUEMADURA ahora es de tipo Pasiva y su propósito es definir el poder del DoT.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -22,7 +23,6 @@ export const BOLA_DE_FUEGO: Habilidad = {
         efectoId: 'quemadura',
         probabilidad: 0.3,
         duracion: 3,
-        // El poder de la quemadura se hereda de la habilidad 'Quemadura' (skill-mage-burn)
     },
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
@@ -120,21 +120,12 @@ export const AFINIDAD_ELEMENTAL: Habilidad = {
 export const QUEMADURA: Habilidad = {
     id: 'skill-mage-burn',
     nombre: 'Quemadura',
-    descripcion: 'El grimorio que define el poder de todas tus quemaduras. Mejorar esta habilidad aumenta el daño por turno de este efecto.',
-    tipo: 'Daño Mágico',
+    descripcion: 'El grimorio que define el poder de todas tus quemaduras. Mejorar esta habilidad aumenta el daño por turno que infligen tus efectos de quemadura.',
+    tipo: 'Pasiva',
     objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 7,
-    costeMana: 15,
     escalaCon: [],
-    efectoSecundario: {
-        tipo: 'DoT',
-        efectoId: 'quemadura',
-        probabilidad: 1,
-        duracion: 3,
-        dañoBase: 15,
-        escalaCon: [{ atributo: 'ataqueMagicoMin', modificador: 0.25 }]
-    },
     maestria: {
         costeMejora: [2, 3, 3, 4, 4],
         efectosPorNivel: { valor: [10, 15, 20, 25, 30, 40] },
