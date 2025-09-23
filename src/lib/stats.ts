@@ -91,18 +91,28 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
 
-    const levelBonusHp = (newPersonaje.nivel - 1) * 10;
+    // --- LEY DE CRECIMIENTO POR NIVEL ---
+    const level = newPersonaje.nivel - 1;
+    const levelBonusHp = level * 10;
     let levelBonusMana = 0;
     let levelBonusEnergia = 0;
+    let levelBonusDefensaFisica = 0;
+    let levelBonusDefensaMagica = 0;
 
     const magicClasses = ['Mago', 'Sacerdote'];
     const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
 
     if (magicClasses.includes(newPersonaje.clase)) {
-        levelBonusMana = (newPersonaje.nivel - 1) * 5;
+        levelBonusMana = level * 5;
+        levelBonusDefensaFisica = Math.floor(level * 0.75); // Bono salomónico
     } else if (physicalClasses.includes(newPersonaje.clase)) {
-        levelBonusEnergia = (newPersonaje.nivel - 1) * 7;
+        levelBonusEnergia = level * 7;
+        levelBonusDefensaMagica = Math.floor(level * 0.75); // Bono salomónico
+    } else if (newPersonaje.clase === 'Novato') {
+        levelBonusDefensaFisica = Math.floor(level * 0.5);
+        levelBonusDefensaMagica = Math.floor(level * 0.5);
     }
+    // --- FIN LEY DE CRECIMIENTO ---
 
     newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10) + levelBonusHp;
     newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5) + levelBonusMana;
@@ -126,8 +136,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.ataqueMagicoMin = 5 + baseDamageFromInt + bonuses.dañoMin;
     newStatsDerivadas.ataqueMagicoMax = 8 + baseDamageFromInt + bonuses.dañoMax;
     
-    newStatsDerivadas.defensaFisica = Math.floor(totalAtributos.constitucion * 0.5) + bonuses.defensaFisica;
-    newStatsDerivadas.defensaMagica = Math.floor(totalAtributos.inteligencia * 0.5);
+    newStatsDerivadas.defensaFisica = Math.floor(totalAtributos.constitucion * 0.5) + bonuses.defensaFisica + levelBonusDefensaFisica;
+    newStatsDerivadas.defensaMagica = Math.floor(totalAtributos.inteligencia * 0.5) + levelBonusDefensaMagica;
 
     newStatsDerivadas.precision = 90 + Math.floor(totalAtributos.destreza * 0.5);
     newStatsDerivadas.evasion = 5 + Math.floor(totalAtributos.agilidad * 0.25);

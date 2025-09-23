@@ -6,6 +6,26 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 **Fecha:** 3 de Octubre de 2024
 
+**PROTOCOLO: La Gran Calibración Salomónica y el Motor de Supervivencia**
+
+**Problema:**
+La progresión de estadísticas del Maniquí de Pruebas reveló una falla crítica en la lógica de supervivencia a largo plazo. Un personaje de nivel 100, a pesar de sus vastos poderes, seguía teniendo valores de defensa irrisorios en sus estadísticas no primarias. Un Mago de nivel 100 con 4 de Defensa Física o un Guerrero con 8 de Defensa Mágica son inviables, destinados a ser eliminados por el más débil de los ataques en sus áreas de debilidad. El sistema actual solo magnificaba las fortalezas de una clase, ignorando por completo la necesidad de una resiliencia básica universal.
+
+**Solución:**
+Siguiendo la directiva estratégica del Arquitecto, se ejecutó una "Gran Calibración Salomónica" para forjar un motor de supervivencia innato en cada clase.
+
+1.  **Forja de la Ley de Crecimiento Defensivo (`stats.ts`):** Se modificó el "Motor de Estadísticas Maestro" (`recalculateStats`) para implementar una ganancia de estadísticas defensivas por nivel, asegurando que cada clase cubra sus debilidades inherentes:
+    *   **Arquetipos Mágicos (Mago, Sacerdote):** Ahora ganan `Defensa Física` con cada nivel.
+    *   **Arquetipos Físicos (Guerrero, Asesino, Guardabosques):** Ahora ganan `Defensa Mágica` con cada nivel.
+    *   **El Novato:** Gana una cantidad equilibrada de ambas defensas, fiel a su naturaleza adaptable.
+
+**Lección Aprendida:**
+Un sistema de progresión robusto no solo debe escalar las fortalezas de una clase, sino también mitigar sus debilidades para asegurar su viabilidad en todas las fases del juego. El crecimiento de un héroe no solo es volverse más fuerte en lo que es bueno, sino también volverse más resistente en lo que es débil. La supervivencia básica no puede depender únicamente de la suerte con el equipo; debe ser una ley fundamental grabada en el alma del personaje a medida que gana experiencia.
+
+---
+
+**Fecha:** 3 de Octubre de 2024
+
 **PROTOCOLO: La Forja del Motor de Estadísticas Maestro**
 
 **Problema:**
