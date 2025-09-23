@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Panel de Selección de Objetivos (v6.0).
- * Opacidad aumentada al 100% para una legibilidad perfecta.
+ * @fileOverview El Panel de Selección de Objetivos (v7.0 - El Espejo de Vitalidad).
+ * Ahora muestra las barras de vida y los nombres de los combatientes para una
+ * selección de objetivos más clara y táctica.
  */
 'use client';
 
