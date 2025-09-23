@@ -1,16 +1,14 @@
 /**
  * @fileOverview Grimorio de Lógica de Combate.
  * Contiene las fórmulas y funciones puras para los cálculos de batalla.
- * Ahora incluye la lógica para el Ataque Básico Universal y la regeneración de recursos,
- * con una especialización para el Novato.
+ * Ahora aplica los bonos de daño porcentuales pre-calculados.
  */
 
 import type { Personaje, Habilidad, HabilidadAprendida } from './types';
 
-
 /**
  * Calcula el daño o poder final de una habilidad basándose en los atributos del personaje.
- * @param personaje El objeto del personaje que usa la habilidad.
+ * @param personaje El objeto del personaje que usa la habilidad, con stats ya recalculadas.
  * @param habilidad La definición de la habilidad.
  * @param learnedInfo La información de la habilidad aprendida (nivel de maestria).
  * @param totalAttributes Los atributos totales del personaje (base + asignado + equipo + pasivas).
@@ -57,8 +55,7 @@ export const calculateSkillDamage = (
                 break;
         }
     }
-
-    // Nuevo motor de escalado dinámico
+    
     if (finalEscalaCon) {
         finalEscalaCon.forEach(escala => {
             const { atributo, modificador } = escala;
@@ -76,23 +73,34 @@ export const calculateSkillDamage = (
         });
     }
 
-    const finalDamage = baseDamage + attributeBonus;
+    let finalDamage = baseDamage + attributeBonus;
 
-    // Lógica de regeneración de recursos para el ataque básico
+    // Aplicar bonos porcentuales de pasivas
+    if (habilidad.tipo === 'Daño Mágico') {
+      const bonoMagico = personaje.statsDerivadas.bonoDañoMagicoPorcentual || 0;
+      finalDamage *= (1 + bonoMagico / 100);
+    } else if (habilidad.tipo === 'Daño Físico') {
+      const bonoFisico = personaje.statsDerivadas.bonoDañoFisicoPorcentual || 0;
+      finalDamage *= (1 + bonoFisico / 100);
+    } else if (habilidad.tipo === 'Curación') {
+      const bonoCuracion = personaje.statsDerivadas.bonoCuracionPorcentual || 0;
+      finalDamage *= (1 + bonoCuracion / 100);
+    }
+
     let resourceGain;
     if (habilidad.id === 'skill-novice-first-steps') {
         const magicClasses = ['Mago', 'Sacerdote'];
         const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
 
         if (personaje.clase === 'Novato') {
-            resourceGain = { type: 'hp', amount: Math.ceil(personaje.statsDerivadas.hpMax * 0.03) }; // 3% de HP Máximo
+            resourceGain = { type: 'hp', amount: Math.ceil(personaje.statsDerivadas.hpMax * 0.03) };
         } else if (magicClasses.includes(personaje.clase)) {
-            resourceGain = { type: 'mana', amount: Math.ceil(personaje.statsDerivadas.manaMax * 0.05) }; // 5% de Maná Máximo
+            resourceGain = { type: 'mana', amount: Math.ceil(personaje.statsDerivadas.manaMax * 0.05) };
         } else if (physicalClasses.includes(personaje.clase)) {
-            resourceGain = { type: 'energia', amount: Math.ceil(personaje.statsDerivadas.energiaMax * 0.07) }; // 7% de Energía Máxima
+            resourceGain = { type: 'energia', amount: Math.ceil(personaje.statsDerivadas.energiaMax * 0.07) };
         }
     }
 
-    // Por ahora, asumimos que el daño es un valor fijo, no un rango.
-    return { min: finalDamage, max: finalDamage, resourceGain };
+    const roundedDamage = Math.floor(finalDamage);
+    return { min: roundedDamage, max: roundedDamage, resourceGain };
 };

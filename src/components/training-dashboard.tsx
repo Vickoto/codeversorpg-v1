@@ -378,7 +378,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                         {(skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico' || skill.tipo === 'Curación') && learnedSkill && (
                                                           <div className="text-center p-2 bg-primary/10 rounded-md">
                                                               <p className="text-sm font-bold text-primary">Poder Actual</p>
-                                                              <p className="text-2xl font-black text-white">{calculateSkillDamage(personaje, skill, learnedSkill, totalAttributes).min}</p>
+                                                              <p className="text-2xl font-black text-white">{Math.floor(calculateSkillDamage(personaje, skill, learnedSkill, totalAttributes).min)}</p>
                                                           </div>
                                                         )}
                                                          {skill.tipo === 'Pasiva' && (
