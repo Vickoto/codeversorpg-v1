@@ -34,14 +34,15 @@ Arquitecto, este es nuestro plano maestro. Contiene la secuencia de construcció
 14. **El Impacto Visible (Animaciones) (#3):** Añadir efectos visuales básicos como destellos en el impacto y temblores al recibir daño.
 15. **Los Glifos de Poder (Indicadores de Estado) (#8):** Mostrar iconos sobre los personajes para representar los `buffs` (aumento de Fuerza) y `debuffs` (veneno, defensa rota) activos.
 16. **La Carga del Poder Supremo (Cooldown de Ultimates) (#7):** Implementar la barra o contador de turnos para la reutilización de las habilidades Ultimate.
+17. **La Línea de Tiempo Táctica (NUEVO):** Crear una barra visual que muestre el orden de turno de todos los combatientes basado en su Agilidad, actualizándose dinámicamente con buffs y debuffs de velocidad.
 
 ### **FASE IV: EL ALMA DE LA BATALLA (Inmersión Narrativa y Sonora)**
 
 *Los detalles finales que convierten una secuencia de comandos en una experiencia memorable.*
 
-17. **La Voz del Adversario (Diálogos de Jefe) (#34):** Permitir que los jefes pronuncien frases específicas al alcanzar umbrales de HP, aumentando la tensión narrativa.
-18. **Los Ecos de la Forja (Efectos de Sonido) (#13):** Integrar los sonidos para golpes, hechizos, y eventos clave desde nuestro almacén en R2.
-19. **El Himno del Héroe (Música Dinámica) (#20):** Implementar la música de batalla que pueda cambiar a una versión más intensa durante las fases finales de un jefe (desde R2).
+18. **La Voz del Adversario (Diálogos de Jefe) (#34):** Permitir que los jefes pronuncien frases específicas al alcanzar umbrales de HP, aumentando la tensión narrativa.
+19. **Los Ecos de la Forja (Efectos de Sonido) (#13):** Integrar los sonidos para golpes, hechizos, y eventos clave desde nuestro almacén en R2.
+20. **El Himno del Héroe (Música Dinámica) (#20):** Implementar la música de batalla que pueda cambiar a una versión más intensa durante las fases finales de un jefe (desde R2).
 
 ---
 *En espera de tu orden para iniciar el forjado de la Fase I, Arquitecto.*
