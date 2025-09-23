@@ -23,7 +23,7 @@ export const BOLA_DE_FUEGO: Habilidad = {
         probabilidad: 0.3,
         duracion: 3,
         dañoBase: 10,
-        escalaCon: { atributo: 'inteligencia', modificador: 0.2 },
+        escalaCon: [{ atributo: 'inteligencia', modificador: 0.2 }],
     },
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
@@ -62,6 +62,7 @@ export const FLECHA_DE_HIELO: Habilidad = {
         efectoId: 'ralentizar',
         probabilidad: 0.5,
         duracion: 2,
+        stat: 'velocidadAtaque',
         valorFijo: '-10%',
     },
     maestria: {
