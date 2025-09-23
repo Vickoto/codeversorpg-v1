@@ -1,8 +1,7 @@
 /**
- * @fileOverview La Escena de Batalla (v16.0 - El Ojo del Arquitecto).
- * Implementa un sistema de visibilidad para el Modo Lienzo. Los elementos
- * pueden ser ocultados y su estado se indica con un icono y opacidad.
- * El reset restaura la visibilidad de todos los elementos.
+ * @fileOverview La Escena de Batalla (v17.0 - Glifos de Vitalidad).
+ * Las barras de HP, Maná y Energía han sido atomizadas en componentes
+ * flotantes e independientes, otorgando control total sobre su posición.
  */
 'use client';
 
@@ -12,88 +11,94 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Progress } from '../ui/progress';
 import { Button } from '../ui/button';
-import { EyeOff, RotateCcw, Eye } from 'lucide-react';
+import { EyeOff, RotateCcw, Eye, HeartPulse, Sparkles, Hammer } from 'lucide-react';
 
 export type LayoutState = {
     position?: { x: number, y: number };
     size?: { width: number, height: number };
 }
 
-type CombatantComponentProps = {
+const DraggableBattleElement = ({
+    id,
+    combatant,
+    defaultPosition,
+    defaultSize,
+    isDesignerMode,
+    isVisible,
+    onToggleVisibility,
+    layout,
+    setLayout,
+    children
+}: {
+    id: string;
     combatant: Personaje | Enemy;
-    isPlayer: boolean;
-    onToggleVisibility: () => void;
+    defaultPosition: { x: number, y: number };
+    defaultSize: { width: number, height: number };
     isDesignerMode: boolean;
     isVisible: boolean;
+    onToggleVisibility: () => void;
     layout: LayoutState;
-    setLayout: (updater: (layouts: LayoutState) => LayoutState) => void;
-}
-
-const CombatantStatus = ({ combatant, isPlayer, onToggleVisibility, isDesignerMode, isVisible, layout, setLayout }: CombatantComponentProps) => {
-    const name = isPlayer ? (combatant as Personaje).nombre : (combatant as Enemy).name;
-    const hp = isPlayer ? (combatant as Personaje).statsDerivadas.hpActual : (combatant as Enemy).hp;
-    const maxHp = isPlayer ? (combatant as Personaje).statsDerivadas.hpMax : (combatant as Enemy).maxHp;
-    const hpPercentage = (hp / maxHp) * 100;
-    
+    setLayout: (updater: (layout: LayoutState) => LayoutState) => void;
+    children: React.ReactNode;
+}) => {
     if (!isDesignerMode && !isVisible) return null;
 
-    const style: React.CSSProperties = {
-        width: layout.size?.width || 256,
-        height: layout.size?.height || undefined,
-        top: layout.position?.y,
-        left: layout.position?.x,
-    };
+    const currentPosition = layout.position || defaultPosition;
+    const currentSize = layout.size || defaultSize;
 
     return (
         <motion.div
             drag={isDesignerMode}
             dragMomentum={false}
-            onDragEnd={(e, info) => setLayout(prev => ({...prev, position: {x: info.offset.x + (prev.position?.x || e.target.offsetLeft), y: info.offset.y + (prev.position?.y || e.target.offsetTop)}}))}
+            onDragEnd={(e, info) => setLayout(prev => ({ ...prev, position: { x: info.offset.x + currentPosition.x, y: info.offset.y + currentPosition.y } }))}
             initial={false}
             animate={{ 
-                x: layout.position ? layout.position.x : (isPlayer ? 50 : window.innerWidth - 306), 
-                y: layout.position ? layout.position.y : 50,
+                x: currentPosition.x, 
+                y: currentPosition.y,
                 opacity: isDesignerMode && !isVisible ? 0.5 : 1,
             }}
             className="absolute p-2 text-white text-center bg-black/30 backdrop-blur-sm rounded-md border border-white/10"
+            style={{ width: currentSize.width, height: currentSize.height }}
         >
-            {isDesignerMode && (
+             {isDesignerMode && (
                 <>
-                <Button variant={isVisible ? "destructive" : "secondary"} size="icon" className="absolute -top-3 -right-3 h-6 w-6 rounded-full z-10" onClick={onToggleVisibility}>
-                    {isVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-green-400" />}
-                </Button>
-                <motion.div 
-                    className="absolute -bottom-1 -right-1 w-4 h-4 bg-primary rounded-full cursor-se-resize z-10"
-                    onPan={(e, info) => setLayout(prev => ({...prev, size: { width: Math.max(100, (prev.size?.width || 256) + info.delta.x), height: Math.max(50, (prev.size?.height || 64) + info.delta.y)}}))}
-                />
+                    <Button variant={isVisible ? "destructive" : "secondary"} size="icon" className="absolute -top-3 -right-3 h-6 w-6 rounded-full z-10" onClick={onToggleVisibility}>
+                        {isVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-green-400" />}
+                    </Button>
+                    <motion.div
+                        className="absolute -bottom-1 -right-1 w-4 h-4 bg-primary rounded-full cursor-se-resize z-10"
+                        onPan={(e, info) => setLayout(prev => ({...prev, size: { width: Math.max(50, currentSize.width + info.delta.x), height: Math.max(20, currentSize.height + info.delta.y)}}))}
+                    />
                 </>
             )}
-            <p className="font-bold drop-shadow-lg truncate">{name}</p>
-            <Progress value={hpPercentage} className="h-2 md:h-3 bg-gray-700/80" />
-            <p className="text-xs drop-shadow-lg">{Math.ceil(hp)} / {maxHp} HP</p>
+            {children}
         </motion.div>
-    );
+    )
 }
 
-const CombatantSprite = ({ combatant, isPlayer, onToggleVisibility, isDesignerMode, isVisible, layout, setLayout }: CombatantComponentProps) => {
+const CombatantSprite = ({ combatant, isPlayer, onToggleVisibility, isDesignerMode, isVisible, layout, setLayout }: any) => {
     if (!isDesignerMode && !isVisible) return null;
 
     const name = isPlayer ? (combatant as Personaje).nombre : (combatant as Enemy).name;
     const spriteUrl = isPlayer ? (combatant as Personaje).battleSpriteUrl : (combatant as Enemy).battleSpriteUrl;
+    const defaultPosition = { x: isPlayer ? 50 : window.innerWidth - 338, y: window.innerHeight - 464 };
+    const defaultSize = { width: 288, height: 384 };
+    const currentPosition = layout.position || defaultPosition;
+    const currentSize = layout.size || defaultSize;
 
     return (
         <motion.div
             drag={isDesignerMode}
             dragMomentum={false}
-            onDragEnd={(e, info) => setLayout(prev => ({...prev, position: {x: info.offset.x + (prev.position?.x || e.target.offsetLeft), y: info.offset.y + (prev.position?.y || e.target.offsetTop)}}))}
+            onDragEnd={(e, info) => setLayout(prev => ({...prev, position: {x: info.offset.x + currentPosition.x, y: info.offset.y + currentPosition.y}}))}
             initial={false}
             animate={{ 
-                x: layout.position ? layout.position.x : (isPlayer ? 50 : window.innerWidth - 338), 
-                y: layout.position ? layout.position.y : window.innerHeight - 464,
+                x: currentPosition.x, 
+                y: currentPosition.y,
                 opacity: isDesignerMode && !isVisible ? 0.5 : 1,
             }}
             className={`absolute cursor-grab active:cursor-grabbing`}
-            style={{ width: layout.size?.width || 288, height: layout.size?.height || 384 }}
+            style={{ width: currentSize.width, height: currentSize.height }}
         >
              {isDesignerMode && (
                 <>
@@ -102,7 +107,7 @@ const CombatantSprite = ({ combatant, isPlayer, onToggleVisibility, isDesignerMo
                 </Button>
                 <motion.div 
                     className="absolute -bottom-1 -right-1 w-4 h-4 bg-primary rounded-full cursor-se-resize z-10"
-                    onPan={(e, info) => setLayout(prev => ({...prev, size: { width: Math.max(100, (prev.size?.width || 288) + info.delta.x), height: Math.max(100, (prev.size?.height || 384) + info.delta.y)}}))}
+                    onPan={(e, info) => setLayout(prev => ({...prev, size: { width: Math.max(100, currentSize.width + info.delta.x), height: Math.max(100, currentSize.height + info.delta.y)}}))}
                 />
                 </>
             )}
@@ -135,11 +140,8 @@ export function BattleScene({ player, enemy, isDesignerMode, onResetLayout, layo
     const handleToggleVisibility = (id: string) => {
         setHiddenElements(prev => {
             const newSet = new Set(prev);
-            if (newSet.has(id)) {
-                newSet.delete(id);
-            } else {
-                newSet.add(id);
-            }
+            if (newSet.has(id)) newSet.delete(id);
+            else newSet.add(id);
             return newSet;
         });
     };
@@ -151,6 +153,75 @@ export function BattleScene({ player, enemy, isDesignerMode, onResetLayout, layo
     const handleResetWithUnhide = () => {
         setHiddenElements(new Set());
         onResetLayout();
+    };
+
+    const renderCombatantUI = (combatant: Personaje | Enemy, isPlayer: boolean) => {
+        const idPrefix = isPlayer ? 'player' : 'enemy';
+        const name = isPlayer ? (combatant as Personaje).nombre : (combatant as Enemy).name;
+        const hp = isPlayer ? (combatant as Personaje).statsDerivadas.hpActual : (combatant as Enemy).hp;
+        const maxHp = isPlayer ? (combatant as Personaje).statsDerivadas.hpMax : (combatant as Enemy).maxHp;
+        const hpPercentage = (hp / maxHp) * 100;
+
+        const mana = isPlayer ? (combatant as Personaje).statsDerivadas.manaActual : 0;
+        const maxMana = isPlayer ? (combatant as Personaje).statsDerivadas.manaMax : 0;
+        const manaPercentage = maxMana > 0 ? (mana / maxMana) * 100 : 0;
+        const isMagicClass = isPlayer && ['Mago', 'Sacerdote'].includes((combatant as Personaje).clase);
+
+        const energy = isPlayer ? (combatant as Personaje).statsDerivadas.energiaActual : 0;
+        const maxEnergy = isPlayer ? (combatant as Personaje).statsDerivadas.energiaMax : 0;
+        const energyPercentage = maxEnergy > 0 ? (energy / maxEnergy) * 100 : 0;
+        const isPhysicalClass = isPlayer && ['Guerrero', 'Guardabosques', 'Asesino'].includes((combatant as Personaje).clase);
+
+
+        const defaultX = isPlayer ? 50 : window.innerWidth - 306;
+
+        return(
+            <>
+                <CombatantSprite combatant={combatant} isPlayer={isPlayer} onToggleVisibility={() => handleToggleVisibility(`${idPrefix}-sprite`)} isDesignerMode={isDesignerMode} isVisible={!hiddenElements.has(`${idPrefix}-sprite`)} layout={layouts[`${idPrefix}Sprite`] || {}} setLayout={createSetLayoutUpdater(`${idPrefix}Sprite`)} />
+
+                {/* Name */}
+                <DraggableBattleElement id={`${idPrefix}-name`} combatant={combatant} defaultPosition={{x: defaultX, y: 50}} defaultSize={{width: 256, height: 40}} isDesignerMode={isDesignerMode} isVisible={!hiddenElements.has(`${idPrefix}-name`)} onToggleVisibility={() => handleToggleVisibility(`${idPrefix}-name`)} layout={layouts[`${idPrefix}Name`] || {}} setLayout={createSetLayoutUpdater(`${idPrefix}Name`)}>
+                    <p className="font-bold drop-shadow-lg truncate">{name}</p>
+                </DraggableBattleElement>
+
+                {/* HP Bar */}
+                <DraggableBattleElement id={`${idPrefix}-hp`} combatant={combatant} defaultPosition={{x: defaultX, y: 95}} defaultSize={{width: 256, height: 40}} isDesignerMode={isDesignerMode} isVisible={!hiddenElements.has(`${idPrefix}-hp`)} onToggleVisibility={() => handleToggleVisibility(`${idPrefix}-hp`)} layout={layouts[`${idPrefix}HPBar`] || {}} setLayout={createSetLayoutUpdater(`${idPrefix}HPBar`)}>
+                    <div className="flex items-center gap-2 w-full">
+                       <HeartPulse className="text-red-400 size-5" />
+                       <div className="relative w-full">
+                          <Progress value={hpPercentage} className="h-4 bg-gray-700/80 [&>div]:bg-red-500" />
+                          <p className="absolute inset-0 text-xs font-bold flex items-center justify-center mix-blend-exclusion">{Math.ceil(hp)} / {maxHp}</p>
+                       </div>
+                    </div>
+                </DraggableBattleElement>
+
+                {/* Mana Bar */}
+                {isMagicClass && (
+                    <DraggableBattleElement id={`${idPrefix}-mana`} combatant={combatant} defaultPosition={{x: defaultX, y: 140}} defaultSize={{width: 256, height: 40}} isDesignerMode={isDesignerMode} isVisible={!hiddenElements.has(`${idPrefix}-mana`)} onToggleVisibility={() => handleToggleVisibility(`${idPrefix}-mana`)} layout={layouts[`${idPrefix}ManaBar`] || {}} setLayout={createSetLayoutUpdater(`${idPrefix}ManaBar`)}>
+                         <div className="flex items-center gap-2 w-full">
+                           <Sparkles className="text-blue-400 size-5" />
+                           <div className="relative w-full">
+                              <Progress value={manaPercentage} className="h-4 bg-gray-700/80 [&>div]:bg-blue-500" />
+                              <p className="absolute inset-0 text-xs font-bold flex items-center justify-center mix-blend-exclusion">{Math.ceil(mana)} / {maxMana}</p>
+                           </div>
+                        </div>
+                    </DraggableBattleElement>
+                )}
+
+                 {/* Energy Bar */}
+                {isPhysicalClass && (
+                    <DraggableBattleElement id={`${idPrefix}-energy`} combatant={combatant} defaultPosition={{x: defaultX, y: 140}} defaultSize={{width: 256, height: 40}} isDesignerMode={isDesignerMode} isVisible={!hiddenElements.has(`${idPrefix}-energy`)} onToggleVisibility={() => handleToggleVisibility(`${idPrefix}-energy`)} layout={layouts[`${idPrefix}EnergyBar`] || {}} setLayout={createSetLayoutUpdater(`${idPrefix}EnergyBar`)}>
+                         <div className="flex items-center gap-2 w-full">
+                           <Hammer className="text-yellow-400 size-5" />
+                           <div className="relative w-full">
+                              <Progress value={energyPercentage} className="h-4 bg-gray-700/80 [&>div]:bg-yellow-500" />
+                              <p className="absolute inset-0 text-xs font-bold flex items-center justify-center mix-blend-exclusion">{Math.ceil(energy)} / {maxEnergy}</p>
+                           </div>
+                        </div>
+                    </DraggableBattleElement>
+                )}
+            </>
+        )
     }
 
     return (
@@ -171,13 +242,9 @@ export function BattleScene({ player, enemy, isDesignerMode, onResetLayout, layo
                 </div>
             )}
             <div className="absolute inset-0 z-10">
-                {player && <CombatantSprite combatant={player} isPlayer={true} onToggleVisibility={() => handleToggleVisibility('player-sprite')} isDesignerMode={isDesignerMode} isVisible={!hiddenElements.has('player-sprite')} layout={layouts.playerSprite || {}} setLayout={createSetLayoutUpdater('playerSprite')} />}
-                {player && <CombatantStatus combatant={player} isPlayer={true} onToggleVisibility={() => handleToggleVisibility('player-status')} isDesignerMode={isDesignerMode} isVisible={!hiddenElements.has('player-status')} layout={layouts.playerStatus || {}} setLayout={createSetLayoutUpdater('playerStatus')} />}
-                {enemy && <CombatantSprite combatant={enemy} isPlayer={false} onToggleVisibility={() => handleToggleVisibility('enemy-sprite')} isDesignerMode={isDesignerMode} isVisible={!hiddenElements.has('enemy-sprite')} layout={layouts.enemySprite || {}} setLayout={createSetLayoutUpdater('enemySprite')} />}
-                {enemy && <CombatantStatus combatant={enemy} isPlayer={false} onToggleVisibility={() => handleToggleVisibility('enemy-status')} isDesignerMode={isDesignerMode} isVisible={!hiddenElements.has('enemy-status')} layout={layouts.enemyStatus || {}} setLayout={createSetLayoutUpdater('enemyStatus')} />}
+                {player && renderCombatantUI(player, true)}
+                {enemy && renderCombatantUI(enemy, false)}
             </div>
         </>
     )
 }
-
-    
