@@ -1,8 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v69.0 - El Golpe Infalible).
- * Se ha corregido la lógica de combate para que el ataque básico
- * no requiera estar en la lista de habilidades aprendidas, solucionando
- * el error de "Habilidad no encontrada".
+ * @fileOverview El Crisol de Pruebas (v70.0 - El Arsenal Desatado).
+ * Se ha refactorizado la conexión con SkillAcademy para pasar correctamente
+ * la lógica de equipamiento de habilidades (`handleEquipSkill`), solucionando
+ * el bug que impedía asignar habilidades a las ranuras activas.
  */
 'use client';
 
@@ -313,144 +313,21 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                 </AccordionContent>
             </AccordionItem>
             
-            <AccordionItem value="skill-arsenal" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
-                <AccordionTrigger className="text-xl font-semibold">Armería de Habilidades</AccordionTrigger>
-                <AccordionContent className="pt-4">
-                    <SkillAcademy 
-                        personaje={personaje}
-                        onUnequipSkill={onUnequipSkill}
-                    />
-                </AccordionContent>
-            </AccordionItem>
-
             <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                 <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
-                <AccordionContent className="pt-4 space-y-4">
-                    <div className="flex justify-end items-center gap-2 p-2 rounded-md bg-secondary/50">
-                        <span className="font-bold text-lg text-glow-primary">Puntos de Job (PJ) Disponibles:</span>
-                        <span className="text-2xl font-bold text-primary">{personaje.job.puntosJob}</span>
-                    </div>
-                    <ScrollArea className='h-96 pr-2'>
-                        {skillTiers.length > 0 ? skillTiers.map(([level, skills]) => {
-                            const learnedFromTier = (skills as Habilidad[]).filter(skill => personaje.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === skill.id));
-                            return (
-                                <div key={level} className="mb-4">
-                                    <div className='flex justify-between items-center mb-2'>
-                                        <h4 className="font-bold text-lg text-primary">Nivel de Job {level}</h4>
-                                        {learnedFromTier.length > 0 && (
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger asChild>
-                                                    <Button variant="destructive" size="sm"><RotateCcw className='mr-2'/> Olvidar</Button>
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent>
-                                                    {learnedFromTier.map(skill => (
-                                                        <DropdownMenuItem key={`forget-${skill.id}`} onClick={() => onForgetSkill(skill.id, level)}>
-                                                            Olvidar {skill.nombre}
-                                                        </DropdownMenuItem>
-                                                    ))}
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
-                                        )}
-                                    </div>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {(skills as Habilidad[]).map(skill => {
-                                            const learnedSkill = personaje.habilidadesAprendidas.find((learned: HabilidadAprendida) => learned.habilidadId === skill.id);
-                                            const isLearned = !!learnedSkill;
-                                            
-                                            const renderAction = () => {
-                                                if (!isLearned) {
-                                                    const cost = getLearnCost(skill, level);
-                                                    return (
-                                                         <Button 
-                                                            className="w-full"
-                                                            onClick={() => onLearnSkill(skill, level)}
-                                                            disabled={personaje.job.puntosJob < cost}
-                                                        >
-                                                            Aprender {cost > 0 ? `(Coste: ${cost} PJ)` : '(Gratis)'}
-                                                        </Button>
-                                                    );
-                                                }
-                                                
-                                                const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
-                                                
-                                                return (
-                                                    <div className="space-y-2">
-                                                        {(skill.tipo === 'Daño Físico' || skill.tipo === 'Daño Mágico' || skill.tipo === 'Curación') && learnedSkill && (
-                                                          <div className="text-center p-2 bg-primary/10 rounded-md">
-                                                              <p className="text-sm font-bold text-primary">Poder Actual</p>
-                                                              <p className="text-2xl font-black text-white">{Math.floor(calculateSkillDamage(personaje, skill, learnedSkill, totalAttributes).min)}</p>
-                                                          </div>
-                                                        )}
-                                                         {skill.tipo === 'Pasiva' && (
-                                                            <div className="text-center p-2 bg-primary/10 rounded-md">
-                                                                <p className="text-sm font-bold text-primary">Bono Actual</p>
-                                                                <p className="text-2xl font-black text-white">+{skill.maestria.efectosPorNivel.valor[learnedSkill.nivelMaestria - 1]}</p>
-                                                            </div>
-                                                        )}
-
-                                                        {Array.from({ length: maxLevel }, (_, i) => i + 1).map(lvl => {
-                                                            const rawValue = skill.maestria.efectosPorNivel.valor[lvl-1];
-                                                            let displayValue: string;
-                                                            
-                                                             if (skill.tipo === 'Pasiva') {
-                                                                displayValue = `+${rawValue}`;
-                                                            } else {
-                                                                displayValue = `${rawValue}`;
-                                                            }
-
-                                                            return (
-                                                                <div key={lvl} className={`flex justify-between items-center p-1 px-2 rounded ${learnedSkill.nivelMaestria === lvl ? 'bg-primary/20 border border-primary' : ''}`}>
-                                                                    <span className={`font-semibold text-sm ${learnedSkill.nivelMaestria === lvl ? 'text-primary' : ''}`}>Nivel {lvl}</span>
-                                                                    <span className='text-sm font-mono text-right'>
-                                                                         Poder Base: {displayValue}
-                                                                    </span>
-                                                                </div>
-                                                            )
-                                                        })}
-                                                         <div className="flex items-center justify-center gap-2 pt-2">
-                                                            <Button size="icon" variant="outline" className='h-8 w-8' onClick={() => onDowngradeSkill(skill.id)} disabled={learnedSkill.nivelMaestria <= 1}>
-                                                                <Minus className='h-4 w-4' />
-                                                            </Button>
-                                                            <div className="text-center font-bold">
-                                                                Maestría {learnedSkill.nivelMaestria} / {maxLevel}
-                                                            </div>
-                                                            <Button size="icon" className='h-8 w-8' onClick={() => onUpgradeSkill(skill.id, 1)} disabled={personaje.job.puntosJob < (skill.maestria.costeMejora[learnedSkill.nivelMaestria -1] || Infinity) || learnedSkill.nivelMaestria >= maxLevel}>
-                                                                <Plus className='h-4 w-4'/>
-                                                            </Button>
-                                                        </div>
-                                                        <div className="text-center text-xs text-muted-foreground mt-1">
-                                                          {learnedSkill.nivelMaestria < maxLevel ? `Coste para Nivel ${learnedSkill.nivelMaestria + 1}: ${skill.maestria.costeMejora[learnedSkill.nivelMaestria -1] || 0} PJ` : 'Nivel Máximo'}
-                                                        </div>
-                                                    </div>
-                                                );
-                                            };
-
-                                            return (
-                                                <Card key={skill.id} className={`bg-secondary/30 flex flex-col ${isLearned ? 'border-primary' : ''}`}>
-                                                    <CardHeader>
-                                                        <CardTitle>{skill.nombre}</CardTitle>
-                                                         <CardDescription className="flex items-center gap-x-4">
-                                                            <span>{skill.tipo}</span>
-                                                            {skill.costeMana && <span className="flex items-center gap-1"><Sparkles className="text-blue-400" /> {skill.costeMana}</span>}
-                                                            {skill.costeEnergia && <span className="flex items-center gap-1"><Hammer className="text-yellow-400" /> {skill.costeEnergia}</span>}
-                                                        </CardDescription>
-                                                    </CardHeader>
-                                                    <CardContent className='flex-grow'>
-                                                        <p className='text-sm'>{skill.descripcion}</p>
-                                                    </CardContent>
-                                                    <CardFooter>
-                                                        {renderAction()}
-                                                    </CardFooter>
-                                                </Card>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            );
-                        }) : (
-                            <p className="text-center text-muted-foreground p-4">Esta clase aún no tiene habilidades definidas en el grimorio.</p>
-                        )}
-                    </ScrollArea>
+                <AccordionContent className="pt-4">
+                     <SkillAcademy 
+                        personaje={personaje}
+                        onEquipSkill={onEquipSkill}
+                        onUnequipSkill={onUnequipSkill}
+                        onLearnSkill={onLearnSkill}
+                        onUpgradeSkill={onUpgradeSkill}
+                        onDowngradeSkill={onDowngradeSkill}
+                        onForgetSkill={onForgetSkill}
+                        skillChoices={skillTiers}
+                        getLearnCost={getLearnCost}
+                        calculateSkillDamage={(skill, learned) => calculateSkillDamage(personaje, skill, learned, totalAttributes)}
+                    />
                 </AccordionContent>
             </AccordionItem>
 
@@ -836,12 +713,25 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         });
     }, [notify, updatePersonajeState]);
 
-    const handleEquipSkill = useCallback((skill: HabilidadAprendida, slot: number) => {
+    const handleEquipSkill = useCallback((skill: HabilidadAprendida) => {
         updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
-            p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((s: HabilidadAprendida | null) => s?.habilidadId === skill.habilidadId ? null : s);
-            p_copy.habilidadesEquipadas[slot] = skill;
-            notify({ title: "Habilidad Equipada", description: `${ALL_SKILLS_MAP[skill.habilidadId]?.nombre} equipada.` });
+            
+            // Check if already equipped
+            if (p_copy.habilidadesEquipadas.some((s: HabilidadAprendida | null) => s?.habilidadId === skill.habilidadId)) {
+                notify({ variant: 'destructive', title: 'Habilidad ya equipada' });
+                return p_copy;
+            }
+
+            const freeSlotIndex = p_copy.habilidadesEquipadas.findIndex((s: HabilidadAprendida | null) => s === null);
+            
+            if (freeSlotIndex !== -1) {
+                p_copy.habilidadesEquipadas[freeSlotIndex] = skill;
+                notify({ title: "Habilidad Equipada", description: `${ALL_SKILLS_MAP[skill.habilidadId]?.nombre} equipada en la ranura ${freeSlotIndex + 1}.` });
+            } else {
+                notify({ variant: 'destructive', title: 'Sin Ranuras Libres', description: 'Desequipa una habilidad para hacer espacio.' });
+            }
+            
             return p_copy;
         });
     }, [notify, updatePersonajeState]);
@@ -964,7 +854,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         equipmentBonuses,
                         totalAttributes,
                         onClassChange: handleClassChange, 
-                        handleAttributeIncrease, _handleResetAttributes: handleResetAttributes, 
+                        handleAttributeIncrease,
+                        handleResetAttributes,
                         handleSaveBuild, 
                         handleLoadBuild, 
                         onEquipItem: handleEquipItem, 
