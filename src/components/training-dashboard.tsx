@@ -466,9 +466,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
             
             let cost = 0;
-            if (!hasLearnedFromTier) {
-                cost = 0;
-            } else {
+            if (hasLearnedFromTier) {
                 if ((levelNum === 5 && p_copy.clase === 'Novato')) {
                     cost = 5;
                 } else if (levelNum === 10) {
@@ -493,7 +491,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             }
             
             p_copy.habilidadesAprendidas.push({ habilidadId: skill.id, nivelMaestria: 1 });
-            notify({ title: "Habilidad Aprendida", description: `Has aprendido: ${skill.nombre}${cost > 0 ? ` (Coste: ${cost} PJ)`: ''}`});
+            
+            const notificationDescription = cost > 0
+                ? `Has aprendido: ${skill.nombre} (Coste: ${cost} PJ)`
+                : `Has aprendido: ${skill.nombre}`;
+            
+            notify({ title: "Habilidad Aprendida", description: notificationDescription });
             
             return p_copy;
         });
