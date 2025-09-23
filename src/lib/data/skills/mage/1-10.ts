@@ -1,8 +1,8 @@
 /**
  * @fileOverview Habilidades del Mago para los niveles 1 a 10.
- * RE-FORJADO: Ahora incluye las elecciones de habilidad para todos los niveles impares.
- * Bola de Fuego ahora tiene su efecto de Quemadura implementado con escalado dinámico.
- * QUEMADURA ahora es de tipo Pasiva y su propósito es definir el poder del DoT.
+ * RE-FORJADO: Implementa la arquitectura de "Habilidades de Esencia".
+ * 'Quemadura' es ahora una pasiva que define el poder del DoT.
+ * Se crea la nueva habilidad 'Ignición' como un AoE que aplica Quemadura.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -117,32 +117,39 @@ export const AFINIDAD_ELEMENTAL: Habilidad = {
 };
 
 // --- Habilidades de Nivel de Job 7 ---
-export const QUEMADURA: Habilidad = {
-    id: 'skill-mage-burn',
-    nombre: 'Quemadura',
-    descripcion: 'El grimorio que define el poder de todas tus quemaduras. Mejorar esta habilidad aumenta el daño por turno que infligen tus efectos de quemadura.',
-    tipo: 'Pasiva',
-    objetivo: 'Enemigo',
+export const IGNICION: Habilidad = {
+    id: 'skill-mage-ignition',
+    nombre: 'Ignición',
+    descripcion: 'Una explosión de llamas que daña a todos los enemigos y tiene una probabilidad de aplicar Quemadura.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Todos los Enemigos',
     clase: 'mage',
     nivelRequerido: 7,
-    escalaCon: [],
+    costeMana: 25,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.1 }],
+    efectoSecundario: {
+        tipo: 'DoT',
+        efectoId: 'quemadura',
+        probabilidad: 0.2,
+        duracion: 3,
+    },
     maestria: {
         costeMejora: [2, 3, 3, 4, 4],
-        efectosPorNivel: { valor: [10, 15, 20, 25, 30, 40] },
+        efectosPorNivel: { valor: [30, 40, 50, 60, 75, 90] },
     },
 };
 
-export const RESERVA_DE_MANA: Habilidad = {
-    id: 'skill-mage-mana-reserve',
-    nombre: 'Reserva de Maná',
-    descripcion: 'Reduce pasivamente el coste de maná de todos los hechizos.',
+export const QUEMADURA: Habilidad = {
+    id: 'skill-mage-burn-essence',
+    nombre: 'Quemadura (Esencia)',
+    descripcion: 'El grimorio que define el poder de tus quemaduras. Mejorar esta habilidad aumenta el daño por turno que infligen todos tus efectos de quemadura.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 7,
     maestria: {
-        costeMejora: [2, 3, 4, 5, 6],
-        efectosPorNivel: { valor: ['1%', '2%', '3%', '4%', '5%', '7%'] },
+        costeMejora: [2, 3, 3, 4, 4],
+        efectosPorNivel: { valor: [10, 15, 20, 25, 30, 40] },
     },
 };
 
@@ -151,7 +158,7 @@ export const GLIFO_PARALIZANTE: Habilidad = {
     id: 'skill-mage-paralyzing-glyph',
     nombre: 'Glifo Paralizante',
     descripcion: 'Inscribe un glifo en el suelo. El próximo enemigo que ataque cuerpo a cuerpo tiene una probabilidad de ser aturdido.',
-    tipo: 'Buff', // Es un buff para el mago, pero un debuff para el enemigo
+    tipo: 'Buff',
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 9,
@@ -211,7 +218,7 @@ export const MAGE_SKILLS_1_10: Habilidad[] = [
     BOLA_DE_FUEGO, MENTE_ARCANISTA,
     FLECHA_DE_HIELO, PIEL_DE_PIEDRA,
     RAYO_DE_ESCARCHA, AFINIDAD_ELEMENTAL,
-    QUEMADURA, RESERVA_DE_MANA,
+    IGNICION, QUEMADURA,
     GLIFO_PARALIZANTE, CONCENTRACION_ARCANA,
     LLUVIA_DE_METEOROS, ESCUDO_DE_MANA,
 ];

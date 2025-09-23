@@ -1,7 +1,8 @@
 /**
  * @fileOverview Grimorio de Lógica de Combate.
  * Contiene las fórmulas y funciones puras para los cálculos de batalla.
- * AHORA, el poder de los DoTs escala con el Ataque Mágico/Físico, no con atributos brutos.
+ * AHORA implementa la ley de "Esencia Manifiesta": el poder de los DoTs escala
+ * con su habilidad pasiva correspondiente, o un valor por defecto si no se ha aprendido.
  */
 
 import type { Personaje, Habilidad, HabilidadAprendida } from './types';
@@ -94,52 +95,57 @@ export const calculateSkillDamage = (
 
 
 /**
- * Calcula el poder de un efecto de estado sobre el tiempo (DoT/HoT).
+ * Calcula el poder de un efecto de estado sobre el tiempo (DoT/HoT)
+ * siguiendo la Ley de la "Esencia Manifiesta".
  * @param personaje El objeto del personaje que usa la habilidad.
  * @param aplicandoHabilidad La habilidad que aplica el efecto.
  * @returns El daño o curación por turno del efecto, o null si no hay efecto.
  */
-export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: Habilidad, aplicandoLearnedInfo: HabilidadAprendida): number | null => {
+export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: Habilidad): number | null => {
     if (!aplicandoHabilidad.efectoSecundario || (aplicandoHabilidad.efectoSecundario.tipo !== 'DoT' && aplicandoHabilidad.efectoSecundario.tipo !== 'HoT')) {
         return null;
     }
 
     const essenceSkillIdMap: Record<string, string> = {
-        'quemadura': 'skill-mage-burn',
-        // ... otros mapeos para veneno, sangrado, etc.
+        'quemadura': 'skill-mage-burn-essence',
+        // 'veneno': 'skill-assassin-poison-essence', // Ejemplo futuro
+        // 'sangrado': 'skill-warrior-bleed-essence', // Ejemplo futuro
     };
 
     const effectId = aplicandoHabilidad.efectoSecundario.efectoId;
     const essenceSkillId = essenceSkillIdMap[effectId];
-    if (!essenceSkillId) return null;
+    if (!essenceSkillId) return null; // No hay una habilidad de esencia para este efecto
 
-    const essenceSkill = ALL_SKILLS_MAP[essenceSkillId];
-    if (!essenceSkill) return null;
+    const essenceSkillDef = ALL_SKILLS_MAP[essenceSkillId];
+    if (!essenceSkillDef) return null;
 
-    const essenceLearnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === essenceSkillId);
+    const learnedEssence = personaje.habilidadesAprendidas.find(h => h.habilidadId === essenceSkillId);
     
-    const effectiveMasteryLevel = Math.max(
-        aplicandoLearnedInfo?.nivelMaestria || 1, 
-        essenceLearnedInfo?.nivelMaestria || 1
-    );
+    // Si no hemos aprendido la habilidad de esencia, usamos un valor base o 0.
+    const masteryLevel = learnedEssence ? learnedEssence.nivelMaestria : 0;
+    
+    let basePower = 0;
+    if (masteryLevel > 0) {
+        const powerValue = essenceSkillDef.maestria.efectosPorNivel.valor?.[masteryLevel - 1];
+        basePower = typeof powerValue === 'number' ? powerValue : 0;
+    } else {
+        basePower = 5; // Daño por defecto si no se ha aprendido la pasiva.
+    }
 
-    const basePowerRaw = essenceSkill.maestria.efectosPorNivel.valor?.[effectiveMasteryLevel - 1];
-    const basePower = typeof basePowerRaw === 'number' ? basePowerRaw : 0;
 
     const { ataqueMagicoMin, ataqueMagicoMax, ataqueFisicoMin, ataqueFisicoMax } = personaje.statsDerivadas;
 
     let poderDeAtaque = 0;
     let modificador = 0.2; // Modificador por defecto
 
-    if (aplicandoHabilidad.tipo === 'Daño Mágico' || aplicandoHabilidad.tipo === 'Curación' || aplicandoHabilidad.efectoSecundario.tipo === 'HoT') {
+    if (effectId === 'quemadura') { // Lógica específica por tipo de DoT
         poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
-    } else if (aplicandoHabilidad.tipo === 'Daño Físico') {
+        modificador = 0.25; // La quemadura escala un 25% del poder mágico
+    } else if (effectId === 'sangrado') {
         poderDeAtaque = (ataqueFisicoMin + ataqueFisicoMax) / 2;
+        modificador = 0.3; // El sangrado escala un 30% del poder físico
     }
-
-    if (essenceSkill.efectoSecundario?.escalaCon && essenceSkill.efectoSecundario.escalaCon.length > 0) {
-        modificador = essenceSkill.efectoSecundario.escalaCon[0].modificador;
-    }
+    // Añadir más 'else if' para otros DoTs y HoTs
 
     const poderTotal = basePower + (poderDeAtaque * modificador);
 
