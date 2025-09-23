@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v18.0 - Accesibilidad Total).
- * Se reemplaza el Tooltip de detalles por un Dialog para una compatibilidad
- * perfecta con dispositivos móviles.
+ * @fileOverview La Academia de Habilidades (v19.0 - La Ventana Adaptable).
+ * Se implementa la ScrollArea en el Dialog de detalles para una correcta
+ * visualización en dispositivos móviles.
  */
 'use client';
 
@@ -58,13 +58,12 @@ const SkillCardComponent = ({
     }, [personaje, skill, learned]);
 
     const power = useMemo(() => {
-        if (skill.tipo === 'Pasiva') return 0;
+        if (skill.tipo === 'Pasiva') return null;
         return calculateSkillDamage(personaje, skill, learned, totalAttributes);
     }, [personaje, skill, learned, totalAttributes]);
     
     const passiveEffect = useMemo(() => {
         if (skill.tipo !== 'Pasiva') return null;
-        if (skill.nombre.toLowerCase() === (skill.efectoSecundario?.efectoId || '')) return null; // Es una esencia de DoT
         
         const masterIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
         let effectValue: string | number | undefined;
@@ -81,6 +80,11 @@ const SkillCardComponent = ({
         if (skill.escalaCon && skill.escalaCon.length > 0) {
             const attr = skill.escalaCon[0].atributo;
             label = `Bono ${attr.charAt(0).toUpperCase() + attr.slice(1)}`;
+        }
+        
+        // Si es una habilidad de esencia, el label es "Daño por Turno"
+        if (skill.nombre.includes('(Esencia)')) {
+            label = "Daño por Turno";
         }
         
         return { label, value: `${typeof effectValue === 'number' && effectValue > 0 && !String(effectValue).includes('%') ? '+' : ''}${effectValue}` };
@@ -109,18 +113,6 @@ const SkillCardComponent = ({
     }, [learned, maestriaLevel, maxLevel, skill.maestria.costeMejora]);
     
     const renderPowerDisplay = () => {
-        const isEssenceDot = skill.tipo === 'Pasiva' && skill.nombre.toLowerCase() === (skill.efectoSecundario?.efectoId || '');
-        if (isEssenceDot) {
-            return (
-                <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                    <span className="font-bold text-primary">Daño por Turno</span>
-                    <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
-                        {dotHocDisplayPower}
-                    </span>
-                </div>
-            );
-        }
-
         if (passiveEffect) {
              return (
                 <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
@@ -131,15 +123,19 @@ const SkillCardComponent = ({
                 </div>
             );
         }
-        
-        return (
-            <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                <span className="font-bold text-primary">Poder Actual</span>
-                <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
-                    {power}
-                </span>
-            </div>
-        )
+
+        if (power !== null) {
+            return (
+                <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                    <span className="font-bold text-primary">Poder Actual</span>
+                    <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                        {power}
+                    </span>
+                </div>
+            )
+        }
+
+        return null;
     };
 
     return (
@@ -186,22 +182,24 @@ const SkillCardComponent = ({
                                 <DialogHeader>
                                     <DialogTitle>Detalles de: {skill.nombre}</DialogTitle>
                                 </DialogHeader>
-                                <div className="space-y-2 text-sm">
-                                    {skill.escalaCon && skill.escalaCon.length > 0 && (
-                                        <p>Escala con: {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}.</p>
-                                    )}
-                                    {skill.efectoSecundario && (
-                                        <p className="mt-1">
-                                            Tiene un {skill.efectoSecundario.probabilidad * 100}% de probabilidad de aplicar 
-                                            {' '}{skill.efectoSecundario.efectoId}
-                                            {(dotHocDisplayPower !== null) ? `, infligiendo ${dotHocDisplayPower} de daño por turno` : ''}
-                                            {' '}durante {skill.efectoSecundario.duracion} turnos.
-                                        </p>
-                                    )}
-                                     {(!skill.escalaCon || skill.escalaCon.length === 0) && !skill.efectoSecundario && (
-                                        <p>Esta habilidad no tiene escalados ni efectos secundarios directos.</p>
-                                    )}
-                                </div>
+                                <ScrollArea className="max-h-[60vh] pr-4">
+                                    <div className="space-y-2 text-sm">
+                                        {skill.escalaCon && skill.escalaCon.length > 0 && (
+                                            <p>Escala con: {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}.</p>
+                                        )}
+                                        {skill.efectoSecundario && (
+                                            <p className="mt-1">
+                                                Tiene un {skill.efectoSecundario.probabilidad * 100}% de probabilidad de aplicar 
+                                                {' '}<span className='font-bold text-primary'>{skill.efectoSecundario.efectoId}</span>
+                                                {(dotHocDisplayPower !== null) ? `, infligiendo ${dotHocDisplayPower} de daño por turno` : ''}
+                                                {' '}durante {skill.efectoSecundario.duracion} turnos.
+                                            </p>
+                                        )}
+                                         {(!skill.escalaCon || skill.escalaCon.length === 0) && !skill.efectoSecundario && (
+                                            <p>Esta habilidad no tiene escalados ni efectos secundarios directos.</p>
+                                        )}
+                                    </div>
+                                </ScrollArea>
                             </DialogContent>
                           </Dialog>
                     </div>
