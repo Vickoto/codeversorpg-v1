@@ -1,6 +1,7 @@
 /**
  * @fileOverview Plano del Alma del Novato.
  * Define la esencia de un Novato de prueba a nivel 100 para poseer al Maniquí.
+ * AHORA CON LA NUEVA LEY DE PROGRESIÓN DE JOB ACELERADA.
  */
 import type { Personaje } from '@/lib/types';
 import { CODEX_NOVATO_PRUEBA } from '../codex_test';
@@ -9,6 +10,20 @@ const getXpParaSiguienteNivelJob = (nivel: number): number => {
     return Math.floor(50 * Math.pow(1.15, nivel - 1));
 };
 
+// --- LEY DE PROGRESIÓN DE JOB DEL NOVATO (HASTA NIVEL 10) ---
+// Nivel 1: +1 PJ
+// Nivel 2: +2 PJ
+// Nivel 3: +3 PJ
+// Nivel 4: +2 PJ
+// Nivel 5: +5 PJ (Ultimate)
+// Nivel 6: +2 PJ
+// Nivel 7: +3 PJ
+// Nivel 8: +2 PJ
+// Nivel 9: +3 PJ
+// Nivel 10: +7 PJ (Bono final)
+// TOTAL a Nivel 10: 30 PJ
+const PUNTOS_JOB_NOVATO_LVL_100 = 30; // Simulado a nivel 100, pero con los puntos de 10.
+
 export const NOVICE_SOUL: Partial<Personaje> = {
     clase: 'Novato',
     nivel: 100,
@@ -16,10 +31,10 @@ export const NOVICE_SOUL: Partial<Personaje> = {
     job: {
         jobId: 'novice',
         nombreJob: 'Novato',
-        nivelJob: 100,
+        nivelJob: 10, // Límite conceptual para la progresión de habilidades
         xpJob: 0,
-        xpSiguienteNivelJob: getXpParaSiguienteNivelJob(100),
-        puntosJob: 300, // 3 por nivel de Job
+        xpSiguienteNivelJob: getXpParaSiguienteNivelJob(10),
+        puntosJob: PUNTOS_JOB_NOVATO_LVL_100,
     },
     atributos: {
         fuerza: 10,

@@ -1,6 +1,7 @@
 /**
  * @fileOverview Plano del Alma del Guerrero.
  * Define la esencia de un Guerrero de prueba a nivel 100 para poseer al Maniquí.
+ * AHORA CON LA NUEVA LEY DE PROGRESIÓN POR HITOS.
  */
 import type { Personaje } from '@/lib/types';
 import { CODEX_GUERRERO_PRUEBA } from '../codex_test';
@@ -8,6 +9,12 @@ import { CODEX_GUERRERO_PRUEBA } from '../codex_test';
 const getXpParaSiguienteNivelJob = (nivel: number): number => {
     return Math.floor(50 * Math.pow(1.15, nivel - 1));
 };
+
+// --- LEY DE PROGRESIÓN DE JOB POR HITOS ---
+// Niveles normales: +2 PJ
+// Cada 5 niveles: +5 PJ
+// Cada 10 niveles: +10 PJ
+const PUNTOS_JOB_CLASE_AVANZADA_LVL_100 = (70 * 2) + (10 * 5) + (10 * 10); // 140 + 50 + 100 = 290
 
 export const WARRIOR_SOUL: Partial<Personaje> = {
     clase: 'Guerrero',
@@ -19,7 +26,7 @@ export const WARRIOR_SOUL: Partial<Personaje> = {
         nivelJob: 100,
         xpJob: 0,
         xpSiguienteNivelJob: getXpParaSiguienteNivelJob(100),
-        puntosJob: 200, // 2 por nivel de Job
+        puntosJob: PUNTOS_JOB_CLASE_AVANZADA_LVL_100,
     },
     atributos: {
         fuerza: 22,
