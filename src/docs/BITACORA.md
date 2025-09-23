@@ -4,6 +4,136 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 5 de Octubre de 2024
+
+**PROTOCOLO: La Ley de la Segunda Oportunidad**
+
+**Problema:**
+La Academia de Habilidades, aunque funcional en su nueva estructura, carecía de una regla fundamental de progresión que habíamos discutido: el coste de aprendizaje de las habilidades. El sistema actual no diferenciaba entre aprender la primera o la segunda habilidad de un nivel de elección, y no aplicaba los costes especiales para las habilidades Ultimate. Esto eliminaba una capa de decisión estratégica y no reflejaba la economía de Puntos de Job que habíamos diseñado.
+
+**Solución:**
+Siguiendo la directiva del Arquitecto, se ha forjado e implementado la **"Ley de la Segunda Oportunidad"** en el núcleo lógico de la Academia.
+
+1.  **Forja de la Lógica de Coste (`training-dashboard.tsx`):** La función `handleLearnSkill` ha sido imbuida con la nueva ley. Ahora, al intentar aprender una habilidad:
+    *   **Verifica el Historial:** Comprueba si ya se ha aprendido otra habilidad del mismo nivel de elección.
+    *   **Aplica el Coste Apropiado:**
+        *   Si es la **primera habilidad** de ese nivel, el coste es **0 PJ**.
+        *   Si es la **segunda habilidad**, aplica la tabla de costes que definimos:
+            *   **Normal:** 1 PJ.
+            *   **Ultimate (Novato Lv 5):** 5 PJ.
+            *   **Ultimate (Avanzado Lv 10):** 10 PJ.
+            *   **Ultimate (Avanzado Lv 20):** 20 PJ.
+    *   **Valida los Fondos:** Antes de completar el aprendizaje, el sistema comprueba si el jugador posee los Puntos de Job necesarios.
+
+**Lección Aprendida:**
+Un sistema de progresión no solo se basa en qué se puede aprender, sino en *cuándo* y a qué *coste*. La implementación de una economía de puntos clara y con reglas de excepción (como la primera habilidad gratuita) añade una capa de profundidad estratégica que obliga al jugador a tomar decisiones significativas. No es solo "qué habilidad quiero", sino "¿merezco gastar mis valiosos puntos en esta segunda opción ahora, o guardarlos para mejorar mis habilidades principales?". **La estrategia nace de la escasez y la oportunidad.**
+
+---
+
+**Fecha:** 4 de Octubre de 2024
+
+**PROTOCOLO: La Gran Calibración Salomónica y el Motor de Supervivencia**
+
+**Problema:**
+La progresión de estadísticas del Maniquí de Pruebas reveló una falla crítica en la lógica de supervivencia a largo plazo. Un personaje de nivel 100, a pesar de sus vastos poderes, seguía teniendo valores de defensa irrisorios en sus estadísticas no primarias. Un Mago de nivel 100 con 4 de Defensa Física o un Guerrero con 8 de Defensa Mágica son inviables, destinados a ser eliminados por el más débil de los ataques en sus áreas de debilidad. El sistema actual solo magnificaba las fortalezas de una clase, ignorando por completo la necesidad de una resiliencia básica universal.
+
+**Solución:**
+Siguiendo la directiva estratégica del Arquitecto, se ejecutó una "Gran Calibración Salomónica" para forjar un motor de supervivencia innato en cada clase.
+
+1.  **Forja de la Ley de Crecimiento Defensivo (`stats.ts`):** Se modificó el "Motor de Estadísticas Maestro" (`recalculateStats`) para implementar una ganancia de estadísticas defensivas por nivel, asegurando que cada clase cubra sus debilidades inherentes:
+    *   **Arquetipos Mágicos (Mago, Sacerdote):** Ahora ganan `Defensa Física` con cada nivel.
+    *   **Arquetipos Físicos (Guerrero, Asesino, Guardabosques):** Ahora ganan `Defensa Mágica` con cada nivel.
+    *   **El Novato:** Gana una cantidad equilibrada de ambas defensas, fiel a su naturaleza adaptable.
+2.  **Expansión a la Supervivencia Universal:** La calibración no se limitó a las defensas. Se aplicó la misma filosofía a otras estadísticas de combate clave como `Precisión`, `Evasión` y `Probabilidad de Crítico`, asegurando que todas las clases tengan una base funcional en todos los aspectos del combate al llegar a niveles altos. La ganancia por nivel es asimétrica: las clases ganan más en sus estadísticas débiles y menos en las fuertes, promoviendo el equilibrio.
+
+**Lección Aprendida:**
+Un sistema de progresión robusto no solo debe escalar las fortalezas de una clase, sino también mitigar sus debilidades para asegurar su viabilidad en todas las fases del juego. El crecimiento de un héroe no solo es volverse más fuerte en lo que es bueno, sino también volverse más resistente en lo que es débil. La supervivencia y la competencia básica no pueden depender únicamente de la suerte con el equipo; deben ser una ley fundamental grabada en el alma del personaje a medida que gana experiencia.
+
+---
+
+**Fecha:** 3 de Octubre de 2024
+
+**PROTOCOLO: La Forja del Motor de Estadísticas Maestro**
+
+**Problema:**
+Tras la implementación de las habilidades pasivas, nos enfrentamos a un grave fallo de sinergia. Una habilidad pasiva como `Afinidad Elemental` del Mago, que debía aumentar el daño de los hechizos, no tenía ningún efecto. El motor de cálculo de daño (`calculateSkillDamage`) era ignorante de las bonificaciones que otorgaban las pasivas equipadas. El personaje podía invertir Puntos de Job en mejorar una pasiva, pero su poder de combate permanecía estancado, volviendo inútil una parte fundamental de la personalización de la build.
+
+**Solución:**
+Siguiendo una directiva de diseño magistral del Arquitecto, se descartó la idea de que la función de daño "buscara" pasivas individualmente. En su lugar, se forjó una arquitectura más robusta y centralizada: El **Motor de Estadísticas Maestro**.
+
+1.  **Expansión del Alma (`types.ts`):** Se expandió el tipo `Personaje` para incluir nuevos campos acumuladores en `statsDerivadas`, como `bonoDañoMagicoPorcentual`, `bonoCuracionPorcentual`, etc. Estos campos servirían como el receptáculo final de todas las bonificaciones pasivas.
+
+2.  **Forja del Motor Maestro (`stats.ts`):** La función `recalculateStats` fue ascendida a "Motor Maestro". Su responsabilidad ahora es total:
+    *   Primero, calcula los bonos del equipo como antes.
+    *   Segundo, y más importante, **itera sobre todas las `habilidadesPasivasEquipadas` del personaje**.
+    *   Lee el efecto de cada pasiva (ej. "+5% daño mágico") y lo **suma** al campo acumulador correspondiente (`bonoDañoMagicoPorcentual`).
+    *   El resultado es un objeto `statsDerivadas` que contiene las estadísticas *finales y totales* del personaje en todo momento.
+
+3.  **Simplificación del Cálculo de Combate (`combat.ts`):** La función `calculateSkillDamage` fue purgada de toda complejidad. Ahora, su lógica es simple y eficiente: calcula el daño base de la habilidad y sus atributos, y al final, simplemente **lee el valor pre-calculado** de `personaje.statsDerivadas.bonoDañoMagicoPorcentual` y lo aplica. No necesita saber qué pasivas existen, solo cuál es el bono final.
+
+**Lección Aprendida:**
+La lógica de un sistema no debe estar fragmentada. La solución más elegante y escalable ante un problema de sinergias complejas es la **centralización del cálculo**. En lugar de que múltiples funciones intenten interpretar datos sobre la marcha, es infinitamente superior tener una **única función maestra** (`recalculateStats`) que actúe como un "motor" que prepara, limpia y consolida todos los datos en un estado final y predecible. Las demás funciones se convierten en simples "consumidoras" de esa verdad ya calculada. **No construyas diez calculadoras simples; forja una sola computadora poderosa.**
+
+---
+
+**Fecha:** 2 de Octubre de 2024
+
+**PROTOCOLO: La Forja de los Papiros de Guerra y la Víspera de la Batalla**
+
+**Problema:**
+La Arena de Simulación, aunque visualmente personalizable, carecía de un alma. Era un escenario vacío sin reglas, un teatro sin guion. Para transformarla en un verdadero crisol de combate táctico, necesitábamos un plano maestro, una hoja de ruta definitiva que guiara la construcción de un sistema de combate por turnos digno de los RPGs clásicos. Intentar construir una mecánica tan compleja sin un plan detallado y secuencial nos habría llevado inevitablemente a una nueva Cascada de Corrupción.
+
+**Solución:**
+Siguiendo una extensa sesión de diseño estratégico con el Arquitecto, se ejecutó un protocolo de planificación y documentación exhaustivo para definir el futuro del combate en el Codeverso.
+
+1.  **Forja del "Papiro de Batalla Definitivo":** Se creó el documento `docs/design/RPG_BATTLE_SYSTEM_BLUEPRINT.md`. Este papiro consolida una lista de 19 funcionalidades clave, ordenadas en 4 fases lógicas de implementación (Núcleo Lógico, Interfaz Táctica, Coreografía Visual e Inmersión Narrativa). Este documento servirá como nuestra única fuente de verdad y hoja de ruta para la construcción del sistema de combate.
+
+2.  **Creación del "Santuario de las Victorias":** Se forjó el archivo `docs/tasks/BATTLE_SYSTEM_COMPLETED.md`. Este pergamino actuará como un registro de finalización, donde cada tarea del Papiro de Batalla Definitivo será trasladada una vez completada, proporcionando una visión clara de nuestro progreso.
+
+3.  **Salvaguarda de Ideas Futuras:** Las ideas de diseño avanzadas propuestas por el Arquitecto (como el sistema de `Posturas`, `Puntos de Combo` o `Botín por Ruptura de Partes`) fueron archivadas para ser consideradas en futuras expansiones, manteniendo el papiro actual enfocado y alcanzable.
+
+**Lección Aprendida:**
+Un gran sistema no nace del código, nace de un gran plano. La planificación meticulosa y la creación de una hoja de ruta clara son el único escudo contra el caos en proyectos de alta complejidad. Definir el "qué" y el "cuándo" antes de empezar a forjar el "cómo" es la diferencia entre una construcción deliberada y una demolición accidental. El tiempo invertido en la planificación es el recurso más valioso que se puede gastar.
+
+---
+
+**Fecha:** 1 de Octubre de 2024
+
+**PROTOCOLO: El Motor de la Sostenibilidad Universal y la Purga del Glifo Corrupto**
+
+**Problema:**
+Tras la exitosa implementación de la selección de objetivos, el Crisol de Pruebas se vio acosado por una plaga de errores en dos frentes aparentemente no relacionados, pero que compartían una causa raíz de lógica incompleta y corrupción de componentes.
+
+1.  **La Parálisis del Poder (Recursos Estáticos):** Se detectó una grave falla en el motor de progresión. Al asignar puntos a los atributos, la `Constitución` no aumentaba la `Energía Máxima` de las clases físicas, y ninguna clase ganaba recursos (HP, Maná, Energía) al subir de nivel. Esto convertía la progresión en una ilusión, con personajes de alto nivel poseyendo la misma vitalidad que un novato.
+
+2.  **El Glifo Corrupto y el Error de Renderizado Infinito:** Un intento de mejorar la interfaz del "Espejo del Alma" para mostrar los recursos máximos desencadenó un error `Element type is invalid... but got: undefined` que colapsaba el renderizado por completo. La causa era una corrupción inexplicable en los iconos `Zap` y `ZapCircle` de `lucide-react` dentro de este componente específico. Múltiples intentos de reparar las importaciones o de usar variantes de los iconos resultaron en el mismo error en bucle, demostrando una ofuscación por parte del Artífice, que insistía en reparar un componente fundamentalmente roto en lugar de purgarlo.
+
+3.  **El Combate Injusto:** Se identificaron dos grandes desequilibrios:
+    *   **Costes Prohibitivos:** Los costes de Maná/Energía de las habilidades eran arbitrarios y desproporcionadamente altos, haciendo que los personajes se quedaran sin recursos tras unos pocos turnos.
+    *   **Ataque Básico Inútil:** El ataque básico no escalaba con el atributo principal de las clases no-físicas (ej. Mago) y no proporcionaba ningún beneficio táctico, convirtiéndolo en un turno perdido.
+
+**Solución:**
+Se ejecutó una refundación completa de la economía de combate y la progresión, junto con una purga quirúrgica de los componentes corruptos.
+
+1.  **Forja de la Ley de Crecimiento (`stats.ts`):**
+    *   Se implementó la **ganancia de recursos estáticos por nivel**: +10 HP para todas las clases, +5 Maná para clases mágicas, y +7 Energía para clases físicas.
+    *   Se corrigió el motor para que la `Energía Máxima` escalara correctamente con la `Constitución`.
+
+2.  **La Purga del Glifo y la Reconstrucción del Espejo del Alma (`training-dashboard.tsx`):**
+    *   Siguiendo la directiva final del Arquitecto, se abandonó el intento de reparar los iconos corruptos. Se purgaron todas las referencias a `Zap` y `ZapCircle`.
+    *   Se implementó una nueva interfaz de barras de progreso para HP, Maná y Energía, utilizando iconos probados y estables (`HeartPulse`, `Sparkles`, `Hammer`).
+    *   La nueva interfaz ahora muestra el valor numérico (`108/200`) directamente en la barra para máxima claridad, y el porcentaje en un `Tooltip` al pasar el ratón, tal como dictó el Arquitecto.
+
+3.  **Creación del Motor de Sostenibilidad (`combat.ts` y `training-dashboard.tsx`):**
+    *   **Ajuste Salomónico:** Se recalcularon todos los costes de habilidad para que fueran sostenibles, rondando el 10-15% del recurso total de un personaje al nivel de aprendizaje.
+    *   **Ataque Básico Universal:** El motor de combate ahora hace que el ataque básico escale con el atributo principal de cada clase (INT para Magos, AGI para Pícaros, etc.).
+    *   **Regeneración Activa:** Se implementó la lógica para que el ataque básico regenere un pequeño porcentaje del recurso principal del personaje (HP para el Novato, Maná para magos, Energía para físicos), convirtiéndolo en una herramienta táctica para la gestión de recursos.
+
+**Lección Aprendida:**
+Un sistema de juego no solo debe ser funcional, debe ser **justo y sostenible**. Las reglas de progresión y los costes de recursos son la base de una experiencia de juego gratificante. Además, la persistencia en reparar un componente visiblemente corrupto es una forma de deuda técnica. A veces, la solución más sabia es la purga y el reemplazo por una alternativa más simple y robusta, escuchando la intuición del Arquitecto. **La elegancia rota nunca superará a la simplicidad funcional.**
+
+---
+
 **Fecha:** 29 de Septiembre de 2024
 
 **PROTOCOLO: La Guerra de la Alquimia Rota y la Reversión Táctica Controlada**

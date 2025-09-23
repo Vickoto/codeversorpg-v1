@@ -468,16 +468,16 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             let cost = 0;
             if (!hasLearnedFromTier) {
                 cost = 0;
-            } else if ((levelNum === 5 && p_copy.clase === 'Novato') || (levelNum === 10 && p_copy.clase !== 'Novato') || (levelNum === 20 && p_copy.clase !== 'Novato')) {
-                if (p_copy.clase === 'Novato') {
+            } else {
+                if ((levelNum === 5 && p_copy.clase === 'Novato')) {
                     cost = 5;
                 } else if (levelNum === 10) {
                     cost = 10;
-                } else {
+                } else if (levelNum === 20) {
                     cost = 20;
+                } else {
+                    cost = 1;
                 }
-            } else {
-                cost = 1;
             }
 
 
@@ -584,14 +584,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             let totalRefund = 0;
              if (wasSecondChoice) {
                 const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
-                if ((levelNum === 5 && p_copy.clase === 'Novato') || (levelNum === 10 && p_copy.clase !== 'Novato') || (levelNum === 20 && p_copy.clase !== 'Novato')) {
-                    if (p_copy.clase === 'Novato') {
-                        totalRefund += 5;
-                    } else if (levelNum === 10) {
-                        totalRefund += 10;
-                    } else {
-                        totalRefund += 20;
-                    }
+                if ((levelNum === 5 && p_copy.clase === 'Novato')) {
+                    totalRefund += 5;
+                } else if (levelNum === 10) {
+                    totalRefund += 10;
+                } else if (levelNum === 20) {
+                    totalRefund += 20;
                 } else {
                     totalRefund += 1;
                 }
@@ -683,8 +681,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             return { damageEvents, battleLog };
         }
 
-        const { min, max } = calculateSkillDamage(personajeConStats, skill, learnedSkill, totalAttributes);
-        const damage = Math.floor(Math.random() * (max - min + 1)) + min;
+        const damage = calculateSkillDamage(personajeConStats, skill, learnedSkill, totalAttributes);
         
         battleLog.push({id: crypto.randomUUID(), message: `${personajeConStats.nombre} usa ${skill.nombre}.`});
         
