@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Batalla (v24.0 - El Lienzo Seguro).
- * Se ha desactivado la funcionalidad de los botones de acción cuando el
- * Modo Lienzo está activo para permitir su libre manipulación.
+ * @fileOverview El Crisol de Batalla (v25.0 - El Corazón del Combate).
+ * Se ha refactorizado para gestionar el flujo de turnos y la ejecución de acciones.
+ * Ahora es el verdadero núcleo de la batalla.
  */
 'use client';
 
@@ -29,9 +29,6 @@ type BattleArenaProps = {
     onFlee: () => void;
     layouts: Record<string, LayoutState>;
     setLayouts: (updater: (layouts: Record<string, LayoutState>) => Record<string, LayoutState>) => void;
-    isPlayerTurn: boolean;
-    setPersonaje: React.Dispatch<React.SetStateAction<Personaje | null>>;
-    setEnemy: React.Dispatch<React.SetStateAction<Enemy | null>>;
 };
 
 const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMode, defaultPosition, disabled }: {
@@ -72,9 +69,6 @@ export function BattleArena({
     onFlee,
     layouts,
     setLayouts,
-    isPlayerTurn,
-    setPersonaje,
-    setEnemy
 }: BattleArenaProps) {
     const { notify } = useNotification();
 
@@ -83,6 +77,7 @@ export function BattleArena({
     const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
     const [damageEvents, setDamageEvents] = useState<{ id: string, amount: number, type: DamageType, isPlayerTarget: boolean }[]>([]);
     const [isDesignerMode, setIsDesignerMode] = useState(false);
+    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
 
     const [controlsView, setControlsView] = useState<'main' | 'skills' | 'items' | 'targeting'>('main');
     const [actionToConfirm, setActionToConfirm] = useState<{ type: 'skill' | 'item', id: string } | null>(null);
@@ -96,35 +91,49 @@ export function BattleArena({
             setBattleEnemy(freshEnemy);
             setBattleLog(freshEnemy ? [{id: crypto.randomUUID(), message: `¡${freshEnemy.name} aparece!`}] : []);
             setDamageEvents([]);
+            setIsPlayerTurn(true);
         }
     }, [isOpen, personaje, enemy]);
 
-    const executeAction = useCallback((type: 'skill' | 'item', id: string, targets: (Personaje | Enemy)[]) => {
-        if (!battlePersonaje || !battleEnemy) return;
+    const executePlayerAction = useCallback((type: 'skill' | 'item', id: string, targets: (Personaje | Enemy)[]) => {
+        if (!isPlayerTurn || !battlePersonaje || !battleEnemy) return;
 
         let result;
         if (type === 'skill') {
             result = onSkillExecute(id, targets);
-        } else {
-            // onItemExecute(id, targets);
-            // Placeholder for item execution logic
-            result = { damageEvents: [], battleLog: [] };
-        }
-        
-        setDamageEvents(prev => [...prev, ...result.damageEvents]);
-        setBattleLog(prev => [...result.battleLog, ...prev]);
+            setDamageEvents(prev => [...prev, ...result.damageEvents]);
+            setBattleLog(prev => [...result.battleLog, ...prev]);
 
-        result.damageEvents.forEach(event => {
-            if (event.isPlayerTarget) {
-                setBattlePersonaje(p => p ? {...p, statsDerivadas: {...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - event.amount)}} : null);
-            } else {
-                setBattleEnemy(e => e ? {...e, hp: Math.max(0, e.hp - event.amount)} : null);
-            }
-        });
+            result.damageEvents.forEach(event => {
+                const target = targets.find(t => ('userId' in t) === event.isPlayerTarget);
+                if (!target) return;
+                
+                if (event.isPlayerTarget) {
+                    setBattlePersonaje(p => p ? {...p, statsDerivadas: {...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - event.amount)}} : null);
+                } else {
+                    setBattleEnemy(e => e ? {...e, hp: Math.max(0, e.hp - event.amount)} : null);
+                }
+            });
+        }
         
         setControlsView('main');
         setActionToConfirm(null);
-    }, [battlePersonaje, battleEnemy, onSkillExecute]);
+        setIsPlayerTurn(false);
+
+        // Enemy's Turn
+        setTimeout(() => {
+            const enemyDamage = 20; // Placeholder
+            setBattlePersonaje(p => {
+                if (!p) return null;
+                const newHp = Math.max(0, p.statsDerivadas.hpActual - enemyDamage);
+                return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
+            });
+            setBattleLog(prev => [{ id: crypto.randomUUID(), message: `${battleEnemy.name} ataca e inflige ${enemyDamage} de daño.` }, ...prev]);
+            setDamageEvents(prev => [...prev, { id: crypto.randomUUID(), amount: enemyDamage, type: 'damage-max', isPlayerTarget: true }]);
+            setIsPlayerTurn(true);
+        }, 1500);
+
+    }, [isPlayerTurn, battlePersonaje, battleEnemy, onSkillExecute, onFlee]);
     
 
     const handleActionSelection = useCallback((type: 'skill' | 'item', id: string) => {
@@ -141,18 +150,18 @@ export function BattleArena({
         if (targetType === 'Propio' || targetType === 'Todos los Aliados' || targetType === 'Todos los Enemigos') {
              if (battlePersonaje && battleEnemy) {
                 const targets = targetType.includes('Enemigo') ? [battleEnemy] : [battlePersonaje];
-                executeAction(type, id, targets as (Personaje|Enemy)[]);
+                executePlayerAction(type, id, targets as (Personaje|Enemy)[]);
              }
         } else {
             setActionToConfirm({ type, id });
             setControlsView('targeting');
         }
 
-    }, [personaje, battlePersonaje, battleEnemy, executeAction]);
+    }, [personaje, battlePersonaje, battleEnemy, executePlayerAction]);
 
     const handleTargetSelection = (target: Personaje | Enemy) => {
         if (actionToConfirm) {
-            executeAction(actionToConfirm.type, actionToConfirm.id, [target]);
+            executePlayerAction(actionToConfirm.type, actionToConfirm.id, [target]);
         }
     };
 

@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v66.0 - El Núcleo de la Arena).
- * La lógica de batalla ha sido purgada de este orquestador.
- * Ahora solo se encarga de abrir la BattleArena y pasarle los datos necesarios.
+ * @fileOverview El Crisol de Pruebas (v67.0 - La Batalla Viviente).
+ * Se ha implementado la lógica de daño y el registro de batalla.
+ * Los ataques ahora reducen el HP y las acciones se muestran en la consola.
  */
 'use client';
 
@@ -474,7 +474,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const [enemy, setEnemy] = useState<Enemy | null>(null);
     const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
     const [battleLayouts, setBattleLayouts] = useState<Record<string, LayoutState>>({});
-
+    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
 
     const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
         if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos };
@@ -878,9 +878,30 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
         const battleLog: BattleLogEntry[] = [];
         const damageEvents: any[] = [];
-        // Lógica de batalla aquí
+
+        if (!personajeConStats) return { damageEvents, battleLog };
+
+        const skill = ALL_SKILLS_MAP[skillId];
+        const learnedSkill = personajeConStats.habilidadesAprendidas.find(s => s.habilidadId === skillId);
+        
+        if (!skill || !learnedSkill) {
+            battleLog.push({id: crypto.randomUUID(), message: 'Error: Habilidad no encontrada.'});
+            return { damageEvents, battleLog };
+        }
+
+        const { min, max } = calculateSkillDamage(personajeConStats, skill, learnedSkill, totalAttributes);
+        const damage = Math.floor(Math.random() * (max - min + 1)) + min;
+        
+        battleLog.push({id: crypto.randomUUID(), message: `${personajeConStats.nombre} usa ${skill.nombre}.`});
+        
+        targets.forEach(target => {
+            damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: 'userId' in target });
+            battleLog.push({id: crypto.randomUUID(), message: `¡Inflige ${damage} de daño a ${'userId' in target ? target.nombre : target.name}!`});
+        });
+
         return { damageEvents, battleLog };
-    }, []);
+
+    }, [personajeConStats, totalAttributes]);
 
     const handleItemExecute = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
        // Lógica de uso de objeto aquí
@@ -916,9 +937,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onFlee={handleFleeBattle}
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
-                isPlayerTurn={true} // Se manejará internamente en BattleArena
-                setPersonaje={setPersonaje}
-                setEnemy={setEnemy}
             />
 
             <div className="flex justify-between items-center">
