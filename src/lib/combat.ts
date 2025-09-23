@@ -1,8 +1,7 @@
 /**
  * @fileOverview Grimorio de Lógica de Combate.
  * Contiene las fórmulas y funciones puras para los cálculos de batalla.
- * Ahora aplica los bonos de daño porcentuales pre-calculados y utiliza los
- * atributos totales correctamente.
+ * AHORA, el poder de los DoTs escala con el Ataque Mágico/Físico, no con atributos brutos.
  */
 
 import type { Personaje, Habilidad, HabilidadAprendida } from './types';
@@ -13,7 +12,7 @@ import type { Personaje, Habilidad, HabilidadAprendida } from './types';
  * @param habilidad La definición de la habilidad.
  * @param learnedInfo La información de la habilidad aprendida (nivel de maestria).
  * @param totalAttributes Los atributos totales del personaje (base + asignado + equipo + pasivas).
- * @returns Un objeto con el daño/poder mínimo y máximo.
+ * @returns El poder final de la habilidad.
  */
 export const calculateSkillDamage = (
     personaje: Personaje,
@@ -90,6 +89,48 @@ export const calculateSkillDamage = (
 
     return Math.floor(finalDamage);
 };
+
+
+/**
+ * Calcula el poder de un efecto de estado sobre el tiempo (DoT/HoT).
+ * @param personaje El objeto del personaje que usa la habilidad.
+ * @param habilidad La habilidad que aplica el efecto.
+ * @returns El daño o curación por turno del efecto, o null si no hay efecto.
+ */
+export const calculateDotHocPower = (personaje: Personaje, habilidad: Habilidad): number | null => {
+    if (!habilidad.efectoSecundario || (habilidad.efectoSecundario.tipo !== 'DoT' && habilidad.efectoSecundario.tipo !== 'HoT')) {
+        return null;
+    }
+
+    const { efectoSecundario } = habilidad;
+    const { ataqueMagicoMin, ataqueMagicoMax, ataqueFisicoMin, ataqueFisicoMax } = personaje.statsDerivadas;
+
+    let dañoBase = efectoSecundario.dañoBase || 0;
+    let poderDeAtaque = 0;
+    let modificador = 0.2; // Modificador por defecto si no se especifica
+
+    // Determinar qué poder de ataque usar
+    if (habilidad.tipo === 'Daño Mágico') {
+        poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
+    } else if (habilidad.tipo === 'Daño Físico') {
+        poderDeAtaque = (ataqueFisicoMin + ataqueFisicoMax) / 2;
+    } else if (habilidad.tipo === 'Curación') {
+        // Las curaciones por tiempo pueden escalar con ataque mágico
+        poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
+    }
+
+    // Usar modificador específico si existe
+    if (efectoSecundario.escalaCon && efectoSecundario.escalaCon.length > 0) {
+        // Asumimos un solo modificador para simplificar, pero se podría expandir
+        // Aquí no usamos el atributo, sino que ya determinamos el poder de ataque
+        modificador = efectoSecundario.escalaCon[0].modificador;
+    }
+
+    const poderTotal = dañoBase + (poderDeAtaque * modificador);
+
+    return Math.floor(poderTotal);
+};
+
 
 export const getResourceGain = (
     personaje: Personaje,

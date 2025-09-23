@@ -1,8 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v14.0 - El Tooltip Inteligente).
- * El tooltip de detalles de habilidad (`?`) ahora calcula y muestra dinámicamente
- * el poder real de los efectos sobre el tiempo (DoTs/HoTs) basado en las estadísticas
- * y maestría actuales.
+ * @fileOverview La Academia de Habilidades (v15.0 - El Poder Persistente Visibile).
+ * El tooltip de detalles de habilidad ahora calcula el poder real de los DoTs/HoTs
+ * usando el Ataque Mágico/Físico, como fue decretado.
  */
 'use client';
 
@@ -17,6 +16,8 @@ import { Badge } from './ui/badge';
 import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { calculateDotHocPower } from '@/lib/combat';
+
 
 const SkillCardComponent = ({
     skill,
@@ -97,18 +98,9 @@ const SkillCardComponent = ({
         return cost;
     }, [learned, maestriaLevel, maxLevel, skill.maestria.costeMejora]);
 
-    const dotDamage = useMemo(() => {
-        if (!skill.efectoSecundario || skill.efectoSecundario.tipo !== 'DoT') return null;
-        
-        let dotPower = skill.efectoSecundario.dañoBase || 0;
-        if(skill.efectoSecundario.escalaCon) {
-            skill.efectoSecundario.escalaCon.forEach(escala => {
-                dotPower += (totalAttributes[escala.atributo as keyof typeof totalAttributes] || 0) * escala.modificador;
-            })
-        }
-        return Math.floor(dotPower);
-    }, [personaje.statsDerivadas, skill.efectoSecundario, totalAttributes]);
-
+    const dotPower = useMemo(() => {
+        return calculateDotHocPower(personaje, skill);
+    }, [personaje, skill]);
 
     return (
         <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''}`}>
@@ -164,7 +156,7 @@ const SkillCardComponent = ({
                                     {skill.efectoSecundario && (
                                         <p className="mt-1">
                                             Tiene un {skill.efectoSecundario.probabilidad * 100}% de probabilidad de aplicar 
-                                            {skill.efectoSecundario.tipo === 'DoT' && dotDamage !== null ? ` ${skill.efectoSecundario.efectoId}, infligiendo ${dotDamage} de daño por turno` : ''}
+                                            {skill.efectoSecundario.tipo === 'DoT' && dotPower !== null ? ` ${skill.efectoSecundario.efectoId}, infligiendo ${dotPower} de daño por turno` : ''}
                                             {skill.efectoSecundario.tipo === 'Debuff' ? ` un debuff de ${skill.efectoSecundario.valorFijo} a la estadística '${skill.efectoSecundario.stat}'` : ''}
                                             {' '}durante {skill.efectoSecundario.duracion} turnos.
                                         </p>
