@@ -24,6 +24,13 @@ export type Habilidad = {
         atributo: keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'];
         modificador: number;
     }[];
+    efectoSecundario?: {
+      tipo: 'Debuff' | 'Buff';
+      stat: keyof Personaje['statsDerivadas'] | keyof Personaje['atributos'];
+      valor: string; // ej: '-15%', '+20'
+      duracion: number; // en turnos
+      probabilidad: number; // 0 a 1
+    },
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
     clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
     reutilizacionEnTurnos?: number; // Cooldown for Ultimates

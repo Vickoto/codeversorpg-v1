@@ -17,6 +17,7 @@ export const BOLA_DE_FUEGO: Habilidad = {
     costeMana: 7,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.6 }],
     maestria: {
+        nivel: 1,
         costeMejora: [1, 2, 2, 3, 4],
         efectosPorNivel: { valor: [40, 50, 60, 75, 90, 110] },
     },
@@ -32,6 +33,7 @@ export const MENTE_ARCANISTA: Habilidad = {
     nivelRequerido: 1,
     escalaCon: [{ atributo: 'manaMax', modificador: 1 }],
     maestria: {
+        nivel: 1,
         costeMejora: [1, 1, 2, 2, 3],
         efectosPorNivel: { valor: [10, 20, 30, 45, 60, 80] },
     },
@@ -48,7 +50,15 @@ export const FLECHA_DE_HIELO: Habilidad = {
     nivelRequerido: 3,
     costeMana: 9,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.3 }],
+    efectoSecundario: {
+        tipo: 'Debuff',
+        stat: 'velocidadAtaque',
+        valor: '-10%',
+        duracion: 2,
+        probabilidad: 0.5,
+    },
     maestria: {
+        nivel: 1,
         costeMejora: [1, 2, 2, 3, 4],
         efectosPorNivel: { valor: [30, 40, 50, 60, 70, 85] },
     },
@@ -63,6 +73,7 @@ export const PIEL_DE_PIEDRA: Habilidad = {
     clase: 'mage',
     nivelRequerido: 3,
     maestria: {
+        nivel: 1,
         costeMejora: [1, 2, 2, 3, 3],
         efectosPorNivel: { valor: [2, 4, 6, 8, 10, 12] },
     },
@@ -81,6 +92,7 @@ export const RAYO_DE_ESCARCHA: Habilidad = {
     costeMana: 12,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.4 }],
     maestria: {
+        nivel: 1,
         costeMejora: [2, 2, 3, 3, 4],
         efectosPorNivel: { valor: [35, 45, 55, 65, 80, 100] },
     },
@@ -95,6 +107,7 @@ export const AFINIDAD_ELEMENTAL: Habilidad = {
     clase: 'mage',
     nivelRequerido: 5,
     maestria: {
+        nivel: 1,
         costeMejora: [2, 2, 3, 4, 5],
         efectosPorNivel: { valor: ['2%', '3%', '4%', '5%', '7%', '9%'] },
     },
@@ -112,6 +125,7 @@ export const IGNICION: Habilidad = {
     costeMana: 15,
     escalaCon: [{ atributo: 'inteligencia', modificador: 0.8 }],
     maestria: {
+        nivel: 1,
         costeMejora: [2, 3, 3, 4, 4],
         efectosPorNivel: { valor: [10, 15, 20, 25, 30, 40] },
     },
@@ -126,6 +140,7 @@ export const RESERVA_DE_MANA: Habilidad = {
     clase: 'mage',
     nivelRequerido: 7,
     maestria: {
+        nivel: 1,
         costeMejora: [2, 3, 4, 5, 6],
         efectosPorNivel: { valor: ['1%', '2%', '3%', '4%', '5%', '7%'] },
     },
@@ -142,6 +157,7 @@ export const GLIFO_PARALIZANTE: Habilidad = {
     nivelRequerido: 9,
     costeMana: 18,
     maestria: {
+        nivel: 1,
         costeMejora: [2, 3, 4, 4, 5],
         efectosPorNivel: { valor: ['25% prob.', '30% prob.', '35% prob.', '40% prob.', '50% prob.'] },
     },
@@ -156,6 +172,7 @@ export const CONCENTRACION_ARCANA: Habilidad = {
     clase: 'mage',
     nivelRequerido: 9,
     maestria: {
+        nivel: 1,
         costeMejora: [2, 2, 3, 3, 4],
         efectosPorNivel: { valor: ['10%', '15%', '20%', '25%', '30%', '40%'] },
     },
@@ -173,6 +190,7 @@ export const LLUVIA_DE_METEOROS: Habilidad = {
     reutilizacionEnTurnos: 6,
     escalaCon: [{ atributo: 'inteligencia', modificador: 2.5 }],
     maestria: {
+        nivel: 1,
         costeMejora: [3, 4, 5, 6, 7],
         efectosPorNivel: { valor: [150, 180, 215, 255, 300, 350] },
     },
@@ -187,6 +205,7 @@ export const ESCUDO_DE_MANA: Habilidad = {
     clase: 'mage',
     nivelRequerido: 10,
     maestria: {
+        nivel: 1,
         costeMejora: [2, 3, 4, 4, 5],
         efectosPorNivel: { valor: ['10%', '12%', '14%', '16%', '18%', '20%'] },
     },
