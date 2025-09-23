@@ -36,7 +36,7 @@ export type Habilidad = {
     reutilizacionEnTurnos?: number; // Cooldown for Ultimates
     nivelRequerido: number; // Nivel de Job para desbloquear
     maestria: {
-      nivel: number; // Nivel actual de la habilidad (1-5)
+      nivel?: number; // Nivel actual de la habilidad (1-5)
       costeMejora: number[]; // Coste en Puntos de Job para cada nivel
       efectosPorNivel: {
         costeEnergia?: number[];
