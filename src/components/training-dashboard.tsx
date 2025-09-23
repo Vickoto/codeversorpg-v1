@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v59.0 - El Espejo de Recursos Vivos).
- * Se implementan las barras de recursos contextuales e interactivas en el Espejo del Alma.
+ * @fileOverview El Crisol de Pruebas (v60.0 - El Vínculo Final).
+ * Se implementa la lógica de regeneración de recursos en el ataque básico.
  */
 'use client';
 

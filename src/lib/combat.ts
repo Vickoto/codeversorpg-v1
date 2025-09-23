@@ -1,7 +1,8 @@
 /**
  * @fileOverview Grimorio de Lógica de Combate.
  * Contiene las fórmulas y funciones puras para los cálculos de batalla.
- * Ahora incluye la lógica para el Ataque Básico Universal y la regeneración de recursos.
+ * Ahora incluye la lógica para el Ataque Básico Universal y la regeneración de recursos,
+ * con una especialización para el Novato.
  */
 
 import type { Personaje, Habilidad, HabilidadAprendida } from './types';
@@ -20,7 +21,7 @@ export const calculateSkillDamage = (
     habilidad: Habilidad,
     learnedInfo: HabilidadAprendida | undefined,
     totalAttributes: Record<keyof Personaje['atributos'], number>
-): { min: number; max: number; resourceGain?: { type: 'mana' | 'energia', amount: number } } => {
+): { min: number; max: number; resourceGain?: { type: 'hp' | 'mana' | 'energia', amount: number } } => {
     const maestriaLevel = learnedInfo ? learnedInfo.nivelMaestria : 1;
     let baseDamage = 0;
 
@@ -83,7 +84,9 @@ export const calculateSkillDamage = (
         const magicClasses = ['Mago', 'Sacerdote'];
         const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
 
-        if (magicClasses.includes(personaje.clase)) {
+        if (personaje.clase === 'Novato') {
+            resourceGain = { type: 'hp', amount: Math.ceil(personaje.statsDerivadas.hpMax * 0.03) }; // 3% de HP Máximo
+        } else if (magicClasses.includes(personaje.clase)) {
             resourceGain = { type: 'mana', amount: Math.ceil(personaje.statsDerivadas.manaMax * 0.05) }; // 5% de Maná Máximo
         } else if (physicalClasses.includes(personaje.clase)) {
             resourceGain = { type: 'energia', amount: Math.ceil(personaje.statsDerivadas.energiaMax * 0.07) }; // 7% de Energía Máxima
