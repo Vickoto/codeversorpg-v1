@@ -34,6 +34,20 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         aumentoHpPorcentual: 0,
         aumentoManaPorcentual: 0,
         aumentoEnergiaPorcentual: 0,
+        dañoQuemaduraPorTurno: 0,
+        dañoVenenoPorTurno: 0,
+        dañoSangradoPorTurno: 0,
+        dañoCorrupcionArcanaPorTurno: 0,
+        dañoMaldicionNecroticaPorTurno: 0,
+        dañoCongelacionProfundaPorTurno: 0,
+        dañoElectrocuciónPorTurno: 0,
+        dañoDescomposicionAcidaPorTurno: 0,
+        dañoPlagaDeLangostasPorTurno: 0,
+        drenadoTormentoPsiquicoPorTurno: 0,
+        curacionRegeneracionPorTurno: 0,
+        restauracionManaPorTurno: 0,
+        restauracionEnergiaPorTurno: 0,
+        escudoDeLuzPorTurno: 0,
      } as Personaje['statsDerivadas'];
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -179,6 +193,28 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
     newStatsDerivadas.pasos = 1 + Math.floor(totalAtributos.agilidad / 15);
 
+    // --- CÁLCULO DE PODER DE DoTs y HoTs ---
+    const bonoMagicoPct = 1 + (newStatsDerivadas.bonoDañoMagicoPorcentual / 100);
+    const bonoFisicoPct = 1 + (newStatsDerivadas.bonoDañoFisicoPorcentual / 100);
+    const bonoCuracionPct = 1 + (newStatsDerivadas.bonoCuracionPorcentual / 100);
+
+    newStatsDerivadas.dañoQuemaduraPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2) * bonoMagicoPct);
+    newStatsDerivadas.dañoVenenoPorTurno = Math.floor((8 + totalAtributos.inteligencia * 0.15) * bonoMagicoPct);
+    newStatsDerivadas.dañoSangradoPorTurno = Math.floor((12 + totalAtributos.fuerza * 0.25) * bonoFisicoPct);
+    newStatsDerivadas.dañoCorrupcionArcanaPorTurno = Math.floor((15 + totalAtributos.inteligencia * 0.3) * bonoMagicoPct);
+    newStatsDerivadas.dañoMaldicionNecroticaPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2) * bonoMagicoPct);
+    newStatsDerivadas.dañoCongelacionProfundaPorTurno = Math.floor((5 + totalAtributos.inteligencia * 0.1) * bonoMagicoPct);
+    newStatsDerivadas.dañoElectrocuciónPorTurno = Math.floor((8 + totalAtributos.inteligencia * 0.18) * bonoMagicoPct);
+    newStatsDerivadas.dañoDescomposicionAcidaPorTurno = Math.floor((10 + totalAtributos.constitucion * 0.15)); // Daño verdadero
+    newStatsDerivadas.dañoPlagaDeLangostasPorTurno = Math.floor((18 + totalAtributos.inteligencia * 0.1) * bonoMagicoPct);
+    newStatsDerivadas.drenadoTormentoPsiquicoPorTurno = Math.floor(10 + totalAtributos.inteligencia * 0.1);
+    
+    newStatsDerivadas.curacionRegeneracionPorTurno = Math.floor((15 + totalAtributos.vitalidad * 0.2) * bonoCuracionPct);
+    newStatsDerivadas.restauracionManaPorTurno = Math.floor(10 + totalAtributos.inteligencia * 0.1);
+    newStatsDerivadas.restauracionEnergiaPorTurno = Math.floor(10 + totalAtributos.constitucion * 0.1);
+    newStatsDerivadas.escudoDeLuzPorTurno = Math.floor(20 + totalAtributos.inteligencia * 0.5);
+
+    // --- RESISTENCIAS ---
     newStatsDerivadas.resistenciaVeneno = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
     newStatsDerivadas.resistenciaParalisis = Math.floor(totalAtributos.fuerza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
     newStatsDerivadas.resistenciaPetrificacion = Math.floor(totalAtributos.constitucion * 0.5);

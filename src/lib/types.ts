@@ -221,6 +221,21 @@ export type Personaje = {
     aumentoHpPorcentual: number;
     aumentoManaPorcentual: number;
     aumentoEnergiaPorcentual: number;
+    // --- Poder de Efectos Sobre el Tiempo (DoTs y HoTs) ---
+    dañoQuemaduraPorTurno: number;
+    dañoVenenoPorTurno: number;
+    dañoSangradoPorTurno: number;
+    dañoCorrupcionArcanaPorTurno: number;
+    dañoMaldicionNecroticaPorTurno: number;
+    dañoCongelacionProfundaPorTurno: number;
+    dañoElectrocuciónPorTurno: number;
+    dañoDescomposicionAcidaPorTurno: number;
+    dañoPlagaDeLangostasPorTurno: number;
+    drenadoTormentoPsiquicoPorTurno: number;
+    curacionRegeneracionPorTurno: number;
+    restauracionManaPorTurno: number;
+    restauracionEnergiaPorTurno: number;
+    escudoDeLuzPorTurno: number;
   };
   equipo: {
     cabeza: EquipmentItem | null;
