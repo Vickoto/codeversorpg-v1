@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Este es el Orquestador del Mundo Real.
  * Gestiona el estado persistente del personaje que se guarda en Firestore.
@@ -74,6 +73,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
             if (data && !data.haVistoIntro) {
                 setShowIntro(true);
             }
+            // Mover la lógica de la guía aquí
             if (initialView === 'hub' && data && !data.haVistoGuiaHub) {
                 setShowWelcomeGuide(true);
             }
@@ -110,7 +110,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
             setShowWelcomeGuide(true);
         }
     }
-}, [user, initialData, initialView, setPersonaje]);
+}, [user, initialData, setPersonaje, initialView]);
 
   const handleGuideComplete = () => {
     if (personaje && !personaje.haVistoGuiaHub) {

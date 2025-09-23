@@ -419,7 +419,7 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                 <Card key={skill.id} className={`bg-secondary/30 flex flex-col ${isLearned ? 'border-primary' : ''}`}>
                                                     <CardHeader>
                                                         <CardTitle>{skill.nombre}</CardTitle>
-                                                         <CardDescription className="space-x-4">
+                                                         <CardDescription className="flex items-center gap-x-4">
                                                             <span>{skill.tipo}</span>
                                                             {skill.costeMana && <span className="flex items-center gap-1"><Sparkles className="text-blue-400" /> {skill.costeMana}</span>}
                                                             {skill.costeEnergia && <span className="flex items-center gap-1"><Hammer className="text-yellow-400" /> {skill.costeEnergia}</span>}
