@@ -1,6 +1,7 @@
 /**
  * @fileOverview Grimorio de Lógica de Combate.
  * Contiene las fórmulas y funciones puras para los cálculos de batalla.
+ * Ahora incluye la lógica para el Ataque Básico Universal y la regeneración de recursos.
  */
 
 import type { Personaje, Habilidad, HabilidadAprendida } from './types';
@@ -12,7 +13,6 @@ import type { Personaje, Habilidad, HabilidadAprendida } from './types';
  * @param habilidad La definición de la habilidad.
  * @param learnedInfo La información de la habilidad aprendida (nivel de maestria).
  * @param totalAttributes Los atributos totales del personaje (base + asignado + equipo + pasivas).
- * @param skillsMap El mapa de todas las habilidades disponibles para buscar la definición.
  * @returns Un objeto con el daño/poder mínimo y máximo.
  */
 export const calculateSkillDamage = (
@@ -20,7 +20,7 @@ export const calculateSkillDamage = (
     habilidad: Habilidad,
     learnedInfo: HabilidadAprendida | undefined,
     totalAttributes: Record<keyof Personaje['atributos'], number>
-): { min: number; max: number } => {
+): { min: number; max: number; resourceGain?: { type: 'mana' | 'energia', amount: number } } => {
     const maestriaLevel = learnedInfo ? learnedInfo.nivelMaestria : 1;
     let baseDamage = 0;
 
@@ -37,9 +37,29 @@ export const calculateSkillDamage = (
     let attributeBonus = 0;
     const finalAttributes = totalAttributes || personaje.atributos;
 
+    let finalEscalaCon = habilidad.escalaCon;
+
+    // Lógica especial para el Ataque Básico Universal
+    if (habilidad.id === 'skill-novice-first-steps') {
+        switch (personaje.clase) {
+            case 'Mago':
+            case 'Sacerdote':
+                finalEscalaCon = [{ atributo: 'inteligencia', modificador: 0.5 }];
+                break;
+            case 'Asesino':
+            case 'Guardabosques':
+                finalEscalaCon = [{ atributo: 'agilidad', modificador: 0.6 }];
+                break;
+            case 'Guerrero':
+            default:
+                finalEscalaCon = [{ atributo: 'fuerza', modificador: 0.8 }];
+                break;
+        }
+    }
+
     // Nuevo motor de escalado dinámico
-    if (habilidad.escalaCon) {
-        habilidad.escalaCon.forEach(escala => {
+    if (finalEscalaCon) {
+        finalEscalaCon.forEach(escala => {
             const { atributo, modificador } = escala;
             let totalAtributo = 0;
             
@@ -57,6 +77,19 @@ export const calculateSkillDamage = (
 
     const finalDamage = baseDamage + attributeBonus;
 
+    // Lógica de regeneración de recursos para el ataque básico
+    let resourceGain;
+    if (habilidad.id === 'skill-novice-first-steps') {
+        const magicClasses = ['Mago', 'Sacerdote'];
+        const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
+
+        if (magicClasses.includes(personaje.clase)) {
+            resourceGain = { type: 'mana', amount: Math.ceil(personaje.statsDerivadas.manaMax * 0.05) }; // 5% de Maná Máximo
+        } else if (physicalClasses.includes(personaje.clase)) {
+            resourceGain = { type: 'energia', amount: Math.ceil(personaje.statsDerivadas.energiaMax * 0.07) }; // 7% de Energía Máxima
+        }
+    }
+
     // Por ahora, asumimos que el daño es un valor fijo, no un rango.
-    return { min: finalDamage, max: finalDamage };
+    return { min: finalDamage, max: finalDamage, resourceGain };
 };
