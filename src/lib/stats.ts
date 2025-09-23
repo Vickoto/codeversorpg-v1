@@ -25,6 +25,17 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         dañoMin: 0, dañoMax: 0,
     };
 
+    const newStatsDerivadas = { ...(newPersonaje.statsDerivadas || {}),
+        bonoDañoFisicoPorcentual: 0,
+        bonoDañoMagicoPorcentual: 0,
+        bonoCuracionPorcentual: 0,
+        reduccionCostoManaPorcentual: 0,
+        reduccionCostoEnergiaPorcentual: 0,
+        aumentoHpPorcentual: 0,
+        aumentoManaPorcentual: 0,
+        aumentoEnergiaPorcentual: 0,
+     } as Personaje['statsDerivadas'];
+
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
     for (const item of equipment) {
         if (!item || !item.stats) continue;
@@ -49,15 +60,21 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     if (skillsMap && newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
         newPersonaje.habilidadesPasivasEquipadas.forEach((passive: HabilidadAprendida) => {
             const skillDef = skillsMap[passive.habilidadId];
-            if (!skillDef || skillDef.tipo !== 'Pasiva' || !skillDef.escalaCon) return;
+            if (!skillDef || skillDef.tipo !== 'Pasiva') return;
     
             const masterIndex = passive.nivelMaestria - 1;
-            if (masterIndex < 0 || !skillDef.maestria.efectosPorNivel.valor || skillDef.maestria.efectosPorNivel.valor.length <= masterIndex) return;
-    
-            const skillValueRaw = skillDef.maestria.efectosPorNivel.valor[masterIndex];
-            const skillValueNum = typeof skillValueRaw === 'string' ? parseInt(skillValueRaw.replace(/\D/g, ''), 10) : skillValueRaw;
-    
-            if (typeof skillValueNum === 'number' && !isNaN(skillValueNum)) {
+            const skillValueRaw = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
+            const skillValueNum = typeof skillValueRaw === 'string' ? parseFloat(skillValueRaw.replace('%','')) : skillValueRaw as number;
+
+            if (typeof skillValueNum !== 'number' || isNaN(skillValueNum)) return;
+            
+            // Lógica para acumular bonos porcentuales
+            if (skillDef.nombre.includes('Afinidad Elemental')) newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
+            if (skillDef.nombre.includes('Voluntad Divina')) newStatsDerivadas.bonoCuracionPorcentual += skillValueNum;
+            // Aquí se añadirían más 'if' para otros tipos de pasivas porcentuales
+
+            // Lógica para acumular bonos de atributos planos
+            if(skillDef.escalaCon) {
                 skillDef.escalaCon.forEach(escala => {
                     const attrKey = escala.atributo as keyof EquipmentBonuses;
                     if (bonuses.hasOwnProperty(attrKey)) {
@@ -73,10 +90,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         const attrKey = key as keyof Personaje['atributos'];
         totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
-    
-    const newStatsDerivadas = { ...(newPersonaje.statsDerivadas || {}) } as Personaje['statsDerivadas'];
 
-    // --- Ganancia de Recursos por Nivel ---
     const levelBonusHp = (newPersonaje.nivel - 1) * 10;
     let levelBonusMana = 0;
     let levelBonusEnergia = 0;
@@ -104,7 +118,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         newStatsDerivadas.energiaActual = newStatsDerivadas.energiaMax;
     }
 
-
     const baseDamageFromStr = Math.floor(totalAtributos.fuerza * 1.5);
     const baseDamageFromInt = Math.floor(totalAtributos.inteligencia * 1.5);
 
@@ -125,7 +138,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
     newStatsDerivadas.pasos = 1 + Math.floor(totalAtributos.agilidad / 15);
 
-    // Cálculo de nuevas resistencias
     newStatsDerivadas.resistenciaVeneno = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
     newStatsDerivadas.resistenciaParalisis = Math.floor(totalAtributos.fuerza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
     newStatsDerivadas.resistenciaPetrificacion = Math.floor(totalAtributos.constitucion * 0.5);
