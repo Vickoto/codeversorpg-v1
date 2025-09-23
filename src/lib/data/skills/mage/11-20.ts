@@ -1,5 +1,6 @@
 /**
  * @fileOverview Habilidades del Mago para los niveles 11 a 20.
+ * Forjado siguiendo la cadencia de niveles impares y el hito del nivel 20.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -8,7 +9,7 @@ import type { Habilidad } from '@/lib/types';
 export const RAFAGA_DE_VIENTO: Habilidad = {
     id: 'skill-mage-wind-blast',
     nombre: 'Ráfaga de Viento',
-    descripcion: 'Un cono de viento que empuja a los enemigos, con una pequeña probabilidad de reducir su velocidad por 2 turnos.',
+    descripcion: 'Un cono de viento que inflige daño mágico a todos los enemigos.',
     tipo: 'Daño Mágico',
     objetivo: 'Todos los Enemigos',
     clase: 'mage',
@@ -16,7 +17,6 @@ export const RAFAGA_DE_VIENTO: Habilidad = {
     costeMana: 20,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.2 }],
     maestria: {
-        nivel: 1,
         costeMejora: [2, 3, 3, 4, 5],
         efectosPorNivel: { valor: [40, 50, 60, 70, 85, 100] },
     },
@@ -32,11 +32,41 @@ export const CONOCIMIENTO_EXPANSIVO: Habilidad = {
     nivelRequerido: 11,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1 }],
     maestria: {
-        nivel: 1,
         costeMejora: [2, 2, 3, 3, 4],
         efectosPorNivel: { valor: [2, 3, 4, 5, 7, 9] },
     },
 };
+
+// --- Habilidades de Nivel de Job 13 ---
+export const CONDUCTIVIDAD: Habilidad = {
+    id: 'skill-mage-conductivity',
+    nombre: 'Conductividad',
+    descripcion: 'Aplica un debuff a todos los enemigos, aumentando el daño de Rayo que reciben durante 3 turnos.',
+    tipo: 'Debuff',
+    objetivo: 'Todos los Enemigos',
+    clase: 'mage',
+    nivelRequerido: 13,
+    costeMana: 18,
+    maestria: {
+        costeMejora: [2, 3, 3, 4, 4],
+        efectosPorNivel: { valor: ['+10%', '+12%', '+15%', '+18%', '+22%', '+25%'] },
+    },
+};
+
+export const PRESENCIA_GELIDA: Habilidad = {
+    id: 'skill-mage-chilling-presence',
+    nombre: 'Presencia Gélida',
+    descripcion: 'Pasivamente, los enemigos que te atacan cuerpo a cuerpo tienen una probabilidad de ver reducida su Agilidad.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'mage',
+    nivelRequerido: 13,
+    maestria: {
+        costeMejora: [2, 2, 3, 3, 4],
+        efectosPorNivel: { valor: ['15% prob', '18% prob', '21% prob', '25% prob', '30% prob', '35% prob'] },
+    },
+};
+
 
 // --- Habilidades de Nivel de Job 15 ---
 export const MISIL_MAGICO: Habilidad = {
@@ -50,7 +80,6 @@ export const MISIL_MAGICO: Habilidad = {
     costeMana: 25,
     escalaCon: [{ atributo: 'inteligencia', modificador: 0.7 }],
     maestria: {
-        nivel: 1,
         costeMejora: [3, 3, 4, 4, 5],
         efectosPorNivel: { valor: [25, 30, 35, 40, 45, 55] }, // Daño por misil
     },
@@ -65,9 +94,70 @@ export const PERSPICACIA_ARCANA: Habilidad = {
     clase: 'mage',
     nivelRequerido: 15,
     maestria: {
-        nivel: 1,
         costeMejora: [2, 3, 3, 4, 4],
         efectosPorNivel: { valor: ['1%', '2%', '3%', '4%', '5%', '6%'] },
+    },
+};
+
+// --- Habilidades de Nivel de Job 17 ---
+export const TORMENTA_ELECTRICA: Habilidad = {
+    id: 'skill-mage-thunderstorm',
+    nombre: 'Tormenta Eléctrica',
+    descripcion: 'Invoca una tormenta sobre un enemigo, infligiendo daño de Rayo durante 3 turnos.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Enemigo',
+    clase: 'mage',
+    nivelRequerido: 17,
+    costeMana: 28,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.0 }],
+    maestria: {
+        costeMejora: [3, 3, 4, 5, 5],
+        efectosPorNivel: { valor: [30, 38, 46, 55, 65, 80] }, // Daño por turno
+    },
+};
+
+export const ENFOQUE_CRITICO: Habilidad = {
+    id: 'skill-mage-critical-focus',
+    nombre: 'Enfoque Crítico',
+    descripcion: 'Aumenta pasivamente el daño de tus golpes críticos con hechizos.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'mage',
+    nivelRequerido: 17,
+    maestria: {
+        costeMejora: [2, 3, 4, 4, 5],
+        efectosPorNivel: { valor: ['+5%', '+7%', '+9%', '+12%', '+15%', '+20%'] },
+    },
+};
+
+
+// --- Habilidades de Nivel de Job 19 ---
+export const PRISION_DE_HIELO: Habilidad = {
+    id: 'skill-mage-ice-prison',
+    nombre: 'Prisión de Hielo',
+    descripcion: 'Encierra a un enemigo en hielo sólido, aturdiéndolo por 1 turno.',
+    tipo: 'Debuff',
+    objetivo: 'Enemigo',
+    clase: 'mage',
+    nivelRequerido: 19,
+    costeMana: 22,
+    maestria: {
+        costeMejora: [3, 4, 4, 5, 6],
+        efectosPorNivel: { valor: ['1 Turno', '1 Turno (Bajo Daño)', '1 Turno (Daño Mod.)', '2 Turnos', '2 Turnos (Daño Mod.)'] },
+    },
+};
+
+export const BARRERA_DE_HIELO: Habilidad = {
+    id: 'skill-mage-ice-barrier',
+    nombre: 'Barrera de Hielo',
+    descripcion: 'Pasivamente, comienzas cada combate con un escudo que absorbe una cantidad de daño.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'mage',
+    nivelRequerido: 19,
+    maestria: {
+        costeMejora: [3, 3, 4, 4, 5],
+        efectosPorNivel: { valor: [50, 75, 100, 130, 165, 200] }, // Cantidad de escudo
     },
 };
 
@@ -84,7 +174,6 @@ export const NOVA_DE_ESCARCHA: Habilidad = {
     reutilizacionEnTurnos: 7,
     escalaCon: [{ atributo: 'inteligencia', modificador: 2.8 }],
     maestria: {
-        nivel: 1,
         costeMejora: [4, 5, 6, 7, 8],
         efectosPorNivel: { valor: [180, 220, 260, 300, 350, 400] },
     },
@@ -100,7 +189,6 @@ export const FAMILIAR_ARCANO: Habilidad = {
     nivelRequerido: 20,
     reutilizacionEnTurnos: 10,
     maestria: {
-        nivel: 1,
         costeMejora: [4, 5, 6, 7, 8],
         efectosPorNivel: { valor: ['Daño: 20', 'Daño: 30', 'Daño: 40', 'Daño: 55', 'Daño: 70', 'Daño: 90'] },
     },
@@ -109,6 +197,9 @@ export const FAMILIAR_ARCANO: Habilidad = {
 
 export const MAGE_SKILLS_11_20: Habilidad[] = [
     RAFAGA_DE_VIENTO, CONOCIMIENTO_EXPANSIVO,
+    CONDUCTIVIDAD, PRESENCIA_GELIDA,
     MISIL_MAGICO, PERSPICACIA_ARCANA,
+    TORMENTA_ELECTRICA, ENFOQUE_CRITICO,
+    PRISION_DE_HIELO, BARRERA_DE_HIELO,
     NOVA_DE_ESCARCHA, FAMILIAR_ARCANO,
 ];

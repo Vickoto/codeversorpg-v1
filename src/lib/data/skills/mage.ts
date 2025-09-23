@@ -27,7 +27,10 @@ export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     9: [MAGE_SKILLS_1_10[8], MAGE_SKILLS_1_10[9]],
     10: [MAGE_SKILLS_1_10[10], MAGE_SKILLS_1_10[11]],
     11: [MAGE_SKILLS_11_20[0], MAGE_SKILLS_11_20[1]],
-    15: [MAGE_SKILLS_11_20[2], MAGE_SKILLS_11_20[3]],
-    20: [MAGE_SKILLS_11_20[4], MAGE_SKILLS_11_20[5]],
+    13: [MAGE_SKILLS_11_20[2], MAGE_SKILLS_11_20[3]],
+    15: [MAGE_SKILLS_11_20[4], MAGE_SKILLS_11_20[5]],
+    17: [MAGE_SKILLS_11_20[6], MAGE_SKILLS_11_20[7]],
+    19: [MAGE_SKILLS_11_20[8], MAGE_SKILLS_11_20[9]],
+    20: [MAGE_SKILLS_11_20[10], MAGE_SKILLS_11_20[11]],
     // Aquí irían las elecciones de los siguientes bloques
 };
