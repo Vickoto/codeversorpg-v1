@@ -189,6 +189,7 @@ export type Personaje = {
     probCritico: number;
     dañoCritico: number; // Porcentaje, ej: 150
     pasos: number;
+    // --- Resistencias a Estados ---
     resistenciaVeneno: number;
     resistenciaParalisis: number;
     resistenciaPetrificacion: number;
@@ -199,6 +200,15 @@ export type Personaje = {
     resistenciaConfusion: number;
     resistenciaSueño: number;
     resistenciaMaldicion: number;
+    // --- Acumuladores de Bonos Pasivos ---
+    bonoDañoFisicoPorcentual: number;
+    bonoDañoMagicoPorcentual: number;
+    bonoCuracionPorcentual: number;
+    reduccionCostoManaPorcentual: number;
+    reduccionCostoEnergiaPorcentual: number;
+    aumentoHpPorcentual: number;
+    aumentoManaPorcentual: number;
+    aumentoEnergiaPorcentual: number;
   };
   equipo: {
     cabeza: EquipmentItem | null;

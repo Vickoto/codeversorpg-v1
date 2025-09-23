@@ -38,6 +38,15 @@ export const getCleanInitialPersonaje = (userId: string, displayName: string | n
       resistenciaConfusion: 0,
       resistenciaSueño: 0,
       resistenciaMaldicion: 0,
+      // Inicialización de bonos pasivos
+      bonoDañoFisicoPorcentual: 0,
+      bonoDañoMagicoPorcentual: 0,
+      bonoCuracionPorcentual: 0,
+      reduccionCostoManaPorcentual: 0,
+      reduccionCostoEnergiaPorcentual: 0,
+      aumentoHpPorcentual: 0,
+      aumentoManaPorcentual: 0,
+      aumentoEnergiaPorcentual: 0,
   };
 
   // Prepara el inventario inicial asegurando copias profundas.
