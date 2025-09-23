@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v60.0 - El Vínculo Final).
- * Se implementa la lógica de regeneración de recursos en el ataque básico.
+ * @fileOverview El Crisol de Pruebas (v61.0 - El Coste del Poder).
+ * Muestra el coste de Maná o Energía en la tarjeta de cada habilidad.
  */
 'use client';
 
@@ -419,7 +419,11 @@ const HeroMannequinPanel = ({ personaje, onClassChange, handleAttributeIncrease,
                                                 <Card key={skill.id} className={`bg-secondary/30 flex flex-col ${isLearned ? 'border-primary' : ''}`}>
                                                     <CardHeader>
                                                         <CardTitle>{skill.nombre}</CardTitle>
-                                                        <CardDescription>{skill.tipo}</CardDescription>
+                                                         <CardDescription className="space-x-4">
+                                                            <span>{skill.tipo}</span>
+                                                            {skill.costeMana && <span className="flex items-center gap-1"><Sparkles className="text-blue-400" /> {skill.costeMana}</span>}
+                                                            {skill.costeEnergia && <span className="flex items-center gap-1"><Hammer className="text-yellow-400" /> {skill.costeEnergia}</span>}
+                                                        </CardDescription>
                                                     </CardHeader>
                                                     <CardContent className='flex-grow'>
                                                         <p className='text-sm'>{skill.descripcion}</p>
@@ -942,3 +946,4 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
+    
