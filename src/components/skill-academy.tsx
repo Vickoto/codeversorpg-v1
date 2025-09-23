@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v15.0 - El Poder Persistente Visibile).
- * El tooltip de detalles de habilidad ahora calcula el poder real de los DoTs/HoTs
- * usando el Ataque Mágico/Físico, como fue decretado.
+ * @fileOverview La Academia de Habilidades (v16.0 - El Espejo del Alma en el Grimorio).
+ * El tooltip de habilidad ahora muestra el poder REAL de los DoTs/HoTs, calculado
+ * directamente desde las statsDerivadas del personaje.
  */
 'use client';
 
@@ -98,8 +98,34 @@ const SkillCardComponent = ({
         return cost;
     }, [learned, maestriaLevel, maxLevel, skill.maestria.costeMejora]);
 
-    const dotPower = useMemo(() => {
+    const dotHocDisplayPower = useMemo(() => {
+        if (!skill.efectoSecundario || (skill.efectoSecundario.tipo !== 'DoT' && skill.efectoSecundario.tipo !== 'HoT')) return null;
+    
+        const effectId = skill.efectoSecundario.efectoId;
+        const keyMap: Record<string, keyof Personaje['statsDerivadas']> = {
+            'quemadura': 'dañoQuemaduraPorTurno',
+            'veneno': 'dañoVenenoPorTurno',
+            'sangrado': 'dañoSangradoPorTurno',
+            'regeneracion': 'curacionRegeneracionPorTurno',
+            'corrupcion_arcana': 'dañoCorrupcionArcanaPorTurno',
+            'maldicion_necrotica': 'dañoMaldicionNecroticaPorTurno',
+            'congelacion_profunda': 'dañoCongelacionProfundaPorTurno',
+            'electrocucion': 'dañoElectrocuciónPorTurno',
+            'descomposicion_acida': 'dañoDescomposicionAcidaPorTurno',
+            'plaga_de_langostas': 'dañoPlagaDeLangostasPorTurno',
+            'tormento_psiquico': 'drenadoTormentoPsiquicoPorTurno',
+            'restauracion_mana': 'restauracionManaPorTurno',
+            'restauracion_energia': 'restauracionEnergiaPorTurno',
+            'escudo_de_luz': 'escudoDeLuzPorTurno'
+        };
+    
+        const statKey = keyMap[effectId];
+        if (statKey && statKey in personaje.statsDerivadas) {
+            return personaje.statsDerivadas[statKey] as number;
+        }
+    
         return calculateDotHocPower(personaje, skill);
+    
     }, [personaje, skill]);
 
     return (
@@ -156,7 +182,8 @@ const SkillCardComponent = ({
                                     {skill.efectoSecundario && (
                                         <p className="mt-1">
                                             Tiene un {skill.efectoSecundario.probabilidad * 100}% de probabilidad de aplicar 
-                                            {skill.efectoSecundario.tipo === 'DoT' && dotPower !== null ? ` ${skill.efectoSecundario.efectoId}, infligiendo ${dotPower} de daño por turno` : ''}
+                                            {' '}{skill.efectoSecundario.efectoId}
+                                            {dotHocDisplayPower !== null && dotHocDisplayPower !== undefined && (skill.efectoSecundario.tipo === 'DoT' || skill.efectoSecundario.tipo === 'HoT') ? `, infligiendo ${dotHocDisplayPower} por turno` : ''}
                                             {skill.efectoSecundario.tipo === 'Debuff' ? ` un debuff de ${skill.efectoSecundario.valorFijo} a la estadística '${skill.efectoSecundario.stat}'` : ''}
                                             {' '}durante {skill.efectoSecundario.duracion} turnos.
                                         </p>

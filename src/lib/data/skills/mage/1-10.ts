@@ -22,8 +22,8 @@ export const BOLA_DE_FUEGO: Habilidad = {
         efectoId: 'quemadura',
         probabilidad: 0.3,
         duracion: 3,
-        dañoBase: 10,
-        escalaCon: [{ atributo: 'inteligencia', modificador: 0.2 }],
+        dañoBase: 0, // El daño proviene del escalado
+        escalaCon: [{ atributo: 'ataqueMagicoMin', modificador: 0.2 }], // Escala con el Ataque Mágico
     },
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
@@ -134,7 +134,7 @@ export const IGNICION: Habilidad = {
         probabilidad: 1,
         duracion: 3,
         dañoBase: 15,
-        escalaCon: [{ atributo: 'inteligencia', modificador: 0.25 }]
+        escalaCon: [{ atributo: 'ataqueMagicoMin', modificador: 0.25 }]
     },
     maestria: {
         costeMejora: [2, 3, 3, 4, 4],
