@@ -1,11 +1,13 @@
 /**
- * @fileOverview El Crisol de Batalla (v5.0 - Lienzo Restaurado).
- * La lógica del botón de reseteo del lienzo se propaga correctamente.
+ * @fileOverview El Crisol de Batalla (v17.0 - Controles Liberados).
+ * Los controles de batalla ahora son componentes flotantes e individuales
+ * que pueden ser reposicionados en el Modo Lienzo.
  */
 'use client';
 
 import type { Personaje, Enemy, InventoryItem, BattleLogEntry, HabilidadAprendida, DamageType } from '@/lib/types';
 import React, { useState, useEffect, useCallback } from 'react';
+import { motion } from 'framer-motion';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { BattleScene, LayoutState } from './battle-simulation/battle-scene';
@@ -13,8 +15,9 @@ import { BattleControls } from './battle-simulation/battle-controls';
 import { TargetSelection } from './battle-simulation/target-selection';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from './ui/button';
-import { Swords, RotateCcw, X } from 'lucide-react';
+import { Swords, RotateCcw, X, Sparkles, Package, DoorOpen } from 'lucide-react';
 import { DamageNumber } from './damage-numbers';
+import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 
 type BattleArenaProps = {
     isOpen: boolean;
@@ -28,12 +31,45 @@ type BattleArenaProps = {
     setLayouts: (updater: (layouts: Record<string, LayoutState>) => Record<string, LayoutState>) => void;
 };
 
+const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMode }: {
+    id: string;
+    onAction: () => void;
+    children: React.ReactNode;
+    layout: LayoutState;
+    setLayout: (updater: (layouts: LayoutState) => LayoutState) => void;
+    isDesignerMode: boolean;
+}) => {
+    const style: React.CSSProperties = {
+        position: 'absolute',
+        bottom: layout.position ? 'auto' : '2rem',
+        left: layout.position ? layout.position.x : 'auto',
+        right: layout.position ? 'auto' : undefined,
+        top: layout.position?.y,
+        transform: layout.position ? undefined : 'translateX(-50%)'
+    };
 
-export function BattleArena({ 
-    isOpen, 
-    onOpenChange, 
-    personaje, 
-    enemy, 
+    return (
+        <motion.div
+            drag={isDesignerMode}
+            dragMomentum={false}
+            onDragEnd={(e, info) => setLayout(prev => ({ ...prev, position: { x: info.offset.x + (prev.position?.x || e.target.offsetLeft), y: info.offset.y + (prev.position?.y || e.target.offsetTop) } }))}
+            initial={false}
+            animate={{ x: layout.position?.x || 0, y: layout.position?.y || 0 }}
+            className="absolute z-20"
+            style={style}
+        >
+            <Button onClick={onAction} className="shadow-lg border border-primary/50 bg-black/50 backdrop-blur-sm hover:bg-black/70">
+                {children}
+            </Button>
+        </motion.div>
+    )
+}
+
+export function BattleArena({
+    isOpen,
+    onOpenChange,
+    personaje,
+    enemy,
     onSkillExecute,
     onItemExecute,
     onFlee,
@@ -41,7 +77,7 @@ export function BattleArena({
     setLayouts
 }: BattleArenaProps) {
     const { notify } = useNotification();
-    
+
     const [battlePersonaje, setBattlePersonaje] = useState<Personaje | null>(personaje);
     const [battleEnemy, setBattleEnemy] = useState<Enemy | null>(enemy);
     const [damageEvents, setDamageEvents] = useState<{ id: string, amount: number, type: DamageType, isPlayerTarget: boolean }[]>([]);
@@ -49,7 +85,6 @@ export function BattleArena({
 
     const [controlsView, setControlsView] = useState<'main' | 'skills' | 'items' | 'targeting'>('main');
     const [actionToConfirm, setActionToConfirm] = useState<{ type: 'skill' | 'item', id: string } | null>(null);
-
 
     useEffect(() => {
         if (isOpen) {
@@ -61,21 +96,83 @@ export function BattleArena({
     }, [isOpen, personaje, enemy]);
 
     const handleActionSelection = useCallback((type: 'skill' | 'item', id: string) => {
+        setActionToConfirm({ type, id });
         setControlsView('targeting');
     }, []);
-    
+
     const handleTargetSelection = (target: Personaje | Enemy) => {
+        if (actionToConfirm) {
+            if (actionToConfirm.type === 'skill') {
+                onSkillExecute(actionToConfirm.id, [target]);
+            } else {
+                onItemExecute(actionToConfirm.id, [target]);
+            }
+        }
         setControlsView('main');
         setActionToConfirm(null);
     };
-    
+
     const handleResetLayout = () => {
         setLayouts(() => ({}));
         notify({ title: "Lienzo Reseteado", description: "Las posiciones y tamaños de la arena han sido restaurados." });
     };
 
+    const createSetLayoutUpdater = (key: string) => (updater: (layout: LayoutState) => LayoutState) => {
+        setLayouts(prev => ({ ...prev, [key]: updater(prev[key] || {}) }));
+    };
+
     if (!isOpen || !battlePersonaje || !battleEnemy) {
         return null;
+    }
+
+    const renderControls = () => {
+        if (controlsView === 'main') {
+            return (
+                <>
+                    <ActionButton id="attack" onAction={() => handleActionSelection('skill', 'skill-novice-first-steps')} layout={{...layouts.attackButton, position: layouts.attackButton?.position || {x: window.innerWidth / 2 - 150, y: window.innerHeight - 80}}} setLayout={createSetLayoutUpdater('attackButton')} isDesignerMode={isDesignerMode}>
+                        <Swords /> <span className="ml-2">Ataque</span>
+                    </ActionButton>
+                    <ActionButton id="skills" onAction={() => setControlsView('skills')} layout={{...layouts.skillsButton, position: layouts.skillsButton?.position || {x: window.innerWidth / 2 - 50, y: window.innerHeight - 80}}} setLayout={createSetLayoutUpdater('skillsButton')} isDesignerMode={isDesignerMode}>
+                        <Sparkles /> <span className="ml-2">Habilidades</span>
+                    </ActionButton>
+                    <ActionButton id="items" onAction={() => setControlsView('items')} layout={{...layouts.itemsButton, position: layouts.itemsButton?.position || {x: window.innerWidth / 2 + 50, y: window.innerHeight - 80}}} setLayout={createSetLayoutUpdater('itemsButton')} isDesignerMode={isDesignerMode}>
+                        <Package /> <span className="ml-2">Objetos</span>
+                    </ActionButton>
+                    <ActionButton id="flee" onAction={onFlee} layout={{...layouts.fleeButton, position: layouts.fleeButton?.position || {x: window.innerWidth / 2 + 150, y: window.innerHeight - 80}}} setLayout={createSetLayoutUpdater('fleeButton')} isDesignerMode={isDesignerMode}>
+                        <DoorOpen /> <span className="ml-2">Huir</span>
+                    </ActionButton>
+                </>
+            )
+        }
+        
+        return (
+            <div className="absolute bottom-4 left-4 right-4 z-20">
+                <Card className="bg-black/50 backdrop-blur-sm border-primary/30">
+                    <CardContent className="p-2">
+                        {controlsView === 'targeting' && (
+                             <TargetSelection 
+                                allies={[battlePersonaje]} 
+                                enemies={[battleEnemy]}
+                                onSelect={handleTargetSelection}
+                                onCancel={() => setControlsView('main')}
+                             />
+                        )}
+                        {(controlsView === 'skills' || controlsView === 'items') && (
+                            <BattleControls
+                                personaje={battlePersonaje}
+                                onSkillSelect={(skillId) => handleActionSelection('skill', skillId)}
+                                onItemSelect={(item) => handleActionSelection('item', item.id)}
+                                onFlee={onFlee}
+                                onShowSkills={() => {}}
+                                onShowItems={() => {}}
+                                onBackToMain={() => setControlsView('main')}
+                                currentView={controlsView}
+                            />
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
+        )
     }
 
     return (
@@ -92,37 +189,22 @@ export function BattleArena({
                     </div>
 
                     <div className="relative flex-grow">
-                        <BattleScene 
-                            player={battlePersonaje} 
+                        <BattleScene
+                            player={battlePersonaje}
                             enemy={battleEnemy}
                             isDesignerMode={isDesignerMode}
                             onResetLayout={handleResetLayout}
                             layouts={layouts}
                             setLayouts={setLayouts}
                         />
-                         {damageEvents.map(event => (
+                        {damageEvents.map(event => (
                             <div key={event.id} className={`absolute w-1/2 h-full top-0 ${event.isPlayerTarget ? 'left-0' : 'right-0'}`}>
                                 <DamageNumber amount={event.amount} type={event.type} />
                             </div>
                         ))}
                     </div>
 
-                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
-                        <Card className="bg-black/50 backdrop-blur-sm border-primary/30">
-                            <CardContent className="p-2">
-                                <BattleControls
-                                    personaje={battlePersonaje}
-                                    onSkillSelect={(skillId) => handleActionSelection('skill', skillId)}
-                                    onItemSelect={(item) => handleActionSelection('item', item.id)}
-                                    onFlee={onFlee}
-                                    onShowSkills={() => setControlsView('skills')}
-                                    onShowItems={() => setControlsView('items')}
-                                    onBackToMain={() => setControlsView('main')}
-                                    currentView={controlsView}
-                                />
-                            </CardContent>
-                        </Card>
-                    </div>
+                    {renderControls()}
                 </div>
             </DialogContent>
         </Dialog>

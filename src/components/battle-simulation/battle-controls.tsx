@@ -1,13 +1,14 @@
 /**
- * @fileOverview El Panel de Controles de Batalla (v13.0).
- * Se elimina el ancho fijo del panel de acciones para permitir que la consola se compacte completamente.
+ * @fileOverview El Panel de Controles de Batalla (v14.0 - Vista de Lista).
+ * Este componente ahora solo se encarga de mostrar las listas de habilidades y objetos,
+ * ya que los botones principales se han atomizado.
  */
 'use client';
 
 import type { Personaje, Habilidad, InventoryItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Swords, Zap, Shield, Sparkles, X, DoorOpen, Package } from 'lucide-react';
-import { ALL_SKILLS_MAP } from '@/lib/data/skills/index';
+import { Zap, X, Package } from 'lucide-react';
+import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from '../ui/scroll-area';
 
 type BattleControlsProps = {
@@ -20,25 +21,6 @@ type BattleControlsProps = {
     onBackToMain: () => void;
     currentView: 'main' | 'skills' | 'items' | 'targeting';
 };
-
-const MainActions = ({ onSkillSelect, onShowSkills, onShowItems, onFlee }: Pick<BattleControlsProps, 'onSkillSelect' | 'onShowSkills' | 'onShowItems' | 'onFlee'>) => (
-    <div className='md:flex-shrink-0'>
-        <div className='flex flex-row flex-wrap md:flex-col gap-1'>
-            <Button className="flex-grow md:w-full md:justify-start" variant="ghost" onClick={() => onSkillSelect('skill-novice-first-steps')}>
-                <Swords /> <span className="ml-2">Ataque Básico</span>
-            </Button>
-            <Button className="flex-grow md:w-full md:justify-start" variant="ghost" onClick={onShowSkills}>
-                <Sparkles /> <span className="ml-2">Habilidades</span>
-            </Button>
-            <Button className="flex-grow md:w-full md:justify-start" variant="ghost" onClick={onShowItems}>
-                <Package /> <span className="ml-2">Objetos</span>
-            </Button>
-            <Button className="flex-grow md:w-full md:justify-start" variant="ghost" onClick={onFlee}>
-                <DoorOpen /> <span className="ml-2">Huir</span>
-            </Button>
-        </div>
-    </div>
-);
 
 const SkillList = ({ personaje, onSkillSelect, onBackToMain }: Pick<BattleControlsProps, 'personaje' | 'onSkillSelect' | 'onBackToMain'>) => (
     <div className='flex-grow bg-black/50 rounded-md p-2 relative min-h-0'>
@@ -88,22 +70,12 @@ const ItemList = ({ personaje, onItemSelect, onBackToMain }: Pick<BattleControls
 export function BattleControls(props: BattleControlsProps) {
     const { currentView } = props;
 
-    const renderContent = () => {
-        switch (currentView) {
-            case 'skills':
-                return <SkillList {...props} />;
-            case 'items':
-                return <ItemList {...props} />;
-            case 'main':
-            default:
-                return null;
-        }
-    };
-
-    return (
-        <div className="flex-grow flex flex-col md:flex-row gap-2 min-h-[120px]">
-            <MainActions {...props} />
-            {renderContent()}
-        </div>
-    );
+    switch (currentView) {
+        case 'skills':
+            return <SkillList {...props} />;
+        case 'items':
+            return <ItemList {...props} />;
+        default:
+            return null;
+    }
 }
