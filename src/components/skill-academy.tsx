@@ -141,13 +141,13 @@ const SkillCardComponent = ({
     return (
         <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''}`}>
             <CardHeader className="pb-2">
-                <div className="flex justify-between items-start">
+                <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
                     <div>
                         <CardTitle className="text-lg">{skill.nombre}</CardTitle>
                         <CardDescription className="text-xs">{isUltimate ? `Ultimate (${skill.tipo})` : skill.tipo}</CardDescription>
                     </div>
                     {learned && (
-                         <div className="flex flex-col items-end gap-1">
+                         <div className="flex flex-col items-start md:items-end gap-1">
                             <div className="flex items-center gap-2">
                                 <Button size="icon" variant="outline" className="size-6" onClick={() => onDowngrade(skill.id)} disabled={maestriaLevel <= 1}><Minus className="size-4"/></Button>
                                 <Badge variant="secondary">Nivel {maestriaLevel}/{maxLevel}</Badge>
