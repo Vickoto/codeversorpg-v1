@@ -71,11 +71,10 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
             if (typeof skillValueNum !== 'number' || isNaN(skillValueNum)) return;
             
-            // Lógica para Bonos Porcentuales
             if (skillDef.nombre.includes('Afinidad Elemental')) newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
             else if (skillDef.nombre.includes('Voluntad Divina')) newStatsDerivadas.bonoCuracionPorcentual += skillValueNum;
+            else if (skillDef.nombre.includes('Mente Arcanista')) newStatsDerivadas.aumentoManaPorcentual += skillValueNum;
             
-            // Lógica para Bonos de Atributos Planos desde Pasivas
             if(skillDef.escalaCon) {
                 skillDef.escalaCon.forEach(escala => {
                     const attrKey = escala.atributo as keyof EquipmentBonuses;
@@ -141,9 +140,15 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     
     // --- CÁLCULO FINAL DE ESTADÍSTICAS DERIVADAS ---
 
-    newStatsDerivadas.hpMax = 80 + (totalAtributos.vitalidad * 10) + levelBonusHp;
-    newStatsDerivadas.manaMax = 40 + (totalAtributos.inteligencia * 5) + levelBonusMana;
-    newStatsDerivadas.energiaMax = 90 + (totalAtributos.constitucion * 10) + levelBonusEnergia;
+    let baseHp = 80 + (totalAtributos.vitalidad * 10) + levelBonusHp;
+    newStatsDerivadas.hpMax = Math.floor(baseHp * (1 + newStatsDerivadas.aumentoHpPorcentual / 100));
+    
+    let baseMana = 40 + (totalAtributos.inteligencia * 5) + levelBonusMana;
+    newStatsDerivadas.manaMax = Math.floor(baseMana + newStatsDerivadas.aumentoManaPorcentual);
+
+    let baseEnergia = 90 + (totalAtributos.constitucion * 10) + levelBonusEnergia;
+    newStatsDerivadas.energiaMax = Math.floor(baseEnergia * (1 + newStatsDerivadas.aumentoEnergiaPorcentual / 100));
+
 
     if (!newPersonaje.statsDerivadas?.hpActual || newPersonaje.statsDerivadas.hpActual > newStatsDerivadas.hpMax) {
         newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;

@@ -20,7 +20,7 @@ export const calculateSkillDamage = (
     habilidad: Habilidad,
     learnedInfo: HabilidadAprendida | undefined,
     totalAttributes: Record<keyof Personaje['atributos'], number>
-): { min: number; max: number; resourceGain?: { type: 'hp' | 'mana' | 'energia', amount: number } } => {
+): number => {
     const maestriaLevel = learnedInfo ? learnedInfo.nivelMaestria : 1;
     let baseDamage = 0;
 
@@ -88,20 +88,24 @@ export const calculateSkillDamage = (
       finalDamage *= (1 + bonoCuracion / 100);
     }
 
-    let resourceGain;
+    return Math.floor(finalDamage);
+};
+
+export const getResourceGain = (
+    personaje: Personaje,
+    habilidad: Habilidad
+): { type: 'hp' | 'mana' | 'energia', amount: number } | undefined => {
     if (habilidad.id === 'skill-novice-first-steps') {
         const magicClasses = ['Mago', 'Sacerdote'];
         const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
 
         if (personaje.clase === 'Novato') {
-            resourceGain = { type: 'hp', amount: Math.ceil(personaje.statsDerivadas.hpMax * 0.03) };
+            return { type: 'hp', amount: Math.ceil(personaje.statsDerivadas.hpMax * 0.03) };
         } else if (magicClasses.includes(personaje.clase)) {
-            resourceGain = { type: 'mana', amount: Math.ceil(personaje.statsDerivadas.manaMax * 0.05) };
+            return { type: 'mana', amount: Math.ceil(personaje.statsDerivadas.manaMax * 0.05) };
         } else if (physicalClasses.includes(personaje.clase)) {
-            resourceGain = { type: 'energia', amount: Math.ceil(personaje.statsDerivadas.energiaMax * 0.07) };
+            return { type: 'energia', amount: Math.ceil(personaje.statsDerivadas.energiaMax * 0.07) };
         }
     }
-
-    const roundedDamage = Math.floor(finalDamage);
-    return { min: roundedDamage, max: roundedDamage, resourceGain };
+    return undefined;
 };

@@ -1,7 +1,6 @@
 /**
- * @fileOverview La Academia de Habilidades (v2.0 - La Refundación).
- * Forjada desde cero bajo la estricta supervisión del Arquitecto.
- * Restaura la claridad, la información y la funcionalidad.
+ * @fileOverview La Academia de Habilidades (v3.0 - La Restauración de la Lógica).
+ * Se ha refundido para mostrar correctamente los efectos de las pasivas y unificar el poder.
  */
 'use client';
 
@@ -13,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
-import { GraduationCap, BookCopy, Plus, Minus, Zap, BrainCircuit, Heart, Shield, Sparkles, Wind, Crosshair, Hammer } from 'lucide-react';
+import { GraduationCap, Plus, Minus, Zap } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -35,16 +34,45 @@ const SkillCardComponent = ({
     onUpgrade: (skillId: string, amount: number) => void;
     onDowngrade: (skillId: string) => void;
     onForget: (skillId: string, level: number | string) => void;
-    calculateSkillDamage: (personaje: Personaje, habilidad: Habilidad, learnedInfo: HabilidadAprendida | undefined, totalAttributes: any) => { min: number; max: number };
+    calculateSkillDamage: (personaje: Personaje, habilidad: Habilidad, learnedInfo: HabilidadAprendida | undefined, totalAttributes: any) => number;
     totalAttributes: any;
 }) => {
     const learned = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
     const maestriaLevel = learned ? learned.nivelMaestria : 0;
     const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
 
-    const { min: powerMin, max: powerMax } = calculateSkillDamage(personaje, skill, learned, totalAttributes);
-
+    const power = skill.tipo !== 'Pasiva' ? calculateSkillDamage(personaje, skill, learned, totalAttributes) : 0;
+    
     const isUltimate = skill.tipo === 'Ultimate';
+
+    const getPassiveEffectDisplay = () => {
+        if (skill.tipo !== 'Pasiva' || !learned) return null;
+
+        const masterIndex = maestriaLevel - 1;
+        let effectValue = skill.maestria.efectosPorNivel.valor?.[masterIndex];
+
+        if (effectValue === undefined) return null;
+        
+        let label = "Efecto Actual";
+        if (skill.nombre.includes('Mente Arcanista')) {
+            label = "Maná Máx.";
+            effectValue = `+${effectValue}`;
+        }
+        else if (skill.nombre.includes('Afinidad Elemental')) {
+             label = "Bono Mágico";
+             effectValue = `+${effectValue}%`;
+        }
+         else if (skill.escalaCon && skill.escalaCon.length > 0) {
+            const attr = skill.escalaCon[0].atributo;
+            label = `Bono ${attr.charAt(0).toUpperCase() + attr.slice(1)}`;
+            effectValue = `+${effectValue}`;
+        }
+
+        return { label, value: effectValue };
+    }
+    
+    const passiveEffect = getPassiveEffectDisplay();
+
 
     return (
         <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''}`}>
@@ -66,9 +94,11 @@ const SkillCardComponent = ({
             <CardContent className="text-sm flex-grow space-y-3">
                 <p className="text-muted-foreground">{skill.descripcion}</p>
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                        <span className="font-bold text-primary">Poder Actual</span>
-                        <span className="font-mono text-lg">{powerMin} - {powerMax}</span>
+                     <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                        <span className="font-bold text-primary">{passiveEffect ? passiveEffect.label : "Poder Actual"}</span>
+                        <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                            {passiveEffect ? passiveEffect.value : power}
+                        </span>
                     </div>
                      <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                         <span className="font-bold text-primary">Coste / Cooldown</span>
