@@ -1,142 +1,24 @@
 /**
  * @fileOverview Habilidades del Mago para los niveles 1 a 10.
- * RE-FORJADO: Implementa la arquitectura de "Habilidades de Esencia".
- * 'Quemadura' es ahora una pasiva que define el poder del DoT.
- * Se crea la nueva habilidad 'Ignición' como un AoE que aplica Quemadura.
+ * RE-FORJADO: Implementa la arquitectura de "Habilidades de Esencia"
+ * en una estructura de progresión en niveles impares.
  */
 
 import type { Habilidad } from '@/lib/types';
 
-// --- Habilidades de Nivel de Job 1 ---
+// --- Nivel 1 ---
 export const BOLA_DE_FUEGO: Habilidad = {
     id: 'skill-mage-fireball',
     nombre: 'Bola de Fuego',
-    descripcion: 'Lanza una esfera de fuego que inflige daño y puede causar Quemadura.',
+    descripcion: 'Lanza una esfera de fuego que inflige daño y tiene un 30% de probabilidad de aplicar Quemadura.',
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 1,
-    costeMana: 7,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 1.6 }],
-    efectoSecundario: {
-        tipo: 'DoT',
-        efectoId: 'quemadura',
-        probabilidad: 0.3,
-        duracion: 3,
-    },
-    maestria: {
-        costeMejora: [1, 2, 2, 3, 4],
-        efectosPorNivel: { valor: [40, 50, 60, 75, 90, 110] },
-    },
-};
-
-export const MENTE_ARCANISTA: Habilidad = {
-    id: 'skill-mage-arcanist-mind',
-    nombre: 'Mente Arcanista',
-    descripcion: 'Aumenta permanentemente el Maná máximo.',
-    tipo: 'Pasiva',
-    objetivo: 'Propio',
-    clase: 'mage',
-    nivelRequerido: 1,
-    escalaCon: [{ atributo: 'manaMax', modificador: 1 }],
-    maestria: {
-        costeMejora: [1, 1, 2, 2, 3],
-        efectosPorNivel: { valor: [10, 20, 30, 45, 60, 80] },
-    },
-};
-
-// --- Habilidades de Nivel de Job 3 ---
-export const FLECHA_DE_HIELO: Habilidad = {
-    id: 'skill-mage-ice-arrow',
-    nombre: 'Flecha de Hielo',
-    descripcion: 'Dispara un proyectil de hielo que inflige daño y ralentiza ligeramente al enemigo.',
-    tipo: 'Daño Mágico',
-    objetivo: 'Enemigo',
-    clase: 'mage',
-    nivelRequerido: 3,
-    costeMana: 9,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 1.3 }],
-    efectoSecundario: {
-        tipo: 'Debuff',
-        efectoId: 'ralentizar',
-        probabilidad: 0.5,
-        duracion: 2,
-        stat: 'velocidadAtaque',
-        valorFijo: '-10%',
-    },
-    maestria: {
-        costeMejora: [1, 2, 2, 3, 4],
-        efectosPorNivel: { valor: [30, 40, 50, 60, 70, 85] },
-    },
-};
-
-export const PIEL_DE_PIEDRA: Habilidad = {
-    id: 'skill-mage-stone-skin',
-    nombre: 'Piel de Piedra',
-    descripcion: 'Aumenta permanentemente la Defensa Física base.',
-    tipo: 'Pasiva',
-    objetivo: 'Propio',
-    clase: 'mage',
-    nivelRequerido: 3,
-    maestria: {
-        costeMejora: [1, 2, 2, 3, 3],
-        efectosPorNivel: { valor: [2, 4, 6, 8, 10, 12] },
-    },
-};
-
-
-// --- Habilidades de Nivel de Job 5 ---
-export const RAYO_DE_ESCARCHA: Habilidad = {
-    id: 'skill-mage-frostbolt',
-    nombre: 'Rayo de Escarcha',
-    descripcion: 'Un rayo de hielo que inflige daño y puede Congelar al enemigo por 1 turno.',
-    tipo: 'Daño Mágico',
-    objetivo: 'Enemigo',
-    clase: 'mage',
-    nivelRequerido: 5,
-    costeMana: 12,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 1.4 }],
-    maestria: {
-        costeMejora: [2, 2, 3, 3, 4],
-        efectosPorNivel: { valor: [35, 45, 55, 65, 80, 100] },
-    },
-};
-
-export const AFINIDAD_ELEMENTAL: Habilidad = {
-    id: 'skill-mage-elemental-attunement',
-    nombre: 'Afinidad Elemental',
-    descripcion: 'Aumenta el daño de todos los hechizos elementales.',
-    tipo: 'Pasiva',
-    objetivo: 'Propio',
-    clase: 'mage',
-    nivelRequerido: 5,
-    maestria: {
-        costeMejora: [2, 2, 3, 4, 5],
-        efectosPorNivel: { valor: ['2%', '3%', '4%', '5%', '7%', '9%'] },
-    },
-};
-
-// --- Habilidades de Nivel de Job 7 ---
-export const IGNICION: Habilidad = {
-    id: 'skill-mage-ignition',
-    nombre: 'Ignición',
-    descripcion: 'Una explosión de llamas que daña a todos los enemigos y tiene una probabilidad de aplicar Quemadura.',
-    tipo: 'Daño Mágico',
-    objetivo: 'Todos los Enemigos',
-    clase: 'mage',
-    nivelRequerido: 7,
-    costeMana: 25,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 1.1 }],
-    efectoSecundario: {
-        tipo: 'DoT',
-        efectoId: 'quemadura',
-        probabilidad: 0.2,
-        duracion: 3,
-    },
-    maestria: {
-        costeMejora: [2, 3, 3, 4, 4],
-        efectosPorNivel: { valor: [30, 40, 50, 60, 75, 90] },
-    },
+    costeMana: 10,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.2 }],
+    efectoSecundario: { tipo: 'DoT', efectoId: 'quemadura', probabilidad: 0.3, duracion: 3 },
+    maestria: { costeMejora: [1, 2, 2, 3, 4], efectosPorNivel: { valor: [40, 50, 60, 75, 90, 110] } },
 };
 
 export const QUEMADURA: Habilidad = {
@@ -146,79 +28,151 @@ export const QUEMADURA: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'mage',
-    nivelRequerido: 7,
-    maestria: {
-        costeMejora: [2, 3, 3, 4, 4],
-        efectosPorNivel: { valor: [10, 15, 20, 25, 30, 40] },
-    },
+    nivelRequerido: 1,
+    maestria: { costeMejora: [2, 3, 3, 4, 4], efectosPorNivel: { valor: [10, 15, 20, 25, 30, 40] } },
 };
 
-// --- Habilidades de Nivel de Job 9 ---
-export const GLIFO_PARALIZANTE: Habilidad = {
-    id: 'skill-mage-paralyzing-glyph',
-    nombre: 'Glifo Paralizante',
-    descripcion: 'Inscribe un glifo en el suelo. El próximo enemigo que ataque cuerpo a cuerpo tiene una probabilidad de ser aturdido.',
-    tipo: 'Buff',
+// --- Nivel 3 ---
+export const RAYO_DE_ESCARCHA: Habilidad = {
+    id: 'skill-mage-frostbolt',
+    nombre: 'Rayo de Escarcha',
+    descripcion: 'Un rayo de hielo que inflige daño y tiene un 30% de probabilidad de aplicar Congelación Profunda.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Enemigo',
+    clase: 'mage',
+    nivelRequerido: 3,
+    costeMana: 12,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.1 }],
+    efectoSecundario: { tipo: 'DoT', efectoId: 'congelacionProfunda', probabilidad: 0.3, duracion: 3 },
+    maestria: { costeMejora: [1, 2, 2, 3, 4], efectosPorNivel: { valor: [35, 45, 55, 65, 80, 100] } },
+};
+
+export const CONGELACION_PROFUNDA: Habilidad = {
+    id: 'skill-mage-deep-freeze-essence',
+    nombre: 'Congelación Profunda (Esencia)',
+    descripcion: 'El estudio del frío absoluto. Aumenta el daño por turno de tus efectos de Congelación Profunda.',
+    tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'mage',
-    nivelRequerido: 9,
-    costeMana: 18,
-    maestria: {
-        costeMejora: [2, 3, 4, 4, 5],
-        efectosPorNivel: { valor: ['25% prob.', '30% prob.', '35% prob.', '40% prob.', '50% prob.'] },
-    },
+    nivelRequerido: 3,
+    maestria: { costeMejora: [2, 3, 3, 4, 4], efectosPorNivel: { valor: [8, 12, 16, 20, 25, 35] } },
 };
 
-export const CONCENTRACION_ARCANA: Habilidad = {
-    id: 'skill-mage-arcane-concentration',
-    nombre: 'Concentración Arcana',
-    descripcion: 'Aumenta pasivamente la probabilidad de no ser interrumpido al lanzar hechizos.',
+// --- Nivel 5 ---
+export const DESCARGA_ELECTRICA: Habilidad = {
+    id: 'skill-mage-shock',
+    nombre: 'Descarga Eléctrica',
+    descripcion: 'Un chispazo de energía que daña a un enemigo y puede aplicar Electrocución.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Enemigo',
+    clase: 'mage',
+    nivelRequerido: 5,
+    costeMana: 15,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.3 }],
+    efectoSecundario: { tipo: 'DoT', efectoId: 'electrocucion', probabilidad: 0.25, duracion: 3 },
+    maestria: { costeMejora: [2, 2, 3, 3, 4], efectosPorNivel: { valor: [50, 65, 80, 95, 115, 140] } },
+};
+
+export const ELECTROCUION: Habilidad = {
+    id: 'skill-mage-electrocution-essence',
+    nombre: 'Electrocución (Esencia)',
+    descripcion: 'Domina la tormenta interior. Aumenta el daño por turno de tus efectos de Electrocución.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'mage',
+    nivelRequerido: 5,
+    maestria: { costeMejora: [2, 3, 3, 4, 4], efectosPorNivel: { valor: [12, 18, 24, 30, 38, 50] } },
+};
+
+// --- Nivel 7 ---
+export const CORTE_DE_VIENTO: Habilidad = {
+    id: 'skill-mage-wind-slash',
+    nombre: 'Corte de Viento',
+    descripcion: 'Una hoja de viento afilada que inflige daño y puede causar Cuchillas de Viento.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Enemigo',
+    clase: 'mage',
+    nivelRequerido: 7,
+    costeMana: 18,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.0 }, { atributo: 'agilidad', modificador: 0.4 }],
+    efectoSecundario: { tipo: 'DoT', efectoId: 'cuchillaViento', probabilidad: 0.35, duracion: 2 },
+    maestria: { costeMejora: [2, 3, 3, 4, 5], efectosPorNivel: { valor: [45, 58, 72, 88, 105, 125] } },
+};
+
+export const CUCHILLA_DE_VIENTO: Habilidad = {
+    id: 'skill-mage-wind-blade-essence',
+    nombre: 'Cuchilla de Viento (Esencia)',
+    descripcion: 'El arte de afilar el aire. Aumenta el daño por turno de tus efectos de Cuchilla de Viento.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'mage',
+    nivelRequerido: 7,
+    maestria: { costeMejora: [2, 3, 4, 4, 5], efectosPorNivel: { valor: [15, 20, 26, 33, 42, 55] } },
+};
+
+// --- Nivel 9 ---
+export const PULSO_ARCANO: Habilidad = {
+    id: 'skill-mage-arcane-pulse',
+    nombre: 'Pulso Arcano',
+    descripcion: 'Una onda de energía pura que daña al enemigo y puede aplicar Corrupción Arcana.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Enemigo',
+    clase: 'mage',
+    nivelRequerido: 9,
+    costeMana: 22,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.6 }],
+    efectoSecundario: { tipo: 'DoT', efectoId: 'corrupcionArcana', probabilidad: 0.2, duracion: 3 },
+    maestria: { costeMejora: [3, 3, 4, 5, 6], efectosPorNivel: { valor: [70, 85, 100, 120, 145, 170] } },
+};
+
+export const CORRUPCION_ARCANA: Habilidad = {
+    id: 'skill-mage-arcane-corruption-essence',
+    nombre: 'Corrupción Arcana (Esencia)',
+    descripcion: 'Estudia la entropía del maná. Aumenta el daño por turno de tus efectos de Corrupción Arcana.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 9,
-    maestria: {
-        costeMejora: [2, 2, 3, 3, 4],
-        efectosPorNivel: { valor: ['10%', '15%', '20%', '25%', '30%', '40%'] },
-    },
+    maestria: { costeMejora: [3, 4, 4, 5, 5], efectosPorNivel: { valor: [20, 26, 33, 41, 50, 65] } },
 };
 
-// --- Habilidades de Nivel de Job 10 (Ultimate) ---
-export const LLUVIA_DE_METEOROS: Habilidad = {
-    id: 'skill-mage-meteor-swarm',
-    nombre: 'Lluvia de Meteoros',
-    descripcion: 'Invoca una lluvia de rocas ígneas que golpea a todos los enemigos.',
+// --- Nivel 10 (Ultimate) ---
+export const TORMENTA_ELEMENTAL: Habilidad = {
+    id: 'skill-mage-elemental-storm',
+    nombre: 'Tormenta Elemental',
+    descripcion: 'Un cataclismo que golpea a todos los enemigos con daño y tiene una probabilidad de aplicar Quemadura, Congelación Profunda y Electrocución.',
     tipo: 'Ultimate',
     objetivo: 'Todos los Enemigos',
     clase: 'mage',
     nivelRequerido: 10,
-    reutilizacionEnTurnos: 6,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 2.5 }],
+    reutilizacionEnTurnos: 8,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 2.8 }],
     maestria: {
-        costeMejora: [3, 4, 5, 6, 7],
-        efectosPorNivel: { valor: [150, 180, 215, 255, 300, 350] },
+        costeMejora: [4, 5, 6, 7, 8],
+        efectosPorNivel: { valor: [180, 220, 260, 300, 350, 400] },
     },
 };
 
-export const ESCUDO_DE_MANA: Habilidad = {
-    id: 'skill-mage-mana-shield',
-    nombre: 'Escudo de Maná',
-    descripcion: 'Un porcentaje del daño recibido se absorbe del Maná en lugar del HP.',
+export const AFINIDAD_ELEMENTAL: Habilidad = {
+    id: 'skill-mage-elemental-attunement',
+    nombre: 'Afinidad Elemental',
+    descripcion: 'Aumenta permanentemente el daño de todos tus hechizos elementales.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 10,
     maestria: {
         costeMejora: [2, 3, 4, 4, 5],
-        efectosPorNivel: { valor: ['10%', '12%', '14%', '16%', '18%', '20%'] },
+        efectosPorNivel: { valor: ['2%', '3%', '4%', '5%', '7%', '9%'] },
     },
 };
 
+
 export const MAGE_SKILLS_1_10: Habilidad[] = [
-    BOLA_DE_FUEGO, MENTE_ARCANISTA,
-    FLECHA_DE_HIELO, PIEL_DE_PIEDRA,
-    RAYO_DE_ESCARCHA, AFINIDAD_ELEMENTAL,
-    IGNICION, QUEMADURA,
-    GLIFO_PARALIZANTE, CONCENTRACION_ARCANA,
-    LLUVIA_DE_METEOROS, ESCUDO_DE_MANA,
+    BOLA_DE_FUEGO, QUEMADURA,
+    RAYO_DE_ESCARCHA, CONGELACION_PROFUNDA,
+    DESCARGA_ELECTRICA, ELECTROCUION,
+    CORTE_DE_VIENTO, CUCHILLA_DE_VIENTO,
+    PULSO_ARCANO, CORRUPCION_ARCANA,
+    TORMENTA_ELEMENTAL, AFINIDAD_ELEMENTAL,
 ];
