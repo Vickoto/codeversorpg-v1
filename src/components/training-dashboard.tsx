@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v63.0 - El Espejo Reparado).
- * Se han purgado los iconos corruptos que impedían la renderización de las barras de recursos.
- * Ahora se usan `Sparkles` para Maná y `Hammer` para Energía, y se muestra el valor numérico en la barra.
+ * @fileOverview El Crisol de Pruebas (v64.0 - La Ley del Turno).
+ * Se ha forjado la lógica de turnos estricta. El combate ahora fluye en un ciclo
+ * Jugador -> Enemigo, con la interfaz desactivada durante el turno del adversario.
  */
 'use client';
 
@@ -123,7 +123,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                 </Tooltip>
                                 <div className="relative w-full">
                                     <Progress value={hpPercentage} className="h-6 [&>div]:bg-red-600" />
-                                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white mix-blend-exclusion">
+                                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
                                         {personaje.statsDerivadas.hpActual} / {personaje.statsDerivadas.hpMax}
                                     </span>
                                 </div>
@@ -139,7 +139,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                     </Tooltip>
                                     <div className="relative w-full">
                                         <Progress value={manaPercentage} className="h-6 [&>div]:bg-blue-600" />
-                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white mix-blend-exclusion">
+                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
                                             {personaje.statsDerivadas.manaActual} / {personaje.statsDerivadas.manaMax}
                                         </span>
                                     </div>
@@ -160,7 +160,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                     </Tooltip>
                                     <div className="relative w-full">
                                         <Progress value={energyPercentage} className="h-6 [&>div]:bg-yellow-500" />
-                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white mix-blend-exclusion">
+                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
                                             {personaje.statsDerivadas.energiaActual} / {personaje.statsDerivadas.energiaMax}
                                         </span>
                                     </div>
@@ -474,6 +474,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const [enemy, setEnemy] = useState<Enemy | null>(null);
     const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
     const [battleLayouts, setBattleLayouts] = useState<Record<string, LayoutState>>({});
+    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
 
 
     const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
@@ -875,13 +876,38 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         notify({title: "Retirada Táctica", description: "Has abandonado el combate."});
     }
 
-    const handleSkillExecution = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
-        // Lógica de ejecución de habilidad que puede actualizar el estado del personaje y del enemigo
-    }, []);
+    const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
+        if (!isPlayerTurn) return;
+        
+        console.log(`Executing skill ${skillId} on ${targets.map(t => 'userId' in t ? t.nombre : t.name).join(', ')}`);
+        // Turno del Jugador
+        setIsPlayerTurn(false);
+        notify({ title: "Acción Ejecutada", description: "Es el turno del enemigo." });
 
-    const handleItemExecution = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
-        // Lógica de ejecución de objeto que puede actualizar el estado del personaje y del enemigo
-    }, []);
+        // Simulación del turno enemigo después de un retraso
+        setTimeout(() => {
+            console.log("Enemy's turn");
+            // Aquí iría la lógica de la IA del enemigo
+            setIsPlayerTurn(true);
+            notify({ title: "Tu Turno", description: "Elige tu próxima acción." });
+        }, 1500); // 1.5s de retraso para el turno enemigo
+
+    }, [isPlayerTurn, notify]);
+
+    const handleItemExecute = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
+        if (!isPlayerTurn) return;
+
+        console.log(`Using item ${itemId} on ${targets.map(t => 'userId' in t ? t.nombre : t.name).join(', ')}`);
+        // Lógica de uso de objeto
+        setIsPlayerTurn(false);
+        notify({ title: "Acción Ejecutada", description: "Es el turno del enemigo." });
+        
+        setTimeout(() => {
+            console.log("Enemy's turn after item use");
+            setIsPlayerTurn(true);
+            notify({ title: "Tu Turno", description: "Elige tu próxima acción." });
+        }, 1500);
+    }, [isPlayerTurn, notify]);
 
     const handleResourceChange = useCallback((type: 'mana' | 'energia', amount: number) => {
         updatePersonajeState(p => {
@@ -907,11 +933,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onOpenChange={setIsBattleArenaOpen}
                 personaje={personajeConStats}
                 enemy={enemy}
-                onSkillExecute={handleSkillExecution}
-                onItemExecute={handleItemExecution}
+                onSkillExecute={handleSkillExecute}
+                onItemExecute={handleItemExecute}
                 onFlee={handleFleeBattle}
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
+                isPlayerTurn={isPlayerTurn}
             />
 
             <div className="flex justify-between items-center">

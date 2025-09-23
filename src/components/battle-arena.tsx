@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Batalla (v21.0 - Glifos de Poder).
- * Se ha añadido estilo de texto brillante a los botones de acción flotantes
- * para asegurar su legibilidad sobre el campo de batalla.
+ * @fileOverview El Crisol de Batalla (v22.0 - La Ley del Turno).
+ * Los botones de acción ahora se desactivan si no es el turno del jugador,
+ * imponiendo la lógica de turnos estricta.
  */
 'use client';
 
@@ -29,9 +29,10 @@ type BattleArenaProps = {
     onFlee: () => void;
     layouts: Record<string, LayoutState>;
     setLayouts: (updater: (layouts: Record<string, LayoutState>) => Record<string, LayoutState>) => void;
+    isPlayerTurn: boolean;
 };
 
-const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMode, defaultPosition }: {
+const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMode, defaultPosition, disabled }: {
     id: string;
     onAction: () => void;
     children: React.ReactNode;
@@ -39,6 +40,7 @@ const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMod
     setLayout: (updater: (layouts: LayoutState) => LayoutState) => void;
     isDesignerMode: boolean;
     defaultPosition: { x: number, y: number };
+    disabled?: boolean;
 }) => {
     const currentPosition = layout.position || defaultPosition;
     
@@ -51,7 +53,7 @@ const ActionButton = ({ id, onAction, children, layout, setLayout, isDesignerMod
             animate={{ x: currentPosition.x, y: currentPosition.y }}
             className="absolute z-20"
         >
-            <Button onClick={onAction} className="shadow-lg border border-primary/50 bg-black/50 backdrop-blur-sm hover:bg-black/70 text-white">
+            <Button onClick={onAction} className="shadow-lg border border-primary/50 bg-black/50 backdrop-blur-sm hover:bg-black/70 text-white" disabled={disabled}>
                 {children}
             </Button>
         </motion.div>
@@ -67,7 +69,8 @@ export function BattleArena({
     onItemExecute,
     onFlee,
     layouts,
-    setLayouts
+    setLayouts,
+    isPlayerTurn
 }: BattleArenaProps) {
     const { notify } = useNotification();
 
@@ -155,16 +158,16 @@ export function BattleArena({
         if (controlsView === 'main') {
             return (
                 <>
-                    <ActionButton id="attack" onAction={() => handleActionSelection('skill', 'skill-novice-first-steps')} layout={layouts.attackButton || {}} setLayout={createSetLayoutUpdater('attackButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX, y: yPos}}>
+                    <ActionButton id="attack" onAction={() => handleActionSelection('skill', 'skill-novice-first-steps')} layout={layouts.attackButton || {}} setLayout={createSetLayoutUpdater('attackButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX, y: yPos}} disabled={!isPlayerTurn}>
                         <Swords /> <span className="ml-2 font-bold text-glow-primary">Ataque</span>
                     </ActionButton>
-                    <ActionButton id="skills" onAction={() => setControlsView('skills')} layout={layouts.skillsButton || {}} setLayout={createSetLayoutUpdater('skillsButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX + buttonWidth + buttonSpacing, y: yPos}}>
+                    <ActionButton id="skills" onAction={() => setControlsView('skills')} layout={layouts.skillsButton || {}} setLayout={createSetLayoutUpdater('skillsButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX + buttonWidth + buttonSpacing, y: yPos}} disabled={!isPlayerTurn}>
                         <Sparkles /> <span className="ml-2 font-bold text-glow-primary">Habilidades</span>
                     </ActionButton>
-                    <ActionButton id="items" onAction={() => setControlsView('items')} layout={layouts.itemsButton || {}} setLayout={createSetLayoutUpdater('itemsButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX + 2 * (buttonWidth + buttonSpacing), y: yPos}}>
+                    <ActionButton id="items" onAction={() => setControlsView('items')} layout={layouts.itemsButton || {}} setLayout={createSetLayoutUpdater('itemsButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX + 2 * (buttonWidth + buttonSpacing), y: yPos}} disabled={!isPlayerTurn}>
                         <Package /> <span className="ml-2 font-bold text-glow-primary">Objetos</span>
                     </ActionButton>
-                    <ActionButton id="flee" onAction={onFlee} layout={layouts.fleeButton || {}} setLayout={createSetLayoutUpdater('fleeButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX + 3 * (buttonWidth + buttonSpacing), y: yPos}}>
+                    <ActionButton id="flee" onAction={onFlee} layout={layouts.fleeButton || {}} setLayout={createSetLayoutUpdater('fleeButton')} isDesignerMode={isDesignerMode} defaultPosition={{x: startX + 3 * (buttonWidth + buttonSpacing), y: yPos}} disabled={!isPlayerTurn}>
                         <DoorOpen /> <span className="ml-2 font-bold text-glow-primary">Huir</span>
                     </ActionButton>
                 </>

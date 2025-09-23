@@ -8,7 +8,7 @@ Arquitecto, este es nuestro plano maestro. Contiene la secuencia de construcció
 
 *Aquí forjamos las reglas invisibles que gobiernan el flujo del combate. Es la base matemática y estructural.*
 
-1.  **Lógica de Turnos Estricta (#1):** Implementar el ciclo fundamental `jugador -> enemigo -> jugador`.
+1.  **Lógica de Turnos Estricta (#1):** Implementar el ciclo fundamental `jugador -> enemigo -> jugador`. [COMPLETADO]
 2.  **Determinación de Turno por Agilidad (#12):** Al inicio del combate, el personaje con mayor Agilidad ataca primero.
 3.  **IA del Enemigo Básica (#11):** Dotar al enemigo con un set de habilidades y una lógica simple para decidir cuál usar.
 4.  **El Dado del Destino (Daño, Fallo, Crítico) (#4, #5, #6):** Implementar la tirada para cada ataque, determinando si es un golpe normal, un fallo, o un crítico, y calcular el daño resultante.

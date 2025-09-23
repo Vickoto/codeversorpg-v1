@@ -4,4 +4,9 @@ Arquitecto, este pergamino sagrado registrará cada una de las fases que complet
 
 ---
 
-*(Aún no se han completado hitos en el Papiro de Batalla Definitivo. El santuario aguarda la primera victoria.)*
+### **FASE I: EL NÚCLEO LÓGICO (La Máquina de Batalla)**
+
+1.  **Lógica de Turnos Estricta (#1):** Implementado el ciclo fundamental `jugador -> enemigo -> jugador`. La interfaz ahora se desactiva durante el turno del adversario para imponer el orden.
+
+---
+*(El santuario aguarda la próxima victoria.)*
