@@ -1,6 +1,6 @@
 /**
  * @fileOverview Plano del Alma del Guardabosques.
- * Define la esencia de un Guardabosques de prueba a nivel 50 para poseer al Maniquí.
+ * Define la esencia de un Guardabosques de prueba (Nivel 100, Job Lv. 50) para poseer al Maniquí.
  * AHORA CON LA NUEVA LEY DE PROGRESIÓN POR HITOS.
  */
 import type { Personaje } from '@/lib/types';
@@ -16,8 +16,8 @@ const PUNTOS_JOB_CLASE_AVANZADA_LVL_50 = (35 * 2) + (5 * 5) + (5 * 10); // 70 + 
 
 export const RANGER_SOUL: Partial<Personaje> = {
     clase: 'Guardabosques',
-    nivel: 50,
-    puntosDisponibles: 49,
+    nivel: 100,
+    puntosDisponibles: 99,
     job: {
         jobId: 'ranger',
         nombreJob: 'Guardabosques',
