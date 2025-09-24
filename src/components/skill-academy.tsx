@@ -54,7 +54,7 @@ const SkillCardComponent = ({
         const essenceSkillId = essenceSkillIdMap[effectId];
 
         return calculateDotHocPower(personaje, skill);
-    }, [personaje, skill, learned]);
+    }, [personaje, skill]);
 
     const power = useMemo(() => {
         if (skill.tipo === 'Pasiva') return null;
