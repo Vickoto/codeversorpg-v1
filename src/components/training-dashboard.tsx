@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v88.0 - La Ley del Pináculo Único).
- * Implementa la restricción de que solo una pasiva de tipo Ultimate puede estar activa,
+ * @fileOverview El Crisol de Pruebas (v89.0 - La Ley del Pináculo Único Aplicada).
+ * Se implementa correctamente la lógica que restringe el uso a una sola pasiva Ultimate,
  * desequipando la anterior al aprender una nueva.
  */
 'use client';
@@ -576,7 +576,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleLearnSkill = useCallback((skill: Habilidad, level: string | number) => {
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
-            
+            const skillDef = ALL_SKILLS_MAP[skill.id];
+            if (!skillDef) return p_copy;
+
             // Lógica de coste de "Segunda Oportunidad"
             const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
             const tierSkills = classChoices[level as number] || [];
@@ -585,11 +587,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             
             let cost = 0;
             if (hasLearnedFromTier) {
-                if (skill.tipo === 'Ultimate' || skill.esUltimate) {
-                    if ((levelNum === 5 && p_copy.clase === 'Novato')) cost = 5;
+                if (skillDef.esUltimate) {
+                    if (levelNum === 5 && p_copy.clase === 'Novato') cost = 5;
                     else if (levelNum === 10) cost = 10;
                     else if (levelNum === 20) cost = 20;
-                    else cost = 1;
+                    else cost = 1; // Fallback, aunque no debería ocurrir
                 } else {
                     cost = 1;
                 }
@@ -602,10 +604,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             p_copy.job.puntosJob -= cost;
 
             // Ley del Pináculo Único: lógica para pasivas ultimate
-            if (skill.tipo === 'Pasiva' && skill.esUltimate) {
+            if (skillDef.tipo === 'Pasiva' && skillDef.esUltimate) {
                 const currentUltimatePassive = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => {
-                    const skillDef = ALL_SKILLS_MAP[h.habilidadId];
-                    return skillDef && skillDef.esUltimate;
+                    const existingSkillDef = ALL_SKILLS_MAP[h.habilidadId];
+                    return existingSkillDef && existingSkillDef.esUltimate;
                 });
 
                 if (currentUltimatePassive) {
@@ -614,11 +616,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         (h: HabilidadAprendida) => h.habilidadId !== currentUltimatePassive.habilidadId
                     );
                      if (oldSkillDef) {
-                        notify({ title: "Pasiva Ultimate Reemplazada", description: `Se ha desequipado '${oldSkillDef.nombre}' para equipar '${skill.nombre}'.` });
+                        notify({ title: "Pasiva Ultimate Reemplazada", description: `Se ha desequipado '${oldSkillDef.nombre}' para equipar '${skillDef.nombre}'.` });
                     }
                 }
                 p_copy.habilidadesPasivasEquipadas.push({ habilidadId: skill.id, nivelMaestria: 1 });
-            } else if (skill.tipo === 'Pasiva') {
+            } else if (skillDef.tipo === 'Pasiva') {
                  p_copy.habilidadesPasivasEquipadas.push({ habilidadId: skill.id, nivelMaestria: 1 });
             }
             
