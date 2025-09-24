@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v79.0 - Reversión de Notificaciones).
- * Se revierte la lógica de notificación de mejora de habilidad a su estado anterior
- * para eliminar el error del "eco".
+ * @fileOverview El Crisol de Pruebas (v81.0 - La Barrera Manifiesta).
+ * Se implementa la visualización del Escudo en el "Espejo del Alma",
+ * y se mejora la claridad de todas las barras de recursos.
  */
 'use client';
 
@@ -127,9 +127,11 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
     const isPhysicalClass = ['Guerrero', 'Guardabosques', 'Asesino'].includes(personaje.clase);
     
     const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
-    const manaPercentage = (personaje.statsDerivadas.manaMax > 0) ? (personaje.statsDerivadas.manaActual / personaje.statsDerivadas.manaMax) * 100 : 0;
-    const energyPercentage = (personaje.statsDerivadas.energiaMax > 0) ? (personaje.statsDerivadas.energiaActual / personaje.statsDerivadas.energiaMax) * 100 : 0;
-
+    const manaPercentage = (personaje.statsDerivadas.manaMax > 0) ? (personaje.statsDerivadas.manaMax / personaje.statsDerivadas.manaMax) * 100 : 0;
+    const energyPercentage = (personaje.statsDerivadas.energiaMax > 0) ? (personaje.statsDerivadas.energiaMax / personaje.statsDerivadas.energiaMax) * 100 : 0;
+    const shieldPercentage = (personaje.statsDerivadas.hpMax > 0 && personaje.statsDerivadas.escudo > 0) 
+        ? (personaje.statsDerivadas.escudo / personaje.statsDerivadas.hpMax) * 100 
+        : 0;
 
     return (
         <Card className='bg-secondary/30 h-full flex flex-col'>
@@ -148,8 +150,12 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                 </Tooltip>
                                 <div className="relative w-full">
                                     <Progress value={hpPercentage} className="h-6 [&>div]:bg-red-600" />
+                                    {personaje.statsDerivadas.escudo > 0 && (
+                                        <Progress value={shieldPercentage} className="h-6 absolute inset-0 [&>div]:bg-slate-300 opacity-70" />
+                                    )}
                                     <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
                                         {personaje.statsDerivadas.hpActual} / {personaje.statsDerivadas.hpMax}
+                                        {personaje.statsDerivadas.escudo > 0 && ` (+${personaje.statsDerivadas.escudo})`}
                                     </span>
                                 </div>
                             </div>
@@ -165,12 +171,8 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                     <div className="relative w-full">
                                         <Progress value={manaPercentage} className="h-6 [&>div]:bg-blue-600" />
                                         <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                            {personaje.statsDerivadas.manaActual} / {personaje.statsDerivadas.manaMax}
+                                            {personaje.statsDerivadas.manaMax} / {personaje.statsDerivadas.manaMax}
                                         </span>
-                                    </div>
-                                    <div className="flex gap-1">
-                                        <Button size="icon" variant="outline" className="size-6" onClick={() => onResourceChange('mana', -10)}><Minus className="size-4" /></Button>
-                                        <Button size="icon" variant="outline" className="size-6" onClick={() => onResourceChange('mana', 10)}><Plus className="size-4" /></Button>
                                     </div>
                                 </div>
                             )}
@@ -186,12 +188,8 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                     <div className="relative w-full">
                                         <Progress value={energyPercentage} className="h-6 [&>div]:bg-yellow-500" />
                                         <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                            {personaje.statsDerivadas.energiaActual} / {personaje.statsDerivadas.energiaMax}
+                                            {personaje.statsDerivadas.energiaMax} / {personaje.statsDerivadas.energiaMax}
                                         </span>
-                                    </div>
-                                     <div className="flex gap-1">
-                                        <Button size="icon" variant="outline" className="size-6" onClick={() => onResourceChange('energia', -10)}><Minus className="size-4" /></Button>
-                                        <Button size="icon" variant="outline" className="size-6" onClick={() => onResourceChange('energia', 10)}><Plus className="size-4" /></Button>
                                     </div>
                                 </div>
                             )}
