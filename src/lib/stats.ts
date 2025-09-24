@@ -26,6 +26,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     };
 
     const newStatsDerivadas = { ...(newPersonaje.statsDerivadas || {}),
+        escudo: 0,
         bonoDañoFisicoPorcentual: 0,
         bonoDañoMagicoPorcentual: 0,
         bonoCuracionPorcentual: 0,
@@ -85,7 +86,10 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
             if (typeof skillValueNum !== 'number' || isNaN(skillValueNum)) return;
             
-            if (skillDef.nombre.includes('Afinidad Elemental')) newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
+            if (skillDef.id === 'skill-mage-ice-barrier') {
+                newStatsDerivadas.escudo += skillValueNum;
+            }
+            else if (skillDef.nombre.includes('Afinidad Elemental')) newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
             else if (skillDef.nombre.includes('Voluntad Divina')) newStatsDerivadas.bonoCuracionPorcentual += skillValueNum;
             else if (skillDef.nombre.includes('Mente Arcanista')) newStatsDerivadas.aumentoManaPorcentual += skillValueNum;
             

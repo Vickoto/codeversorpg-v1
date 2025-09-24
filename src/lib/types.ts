@@ -183,6 +183,7 @@ export type Personaje = {
   statsDerivadas: {
     hpActual: number;
     hpMax: number;
+    escudo: number;
     ppActual: number; // Puntos de Poder (genérico, podría eliminarse)
     ppMax: number;
     energiaActual: number;
