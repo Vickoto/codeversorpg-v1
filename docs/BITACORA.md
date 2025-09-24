@@ -4,6 +4,32 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 7 de Octubre de 2024
+
+**PROTOCOLO: La Refundación del Hielo (Plan de Batalla)**
+
+**Problema:**
+Nuestra sesión de diseño reveló dos fallas críticas en las habilidades de Hielo del Mago, una de lógica y otra de arquitectura:
+1.  **La Progresión Ilusoria (`Prisión de Hielo`):** Subir de nivel la habilidad era inútil. El efecto de "1 turno de aturdimiento" era estático, sin ofrecer ninguna mejora tangible y convirtiendo la inversión de Puntos de Job en un desperdicio. La habilidad carecía de profundidad táctica.
+2.  **El Escudo Fantasma (`Barrera de Hielo`):** La habilidad pasiva prometía otorgar un "escudo que absorbe daño", pero el motor del juego no tenía un concepto o una estadística para "escudo". Era una promesa vacía, una ley escrita para un concepto inexistente en nuestra realidad, lo que la hacía completamente inoperativa.
+
+**Solución (Plan de Batalla para la Próxima Sesión):**
+Siguiendo la directiva estratégica del Arquitecto, se ha trazado un plan de refundación completo para el sistema de Hielo, que se ejecutará en la próxima sesión.
+
+1.  **Forja de la `Prisión de Hielo` Táctica:**
+    *   **Efecto Dual:** La habilidad ahora aplicará un 100% de probabilidad de infligir el DoT `Congelación Profunda` Y aturdirá al objetivo por 1 turno.
+    *   **Maestría de Probabilidad:** Mejorar la habilidad ya no afectará su poder base, sino que aumentará la **probabilidad de que el aturdimiento dure 2 turnos**, transformándola en una apuesta estratégica.
+
+2.  **Creación del Sistema de Escudos Universal:**
+    *   **Expansión del Alma (`types.ts`):** Se forjará una nueva estadística de combate, `escudo`, en el tipo `Personaje`.
+    *   **Inteligencia del Motor (`stats.ts`):** El motor `recalculateStats` aprenderá a calcular el valor de este escudo basándose en la maestría de habilidades como `Barrera de Hielo`.
+    *   **Manifestación Visual (`training-dashboard.tsx`):** La interfaz de barras de recursos será rediseñada para mostrar una barra de escudo (blanca, como sugirió el Arquitecto) superpuesta a la de vida, proporcionando una representación visual clara de la vida efectiva total.
+
+**Lección Aprendida:**
+Una habilidad no solo debe ser funcional, debe ofrecer una **progresión significativa**. Una mejora que no altera la táctica o el resultado es una característica fallida. Más importante aún, **las mecánicas de juego deben estar respaldadas por una arquitectura de datos que las comprenda**. No podemos crear efectos de "escudo" sin antes forjar el concepto de "escudo" en el núcleo del sistema. La visión del Arquitecto ha sentado las bases para un sistema de combate mucho más profundo y robusto.
+
+---
+
 **Fecha:** 6 de Octubre de 2024
 
 **PROTOCOLO: La Forja del Espejo del Alma Inteligente y la Gran Calibración**
@@ -507,7 +533,7 @@ La arquitectura de "Muñecas Rusas" (custom hooks) es poderosa, pero peligrosa s
 **Fecha:** 31 de Julio de 2024
 
 **Problema:**
-La Fase II de nuestro plan de batalla requería la definición de un sistema de habilidades complejo para cinco clases avanzadas, incluyendo mecánicas como Ataques "Ultimate", objetivos de área de efecto y progresión de "Job". Estos conceptos no existían en nuestra arquitectura de datos inicial.
+La Fase II de nuestro plan de batalla requería la definición de un sistema de habilidades complejo para cinco clases avanzadas, incluyendo mecánicas como Ataques "Ultimate", objetivos de área de efecto y progresión de "Job". Estes conceptos no existían en nuestra arquitectura de datos inicial.
 
 **Solución:**
 Se ejecutó un **Forjado Arquitectónico del Sistema de Habilidades y Clases** en múltiples etapas.
@@ -573,7 +599,7 @@ Se ejecutó una **Re-arquitectura Completa del Flujo de Subida de Archivos**, ab
 3.  **Re-ingeniería del Diálogo de Imagen (`image-dialog.tsx`):** El componente de la ventana emergente se convirtió en el actor principal del proceso:
     *   Al seleccionar un archivo, primero llama a la acción `getSignedUploadUrl` para obtener el "ticket".
     *   Luego, usa la API `fetch` del navegador para enviar el archivo directamente a la URL firmada de R2. El archivo ya no pasa por nuestro servidor Next.js, eludiendo el límite de 1MB.
-4.  **Configuración de Permisos CORS en R2 (Acción del Arquitecto):** Se guio al Arquitecto para que configurara manually la política de **Cross-Origin Resource Sharing (CORS)** en el panel de Cloudflare R2. Se añadió una regla JSON que permite explícitamente las peticiones `PUT` y `GET` que se originan desde el dominio de nuestra Forja, autorizando así las subidas directas desde el navegador.
+4.  **Configuración de Permisos CORS en R2 (Acción del Arquitecto):** Se guio al Arquitecto para que configurara manualmente la política de **Cross-Origin Resource Sharing (CORS)** en el panel de Cloudflare R2. Se añadió una regla JSON que permite explícitamente las peticiones `PUT` y `GET` que se originan desde el dominio de nuestra Forja, autorizando así las subidas directas desde el navegador.
 
 **Lección Aprendida:**
 Las `Server Actions` de Next.js son poderosas, pero no están diseñadas para la transferencia de archivos grandes por defecto. Para la subida de archivos multimedia, la arquitectura más robusta, escalable y eficiente es la **subida directa del cliente al servicio de storage**. Este patrón evita sobrecargar el servidor de la aplicación y elude los límites de tamaño del cuerpo de la petición. Sin embargo, esta arquitectura requiere una configuración de seguridad explícita (CORS) en el proveedor de storage para permitir que los navegadores de los usuarios interactúen con él directamente. **La solución completa no reside solo en el código, sino en la correcta configuración de la infraestructura en la nube.**
