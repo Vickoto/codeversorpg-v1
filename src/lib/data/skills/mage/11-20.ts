@@ -2,7 +2,8 @@
  * @fileOverview Habilidades del Mago para los niveles 11 a 20.
  * RE-FORJADO: Se han purgado las propiedades `escalaCon` de las pasivas y se ha
  * alineado `Tormenta Eléctrica` con la "Ley de la Esencia Manifiesta".
- * AHORA: Se corrige Presencia Gélida para que aplique un debuff permanente.
+ * AHORA: Se implementa la lógica de probabilidad en Prisión de Hielo y se
+ * corrige Presencia Gélida para que su efecto sea permanente durante el combate.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -57,7 +58,7 @@ export const CONDUCTIVIDAD: Habilidad = {
 export const PRESENCIA_GELIDA: Habilidad = {
     id: 'skill-mage-chilling-presence',
     nombre: 'Presencia Gélida',
-    descripcion: 'Pasivamente, los enemigos que te atacan cuerpo a cuerpo tienen una probabilidad de ver reducida su Agilidad hasta el final del combate.',
+    descripcion: 'Pasivamente, los enemigos que te atacan cuerpo a cuerpo tienen una probabilidad del 35% de ver reducida su Agilidad en 15% hasta el final del combate.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'mage',
@@ -65,9 +66,9 @@ export const PRESENCIA_GELIDA: Habilidad = {
     efectosSecundarios: [{
         tipo: 'Debuff',
         efectoId: 'ralentizar', // Un ID genérico para la reducción de Agilidad
-        probabilidad: 0.35, // El valor máximo de la maestría
+        probabilidad: 0.35,
         duracion: -1, // Dura hasta el final del combate
-        valorFijo: -15,
+        valorFijo: -15, // Porcentaje de reducción
     }],
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],
