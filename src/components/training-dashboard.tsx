@@ -698,7 +698,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
             let totalRefund = 0;
              if (wasSecondChoice) {
-                const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : levelNum;
+                const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
                 if ((levelNum === 5 && p_copy.clase === 'Novato')) {
                     totalRefund += 5;
                 } else if (levelNum === 10) {
