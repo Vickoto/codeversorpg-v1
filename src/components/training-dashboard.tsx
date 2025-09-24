@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v86.0 - La Etiqueta de Sinergia).
- * Se ha añadido una etiqueta visual en las tarjetas de habilidad para indicar
- * explícitamente cuáles interactúan con la pasiva `Escarcha Penetrante`.
+ * @fileOverview El Crisol de Pruebas (v87.0 - La Etiqueta de Sinergia Visible).
+ * Se ha añadido un icono visual y un tooltip para marcar explícitamente las
+ * habilidades que sinergizan con 'Escarcha Penetrante'.
  */
 'use client';
 
@@ -688,7 +688,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             if (!skillDef) return p_copy;
             
             const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-            const tierSkills = classChoices[choiceLevel as number] || [];
+            const tierSkills = classChoices[level as number] || [];
             const learnedInTier = tierSkills.filter(skill => p_copy.habilidadesAprendidas.some(h => h.habilidadId === skill.id));
             const wasSecondChoice = learnedInTier.length > 1;
 
@@ -974,4 +974,3 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
-
