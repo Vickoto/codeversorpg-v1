@@ -1,9 +1,7 @@
 /**
  * @fileOverview Habilidades del Mago para los niveles 11 a 20.
- * RE-FORJADO: Se han purgado las propiedades `escalaCon` de las pasivas y se ha
- * alineado `Tormenta Eléctrica` con la "Ley de la Esencia Manifiesta".
- * AHORA: Se implementa la lógica de probabilidad en Prisión de Hielo y se
- * corrige Presencia Gélida para que su efecto sea permanente durante el combate.
+ * RE-FORJADO: Se ha corregido la lógica de 'Prisión de Hielo' para implementar
+ * correctamente la probabilidad de aturdimiento extendido y se ha actualizado su descripción.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -145,7 +143,7 @@ export const ENFOQUE_CRITICO: Habilidad = {
 export const PRISION_DE_HIELO: Habilidad = {
     id: 'skill-mage-ice-prison',
     nombre: 'Prisión de Hielo',
-    descripcion: 'Encierra a un enemigo, aturdiéndolo 1 turno y aplicando Congelación Profunda. Cada nivel aumenta la probabilidad de que el aturdimiento dure 2 turnos.',
+    descripcion: 'Encierra a un enemigo, aturdiéndolo por 1 turno y aplicando Congelación Profunda. Cada nivel de maestría aumenta la probabilidad de extender el aturdimiento a 2 turnos.',
     tipo: 'Debuff',
     objetivo: 'Enemigo',
     clase: 'mage',

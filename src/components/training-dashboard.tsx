@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v82.0 - El Escudo Manifiesto y Lleno).
- * Se ha llenado la barra de vida para una mejor visualización estética, como
- * solicitó el Arquitecto.
+ * @fileOverview El Crisol de Pruebas (v83.0 - La Prisión Táctica).
+ * Se ha imbuido la tarjeta de habilidad con la inteligencia para mostrar
+ * la probabilidad de aturdimiento extendido en lugar de un "poder" inexistente.
  */
 'use client';
 
@@ -582,12 +582,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             
             let cost = 0;
             if (hasLearnedFromTier) {
-                if ((levelNum === 5 && p_copy.clase === 'Novato')) {
-                    cost = 5;
-                } else if (levelNum === 10) {
-                    cost = 10;
-                } else if (levelNum === 20) {
-                    cost = 20;
+                if (skill.tipo === 'Ultimate') {
+                    if ((levelNum === 5 && p_copy.clase === 'Novato')) cost = 5;
+                    else if (levelNum === 10) cost = 10;
+                    else if (levelNum === 20) cost = 20;
+                    else cost = 1;
                 } else {
                     cost = 1;
                 }
@@ -694,15 +693,14 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
             let totalRefund = 0;
              if (wasSecondChoice) {
-                const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : level;
-                if ((levelNum === 5 && p_copy.clase === 'Novato')) {
-                    totalRefund += 5;
-                } else if (levelNum === 10) {
-                    totalRefund += 10;
-                } else if (levelNum === 20) {
-                    totalRefund += 20;
+                const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
+                if(skillDef.tipo === 'Ultimate') {
+                    if ((levelNum === 5 && p_copy.clase === 'Novato')) { totalRefund += 5; }
+                    else if (levelNum === 10) { totalRefund += 10; }
+                    else if (levelNum === 20) { totalRefund += 20; }
+                    else { totalRefund += 1; }
                 } else {
-                    totalRefund += 1;
+                     totalRefund += 1;
                 }
             }
             
