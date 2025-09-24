@@ -1,7 +1,8 @@
+
 /**
- * @fileOverview El Crisol de Pruebas (v77.0 - El Espejo Inteligente).
- * El "Espejo del Alma" ahora es contextual a la clase, mostrando solo
- * los DoTs, HoTs y resistencias relevantes para el arquetipo seleccionado.
+ * @fileOverview El Crisol de Pruebas (v78.0 - El Heraldo Inteligente).
+ * Se implementa la lógica de notificación única y actualizable al mejorar habilidades
+ * para evitar el "spam" de toasts.
  */
 'use client';
 
@@ -655,7 +656,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 }
 
                 p_copy.job.puntosJob -= totalCost;
-                notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es nivel ${learnedSkill.nivelMaestria}.` });
+                
+                notify({
+                    key: `skill-upgrade-${skillId}`,
+                    title: `¡Habilidad Mejorada!`,
+                    description: `${skillDef.nombre} subió a Nivel ${learnedSkill.nivelMaestria}. (Coste total: ${totalCost} PJ)`
+                });
+
             } else {
                 notify({ variant: 'destructive', title: 'Mejora Fallida', description: 'No tienes suficientes Puntos de Job o la habilidad está al máximo.' });
             }
@@ -958,7 +965,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         onUpgradeSkill={handleUpgradeSkill}
                                         onDowngradeSkill={handleDowngradeSkill}
                                         onForgetSkill={handleForgetSkill}
-                                        calculateSkillDamage={calculateSkillDamage}
                                         totalAttributes={totalAttributes}
                                     />
                                 </AccordionContent>
