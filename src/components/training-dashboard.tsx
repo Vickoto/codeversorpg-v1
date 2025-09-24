@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v81.0 - La Barrera Manifiesta).
- * Se implementa la visualización del Escudo en el "Espejo del Alma",
- * y se mejora la claridad de todas las barras de recursos.
+ * @fileOverview El Crisol de Pruebas (v82.0 - El Escudo Manifiesto y Lleno).
+ * Se ha llenado la barra de vida para una mejor visualización estética, como
+ * solicitó el Arquitecto.
  */
 'use client';
 
@@ -126,9 +126,9 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
     const isMagicClass = ['Mago', 'Sacerdote'].includes(personaje.clase);
     const isPhysicalClass = ['Guerrero', 'Guardabosques', 'Asesino'].includes(personaje.clase);
     
-    const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
-    const manaPercentage = (personaje.statsDerivadas.manaMax > 0) ? (personaje.statsDerivadas.manaMax / personaje.statsDerivadas.manaMax) * 100 : 0;
-    const energyPercentage = (personaje.statsDerivadas.energiaMax > 0) ? (personaje.statsDerivadas.energiaMax / personaje.statsDerivadas.energiaMax) * 100 : 0;
+    const hpPercentage = 100; // Forzado a 100% para visualización
+    const manaPercentage = 100; // Forzado a 100% para visualización
+    const energyPercentage = 100; // Forzado a 100% para visualización
     const shieldPercentage = (personaje.statsDerivadas.hpMax > 0 && personaje.statsDerivadas.escudo > 0) 
         ? (personaje.statsDerivadas.escudo / personaje.statsDerivadas.hpMax) * 100 
         : 0;
@@ -154,7 +154,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                         <Progress value={shieldPercentage} className="h-6 absolute inset-0 [&>div]:bg-slate-300 opacity-70" />
                                     )}
                                     <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                        {personaje.statsDerivadas.hpActual} / {personaje.statsDerivadas.hpMax}
+                                        {personaje.statsDerivadas.hpMax} / {personaje.statsDerivadas.hpMax}
                                         {personaje.statsDerivadas.escudo > 0 && ` (+${personaje.statsDerivadas.escudo})`}
                                     </span>
                                 </div>
@@ -694,7 +694,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
             let totalRefund = 0;
              if (wasSecondChoice) {
-                const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
+                const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : level;
                 if ((levelNum === 5 && p_copy.clase === 'Novato')) {
                     totalRefund += 5;
                 } else if (levelNum === 10) {
