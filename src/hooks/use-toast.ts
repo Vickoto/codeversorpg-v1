@@ -10,7 +10,7 @@ import type {
 } from "@/components/ui/toast"
 
 const TOAST_LIMIT = 5;
-const TOAST_REMOVE_DELAY = 4000;
+const TOAST_REMOVE_DELAY = 2000;
 
 type ToasterToast = ToastProps & {
   id: string
@@ -143,7 +143,14 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">
 
-function toast(props: Toast) {
+function toast(props?: Toast) {
+  if (!props) {
+    return {
+      id: genId(),
+      dismiss: () => {},
+      update: () => {},
+    };
+  }
   const id = genId()
 
   const update = (props: ToasterToast) =>

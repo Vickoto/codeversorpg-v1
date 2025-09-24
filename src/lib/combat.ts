@@ -108,6 +108,7 @@ export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: H
 
     const essenceSkillIdMap: Record<string, string> = {
         'quemadura': 'skill-mage-burn-essence',
+        'congelacionProfunda': 'skill-mage-deep-freeze-essence',
         // 'veneno': 'skill-assassin-poison-essence', // Ejemplo futuro
         // 'sangrado': 'skill-warrior-bleed-essence', // Ejemplo futuro
     };
