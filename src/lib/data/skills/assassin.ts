@@ -48,6 +48,7 @@ export const CUCHILLO_ENVENENADO: Habilidad = {
     nivelRequerido: 5,
     costeEnergia: 18,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.8 }],
+    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'veneno', probabilidad: 0.6, duracion: 3 }],
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],
         efectosPorNivel: { valor: [20, 25, 30, 35, 40, 45] },

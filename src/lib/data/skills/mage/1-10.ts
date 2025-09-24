@@ -17,7 +17,7 @@ export const BOLA_DE_FUEGO: Habilidad = {
     nivelRequerido: 1,
     costeMana: 10,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.2 }],
-    efectoSecundario: { tipo: 'DoT', efectoId: 'quemadura', probabilidad: 0.3, duracion: 3 },
+    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'quemadura', probabilidad: 0.3, duracion: 3 }],
     maestria: { costeMejora: [1, 2, 2, 3, 4], efectosPorNivel: { valor: [40, 50, 60, 75, 90, 110] } },
 };
 
@@ -43,7 +43,7 @@ export const RAYO_DE_ESCARCHA: Habilidad = {
     nivelRequerido: 3,
     costeMana: 12,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.1 }],
-    efectoSecundario: { tipo: 'DoT', efectoId: 'congelacionProfunda', probabilidad: 0.3, duracion: 3 },
+    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'congelacionProfunda', probabilidad: 0.3, duracion: 3 }],
     maestria: { costeMejora: [1, 2, 2, 3, 4], efectosPorNivel: { valor: [35, 45, 55, 65, 80, 100] } },
 };
 
@@ -69,7 +69,7 @@ export const DESCARGA_ELECTRICA: Habilidad = {
     nivelRequerido: 5,
     costeMana: 15,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.3 }],
-    efectoSecundario: { tipo: 'DoT', efectoId: 'electrocucion', probabilidad: 0.25, duracion: 3 },
+    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'electrocucion', probabilidad: 0.25, duracion: 3 }],
     maestria: { costeMejora: [2, 2, 3, 3, 4], efectosPorNivel: { valor: [50, 65, 80, 95, 115, 140] } },
 };
 
@@ -95,7 +95,7 @@ export const CORTE_DE_VIENTO: Habilidad = {
     nivelRequerido: 7,
     costeMana: 18,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.0 }, { atributo: 'agilidad', modificador: 0.4 }],
-    efectoSecundario: { tipo: 'DoT', efectoId: 'cuchillaViento', probabilidad: 0.35, duracion: 2 },
+    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'cuchillaViento', probabilidad: 0.35, duracion: 2 }],
     maestria: { costeMejora: [2, 3, 3, 4, 5], efectosPorNivel: { valor: [45, 58, 72, 88, 105, 125] } },
 };
 
@@ -121,7 +121,7 @@ export const PULSO_ARCANO: Habilidad = {
     nivelRequerido: 9,
     costeMana: 22,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.6 }],
-    efectoSecundario: { tipo: 'DoT', efectoId: 'corrupcionArcana', probabilidad: 0.2, duracion: 3 },
+    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'corrupcionArcana', probabilidad: 0.2, duracion: 3 }],
     maestria: { costeMejora: [3, 3, 4, 5, 6], efectosPorNivel: { valor: [70, 85, 100, 120, 145, 170] } },
 };
 
@@ -147,6 +147,11 @@ export const TORMENTA_ELEMENTAL: Habilidad = {
     nivelRequerido: 10,
     reutilizacionEnTurnos: 8,
     escalaCon: [{ atributo: 'inteligencia', modificador: 2.8 }],
+    efectosSecundarios: [
+        { tipo: 'DoT', efectoId: 'quemadura', probabilidad: 0.15, duracion: 2 },
+        { tipo: 'DoT', efectoId: 'congelacionProfunda', probabilidad: 0.15, duracion: 2 },
+        { tipo: 'DoT', efectoId: 'electrocucion', probabilidad: 0.15, duracion: 2 },
+    ],
     maestria: {
         costeMejora: [4, 5, 6, 7, 8],
         efectosPorNivel: { valor: [180, 220, 260, 300, 350, 400] },

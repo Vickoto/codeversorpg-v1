@@ -1,7 +1,8 @@
 /**
- * @fileOverview La Academia de Habilidades (v22.0 - El Nexo Eléctrico).
- * El mapa de esencias se expande para vincular Electrocución a su pasiva,
- * completando la sinergia para los 3 elementos iniciales.
+ * @fileOverview La Academia de Habilidades (v23.0 - El Espejo Total).
+ * El componente de la tarjeta de habilidad se ha re-forjado para mostrar
+ * simultáneamente el poder de daño directo y el poder de daño por turno,
+ * proporcionando una visión completa de la sinergia de la habilidad.
  */
 'use client';
 
@@ -44,16 +45,14 @@ const SkillCardComponent = ({
     const isUltimate = skill.tipo === 'Ultimate';
 
     const dotHocDisplayPower = useMemo(() => {
-        if (!skill.efectoSecundario || (skill.efectoSecundario.tipo !== 'DoT' && skill.efectoSecundario.tipo !== 'HoT')) return null;
-
+        if (!skill.efectosSecundarios || skill.efectosSecundarios.length === 0) return null;
         return calculateDotHocPower(personaje, skill);
     }, [personaje, skill]);
 
     const power = useMemo(() => {
         if (skill.tipo === 'Pasiva') return null;
-        const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
-        return calculateSkillDamage(personaje, skill, learnedInfo, totalAttributes);
-    }, [personaje, skill, totalAttributes]);
+        return calculateSkillDamage(personaje, skill, learned, totalAttributes);
+    }, [personaje, skill, learned, totalAttributes]);
     
     const passiveEffect = useMemo(() => {
         if (skill.tipo !== 'Pasiva') return null;
@@ -188,15 +187,18 @@ const SkillCardComponent = ({
                                         {skill.escalaCon && skill.escalaCon.length > 0 && (
                                             <p>Escala con: {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}.</p>
                                         )}
-                                        {skill.efectoSecundario && (
-                                            <p className="mt-1">
-                                                Tiene un {skill.efectoSecundario.probabilidad * 100}% de probabilidad de aplicar 
-                                                {' '}<span className='font-bold text-primary'>{skill.efectoSecundario.efectoId}</span>
-                                                {(dotHocDisplayPower !== null) ? `, infligiendo ${dotHocDisplayPower} de daño por turno` : ''}
-                                                {' '}durante {skill.efectoSecundario.duracion} turnos.
-                                            </p>
-                                        )}
-                                         {(!skill.escalaCon || skill.escalaCon.length === 0) && !skill.efectoSecundario && (
+                                        {skill.efectosSecundarios && skill.efectosSecundarios.map((efecto, index) => {
+                                            const dotPower = calculateDotHocPower(personaje, skill);
+                                            return (
+                                                <p key={index} className="mt-1">
+                                                    Tiene un {efecto.probabilidad * 100}% de probabilidad de aplicar 
+                                                    {' '}<span className='font-bold text-primary'>{efecto.efectoId}</span>
+                                                    {(dotPower !== null) ? `, infligiendo ${dotPower} de daño por turno` : ''}
+                                                    {' '}durante {efecto.duracion} turnos.
+                                                </p>
+                                            )
+                                        })}
+                                         {(!skill.escalaCon || skill.escalaCon.length === 0) && (!skill.efectosSecundarios || skill.efectosSecundarios.length === 0) && (
                                             <p>Esta habilidad no tiene escalados ni efectos secundarios directos.</p>
                                         )}
                                     </div>
@@ -215,26 +217,13 @@ const SkillCardComponent = ({
                                 <Zap className="inline-block size-4" />
                             </div>
                         )}
-                        {skill.efectoSecundario?.efectoId === 'quemadura' && (
-                             <div className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400">
-                                <Flame className="inline-block size-4" />
-                            </div>
-                        )}
-                        {skill.efectoSecundario?.efectoId === 'cuchillaViento' && (
-                             <div className="p-2 rounded-md bg-secondary/30 cursor-help text-blue-300">
-                                <Wind className="inline-block size-4" />
-                            </div>
-                        )}
-                        {skill.efectoSecundario?.efectoId === 'electrocucion' && (
-                             <div className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300">
-                                <Zap className="inline-block size-4" />
-                            </div>
-                        )}
-                        {skill.efectoSecundario?.efectoId === 'corrupcionArcana' && (
-                             <div className="p-2 rounded-md bg-secondary/30 cursor-help text-purple-400">
-                                <ShieldAlert className="inline-block size-4" />
-                            </div>
-                        )}
+                        {skill.efectosSecundarios?.map(efecto => {
+                            if (efecto.efectoId === 'quemadura') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400"><Flame className="inline-block size-4" /></div>
+                            if (efecto.efectoId === 'cuchillaViento') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-blue-300"><Wind className="inline-block size-4" /></div>
+                            if (efecto.efectoId === 'electrocucion') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><Zap className="inline-block size-4" /></div>
+                            if (efecto.efectoId === 'corrupcionArcana') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-purple-400"><ShieldAlert className="inline-block size-4" /></div>
+                            return null;
+                        })}
                     </div>
                 </div>
             </CardContent>

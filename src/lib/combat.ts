@@ -102,9 +102,11 @@ export const calculateSkillDamage = (
  * @returns El daño o curación por turno del efecto, o null si no hay efecto.
  */
 export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: Habilidad): number | null => {
-    if (!aplicandoHabilidad.efectoSecundario || (aplicandoHabilidad.efectoSecundario.tipo !== 'DoT' && aplicandoHabilidad.efectoSecundario.tipo !== 'HoT')) {
+    if (!aplicandoHabilidad.efectosSecundarios || aplicandoHabilidad.efectosSecundarios.length === 0) {
         return null;
     }
+    const dotEffect = aplicandoHabilidad.efectosSecundarios.find(e => e.tipo === 'DoT' || e.tipo === 'HoT');
+    if (!dotEffect) return null;
 
     const essenceSkillIdMap: Record<string, string> = {
         'quemadura': 'skill-mage-burn-essence',
@@ -112,11 +114,11 @@ export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: H
         'electrocucion': 'skill-mage-electrocution-essence',
         'cuchillaViento': 'skill-mage-wind-blade-essence',
         'corrupcionArcana': 'skill-mage-arcane-corruption-essence',
-        // 'veneno': 'skill-assassin-poison-essence', // Ejemplo futuro
-        // 'sangrado': 'skill-warrior-bleed-essence', // Ejemplo futuro
+        'veneno': 'skill-assassin-poison-mastery', // Ejemplo futuro
+        'sangrado': 'skill-warrior-bleed-essence', // Ejemplo futuro
     };
 
-    const effectId = aplicandoHabilidad.efectoSecundario.efectoId;
+    const effectId = dotEffect.efectoId;
     const essenceSkillId = essenceSkillIdMap[effectId];
     if (!essenceSkillId) return null; // No hay una habilidad de esencia para este efecto
 
@@ -125,13 +127,12 @@ export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: H
 
     const learnedEssence = personaje.habilidadesAprendidas.find(h => h.habilidadId === essenceSkillId);
     
-    // Si no hemos aprendido la habilidad de esencia, usamos un valor base o 0.
     const masteryLevel = learnedEssence ? learnedEssence.nivelMaestria : 0;
     
     let basePower = 0;
     if (masteryLevel > 0) {
         const powerValue = essenceSkillDef.maestria.efectosPorNivel.valor?.[masteryLevel - 1];
-        basePower = typeof powerValue === 'number' ? powerValue : 0;
+        basePower = typeof powerValue === 'number' ? powerValue : parseInt(String(powerValue).replace('%', '')) || 0;
     } else {
         const defaultPowerValue = essenceSkillDef.maestria.efectosPorNivel.valor?.[0]
         basePower = typeof defaultPowerValue === 'number' ? defaultPowerValue : 5; // Daño por defecto si no se ha aprendido la pasiva.
@@ -149,20 +150,16 @@ export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: H
     } else if (effectId === 'sangrado') {
         poderDeAtaque = (ataqueFisicoMin + ataqueFisicoMax) / 2;
         modificador = 0.3; // El sangrado escala un 30% del poder físico
-    }
-     else if (effectId === 'congelacionProfunda') {
+    } else if (effectId === 'congelacionProfunda') {
         poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
         modificador = 0.15; // Congelacion escala un 15% del poder mágico
-    }
-    else if (effectId === 'electrocucion') {
+    } else if (effectId === 'electrocucion') {
         poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
         modificador = 0.2;
-    }
-    else if (effectId === 'cuchillaViento') {
+    } else if (effectId === 'cuchillaViento') {
         poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
         modificador = 0.22;
-    }
-    else if (effectId === 'corrupcionArcana') {
+    } else if (effectId === 'corrupcionArcana') {
         poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
         modificador = 0.3;
     }
