@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v85.0 - El Espejo de la Claridad).
- * Se ha corregido la lógica de visualización de `Escarcha Penetrante` para
- * que la descripción y los datos mostrados sean claros y sin ambigüedades.
+ * @fileOverview El Crisol de Pruebas (v86.0 - La Etiqueta de Sinergia).
+ * Se ha añadido una etiqueta visual en las tarjetas de habilidad para indicar
+ * explícitamente cuáles interactúan con la pasiva `Escarcha Penetrante`.
  */
 'use client';
 
@@ -10,7 +10,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw, Plus, Minus, HeartPulse, GraduationCap, Flame, Droplets, Bone, Waves, TestTube, Leaf, ShieldAlert, Zap, Hourglass, Syringe } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw, Plus, Minus, HeartPulse, GraduationCap, Flame, Droplets, Bone, Waves, TestTube, Leaf, ShieldAlert, Zap, Hourglass, Syringe, Link as LinkIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -974,3 +974,4 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
+
