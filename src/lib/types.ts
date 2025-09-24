@@ -26,7 +26,7 @@ export type Habilidad = {
     }[];
     efectosSecundarios?: {
       tipo: 'Debuff' | 'Buff' | 'DoT' | 'HoT';
-      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'maldicion' | 'ralentizar' | 'aturdir' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana';
+      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'maldicion' | 'ralentizar' | 'aturdir' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'vulnerabilidadHielo';
       probabilidad: number; // 0 a 1
       duracion: number; // en turnos
       dañoBase?: number;
@@ -36,6 +36,7 @@ export type Habilidad = {
       };
       valorFijo?: string | number; // Para debuffs/buffs sin escalado (ej: -15%)
     }[];
+    puedeAplicar?: string[]; // Nueva propiedad para sinergias, ej: ['vulnerabilidadHielo']
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
     clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
     reutilizacionEnTurnos?: number; // Cooldown for Ultimates

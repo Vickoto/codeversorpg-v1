@@ -1,7 +1,7 @@
 /**
  * @fileOverview Habilidades del Mago para los niveles 11 a 20.
  * RE-FORJADO: Se ha purgado la habilidad 'Prisión de Hielo' que estaba corrupta.
- * 'Barrera de Hielo' y su nueva lógica de escudo se mantienen.
+ * Se ha reemplazado 'Perspicacia Arcana' por 'Escarcha Penetrante'.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -56,7 +56,7 @@ export const CONDUCTIVIDAD: Habilidad = {
 export const PRESENCIA_GELIDA: Habilidad = {
     id: 'skill-mage-chilling-presence',
     nombre: 'Presencia Gélida',
-    descripcion: 'Pasivamente, los enemigos que te atacan cuerpo a cuerpo tienen una probabilidad del 35% de ver reducida su Agilidad en 15% hasta el final del combate.',
+    descripcion: 'Pasivamente, los enemigos que te atacan cuerpo a cuerpo tienen una probabilidad del 35% de ver reducida su Agilidad en un 15% hasta el final del combate.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'mage',
@@ -92,19 +92,20 @@ export const MISIL_MAGICO: Habilidad = {
     },
 };
 
-export const PERSPICACIA_ARCANA: Habilidad = {
-    id: 'skill-mage-arcane-insight',
-    nombre: 'Perspicacia Arcana',
-    descripcion: 'Aumenta pasivamente la probabilidad de golpe crítico de los hechizos.',
+export const ESCARCHA_PENETRANTE: Habilidad = {
+    id: 'skill-mage-penetrating-frost',
+    nombre: 'Escarcha Penetrante',
+    descripcion: 'Tus hechizos de Hielo etiquetados tienen una probabilidad de aplicar Vulnerabilidad al Hielo, aumentando el daño de Hielo recibido por el objetivo en un 15% durante 2 turnos.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 15,
     maestria: {
         costeMejora: [2, 3, 3, 4, 4],
-        efectosPorNivel: { valor: ['1%', '2%', '3%', '4%', '5%', '6%'] },
+        efectosPorNivel: { valor: ['10%', '15%', '20%', '25%', '30%', '40%'] }, // Probabilidad de aplicar el debuff
     },
 };
+
 
 // --- Habilidades de Nivel de Job 17 ---
 export const TORMENTA_ELECTRICA: Habilidad = {
@@ -191,7 +192,7 @@ export const FAMILIAR_ARCANO: Habilidad = {
 export const MAGE_SKILLS_11_20: Habilidad[] = [
     RAFAGA_DE_VIENTO, CONOCIMIENTO_EXPANSIVO,
     CONDUCTIVIDAD, PRESENCIA_GELIDA,
-    MISIL_MAGICO, PERSPICACIA_ARCANA,
+    MISIL_MAGICO, ESCARCHA_PENETRANTE,
     TORMENTA_ELECTRICA, ENFOQUE_CRITICO,
     BARRERA_DE_HIELO,
     NOVA_DE_ESCARCHA, FAMILIAR_ARCANO,
