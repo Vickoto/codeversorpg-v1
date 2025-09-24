@@ -112,40 +112,37 @@ const SkillCardComponent = ({
     }, [learned, maestriaLevel, maxLevel, skill.maestria.costeMejora]);
     
     const renderPowerDisplay = () => {
-        if (dotHocDisplayPower !== null) {
-            return (
-                <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                    <span className="font-bold text-primary">Daño por Turno</span>
-                    <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
-                        {dotHocDisplayPower}
-                    </span>
-                </div>
-            );
-        }
+        const powerDisplay = power !== null && (
+            <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                <span className="font-bold text-primary">Poder Actual</span>
+                <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                    {power}
+                </span>
+            </div>
+        );
+
+        const dotDisplay = dotHocDisplayPower !== null && (
+            <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                <span className="font-bold text-primary">Daño por Turno</span>
+                <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                    {dotHocDisplayPower}
+                </span>
+            </div>
+        );
+
+        const passiveDisplay = passiveEffect && (
+            <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                <span className="font-bold text-primary">{passiveEffect.label}</span>
+                <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                    {passiveEffect.value}
+                </span>
+            </div>
+        );
         
-        if (passiveEffect) {
-             return (
-                <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                    <span className="font-bold text-primary">{passiveEffect.label}</span>
-                    <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
-                        {passiveEffect.value}
-                    </span>
-                </div>
-            );
+        if(powerDisplay && dotDisplay) {
+            return <>{powerDisplay}{dotDisplay}</>
         }
-
-        if (power !== null) {
-            return (
-                <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                    <span className="font-bold text-primary">Poder Actual</span>
-                    <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
-                        {power}
-                    </span>
-                </div>
-            )
-        }
-
-        return null;
+        return powerDisplay || dotDisplay || passiveDisplay || null;
     };
 
     return (
