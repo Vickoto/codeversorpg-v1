@@ -1,6 +1,7 @@
 /**
  * @fileOverview Habilidades del Mago para los niveles 11 a 20.
- * Forjado siguiendo la cadencia de niveles impares y el hito del nivel 20.
+ * RE-FORJADO: Se han purgado las propiedades `escalaCon` de las pasivas y se ha
+ * alineado `Tormenta Eléctrica` con la "Ley de la Esencia Manifiesta".
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -30,7 +31,6 @@ export const CONOCIMIENTO_EXPANSIVO: Habilidad = {
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 11,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 1 }],
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],
         efectosPorNivel: { valor: [2, 3, 4, 5, 7, 9] },
@@ -103,16 +103,17 @@ export const PERSPICACIA_ARCANA: Habilidad = {
 export const TORMENTA_ELECTRICA: Habilidad = {
     id: 'skill-mage-thunderstorm',
     nombre: 'Tormenta Eléctrica',
-    descripcion: 'Invoca una tormenta sobre un enemigo, infligiendo daño de Rayo durante 3 turnos.',
+    descripcion: 'Invoca una tormenta sobre un enemigo, infligiendo daño de Rayo y aplicando Electrocución.',
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 17,
     costeMana: 28,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 1.0 }],
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.4 }],
+    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'electrocucion', probabilidad: 0.3, duracion: 3 }],
     maestria: {
         costeMejora: [3, 3, 4, 5, 5],
-        efectosPorNivel: { valor: [30, 38, 46, 55, 65, 80] }, // Daño por turno
+        efectosPorNivel: { valor: [60, 75, 90, 110, 130, 150] },
     },
 };
 
