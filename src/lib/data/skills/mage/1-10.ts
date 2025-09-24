@@ -166,6 +166,7 @@ export const AFINIDAD_ELEMENTAL: Habilidad = {
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 10,
+    esUltimate: true,
     maestria: {
         costeMejora: [2, 3, 4, 4, 5],
         efectosPorNivel: { valor: ['2%', '3%', '4%', '5%', '7%', '9%'] },

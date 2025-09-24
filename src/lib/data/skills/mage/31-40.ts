@@ -183,6 +183,7 @@ export const PODER_ARCANO_DESATADO: Habilidad = {
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 40,
+    esUltimate: true,
     reutilizacionEnTurnos: 12,
     maestria: {
         costeMejora: [6, 7, 8, 9, 11],

@@ -93,6 +93,7 @@ export const OJO_DE_HALCON: Habilidad = {
     objetivo: 'Propio',
     clase: 'ranger',
     nivelRequerido: 10,
+    esUltimate: true,
     escalaCon: [{ atributo: 'probCritico', modificador: 1 }],
     maestria: {
         costeMejora: [2, 3, 4, 4, 5],
@@ -125,6 +126,7 @@ export const CAMUFLAJE: Habilidad = {
     objetivo: 'Propio',
     clase: 'ranger',
     nivelRequerido: 20,
+    esUltimate: true,
     reutilizacionEnTurnos: 10,
     maestria: {
         costeMejora: [5, 6, 7, 8, 10],

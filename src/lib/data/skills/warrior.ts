@@ -93,6 +93,7 @@ export const INQUEBRANTABLE: Habilidad = {
     objetivo: 'Propio',
     clase: 'warrior',
     nivelRequerido: 10,
+    esUltimate: true,
     maestria: {
         costeMejora: [2, 3, 3, 4, 5],
         efectosPorNivel: { valor: ['2%', '3%', '4%', '5%', '6%', '7%'] },

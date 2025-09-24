@@ -184,6 +184,7 @@ export const DISTORSION_TEMPORAL: Habilidad = {
     objetivo: 'Todos los Enemigos',
     clase: 'mage',
     nivelRequerido: 50,
+    esUltimate: true,
     reutilizacionEnTurnos: 18,
     maestria: {
         costeMejora: [8, 9, 10, 11, 13],

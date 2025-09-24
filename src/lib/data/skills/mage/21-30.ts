@@ -182,6 +182,7 @@ export const AVATAR_ARCANO: Habilidad = {
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 30,
+    esUltimate: true,
     reutilizacionEnTurnos: 12,
     maestria: {
         costeMejora: [5, 6, 7, 8, 10],

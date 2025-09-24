@@ -97,6 +97,7 @@ export const SEGUNDO_AIREN: Habilidad = {
     objetivo: 'Propio',
     clase: 'novice',
     nivelRequerido: 5,
+    esUltimate: true,
     escalaCon: [{ atributo: 'hpMax', modificador: 1 }],
     maestria: {
         costeMejora: [1, 2, 2, 3, 3],

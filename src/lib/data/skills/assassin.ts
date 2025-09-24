@@ -94,6 +94,7 @@ export const REFLEJOS_LETALES: Habilidad = {
     objetivo: 'Propio',
     clase: 'assassin',
     nivelRequerido: 10,
+    esUltimate: true,
     escalaCon: [{ atributo: 'dañoCritico', modificador: 1 }],
     maestria: {
         costeMejora: [2, 3, 4, 4, 5],
@@ -126,6 +127,7 @@ export const BOMBA_DE_HUMO: Habilidad = {
     objetivo: 'Todos los Enemigos',
     clase: 'assassin',
     nivelRequerido: 20,
+    esUltimate: true,
     reutilizacionEnTurnos: 8,
     maestria: {
         costeMejora: [5, 6, 7, 8, 10],

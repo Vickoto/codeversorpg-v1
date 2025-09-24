@@ -199,6 +199,7 @@ export const FAMILIAR_ARCANO: Habilidad = {
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 20,
+    esUltimate: true,
     reutilizacionEnTurnos: 10,
     maestria: {
         costeMejora: [4, 5, 6, 7, 8],

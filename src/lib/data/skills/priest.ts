@@ -93,6 +93,7 @@ export const GUARDIAN_ESPIRITUAL: Habilidad = {
     objetivo: 'Propio',
     clase: 'priest',
     nivelRequerido: 10,
+    esUltimate: true,
     maestria: {
         costeMejora: [2, 3, 3, 4, 5],
         efectosPorNivel: { valor: ['3%', '4%', '5%', '6%', '8%', '10%'] },
@@ -123,6 +124,7 @@ export const ANGEL_DE_LA_GUARDA: Habilidad = {
     objetivo: 'Aliado',
     clase: 'priest',
     nivelRequerido: 20,
+    esUltimate: true,
     reutilizacionEnTurnos: 12,
     maestria: {
         costeMejora: [6, 7, 8, 9, 12],
