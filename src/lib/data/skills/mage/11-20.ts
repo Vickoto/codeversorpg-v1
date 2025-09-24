@@ -194,7 +194,7 @@ export const NOVA_DE_ESCARCHA: Habilidad = {
 export const FAMILIAR_ARCANO: Habilidad = {
     id: 'skill-mage-arcane-familiar',
     nombre: 'Familiar Arcano',
-    descripcion: 'Invoca un familiar que ataca a un enemigo aleatorio cada turno, infligiendo un pequeño daño mágico.',
+    descripcion: 'Invoca un familiar que ataca a un enemigo aleatorio cada turno, infligiendo daño mágico basado en la maestría de esta habilidad.',
     tipo: 'Ultimate',
     objetivo: 'Propio',
     clase: 'mage',
@@ -203,7 +203,7 @@ export const FAMILIAR_ARCANO: Habilidad = {
     reutilizacionEnTurnos: 10,
     maestria: {
         costeMejora: [4, 5, 6, 7, 8],
-        efectosPorNivel: { valor: ['Daño: 20', 'Daño: 30', 'Daño: 40', 'Daño: 55', 'Daño: 70', 'Daño: 90'] },
+        efectosPorNivel: { valor: [20, 30, 40, 55, 70, 90] },
     },
 };
 

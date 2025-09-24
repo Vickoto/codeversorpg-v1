@@ -26,7 +26,7 @@ export type Habilidad = {
     }[];
     efectosSecundarios?: {
       tipo: 'Debuff' | 'Buff' | 'DoT' | 'HoT';
-      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'maldicion' | 'ralentizar' | 'aturdir' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'vulnerabilidadHielo';
+      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'maldicion' | 'ralentizar' | 'aturdir' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana';
       probabilidad: number; // 0 a 1
       duracion: number; // en turnos
       dañoBase?: number;
@@ -36,7 +36,6 @@ export type Habilidad = {
       };
       valorFijo?: string | number; // Para debuffs/buffs sin escalado (ej: -15%)
     }[];
-    puedeAplicar?: ('vulnerabilidadHielo')[];
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
     clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
     reutilizacionEnTurnos?: number; // Cooldown for Ultimates
@@ -223,7 +222,7 @@ export type Personaje = {
     aumentoHpPorcentual: number;
     aumentoManaPorcentual: number;
     aumentoEnergiaPorcentual: number;
-    bonoEscudoPorcentual: number; // NUEVO
+    bonoEscudoPorcentual: number;
     // --- Poder de Efectos Sobre el Tiempo (DoTs y HoTs) ---
     dañoQuemaduraPorTurno: number;
     dañoVenenoPorTurno: number;
@@ -235,6 +234,7 @@ export type Personaje = {
     dañoDescomposicionAcidaPorTurno: number;
     dañoPlagaDeLangostasPorTurno: number;
     drenadoTormentoPsiquicoPorTurno: number;
+    dañoFamiliarArcanoPorTurno: number; // NUEVO
     curacionRegeneracionPorTurno: number;
     restauracionManaPorTurno: number;
     restauracionEnergiaPorTurno: number;
