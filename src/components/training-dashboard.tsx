@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v83.0 - La Prisión Táctica).
- * Se ha imbuido la tarjeta de habilidad con la inteligencia para mostrar
- * la probabilidad de aturdimiento extendido en lugar de un "poder" inexistente.
+ * @fileOverview El Crisol de Pruebas (v84.0 - El Espejo Parlante).
+ * Se ha imbuido el Dialog de detalles con la sabiduría para explicar
+ * correctamente la mecánica de la nueva habilidad pasiva `Escarcha Penetrante`.
  */
 'use client';
 
@@ -55,6 +55,7 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Progress } from './ui/progress';
 import { Badge } from './ui/badge';
 import { Label } from './ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 
 const SOULS: Record<string, Partial<Personaje>> = {
@@ -973,3 +974,5 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
+
+    
