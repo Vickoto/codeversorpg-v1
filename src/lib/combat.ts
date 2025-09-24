@@ -79,7 +79,7 @@ export const calculateSkillDamage = (
     let finalDamage = baseDamage + attributeBonus;
 
     // Aplicar bonos porcentuales de pasivas
-    if (habilidad.tipo === 'Daño Mágico') {
+    if (habilidad.tipo === 'Daño Mágico' || habilidad.tipo === 'Ultimate') {
       const bonoMagico = personaje.statsDerivadas.bonoDañoMagicoPorcentual || 0;
       finalDamage *= (1 + bonoMagico / 100);
     } else if (habilidad.tipo === 'Daño Físico') {
