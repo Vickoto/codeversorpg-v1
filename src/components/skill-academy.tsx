@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v19.0 - La Ventana Adaptable).
- * Se implementa la ScrollArea en el Dialog de detalles para una correcta
- * visualización en dispositivos móviles.
+ * @fileOverview La Academia de Habilidades (v21.0 - El Nexo Elemental).
+ * Se expande el mapa de esencias para vincular Congelación Profunda
+ * y mostrar su poder en la habilidad activa.
  */
 'use client';
 
@@ -46,15 +46,14 @@ const SkillCardComponent = ({
     const dotHocDisplayPower = useMemo(() => {
         if (!skill.efectoSecundario || (skill.efectoSecundario.tipo !== 'DoT' && skill.efectoSecundario.tipo !== 'HoT')) return null;
 
-        const essenceSkillIdMap: Record<string, string> = { 'quemadura': 'skill-mage-burn-essence' };
+        const essenceSkillIdMap: Record<string, string> = { 
+            'quemadura': 'skill-mage-burn-essence',
+            'congelacionProfunda': 'skill-mage-deep-freeze-essence',
+        };
         const effectId = skill.efectoSecundario.efectoId;
         const essenceSkillId = essenceSkillIdMap[effectId];
 
-        const essenceLearned = essenceSkillId ? personaje.habilidadesAprendidas.find(h => h.habilidadId === essenceSkillId) : undefined;
-        const skillToCalculateFrom = essenceLearned || learned;
-        const levelToUse = skillToCalculateFrom?.nivelMaestria || 1;
-
-        return calculateDotHocPower(personaje, skill, levelToUse);
+        return calculateDotHocPower(personaje, skill);
     }, [personaje, skill, learned]);
 
     const power = useMemo(() => {
@@ -113,6 +112,17 @@ const SkillCardComponent = ({
     }, [learned, maestriaLevel, maxLevel, skill.maestria.costeMejora]);
     
     const renderPowerDisplay = () => {
+        if (dotHocDisplayPower !== null) {
+            return (
+                <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                    <span className="font-bold text-primary">Daño por Turno</span>
+                    <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                        {dotHocDisplayPower}
+                    </span>
+                </div>
+            );
+        }
+        
         if (passiveEffect) {
              return (
                 <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
