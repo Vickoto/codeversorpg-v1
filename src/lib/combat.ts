@@ -130,7 +130,8 @@ export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: H
         const powerValue = essenceSkillDef.maestria.efectosPorNivel.valor?.[masteryLevel - 1];
         basePower = typeof powerValue === 'number' ? powerValue : 0;
     } else {
-        basePower = 5; // Daño por defecto si no se ha aprendido la pasiva.
+        const defaultPowerValue = essenceSkillDef.maestria.efectosPorNivel.valor?.[0]
+        basePower = typeof defaultPowerValue === 'number' ? defaultPowerValue : 5; // Daño por defecto si no se ha aprendido la pasiva.
     }
 
 
@@ -145,6 +146,10 @@ export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: H
     } else if (effectId === 'sangrado') {
         poderDeAtaque = (ataqueFisicoMin + ataqueFisicoMax) / 2;
         modificador = 0.3; // El sangrado escala un 30% del poder físico
+    }
+     else if (effectId === 'congelacionProfunda') {
+        poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
+        modificador = 0.15; // Congelacion escala un 15% del poder mágico
     }
     // Añadir más 'else if' para otros DoTs y HoTs
 

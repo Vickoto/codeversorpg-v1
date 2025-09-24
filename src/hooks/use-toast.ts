@@ -143,27 +143,35 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">
 
-function toast(props?: Toast) {
-  if (!props) {
-    return {
-      id: genId(),
-      dismiss: () => {},
-      update: () => {},
-    };
-  }
-  const id = genId()
+const activeToasts = new Map<string, string>()
 
-  const update = (props: ToasterToast) =>
+function toast(props?: Toast & { toastId?: string }) {
+  if (!props) {
+    return;
+  }
+  const { toastId: providedId, ...rest } = props;
+  const id = providedId && activeToasts.has(providedId) ? activeToasts.get(providedId)! : genId();
+
+  if (providedId && !activeToasts.has(providedId)) {
+    activeToasts.set(providedId, id);
+  }
+
+  const update = (newProps: ToasterToast) =>
     dispatch({
       type: "UPDATE_TOAST",
-      toast: { ...props, id },
+      toast: { ...newProps, id },
     })
-  const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id })
+  const dismiss = () => {
+    if (providedId) {
+      activeToasts.delete(providedId);
+    }
+    dispatch({ type: "DISMISS_TOAST", toastId: id })
+  }
 
   dispatch({
     type: "ADD_TOAST",
     toast: {
-      ...props,
+      ...rest,
       id,
       open: true,
       onOpenChange: (open) => {
