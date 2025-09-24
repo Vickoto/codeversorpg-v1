@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview El Crisol de Pruebas (v79.0 - Reversión de Notificaciones).
  * Se revierte la lógica de notificación de mejora de habilidad a su estado anterior
@@ -643,7 +642,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 if (p_copy.job.puntosJob >= costForThisLevel) {
                     learnedSkill.nivelMaestria++;
                      p_copy.job.puntosJob -= costForThisLevel;
-                     notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es nivel ${learnedSkill.nivelMaestria}.` });
                 } else {
                      notify({ variant: 'destructive', title: 'Mejora Fallida', description: 'No tienes suficientes Puntos de Job.' });
                     break;
