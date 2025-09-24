@@ -1,8 +1,8 @@
+
 /**
  * @fileOverview Habilidades del Mago para los niveles 11 a 20.
- * RE-FORJADO: Se ha purgado la habilidad 'Prisión de Hielo' que estaba corrupta.
- * Se ha reemplazado 'Escarcha Penetrante' por 'Fortaleza Glacial'.
- * Se ha añadido la nueva habilidad 'Congelación Súbita'.
+ * RE-FORJADO: La descripción de 'Familiar Arcano' ha sido actualizada para reflejar
+ * su nueva mecánica de ataque rítmico.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -194,13 +194,14 @@ export const NOVA_DE_ESCARCHA: Habilidad = {
 export const FAMILIAR_ARCANO: Habilidad = {
     id: 'skill-mage-arcane-familiar',
     nombre: 'Familiar Arcano',
-    descripcion: 'Invoca un familiar que ataca a un enemigo aleatorio cada turno, infligiendo daño mágico basado en la maestría de esta habilidad.',
+    descripcion: 'Invoca un familiar que ataca automáticamente cada 2 de tus turnos, infligiendo daño Arcano en el tiempo. Su poder aumenta con la maestría.',
     tipo: 'Ultimate',
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 20,
     esUltimate: true,
     reutilizacionEnTurnos: 10,
+    costeMana: 50,
     maestria: {
         costeMejora: [4, 5, 6, 7, 8],
         efectosPorNivel: { valor: [20, 30, 40, 55, 70, 90] },
@@ -216,3 +217,5 @@ export const MAGE_SKILLS_11_20: Habilidad[] = [
     BARRERA_DE_HIELO, CONGELACION_SUBITA,
     NOVA_DE_ESCARCHA, FAMILIAR_ARCANO,
 ];
+
+    
