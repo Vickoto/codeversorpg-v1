@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v89.0 - La Ley del Pináculo Único Aplicada).
- * Se implementa correctamente la lógica que restringe el uso a una sola pasiva Ultimate,
- * desequipando la anterior al aprender una nueva.
+ * @fileOverview El Crisol de Pruebas (v90.0 - El Familiar Rítmico).
+ * Se implementa la lógica de ataque para el Familiar Arcano, que ahora ataca
+ * en un ritmo predecible cada 2 turnos del jugador.
  */
 'use client';
 
@@ -113,6 +113,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
         { key: 'dañoDescomposicionAcidaPorTurno', label: 'Ácido', tooltip: 'Daño que reduce la defensa física del objetivo, por turno.', icon: <TestTube className="size-4 text-lime-500" /> },
         { key: 'dañoPlagaDeLangostasPorTurno', label: 'Plaga', tooltip: 'Daño de Oscuridad a todos los enemigos, por turno.', icon: <Leaf className="size-4 text-amber-800" /> },
         { key: 'drenadoTormentoPsiquicoPorTurno', label: 'Drenaje Psíquico', tooltip: 'Drena Maná o Energía del objetivo, por turno.', icon: <BrainCircuit className="size-4 text-pink-400" /> },
+        { key: 'dañoFamiliarArcanoPorTurno', label: 'Mordisco Arcano', tooltip: 'Daño arcano infligido por tu familiar.', icon: <Zap className="size-4 text-fuchsia-400" /> },
         { key: 'curacionRegeneracionPorTurno', label: 'Regeneración', tooltip: 'Cura HP por turno.', icon: <Heart className="size-4 text-green-500" /> },
         { key: 'restauracionManaPorTurno', label: 'Rest. Maná', tooltip: 'Restaura Maná por turno.', icon: <Sparkles className="size-4 text-blue-500" /> },
         { key: 'restauracionEnergiaPorTurno', label: 'Rest. Energía', tooltip: 'Restaura Energía por turno.', icon: <Hammer className="size-4 text-yellow-500" /> },
@@ -295,7 +296,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const [enemy, setEnemy] = useState<Enemy | null>(null);
     const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
     const [battleLayouts, setBattleLayouts] = useState<Record<string, LayoutState>>({});
-    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
+    
+    // Familiar State
+    const [isFamiliarActive, setIsFamiliarActive] = useState(false);
+    const [familiarAttackCounter, setFamiliarAttackCounter] = useState(0);
 
     // State for Architect Controls
     const [charLevelInput, setCharLevelInput] = useState('100');
@@ -782,6 +786,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             notify({ variant: 'destructive', title: 'Faltan Combatientes', description: 'Asegúrate de que tanto el héroe como el adversario estén listos.' });
             return;
         }
+        setIsFamiliarActive(false);
+        setFamiliarAttackCounter(0);
         setIsBattleArenaOpen(true);
     };
 
@@ -793,35 +799,55 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
         const battleLog: BattleLogEntry[] = [];
         const damageEvents: any[] = [];
+        let familiarEvents: any[] = [];
+        let familiarLog: BattleLogEntry[] = [];
 
-        if (!personajeConStats) return { damageEvents, battleLog };
+        if (!personajeConStats) return { damageEvents, battleLog, familiarEvents, familiarLog };
 
+        // Lógica de habilidad principal
         const skill = ALL_SKILLS_MAP[skillId];
-        let learnedSkill: HabilidadAprendida | { habilidadId: string; nivelMaestria: number } | undefined;
-        
-        if (skillId === 'skill-novice-first-steps') {
-            learnedSkill = { habilidadId: skillId, nivelMaestria: 1 };
-        } else {
-            learnedSkill = personajeConStats.habilidadesAprendidas.find(s => s.habilidadId === skillId);
-        }
+        let learnedSkill: HabilidadAprendida | { habilidadId: string; nivelMaestria: number } | undefined = 
+            skillId === 'skill-novice-first-steps' 
+            ? { habilidadId: skillId, nivelMaestria: 1 } 
+            : personajeConStats.habilidadesAprendidas.find(s => s.habilidadId === skillId);
         
         if (!skill || !learnedSkill) {
             battleLog.push({id: crypto.randomUUID(), message: 'Error: Habilidad no encontrada.'});
-            return { damageEvents, battleLog };
+            return { damageEvents, battleLog, familiarEvents, familiarLog };
         }
 
-        const damage = calculateSkillDamage(personajeConStats, skill, learnedSkill, totalAttributes);
+        if (skill.id === 'skill-mage-arcane-familiar') {
+            setIsFamiliarActive(true);
+            setFamiliarAttackCounter(0);
+            battleLog.push({ id: crypto.randomUUID(), message: `${personajeConStats.nombre} invoca a su Familiar Arcano!` });
+        } else {
+            const damage = calculateSkillDamage(personajeConStats, skill, learnedSkill, totalAttributes);
+            battleLog.push({id: crypto.randomUUID(), message: `${personajeConStats.nombre} usa ${skill.nombre}.`});
+            targets.forEach(target => {
+                damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: 'userId' in target });
+                battleLog.push({id: crypto.randomUUID(), message: `¡Inflige ${damage} de daño a ${'userId' in target ? target.nombre : target.name}!`});
+            });
+        }
         
-        battleLog.push({id: crypto.randomUUID(), message: `${personajeConStats.nombre} usa ${skill.nombre}.`});
-        
-        targets.forEach(target => {
-            damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: 'userId' in target });
-            battleLog.push({id: crypto.randomUUID(), message: `¡Inflige ${damage} de daño a ${'userId' in target ? target.nombre : target.name}!`});
-        });
+        // Lógica del Familiar Rítmico
+        if (isFamiliarActive) {
+            const newCounter = familiarAttackCounter + 1;
+            setFamiliarAttackCounter(newCounter);
+            if (newCounter % 2 === 0) {
+                const familiarDamage = personajeConStats.statsDerivadas.dañoFamiliarArcanoPorTurno || 0;
+                if (familiarDamage > 0) {
+                    const familiarTarget = targets.find(t => !('userId' in t)); // Ataca al enemigo
+                    if (familiarTarget) {
+                        familiarEvents.push({ id: crypto.randomUUID(), amount: familiarDamage, type: 'damage-crit', isPlayerTarget: false });
+                        familiarLog.push({ id: crypto.randomUUID(), message: `El Familiar Arcano ataca a ${familiarTarget.name} por ${familiarDamage} de daño arcano.` });
+                    }
+                }
+            }
+        }
 
-        return { damageEvents, battleLog };
+        return { damageEvents, battleLog, familiarEvents, familiarLog };
 
-    }, [personajeConStats, totalAttributes]);
+    }, [personajeConStats, totalAttributes, isFamiliarActive, familiarAttackCounter]);
 
     const handleItemExecute = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
        // Lógica de uso de objeto aquí
