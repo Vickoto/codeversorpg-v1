@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v21.0 - El Nexo Elemental).
- * Se expande el mapa de esencias para vincular Congelación Profunda
- * y mostrar su poder en la habilidad activa.
+ * @fileOverview La Academia de Habilidades (v22.0 - El Nexo Eléctrico).
+ * El mapa de esencias se expande para vincular Electrocución a su pasiva,
+ * completando la sinergia para los 3 elementos iniciales.
  */
 'use client';
 
@@ -46,20 +46,14 @@ const SkillCardComponent = ({
     const dotHocDisplayPower = useMemo(() => {
         if (!skill.efectoSecundario || (skill.efectoSecundario.tipo !== 'DoT' && skill.efectoSecundario.tipo !== 'HoT')) return null;
 
-        const essenceSkillIdMap: Record<string, string> = { 
-            'quemadura': 'skill-mage-burn-essence',
-            'congelacionProfunda': 'skill-mage-deep-freeze-essence',
-        };
-        const effectId = skill.efectoSecundario.efectoId;
-        const essenceSkillId = essenceSkillIdMap[effectId];
-
         return calculateDotHocPower(personaje, skill);
     }, [personaje, skill]);
 
     const power = useMemo(() => {
         if (skill.tipo === 'Pasiva') return null;
-        return calculateSkillDamage(personaje, skill, learned, totalAttributes);
-    }, [personaje, skill, learned, totalAttributes]);
+        const learnedInfo = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
+        return calculateSkillDamage(personaje, skill, learnedInfo, totalAttributes);
+    }, [personaje, skill, totalAttributes]);
     
     const passiveEffect = useMemo(() => {
         if (skill.tipo !== 'Pasiva') return null;

@@ -109,6 +109,7 @@ export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: H
     const essenceSkillIdMap: Record<string, string> = {
         'quemadura': 'skill-mage-burn-essence',
         'congelacionProfunda': 'skill-mage-deep-freeze-essence',
+        'electrocucion': 'skill-mage-electrocution-essence',
         // 'veneno': 'skill-assassin-poison-essence', // Ejemplo futuro
         // 'sangrado': 'skill-warrior-bleed-essence', // Ejemplo futuro
     };
@@ -150,6 +151,10 @@ export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: H
      else if (effectId === 'congelacionProfunda') {
         poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
         modificador = 0.15; // Congelacion escala un 15% del poder mágico
+    }
+    else if (effectId === 'electrocucion') {
+        poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
+        modificador = 0.2;
     }
     // Añadir más 'else if' para otros DoTs y HoTs
 
