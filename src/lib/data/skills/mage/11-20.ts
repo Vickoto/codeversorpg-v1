@@ -2,6 +2,7 @@
  * @fileOverview Habilidades del Mago para los niveles 11 a 20.
  * RE-FORJADO: Se han purgado las propiedades `escalaCon` de las pasivas y se ha
  * alineado `Tormenta Eléctrica` con la "Ley de la Esencia Manifiesta".
+ * AHORA: Se añade el efecto secundario a Presencia Gélida.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -61,6 +62,13 @@ export const PRESENCIA_GELIDA: Habilidad = {
     objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 13,
+    efectosSecundarios: [{
+        tipo: 'Debuff',
+        efectoId: 'ralentizar', // Un ID genérico para la reducción de Agilidad
+        probabilidad: 0.25,
+        duracion: 2,
+        valorFijo: '-15% Agilidad',
+    }],
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],
         efectosPorNivel: { valor: ['15% prob', '18% prob', '21% prob', '25% prob', '30% prob', '35% prob'] },
