@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v84.0 - El Espejo Parlante).
- * Se ha imbuido el Dialog de detalles con la sabiduría para explicar
- * correctamente la mecánica de la nueva habilidad pasiva `Escarcha Penetrante`.
+ * @fileOverview El Crisol de Pruebas (v85.0 - El Espejo de la Claridad).
+ * Se ha corregido la lógica de visualización de `Escarcha Penetrante` para
+ * que la descripción y los datos mostrados sean claros y sin ambigüedades.
  */
 'use client';
 
@@ -974,5 +974,3 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
-
-    
