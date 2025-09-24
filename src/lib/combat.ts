@@ -110,6 +110,7 @@ export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: H
         'quemadura': 'skill-mage-burn-essence',
         'congelacionProfunda': 'skill-mage-deep-freeze-essence',
         'electrocucion': 'skill-mage-electrocution-essence',
+        'cuchillaViento': 'skill-mage-wind-blade-essence',
         // 'veneno': 'skill-assassin-poison-essence', // Ejemplo futuro
         // 'sangrado': 'skill-warrior-bleed-essence', // Ejemplo futuro
     };
@@ -155,6 +156,10 @@ export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: H
     else if (effectId === 'electrocucion') {
         poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
         modificador = 0.2;
+    }
+    else if (effectId === 'cuchillaViento') {
+        poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
+        modificador = 0.22;
     }
     // Añadir más 'else if' para otros DoTs y HoTs
 
