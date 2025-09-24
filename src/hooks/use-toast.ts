@@ -142,9 +142,11 @@ function dispatch(action: Action) {
 type Toast = Omit<ToasterToast, "id">
 
 // Un mapa para rastrear los IDs de los toasts activos por una clave única
-const activeToasts = new Map<string, string>()
+export const activeToasts = new Map<string, string>()
 
-function toast({ ...props }: Toast & { id?: string }) {
+function toast(props?: Toast & { id?: string }) {
+  if (!props) return { id: '', dismiss: () => {}, update: () => {} };
+
   const id = props.id || genId()
 
   const update = (newProps: ToasterToast) =>
@@ -211,4 +213,4 @@ function useToast() {
   }
 }
 
-export { useToast, toast, activeToasts }
+export { useToast }

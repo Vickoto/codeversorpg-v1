@@ -7,8 +7,8 @@
 
 'use client';
 
-import { toast, activeToasts } from '@/hooks/use-toast';
-import { useRef, useCallback } from 'react';
+import { useToast, activeToasts } from '@/hooks/use-toast';
+import { useCallback } from 'react';
 
 type NotificationPayload = {
     title: string;
@@ -18,7 +18,7 @@ type NotificationPayload = {
 };
 
 export function useNotification() {
-    const { toast: showToast } = toast();
+    const { toast: showToast } = useToast();
 
     const notify = useCallback((payload: NotificationPayload) => {
         const { key, ...toastProps } = payload;
