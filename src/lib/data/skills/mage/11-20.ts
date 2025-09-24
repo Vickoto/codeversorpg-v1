@@ -1,7 +1,7 @@
 /**
  * @fileOverview Habilidades del Mago para los niveles 11 a 20.
- * RE-FORJADO: Se ha corregido la lógica de 'Prisión de Hielo' para implementar
- * correctamente la probabilidad de aturdimiento extendido y se ha actualizado su descripción.
+ * RE-FORJADO: Se ha purgado la habilidad 'Prisión de Hielo' que estaba corrupta.
+ * 'Barrera de Hielo' y su nueva lógica de escudo se mantienen.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -140,25 +140,6 @@ export const ENFOQUE_CRITICO: Habilidad = {
 
 
 // --- Habilidades de Nivel de Job 19 ---
-export const PRISION_DE_HIELO: Habilidad = {
-    id: 'skill-mage-ice-prison',
-    nombre: 'Prisión de Hielo',
-    descripcion: 'Encierra a un enemigo, aturdiéndolo por 1 turno y aplicando Congelación Profunda. Cada nivel de maestría aumenta la probabilidad de extender el aturdimiento a 2 turnos.',
-    tipo: 'Debuff',
-    objetivo: 'Enemigo',
-    clase: 'mage',
-    nivelRequerido: 19,
-    costeMana: 22,
-    efectosSecundarios: [
-        { tipo: 'Debuff', efectoId: 'aturdir', probabilidad: 1, duracion: 1 },
-        { tipo: 'DoT', efectoId: 'congelacionProfunda', probabilidad: 1, duracion: 3 }
-    ],
-    maestria: {
-        costeMejora: [3, 4, 4, 5, 6],
-        efectosPorNivel: { valor: ['5%', '10%', '15%', '22%', '30%', '40%'] },
-    },
-};
-
 export const BARRERA_DE_HIELO: Habilidad = {
     id: 'skill-mage-ice-barrier',
     nombre: 'Barrera de Hielo',
@@ -212,6 +193,6 @@ export const MAGE_SKILLS_11_20: Habilidad[] = [
     CONDUCTIVIDAD, PRESENCIA_GELIDA,
     MISIL_MAGICO, PERSPICACIA_ARCANA,
     TORMENTA_ELECTRICA, ENFOQUE_CRITICO,
-    PRISION_DE_HIELO, BARRERA_DE_HIELO,
+    BARRERA_DE_HIELO,
     NOVA_DE_ESCARCHA, FAMILIAR_ARCANO,
 ];
