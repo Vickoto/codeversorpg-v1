@@ -1,8 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v23.0 - El Espejo Total).
- * El componente de la tarjeta de habilidad se ha re-forjado para mostrar
- * simultáneamente el poder de daño directo y el poder de daño por turno,
- * proporcionando una visión completa de la sinergia de la habilidad.
+ * @fileOverview La Academia de Habilidades (v24.0 - El Grimorio Multiefecto).
+ * Ahora es capaz de leer y mostrar múltiples efectos secundarios para una
+ * misma habilidad, como en la Tormenta Elemental.
  */
 'use client';
 
@@ -15,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
-import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert } from 'lucide-react';
+import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 
@@ -44,7 +43,7 @@ const SkillCardComponent = ({
     const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
     const isUltimate = skill.tipo === 'Ultimate';
 
-    const dotHocDisplayPower = useMemo(() => {
+    const dotHocDisplayPowers = useMemo(() => {
         if (!skill.efectosSecundarios || skill.efectosSecundarios.length === 0) return null;
         return calculateDotHocPower(personaje, skill);
     }, [personaje, skill]);
@@ -74,7 +73,6 @@ const SkillCardComponent = ({
             label = `Bono ${attr.charAt(0).toUpperCase() + attr.slice(1)}`;
         }
         
-        // Si es una habilidad de esencia, el label es "Daño por Turno"
         if (skill.nombre.includes('(Esencia)')) {
             label = "Daño por Turno";
         }
@@ -114,15 +112,6 @@ const SkillCardComponent = ({
             </div>
         );
 
-        const dotDisplay = dotHocDisplayPower !== null && (
-            <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                <span className="font-bold text-primary">Daño por Turno</span>
-                <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
-                    {dotHocDisplayPower}
-                </span>
-            </div>
-        );
-
         const passiveDisplay = passiveEffect && (
             <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                 <span className="font-bold text-primary">{passiveEffect.label}</span>
@@ -132,10 +121,10 @@ const SkillCardComponent = ({
             </div>
         );
         
-        if(powerDisplay && dotDisplay) {
-            return <>{powerDisplay}{dotDisplay}</>
-        }
-        return powerDisplay || dotDisplay || passiveDisplay || null;
+        if (powerDisplay) return powerDisplay;
+        if (passiveDisplay) return passiveDisplay;
+
+        return null;
     };
 
     return (
@@ -171,6 +160,19 @@ const SkillCardComponent = ({
                         </span>
                     </div>
                 </div>
+
+                {dotHocDisplayPowers && dotHocDisplayPowers.length > 0 && (
+                     <div className="space-y-2 pt-2">
+                         <h4 className="font-bold text-primary text-xs">Efectos Potenciales por Turno</h4>
+                         {dotHocDisplayPowers.map(dot => (
+                            <div key={dot.id} className="flex justify-between items-center text-xs p-2 rounded-md bg-secondary/30">
+                                <span className="font-semibold">{dot.name}</span>
+                                <span className="font-mono font-bold">{dot.power} / turno</span>
+                            </div>
+                         ))}
+                    </div>
+                )}
+
                  <div>
                     <div className="flex items-center gap-2">
                          <span className="font-bold text-primary text-xs">Atributos y Efectos</span>
@@ -178,7 +180,7 @@ const SkillCardComponent = ({
                             <DialogTrigger asChild>
                                 <button><HelpCircle className="size-4 text-muted-foreground cursor-pointer" /></button>
                             </DialogTrigger>
-                            <DialogContent className="max-w-xs">
+                            <DialogContent className="max-w-md">
                                 <DialogHeader>
                                     <DialogTitle>Detalles de: {skill.nombre}</DialogTitle>
                                 </DialogHeader>
@@ -188,12 +190,12 @@ const SkillCardComponent = ({
                                             <p>Escala con: {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}.</p>
                                         )}
                                         {skill.efectosSecundarios && skill.efectosSecundarios.map((efecto, index) => {
-                                            const dotPower = calculateDotHocPower(personaje, skill);
+                                            const dotPowerInfo = dotHocDisplayPowers?.find(d => d.id === efecto.efectoId);
                                             return (
                                                 <p key={index} className="mt-1">
                                                     Tiene un {efecto.probabilidad * 100}% de probabilidad de aplicar 
                                                     {' '}<span className='font-bold text-primary'>{efecto.efectoId}</span>
-                                                    {(dotPower !== null) ? `, infligiendo ${dotPower} de daño por turno` : ''}
+                                                    {(dotPowerInfo) ? `, infligiendo ${dotPowerInfo.power} de daño por turno` : ''}
                                                     {' '}durante {efecto.duracion} turnos.
                                                 </p>
                                             )
@@ -220,7 +222,7 @@ const SkillCardComponent = ({
                         {skill.efectosSecundarios?.map(efecto => {
                             if (efecto.efectoId === 'quemadura') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400"><Flame className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'cuchillaViento') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-blue-300"><Wind className="inline-block size-4" /></div>
-                            if (efecto.efectoId === 'electrocucion') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><Zap className="inline-block size-4" /></div>
+                            if (efecto.efectoId === 'electrocucion') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><SparklesIcon className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'corrupcionArcana') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-purple-400"><ShieldAlert className="inline-block size-4" /></div>
                             return null;
                         })}

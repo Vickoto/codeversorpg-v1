@@ -99,75 +99,80 @@ export const calculateSkillDamage = (
  * siguiendo la Ley de la "Esencia Manifiesta".
  * @param personaje El objeto del personaje que usa la habilidad.
  * @param aplicandoHabilidad La habilidad que aplica el efecto.
- * @returns El daño o curación por turno del efecto, o null si no hay efecto.
+ * @returns Un array de objetos con el poder de cada DoT/HoT, o null.
  */
-export const calculateDotHocPower = (personaje: Personaje, aplicandoHabilidad: Habilidad): number | null => {
+export const calculateDotHocPower = (
+    personaje: Personaje, 
+    aplicandoHabilidad: Habilidad
+): { id: string, name: string, power: number }[] | null => {
     if (!aplicandoHabilidad.efectosSecundarios || aplicandoHabilidad.efectosSecundarios.length === 0) {
         return null;
     }
-    const dotEffect = aplicandoHabilidad.efectosSecundarios.find(e => e.tipo === 'DoT' || e.tipo === 'HoT');
-    if (!dotEffect) return null;
-
-    const essenceSkillIdMap: Record<string, string> = {
-        'quemadura': 'skill-mage-burn-essence',
-        'congelacionProfunda': 'skill-mage-deep-freeze-essence',
-        'electrocucion': 'skill-mage-electrocution-essence',
-        'cuchillaViento': 'skill-mage-wind-blade-essence',
-        'corrupcionArcana': 'skill-mage-arcane-corruption-essence',
-        'veneno': 'skill-assassin-poison-mastery', // Ejemplo futuro
-        'sangrado': 'skill-warrior-bleed-essence', // Ejemplo futuro
-    };
-
-    const effectId = dotEffect.efectoId;
-    const essenceSkillId = essenceSkillIdMap[effectId];
-    if (!essenceSkillId) return null; // No hay una habilidad de esencia para este efecto
-
-    const essenceSkillDef = ALL_SKILLS_MAP[essenceSkillId];
-    if (!essenceSkillDef) return null;
-
-    const learnedEssence = personaje.habilidadesAprendidas.find(h => h.habilidadId === essenceSkillId);
     
-    const masteryLevel = learnedEssence ? learnedEssence.nivelMaestria : 0;
-    
-    let basePower = 0;
-    if (masteryLevel > 0) {
-        const powerValue = essenceSkillDef.maestria.efectosPorNivel.valor?.[masteryLevel - 1];
-        basePower = typeof powerValue === 'number' ? powerValue : parseInt(String(powerValue).replace('%', '')) || 0;
-    } else {
-        const defaultPowerValue = essenceSkillDef.maestria.efectosPorNivel.valor?.[0]
-        basePower = typeof defaultPowerValue === 'number' ? defaultPowerValue : 5; // Daño por defecto si no se ha aprendido la pasiva.
-    }
+    const dotEffects = aplicandoHabilidad.efectosSecundarios.filter(e => e.tipo === 'DoT' || e.tipo === 'HoT');
+    if (dotEffects.length === 0) return null;
 
+    const calculatedPowers = dotEffects.map(dotEffect => {
+        const essenceSkillIdMap: Record<string, string> = {
+            'quemadura': 'skill-mage-burn-essence',
+            'congelacionProfunda': 'skill-mage-deep-freeze-essence',
+            'electrocucion': 'skill-mage-electrocution-essence',
+            'cuchillaViento': 'skill-mage-wind-blade-essence',
+            'corrupcionArcana': 'skill-mage-arcane-corruption-essence',
+            'veneno': 'skill-assassin-poison-mastery',
+            'sangrado': 'skill-warrior-bleed-essence',
+        };
 
-    const { ataqueMagicoMin, ataqueMagicoMax, ataqueFisicoMin, ataqueFisicoMax } = personaje.statsDerivadas;
+        const effectId = dotEffect.efectoId;
+        const essenceSkillId = essenceSkillIdMap[effectId];
+        if (!essenceSkillId) return null;
 
-    let poderDeAtaque = 0;
-    let modificador = 0.2; // Modificador por defecto
+        const essenceSkillDef = ALL_SKILLS_MAP[essenceSkillId];
+        if (!essenceSkillDef) return null;
 
-    if (effectId === 'quemadura') { // Lógica específica por tipo de DoT
-        poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
-        modificador = 0.25; // La quemadura escala un 25% del poder mágico
-    } else if (effectId === 'sangrado') {
-        poderDeAtaque = (ataqueFisicoMin + ataqueFisicoMax) / 2;
-        modificador = 0.3; // El sangrado escala un 30% del poder físico
-    } else if (effectId === 'congelacionProfunda') {
-        poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
-        modificador = 0.15; // Congelacion escala un 15% del poder mágico
-    } else if (effectId === 'electrocucion') {
-        poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
-        modificador = 0.2;
-    } else if (effectId === 'cuchillaViento') {
-        poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
-        modificador = 0.22;
-    } else if (effectId === 'corrupcionArcana') {
-        poderDeAtaque = (ataqueMagicoMin + ataqueMagicoMax) / 2;
-        modificador = 0.3;
-    }
-    // Añadir más 'else if' para otros DoTs y HoTs
+        const learnedEssence = personaje.habilidadesAprendidas.find(h => h.habilidadId === essenceSkillId);
+        const masteryLevel = learnedEssence ? learnedEssence.nivelMaestria : 0;
+        
+        let basePower = 0;
+        if (masteryLevel > 0) {
+            const powerValue = essenceSkillDef.maestria.efectosPorNivel.valor?.[masteryLevel - 1];
+            basePower = typeof powerValue === 'number' ? powerValue : parseInt(String(powerValue).replace('%', '')) || 0;
+        } else {
+            const defaultPowerValue = essenceSkillDef.maestria.efectosPorNivel.valor?.[0]
+            basePower = typeof defaultPowerValue === 'number' ? defaultPowerValue : 5;
+        }
 
-    const poderTotal = basePower + (poderDeAtaque * modificador);
+        const { ataqueMagicoMin, ataqueMagicoMax, ataqueFisicoMin, ataqueFisicoMax } = personaje.statsDerivadas;
+        let poderDeAtaque = 0;
+        let modificador = 0.2;
 
-    return Math.floor(poderTotal);
+        const effectConfigs: Record<string, { powerSource: 'magic' | 'physical', mod: number }> = {
+            'quemadura': { powerSource: 'magic', mod: 0.25 },
+            'sangrado': { powerSource: 'physical', mod: 0.3 },
+            'congelacionProfunda': { powerSource: 'magic', mod: 0.15 },
+            'electrocucion': { powerSource: 'magic', mod: 0.2 },
+            'cuchillaViento': { powerSource: 'magic', mod: 0.22 },
+            'corrupcionArcana': { powerSource: 'magic', mod: 0.3 },
+        };
+        
+        const config = effectConfigs[effectId];
+        if (config) {
+            poderDeAtaque = config.powerSource === 'magic' 
+                ? (ataqueMagicoMin + ataqueMagicoMax) / 2
+                : (ataqueFisicoMin + ataqueFisicoMax) / 2;
+            modificador = config.mod;
+        }
+
+        const poderTotal = basePower + (poderDeAtaque * modificador);
+
+        return {
+            id: effectId,
+            name: effectId.charAt(0).toUpperCase() + effectId.slice(1).replace(/([A-Z])/g, ' $1'),
+            power: Math.floor(poderTotal)
+        };
+    }).filter((item): item is { id: string, name: string, power: number } => item !== null);
+
+    return calculatedPowers.length > 0 ? calculatedPowers : null;
 };
 
 
