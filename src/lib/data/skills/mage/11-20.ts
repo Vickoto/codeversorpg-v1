@@ -2,6 +2,7 @@
  * @fileOverview Habilidades del Mago para los niveles 11 a 20.
  * RE-FORJADO: Se ha purgado la habilidad 'Prisión de Hielo' que estaba corrupta.
  * Se ha reemplazado 'Perspicacia Arcana' por 'Escarcha Penetrante'.
+ * Se ha añadido la nueva habilidad 'Congelación Súbita'.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -93,17 +94,17 @@ export const MISIL_MAGICO: Habilidad = {
 };
 
 export const ESCARCHA_PENETRANTE: Habilidad = {
-    id: 'skill-mage-penetrating-frost',
-    nombre: 'Escarcha Penetrante',
-    descripcion: 'Tus hechizos de Hielo etiquetados tienen una probabilidad de aplicar Vulnerabilidad al Hielo, aumentando el daño de Hielo recibido por el objetivo en un 15% durante 2 turnos.',
-    tipo: 'Pasiva',
-    objetivo: 'Propio',
-    clase: 'mage',
-    nivelRequerido: 15,
-    maestria: {
-        costeMejora: [2, 3, 3, 4, 4],
-        efectosPorNivel: { valor: ['10%', '15%', '20%', '25%', '30%', '40%'] }, // Probabilidad de aplicar el debuff
-    },
+  id: 'skill-mage-penetrating-frost',
+  nombre: 'Escarcha Penetrante',
+  descripcion: 'Activa la capacidad de tus hechizos de Hielo etiquetados para aplicar Vulnerabilidad al Hielo, que aumenta el daño de Hielo recibido por el objetivo en un 15% durante 2 turnos.',
+  tipo: 'Pasiva',
+  objetivo: 'Propio',
+  clase: 'mage',
+  nivelRequerido: 15,
+  maestria: {
+      costeMejora: [2, 3, 3, 4, 4],
+      efectosPorNivel: { valor: ['10%', '15%', '20%', '25%', '30%', '40%'] }, // Probabilidad de aplicar el debuff
+  },
 };
 
 
@@ -155,6 +156,24 @@ export const BARRERA_DE_HIELO: Habilidad = {
     },
 };
 
+export const CONGELACION_SUBITA: Habilidad = {
+    id: 'skill-mage-sudden-freeze',
+    nombre: 'Congelación Súbita',
+    descripcion: 'Genera una explosión de frío que daña a todos los enemigos y garantiza la aplicación del efecto de Congelación Profunda por 3 turnos.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Todos los Enemigos',
+    clase: 'mage',
+    nivelRequerido: 19,
+    costeMana: 32,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.6 }],
+    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'congelacionProfunda', probabilidad: 1.0, duracion: 3 }],
+    puedeAplicar: ['vulnerabilidadHielo'],
+    maestria: {
+        costeMejora: [3, 4, 4, 5, 6],
+        efectosPorNivel: { valor: [80, 95, 110, 130, 150, 175] },
+    },
+};
+
 
 // --- Habilidades de Nivel de Job 20 (Ultimate) ---
 export const NOVA_DE_ESCARCHA: Habilidad = {
@@ -194,6 +213,6 @@ export const MAGE_SKILLS_11_20: Habilidad[] = [
     CONDUCTIVIDAD, PRESENCIA_GELIDA,
     MISIL_MAGICO, ESCARCHA_PENETRANTE,
     TORMENTA_ELECTRICA, ENFOQUE_CRITICO,
-    BARRERA_DE_HIELO,
+    BARRERA_DE_HIELO, CONGELACION_SUBITA,
     NOVA_DE_ESCARCHA, FAMILIAR_ARCANO,
 ];
