@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v87.0 - La Etiqueta de Sinergia Visible).
- * Se ha añadido un icono visual y un tooltip para marcar explícitamente las
- * habilidades que sinergizan con 'Escarcha Penetrante'.
+ * @fileOverview El Crisol de Pruebas (v88.0 - La Ley del Pináculo Único).
+ * Implementa la restricción de que solo una pasiva de tipo Ultimate puede estar activa,
+ * desequipando la anterior al aprender una nueva.
  */
 'use client';
 
@@ -576,6 +576,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleLearnSkill = useCallback((skill: Habilidad, level: string | number) => {
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
+            
+            // Lógica de coste de "Segunda Oportunidad"
             const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
             const tierSkills = classChoices[level as number] || [];
             const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
@@ -583,7 +585,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             
             let cost = 0;
             if (hasLearnedFromTier) {
-                if (skill.tipo === 'Ultimate') {
+                if (skill.tipo === 'Ultimate' || skill.esUltimate) {
                     if ((levelNum === 5 && p_copy.clase === 'Novato')) cost = 5;
                     else if (levelNum === 10) cost = 10;
                     else if (levelNum === 20) cost = 20;
@@ -593,16 +595,31 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 }
             }
 
-
             if (p_copy.job.puntosJob < cost) {
                 notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes', description: `Necesitas ${cost} PJ para aprender esta habilidad.` });
                 return p_copy;
             }
-
             p_copy.job.puntosJob -= cost;
-            
-            if (skill.tipo === 'Pasiva') {
+
+            // Ley del Pináculo Único: lógica para pasivas ultimate
+            if (skill.tipo === 'Pasiva' && skill.esUltimate) {
+                const currentUltimatePassive = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => {
+                    const skillDef = ALL_SKILLS_MAP[h.habilidadId];
+                    return skillDef && skillDef.esUltimate;
+                });
+
+                if (currentUltimatePassive) {
+                    const oldSkillDef = ALL_SKILLS_MAP[currentUltimatePassive.habilidadId];
+                    p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter(
+                        (h: HabilidadAprendida) => h.habilidadId !== currentUltimatePassive.habilidadId
+                    );
+                     if (oldSkillDef) {
+                        notify({ title: "Pasiva Ultimate Reemplazada", description: `Se ha desequipado '${oldSkillDef.nombre}' para equipar '${skill.nombre}'.` });
+                    }
+                }
                 p_copy.habilidadesPasivasEquipadas.push({ habilidadId: skill.id, nivelMaestria: 1 });
+            } else if (skill.tipo === 'Pasiva') {
+                 p_copy.habilidadesPasivasEquipadas.push({ habilidadId: skill.id, nivelMaestria: 1 });
             }
             
             p_copy.habilidadesAprendidas.push({ habilidadId: skill.id, nivelMaestria: 1 });
@@ -695,7 +712,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             let totalRefund = 0;
              if (wasSecondChoice) {
                 const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
-                if(skillDef.tipo === 'Ultimate') {
+                if(skillDef.tipo === 'Ultimate' || skillDef.esUltimate) {
                     if ((levelNum === 5 && p_copy.clase === 'Novato')) { totalRefund += 5; }
                     else if (levelNum === 10) { totalRefund += 10; }
                     else if (levelNum === 20) { totalRefund += 20; }
