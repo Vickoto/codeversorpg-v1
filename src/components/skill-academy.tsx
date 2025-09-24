@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
-import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind } from 'lucide-react';
+import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 
@@ -223,6 +223,16 @@ const SkillCardComponent = ({
                         {skill.efectoSecundario?.efectoId === 'cuchillaViento' && (
                              <div className="p-2 rounded-md bg-secondary/30 cursor-help text-blue-300">
                                 <Wind className="inline-block size-4" />
+                            </div>
+                        )}
+                        {skill.efectoSecundario?.efectoId === 'electrocucion' && (
+                             <div className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300">
+                                <Zap className="inline-block size-4" />
+                            </div>
+                        )}
+                        {skill.efectoSecundario?.efectoId === 'corrupcionArcana' && (
+                             <div className="p-2 rounded-md bg-secondary/30 cursor-help text-purple-400">
+                                <ShieldAlert className="inline-block size-4" />
                             </div>
                         )}
                     </div>
