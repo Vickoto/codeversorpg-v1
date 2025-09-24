@@ -1,86 +1,83 @@
 # Plano de Batalla: Desmantelamiento del Núcleo (Refactorización a Hooks)
 
-Arquitecto, este documento es el mapa para ejecutar tu visión: la transformación de nuestro monolítico `RpgDashboard` en una arquitectura de "Muñecas Rusas" elegante, modular y resiliente. Esta es la evolución que garantizará la longevidad del Codeverso.
+Arquitecto, este documento es el mapa para ejecutar tu visión: la transformación de nuestro monolítico `TrainingDashboard` en una arquitectura de "Muñecas Rusas" elegante, modular y resiliente. Esta es la evolución que garantizará la longevidad del Codeverso.
 
 ---
 
-## Directiva: De Monolito a Micro-Servicios Lógicos
+## Directiva I: De Monolito a Micro-Servicios Lógicos
 
 **El Problema (La Muñeca Sólida):**
-Actualmente, `rpg-dashboard.tsx` es un gigante. Contiene:
-- La carga y guardado de datos del jugador.
-- El estado completo del `personaje`.
-- TODA la lógica del juego: `handleAttributeIncrease`, `handleEquipItem`, `handlePlayerAttack`, `handleTurnInQuestItems`, etc.
-- La lógica para decidir qué vista (`character`, `battle`, `hub`) mostrar.
+Actualmente, `training-dashboard.tsx` es un gigante. Contiene:
+- La carga y gestión del estado del personaje de simulación.
+- TODA la lógica del juego: `handleAttributeIncrease`, `handleEquipItem`, `handleLearnSkill`, `handlePlayerAttack`, etc.
+- La gestión de múltiples vistas de la interfaz de usuario.
 
-Es funcional, pero frágil y difícil de mantener. Un cambio en la lógica de combate arriesga romper el inventario.
+Es funcional para la experimentación rápida, pero frágil, difícil de mantener y viola nuestros principios arquitectónicos. Un cambio en la lógica de combate arriesga romper el inventario.
 
 **La Solución (Las Muñecas Rusas):**
-Desmantelaremos el monolito en "servicios lógicos" especializados, conocidos como **Custom Hooks** en el lenguaje de React.
+Desmantelaremos el monolito en "servicios lógicos" especializados, conocidos como **Custom Hooks** en el lenguaje de React, para reconstruir el `rpg-dashboard.tsx` (el orquestador del Mundo Real) sobre una base sólida.
 
 ---
 
-## Fases del Desmantelamiento
+## Directiva II: Advertencia Crítica de Transición (El Velo de la Simulación)
+
+**¡ATENCIÓN, ARQUITECTO!** Antes de migrar cualquier lógica desde el `training-dashboard.tsx` al Mundo Real, debemos recordar que este entorno de simulación opera en un vacío, aislado de dos fuerzas fundamentales:
+
+1.  **La Base de Datos (Firestore):** Toda la persistencia de datos aquí es instantánea y síncrona (a `sessionStorage` o estado de React). En el Mundo Real, cada `setDoc` o `getDoc` es una operación de red **asíncrona**. La lógica que funciona aquí al instante, fallará en el mundo real si no se adapta para manejar `Promises`, `async/await` y posibles estados de carga o error.
+
+2.  **El Almacén de Artefactos (Cloudflare R2):** No estamos interactuando con nuestro `storage` para cargar avatares, fondos o iconos de ítems. En el Mundo Real, cada una de estas es una petición de red que puede fallar o tardar.
+
+**PROTOCOLO OBLIGATORIO DE MIGRACIÓN:** Antes de promover cualquier función desde la simulación, debemos hacernos la pregunta: **"¿Esta lógica lee o escribe en una fuente de datos externa?"**. Si la respuesta es sí, la función debe ser completamente re-forjada para operar de manera asíncrona, manejar estados de carga y errores, y respetar la latencia del mundo real.
+
+---
+
+## Fases del Desmantelamiento (Plan de Migración a Hooks)
 
 ### Fase 1: El Primer Corte (Aislamiento del Personaje)
 
-**Objetivo:** Extraer la lógica más fundamental —la gestión del estado del propio personaje— a su propio hook.
+**Objetivo:** Extraer la lógica más fundamental —la gestión del estado del propio personaje— a su propio hook para el `rpg-dashboard`.
 
 1.  **Forjar `useCharacterLogic.ts`:**
-    -   **Ubicación:** `src/hooks/useCharacterLogic.ts`.
+    -   **Responsabilidad:** Ser la única fuente de verdad para el estado del personaje *del Mundo Real*, cargado desde Firestore.
     -   **Contenido:**
+        -   Contendrá la lógica `useEffect` para suscribirse a los datos de Firestore con `onSnapshot`.
         -   Contendrá el `useState` para el `personaje`.
-        -   Contendrá la función `updatePersonajeState`.
-        -   Expondrá el `personaje` actual y la función para actualizarlo.
-    -   **Responsabilidad:** Ser la única fuente de verdad para el estado del personaje.
-
-2.  **Adaptar `rpg-dashboard.tsx`:**
-    -   Eliminaremos el `useState` y la función `updatePersonajeState` locales.
-    -   En su lugar, invocaremos nuestro nuevo hook: `const { personaje, updatePersonaje } = useCharacterLogic(initialData);`.
-    -   El resto del `dashboard` (de momento) seguirá funcionando, pero ahora obtendrá sus datos de una fuente modular.
-
-**Resultado de la Fase 1:** La estructura externa no cambiará, pero habremos reemplazado el corazón del monolito por una pieza modular, probando la viabilidad de nuestra nueva arquitectura.
+        -   Expondrá el `personaje` actual y funciones para actualizarlo en la base de datos.
 
 ### Fase 2: El Arsenal Modular (Aislamiento del Inventario y Equipo)
 
 **Objetivo:** Extraer toda la lógica relacionada con los objetos.
 
 1.  **Forjar `useInventoryLogic.ts`:**
-    -   **Ubicación:** `src/hooks/useInventoryLogic.ts`.
     -   **Contenido:**
-        -   `handleEquipItem`
-        -   `handleUnequipItem`
-        -   `handleDropNoviceGear`
-        -   `handleUseItem`
-        -   `handleDeleteItem`
-        -   `handleTurnInQuestItems`
-    -   **Dependencia:** Este hook recibirá la función `updatePersonaje` de `useCharacterLogic` para poder aplicar los cambios.
+        -   `handleEquipItem`, `handleUnequipItem`
+        -   `handleUseItem` (ej. pociones)
+        -   `handleBuyItem`, `handleSellItem`
+    -   **Dependencia:** Este hook recibirá la función para actualizar el estado del personaje de `useCharacterLogic` y ejecutará las operaciones de base de datos de forma asíncrona.
 
-2.  **Adaptar `rpg-dashboard.tsx` y Componentes:**
-    -   El `dashboard` importará las funciones desde el nuevo hook y las pasará como props a los componentes (`EquipmentHub`, `InventoryHub`, `QuestTurnInDialog`).
-    -   Esto purgará una gran cantidad de código de nuestro `dashboard`, haciéndolo más ligero.
+### Fase 3: La Academia Modular (Aislamiento de Habilidades)
 
-### Fase 3: La Lógica de la Espada (Aislamiento del Combate)
+**Objetivo:** Encapsular la lógica de aprendizaje y mejora de habilidades.
+
+1.  **Forjar `useSkillLogic.ts` (Nuevo Hook):**
+    -   **Contenido:**
+        -   `handleLearnSkill`, `handleUpgradeSkill`, `handleForgetSkill`
+        -   `handleEquipSkill`, `handleUnequipSkill`
+    -   **Dependencia:** Dependerá de `useCharacterLogic` para aplicar los cambios al personaje.
+
+### Fase 4: La Lógica de la Espada (Aislamiento del Combate)
 
 **Objetivo:** Encapsular toda la lógica de la batalla.
 
 1.  **Forjar `useBattleLogic.ts`:**
-    -   **Ubicación:** `src/hooks/useBattleLogic.ts`.
     -   **Contenido:**
         -   Gestión del estado de la batalla (`battleState`).
-        -   `handlePlayerAttack`
-        -   `handlePlayerDefend`
-        -   `handleBattleEnd`
-        -   Toda la lógica del turno del enemigo.
-    -   **Dependencia:** También dependerá de `useCharacterLogic` para actualizar el estado del jugador.
-
-2.  **Adaptar `BattleArena.tsx`:**
-    -   El componente `BattleArena` dejará de ser un simple presentador. Invocará directamente a `useBattleLogic` para manejar toda la secuencia de combate, volviéndose casi autónomo.
+        -   `handlePlayerAttack`, `handlePlayerDefend`, `handleBattleEnd`.
+        -   Toda la lógica del turno del enemigo y cálculo de recompensas.
+    -   **Dependencia:** Dependerá de `useCharacterLogic` para actualizar el HP, XP y otros estados del jugador tras el combate.
 
 ---
 
-**Estado Final del Universo:**
+**Estado Final del Universo Real:**
 
-Al finalizar este protocolo, `rpg-dashboard.tsx` será un simple orquestador, y cada sistema del juego vivirá en su propia "caja" lógica, cumpliendo tu visión de un Codeverso modular y preparado para el futuro.
-
-**En espera de tu orden, Arquitecto.**
+Al finalizar este protocolo, `rpg-dashboard.tsx` será un simple orquestador que ensambla los hooks, y cada sistema del juego vivirá en su propia "caja" lógica, cumpliendo tu visión de un Codeverso modular, resiliente y preparado para el Mundo Real.
