@@ -1,40 +1,27 @@
 
 /**
  * @fileOverview Este es el Santuario del Bardo.
- * Un hook dedicado para gestionar todas las notificaciones (toasts)
- * y prevenir los ecos duplicados. Ahora con la lógica de "crear o actualizar".
+ * Un hook dedicado para gestionar todas las notificaciones (toasts).
+ * Se ha revertido a una implementación simple para evitar ecos.
  */
 
 'use client';
 
-import { useToast, activeToasts } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { useCallback } from 'react';
 
 type NotificationPayload = {
     title: string;
     description?: string;
     variant?: 'default' | 'destructive';
-    key?: string; // Clave única para la notificación actualizable
 };
 
 export function useNotification() {
-    const { toast: showToast } = useToast();
+    const { toast } = useToast();
 
     const notify = useCallback((payload: NotificationPayload) => {
-        const { key, ...toastProps } = payload;
-        
-        if (key && activeToasts.has(key)) {
-            // Si hay un toast activo con esta clave, lo actualizamos.
-            const toastId = activeToasts.get(key)!;
-            showToast({ id: toastId, ...toastProps });
-        } else {
-            // Si no, creamos uno nuevo.
-            const newToast = showToast(toastProps);
-            if (key) {
-                activeToasts.set(key, newToast.id);
-            }
-        }
-    }, [showToast]);
+        toast(payload);
+    }, [toast]);
 
     return { notify };
 }

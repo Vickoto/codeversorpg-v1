@@ -1,8 +1,8 @@
 
 /**
- * @fileOverview El Crisol de Pruebas (v78.0 - El Heraldo Inteligente).
- * Se implementa la lógica de notificación única y actualizable al mejorar habilidades
- * para evitar el "spam" de toasts.
+ * @fileOverview El Crisol de Pruebas (v79.0 - Reversión de Notificaciones).
+ * Se revierte la lógica de notificación de mejora de habilidad a su estado anterior
+ * para eliminar el error del "eco".
  */
 'use client';
 
@@ -629,42 +629,30 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             if (!learnedSkill || !skillDef) return p_copy;
             
             const maxLevel = skillDef.maestria.efectosPorNivel.valor?.length || 1;
-            let totalCost = 0;
-            let levelsUpgraded = 0;
-
+            
             for (let i = 0; i < amount; i++) {
-                const currentLevelIndex = learnedSkill.nivelMaestria + levelsUpgraded - 1;
-                if (learnedSkill.nivelMaestria + levelsUpgraded >= maxLevel) break;
+                const currentLevelIndex = learnedSkill.nivelMaestria - 1;
+                if (learnedSkill.nivelMaestria >= maxLevel) {
+                     notify({ variant: 'destructive', title: 'Mejora Fallida', description: 'La habilidad ya está al máximo nivel.' });
+                     break;
+                };
 
                 const costForThisLevel = skillDef.maestria.costeMejora[currentLevelIndex];
                 if (costForThisLevel === undefined) break;
 
-                if (p_copy.job.puntosJob - totalCost >= costForThisLevel) {
-                    totalCost += costForThisLevel;
-                    levelsUpgraded++;
+                if (p_copy.job.puntosJob >= costForThisLevel) {
+                    learnedSkill.nivelMaestria++;
+                     p_copy.job.puntosJob -= costForThisLevel;
+                     notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es nivel ${learnedSkill.nivelMaestria}.` });
                 } else {
+                     notify({ variant: 'destructive', title: 'Mejora Fallida', description: 'No tienes suficientes Puntos de Job.' });
                     break;
                 }
             }
 
-            if (levelsUpgraded > 0) {
-                learnedSkill.nivelMaestria += levelsUpgraded;
-                
-                if (skillDef.tipo === 'Pasiva') {
-                    const passiveInState = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
-                    if(passiveInState) passiveInState.nivelMaestria = learnedSkill.nivelMaestria;
-                }
-
-                p_copy.job.puntosJob -= totalCost;
-                
-                notify({
-                    key: `skill-upgrade-${skillId}`,
-                    title: `¡Habilidad Mejorada!`,
-                    description: `${skillDef.nombre} subió a Nivel ${learnedSkill.nivelMaestria}. (Coste total: ${totalCost} PJ)`
-                });
-
-            } else {
-                notify({ variant: 'destructive', title: 'Mejora Fallida', description: 'No tienes suficientes Puntos de Job o la habilidad está al máximo.' });
+            if (skillDef.tipo === 'Pasiva') {
+                const passiveInState = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+                if(passiveInState) passiveInState.nivelMaestria = learnedSkill.nivelMaestria;
             }
 
             return p_copy;
@@ -710,7 +698,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
             let totalRefund = 0;
              if (wasSecondChoice) {
-                const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
+                const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : levelNum;
                 if ((levelNum === 5 && p_copy.clase === 'Novato')) {
                     totalRefund += 5;
                 } else if (levelNum === 10) {

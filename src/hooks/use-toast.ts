@@ -94,9 +94,11 @@ export const reducer = (state: State, action: Action): State => {
     case "DISMISS_TOAST": {
       const { toastId } = action
 
+      // If toastId is provided, dismiss that one toast
       if (toastId) {
         addToRemoveQueue(toastId)
       } else {
+        // Dismiss all toasts
         state.toasts.forEach((toast) => {
           addToRemoveQueue(toast.id)
         })
@@ -141,18 +143,13 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">
 
-// Un mapa para rastrear los IDs de los toasts activos por una clave única
-export const activeToasts = new Map<string, string>()
+function toast(props: Toast) {
+  const id = genId()
 
-function toast(props?: Toast & { id?: string }) {
-  if (!props) return { id: '', dismiss: () => {}, update: () => {} };
-
-  const id = props.id || genId()
-
-  const update = (newProps: ToasterToast) =>
+  const update = (props: ToasterToast) =>
     dispatch({
       type: "UPDATE_TOAST",
-      toast: { ...newProps, id },
+      toast: { ...props, id },
     })
   const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id })
 
@@ -163,28 +160,10 @@ function toast(props?: Toast & { id?: string }) {
       id,
       open: true,
       onOpenChange: (open) => {
-        if (!open) {
-            activeToasts.forEach((value, key) => {
-                if (value === id) {
-                    activeToasts.delete(key);
-                }
-            })
-            dismiss()
-        }
+        if (!open) dismiss()
       },
     },
   })
-  
-  // Resetea el timeout de auto-cierre si ya existe para este toast.
-  if (toastTimeouts.has(id)) {
-    clearTimeout(toastTimeouts.get(id))
-  }
-  
-  const timeout = setTimeout(() => {
-    dismiss();
-  }, TOAST_REMOVE_DELAY);
-
-  toastTimeouts.set(id, timeout);
 
   return {
     id: id,
@@ -213,4 +192,4 @@ function useToast() {
   }
 }
 
-export { useToast }
+export { useToast, toast }
