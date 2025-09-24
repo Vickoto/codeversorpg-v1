@@ -1,7 +1,7 @@
 /**
  * @fileOverview Habilidades del Mago para los niveles 11 a 20.
  * RE-FORJADO: Se ha purgado la habilidad 'Prisión de Hielo' que estaba corrupta.
- * Se ha reemplazado 'Perspicacia Arcana' por 'Escarcha Penetrante'.
+ * Se ha reemplazado 'Escarcha Penetrante' por 'Fortaleza Glacial'.
  * Se ha añadido la nueva habilidad 'Congelación Súbita'.
  */
 
@@ -89,21 +89,21 @@ export const MISIL_MAGICO: Habilidad = {
     escalaCon: [{ atributo: 'inteligencia', modificador: 0.7 }],
     maestria: {
         costeMejora: [3, 3, 4, 4, 5],
-        efectosPorNivel: { valor: [25, 30, 35, 40, 45, 55] }, // Daño por misil
+        efectosPorNivel: { valor: [25, 30, 35, 40, 45, 55] },
     },
 };
 
-export const ESCARCHA_PENETRANTE: Habilidad = {
-  id: 'skill-mage-penetrating-frost',
-  nombre: 'Escarcha Penetrante',
-  descripcion: 'Activa la capacidad de tus hechizos de Hielo etiquetados para aplicar Vulnerabilidad al Hielo, que aumenta el daño de Hielo recibido por el objetivo en un 15% durante 2 turnos.',
+export const FORTALEZA_GLACIAL: Habilidad = {
+  id: 'skill-mage-glacial-fortress',
+  nombre: 'Fortaleza Glacial',
+  descripcion: 'Tu maestría sobre el hielo refuerza tu Barrera de Hielo, aumentando su capacidad de absorción de daño en un porcentaje.',
   tipo: 'Pasiva',
   objetivo: 'Propio',
   clase: 'mage',
   nivelRequerido: 15,
   maestria: {
       costeMejora: [2, 3, 3, 4, 4],
-      efectosPorNivel: { valor: ['10%', '15%', '20%', '25%', '30%', '40%'] }, // Probabilidad de aplicar el debuff
+      efectosPorNivel: { valor: ['+10%', '+15%', '+20%', '+25%', '+35%', '+50%'] }, // Bono porcentual al escudo
   },
 };
 
@@ -167,7 +167,6 @@ export const CONGELACION_SUBITA: Habilidad = {
     costeMana: 32,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.6 }],
     efectosSecundarios: [{ tipo: 'DoT', efectoId: 'congelacionProfunda', probabilidad: 1.0, duracion: 3 }],
-    puedeAplicar: ['vulnerabilidadHielo'],
     maestria: {
         costeMejora: [3, 4, 4, 5, 6],
         efectosPorNivel: { valor: [80, 95, 110, 130, 150, 175] },
@@ -211,7 +210,7 @@ export const FAMILIAR_ARCANO: Habilidad = {
 export const MAGE_SKILLS_11_20: Habilidad[] = [
     RAFAGA_DE_VIENTO, CONOCIMIENTO_EXPANSIVO,
     CONDUCTIVIDAD, PRESENCIA_GELIDA,
-    MISIL_MAGICO, ESCARCHA_PENETRANTE,
+    MISIL_MAGICO, FORTALEZA_GLACIAL,
     TORMENTA_ELECTRICA, ENFOQUE_CRITICO,
     BARRERA_DE_HIELO, CONGELACION_SUBITA,
     NOVA_DE_ESCARCHA, FAMILIAR_ARCANO,

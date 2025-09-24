@@ -30,6 +30,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         bonoDañoFisicoPorcentual: 0,
         bonoDañoMagicoPorcentual: 0,
         bonoCuracionPorcentual: 0,
+        bonoEscudoPorcentual: 0,
         reduccionCostoManaPorcentual: 0,
         reduccionCostoEnergiaPorcentual: 0,
         aumentoHpPorcentual: 0,
@@ -88,6 +89,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             
             if (skillDef.id === 'skill-mage-ice-barrier') {
                 newStatsDerivadas.escudo += skillValueNum;
+            } else if (skillDef.id === 'skill-mage-glacial-fortress') {
+                newStatsDerivadas.bonoEscudoPorcentual += skillValueNum;
             }
             else if (skillDef.nombre.includes('Afinidad Elemental')) newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
             else if (skillDef.nombre.includes('Voluntad Divina')) newStatsDerivadas.bonoCuracionPorcentual += skillValueNum;
@@ -111,6 +114,12 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         const attrKey = key as keyof Personaje['atributos'];
         totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
+    
+    // Aplicar bono de porcentaje al escudo
+    if (newStatsDerivadas.bonoEscudoPorcentual > 0) {
+        newStatsDerivadas.escudo *= (1 + newStatsDerivadas.bonoEscudoPorcentual / 100);
+    }
+    newStatsDerivadas.escudo = Math.floor(newStatsDerivadas.escudo);
 
     // --- LEY DE CRECIMIENTO POR NIVEL ---
     const level = newPersonaje.nivel > 1 ? newPersonaje.nivel - 1 : 0;

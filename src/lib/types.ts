@@ -36,7 +36,6 @@ export type Habilidad = {
       };
       valorFijo?: string | number; // Para debuffs/buffs sin escalado (ej: -15%)
     }[];
-    puedeAplicar?: string[]; // Nueva propiedad para sinergias, ej: ['vulnerabilidadHielo']
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
     clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
     reutilizacionEnTurnos?: number; // Cooldown for Ultimates
@@ -223,6 +222,7 @@ export type Personaje = {
     aumentoHpPorcentual: number;
     aumentoManaPorcentual: number;
     aumentoEnergiaPorcentual: number;
+    bonoEscudoPorcentual: number; // NUEVO
     // --- Poder de Efectos Sobre el Tiempo (DoTs y HoTs) ---
     dañoQuemaduraPorTurno: number;
     dañoVenenoPorTurno: number;

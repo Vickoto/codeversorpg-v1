@@ -36,7 +36,7 @@ export const QUEMADURA: Habilidad = {
 export const RAYO_DE_ESCARCHA: Habilidad = {
     id: 'skill-mage-frostbolt',
     nombre: 'Rayo de Escarcha',
-    descripcion: 'Un rayo de hielo que inflige daño y puede aplicar Congelación Profunda. Puede ser potenciado por otras habilidades pasivas para aplicar efectos adicionales.',
+    descripcion: 'Un rayo de hielo que inflige daño y puede aplicar Congelación Profunda.',
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'mage',
@@ -44,7 +44,6 @@ export const RAYO_DE_ESCARCHA: Habilidad = {
     costeMana: 12,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.1 }],
     efectosSecundarios: [{ tipo: 'DoT', efectoId: 'congelacionProfunda', probabilidad: 0.3, duracion: 3 }],
-    puedeAplicar: ['vulnerabilidadHielo'],
     maestria: { costeMejora: [1, 2, 2, 3, 4], efectosPorNivel: { valor: [35, 45, 55, 65, 80, 100] } },
 };
 
