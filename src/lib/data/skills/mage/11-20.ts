@@ -57,7 +57,7 @@ export const CONDUCTIVIDAD: Habilidad = {
 export const PRESENCIA_GELIDA: Habilidad = {
     id: 'skill-mage-chilling-presence',
     nombre: 'Presencia Gélida',
-    descripcion: 'Pasivamente, los enemigos que te atacan cuerpo a cuerpo tienen una probabilidad de ver reducida su Agilidad.',
+    descripcion: 'Pasivamente, los enemigos que te atacan cuerpo a cuerpo tienen una probabilidad de ver reducida su Agilidad hasta el final del combate.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'mage',
@@ -67,11 +67,11 @@ export const PRESENCIA_GELIDA: Habilidad = {
         efectoId: 'ralentizar', // Un ID genérico para la reducción de Agilidad
         probabilidad: 0.35, // El valor máximo de la maestría
         duracion: -1, // Dura hasta el final del combate
-        valorFijo: '-15% Agilidad',
+        valorFijo: -15,
     }],
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],
-        efectosPorNivel: { valor: ['15% prob', '18% prob', '21% prob', '25% prob', '30% prob', '35% prob'] },
+        efectosPorNivel: { valor: ['15%', '18%', '21%', '25%', '30%', '35%'] },
     },
 };
 
@@ -111,7 +111,7 @@ export const PERSPICACIA_ARCANA: Habilidad = {
 export const TORMENTA_ELECTRICA: Habilidad = {
     id: 'skill-mage-thunderstorm',
     nombre: 'Tormenta Eléctrica',
-    descripcion: 'Invoca una tormenta sobre un enemigo, infligiendo daño de Rayo y aplicando Electrocución.',
+    descripcion: 'Invoca una tormenta sobre un enemigo, infligiendo daño de Rayo y teniendo la posibilidad de aplicar Electrocución.',
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'mage',
@@ -144,22 +144,26 @@ export const ENFOQUE_CRITICO: Habilidad = {
 export const PRISION_DE_HIELO: Habilidad = {
     id: 'skill-mage-ice-prison',
     nombre: 'Prisión de Hielo',
-    descripcion: 'Encierra a un enemigo en hielo sólido, aturdiéndolo por 1 turno.',
+    descripcion: 'Encierra a un enemigo, aturdiéndolo 1 turno y aplicando Congelación Profunda. Cada nivel aumenta la probabilidad de que el aturdimiento dure 2 turnos.',
     tipo: 'Debuff',
     objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 19,
     costeMana: 22,
+    efectosSecundarios: [
+        { tipo: 'Debuff', efectoId: 'aturdir', probabilidad: 1, duracion: 1 },
+        { tipo: 'DoT', efectoId: 'congelacionProfunda', probabilidad: 1, duracion: 3 }
+    ],
     maestria: {
         costeMejora: [3, 4, 4, 5, 6],
-        efectosPorNivel: { valor: ['1 Turno', '1 Turno (Bajo Daño)', '1 Turno (Daño Mod.)', '2 Turnos', '2 Turnos (Daño Mod.)'] },
+        efectosPorNivel: { valor: ['5%', '10%', '15%', '22%', '30%', '40%'] },
     },
 };
 
 export const BARRERA_DE_HIELO: Habilidad = {
     id: 'skill-mage-ice-barrier',
     nombre: 'Barrera de Hielo',
-    descripcion: 'Pasivamente, comienzas cada combate con un escudo que absorbe una cantidad de daño.',
+    descripcion: 'Pasivamente, comienzas cada combate con un escudo que absorbe una cantidad de daño basado en el nivel de esta habilidad.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'mage',
