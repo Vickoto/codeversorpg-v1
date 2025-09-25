@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v100.0 - El Orquestador Definitivo).
- * La Fase 0 de la Gran Re-arquitectura está completa. Este componente ahora
- * es un orquestador puro, invocando los cuatro hooks de lógica especializada
- * y conectándolos a la interfaz. Se ha purgado la lógica de ataque remanente.
+ * @fileOverview El Crisol de Pruebas (v101.0 - La Cámara de Recompensas).
+ * Se ha integrado la nueva ventana modal para mostrar las recompensas de batalla,
+ * junto con un botón para simular una victoria y probar el flujo completo.
  */
 'use client';
 
@@ -23,6 +22,7 @@ import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
 import { BattleArena } from '@/components/battle-arena';
+import { BattleRewardsDialog } from './battle-rewards-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -38,6 +38,7 @@ import { CLASS_RELEVANT_STATS } from '@/lib/data/classes';
 import { MONSTER_MANNEQUIN } from '@/lib/data/monsters/test/monster_mannequin';
 import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
+import { INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test/invisible_dummy';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { ALL_SKILLS_MAP, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
@@ -438,6 +439,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setIsBattleArenaOpen,
         battleLayouts,
         setBattleLayouts,
+        isRewardsOpen,
+        setIsRewardsOpen,
+        battleResult,
+        handleBattleEnd,
         handleStartBattle,
         handleFleeBattle,
         handleSkillExecute,
@@ -449,6 +454,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
     
+    const handleSimulateWin = () => {
+        handleBattleEnd('win', INVISIBLE_DUMMY_MONSTER.battleRewards);
+    }
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -467,6 +475,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onFlee={handleFleeBattle}
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
+            />
+            <BattleRewardsDialog 
+                isOpen={isRewardsOpen}
+                onClose={() => setIsRewardsOpen(false)}
+                result={battleResult}
+                personaje={personajeConStats}
             />
 
             <div className="flex justify-between items-center">
@@ -526,6 +540,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         </div>
                                         <Button onClick={handleLevelChange} className="self-end">
                                             Aplicar Niveles
+                                        </Button>
+                                    </div>
+                                    <div className='pt-4'>
+                                        <Button variant="secondary" onClick={handleSimulateWin}>
+                                            <Swords className="mr-2"/>Simular Victoria y Ver Recompensas
                                         </Button>
                                     </div>
                                 </AccordionContent>

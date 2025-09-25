@@ -67,6 +67,7 @@ export type BattleRewards = {
     xpJobGained: number;
     codexGained: number;
     loot: (InventoryItem | EquipmentItem)[];
+    masteryXpGains?: { skillId: string, xp: number }[];
 };
 
 export interface Enemy {
@@ -145,7 +146,15 @@ export type InventoryItem = {
 
 export type BattleResult = {
   result: 'win' | 'lose';
+  rewards: BattleRewards;
+  masteryUpdates: {
+      skillName: string;
+      oldLevel: number;
+      newLevel: number;
+      evolution: string | null;
+  }[];
 };
+
 
 export type JobProgression = {
   jobId: string; // e.g., 'novice', 'warrior'
