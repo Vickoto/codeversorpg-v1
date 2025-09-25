@@ -1,20 +1,21 @@
 /**
- * @fileOverview El Crisol de Pruebas (v104.0 - El Atajo del Arquitecto).
- * Se ha añadido una sección de "Herramientas del Arquitecto" para simular
- * directamente la victoria y probar la ventana de recompensas.
+ * @fileOverview El Crisol de Pruebas (v105.0 - La Cámara del Ascenso Integrada).
+ * Se ha purgado el componente `BattleRewardsDialog` y su lógica ahora reside
+ * directamente aquí para erradicar los errores de dependencias circulares.
  */
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType, Habilidad, HabilidadAprendida, EquipmentBonuses } from '@/lib/types';
+import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType, Habilidad, HabilidadAprendida, EquipmentBonuses, BattleResult } from '@/lib/types';
 import { useNotification } from '@/hooks/useNotification';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { useSkillLogic } from '@/hooks/useSkillLogic';
 import { useBattleLogic } from '@/hooks/useBattleLogic';
+import { motion } from 'framer-motion';
 
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, Coins, TreasureChest } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -22,7 +23,6 @@ import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
 import { BattleArena } from '@/components/battle-arena';
-import { BattleRewardsDialog } from './battle-rewards-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -50,9 +50,138 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Progress } from './ui/progress';
 import { Badge } from './ui/badge';
 import { Label } from './ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
+
+
+// --- INICIO DEL COMPONENTE BattleRewardsDialog INTEGRADO ---
+
+const StatBar = ({ label, icon, oldValue, newValue, maxValue, colorClass }: { label: string, icon: React.ReactNode, oldValue: number, newValue: number, maxValue: number, colorClass: string }) => {
+    const [progress, setProgress] = useState((oldValue / maxValue) * 100);
+
+    useEffect(() => {
+        const timeout = setTimeout(() => setProgress((newValue / maxValue) * 100), 100);
+        return () => clearTimeout(timeout);
+    }, [newValue, maxValue]);
+
+    return (
+        <div className="space-y-1">
+            <div className="flex justify-between items-center text-sm">
+                <span className='flex items-center gap-2'>{icon} {label}</span>
+                <span className="font-mono">{Math.floor(newValue)} / {maxValue}</span>
+            </div>
+            <div className="relative">
+                <Progress value={(oldValue / maxValue) * 100} className={`h-3 ${colorClass.replace('bg-', 'bg-opacity-30')}`} />
+                <motion.div
+                    className={`absolute top-0 left-0 h-3 rounded-full ${colorClass}`}
+                    initial={{ width: `${(oldValue / maxValue) * 100}%` }}
+                    animate={{ width: `${(newValue / maxValue) * 100}%` }}
+                    transition={{ duration: 0.8, ease: "easeOut" }}
+                />
+            </div>
+        </div>
+    )
+}
+
+const IntegratedBattleRewardsDialog = ({ isOpen, onClose, result }: { isOpen: boolean, onClose: () => void, result: BattleResult | null }) => {
+    if (!isOpen || !result) {
+        return null;
+    }
+
+    const { rewards, masteryUpdates, oldState, newState } = result;
+
+    return (
+        <Dialog open={isOpen} onOpenChange={onClose}>
+            <DialogContent className="max-w-lg">
+                <DialogHeader>
+                    <DialogTitle className="text-3xl text-center text-glow-primary">¡Victoria!</DialogTitle>
+                    <DialogDescription className="text-center">Has superado el desafío. Aquí están tus recompensas.</DialogDescription>
+                </DialogHeader>
+                <div className="py-4">
+                    <ScrollArea className="max-h-[60vh] pr-4">
+                        <div className="space-y-4">
+                            <div className="p-4 rounded-lg bg-secondary/30 space-y-3">
+                                <h3 className="font-bold text-lg mb-2 text-primary">Progreso del Aventurero</h3>
+                                
+                                <StatBar 
+                                    label="Experiencia"
+                                    icon={<Award/>}
+                                    oldValue={oldState.xp}
+                                    newValue={newState.xp}
+                                    maxValue={oldState.xpSiguienteNivel}
+                                    colorClass="bg-yellow-400"
+                                />
+
+                                <StatBar 
+                                    label="Exp. de Job"
+                                    icon={<Star/>}
+                                    oldValue={oldState.job.xpJob}
+                                    newValue={newState.job.xpJob}
+                                    maxValue={oldState.job.xpSiguienteNivelJob}
+                                    colorClass="bg-purple-500"
+                                />
+
+                                <div className="flex justify-between items-center text-sm pt-2">
+                                    <span className='flex items-center gap-2'><Coins/> Códex Obtenido</span>
+                                    <span className="font-mono font-bold text-lg text-yellow-400">+{rewards.codexGained}</span>
+                                </div>
+
+                                {oldState.nivel < newState.nivel && <p className="text-center font-bold text-green-400 animate-pulse">¡Subiste de Nivel! Ahora eres Nivel {newState.nivel}</p>}
+                                {oldState.job.nivelJob < newState.job.nivelJob && <p className="text-center font-bold text-purple-400 animate-pulse">¡Subiste de Nivel de Job! Ahora eres Nivel {newState.job.nivelJob}</p>}
+                            </div>
+
+                            {masteryUpdates.length > 0 && (
+                                <div className="p-4 rounded-lg bg-secondary/30">
+                                    <h3 className="font-bold text-lg mb-2 text-primary">Maestría de Habilidad</h3>
+                                    <div className="space-y-3">
+                                        {masteryUpdates.map((update, index) => (
+                                            <div key={index}>
+                                                <div className='flex justify-between items-baseline'>
+                                                    <span className='flex items-center gap-2 text-sm'><Sparkles /> {update.skillName}</span>
+                                                    {update.evolution ? (
+                                                        <span className="text-sm font-bold text-yellow-400">¡Evolucionó a {update.evolution}!</span>
+                                                    ) : (
+                                                        <span className="text-sm text-muted-foreground">Nivel {update.oldLevel} → {update.newLevel}</span>
+                                                    )}
+                                                </div>
+                                                <StatBar
+                                                     label=""
+                                                     icon={<></>}
+                                                     oldValue={update.oldXp}
+                                                     newValue={update.newXp}
+                                                     maxValue={update.xpToNextLevel}
+                                                     colorClass="bg-blue-500"
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {rewards.loot.length > 0 && (
+                                <div className="p-4 rounded-lg bg-secondary/30">
+                                    <h3 className="font-bold text-lg mb-2 text-primary">Botín Obtenido</h3>
+                                    <div className="space-y-2 text-sm">
+                                        {rewards.loot.map((item, index) => (
+                                            <div key={index} className="flex justify-between items-center"><span className='flex items-center gap-2'><TreasureChest/> {item.nombre}</span> <span>x{item.cantidad || 1}</span></div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </ScrollArea>
+                </div>
+                <DialogFooter>
+                    <Button onClick={onClose}>Continuar</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+// --- FIN DEL COMPONENTE BattleRewardsDialog INTEGRADO ---
+
 
 
 const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
@@ -474,11 +603,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
             />
-            <BattleRewardsDialog 
+            <IntegratedBattleRewardsDialog 
                 isOpen={isRewardsOpen}
                 onClose={() => setIsRewardsOpen(false)}
                 result={battleResult}
-                personaje={personajeConStats}
             />
 
             <div className="flex justify-between items-center">
