@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v98.0 - El Orquestador).
- * ¡FASE 0 COMPLETADA! El TrainingDashboard ahora es un orquestador puro que
- * invoca los cuatro hooks de lógica especializada.
+ * @fileOverview El Crisol de Pruebas (v99.0 - El Orquestador Saneado).
+ * La Fase 0 de la Gran Re-arquitectura está completa. Este componente ahora
+ * invoca los cuatro hooks de lógica especializada, actuando como un orquestador
+ * puro para la interfaz de simulación. Se han corregido las importaciones faltantes.
  */
 'use client';
 
