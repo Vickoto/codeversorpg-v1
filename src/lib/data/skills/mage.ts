@@ -6,11 +6,14 @@
 import type { Habilidad } from '@/lib/types';
 import { ALL_FIRE_SPELLS } from './mage/elements/fire/spells';
 import { ALL_FIRE_PASSIVES } from './mage/elements/fire/passives';
+// Importa aquí futuros elementos como hielo, rayo, etc.
 
 // A medida que añadamos elementos, los importaremos y uniremos aquí.
 export const ALL_MAGE_SKILLS: Habilidad[] = [
     ...ALL_FIRE_SPELLS,
     ...ALL_FIRE_PASSIVES,
+    // ...ALL_ICE_SPELLS,
+    // ...ALL_ICE_PASSIVES,
 ];
 
 // Aquí definiremos las elecciones que el jugador tiene en cada nivel de Job.

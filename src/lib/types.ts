@@ -16,6 +16,10 @@ export type Habilidad = {
     nombre: string;
     descripcion: string;
     evolucionDe?: string; // ID de la habilidad de la que evoluciona
+    evoluciones?: { // ID de la habilidad a la que evoluciona
+        nivelMaestriaRequerido: number;
+        siguienteHabilidadId: string;
+    };
     costeEnergia?: number; 
     costeMana?: number;
     tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff' | 'Ultimate' | 'Pasiva';
@@ -37,11 +41,10 @@ export type Habilidad = {
       valorFijo?: string | number; // Para debuffs/buffs sin escalado (ej: -15%)
     }[];
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
-    clase: 'novice' | 'warrior' | 'mage' | 'priest' | 'ranger' | 'assassin' | 'shaman' | 'any';
+    clase: string;
     reutilizacionEnTurnos?: number; // Cooldown for Ultimates
     nivelRequerido: number; // Nivel de Job para desbloquear
     maestria: {
-      nivel?: number; // Nivel actual de la habilidad (1-5)
       costeMejora: number[]; // Coste en Puntos de Job para cada nivel
       efectosPorNivel: {
         costeEnergia?: number[];
