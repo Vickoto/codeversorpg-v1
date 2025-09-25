@@ -4,6 +4,33 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 8 de Octubre de 2024
+
+**PROTOCOLO: La Ley de la Maestría por Práctica (Revolución del Mago)**
+
+**Problema:**
+La estructura de habilidades del Mago, basada en elecciones de nivel fijas, se sentía rígida y poco inmersiva. Además, presentaba redundancias de diseño (habilidades de Hielo y Fuego con la misma mecánica reactiva) y no incentivaba al jugador a usar estratégicamente todo su arsenal elemental. El sistema actual premiaba la memorización de la "build correcta" en lugar de la maestría a través de la experimentación.
+
+**Solución (La Visión del Arquitecto):**
+Se ha decretado una refundación completa del sistema de progresión del Mago, abandonando el modelo estático por una revolucionaria **"Ley de la Maestría por Práctica"**, inspirada en los RPGs clásicos.
+
+1.  **Progresión por Uso:** Las habilidades activas (ej. `Bola de Fuego`) ya no se mejorarán con Puntos de Job. En su lugar, cada habilidad tendrá su propia barra de `xpMaestria` que se llenará con cada uso. Al alcanzar ciertos umbrales de maestría, la habilidad **evolucionará** a su siguiente forma (`Piro` -> `Piro+`).
+
+2.  **El Propósito de los Puntos de Job:** Los Puntos de Job ahora se usarán para comprar **Talentos Pasivos**. Esto crea una progresión dual: el **Dominio** (poder de la habilidad) se gana con la práctica, mientras que el **Talento** (la forma en que se usa esa habilidad) se gana con la experiencia de nivel (PJ). Un jugador podrá especializarse en pasivas que aumenten el daño crítico, la eficiencia de maná o la probabilidad de aplicar efectos de estado.
+
+3.  **La Red de Seguridad:** Para evitar que un jugador se quede atrás por no "grindear" una habilidad específica, se implementará un sistema de **desbloqueo automático por nivel de personaje**. Si un jugador llega al nivel 20 sin haber evolucionado `Piro` a `Piro+`, el sistema se lo otorgará automáticamente, respetando su tiempo y asegurando que siempre sea competitivo.
+
+4.  **El Imperativo Táctico:** El nuevo sistema se construirá sobre una base de **resistencias y debilidades elementales**. Los enemigos serán débiles a ciertos elementos y fuertes a otros, obligando al Mago a dominar y rotar todo su arsenal para ser efectivo, en lugar de usar un solo hechizo repetidamente.
+
+**Estado Actual (Fin de Sesión):**
+- Se ha ejecutado la purga del antiguo grimorio del Mago.
+- Se ha creado el archivo `arcane_codex.ts`, el lienzo en blanco donde se forjará esta nueva ley en la próxima sesión.
+
+**Lección Aprendida:**
+Un sistema de progresión verdaderamente profundo no se basa en miles de opciones, sino en la evolución significativa de unas pocas. Al separar el "qué" haces (la habilidad) del "cómo" lo haces (los talentos pasivos), creamos una personalización exponencial. La maestría no debe ser un acto de gestión de menús, sino el resultado directo de las acciones del jugador en el mundo. Hemos pasado de un sistema de "elección" a uno de "práctica y especialización".
+
+---
+
 **Fecha:** 7 de Octubre de 2024
 
 **PROTOCOLO: La Refundación del Hielo (Plan de Batalla)**
@@ -533,7 +560,7 @@ La arquitectura de "Muñecas Rusas" (custom hooks) es poderosa, pero peligrosa s
 **Fecha:** 31 de Julio de 2024
 
 **Problema:**
-La Fase II de nuestro plan de batalla requería la definición de un sistema de habilidades complejo para cinco clases avanzadas, incluyendo mecánicas como Ataques "Ultimate", objetivos de área de efecto y progresión de "Job". Estes conceptos no existían en nuestra arquitectura de datos inicial.
+La Fase II de nuestro plan de batalla requería la definición de un sistema de habilidades complejo para cinco clases avanzadas, incluyendo mecánicas como Ataques "Ultimate", objetivos de área de efecto y progresión de "Job". Estos conceptos no existían en nuestra arquitectura de datos inicial.
 
 **Solución:**
 Se ejecutó un **Forjado Arquitectónico del Sistema de Habilidades y Clases** en múltiples etapas.
