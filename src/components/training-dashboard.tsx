@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v95.0 - La Primera Abstracción).
- * Comienza la Gran Re-arquitectura. Se extrae la lógica del personaje
- * al hook `useCharacterLogic`.
+ * @fileOverview El Crisol de Pruebas (v96.0 - El Ministro de la Tesorería).
+ * Se extrae la lógica de inventario al hook `useInventoryLogic`.
  */
 'use client';
 
@@ -9,7 +8,9 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType } from '@/lib/types';
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
-import { useCharacterLogic } from '@/hooks/useCharacterLogic'; // Importamos el nuevo hook
+import { useCharacterLogic } from '@/hooks/useCharacterLogic';
+import { useInventoryLogic } from '@/hooks/useInventoryLogic';
+
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search } from 'lucide-react';
 import Link from 'next/link';
@@ -397,7 +398,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const { notify } = useNotification();
     const [view, setView] = useState(initialView);
     
-    // --- Lógica movida a useCharacterLogic ---
+    // --- Hook de Lógica de Personaje ---
     const {
         personaje: personajeConStats,
         isLoading,
@@ -413,9 +414,17 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleResetAttributes,
         handleSaveBuild,
         handleLoadBuild,
-        updatePersonajeState, // <- Necesitamos esta función para otros hooks
+        updatePersonajeState,
     } = useCharacterLogic();
-    // --- Fin de la lógica movida ---
+
+    // --- Hook de Lógica de Inventario ---
+    const {
+        handleEquipItem,
+        handleUnequipItem,
+        handleUnequipAll,
+        handleClearInventory,
+        handleCheatGiveSet,
+    } = useInventoryLogic(updatePersonajeState);
     
     const [enemy, setEnemy] = useState<Enemy | null>(null);
     const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
@@ -438,86 +447,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         }
     }, [battleLayouts, isLoading]);
 
-    const handleEquipItem = useCallback((itemToEquip: EquipmentItem) => {
-        updatePersonajeState(p => {
-            let p_copy = JSON.parse(JSON.stringify(p));
-            const slot = itemToEquip.type as keyof Personaje['equipo'];
-            const currentItem = p_copy.equipo[slot];
-            
-            p_copy.inventario.equipamiento = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.id !== itemToEquip.id);
-            if (currentItem) p_copy.inventario.equipamiento.push(currentItem);
-            p_copy.equipo[slot] = itemToEquip;
-            
-            if (itemToEquip.type === 'armaDosManos') {
-              if (p_copy.equipo.arma) { p_copy.inventario.equipamiento.push(p_copy.equipo.arma); p_copy.equipo.arma = null; }
-              if (p_copy.equipo.escudo) { p_copy.inventario.equipamiento.push(p_copy.equipo.escudo); p_copy.equipo.escudo = null; }
-            } else if (itemToEquip.type === 'arma' || itemToEquip.type === 'escudo') {
-              if (p_copy.equipo.armaDosManos) { p_copy.inventario.equipamiento.push(p_copy.equipo.armaDosManos); p_copy.equipo.armaDosManos = null; }
-            }
-
-            notify({ title: 'Equipo Simulado', description: `${itemToEquip.nombre} equipado.` });
-            return p_copy;
-        });
-    }, [notify, updatePersonajeState]);
-
-    const handleUnequipItem = useCallback((slot: keyof Personaje['equipo']) => {
-        updatePersonajeState(p => {
-            const item = p.equipo[slot];
-            if (!item) return p;
-            let p_copy = JSON.parse(JSON.stringify(p));
-            p_copy.equipo[slot] = null;
-            p_copy.inventario.equipamiento.push(item);
-            
-            notify({ title: 'Equipo Desequipado', description: `${item.nombre} devuelto a la bolsa.` });
-            return p_copy;
-        });
-    }, [notify, updatePersonajeState]);
-
-    const handleUnequipAll = useCallback(() => {
-        updatePersonajeState(p => {
-            let p_copy = JSON.parse(JSON.stringify(p));
-            let itemsUnequipped = 0;
-            for (const slot in p_copy.equipo) {
-                const key = slot as keyof Personaje['equipo'];
-                if (key !== 'codex' && p_copy.equipo[key]) {
-                    p_copy.inventario.equipamiento.push(p_copy.equipo[key]);
-                    p_copy.equipo[key] = null;
-                    itemsUnequipped++;
-                }
-            }
-            if (itemsUnequipped > 0) {
-                notify({ title: 'Protocolo de Purga', description: 'Todo el equipo ha sido devuelto a la bolsa.' });
-            } else {
-                notify({ title: 'Sin Equipo', description: 'No había nada que desequipar.' });
-            }
-            return p_copy;
-        });
-    }, [notify, updatePersonajeState]);
-
-    const handleClearInventory = useCallback(() => {
-        updatePersonajeState(p => {
-            let p_copy = JSON.parse(JSON.stringify(p));
-            const itemCount = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.type !== 'codex').length;
-            p_copy.inventario.equipamiento = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => i.type === 'codex');
-
-            if (itemCount > 0) {
-                notify({ title: 'Bolsa Vaciada', description: `Se han eliminado ${itemCount} objetos de la bolsa.` });
-            } else {
-                notify({ title: 'Bolsa Vacía', description: 'No había objetos de equipo para eliminar.' });
-            }
-            return p_copy;
-        });
-    }, [notify, updatePersonajeState]);
-    
-    const handleCheatGiveSet = useCallback((set: EquipmentItem[]) => {
-        updatePersonajeState(p => {
-            const p_copy = JSON.parse(JSON.stringify(p));
-            p_copy.inventario.equipamiento.push(...set);
-            notify({ title: 'Set de Equipo Añadido', description: 'El nuevo set está en tu bolsa.' });
-            return p_copy;
-        });
-    }, [notify, updatePersonajeState]);
-    
     const handleLearnSkill = useCallback((skill: Habilidad, level: string | number) => {
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
@@ -1004,4 +933,3 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
-    
