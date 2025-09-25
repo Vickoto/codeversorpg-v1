@@ -1,8 +1,7 @@
-
 /**
- * @fileOverview El Crisol de Pruebas (v122.0 - La Purga del Diálogo).
- * Se ha demolido el contenido de la ventana de recompensas para depurar
- * un error persistente, volviendo a un estado mínimo y estable.
+ * @fileOverview El Crisol de Pruebas (v125.0 - La Maestría Manifiesta).
+ * Con el alma de la habilidad (`HabilidadAprendida`) correctamente definida,
+ * se vuelve a forjar el `MasteryAward` para mostrar visualmente el progreso de la maestría.
  */
 'use client';
 
@@ -387,6 +386,76 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
     );
 };
 
+const XPAward = ({ oldState, newState }: { oldState: Personaje, newState: Personaje }) => {
+    const oldXpPercentage = (oldState.xp / oldState.xpSiguienteNivel) * 100;
+    const newXpPercentage = (newState.xp / newState.xpSiguienteNivel) * 100;
+    const levelUp = newState.nivel > oldState.nivel;
+
+    return (
+        <div>
+            <div className="flex justify-between text-sm mb-1">
+                <span>Nivel Personaje (Nv. {oldState.nivel} {levelUp && `-> Nv. ${newState.nivel}`})</span>
+                <span>+{newState.xp - oldState.xp} XP</span>
+            </div>
+            <div className="relative h-3">
+                <Progress value={oldXpPercentage} className="absolute h-3" />
+                <motion.div initial={{ width: `${oldXpPercentage}%`}} animate={{ width: `${newXpPercentage}%` }} transition={{ duration: 1, delay: 0.5 }}>
+                     <Progress value={100} className="h-3 [&>div]:bg-yellow-400" />
+                </motion.div>
+            </div>
+        </div>
+    );
+};
+
+const JobXPAward = ({ oldState, newState }: { oldState: Personaje, newState: Personaje }) => {
+    const oldJobXpPercentage = (oldState.job.xpJob / oldState.job.xpSiguienteNivelJob) * 100;
+    const newJobXpPercentage = (newState.job.xpJob / newState.job.xpSiguienteNivelJob) * 100;
+    const levelUp = newState.job.nivelJob > oldState.job.nivelJob;
+    
+    return (
+         <div>
+            <div className="flex justify-between text-sm mb-1">
+                <span>Nivel Job (Nv. {oldState.job.nivelJob} {levelUp && `-> Nv. ${newState.job.nivelJob}`})</span>
+                <span>+{newState.job.xpJob - oldState.job.xpJob} XP</span>
+            </div>
+             <div className="relative h-3">
+                <Progress value={oldJobXpPercentage} className="absolute h-3" />
+                <motion.div initial={{ width: `${oldJobXpPercentage}%`}} animate={{ width: `${newJobXpPercentage}%` }} transition={{ duration: 1, delay: 0.7 }}>
+                    <Progress value={100} className="h-3 [&>div]:bg-sky-400" />
+                </motion.div>
+            </div>
+        </div>
+    );
+};
+
+const MasteryAward = ({ update }: { update: BattleResult['masteryUpdates'][0] }) => {
+    const oldMasteryPercentage = (update.oldXp / update.xpToNextLevel) * 100;
+    const newMasteryPercentage = (update.newXp / update.xpToNextLevel) * 100;
+    const levelUp = update.newLevel > update.oldLevel;
+
+    return (
+        <div className="p-3 rounded-lg bg-secondary/30">
+            <div className="flex justify-between items-center mb-1">
+                <h4 className="font-semibold text-primary flex items-center gap-2"><SparklesIcon className="size-4" />{update.skillName}</h4>
+                <span className="text-xs text-muted-foreground">
+                    Maestría {update.oldLevel} {levelUp && <><ArrowRight className="inline size-3" /> {update.newLevel}</>}
+                </span>
+            </div>
+             <div className="relative h-2">
+                <Progress value={oldMasteryPercentage} className="absolute h-2" />
+                <motion.div initial={{ width: `${oldMasteryPercentage}%`}} animate={{ width: `${newMasteryPercentage}%` }} transition={{ duration: 1, delay: 0.9 }}>
+                    <Progress value={100} className="h-2 [&>div]:bg-purple-500" />
+                </motion.div>
+            </div>
+            <div className="flex justify-between text-xs mt-1 text-muted-foreground">
+                <span>{update.newXp}/{update.xpToNextLevel} XP</span>
+            </div>
+             {update.evolution && (
+                <p className="text-center text-sm mt-2 font-bold text-yellow-400">¡HA EVOLUCIONADO A {update.evolution.toUpperCase()}!</p>
+            )}
+        </div>
+    );
+};
 
 type TrainingDashboardProps = {
     view?: 'builder' | 'arena';
@@ -438,7 +507,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setIsBattleArenaOpen,
         battleLayouts,
         setBattleLayouts,
-        handleBattleEnd,
+        battleResult,
         handleStartBattle,
         handleFleeBattle,
         handleSkillExecute,
@@ -454,6 +523,22 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
+    const simulatedBattleResult: BattleResult = {
+        result: 'win',
+        rewards: {
+            xpGained: 150,
+            xpJobGained: 75,
+            codexGained: 50,
+            loot: [{ ...ALL_SKILLS_MAP['skill-novice-first-steps'], nombre: 'Daga de Recluta', stats: { Daño: '5-8' }, type: 'arma', class: 'any', rarity: 'common', precioCompra: 10, precioVenta: 2 }],
+        },
+        masteryUpdates: [
+            { skillName: 'Piro', oldLevel: 1, newLevel: 2, oldXp: 50, newXp: 20, xpToNextLevel: 150, evolution: null },
+            { skillName: 'Corte Poderoso', oldLevel: 4, newLevel: 5, oldXp: 380, newXp: 0, xpToNextLevel: 100, evolution: 'Corte Brutal' }
+        ],
+        oldState: personajeConStats,
+        newState: { ...personajeConStats, nivel: personajeConStats.nivel + 1, xp: 50 },
+    };
+
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
             <BattleArena 
@@ -523,11 +608,29 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                     Reclamar Recompensa Simulada
                                                 </Button>
                                             </DialogTrigger>
-                                            <DialogContent>
-                                                <DialogHeader>
-                                                    <DialogTitle>Prueba</DialogTitle>
+                                            <DialogContent className="max-w-md bg-black/40 backdrop-blur-sm border-white/10">
+                                                <DialogHeader className="text-center">
+                                                    <DialogTitle className="text-4xl font-bold text-yellow-400 [text-shadow:0_0_10px_#facc15] flex items-center justify-center gap-3">
+                                                        <Award className="size-10" />
+                                                        ¡VICTORIA!
+                                                    </DialogTitle>
+                                                    <DialogDescription>Has superado el desafío. Recoge tus recompensas.</DialogDescription>
                                                 </DialogHeader>
-                                                <p>hola</p>
+                                                 <div className="space-y-4">
+                                                    <div>
+                                                        <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><SparklesIcon />Maestría de Habilidad</h3>
+                                                        <div className="space-y-2">
+                                                            {simulatedBattleResult.masteryUpdates.map((update, index) => (
+                                                                <MasteryAward key={index} update={update} />
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                 </div>
+                                                <DialogFooter>
+                                                    <DialogClose asChild>
+                                                        <Button className="w-full">Continuar</Button>
+                                                    </DialogClose>
+                                                </DialogFooter>
                                             </DialogContent>
                                         </Dialog>
                                     </div>
