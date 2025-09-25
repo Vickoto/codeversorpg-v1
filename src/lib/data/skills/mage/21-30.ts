@@ -8,7 +8,7 @@ import type { Habilidad } from '@/lib/types';
 
 // --- Nivel 21 ---
 export const RAYO_BIFURCADO: Habilidad = {
-    id: 'skill-mage-chain-lightning', // Mantenemos el ID para consistencia
+    id: 'skill-mage-chain-lightning', // Mantenemos ID para consistencia
     nombre: 'Rayo Bifurcado',
     descripcion: 'Un rayo que golpea a un objetivo y tiene una alta probabilidad de bifurcarse, golpeando al mismo objetivo una segunda vez con un 50% de poder.',
     tipo: 'Daño Mágico',
@@ -57,7 +57,7 @@ export const SIFON_DE_MANA: Habilidad = {
 export const ABSORCION_ARCANA: Habilidad = {
     id: 'skill-mage-arcane-absorption',
     nombre: 'Absorción Arcana',
-    descripcion: 'Tienes un 10% de probabilidad de restaurar Maná igual a un porcentaje del daño mágico recibido. El porcentaje aumenta con la maestría.',
+    descripcion: 'Tienes un 10% de probabilidad de restaurar Maná igual a un porcentaje del daño mágico recibido. Este porcentaje aumenta con la maestría.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'mage',
@@ -100,18 +100,19 @@ export const PRESENCIA_ABRASADORA: Habilidad = {
 };
 
 // --- Nivel 27 ---
-export const TELEPORTACION: Habilidad = {
-    id: 'skill-mage-teleport',
-    nombre: 'Teleportación',
-    descripcion: 'Te mueves instantáneamente, aumentando tu Evasión en un 50% para el próximo turno.',
-    tipo: 'Buff',
-    objetivo: 'Propio',
+export const TORRENTE_ARCANO: Habilidad = {
+    id: 'skill-mage-teleport', // ID mantenido de Teleportación para evitar conflictos
+    nombre: 'Torrente Arcano',
+    descripcion: 'Una habilidad de daño medio que no tiene efectos secundarios llamativos, pero posee una ventaja clave: su coste de maná es excepcionalmente bajo. Es el hechizo más eficiente del arsenal del Mago en términos de daño por punto de maná.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 27,
     costeMana: 15,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.7 }],
     maestria: {
         costeMejora: [3, 3, 4, 4, 5],
-        efectosPorNivel: { valor: ['50%', '55%', '60%', '65%', '75%', '90%'] },
+        efectosPorNivel: { valor: [130, 155, 180, 210, 245, 280] },
     },
 };
 
@@ -163,7 +164,7 @@ export const VOLUNTAD_DE_HIERRO: Habilidad = {
 // --- Nivel 30 (Ultimate) ---
 export const TORMENTA_DE_HIELO: Habilidad = {
     id: 'skill-mage-blizzard',
-    nombre: 'Tormenta de Hielo',
+    nombre: 'TormentA de Hielo',
     descripcion: 'Crea una tormenta de hielo que daña a todos los enemigos y tiene una alta probabilidad de Congelarlos por 1 turno.',
     tipo: 'Ultimate',
     objetivo: 'Todos los Enemigos',
@@ -198,7 +199,7 @@ export const MAGE_SKILLS_21_30: Habilidad[] = [
     RAYO_BIFURCADO, MENTE_CALMADA,
     SIFON_DE_MANA, ABSORCION_ARCANA,
     MURO_DE_FUEGO, PRESENCIA_ABRASADORA,
-    TELEPORTACION, FLUJO_DE_PODER,
+    TORRENTE_ARCANO, FLUJO_DE_PODER,
     DRENAR_MANA, VOLUNTAD_DE_HIERRO,
     TORMENTA_DE_HIELO, AVATAR_ARCANO,
 ];
