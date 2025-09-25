@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v92.0 - El Ojo del Sabio).
- * Se ha forjado e implementado un buscador de habilidades global, accesible
- * a través de un nuevo icono de lupa en la cabecera.
+ * @fileOverview El Crisol de Pruebas (v93.0 - La Sabiduría Adaptable).
+ * El Popover del buscador de habilidades ahora aparece debajo para evitar
+ * que se corte, y en móvil se convierte en un Dialog para máxima compatibilidad.
  */
 'use client';
 
@@ -57,6 +57,7 @@ import { Badge } from './ui/badge';
 import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 
 const SOULS: Record<string, Partial<Personaje>> = {
@@ -68,9 +69,37 @@ const SOULS: Record<string, Partial<Personaje>> = {
 const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
 
 
+const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
+    const dotHocDisplayPowers = (skill: Habilidad) => {
+        return skill.efectosSecundarios?.filter(e => e.tipo === 'DoT' || e.tipo === 'HoT');
+    };
+
+    return (
+         <div className="space-y-3">
+            <h4 className="font-bold text-lg text-primary">{skill.nombre}</h4>
+            <p className="text-sm text-muted-foreground">{skill.descripcion}</p>
+            <Separator />
+            <div className="text-xs space-y-1">
+                {skill.escalaCon && skill.escalaCon.length > 0 && (
+                    <p><strong>Escala con:</strong> {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}</p>
+                )}
+                 {dotHocDisplayPowers(skill)?.map((efecto, index) => (
+                    <p key={index} className="mt-1">
+                        <strong>Efecto:</strong> {efecto.probabilidad * 100}% de aplicar {' '}
+                        <span className='font-bold text-primary'>{efecto.efectoId}</span> por {efecto.duracion} turnos.
+                    </p>
+                ))}
+                <p><strong>Coste:</strong> {skill.costeMana ? `${skill.costeMana} Maná` : skill.costeEnergia ? `${skill.costeEnergia} Energía` : skill.reutilizacionEnTurnos ? `${skill.reutilizacionEnTurnos} Turnos` : 'N/A'}</p>
+            </div>
+        </div>
+    )
+}
+
+
 const SkillGlossarySearch = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [open, setOpen] = useState(false);
+    const isMobile = useIsMobile();
 
     const filteredSkills = useMemo(() => {
         if (!searchTerm) return [];
@@ -79,13 +108,6 @@ const SkillGlossarySearch = () => {
         );
     }, [searchTerm]);
     
-    const dotHocDisplayPowers = (skill: Habilidad) => {
-        // Esta es una versión simplificada, ya que no tenemos un 'personaje'
-        // para calcular el poder exacto. Mostraremos la descripción.
-        return skill.efectosSecundarios?.filter(e => e.tipo === 'DoT' || e.tipo === 'HoT');
-    };
-
-
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -113,37 +135,42 @@ const SkillGlossarySearch = () => {
                     <ScrollArea className="h-full pr-4">
                         {searchTerm && filteredSkills.length > 0 ? (
                             <div className="space-y-2">
-                                {filteredSkills.map(skill => (
-                                    <Popover key={skill.id}>
-                                        <PopoverTrigger asChild>
-                                            <Button variant="ghost" className="w-full justify-start text-left h-auto">
-                                                <div>
-                                                    <p className="font-semibold">{skill.nombre}</p>
-                                                    <p className="text-xs text-muted-foreground">{skill.tipo} - Nivel {skill.nivelRequerido}</p>
-                                                </div>
-                                            </Button>
-                                        </PopoverTrigger>
-                                        <PopoverContent side="right" align="start" className="w-96">
-                                            <div className="space-y-3">
-                                                <h4 className="font-bold text-lg text-primary">{skill.nombre}</h4>
-                                                <p className="text-sm text-muted-foreground">{skill.descripcion}</p>
-                                                <Separator />
-                                                <div className="text-xs space-y-1">
-                                                    {skill.escalaCon && skill.escalaCon.length > 0 && (
-                                                        <p><strong>Escala con:</strong> {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}</p>
-                                                    )}
-                                                     {dotHocDisplayPowers(skill)?.map((efecto, index) => (
-                                                        <p key={index} className="mt-1">
-                                                            <strong>Efecto:</strong> {efecto.probabilidad * 100}% de aplicar {' '}
-                                                            <span className='font-bold text-primary'>{efecto.efectoId}</span> por {efecto.duracion} turnos.
-                                                        </p>
-                                                    ))}
-                                                    <p><strong>Coste:</strong> {skill.costeMana ? `${skill.costeMana} Maná` : skill.costeEnergia ? `${skill.costeEnergia} Energía` : skill.reutilizacionEnTurnos ? `${skill.reutilizacionEnTurnos} Turnos` : 'N/A'}</p>
-                                                </div>
-                                            </div>
-                                        </PopoverContent>
-                                    </Popover>
-                                ))}
+                                {filteredSkills.map(skill => {
+                                    const buttonContent = (
+                                        <div className='w-full'>
+                                            <p className="font-semibold">{skill.nombre}</p>
+                                            <p className="text-xs text-muted-foreground">{skill.tipo} - Nivel {skill.nivelRequerido}</p>
+                                        </div>
+                                    );
+
+                                    if (isMobile) {
+                                        return (
+                                            <Dialog key={skill.id}>
+                                                <DialogTrigger asChild>
+                                                    <Button variant="ghost" className="w-full justify-start text-left h-auto">
+                                                        {buttonContent}
+                                                    </Button>
+                                                </DialogTrigger>
+                                                <DialogContent>
+                                                    <SkillDetailsContent skill={skill} />
+                                                </DialogContent>
+                                            </Dialog>
+                                        )
+                                    }
+
+                                    return (
+                                        <Popover key={skill.id}>
+                                            <PopoverTrigger asChild>
+                                                <Button variant="ghost" className="w-full justify-start text-left h-auto">
+                                                    {buttonContent}
+                                                </Button>
+                                            </PopoverTrigger>
+                                            <PopoverContent side="bottom" align="start" className="w-[--radix-popover-trigger-width]">
+                                                <SkillDetailsContent skill={skill} />
+                                            </PopoverContent>
+                                        </Popover>
+                                    )
+                                })}
                             </div>
                         ) : (
                              <div className="text-center text-muted-foreground pt-16">
@@ -1119,3 +1146,4 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
+    
