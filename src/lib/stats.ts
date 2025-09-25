@@ -46,7 +46,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         dañoDescomposicionAcidaPorTurno: 0,
         dañoPlagaDeLangostasPorTurno: 0,
         drenadoTormentoPsiquicoPorTurno: 0,
-        dañoFamiliarArcanoPorTurno: 0, // NUEVO
+        dañoFamiliarArcanoPorTurno: 0,
         curacionRegeneracionPorTurno: 0,
         restauracionManaPorTurno: 0,
         restauracionEnergiaPorTurno: 0,
@@ -241,7 +241,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         const familiarSkill = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-mage-arcane-familiar');
         if (familiarSkill) {
             const familiarDef = skillsMap['skill-mage-arcane-familiar'];
-            if (familiarDef) { // <-- FIX: Check if familiarDef exists
+            if (familiarDef) {
                 const masterIndex = familiarSkill.nivelMaestria - 1;
                 const familiarBaseDamage = familiarDef.maestria.efectosPorNivel.valor?.[masterIndex];
                 newStatsDerivadas.dañoFamiliarArcanoPorTurno = Math.floor((Number(familiarBaseDamage) || 0) + totalAtributos.inteligencia * 0.75);
