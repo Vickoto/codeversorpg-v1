@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v107.0 - La Purga).
- * Se ha eliminado por completo la funcionalidad de la ventana de recompensas
- * y el botón de simulación de victoria para erradicar un error persistente.
+ * @fileOverview El Crisol de Pruebas (v108.0 - Templo de Recompensas).
+ * Se purga el código de la ventana de recompensas y se invoca el nuevo componente
+ * `BattleRewardsDialog`, que ahora tiene su propio santuario. Se restaura el botón de simulación.
  */
 'use client';
 
@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair
+    Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, Coins, TreasureChest
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -39,7 +39,7 @@ import { attributeIcons } from '@/lib/icons';
 import { CLASS_RELEVANT_STATS } from '@/lib/data/classes';
 
 
-import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY } from '@/lib/data/monsters/test';
+import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test';
 
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
@@ -57,6 +57,7 @@ import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { BattleRewardsDialog } from './battle-rewards-dialog';
 
 const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
 
@@ -440,6 +441,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setIsBattleArenaOpen,
         battleLayouts,
         setBattleLayouts,
+        isRewardsOpen,
+        setIsRewardsOpen,
+        battleResult,
+        handleBattleEnd,
         handleStartBattle,
         handleFleeBattle,
         handleSkillExecute,
@@ -450,6 +455,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
+
+    const handleSimulateWin = () => {
+        handleBattleEnd('win', INVISIBLE_DUMMY_MONSTER.battleRewards);
+    }
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -468,6 +477,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onFlee={handleFleeBattle}
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
+            />
+            <BattleRewardsDialog 
+                isOpen={isRewardsOpen}
+                onClose={() => setIsRewardsOpen(false)}
+                result={battleResult}
             />
 
             <div className="flex justify-between items-center">
@@ -516,17 +530,26 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                             <AccordionItem value="architect-tools" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
                                 <AccordionContent>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="char-level">Nivel de Personaje</Label>
-                                            <Input id="char-level" type="number" value={charLevelInput} onChange={(e) => setCharLevelInput(e.target.value)} />
-                                        </div>
-                                         <div className="space-y-2">
-                                            <Label htmlFor="job-level">Nivel de Job</Label>
-                                            <Input id="job-level" type="number" value={jobLevelInput} onChange={(e) => setJobLevelInput(e.target.value)} />
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="char-level">Nivel Personaje</Label>
+                                                <Input id="char-level" type="number" value={charLevelInput} onChange={(e) => setCharLevelInput(e.target.value)} />
+                                            </div>
+                                             <div className="space-y-2">
+                                                <Label htmlFor="job-level">Nivel Job</Label>
+                                                <Input id="job-level" type="number" value={jobLevelInput} onChange={(e) => setJobLevelInput(e.target.value)} />
+                                            </div>
                                         </div>
                                         <Button onClick={handleLevelChange} className="self-end">
                                             Aplicar Niveles
+                                        </Button>
+                                    </div>
+                                    <Separator className="my-4 bg-yellow-400/20" />
+                                    <div className="pt-2">
+                                        <h4 className="font-semibold mb-2">Simulación de Recompensas</h4>
+                                        <Button onClick={handleSimulateWin} className="w-full">
+                                            Simular Victoria y Ver Recompensas
                                         </Button>
                                     </div>
                                 </AccordionContent>
