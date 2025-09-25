@@ -1,16 +1,17 @@
 /**
  * @fileOverview Papiro de Guerra (Simulación).
  * Este hook encapsula toda la lógica para una sesión de combate.
- * AHORA implementa la lógica de objetivos (single-target, AoE) y tipos de habilidad (daño, cura, buff).
+ * AHORA implementa la lógica de IA del enemigo, sus ataques y las recompensas de batalla.
  */
 
 'use client';
  
 import { useState, useCallback } from 'react';
-import type { Personaje, Enemy, BattleLogEntry, Habilidad, HabilidadAprendida } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, Habilidad, HabilidadAprendida, InventoryItem, EquipmentItem } from '@/lib/types';
 import { useNotification } from '@/hooks/useNotification';
 import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { calculateSkillDamage, getResourceGain } from '@/lib/combat';
+import { LOGROS } from '@/lib/data/logros/logros';
 
 export function useBattleLogic(
     personaje: Personaje | null, 
@@ -23,7 +24,6 @@ export function useBattleLogic(
     const [battleLayouts, setBattleLayouts] = useState<Record<string, any>>({});
     const [isFamiliarActive, setIsFamiliarActive] = useState(false);
     const [familiarAttackCounter, setFamiliarAttackCounter] = useState(0);
-
 
     const handleStartBattle = useCallback(() => {
         if (!personaje || !enemy) {
@@ -40,14 +40,71 @@ export function useBattleLogic(
         notify({title: "Retirada Táctica", description: "Has abandonado el combate."});
     }, [notify]);
     
+    const handleBattleEnd = useCallback((result: 'win' | 'lose') => {
+        if (result === 'win' && enemy?.battleRewards && personaje) {
+            const { xpGained, xpJobGained, codexGained, loot } = enemy.battleRewards;
+
+            updatePersonajeState(p => {
+                let p_copy = JSON.parse(JSON.stringify(p));
+                p_copy.xp += xpGained;
+                p_copy.job.xpJob += xpJobGained;
+                p_copy.codex += codexGained;
+
+                if (!p_copy.logros.includes(LOGROS.PRIMERA_VICTORIA.id)) {
+                    p_copy.logros.push(LOGROS.PRIMERA_VICTORIA.id);
+                }
+
+                loot.forEach((item: InventoryItem | EquipmentItem) => {
+                    if ('stats' in item) { // Es EquipmentItem
+                        p_copy.inventario.equipamiento.push(item);
+                    } else { // Es InventoryItem
+                        const existingItem = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === item.id) || p_copy.inventario.materiales.find((i: InventoryItem) => i.id === item.id) || p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === item.id);
+                        if (existingItem) {
+                            existingItem.cantidad += item.cantidad;
+                        } else {
+                            if (item.id.includes('consumable')) p_copy.inventario.consumibles.push(item);
+                            else if (item.id.includes('material')) p_copy.inventario.materiales.push(item);
+                            else p_copy.inventario.objetosClave.push(item);
+                        }
+                    }
+                });
+
+                // Check for level ups
+                while (p_copy.xp >= p_copy.xpSiguienteNivel) {
+                    p_copy.nivel += 1;
+                    p_copy.xp -= p_copy.xpSiguienteNivel;
+                    p_copy.xpSiguienteNivel = Math.floor(p_copy.xpSiguienteNivel * 1.5);
+                    p_copy.puntosDisponibles += 1;
+                    notify({ title: "¡Subiste de Nivel!", description: `Has alcanzado el nivel ${p_copy.nivel}.` });
+                }
+                while (p_copy.job.xpJob >= p_copy.job.xpSiguienteNivelJob) {
+                    p_copy.job.nivelJob += 1;
+                    p_copy.job.xpJob -= p_copy.job.xpSiguienteNivelJob;
+                    p_copy.job.xpSiguienteNivelJob = Math.floor(p_copy.job.xpSiguienteNivelJob * 1.2);
+                    notify({ title: "¡Nivel de Job Aumentado!", description: `Has alcanzado el nivel de job ${p_copy.job.nivelJob}.` });
+                }
+
+                return p_copy;
+            });
+            
+            notify({ title: "¡Victoria!", description: `Ganaste ${xpGained} XP, ${xpJobGained} Job XP y ${codexGained} Codex.` });
+            loot.forEach(item => notify({ title: "Botín Obtenido", description: `${item.nombre} x${item.cantidad || 1}` }));
+        } else if (result === 'lose') {
+            notify({ variant: 'destructive', title: "Derrota", description: "Has sido superado en combate." });
+        }
+        
+        setTimeout(() => setIsBattleArenaOpen(false), 3000);
+    }, [enemy, personaje, updatePersonajeState, notify]);
+
+
     const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
         const battleLog: BattleLogEntry[] = [];
         const damageEvents: any[] = [];
 
-        if (!personaje) return { damageEvents, battleLog };
+        if (!personaje) return { damageEvents, battleLog, isBattleOver: false };
 
         const skillDef = ALL_SKILLS_MAP[skillId];
-        if (!skillDef) return { damageEvents, battleLog };
+        if (!skillDef) return { damageEvents, battleLog, isBattleOver: false };
         
         let canAfford = true;
         if (skillDef.costeMana && personaje.statsDerivadas.manaActual < skillDef.costeMana) {
@@ -59,7 +116,7 @@ export function useBattleLogic(
             canAfford = false;
         }
 
-        if (!canAfford) return { damageEvents: [], battleLog: [] };
+        if (!canAfford) return { damageEvents: [], battleLog: [], isBattleOver: false };
 
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
@@ -120,41 +177,76 @@ export function useBattleLogic(
         switch(skillDef.tipo) {
             case 'Daño Físico':
             case 'Daño Mágico':
-            case 'Ultimate': // Assuming Ultimates do damage
+            case 'Ultimate':
+                if (!skillDef.escalaCon) break;
                 const damage = calculateSkillDamage(personaje, skillDef, learnedSkill, totalAttributes);
                 targets.forEach(target => {
-                    damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: 'userId' in target });
-                    battleLog.push({id: crypto.randomUUID(), message: `¡Inflige ${damage} de daño a ${'userId' in target ? target.nombre : target.name}!`});
+                    const isPlayer = 'userId' in target;
+                    damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: isPlayer });
+                    battleLog.push({id: crypto.randomUUID(), message: `¡Inflige ${damage} de daño a ${isPlayer ? target.nombre : target.name}!`});
+                    
+                    if (!isPlayer) {
+                        const newHp = (target as Enemy).hp - damage;
+                        setEnemy(e => e ? {...e, hp: newHp} : null);
+                        if (newHp <= 0) {
+                            handleBattleEnd('win');
+                        }
+                    } else {
+                        // Daño al jugador se maneja en el state.
+                    }
                 });
                 break;
             case 'Curación':
                  const healAmount = calculateSkillDamage(personaje, skillDef, learnedSkill, totalAttributes);
                  targets.forEach(target => {
-                    if('userId' in target) { // Can only heal players (for now)
+                    if('userId' in target) {
                         damageEvents.push({ id: crypto.randomUUID(), amount: healAmount, type: 'heal', isPlayerTarget: true });
                         battleLog.push({id: crypto.randomUUID(), message: `¡${target.nombre} recupera ${healAmount} de vida!`});
+                        updatePersonajeState(p => ({...p, statsDerivadas: {...p.statsDerivadas, hpActual: Math.min(p.statsDerivadas.hpMax, p.statsDerivadas.hpActual + healAmount)}}));
                     }
                  });
                 break;
             case 'Buff':
-                // Implement buff logic here. For now, just log it.
                 battleLog.push({id: crypto.randomUUID(), message: `${personaje.nombre} se siente más fuerte.`});
                 break;
             case 'Debuff':
-                 // Implement debuff logic here. For now, just log it.
                  targets.forEach(target => {
                     battleLog.push({id: crypto.randomUUID(), message: `¡${'userId' in target ? target.nombre : target.name} se siente más débil!`});
                  });
                 break;
         }
 
-        return { damageEvents, battleLog };
+        const isBattleOver = enemy ? enemy.hp <= 0 : false;
+        return { damageEvents, battleLog, isBattleOver };
 
-    }, [personaje, totalAttributes, updatePersonajeState, notify]);
+    }, [personaje, totalAttributes, updatePersonajeState, notify, handleBattleEnd, enemy]);
     
     const handleItemExecute = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
       // Lógica para usar objetos
     }, []);
+    
+    const handleEnemyTurn = useCallback(() => {
+        if (!personaje || !enemy || enemy.hp <= 0) return;
+
+        // Simple IA: Elige un ataque al azar (placeholder)
+        const enemyDamage = Math.floor(Math.random() * 10) + 15; // 15-25 damage
+        
+        const newPlayerHp = personaje.statsDerivadas.hpActual - enemyDamage;
+        
+        updatePersonajeState(p => ({
+            ...p,
+            statsDerivadas: { ...p.statsDerivadas, hpActual: newPlayerHp }
+        }));
+
+        const newLog: BattleLogEntry[] = [{ id: crypto.randomUUID(), message: `${enemy.name} ataca e inflige ${enemyDamage} de daño.` }];
+        const newDamageEvents = [{ id: crypto.randomUUID(), amount: enemyDamage, type: 'damage-crit', isPlayerTarget: true }];
+        
+        if (newPlayerHp <= 0) {
+            handleBattleEnd('lose');
+        }
+        
+        return { log: newLog, damage: newDamageEvents };
+    }, [personaje, enemy, updatePersonajeState, handleBattleEnd]);
 
     return {
         enemy,
@@ -167,5 +259,6 @@ export function useBattleLogic(
         handleFleeBattle,
         handleSkillExecute,
         handleItemExecute,
+        handleEnemyTurn,
     };
 }

@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Batalla (v25.0 - El Corazón del Combate).
- * Se ha refactorizado para gestionar el flujo de turnos y la ejecución de acciones.
- * Ahora es el verdadero núcleo de la batalla.
+ * @fileOverview El Crisol de Batalla (v26.0 - El Duelo Real).
+ * Se ha refactorizado para que el flujo de turnos sea explícito.
+ * El turno del enemigo ahora se invoca desde aquí.
  */
 'use client';
 
@@ -24,8 +24,9 @@ type BattleArenaProps = {
     onOpenChange: (isOpen: boolean) => void;
     personaje: Personaje | null;
     enemy: Enemy | null;
-    onSkillExecute: (skillId: string, targets: (Personaje | Enemy)[]) => { damageEvents: any[], battleLog: BattleLogEntry[] };
+    onSkillExecute: (skillId: string, targets: (Personaje | Enemy)[]) => { damageEvents: any[], battleLog: BattleLogEntry[], isBattleOver: boolean };
     onItemExecute: (itemId: string, targets: (Personaje | Enemy)[]) => void;
+    onEnemyTurn: () => { log: BattleLogEntry[], damage: any[] } | undefined;
     onFlee: () => void;
     layouts: Record<string, LayoutState>;
     setLayouts: (updater: (layouts: Record<string, LayoutState>) => Record<string, LayoutState>) => void;
@@ -66,6 +67,7 @@ export function BattleArena({
     enemy,
     onSkillExecute,
     onItemExecute,
+    onEnemyTurn,
     onFlee,
     layouts,
     setLayouts,
@@ -94,6 +96,15 @@ export function BattleArena({
             setIsPlayerTurn(true);
         }
     }, [isOpen, personaje, enemy]);
+    
+    // Sincroniza el estado de la batalla con el estado principal del personaje
+    useEffect(() => {
+        if (battlePersonaje) {
+             // Este efecto podría causar problemas si el personaje principal se actualiza por otras razones.
+             // De momento lo dejamos para reflejar el daño.
+        }
+    }, [battlePersonaje]);
+    
 
     const executePlayerAction = useCallback((type: 'skill' | 'item', id: string, targets: (Personaje | Enemy)[]) => {
         if (!isPlayerTurn || !battlePersonaje || !battleEnemy) return;
@@ -105,9 +116,6 @@ export function BattleArena({
             setBattleLog(prev => [...result.battleLog, ...prev]);
 
             result.damageEvents.forEach(event => {
-                const target = targets.find(t => ('userId' in t) === event.isPlayerTarget);
-                if (!target) return;
-                
                 if (event.isPlayerTarget) {
                     setBattlePersonaje(p => p ? {...p, statsDerivadas: {...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - event.amount)}} : null);
                 } else {
@@ -118,22 +126,24 @@ export function BattleArena({
         
         setControlsView('main');
         setActionToConfirm(null);
+
+        if (result && result.isBattleOver) {
+            return;
+        }
+
         setIsPlayerTurn(false);
 
-        // Enemy's Turn
+        // Turno del Enemigo
         setTimeout(() => {
-            const enemyDamage = 20; // Placeholder
-            setBattlePersonaje(p => {
-                if (!p) return null;
-                const newHp = Math.max(0, p.statsDerivadas.hpActual - enemyDamage);
-                return { ...p, statsDerivadas: { ...p.statsDerivadas, hpActual: newHp } };
-            });
-            setBattleLog(prev => [{ id: crypto.randomUUID(), message: `${battleEnemy.name} ataca e inflige ${enemyDamage} de daño.` }, ...prev]);
-            setDamageEvents(prev => [...prev, { id: crypto.randomUUID(), amount: enemyDamage, type: 'damage-max', isPlayerTarget: true }]);
+            const enemyTurnResult = onEnemyTurn();
+            if (enemyTurnResult) {
+                setBattleLog(prev => [...enemyTurnResult.log, ...prev]);
+                setDamageEvents(prev => [...prev, ...enemyTurnResult.damage]);
+            }
             setIsPlayerTurn(true);
         }, 1500);
 
-    }, [isPlayerTurn, battlePersonaje, battleEnemy, onSkillExecute, onFlee]);
+    }, [isPlayerTurn, battlePersonaje, battleEnemy, onSkillExecute, onEnemyTurn, onFlee]);
     
 
     const handleActionSelection = useCallback((type: 'skill' | 'item', id: string) => {
