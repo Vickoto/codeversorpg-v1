@@ -54,8 +54,8 @@ export type Habilidad = {
 export type HabilidadAprendida = {
   habilidadId: string;
   nivelMaestria: number;
-  xpMaestria?: number;
-  xpProximoNivelMaestria?: number;
+  xpMaestria: number;
+  xpProximoNivelMaestria: number;
 };
 
 

@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v90.0 - El Familiar Rítmico).
- * Se implementa la lógica de ataque para el Familiar Arcano, que ahora ataca
- * en un ritmo predecible cada 2 turnos del jugador.
+ * @fileOverview El Crisol de Pruebas (v91.0 - El Alma de la Maestría).
+ * Se implementa la lógica inicial de maestría. Ahora, al aprender una habilidad,
+ * se inicializan sus valores de `xpMaestria` y `xpProximoNivelMaestria`.
  */
 'use client';
 
@@ -597,7 +597,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                     else if (levelNum === 20) cost = 20;
                     else cost = 1; // Fallback, aunque no debería ocurrir
                 } else {
-                    cost = 1;
+                     cost = 1;
                 }
             }
 
@@ -606,6 +606,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 return p_copy;
             }
             p_copy.job.puntosJob -= cost;
+
+            const newLearnedSkill: HabilidadAprendida = {
+                habilidadId: skill.id,
+                nivelMaestria: 1,
+                xpMaestria: 0,
+                xpProximoNivelMaestria: 100, // Valor inicial
+            };
 
             // Ley del Pináculo Único: lógica para pasivas ultimate
             if (skillDef.tipo === 'Pasiva' && skillDef.esUltimate) {
@@ -623,12 +630,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         notify({ title: "Pasiva Ultimate Reemplazada", description: `Se ha desequipado '${oldSkillDef.nombre}' para equipar '${skillDef.nombre}'.` });
                     }
                 }
-                p_copy.habilidadesPasivasEquipadas.push({ habilidadId: skill.id, nivelMaestria: 1 });
+                p_copy.habilidadesPasivasEquipadas.push(newLearnedSkill);
             } else if (skillDef.tipo === 'Pasiva') {
-                 p_copy.habilidadesPasivasEquipadas.push({ habilidadId: skill.id, nivelMaestria: 1 });
+                 p_copy.habilidadesPasivasEquipadas.push(newLearnedSkill);
             }
             
-            p_copy.habilidadesAprendidas.push({ habilidadId: skill.id, nivelMaestria: 1 });
+            p_copy.habilidadesAprendidas.push(newLearnedSkill);
             
             const notificationDescription = cost > 0
                 ? `Has aprendido: ${skill.nombre} (Coste: ${cost} PJ)`
@@ -808,7 +815,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         const skill = ALL_SKILLS_MAP[skillId];
         let learnedSkill: HabilidadAprendida | { habilidadId: string; nivelMaestria: number } | undefined = 
             skillId === 'skill-novice-first-steps' 
-            ? { habilidadId: skillId, nivelMaestria: 1 } 
+            ? { habilidadId: skillId, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 0 } 
             : personajeConStats.habilidadesAprendidas.find(s => s.habilidadId === skillId);
         
         if (!skill || !learnedSkill) {

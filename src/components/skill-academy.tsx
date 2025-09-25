@@ -1,8 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v26.0 - El Cuerpo de la Maestría).
- * Se ha forjado el cuerpo del nuevo sistema de maestría: se añade la barra de XP
- * y el nivel de maestría a las habilidades activas, aunque aún sin lógica.
- * Se ha purgado la lógica de mejora con PJ de las habilidades activas.
+ * @fileOverview La Academia de Habilidades (v27.0 - El Alma Iluminada).
+ * La barra de maestría ahora muestra el `xpMaestria` y `xpProximoNivelMaestria`
+ * del estado del personaje. La lógica es ahora visible.
  */
 'use client';
 
@@ -154,10 +153,10 @@ const SkillCardComponent = ({
                         <div className="flex flex-col items-start md:items-end gap-1 w-full md:w-auto md:max-w-xs">
                            <div className="w-full flex items-center gap-2">
                              <span className="text-xs font-bold text-primary">Maestría</span>
-                             <Badge variant="secondary" className='ml-auto'>Nv. {maestriaLevel}</Badge>
+                             <Badge variant="secondary" className='ml-auto'>Nv. {learned.nivelMaestria}</Badge>
                            </div>
-                           <Progress value={30} className="h-2 w-full"/>
-                           <span className="text-xs text-muted-foreground self-end">150/500 XP</span>
+                           <Progress value={(learned.xpMaestria / learned.xpProximoNivelMaestria) * 100} className="h-2 w-full"/>
+                           <span className="text-xs text-muted-foreground self-end">{learned.xpMaestria}/{learned.xpProximoNivelMaestria} XP</span>
                         </div>
                     )}
                 </div>
