@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v103.0 - El Duelo Real).
- * Se ha implementado un selector de adversarios, permitiendo iniciar
- * batallas de simulación completas contra maniquíes específicos.
+ * @fileOverview El Crisol de Pruebas (v104.0 - El Atajo del Arquitecto).
+ * Se ha añadido una sección de "Herramientas del Arquitecto" para simular
+ * directamente la victoria y probar la ventana de recompensas.
  */
 'use client';
 
@@ -35,10 +35,8 @@ import { attributeIcons } from '@/lib/icons';
 import { CLASS_RELEVANT_STATS } from '@/lib/data/classes';
 
 
-import { MONSTER_MANNEQUIN } from '@/lib/data/monsters/test/monster_mannequin';
-import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_dummy';
-import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
-import { INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test/invisible_dummy';
+import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test';
+
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { ALL_SKILLS_MAP, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
@@ -236,9 +234,9 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
     const isMagicClass = ['Mago', 'Sacerdote'].includes(personaje.clase);
     const isPhysicalClass = ['Guerrero', 'Guardabosques', 'Asesino'].includes(personaje.clase);
     
-    const hpPercentage = 100; // Forzado a 100% para visualización
-    const manaPercentage = 100; // Forzado a 100% para visualización
-    const energyPercentage = 100; // Forzado a 100% para visualización
+    const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
+    const manaPercentage = (personaje.statsDerivadas.manaMax > 0) ? (personaje.statsDerivadas.manaActual / personaje.statsDerivadas.manaMax) * 100 : 0;
+    const energyPercentage = (personaje.statsDerivadas.energiaMax > 0) ? (personaje.statsDerivadas.energiaActual / personaje.statsDerivadas.energiaMax) * 100 : 0;
     const shieldPercentage = (personaje.statsDerivadas.hpMax > 0 && personaje.statsDerivadas.escudo > 0) 
         ? (personaje.statsDerivadas.escudo / personaje.statsDerivadas.hpMax) * 100 
         : 0;
@@ -264,7 +262,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                         <Progress value={shieldPercentage} className="h-6 absolute inset-0 [&>div]:bg-slate-300 opacity-70" />
                                     )}
                                     <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                        {personaje.statsDerivadas.hpMax} / {personaje.statsDerivadas.hpMax}
+                                        {Math.ceil(personaje.statsDerivadas.hpActual)} / {personaje.statsDerivadas.hpMax}
                                         {personaje.statsDerivadas.escudo > 0 && ` (+${personaje.statsDerivadas.escudo})`}
                                     </span>
                                 </div>
@@ -281,7 +279,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                     <div className="relative w-full">
                                         <Progress value={manaPercentage} className="h-6 [&>div]:bg-blue-600" />
                                         <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                            {personaje.statsDerivadas.manaMax} / {personaje.statsDerivadas.manaMax}
+                                            {Math.ceil(personaje.statsDerivadas.manaActual)} / {personaje.statsDerivadas.manaMax}
                                         </span>
                                     </div>
                                 </div>
@@ -298,7 +296,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                     <div className="relative w-full">
                                         <Progress value={energyPercentage} className="h-6 [&>div]:bg-yellow-500" />
                                         <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                            {personaje.statsDerivadas.energiaMax} / {personaje.statsDerivadas.energiaMax}
+                                            {Math.ceil(personaje.statsDerivadas.energiaActual)} / {personaje.statsDerivadas.energiaMax}
                                         </span>
                                     </div>
                                 </div>
@@ -525,8 +523,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                              </DropdownMenu>
                         </div>
                         
-                        <Accordion type="multiple" defaultValue={['skill-academy']} className="w-full space-y-4">
-                            <AccordionItem value="architect-tools" className="bg-black/20 border-white/10 rounded-lg px-4">
+                        <Accordion type="multiple" defaultValue={['architect-tools']} className="w-full space-y-4">
+                            <AccordionItem value="architect-tools" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
@@ -549,7 +547,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
-                             <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
+
+                            <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
                                 <AccordionContent>
                                     <Tabs defaultValue="control" className="w-full pt-4">

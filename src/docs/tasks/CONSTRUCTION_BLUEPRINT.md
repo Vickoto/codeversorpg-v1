@@ -21,11 +21,11 @@ Compañero, este es nuestro mapa viviente. Nuestra única fuente de verdad. Aqu�
 
 ### **1. EL MOTOR DE LA PRÁCTICA (Lógica de Progresión)**
 *   **1.1. Forjar la Memoria de Combate:** En el estado de la batalla, registrar cada habilidad usada. [COMPLETADO]
-*   **1.2. Forjar la Función de Ascensión (`handleBattleEnd`):** Al finalizar la batalla, otorgar `xpMaestria` y procesar ascensos y evoluciones. [EN PROGRESO]
-*   **1.3. Generar Notificaciones de Maestría:** Crear un array de eventos de maestría para la UI. [PENDIENTE]
+*   **1.2. Forjar la Función de Ascensión (`handleBattleEnd`):** Al finalizar la batalla, otorgar `xpMaestria` y procesar ascensos y evoluciones. [COMPLETADO]
 
 ### **2. EL REFLEJO DEL PODER (Interfaz de Usuario)**
-*   **2.1. Crear la Pantalla de Recompensas de Maestría:** Diseñar un modal que muestre de forma espectacular los eventos de maestría generados. [PENDIENTE]
+*   **2.1. Crear la Cámara de Recompensas:** Diseñar y forjar la ventana modal que muestre las ganancias de XP, Job XP, Maestría de Habilidad, Códex y Botín después de un combate. [EN PROGRESO]
+*   **2.2. Implementar Notificaciones de Ascenso:** Crear la fanfarria visual y sonora para los ascensos de nivel de personaje y maestría de habilidad. [PENDIENTE]
 
 ---
 
