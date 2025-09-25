@@ -1,7 +1,8 @@
 /**
  * @fileOverview Papiro de Guerra (Simulación).
  * Este hook encapsula toda la lógica para una sesión de combate.
- * AHORA invoca la nueva función `getResourceGain` de combat.ts
+ * AHORA invoca la nueva función `getResourceGain` de combat.ts y restaura
+ * la lógica de ganancia de maestría y evolución.
  */
 
 'use client';
