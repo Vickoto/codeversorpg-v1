@@ -1,14 +1,16 @@
 /**
  * @fileOverview Habilidades del Mago para los niveles 21 a 30.
+ * RE-FORJADO: Se han reemplazado habilidades con lógicas rotas por mecánicas
+ * consistentes con el motor de juego actual.
  */
 
 import type { Habilidad } from '@/lib/types';
 
 // --- Nivel 21 ---
-export const CADENAS_DE_RAYOS: Habilidad = {
-    id: 'skill-mage-chain-lightning',
-    nombre: 'Cadenas de Rayos',
-    descripcion: 'Un rayo que golpea a un objetivo y salta a 2 enemigos adicionales, infligiendo un 30% menos de daño con cada salto.',
+export const RAYO_BIFURCADO: Habilidad = {
+    id: 'skill-mage-chain-lightning', // Mantenemos el ID para consistencia
+    nombre: 'Rayo Bifurcado',
+    descripcion: 'Un rayo que golpea a un objetivo y tiene una alta probabilidad de bifurcarse, golpeando al mismo objetivo una segunda vez con un 50% de poder.',
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'mage',
@@ -17,7 +19,7 @@ export const CADENAS_DE_RAYOS: Habilidad = {
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.8 }],
     maestria: {
         costeMejora: [3, 4, 4, 5, 6],
-        efectosPorNivel: { valor: [100, 120, 140, 160, 180, 210] },
+        efectosPorNivel: { valor: [110, 130, 155, 180, 210, 240] },
     },
 };
 
@@ -36,18 +38,19 @@ export const MENTE_CALMADA: Habilidad = {
 };
 
 // --- Nivel 23 ---
-export const TRANSMUTAR_MANA: Habilidad = {
-    id: 'skill-mage-mana-transmute',
-    nombre: 'Transmutar Maná',
-    descripcion: 'Sacrifica un 10% de tu HP máximo para restaurar un 25% de tu Maná máximo.',
-    tipo: 'Buff',
-    objetivo: 'Propio',
+export const SIFON_DE_MANA: Habilidad = {
+    id: 'skill-mage-mana-transmute', // Mantenemos el ID
+    nombre: 'Sifón de Maná',
+    descripcion: 'Inflige daño arcano a un enemigo y restaura tu maná en un 20% del daño infligido.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 23,
-    costeMana: 0,
+    costeMana: 12,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.0 }],
     maestria: {
         costeMejora: [3, 3, 4, 4, 5],
-        efectosPorNivel: { valor: ['25%', '28%', '31%', '35%', '40%', '50%'] },
+        efectosPorNivel: { valor: [40, 50, 60, 75, 90, 110] }, // Daño base
     },
 };
 
@@ -192,8 +195,8 @@ export const AVATAR_ARCANO: Habilidad = {
 
 
 export const MAGE_SKILLS_21_30: Habilidad[] = [
-    CADENAS_DE_RAYOS, MENTE_CALMADA,
-    TRANSMUTAR_MANA, ABSORCION_ARCANA,
+    RAYO_BIFURCADO, MENTE_CALMADA,
+    SIFON_DE_MANA, ABSORCION_ARCANA,
     MURO_DE_FUEGO, PRESENCIA_ABRASADORA,
     TELEPORTACION, FLUJO_DE_PODER,
     DRENAR_MANA, VOLUNTAD_DE_HIERRO,

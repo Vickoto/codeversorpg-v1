@@ -1,5 +1,7 @@
 /**
  * @fileOverview Habilidades del Mago para los niveles 31 a 40.
+ * RE-FORJADO: Se han reemplazado habilidades con lógicas rotas por mecánicas
+ * consistentes con el motor de juego actual.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -36,18 +38,19 @@ export const AFINIDAD_CON_EL_VACIO: Habilidad = {
 };
 
 // --- Nivel 33 ---
-export const DISIPACION_MAGICA: Habilidad = {
-    id: 'skill-mage-dispel-magic',
-    nombre: 'Disipación Mágica',
-    descripcion: 'Elimina todos los efectos de estado beneficiosos (buffs) de un enemigo.',
-    tipo: 'Debuff',
+export const SOBRECARGA_ARCANA: Habilidad = {
+    id: 'skill-mage-dispel-magic', // Mantenemos ID
+    nombre: 'Sobrecarga Arcana',
+    descripcion: 'Golpea a un enemigo con energía inestable, infligiendo daño y aplicando "Vulnerabilidad Mágica", que aumenta todo el daño mágico recibido un 15% por 3 turnos.',
+    tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'mage',
     nivelRequerido: 33,
     costeMana: 30,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
     maestria: {
         costeMejora: [4, 4, 5, 5, 6],
-        efectosPorNivel: { valor: ['1 buff', '2 buffs', '3 buffs', 'Todos los buffs', 'Todos y evita buffs por 1 turno'] },
+        efectosPorNivel: { valor: [120, 140, 160, 185, 210, 240] },
     },
 };
 
@@ -129,18 +132,18 @@ export const ALMA_CONGELADA: Habilidad = {
 };
 
 // --- Nivel 39 ---
-export const ROBO_DE_HECHIZO: Habilidad = {
-    id: 'skill-mage-spell-steal',
-    nombre: 'Robo de Hechizo',
-    descripcion: 'Roba un efecto beneficioso aleatorio de un enemigo y aplícatelo a ti mismo.',
-    tipo: 'Debuff',
-    objetivo: 'Enemigo',
+export const DEVORAR_MAGIA: Habilidad = {
+    id: 'skill-mage-spell-steal', // Mantenemos ID
+    nombre: 'Devorar Magia',
+    descripcion: 'Entras en un estado de absorción por 2 turnos. Cada vez que infliges daño mágico, te curas un 15% del daño infligido.',
+    tipo: 'Buff',
+    objetivo: 'Propio',
     clase: 'mage',
     nivelRequerido: 39,
     costeMana: 35,
     maestria: {
         costeMejora: [4, 5, 5, 6, 6],
-        efectosPorNivel: { valor: ['Roba 1', 'Roba 1', 'Roba 2', 'Roba 2', 'Roba 2, dura más'] },
+        efectosPorNivel: { valor: ['15%', '18%', '21%', '25%', '30%', '35%'] },
     },
 };
 
@@ -194,9 +197,9 @@ export const PODER_ARCANO_DESATADO: Habilidad = {
 
 export const MAGE_SKILLS_31_40: Habilidad[] = [
     SINGULARIDAD_ARCANA, AFINIDAD_CON_EL_VACIO,
-    DISIPACION_MAGICA, RESISTENCIA_ARCANA,
+    SOBRECARGA_ARCANA, RESISTENCIA_ARCANA,
     COMETA_ARCANO, PRESTEZA_MENTAL,
     ESPEJISMO, ALMA_CONGELADA,
-    ROBO_DE_HECHIZO, NUCLEO_IGNEO,
+    DEVORAR_MAGIA, NUCLEO_IGNEO,
     ALTERAR_TIEMPO, PODER_ARCANO_DESATADO,
 ];
