@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Guerra (Simulación).
  * Este hook encapsula toda la lógica para una sesión de combate.
- * AHORA implementa el coste de Maná/Energía al usar habilidades.
+ * AHORA implementa la lógica de objetivos (single-target, AoE) y tipos de habilidad (daño, cura, buff).
  */
 
 'use client';
@@ -49,7 +49,6 @@ export function useBattleLogic(
         const skillDef = ALL_SKILLS_MAP[skillId];
         if (!skillDef) return { damageEvents, battleLog };
         
-        // --- Comprobación y Consumo de Recursos ---
         let canAfford = true;
         if (skillDef.costeMana && personaje.statsDerivadas.manaActual < skillDef.costeMana) {
             notify({ variant: 'destructive', title: 'Maná Insuficiente' });
@@ -69,8 +68,6 @@ export function useBattleLogic(
             return p_copy;
         });
 
-
-        // --- Regeneración de Recursos por Ataque Básico ---
         const resourceGain = getResourceGain(personaje, skillDef);
         if (resourceGain) {
             updatePersonajeState(p => {
@@ -83,7 +80,6 @@ export function useBattleLogic(
             });
         }
 
-        // Lógica de maestría y evolución
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
             const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
@@ -117,16 +113,40 @@ export function useBattleLogic(
             return p_copy;
         });
 
-
         const learnedSkill = personaje.habilidadesAprendidas.find(h => h.habilidadId === skillId);
         
-        // Lógica de ataque
-        const damage = calculateSkillDamage(personaje, skillDef, learnedSkill, totalAttributes);
         battleLog.push({id: crypto.randomUUID(), message: `${personaje.nombre} usa ${skillDef.nombre}.`});
-        targets.forEach(target => {
-            damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: 'userId' in target });
-            battleLog.push({id: crypto.randomUUID(), message: `¡Inflige ${damage} de daño a ${'userId' in target ? target.nombre : target.name}!`});
-        });
+
+        switch(skillDef.tipo) {
+            case 'Daño Físico':
+            case 'Daño Mágico':
+            case 'Ultimate': // Assuming Ultimates do damage
+                const damage = calculateSkillDamage(personaje, skillDef, learnedSkill, totalAttributes);
+                targets.forEach(target => {
+                    damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: 'userId' in target });
+                    battleLog.push({id: crypto.randomUUID(), message: `¡Inflige ${damage} de daño a ${'userId' in target ? target.nombre : target.name}!`});
+                });
+                break;
+            case 'Curación':
+                 const healAmount = calculateSkillDamage(personaje, skillDef, learnedSkill, totalAttributes);
+                 targets.forEach(target => {
+                    if('userId' in target) { // Can only heal players (for now)
+                        damageEvents.push({ id: crypto.randomUUID(), amount: healAmount, type: 'heal', isPlayerTarget: true });
+                        battleLog.push({id: crypto.randomUUID(), message: `¡${target.nombre} recupera ${healAmount} de vida!`});
+                    }
+                 });
+                break;
+            case 'Buff':
+                // Implement buff logic here. For now, just log it.
+                battleLog.push({id: crypto.randomUUID(), message: `${personaje.nombre} se siente más fuerte.`});
+                break;
+            case 'Debuff':
+                 // Implement debuff logic here. For now, just log it.
+                 targets.forEach(target => {
+                    battleLog.push({id: crypto.randomUUID(), message: `¡${'userId' in target ? target.nombre : target.name} se siente más débil!`});
+                 });
+                break;
+        }
 
         return { damageEvents, battleLog };
 

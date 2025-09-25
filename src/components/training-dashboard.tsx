@@ -1,8 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v99.0 - El Orquestador Saneado).
+ * @fileOverview El Crisol de Pruebas (v100.0 - El Orquestador Definitivo).
  * La Fase 0 de la Gran Re-arquitectura está completa. Este componente ahora
- * invoca los cuatro hooks de lógica especializada, actuando como un orquestador
- * puro para la interfaz de simulación. Se han corregido las importaciones faltantes.
+ * es un orquestador puro, invocando los cuatro hooks de lógica especializada
+ * y conectándolos a la interfaz. Se ha purgado la lógica de ataque remanente.
  */
 'use client';
 
@@ -397,7 +397,6 @@ type TrainingDashboardProps = {
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
     const [view, setView] = useState(initialView);
     
-    // --- Hook de Lógica de Personaje ---
     const {
         personaje: personajeConStats,
         isLoading,
@@ -416,7 +415,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         updatePersonajeState,
     } = useCharacterLogic();
 
-    // --- Hook de Lógica de Inventario ---
     const {
         handleEquipItem,
         handleUnequipItem,
@@ -425,7 +423,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleCheatGiveSet,
     } = useInventoryLogic(updatePersonajeState);
 
-    // --- Hook de Lógica de Habilidades ---
     const {
         handleLearnSkill,
         handleUpgradeSkill,
@@ -435,7 +432,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleUnequipSkill
     } = useSkillLogic(updatePersonajeState);
     
-    // --- Hook de Lógica de Batalla ---
     const {
         enemy,
         setEnemy,
@@ -452,6 +448,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
+    
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
