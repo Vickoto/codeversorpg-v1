@@ -44,15 +44,15 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     },
     inventario: JSON.parse(JSON.stringify(INVENTARIO_PRUEBA_INICIAL)),
     habilidadesAprendidas: [
-        { habilidadId: PRIMEROS_PASOS.id, nivelMaestria: 1 },
-        { habilidadId: DETERMINACION_DEL_NOVATO.id, nivelMaestria: 1 },
+        { habilidadId: PRIMEROS_PASOS.id, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100 },
+        { habilidadId: DETERMINACION_DEL_NOVATO.id, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100 },
     ],
     habilidadesEquipadas: [
-        { habilidadId: PRIMEROS_PASOS.id, nivelMaestria: 1 },
+        { habilidadId: PRIMEROS_PASOS.id, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100 },
         null, null, null, null
     ],
     habilidadesPasivasEquipadas: [
-        { habilidadId: DETERMINACION_DEL_NOVATO.id, nivelMaestria: 1 }
+        { habilidadId: DETERMINACION_DEL_NOVATO.id, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100 }
     ],
     logros: [],
     buildsGuardadas: {},
