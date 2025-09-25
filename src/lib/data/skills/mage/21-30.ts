@@ -39,7 +39,7 @@ export const MENTE_CALMADA: Habilidad = {
 
 // --- Nivel 23 ---
 export const SIFON_DE_MANA: Habilidad = {
-    id: 'skill-mage-mana-transmute', // Mantenemos el ID
+    id: 'skill-mage-mana-transmute', // Mantenemos ID
     nombre: 'Sifón de Maná',
     descripcion: 'Inflige daño arcano a un enemigo y restaura tu maná en un 20% del daño infligido.',
     tipo: 'Daño Mágico',
@@ -57,7 +57,7 @@ export const SIFON_DE_MANA: Habilidad = {
 export const ABSORCION_ARCANA: Habilidad = {
     id: 'skill-mage-arcane-absorption',
     nombre: 'Absorción Arcana',
-    descripcion: 'Tienes un 10% de probabilidad de restaurar Maná igual al 20% del daño mágico recibido.',
+    descripcion: 'Tienes un 10% de probabilidad de restaurar Maná igual a un porcentaje del daño mágico recibido. El porcentaje aumenta con la maestría.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'mage',
