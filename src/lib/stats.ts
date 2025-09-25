@@ -228,9 +228,11 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         const familiarSkill = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-mage-arcane-familiar');
         if (familiarSkill) {
             const familiarDef = skillsMap['skill-mage-arcane-familiar'];
-            const masterIndex = familiarSkill.nivelMaestria - 1;
-            const familiarBaseDamage = familiarDef.maestria.efectosPorNivel.valor?.[masterIndex];
-            newStatsDerivadas.dañoFamiliarArcanoPorTurno = Math.floor((Number(familiarBaseDamage) || 0) + totalAtributos.inteligencia * 0.75);
+            if (familiarDef) { // <-- FIX: Check if familiarDef exists
+                const masterIndex = familiarSkill.nivelMaestria - 1;
+                const familiarBaseDamage = familiarDef.maestria.efectosPorNivel.valor?.[masterIndex];
+                newStatsDerivadas.dañoFamiliarArcanoPorTurno = Math.floor((Number(familiarBaseDamage) || 0) + totalAtributos.inteligencia * 0.75);
+            }
         }
     }
     
