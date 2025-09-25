@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, Coins, TreasureChest, ArrowRight
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, Coins, TreasureChest, ArrowRight
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -101,6 +101,49 @@ const JobXPAward = ({ oldState, newState, xpGained }: { oldState: Personaje, new
         </div>
     );
 };
+
+const MasteryAward = ({ update }: { update: BattleResult['masteryUpdates'][0] }) => {
+    const oldMasteryPercentage = (update.oldXp / update.xpToNextLevel) * 100;
+    const newMasteryPercentage = (update.newXp / update.xpToNextLevel) * 100;
+    const levelUp = update.newLevel > update.oldLevel;
+
+    return (
+        <div className="p-3 rounded-lg bg-secondary/30">
+            <div className="flex justify-between items-center mb-1">
+                <h4 className="font-semibold text-primary flex items-center gap-2"><SparklesIcon className="size-4" />{update.skillName}</h4>
+                <span className="text-xs text-muted-foreground">
+                    Maestría {update.oldLevel} {levelUp && <><ArrowRight className="inline size-3" /> {update.newLevel}</>}
+                </span>
+            </div>
+             <div className="relative h-2">
+                <Progress value={oldMasteryPercentage} className="absolute h-2" />
+                <motion.div initial={{ width: `${oldMasteryPercentage}%`}} animate={{ width: `${newMasteryPercentage}%` }} transition={{ duration: 1, delay: 0.9 }}>
+                    <Progress value={100} className="h-2 [&>div]:bg-purple-500" />
+                </motion.div>
+            </div>
+            <div className="flex justify-between text-xs mt-1 text-muted-foreground">
+                <span>{update.newXp} / {update.xpToNextLevel} XP</span>
+            </div>
+             {update.evolution && (
+                <p className="text-center text-sm mt-2 font-bold text-yellow-400">¡HA EVOLUCIONADO A {update.evolution.toUpperCase()}!</p>
+            )}
+        </div>
+    );
+};
+
+const LootItemIcon = ({ type }: { type: EquipmentItem['type'] }) => {
+    switch (type) {
+        case 'arma':
+        case 'armaDosManos':
+            return <Swords className="size-4" />;
+        case 'escudo':
+            return <Shield className="size-4" />;
+        case 'pecho':
+            return <Heart className="size-4" />; // Placeholder,
+        default:
+            return <SparklesIcon className="size-4" />; // Para accesorios
+    }
+}
 
 
 const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
@@ -249,7 +292,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
         { label: 'Defensa Mágica', value: personaje.statsDerivadas.defensaMagica, tooltip: 'Reduce el daño mágico recibido. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
         { label: 'Precisión', value: `${personaje.statsDerivadas.precision}%`, tooltip: 'Probabilidad de acertar tus ataques. Escala con Destreza.', icon: attributeIcons.destreza },
         { label: 'Evasión', value: `${personaje.statsDerivadas.evasion}%`, tooltip: 'Probabilidad de esquivar ataques enemigos. Escala con Agilidad.', icon: attributeIcons.agilidad },
-        { label: 'Prob. Crítico', value: `${personaje.statsDerivadas.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><Sparkles className="inline-block size-3" /></> },
+        { label: 'Prob. Crítico', value: `${personaje.statsDerivadas.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><SparklesIcon className="inline-block size-3" /></> },
         { label: 'Daño Crítico', value: `${personaje.statsDerivadas.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
     ];
     
@@ -266,7 +309,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
         { key: 'drenadoTormentoPsiquicoPorTurno', label: 'Drenaje Psíquico', tooltip: 'Drena Maná o Energía del objetivo, por turno.', icon: <BrainCircuit className="size-4 text-pink-400" /> },
         { key: 'dañoFamiliarArcanoPorTurno', label: 'Mordisco Arcano', tooltip: 'Daño arcano infligido por tu familiar.', icon: <Zap className="size-4 text-fuchsia-400" /> },
         { key: 'curacionRegeneracionPorTurno', label: 'Regeneración', tooltip: 'Cura HP por turno.', icon: <Heart className="size-4 text-green-500" /> },
-        { key: 'restauracionManaPorTurno', label: 'Rest. Maná', tooltip: 'Restaura Maná por turno.', icon: <Sparkles className="size-4 text-blue-500" /> },
+        { key: 'restauracionManaPorTurno', label: 'Rest. Maná', tooltip: 'Restaura Maná por turno.', icon: <SparklesIcon className="size-4 text-blue-500" /> },
         { key: 'restauracionEnergiaPorTurno', label: 'Rest. Energía', tooltip: 'Restaura Energía por turno.', icon: <Hammer className="size-4 text-yellow-500" /> },
         { key: 'escudoDeLuzPorTurno', label: 'Escudo de Luz', tooltip: 'Otorga un escudo que absorbe daño y se regenera por turno.', icon: <Shield className="size-4 text-yellow-200" /> },
     ];
@@ -317,7 +360,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                 <div className="flex items-center gap-2">
                                     <Tooltip>
                                         <TooltipTrigger asChild>
-                                            <div className='text-blue-400'><Sparkles className="size-6"/></div>
+                                            <div className='text-blue-400'><SparklesIcon className="size-6"/></div>
                                         </TooltipTrigger>
                                         <TooltipContent><p>Maná: {Math.round(manaPercentage)}%</p></TooltipContent>
                                     </Tooltip>
@@ -523,7 +566,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         const simulatedResult: BattleResult = {
             result: 'win',
             rewards: rewards,
-            masteryUpdates: [],
+            masteryUpdates: [
+                 { skillName: 'Piro', oldLevel: 1, newLevel: 2, oldXp: 50, newXp: 20, xpToNextLevel: 150, evolution: null },
+                 { skillName: 'Corte Poderoso', oldLevel: 4, newLevel: 5, oldXp: 380, newXp: 0, xpToNextLevel: 100, evolution: 'Corte++' },
+            ],
             oldState: oldState,
             newState: newState
         };
@@ -596,7 +642,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         </div>
                         
                         <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
-                             <AccordionItem value="rewards-sanctuary" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                            <AccordionItem value="rewards-sanctuary" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-purple-400">Cámara de Recompensas (Prueba)</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="pt-4 text-center">
@@ -617,13 +663,53 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                         <DialogDescription>Has superado el desafío. Recoge tus recompensas.</DialogDescription>
                                                     </DialogHeader>
                                                     
-                                                    <div className="max-h-[60vh] space-y-4 p-1">
-                                                        <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Star />Experiencia Obtenida</h3>
-                                                        <div className="p-3 rounded-lg bg-secondary/30 space-y-3">
-                                                            <XPAward oldState={simulatedResult.oldState} newState={simulatedResult.newState} xpGained={simulatedResult.rewards.xpGained} />
-                                                            <JobXPAward oldState={simulatedResult.oldState} newState={simulatedResult.newState} xpGained={simulatedResult.rewards.xpJobGained} />
+                                                    <ScrollArea className="max-h-[60vh] pr-4">
+                                                        <div className="space-y-4 p-1">
+                                                            {/* Experiencia */}
+                                                            <div>
+                                                                <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Star />Experiencia Obtenida</h3>
+                                                                <div className="p-3 rounded-lg bg-secondary/30 space-y-3">
+                                                                    <XPAward oldState={simulatedResult.oldState} newState={simulatedResult.newState} xpGained={simulatedResult.rewards.xpGained} />
+                                                                    <JobXPAward oldState={simulatedResult.oldState} newState={simulatedResult.newState} xpGained={simulatedResult.rewards.xpJobGained} />
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            {/* Maestría */}
+                                                            {simulatedResult.masteryUpdates.length > 0 && (
+                                                                <div>
+                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><SparklesIcon />Maestría de Habilidad</h3>
+                                                                    <div className="space-y-2">
+                                                                        {simulatedResult.masteryUpdates.map((update, index) => (
+                                                                            <MasteryAward key={index} update={update} />
+                                                                        ))}
+                                                                    </div>
+                                                                </div>
+                                                            )}
+
+                                                            <Separator className="bg-white/10" />
+
+                                                            {/* Códex y Botín */}
+                                                             <div className='grid grid-cols-2 gap-4'>
+                                                                <div>
+                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Coins />Códex</h3>
+                                                                    <div className="p-3 rounded-lg bg-secondary/30 text-center">
+                                                                        <p className="text-2xl font-bold text-yellow-400">+{simulatedResult.rewards.codexGained}</p>
+                                                                    </div>
+                                                                </div>
+                                                                <div>
+                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><TreasureChest />Botín</h3>
+                                                                    <div className="p-3 rounded-lg bg-secondary/30 text-center min-h-[58px] space-y-1">
+                                                                        {simulatedResult.rewards.loot.length > 0 ? simulatedResult.rewards.loot.map((item, index) => (
+                                                                            <div key={index} className="flex items-center justify-center gap-2">
+                                                                                 <LootItemIcon type={(item as EquipmentItem).type} />
+                                                                                 <p className="font-semibold text-sm">{(item as InventoryItem).nombre || (item as EquipmentItem).nombre} x{(item as InventoryItem).cantidad || 1}</p>
+                                                                            </div>
+                                                                        )) : <p className="text-sm text-muted-foreground">Sin botín.</p>}
+                                                                    </div>
+                                                                </div>
+                                                             </div>
                                                         </div>
-                                                    </div>
+                                                    </ScrollArea>
 
                                                     <DialogFooter>
                                                         <DialogClose asChild>
