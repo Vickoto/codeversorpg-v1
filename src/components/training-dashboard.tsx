@@ -102,35 +102,6 @@ const JobXPAward = ({ oldState, newState, xpGained }: { oldState: Personaje, new
     );
 };
 
-const MasteryAward = ({ update }: { update: BattleResult['masteryUpdates'][0] }) => {
-    const oldMasteryPercentage = (update.oldXp / update.xpToNextLevel) * 100;
-    const newMasteryPercentage = (update.newXp / update.xpToNextLevel) * 100;
-    const levelUp = update.newLevel > update.oldLevel;
-
-    return (
-        <div className="p-3 rounded-lg bg-secondary/30">
-            <div className="flex justify-between items-center mb-1">
-                <h4 className="font-semibold text-primary flex items-center gap-2"><SparklesIcon className="size-4" />{update.skillName}</h4>
-                <span className="text-xs text-muted-foreground">
-                    Maestría {update.oldLevel} {levelUp && <><ArrowRight className="inline size-3" /> {update.newLevel}</>}
-                </span>
-            </div>
-             <div className="relative h-2">
-                <Progress value={oldMasteryPercentage} className="absolute h-2" />
-                <motion.div initial={{ width: `${oldMasteryPercentage}%`}} animate={{ width: `${newMasteryPercentage}%` }} transition={{ duration: 1, delay: 0.9 }}>
-                    <Progress value={100} className="h-2 [&>div]:bg-purple-500" />
-                </motion.div>
-            </div>
-            <div className="flex justify-between text-xs mt-1 text-muted-foreground">
-                <span>{update.newXp} / {update.xpToNextLevel} XP</span>
-            </div>
-             {update.evolution && (
-                <p className="text-center text-sm mt-2 font-bold text-yellow-400">¡HA EVOLUCIONADO A {update.evolution.toUpperCase()}!</p>
-            )}
-        </div>
-    );
-};
-
 const LootItemIcon = ({ type }: { type: EquipmentItem['type'] }) => {
     switch (type) {
         case 'arma':
@@ -642,7 +613,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         </div>
                         
                         <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
-                            <AccordionItem value="rewards-sanctuary" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                             <AccordionItem value="rewards-sanctuary" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-purple-400">Cámara de Recompensas (Prueba)</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="pt-4 text-center">
@@ -674,18 +645,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                                 </div>
                                                             </div>
                                                             
-                                                            {/* Maestría */}
-                                                            {simulatedResult.masteryUpdates.length > 0 && (
-                                                                <div>
-                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><SparklesIcon />Maestría de Habilidad</h3>
-                                                                    <div className="space-y-2">
-                                                                        {simulatedResult.masteryUpdates.map((update, index) => (
-                                                                            <MasteryAward key={index} update={update} />
-                                                                        ))}
-                                                                    </div>
-                                                                </div>
-                                                            )}
-
                                                             <Separator className="bg-white/10" />
 
                                                             {/* Códex y Botín */}
