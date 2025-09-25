@@ -4,6 +4,37 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 9 de Octubre de 2024
+
+**PROTOCOLO: La Biblioteca Elemental y la Refundación del Mago**
+
+**Problema:**
+El sistema de progresión del Mago, basado en elecciones de nivel estáticas, se sentía rígido y poco inmersivo. Las habilidades de Hielo y Fuego eran funcionalmente redundantes en su mecánica reactiva, y el sistema no incentivaba al jugador a usar estratégicamente todo su arsenal. Además, la estructura de archivos era monolítica, dificultando la gestión y expansión de las habilidades.
+
+**Solución (La Visión del Arquitecto para la Próxima Sesión):**
+Se ha decretado una refundación completa del sistema de progresión del Mago, abandonando el modelo estático por una revolucionaria **"Ley de la Maestría por Práctica"** y una nueva arquitectura de datos.
+
+1.  **Progresión por Uso (Maestría por Práctica):** Las habilidades activas (ej. `Bola de Fuego`) ya no se mejorarán con Puntos de Job. En su lugar, cada habilidad tendrá su propia barra de `xpMaestria` que se llenará con cada uso. Al alcanzar ciertos umbrales, la habilidad **evolucionará** a su siguiente forma (`Piro` -> `Piro+`), con un mecanismo de seguridad de desbloqueo por nivel de personaje para no dejar a nadie atrás.
+
+2.  **El Propósito de los Puntos de Job (Talentos Pasivos):** Los Puntos de Job ahora se usarán para comprar y mejorar **Talentos Pasivos**, separando el "Dominio" (poder de la habilidad, ganado con la práctica) del "Talento" (la forma en que se usa, ganado con la experiencia).
+
+3.  **El Imperativo Táctico (Resistencias y Debilidades):** Se ha establecido como ley fundamental que el combate del Mago se construirá sobre un sistema de **resistencias y debilidades elementales**. Esto obligará al jugador a dominar y rotar todo su arsenal para ser efectivo.
+
+4.  **La Nueva Arquitectura (La Biblioteca Elemental):** Para dar soporte a esta nueva visión, el grimorio del Mago será reestructurado por completo:
+    *   Se creará una carpeta principal: `src/lib/data/skills/mage/elements/`.
+    *   Dentro, cada elemento tendrá su propia carpeta (ej. `fire/`, `ice/`, `lightning/`).
+    *   En cada carpeta de elemento, habrá archivos separados para las habilidades **activas** (ej. `spells.ts`) y las **pasivas** (ej. `passives.ts`).
+
+**Estado Actual (Fin de Sesión):**
+- Se ha purgado el contenido de los antiguos grimorios del Mago (`1-10.ts`, `11-20.ts`, etc.).
+- Se ha forjado el archivo `arcane_codex.ts` como un marcador de posición temporal para el nuevo sistema.
+- Se ha inscrito este plan maestro en la Bitácora para guiar la forja de mañana.
+
+**Lección Aprendida:**
+Un sistema de progresión verdaderamente profundo nace de la **sinergia entre la acción del jugador y la elección estratégica**. Separar la evolución de las habilidades (por uso) de la especialización del personaje (vía talentos pasivos) crea una personalización exponencial. Una arquitectura de datos granular y bien organizada es el cimiento indispensable para construir sistemas de juego complejos y escalables.
+
+---
+
 **Fecha:** 8 de Octubre de 2024
 
 **PROTOCOLO: La Ley de la Maestría por Práctica (Revolución del Mago)**
