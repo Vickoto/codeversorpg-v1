@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v24.0 - El Grimorio Multiefecto).
- * Ahora es capaz de leer y mostrar múltiples efectos secundarios para una
- * misma habilidad, como en la Tormenta Elemental.
+ * @fileOverview La Academia de Habilidades (v25.0 - La Purga).
+ * Se ha eliminado el sistema de mejora con Puntos de Job para las habilidades activas,
+ * preparando el componente para la nueva lógica de "Maestría por Práctica".
  */
 'use client';
 
@@ -42,6 +42,7 @@ const SkillCardComponent = ({
     const maestriaLevel = learned ? learned.nivelMaestria : 0;
     const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
     const isUltimate = skill.tipo === 'Ultimate';
+    const isPassive = skill.tipo === 'Pasiva';
 
     const dotHocDisplayPowers = useMemo(() => {
         if (!skill.efectosSecundarios || skill.efectosSecundarios.length === 0) return null;
@@ -135,7 +136,7 @@ const SkillCardComponent = ({
                         <CardTitle className="text-lg">{skill.nombre}</CardTitle>
                         <CardDescription className="text-xs">{isUltimate ? `Ultimate (${skill.tipo})` : skill.tipo}</CardDescription>
                     </div>
-                    {learned && (
+                    {learned && isPassive && (
                          <div className="flex flex-col items-start md:items-end gap-1">
                             <div className="flex items-center gap-2">
                                 <Button size="icon" variant="outline" className="size-6" onClick={() => onDowngrade(skill.id)} disabled={maestriaLevel <= 1}><Minus className="size-4"/></Button>
