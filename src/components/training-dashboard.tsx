@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v102.0 - La Carga Resiliente).
- * Se ha refactorizado la lógica de inicialización para eliminar bucles de carga
- * y se han importado todos los iconos necesarios para prevenir futuros errores.
+ * @fileOverview El Crisol de Pruebas (v103.0 - El Duelo Real).
+ * Se ha implementado un selector de adversarios, permitiendo iniciar
+ * batallas de simulación completas contra maniquíes específicos.
  */
 'use client';
 

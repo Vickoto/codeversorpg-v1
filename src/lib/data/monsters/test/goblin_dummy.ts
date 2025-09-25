@@ -21,9 +21,9 @@ export const GOBLIN_DUMMY: Enemy = {
     battleSpriteUrl: '/sprites/goblin_dummy_sim.png',
     imageHint: 'small goblin monster',
     battleRewards: {
-        xpGained: 0,
-        xpJobGained: 0,
-        codexGained: 0,
+        xpGained: 10,
+        xpJobGained: 5,
+        codexGained: 15,
         loot: []
     }
 };

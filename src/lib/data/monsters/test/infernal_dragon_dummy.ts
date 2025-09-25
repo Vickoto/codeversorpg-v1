@@ -14,7 +14,7 @@ export const INFERNAL_DRAGON_DUMMY: Enemy = {
     specialCharacteristics: [
         'Resistencia masiva.',
         'Ataques predecibles pero constantes.',
-        'No otorga recompensas.'
+        'Otorga grandes recompensas de prueba.'
     ],
     suggestedStrategy: 'Este es un saco de boxeo glorificado. Usa todas tus habilidades y combos para medir tu DPS (Daño Por Segundo) y la gestión de tus recursos en un combate largo.',
     hp: 1000,
@@ -23,9 +23,9 @@ export const INFERNAL_DRAGON_DUMMY: Enemy = {
     battleSpriteUrl: '/sprites/infernal_dragon_sim.png',
     imageHint: 'red dragon monster',
     battleRewards: {
-        xpGained: 0,
-        xpJobGained: 0,
-        codexGained: 0,
+        xpGained: 500,
+        xpJobGained: 250,
+        codexGained: 1000,
         loot: []
     }
 };
