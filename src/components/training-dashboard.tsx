@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v115.0 - La Cámara del Ascenso I).
- * Se implementa el cuerpo de la ventana de recompensas, mostrando las barras
- * de progreso de EXP y Job EXP con animación, como fue decretado.
+ * @fileOverview El Crisol de Pruebas (v118.0 - La Cámara del Ascenso Final).
+ * Se implementa la versión final de la ventana de recompensas, incluyendo la
+ * barra de progreso de maestría y los iconos de Códex y Botín.
  */
 'use client';
 
@@ -101,6 +101,60 @@ const JobXPAward = ({ oldState, newState, xpGained }: { oldState: Personaje, new
         </div>
     );
 };
+
+const MasteryAward = ({ update }: { update: BattleResult['masteryUpdates'][0] }) => {
+    const oldMasteryPercentage = (update.oldXp / update.xpToNextLevel) * 100;
+    const newMasteryPercentage = (update.newXp / update.xpToNextLevel) * 100;
+    const levelUp = update.newLevel > update.oldLevel;
+
+    return (
+        <div className="p-3 rounded-lg bg-secondary/30">
+            <div className="flex justify-between items-center mb-1">
+                <h4 className="font-semibold text-primary flex items-center gap-2"><SparklesIcon className="size-4" />{update.skillName}</h4>
+                <span className="text-xs text-muted-foreground">
+                    Maestría {update.oldLevel} {levelUp && <><ArrowRight className="inline size-3" /> {update.newLevel}</>}
+                </span>
+            </div>
+             <div className="relative h-2">
+                <Progress value={oldMasteryPercentage} className="absolute h-2" />
+                <motion.div initial={{ width: `${oldMasteryPercentage}%`}} animate={{ width: `${newMasteryPercentage}%` }} transition={{ duration: 1, delay: 0.9 }}>
+                    <Progress value={100} className="h-2 [&>div]:bg-purple-500" />
+                </motion.div>
+            </div>
+            <div className="flex justify-between text-xs mt-1 text-muted-foreground">
+                <span>{update.newXp} / {update.xpToNextLevel} XP</span>
+            </div>
+             {update.evolution && (
+                <p className="text-center text-sm mt-2 font-bold text-yellow-400">¡HA EVOLUCIONADO A {update.evolution.toUpperCase()}!</p>
+            )}
+        </div>
+    );
+};
+
+const LootItemIcon = ({ item }: { item: EquipmentItem | InventoryItem }) => {
+    if (!('type' in item)) return null;
+
+    switch (item.type) {
+        case 'arma':
+        case 'armaDosManos':
+            return <Swords className="size-6 text-primary" />;
+        case 'escudo':
+            return <Shield className="size-6 text-primary" />;
+        case 'cabeza':
+        case 'pecho':
+        case 'piernas':
+        case 'pies':
+        case 'hombros':
+        case 'guantes':
+            return <Shirt className="size-6 text-primary" />;
+        case 'amuleto':
+        case 'anillo':
+        case 'aretes':
+            return <SparklesIcon className="size-6 text-primary" />;
+        default:
+            return <Package className="size-6 text-primary" />;
+    }
+}
 
 
 const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
@@ -523,7 +577,17 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         const simulatedResult: BattleResult = {
             result: 'win',
             rewards: rewards,
-            masteryUpdates: [],
+            masteryUpdates: [
+                {
+                    skillName: 'Piro',
+                    oldLevel: 1,
+                    newLevel: 1,
+                    oldXp: 10,
+                    newXp: 20,
+                    xpToNextLevel: 100,
+                    evolution: null,
+                }
+            ],
             oldState: oldState,
             newState: newState
         };
@@ -626,21 +690,35 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                                     <JobXPAward oldState={simulatedResult.oldState} newState={simulatedResult.newState} xpGained={simulatedResult.rewards.xpJobGained} />
                                                                 </div>
                                                             </div>
+
+                                                            {simulatedResult.masteryUpdates.length > 0 && (
+                                                                <div>
+                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><SparklesIcon />Maestría de Habilidad</h3>
+                                                                    <div className="space-y-2">
+                                                                        {simulatedResult.masteryUpdates.map((update, index) => (
+                                                                            <MasteryAward key={index} update={update} />
+                                                                        ))}
+                                                                    </div>
+                                                                </div>
+                                                            )}
                                                             
                                                             <Separator className="bg-white/10" />
 
                                                              <div className='grid grid-cols-2 gap-4'>
                                                                 <div>
-                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2">Códex</h3>
+                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Coins className="text-yellow-400"/>Códex</h3>
                                                                     <div className="p-3 rounded-lg bg-secondary/30 text-center">
                                                                         <p className="text-2xl font-bold text-yellow-400">+{simulatedResult.rewards.codexGained}</p>
                                                                     </div>
                                                                 </div>
                                                                 <div>
-                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2">Botín</h3>
+                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><TreasureChest />Botín</h3>
                                                                     <div className="p-3 rounded-lg bg-secondary/30 text-center min-h-[58px] space-y-1">
                                                                         {simulatedResult.rewards.loot.length > 0 ? simulatedResult.rewards.loot.map((item, index) => (
-                                                                            <p key={index} className="font-semibold text-sm">{(item as InventoryItem).nombre || (item as EquipmentItem).nombre} x{(item as InventoryItem).cantidad || 1}</p>
+                                                                            <div key={index} className="flex items-center justify-center gap-2">
+                                                                                 <LootItemIcon item={item} />
+                                                                                <p className="font-semibold text-sm">{(item as InventoryItem).nombre || (item as EquipmentItem).nombre} x{(item as InventoryItem).cantidad || 1}</p>
+                                                                            </div>
                                                                         )) : <p className="text-sm text-muted-foreground">Sin botín.</p>}
                                                                     </div>
                                                                 </div>
