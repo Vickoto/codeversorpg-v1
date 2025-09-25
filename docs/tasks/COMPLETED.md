@@ -15,5 +15,3 @@ Aquí celebramos nuestras victorias y archivamos las misiones que hemos culminad
 - [x] **El Sistema de Clases y Habilidades:** Definir las clases base y avanzadas, sus roles, estadísticas y el diseño completo de sus árboles de habilidades.
 - [x] **Exploración y Movimiento:** Crear el sistema de avance por zonas basado en tiradas de dados y encuentros.
 - [x] **Misiones de Clase (Diseño):** Diseñar las misiones narrativas para la especialización de todas las clases base.
-
-
