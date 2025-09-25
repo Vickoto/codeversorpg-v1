@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v91.0 - El Alma de la Maestría).
- * Se implementa la lógica inicial de maestría. Ahora, al aprender una habilidad,
- * se inicializan sus valores de `xpMaestria` y `xpProximoNivelMaestria`.
+ * @fileOverview El Crisol de Pruebas (v92.0 - El Ojo del Sabio).
+ * Se ha forjado e implementado un buscador de habilidades global, accesible
+ * a través de un nuevo icono de lupa en la cabecera.
  */
 'use client';
 
@@ -10,7 +10,7 @@ import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, Habilid
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw, Plus, Minus, HeartPulse, GraduationCap, Flame, Droplets, Bone, Waves, TestTube, Leaf, ShieldAlert, Zap, Hourglass, Syringe, Link as LinkIcon } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, Shield, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw, Plus, Minus, HeartPulse, GraduationCap, Flame, Droplets, Bone, Waves, TestTube, Leaf, ShieldAlert, Zap, Hourglass, Syringe, Link as LinkIcon, Search } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -34,7 +34,7 @@ import { ASSASSIN_SOUL } from '@/lib/data/test/personajes/assassin_soul';
 
 import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
 import { recalculateStats } from '@/lib/stats';
-import { calculateSkillDamage } from '@/lib/combat';
+import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 import { attributeIcons } from '@/lib/icons';
 import { CLASS_RELEVANT_STATS } from '@/lib/data/classes';
 
@@ -44,7 +44,7 @@ import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
-import { ALL_SKILLS_MAP, ALL_SKILL_CHOICES } from '@/lib/data/test/skills';
+import { ALL_SKILLS_MAP, ALL_SKILL_CHOICES, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
 
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
@@ -56,6 +56,7 @@ import { Progress } from './ui/progress';
 import { Badge } from './ui/badge';
 import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 
 
 const SOULS: Record<string, Partial<Personaje>> = {
@@ -66,6 +67,95 @@ const SOULS: Record<string, Partial<Personaje>> = {
 
 const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
 
+
+const SkillGlossarySearch = () => {
+    const [searchTerm, setSearchTerm] = useState('');
+    const [open, setOpen] = useState(false);
+
+    const filteredSkills = useMemo(() => {
+        if (!searchTerm) return [];
+        return ALL_SKILLS_TEST.filter(skill =>
+            skill.nombre.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [searchTerm]);
+    
+    const dotHocDisplayPowers = (skill: Habilidad) => {
+        // Esta es una versión simplificada, ya que no tenemos un 'personaje'
+        // para calcular el poder exacto. Mostraremos la descripción.
+        return skill.efectosSecundarios?.filter(e => e.tipo === 'DoT' || e.tipo === 'HoT');
+    };
+
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                 <Button variant="outline" size="icon" title="Buscar Habilidad en el Grimorio">
+                    <Search />
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl h-[80vh] flex flex-col">
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2 text-2xl">
+                        <BookOpen />
+                        El Ojo del Sabio: Grimorio Universal
+                    </DialogTitle>
+                </DialogHeader>
+                <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                        placeholder="Buscar habilidad por nombre..."
+                        className="pl-10"
+                        value={searchTerm}
+                        onChange={e => setSearchTerm(e.target.value)}
+                    />
+                </div>
+                <div className="flex-grow min-h-0">
+                    <ScrollArea className="h-full pr-4">
+                        {searchTerm && filteredSkills.length > 0 ? (
+                            <div className="space-y-2">
+                                {filteredSkills.map(skill => (
+                                    <Popover key={skill.id}>
+                                        <PopoverTrigger asChild>
+                                            <Button variant="ghost" className="w-full justify-start text-left h-auto">
+                                                <div>
+                                                    <p className="font-semibold">{skill.nombre}</p>
+                                                    <p className="text-xs text-muted-foreground">{skill.tipo} - Nivel {skill.nivelRequerido}</p>
+                                                </div>
+                                            </Button>
+                                        </PopoverTrigger>
+                                        <PopoverContent side="right" align="start" className="w-96">
+                                            <div className="space-y-3">
+                                                <h4 className="font-bold text-lg text-primary">{skill.nombre}</h4>
+                                                <p className="text-sm text-muted-foreground">{skill.descripcion}</p>
+                                                <Separator />
+                                                <div className="text-xs space-y-1">
+                                                    {skill.escalaCon && skill.escalaCon.length > 0 && (
+                                                        <p><strong>Escala con:</strong> {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}</p>
+                                                    )}
+                                                     {dotHocDisplayPowers(skill)?.map((efecto, index) => (
+                                                        <p key={index} className="mt-1">
+                                                            <strong>Efecto:</strong> {efecto.probabilidad * 100}% de aplicar {' '}
+                                                            <span className='font-bold text-primary'>{efecto.efectoId}</span> por {efecto.duracion} turnos.
+                                                        </p>
+                                                    ))}
+                                                    <p><strong>Coste:</strong> {skill.costeMana ? `${skill.costeMana} Maná` : skill.costeEnergia ? `${skill.costeEnergia} Energía` : skill.reutilizacionEnTurnos ? `${skill.reutilizacionEnTurnos} Turnos` : 'N/A'}</p>
+                                                </div>
+                                            </div>
+                                        </PopoverContent>
+                                    </Popover>
+                                ))}
+                            </div>
+                        ) : (
+                             <div className="text-center text-muted-foreground pt-16">
+                                <p>Escribe en el buscador para encontrar una habilidad.</p>
+                            </div>
+                        )}
+                    </ScrollArea>
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+};
 
 const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
      <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col">
@@ -900,7 +990,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         <p className="text-lg text-muted-foreground">Prepara a tus campeones. La simulación espera tus órdenes.</p>
                     </div>
                 </div>
-                 <Link href="/" passHref><Button variant="outline"><ArrowLeft className="mr-2"/> Volver a la Realidad</Button></Link>
+                <div className="flex items-center gap-2">
+                    <SkillGlossarySearch />
+                    <Link href="/" passHref><Button variant="outline"><ArrowLeft className="mr-2"/> Volver a la Realidad</Button></Link>
+                </div>
             </div>
 
              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

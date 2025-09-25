@@ -19,7 +19,7 @@ export const ALL_SKILLS_TEST: Habilidad[] = [
     ...ALL_PRIEST_SKILLS_TEST,
     ...ALL_RANGER_SKILLS_TEST,
     ...ALL_ASSASSIN_SKILLS_TEST,
-];
+].filter(Boolean);
 
 // --- Mapa de Habilidades para Acceso Rápido ---
 export const ALL_SKILLS_MAP: Record<string, Habilidad> = ALL_SKILLS_TEST.reduce((acc, skill) => {
