@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Santuario de la Victoria (v1.0 - El Cuerpo).
- * Este es el nuevo hogar para la ventana de recompensas de batalla, forjado como un
- * componente aislado para garantizar la estabilidad y la modularidad.
- * Por ahora, solo contiene la estructura visual (el cuerpo) sin lógica (el alma).
+ * @fileOverview El Santuario de la Victoria (v2.0 - El Alma Animada).
+ * La Cámara del Ascenso ahora muestra barras de progreso que reflejan la
+ * experiencia ganada en tiempo real, cumpliendo la visión del Arquitecto.
  */
 
 'use client';
@@ -12,8 +11,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Progress } from '@/components/ui/progress';
-import { Award, Star, Coins, TreasureChest, ArrowRight, Sparkles } from 'lucide-react';
+import { Award, Star, Coins, TreasureChest, ArrowRight, Sparkles, BookHeart } from 'lucide-react';
 import { Separator } from './ui/separator';
+import { motion } from 'framer-motion';
 
 type BattleRewardsDialogProps = {
     isOpen: boolean;
@@ -21,24 +21,79 @@ type BattleRewardsDialogProps = {
     result: BattleResult | null;
 };
 
-// Placeholder para la barra de progreso de maestría
-const MasteryAward = ({ update }: { update: BattleResult['masteryUpdates'][0] }) => (
-    <div className="p-3 rounded-lg bg-secondary/30">
-        <div className="flex justify-between items-center mb-1">
-            <h4 className="font-semibold text-primary flex items-center gap-2"><Sparkles className="size-4" />{update.skillName}</h4>
-            <span className="text-xs text-muted-foreground">
-                Maestría {update.oldLevel} <ArrowRight className="inline size-3" /> {update.newLevel}
-            </span>
+// --- Sub-componentes para cada tipo de recompensa ---
+
+const XPAward = ({ oldState, newState }: { oldState: Personaje, newState: Personaje }) => {
+    const oldXpPercentage = (oldState.xp / oldState.xpSiguienteNivel) * 100;
+    const newXpPercentage = (newState.xp / newState.xpSiguienteNivel) * 100;
+    const levelUp = newState.nivel > oldState.nivel;
+
+    return (
+        <div>
+            <div className="flex justify-between text-sm mb-1">
+                <span>Nivel Personaje (Nv. {oldState.nivel} {levelUp && `-> Nv. ${newState.nivel}`})</span>
+                <span>+{newState.xp - oldState.xp} XP</span>
+            </div>
+            <div className="relative h-3">
+                <Progress value={oldXpPercentage} className="absolute h-3" />
+                <motion.div initial={{ width: `${oldXpPercentage}%`}} animate={{ width: `${newXpPercentage}%` }} transition={{ duration: 1, delay: 0.5 }}>
+                     <Progress value={100} className="h-3 [&>div]:bg-yellow-400" />
+                </motion.div>
+            </div>
         </div>
-        <Progress value={50} className="h-2 [&>div]:bg-purple-500" />
-        <div className="flex justify-between text-xs mt-1 text-muted-foreground">
-            <span>{update.newXp} / {update.xpToNextLevel} XP</span>
+    );
+};
+
+const JobXPAward = ({ oldState, newState }: { oldState: Personaje, newState: Personaje }) => {
+    const oldJobXpPercentage = (oldState.job.xpJob / oldState.job.xpSiguienteNivelJob) * 100;
+    const newJobXpPercentage = (newState.job.xpJob / newState.job.xpSiguienteNivelJob) * 100;
+    const levelUp = newState.job.nivelJob > oldState.job.nivelJob;
+    
+    return (
+         <div>
+            <div className="flex justify-between text-sm mb-1">
+                <span>Nivel Job (Nv. {oldState.job.nivelJob} {levelUp && `-> Nv. ${newState.job.nivelJob}`})</span>
+                <span>+{newState.job.xpJob - oldState.job.xpJob} XP</span>
+            </div>
+             <div className="relative h-3">
+                <Progress value={oldJobXpPercentage} className="absolute h-3" />
+                <motion.div initial={{ width: `${oldJobXpPercentage}%`}} animate={{ width: `${newJobXpPercentage}%` }} transition={{ duration: 1, delay: 0.7 }}>
+                    <Progress value={100} className="h-3 [&>div]:bg-sky-400" />
+                </motion.div>
+            </div>
         </div>
-         {update.evolution && (
-            <p className="text-center text-sm mt-2 font-bold text-yellow-400">¡HA EVOLUCIONADO A {update.evolution.toUpperCase()}!</p>
-        )}
-    </div>
-);
+    );
+};
+
+
+const MasteryAward = ({ update }: { update: BattleResult['masteryUpdates'][0] }) => {
+    const oldMasteryPercentage = (update.oldXp / update.xpToNextLevel) * 100;
+    const newMasteryPercentage = (update.newXp / update.xpToNextLevel) * 100;
+    const levelUp = update.newLevel > update.oldLevel;
+
+    return (
+        <div className="p-3 rounded-lg bg-secondary/30">
+            <div className="flex justify-between items-center mb-1">
+                <h4 className="font-semibold text-primary flex items-center gap-2"><Sparkles className="size-4" />{update.skillName}</h4>
+                <span className="text-xs text-muted-foreground">
+                    Maestría {update.oldLevel} {levelUp && <><ArrowRight className="inline size-3" /> {update.newLevel}</>}
+                </span>
+            </div>
+             <div className="relative h-2">
+                <Progress value={oldMasteryPercentage} className="absolute h-2" />
+                <motion.div initial={{ width: `${oldMasteryPercentage}%`}} animate={{ width: `${newMasteryPercentage}%` }} transition={{ duration: 1, delay: 0.9 }}>
+                    <Progress value={100} className="h-2 [&>div]:bg-purple-500" />
+                </motion.div>
+            </div>
+            <div className="flex justify-between text-xs mt-1 text-muted-foreground">
+                <span>{update.newXp} / {update.xpToNextLevel} XP</span>
+            </div>
+             {update.evolution && (
+                <p className="text-center text-sm mt-2 font-bold text-yellow-400">¡HA EVOLUCIONADO A {update.evolution.toUpperCase()}!</p>
+            )}
+        </div>
+    );
+};
 
 
 export function BattleRewardsDialog({ isOpen, onClose, result }: BattleRewardsDialogProps) {
@@ -46,12 +101,7 @@ export function BattleRewardsDialog({ isOpen, onClose, result }: BattleRewardsDi
         return null;
     }
     
-    // --- DATOS DE PRUEBA (EL ALMA FUTURA) ---
-    // Esta lógica se llenará con los datos reales del `result` prop.
-    const { rewards } = result;
-    const xpPercentage = 50; 
-    const jobXpPercentage = 75;
-    // --- FIN DE DATOS DE PRUEBA ---
+    const { rewards, oldState, newState, masteryUpdates } = result;
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
@@ -71,29 +121,17 @@ export function BattleRewardsDialog({ isOpen, onClose, result }: BattleRewardsDi
                             <div>
                                 <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Star />Experiencia Obtenida</h3>
                                 <div className="p-3 rounded-lg bg-secondary/30 space-y-3">
-                                    <div>
-                                        <div className="flex justify-between text-sm mb-1">
-                                            <span>Nivel Personaje</span>
-                                            <span>+{rewards.xpGained} XP</span>
-                                        </div>
-                                        <Progress value={xpPercentage} className="h-3" />
-                                    </div>
-                                    <div>
-                                        <div className="flex justify-between text-sm mb-1">
-                                            <span>Nivel de Job</span>
-                                            <span>+{rewards.xpJobGained} XP</span>
-                                        </div>
-                                        <Progress value={jobXpPercentage} className="h-3 [&>div]:bg-sky-400" />
-                                    </div>
+                                    <XPAward oldState={oldState} newState={newState} />
+                                    <JobXPAward oldState={oldState} newState={newState} />
                                 </div>
                             </div>
                             
                             {/* Maestría */}
-                            {result.masteryUpdates.length > 0 && (
+                            {masteryUpdates.length > 0 && (
                                 <div>
                                     <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Sparkles />Maestría de Habilidad</h3>
                                     <div className="space-y-2">
-                                        {result.masteryUpdates.map((update, index) => (
+                                        {masteryUpdates.map((update, index) => (
                                             <MasteryAward key={index} update={update} />
                                         ))}
                                     </div>
@@ -105,7 +143,7 @@ export function BattleRewardsDialog({ isOpen, onClose, result }: BattleRewardsDi
                             {/* Códex y Botín */}
                              <div className='grid grid-cols-2 gap-4'>
                                 <div>
-                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Coins />Códex</h3>
+                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><BookHeart />Códex</h3>
                                     <div className="p-3 rounded-lg bg-secondary/30 text-center">
                                         <p className="text-2xl font-bold text-yellow-400">+{rewards.codexGained}</p>
                                     </div>
@@ -113,9 +151,9 @@ export function BattleRewardsDialog({ isOpen, onClose, result }: BattleRewardsDi
                                 <div>
                                     <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><TreasureChest />Botín</h3>
                                     <div className="p-3 rounded-lg bg-secondary/30 text-center min-h-[58px]">
-                                        {rewards.loot.map((item, index) => (
+                                        {rewards.loot.length > 0 ? rewards.loot.map((item, index) => (
                                             <p key={index} className="font-semibold">{item.nombre} x{item.cantidad || 1}</p>
-                                        ))}
+                                        )) : <p className="text-sm text-muted-foreground">Sin botín.</p>}
                                     </div>
                                 </div>
                              </div>

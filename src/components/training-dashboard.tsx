@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v108.0 - Templo de Recompensas).
- * Se purga el código de la ventana de recompensas y se invoca el nuevo componente
- * `BattleRewardsDialog`, que ahora tiene su propio santuario. Se restaura el botón de simulación.
+ * @fileOverview El Crisol de Pruebas (v110.0 - El Santuario Aislado).
+ * Se ha purgado el botón de simulación corrupto y se ha creado una nueva sección de
+ * pruebas dedicada exclusivamente a invocar la ventana de recompensas,
+ * siguiendo la directiva del Arquitecto para una prueba limpia y controlada.
  */
 'use client';
 
@@ -18,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, Coins, TreasureChest
+    Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair, Award
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -39,7 +40,7 @@ import { attributeIcons } from '@/lib/icons';
 import { CLASS_RELEVANT_STATS } from '@/lib/data/classes';
 
 
-import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test';
+import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY } from '@/lib/data/monsters/test';
 
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
@@ -58,6 +59,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { BattleRewardsDialog } from './battle-rewards-dialog';
+import { INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test';
 
 const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
 
@@ -526,7 +528,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                              </DropdownMenu>
                         </div>
                         
-                        <Accordion type="multiple" defaultValue={['architect-tools']} className="w-full space-y-4">
+                        <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
                             <AccordionItem value="architect-tools" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
                                 <AccordionContent>
@@ -545,11 +547,16 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                             Aplicar Niveles
                                         </Button>
                                     </div>
-                                    <Separator className="my-4 bg-yellow-400/20" />
-                                    <div className="pt-2">
-                                        <h4 className="font-semibold mb-2">Simulación de Recompensas</h4>
-                                        <Button onClick={handleSimulateWin} className="w-full">
-                                            Simular Victoria y Ver Recompensas
+                                </AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="rewards-sanctuary" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Cámara de Recompensas (Prueba)</AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="pt-4 text-center">
+                                        <p className="text-sm text-muted-foreground mb-4">Usa este botón para invocar directamente la ventana de recompensas con datos de prueba.</p>
+                                        <Button onClick={handleSimulateWin} className="w-full max-w-sm mx-auto">
+                                            <Award className="mr-2" />
+                                            Reclamar Recompensa Simulada
                                         </Button>
                                     </div>
                                 </AccordionContent>
