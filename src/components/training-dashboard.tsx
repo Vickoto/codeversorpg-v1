@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v93.0 - La Sabiduría Adaptable).
- * El Popover del buscador de habilidades ahora aparece debajo para evitar
- * que se corte, y en móvil se convierte en un Dialog para máxima compatibilidad.
+ * @fileOverview El Crisol de Pruebas (v94.0 - El Alma de la Maestría).
+ * Se ha forjado la lógica de ganancia de XP, subida de nivel de maestría
+ * y evolución de habilidades. El sistema de progresión por práctica ahora es funcional.
  */
 'use client';
 
@@ -928,39 +928,78 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
         if (!personajeConStats) return { damageEvents, battleLog, familiarEvents, familiarLog };
 
-        // Lógica de habilidad principal
-        const skill = ALL_SKILLS_MAP[skillId];
-        let learnedSkill: HabilidadAprendida | { habilidadId: string; nivelMaestria: number } | undefined = 
-            skillId === 'skill-novice-first-steps' 
-            ? { habilidadId: skillId, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 0 } 
-            : personajeConStats.habilidadesAprendidas.find(s => s.habilidadId === skillId);
-        
-        if (!skill || !learnedSkill) {
-            battleLog.push({id: crypto.randomUUID(), message: 'Error: Habilidad no encontrada.'});
-            return { damageEvents, battleLog, familiarEvents, familiarLog };
-        }
+        updatePersonajeState(p => {
+            let p_copy = JSON.parse(JSON.stringify(p));
+            const skillDef = ALL_SKILLS_MAP[skillId];
+            if (!skillDef || skillDef.tipo === 'Pasiva') return p_copy;
 
-        if (skill.id === 'skill-mage-arcane-familiar') {
+            const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            if (!learnedSkill) return p_copy;
+
+            // --- Lógica de Ganancia de XP de Maestría ---
+            const xpGainMapping: Record<number, number> = { 1: 10, 2: 8, 3: 6, 4: 5 };
+            const xpGained = xpGainMapping[learnedSkill.nivelMaestria] || 4;
+            learnedSkill.xpMaestria += xpGained;
+            notify({title: 'Maestría Aumentada', description: `${skillDef.nombre} ha ganado ${xpGained} XP.`});
+            
+            // --- Lógica de Subida de Nivel y Evolución ---
+            if (learnedSkill.xpMaestria >= learnedSkill.xpProximoNivelMaestria) {
+                learnedSkill.nivelMaestria += 1;
+                learnedSkill.xpMaestria = 0;
+
+                const xpNextLevelMapping: Record<number, number> = { 2: 150, 3: 250, 4: 400 };
+                learnedSkill.xpProximoNivelMaestria = xpNextLevelMapping[learnedSkill.nivelMaestria] || learnedSkill.xpProximoNivelMaestria;
+                
+                notify({title: '¡Maestría Mejorada!', description: `${skillDef.nombre} ha alcanzado el Nivel de Maestría ${learnedSkill.nivelMaestria}.`});
+
+                // Evolución
+                if (skillDef.evoluciones && learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
+                    const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
+                    const nextSkillDef = ALL_SKILLS_MAP[nextSkillId];
+                    if (nextSkillDef) {
+                        // Olvidar la habilidad actual y aprender la nueva
+                        p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter(h => h.habilidadId !== skillId);
+                        p_copy.habilidadesAprendidas.push({
+                            habilidadId: nextSkillId,
+                            nivelMaestria: 1,
+                            xpMaestria: 0,
+                            xpProximoNivelMaestria: 100, // XP para la primera maestría de la nueva habilidad
+                        });
+                        
+                        // Actualizar si estaba equipada
+                        const equippedIndex = p_copy.habilidadesEquipadas.findIndex(h => h?.habilidadId === skillId);
+                        if (equippedIndex !== -1) {
+                            p_copy.habilidadesEquipadas[equippedIndex]!.habilidadId = nextSkillId;
+                        }
+
+                        notify({title: '¡EVOLUCIÓN!', description: `${skillDef.nombre} ha evolucionado a ${nextSkillDef.nombre}!`});
+                    }
+                }
+            }
+            return p_copy;
+        });
+
+        // Lógica de daño y efectos...
+        if (skillId === 'skill-mage-arcane-familiar') {
             setIsFamiliarActive(true);
             setFamiliarAttackCounter(0);
             battleLog.push({ id: crypto.randomUUID(), message: `${personajeConStats.nombre} invoca a su Familiar Arcano!` });
         } else {
-            const damage = calculateSkillDamage(personajeConStats, skill, learnedSkill, totalAttributes);
-            battleLog.push({id: crypto.randomUUID(), message: `${personajeConStats.nombre} usa ${skill.nombre}.`});
+            const damage = calculateSkillDamage(personajeConStats, skillDef, learnedSkill, totalAttributes);
+            battleLog.push({id: crypto.randomUUID(), message: `${personajeConStats.nombre} usa ${skillDef.nombre}.`});
             targets.forEach(target => {
                 damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: 'userId' in target });
                 battleLog.push({id: crypto.randomUUID(), message: `¡Inflige ${damage} de daño a ${'userId' in target ? target.nombre : target.name}!`});
             });
         }
         
-        // Lógica del Familiar Rítmico
         if (isFamiliarActive) {
-            const newCounter = familiarAttackCounter + 1;
+             const newCounter = familiarAttackCounter + 1;
             setFamiliarAttackCounter(newCounter);
             if (newCounter % 2 === 0) {
                 const familiarDamage = personajeConStats.statsDerivadas.dañoFamiliarArcanoPorTurno || 0;
                 if (familiarDamage > 0) {
-                    const familiarTarget = targets.find(t => !('userId' in t)); // Ataca al enemigo
+                    const familiarTarget = targets.find(t => !('userId' in t));
                     if (familiarTarget) {
                         familiarEvents.push({ id: crypto.randomUUID(), amount: familiarDamage, type: 'damage-crit', isPlayerTarget: false });
                         familiarLog.push({ id: crypto.randomUUID(), message: `El Familiar Arcano ataca a ${familiarTarget.name} por ${familiarDamage} de daño arcano.` });
@@ -968,10 +1007,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 }
             }
         }
-
         return { damageEvents, battleLog, familiarEvents, familiarLog };
 
-    }, [personajeConStats, totalAttributes, isFamiliarActive, familiarAttackCounter]);
+    }, [personajeConStats, totalAttributes, isFamiliarActive, familiarAttackCounter, updatePersonajeState, notify]);
 
     const handleItemExecute = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
        // Lógica de uso de objeto aquí
