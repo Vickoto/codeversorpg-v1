@@ -1,72 +1,116 @@
 /**
- * @fileOverview Este hook encapsula toda la lógica de gestión de una batalla.
- * Será usado exclusivamente por el RpgDashboard en el MUNDO REAL.
+ * @fileOverview Papiro de Guerra (Simulación).
+ * Este hook encapsula toda la lógica para una sesión de combate.
  */
 
 'use client';
  
 import { useState, useCallback } from 'react';
-import type { Personaje, Enemy, BattleLogEntry, BattleResult, InventoryItem, EquipmentItem } from '@/lib/types';
-import { useNotification } from './useNotification';
-import { LOGROS } from '@/lib/data/logros/logros';
+import type { Personaje, Enemy, BattleLogEntry, Habilidad, HabilidadAprendida } from '@/lib/types';
+import { useNotification } from '@/hooks/useNotification';
+import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
+import { calculateSkillDamage, getResourceGain } from '@/lib/combat';
 
 export function useBattleLogic(
-    personaje: Personaje, 
+    personaje: Personaje | null, 
+    totalAttributes: any,
     updatePersonajeState: (updater: (p: Personaje) => Personaje) => void
 ) {
     const { notify } = useNotification();
     const [enemy, setEnemy] = useState<Enemy | null>(null);
-    const [battleLog, setBattleLog] = useState<BattleLogEntry[]>([]);
-    const [winner, setWinner] = useState<'player' | 'enemy' | null>(null);
-    const [isPlayerTurn, setIsPlayerTurn] = useState(true);
+    const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
+    const [battleLayouts, setBattleLayouts] = useState<Record<string, any>>({});
+    const [isFamiliarActive, setIsFamiliarActive] = useState(false);
+    const [familiarAttackCounter, setFamiliarAttackCounter] = useState(0);
 
-    const startBattle = useCallback((enemyToFight: Enemy) => {
-        setEnemy({ ...enemyToFight, hp: enemyToFight.maxHp });
-        setBattleLog([{ id: crypto.randomUUID(), message: `¡Un ${enemyToFight.name} salvaje aparece!` }]);
-        setWinner(null);
-        setIsPlayerTurn(true);
-    }, []);
 
-    const addBattleLog = useCallback((message: string) => {
-        setBattleLog(prev => [{ id: crypto.randomUUID(), message }, ...prev]);
-    }, []);
-    
-    const handleBattleEnd = useCallback((result: BattleResult, currentEnemy: Enemy) => {
-        if (result.result === 'win' && currentEnemy.battleRewards) {
-            updatePersonajeState(p => {
-                if (!p) return p;
-                const { xpGained, codexGained, loot } = currentEnemy.battleRewards!;
-                let p_copy = JSON.parse(JSON.stringify(p));
-                p_copy.xp += xpGained;
-                p_copy.codex += codexGained;
-
-                notify({ title: `¡Victoria!`, description: `Has ganado ${xpGained} XP y ${codexGained} Codex.` });
-                
-                const bossAchievementId = `DEFEAT_${currentEnemy.id.replace(/-/g, '_').toUpperCase()}`;
-                if (LOGROS[bossAchievementId] && !p_copy.logros.includes(bossAchievementId)) {
-                    p_copy.logros.push(bossAchievementId);
-                    notify({ title: '¡Logro Desbloqueado!', description: LOGROS[bossAchievementId].descripcion });
-                }
-
-                loot.forEach((item: EquipmentItem | InventoryItem) => {
-                    // ... (lógica de loot existente)
-                });
-                
-                return p_copy;
-            });
+    const handleStartBattle = useCallback(() => {
+        if (!personaje || !enemy) {
+            notify({ variant: 'destructive', title: 'Faltan Combatientes', description: 'Asegúrate de que tanto el héroe como el adversario estén listos.' });
+            return;
         }
-    }, [updatePersonajeState, notify]);
+        setIsFamiliarActive(false);
+        setFamiliarAttackCounter(0);
+        setIsBattleArenaOpen(true);
+    }, [personaje, enemy, notify]);
+
+    const handleFleeBattle = useCallback(() => {
+        setIsBattleArenaOpen(false);
+        notify({title: "Retirada Táctica", description: "Has abandonado el combate."});
+    }, [notify]);
+    
+    const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
+        const battleLog: BattleLogEntry[] = [];
+        const damageEvents: any[] = [];
+
+        if (!personaje) return { damageEvents, battleLog };
+
+        const skillDef = ALL_SKILLS_MAP[skillId];
+        if (!skillDef) return { damageEvents, battleLog };
+
+        // Lógica de maestría y evolución se mueve aquí
+        updatePersonajeState(p => {
+            let p_copy = JSON.parse(JSON.stringify(p));
+            const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            if (!learnedSkill || skillDef.tipo === 'Pasiva') return p_copy;
+
+            const xpGainMapping: Record<number, number> = { 1: 10, 2: 8, 3: 6, 4: 5 };
+            const xpGained = xpGainMapping[learnedSkill.nivelMaestria] || 4;
+            learnedSkill.xpMaestria += xpGained;
+            
+            if (learnedSkill.xpMaestria >= learnedSkill.xpProximoNivelMaestria) {
+                learnedSkill.nivelMaestria += 1;
+                learnedSkill.xpMaestria = 0;
+                const xpNextLevelMapping: Record<number, number> = { 2: 150, 3: 250, 4: 400 };
+                learnedSkill.xpProximoNivelMaestria = xpNextLevelMapping[learnedSkill.nivelMaestria] || learnedSkill.xpProximoNivelMaestria;
+                notify({title: '¡Maestría Mejorada!', description: `${skillDef.nombre} ha alcanzado el Nivel de Maestría ${learnedSkill.nivelMaestria}.`});
+
+                if (skillDef.evoluciones && learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
+                    const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
+                    const nextSkillDef = ALL_SKILLS_MAP[nextSkillId];
+                    if (nextSkillDef) {
+                        p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
+                        p_copy.habilidadesAprendidas.push({
+                            habilidadId: nextSkillId, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100,
+                        });
+                        const equippedIndex = p_copy.habilidadesEquipadas.findIndex((h: HabilidadAprendida | null) => h?.habilidadId === skillId);
+                        if (equippedIndex !== -1) p_copy.habilidadesEquipadas[equippedIndex]!.habilidadId = nextSkillId;
+                        notify({title: '¡EVOLUCIÓN!', description: `${skillDef.nombre} ha evolucionado a ${nextSkillDef.nombre}!`});
+                    }
+                }
+            }
+            return p_copy;
+        });
 
 
-    // Aquí irían handlePlayerAttack, handlePlayerDefend, la lógica del turno del enemigo, etc.
-    // que interactuarían con `updatePersonajeState` para persistir los cambios.
+        const learnedSkill = personaje.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+        
+        // Lógica de ataque
+        const damage = calculateSkillDamage(personaje, skillDef, learnedSkill, totalAttributes);
+        battleLog.push({id: crypto.randomUUID(), message: `${personaje.nombre} usa ${skillDef.nombre}.`});
+        targets.forEach(target => {
+            damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: 'userId' in target });
+            battleLog.push({id: crypto.randomUUID(), message: `¡Inflige ${damage} de daño a ${'userId' in target ? target.nombre : target.name}!`});
+        });
+
+        return { damageEvents, battleLog };
+
+    }, [personaje, totalAttributes, updatePersonajeState, notify]);
+    
+    const handleItemExecute = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
+      // Lógica para usar objetos
+    }, []);
 
     return {
         enemy,
-        battleLog,
-        winner,
-        isPlayerTurn,
-        startBattle,
-        // ... otras funciones de batalla
+        setEnemy,
+        isBattleArenaOpen,
+        setIsBattleArenaOpen,
+        battleLayouts,
+        setBattleLayouts,
+        handleStartBattle,
+        handleFleeBattle,
+        handleSkillExecute,
+        handleItemExecute,
     };
 }

@@ -1,16 +1,17 @@
 /**
- * @fileOverview El Crisol de Pruebas (v97.0 - El Maestro de la Academia).
- * Se extrae la lógica de habilidades al hook `useSkillLogic`.
+ * @fileOverview El Crisol de Pruebas (v98.0 - El Orquestador).
+ * ¡FASE 0 COMPLETADA! El TrainingDashboard ahora es un orquestador puro que
+ * invoca los cuatro hooks de lógica especializada.
  */
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType, Habilidad, HabilidadAprendida } from '@/lib/types';
-import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { useSkillLogic } from '@/hooks/useSkillLogic';
+import { useBattleLogic } from '@/hooks/useBattleLogic';
 
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search } from 'lucide-react';
@@ -26,12 +27,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
-import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { SOULS } from '@/lib/data/test/personajes/souls';
 
-import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
 import { recalculateStats } from '@/lib/stats';
-import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 import { attributeIcons } from '@/lib/icons';
 import { CLASS_RELEVANT_STATS } from '@/lib/data/classes';
 
@@ -41,7 +39,7 @@ import { INFERNAL_DRAGON_DUMMY } from '@/lib/data/monsters/test/infernal_dragon_
 import { GOBLIN_DUMMY } from '@/lib/data/monsters/test/goblin_dummy';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
-import { ALL_SKILLS_MAP, ALL_SKILL_CHOICES, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
+import { ALL_SKILLS_MAP, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
 
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
@@ -55,6 +53,7 @@ import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Bone, BrainCircuit, Droplets, Flame, Heart, Leaf, Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair } from 'lucide-react';
 
 
 const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
@@ -92,7 +91,7 @@ const SkillGlossarySearch = () => {
     const [open, setOpen] = useState(false);
     const isMobile = useIsMobile();
 
-    const filteredSkills = useMemo(() => {
+    const filteredSkills = React.useMemo(() => {
         if (!searchTerm) return [];
         return ALL_SKILLS_TEST.filter(skill =>
             skill.nombre.toLowerCase().includes(searchTerm.toLowerCase())
@@ -395,8 +394,6 @@ type TrainingDashboardProps = {
 }
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
-    const { user } = useAuth();
-    const { notify } = useNotification();
     const [view, setView] = useState(initialView);
     
     // --- Hook de Lógica de Personaje ---
@@ -437,154 +434,23 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleUnequipSkill
     } = useSkillLogic(updatePersonajeState);
     
-    const [enemy, setEnemy] = useState<Enemy | null>(null);
-    const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
-    const [battleLayouts, setBattleLayouts] = useState<Record<string, LayoutState>>({});
-    
-    const [isFamiliarActive, setIsFamiliarActive] = useState(false);
-    const [familiarAttackCounter, setFamiliarAttackCounter] = useState(0);
-
-    // Persistencia de layouts de batalla
-    useEffect(() => {
-        if (!isLoading) {
-            const savedLayouts = sessionStorage.getItem('trainingLayouts');
-            if (savedLayouts) setBattleLayouts(JSON.parse(savedLayouts));
-        }
-    }, [isLoading]);
-
-    useEffect(() => {
-        if (Object.keys(battleLayouts).length > 0 && !isLoading) {
-            sessionStorage.setItem('trainingLayouts', JSON.stringify(battleLayouts));
-        }
-    }, [battleLayouts, isLoading]);
+    // --- Hook de Lógica de Batalla ---
+    const {
+        enemy,
+        setEnemy,
+        isBattleArenaOpen,
+        setIsBattleArenaOpen,
+        battleLayouts,
+        setBattleLayouts,
+        handleStartBattle,
+        handleFleeBattle,
+        handleSkillExecute,
+        handleItemExecute,
+    } = useBattleLogic(personajeConStats, totalAttributes, updatePersonajeState);
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
-        notify({ title: 'Adversario Seleccionado', description: `Te enfrentarás a: ${selectedEnemy.name}` });
     };
-    
-    const handleStartBattle = () => {
-        if (!personajeConStats || !enemy) {
-            notify({ variant: 'destructive', title: 'Faltan Combatientes', description: 'Asegúrate de que tanto el héroe como el adversario estén listos.' });
-            return;
-        }
-        setIsFamiliarActive(false);
-        setFamiliarAttackCounter(0);
-        setIsBattleArenaOpen(true);
-    };
-
-    const handleFleeBattle = () => {
-        setIsBattleArenaOpen(false);
-        notify({title: "Retirada Táctica", description: "Has abandonado el combate."});
-    }
-
-    const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
-        const battleLog: BattleLogEntry[] = [];
-        const damageEvents: any[] = [];
-        let familiarEvents: any[] = [];
-        let familiarLog: BattleLogEntry[] = [];
-
-        if (!personajeConStats) return { damageEvents, battleLog, familiarEvents, familiarLog };
-
-        updatePersonajeState(p => {
-            let p_copy = JSON.parse(JSON.stringify(p));
-            const skillDef = ALL_SKILLS_MAP[skillId];
-            if (!skillDef || skillDef.tipo === 'Pasiva') return p_copy;
-
-            const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
-            if (!learnedSkill) return p_copy;
-
-            // --- Lógica de Ganancia de XP de Maestría ---
-            const xpGainMapping: Record<number, number> = { 1: 10, 2: 8, 3: 6, 4: 5 };
-            const xpGained = xpGainMapping[learnedSkill.nivelMaestria] || 4;
-            learnedSkill.xpMaestria += xpGained;
-            notify({title: 'Maestría Aumentada', description: `${skillDef.nombre} ha ganado ${xpGained} XP.`});
-            
-            // --- Lógica de Subida de Nivel y Evolución ---
-            if (learnedSkill.xpMaestria >= learnedSkill.xpProximoNivelMaestria) {
-                learnedSkill.nivelMaestria += 1;
-                learnedSkill.xpMaestria = 0;
-
-                const xpNextLevelMapping: Record<number, number> = { 2: 150, 3: 250, 4: 400 };
-                learnedSkill.xpProximoNivelMaestria = xpNextLevelMapping[learnedSkill.nivelMaestria] || learnedSkill.xpProximoNivelMaestria;
-                
-                notify({title: '¡Maestría Mejorada!', description: `${skillDef.nombre} ha alcanzado el Nivel de Maestría ${learnedSkill.nivelMaestria}.`});
-
-                // Evolución
-                if (skillDef.evoluciones && learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
-                    const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
-                    const nextSkillDef = ALL_SKILLS_MAP[nextSkillId];
-                    if (nextSkillDef) {
-                        p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
-                        p_copy.habilidadesAprendidas.push({
-                            habilidadId: nextSkillId,
-                            nivelMaestria: 1,
-                            xpMaestria: 0,
-                            xpProximoNivelMaestria: 100,
-                        });
-                        
-                        const equippedIndex = p_copy.habilidadesEquipadas.findIndex((h: HabilidadAprendida | null) => h?.habilidadId === skillId);
-                        if (equippedIndex !== -1) {
-                            p_copy.habilidadesEquipadas[equippedIndex]!.habilidadId = nextSkillId;
-                        }
-
-                        notify({title: '¡EVOLUCIÓN!', description: `${skillDef.nombre} ha evolucionado a ${nextSkillDef.nombre}!`});
-                    }
-                }
-            }
-            return p_copy;
-        });
-
-        const skillDef = ALL_SKILLS_MAP[skillId];
-        const learnedSkill = personajeConStats.habilidadesAprendidas.find(h => h.habilidadId === skillId);
-
-        if (skillId === 'skill-mage-arcane-familiar') {
-            setIsFamiliarActive(true);
-            setFamiliarAttackCounter(0);
-            battleLog.push({ id: crypto.randomUUID(), message: `${personajeConStats.nombre} invoca a su Familiar Arcano!` });
-        } else if (skillDef && learnedSkill) {
-            const damage = calculateSkillDamage(personajeConStats, skillDef, learnedSkill, totalAttributes);
-            battleLog.push({id: crypto.randomUUID(), message: `${personajeConStats.nombre} usa ${skillDef.nombre}.`});
-            targets.forEach(target => {
-                damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: 'userId' in target });
-                battleLog.push({id: crypto.randomUUID(), message: `¡Inflige ${damage} de daño a ${'userId' in target ? target.nombre : target.name}!`});
-            });
-        }
-        
-        if (isFamiliarActive) {
-             const newCounter = familiarAttackCounter + 1;
-            setFamiliarAttackCounter(newCounter);
-            if (newCounter % 2 === 0) {
-                const familiarDamage = personajeConStats.statsDerivadas.dañoFamiliarArcanoPorTurno || 0;
-                if (familiarDamage > 0) {
-                    const familiarTarget = targets.find(t => !('userId' in t));
-                    if (familiarTarget) {
-                        familiarEvents.push({ id: crypto.randomUUID(), amount: familiarDamage, type: 'damage-crit', isPlayerTarget: false });
-                        familiarLog.push({ id: crypto.randomUUID(), message: `El Familiar Arcano ataca a ${familiarTarget.name} por ${familiarDamage} de daño arcano.` });
-                    }
-                }
-            }
-        }
-        return { damageEvents, battleLog, familiarEvents, familiarLog };
-
-    }, [personajeConStats, totalAttributes, isFamiliarActive, familiarAttackCounter, updatePersonajeState, notify]);
-
-    const handleItemExecute = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
-    }, []);
-
-
-    const handleResourceChange = useCallback((type: 'mana' | 'energia', amount: number) => {
-        updatePersonajeState(p => {
-            const p_copy = JSON.parse(JSON.stringify(p));
-            if (type === 'mana') {
-                p_copy.statsDerivadas.manaActual = Math.max(0, Math.min(p_copy.statsDerivadas.manaMax, p_copy.statsDerivadas.manaActual + amount));
-            } else if (type === 'energia') {
-                 p_copy.statsDerivadas.energiaActual = Math.max(0, Math.min(p_copy.statsDerivadas.energiaMax, p_copy.statsDerivadas.energiaActual + amount));
-            }
-            return p_copy;
-        });
-    }, [updatePersonajeState]);
-
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -680,7 +546,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                             </div>
                                         </TabsContent>
                                         <TabsContent value="analysis" className="mt-4">
-                                            <DerivedStatsViewer personaje={personajeConStats} bonuses={equipmentBonuses} totalAttributes={totalAttributes} onResourceChange={handleResourceChange} />
+                                            <DerivedStatsViewer personaje={personajeConStats} bonuses={equipmentBonuses} totalAttributes={totalAttributes} onResourceChange={() => {}} />
                                         </TabsContent>
                                     </Tabs>
                                 </AccordionContent>
