@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, Coins, TreasureChest, ArrowRight, Package
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -459,20 +459,8 @@ const MasteryAward = ({ update }: { update: BattleResult['masteryUpdates'][0] })
 };
 
 const LootItemDisplay = ({ item }: { item: EquipmentItem | InventoryItem }) => {
-    const getIcon = () => {
-        if ('stats' in item) {
-            switch(item.type) {
-                case 'arma':
-                case 'armaDosManos': return <Swords />;
-                case 'escudo': return <Shield />;
-                default: return <Package />;
-            }
-        }
-        return <Package />;
-    }
     return (
         <div className="flex items-center gap-2">
-            {getIcon()}
             <span>{item.nombre} x{item.cantidad || 1}</span>
         </div>
     )
@@ -550,7 +538,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             xpGained: 150,
             xpJobGained: 75,
             codexGained: 50,
-            loot: [{ ...ALL_SKILLS_MAP['skill-novice-first-steps'], nombre: 'Daga de Recluta', stats: { Daño: '5-8' }, type: 'arma', class: 'any', rarity: 'common', precioCompra: 10, precioVenta: 2 }],
+            loot: [{ ...ALL_SKILLS_MAP['skill-novice-first-steps'], nombre: 'Daga de Recluta', stats: { Daño: '5-8' }, type: 'arma', class: 'any', rarity: 'common', precioCompra: 10, precioVenta: 2, id: 'test-dagger', cantidad: 1 }],
         },
         masteryUpdates: [
             { skillName: 'Piro', oldLevel: 1, newLevel: 2, oldXp: 50, newXp: 20, xpToNextLevel: 150, evolution: null },
@@ -665,13 +653,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                         {/* Códex y Botín */}
                                                          <div className='grid grid-cols-2 gap-4'>
                                                             <div>
-                                                                <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Coins />Códex</h3>
+                                                                <h3 className="font-bold text-lg mb-2 flex items-center gap-2">Códex</h3>
                                                                 <div className="p-3 rounded-lg bg-secondary/30 text-center">
                                                                     <p className="text-2xl font-bold text-yellow-400">+{simulatedBattleResult.rewards.codexGained}</p>
                                                                 </div>
                                                             </div>
                                                             <div>
-                                                                <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><TreasureChest />Botín</h3>
+                                                                <h3 className="font-bold text-lg mb-2 flex items-center gap-2">Botín</h3>
                                                                 <div className="p-3 rounded-lg bg-secondary/30 text-center min-h-[58px]">
                                                                     {simulatedBattleResult.rewards.loot.length > 0 ? simulatedBattleResult.rewards.loot.map((item, index) => (
                                                                         <div key={index} className="font-semibold"><LootItemDisplay item={item}/></div>
