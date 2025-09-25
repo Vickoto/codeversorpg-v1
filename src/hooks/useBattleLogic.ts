@@ -1,8 +1,7 @@
 /**
  * @fileOverview Papiro de Guerra (Simulación).
  * Este hook encapsula toda la lógica para una sesión de combate.
- * AHORA invoca la nueva función `getResourceGain` de combat.ts y restaura
- * la lógica de ganancia de maestría y evolución.
+ * AHORA implementa el coste de Maná/Energía al usar habilidades.
  */
 
 'use client';
@@ -49,6 +48,27 @@ export function useBattleLogic(
 
         const skillDef = ALL_SKILLS_MAP[skillId];
         if (!skillDef) return { damageEvents, battleLog };
+        
+        // --- Comprobación y Consumo de Recursos ---
+        let canAfford = true;
+        if (skillDef.costeMana && personaje.statsDerivadas.manaActual < skillDef.costeMana) {
+            notify({ variant: 'destructive', title: 'Maná Insuficiente' });
+            canAfford = false;
+        }
+        if (skillDef.costeEnergia && personaje.statsDerivadas.energiaActual < skillDef.costeEnergia) {
+            notify({ variant: 'destructive', title: 'Energía Insuficiente' });
+            canAfford = false;
+        }
+
+        if (!canAfford) return { damageEvents: [], battleLog: [] };
+
+        updatePersonajeState(p => {
+            let p_copy = JSON.parse(JSON.stringify(p));
+            if (skillDef.costeMana) p_copy.statsDerivadas.manaActual -= skillDef.costeMana;
+            if (skillDef.costeEnergia) p_copy.statsDerivadas.energiaActual -= skillDef.costeEnergia;
+            return p_copy;
+        });
+
 
         // --- Regeneración de Recursos por Ataque Básico ---
         const resourceGain = getResourceGain(personaje, skillDef);
