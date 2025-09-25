@@ -15,7 +15,7 @@ import { useSkillLogic } from '@/hooks/useSkillLogic';
 import { useBattleLogic } from '@/hooks/useBattleLogic';
 
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, Leaf, Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
