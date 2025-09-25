@@ -102,20 +102,6 @@ const JobXPAward = ({ oldState, newState, xpGained }: { oldState: Personaje, new
     );
 };
 
-const LootItemIcon = ({ type }: { type: EquipmentItem['type'] }) => {
-    switch (type) {
-        case 'arma':
-        case 'armaDosManos':
-            return <Swords className="size-4" />;
-        case 'escudo':
-            return <Shield className="size-4" />;
-        case 'pecho':
-            return <Heart className="size-4" />; // Placeholder
-        default:
-            return <SparklesIcon className="size-4" />; // Para accesorios
-    }
-}
-
 
 const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
     const dotHocDisplayPowers = (skill: Habilidad) => {
@@ -537,10 +523,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         const simulatedResult: BattleResult = {
             result: 'win',
             rewards: rewards,
-            masteryUpdates: [
-                 { skillName: 'Piro', oldLevel: 1, newLevel: 2, oldXp: 50, newXp: 20, xpToNextLevel: 150, evolution: null },
-                 { skillName: 'Corte Poderoso', oldLevel: 4, newLevel: 5, oldXp: 380, newXp: 0, xpToNextLevel: 100, evolution: 'Corte++' },
-            ],
+            masteryUpdates: [],
             oldState: oldState,
             newState: newState
         };
@@ -617,9 +600,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionTrigger className="text-xl font-semibold text-purple-400">Cámara de Recompensas (Prueba)</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="pt-4 text-center">
-                                        <Dialog>
+                                         <Dialog>
                                             <DialogTrigger asChild>
-                                                <Button className="w-full max-w-sm mx-auto">
+                                                 <Button className="w-full max-w-sm mx-auto">
                                                     <Award className="mr-2" />
                                                     Reclamar Recompensa Simulada
                                                 </Button>
@@ -636,7 +619,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                     
                                                     <ScrollArea className="max-h-[60vh] pr-4">
                                                         <div className="space-y-4 p-1">
-                                                            {/* Experiencia */}
                                                             <div>
                                                                 <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Star />Experiencia Obtenida</h3>
                                                                 <div className="p-3 rounded-lg bg-secondary/30 space-y-3">
@@ -647,22 +629,18 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                             
                                                             <Separator className="bg-white/10" />
 
-                                                            {/* Códex y Botín */}
                                                              <div className='grid grid-cols-2 gap-4'>
                                                                 <div>
-                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Coins />Códex</h3>
+                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2">Códex</h3>
                                                                     <div className="p-3 rounded-lg bg-secondary/30 text-center">
                                                                         <p className="text-2xl font-bold text-yellow-400">+{simulatedResult.rewards.codexGained}</p>
                                                                     </div>
                                                                 </div>
                                                                 <div>
-                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><TreasureChest />Botín</h3>
+                                                                    <h3 className="font-bold text-lg mb-2 flex items-center gap-2">Botín</h3>
                                                                     <div className="p-3 rounded-lg bg-secondary/30 text-center min-h-[58px] space-y-1">
                                                                         {simulatedResult.rewards.loot.length > 0 ? simulatedResult.rewards.loot.map((item, index) => (
-                                                                            <div key={index} className="flex items-center justify-center gap-2">
-                                                                                 <LootItemIcon type={(item as EquipmentItem).type} />
-                                                                                 <p className="font-semibold text-sm">{(item as InventoryItem).nombre || (item as EquipmentItem).nombre} x{(item as InventoryItem).cantidad || 1}</p>
-                                                                            </div>
+                                                                            <p key={index} className="font-semibold text-sm">{(item as InventoryItem).nombre || (item as EquipmentItem).nombre} x{(item as InventoryItem).cantidad || 1}</p>
                                                                         )) : <p className="text-sm text-muted-foreground">Sin botín.</p>}
                                                                     </div>
                                                                 </div>
