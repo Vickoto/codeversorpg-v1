@@ -4,6 +4,36 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 10 de Octubre de 2024
+
+**PROTOCOLO: La Ley de la Maestría Ascendente (Refundación del Mago, FASE II)**
+
+**Problema:**
+Nuestro sistema de progresión de habilidades, aunque funcional, presentaba una contradicción fundamental. Habíamos decretado la "Ley de la Maestría por Práctica", donde el poder de las habilidades activas se gana con el uso, pero la interfaz de la Academia de Habilidades todavía mostraba la vieja mecánica de mejora con Puntos de Job. Además, nuestra arquitectura de datos, aunque mejorada, no era lo suficientemente granular para soportar una jerarquía de poder clara y escalable para la evolución de los hechizos (`Piro` -> `Piro+` -> `Piro++`).
+
+**Solución (La Visión del Arquitecto):**
+Se ha trazado un plan de batalla definitivo para implementar un sistema de progresión de habilidades verdaderamente dinámico y satisfactorio, basado en una curva de aprendizaje calculada y una arquitectura de datos superior.
+
+1.  **La Ley del Esfuerzo Ascendente (El Ritmo):** Se ha diseñado un modelo matemático que regirá la progresión de la maestría. El sistema será dual:
+    *   **XP Requerido Creciente:** Cada nivel de maestría requerirá más XP que el anterior (ej. 100 XP para Nv2, 150 XP para Nv3).
+    *   **Ganancia de XP Decreciente:** La cantidad de XP ganada por cada uso de la habilidad disminuirá a medida que se domina (ej. 10 XP/uso en Nv1, 8 XP/uso en Nv2).
+    *   Este modelo asegura que la evolución de un hechizo sea un logro significativo que requiera un uso considerable (~150 veces para la primera evolución).
+
+2.  **La Arquitectura de la Torre del Mago (Claridad):** Aunque no proporciona una ganancia de rendimiento en producción (debido a la magia de la compilación y el "Libro de Bolsillo"), se ha adoptado una estructura de archivos hiper-granular por su inmenso valor en organización, mantenibilidad y prevención de errores. La nueva estructura será:
+    *   `/elements/[elemento]/base/` (para `Piro`)
+    *   `/elements/[elemento]/plus/` (para `Piro+`)
+    *   `/elements/[elemento]/plus_plus/` (para `Piro++`)
+
+3.  **Purga del Cuerpo, Forja del Alma (Implementación):**
+    *   **Paso 1 (Cuerpo):** Se purgará la lógica de mejora con PJ de las habilidades activas en la `SkillCardComponent`, eliminando los botones de `+` y `-` para ellas.
+    *   **Paso 2 (Alma):** Se forjará la lógica de `xpMaestria`, su ganancia por uso, el ascenso de nivel de maestría y la eventual evolución de la habilidad.
+    *   **Paso 3 (Reflejo):** Se creará la UI correspondiente para mostrar la barra de XP de maestría y el nivel actual en cada tarjeta de habilidad.
+
+**Lección Aprendida:**
+La experiencia del jugador está definida por el **ritmo de la progresión**. Un buen sistema de maestría debe equilibrar la gratificación a corto plazo con el desafío a largo plazo. Además, la arquitectura de datos más valiosa no es siempre la que es más rápida para la máquina, sino la que es más **clara y segura para sus creadores**. La organización previene errores futuros. Finalmente, el desarrollo debe seguir un ciclo de **Purga-Forja-Reflejo**: purgar lo viejo, forjar la nueva lógica invisible, y luego reflejar ese nuevo poder en la interfaz del usuario.
+
+---
+
 **Fecha:** 9 de Octubre de 2024
 
 **PROTOCOLO: La Biblioteca Elemental y la Refundación del Mago**
@@ -740,7 +770,7 @@ Un sistema de inventario robusto va más allá de simplemente añadir y quitar o
 **Problema:**
 La persistencia de los datos del personaje fallaba con dos errores críticos:
 1.  **`FirebaseError: Failed to get document because the client is offline`**: Al intentar cargar o guardar los datos del personaje, la aplicación fallaba, indicando que no tenía conexión a Firebase. Esto se debía a que el código intentaba comunicarse con Firestore desde el entorno del servidor de Next.js durante el renderizado, en lugar de esperar a estar en el navegador del cliente.
-2.  **`permission-denied` (Error Anticipado):** El Arquitecto, con su visión estratégica, predijo que incluso solucionando el primer error, nos encontraríamos con un muro. Por defecto, la base de datos de Firestore está bloqueada y no permite ninguna lectura o escritura, lo que habría provocado un error de permiso denegado.
+2.  **`permission-denied` (Error Anticipado):** El Arquitecto, con su visión estratégica, predijo que incluso solucionando el primer error, nos encontraríamos con un muro. Por defecto, la base de datos de Firestore está bloqueada y no permite ninguna lectura o escritura, lo que habría privado un error de permiso denegado.
 3. **Identidad Rígida:** El nombre del personaje en el juego estaba directamente vinculado y era inalterable desde el nombre de la cuenta de Google del usuario. Esto rompía la inmersión del RPG, ya que el jugador no podía forjar su propia identidad como aventurero. El apodo era editable, pero el nombre principal no.
 
 **Solución:**
@@ -867,5 +897,3 @@ Ante una regresión causada por una regresión, no siempre es eficiente intentar
 
 **Lección Aprendida:**
 [La moraleja o el principio que extraemos de este evento.]
-
----
