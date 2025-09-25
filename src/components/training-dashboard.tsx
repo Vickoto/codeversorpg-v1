@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v125.0 - La Maestría Manifiesta).
- * Con el alma de la habilidad (`HabilidadAprendida`) correctamente definida,
- * se vuelve a forjar el `MasteryAward` para mostrar visualmente el progreso de la maestría.
+ * @fileOverview El Crisol de Pruebas (v127.0 - La Cámara del Ascenso Restaurada).
+ * Con todos los errores de referencia purgados, la ventana de recompensas
+ * ha sido reconstruida en su totalidad, mostrando EXP de personaje, EXP de job,
+ * maestría de habilidad y botín.
  */
 'use client';
 
@@ -448,7 +449,7 @@ const MasteryAward = ({ update }: { update: BattleResult['masteryUpdates'][0] })
                 </motion.div>
             </div>
             <div className="flex justify-between text-xs mt-1 text-muted-foreground">
-                <span>{update.newXp}/{update.xpToNextLevel} XP</span>
+                <span>{update.newXp} / {update.xpToNextLevel} XP</span>
             </div>
              {update.evolution && (
                 <p className="text-center text-sm mt-2 font-bold text-yellow-400">¡HA EVOLUCIONADO A {update.evolution.toUpperCase()}!</p>
@@ -456,6 +457,26 @@ const MasteryAward = ({ update }: { update: BattleResult['masteryUpdates'][0] })
         </div>
     );
 };
+
+const LootItemDisplay = ({ item }: { item: EquipmentItem | InventoryItem }) => {
+    const getIcon = () => {
+        if ('stats' in item) {
+            switch(item.type) {
+                case 'arma':
+                case 'armaDosManos': return <Swords />;
+                case 'escudo': return <Shield />;
+                default: return <Package />;
+            }
+        }
+        return <Package />;
+    }
+    return (
+        <div className="flex items-center gap-2">
+            {getIcon()}
+            <span>{item.nombre} x{item.cantidad || 1}</span>
+        </div>
+    )
+}
 
 type TrainingDashboardProps = {
     view?: 'builder' | 'arena';
@@ -616,16 +637,50 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                     </DialogTitle>
                                                     <DialogDescription>Has superado el desafío. Recoge tus recompensas.</DialogDescription>
                                                 </DialogHeader>
-                                                 <div className="space-y-4">
-                                                    <div>
-                                                        <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><SparklesIcon />Maestría de Habilidad</h3>
-                                                        <div className="space-y-2">
-                                                            {simulatedBattleResult.masteryUpdates.map((update, index) => (
-                                                                <MasteryAward key={index} update={update} />
-                                                            ))}
+                                                 <ScrollArea className="max-h-[60vh] pr-4 -mr-4">
+                                                    <div className="space-y-4 p-1">
+                                                        {/* Experiencia */}
+                                                        <div>
+                                                            <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Star />Experiencia Obtenida</h3>
+                                                            <div className="p-3 rounded-lg bg-secondary/30 space-y-3">
+                                                                <XPAward oldState={simulatedBattleResult.oldState} newState={simulatedBattleResult.newState} />
+                                                                <JobXPAward oldState={simulatedBattleResult.oldState} newState={simulatedBattleResult.newState} />
+                                                            </div>
                                                         </div>
+                                                        
+                                                        {/* Maestría */}
+                                                        {simulatedBattleResult.masteryUpdates.length > 0 && (
+                                                            <div>
+                                                                <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><SparklesIcon />Maestría de Habilidad</h3>
+                                                                <div className="space-y-2">
+                                                                    {simulatedBattleResult.masteryUpdates.map((update, index) => (
+                                                                        <MasteryAward key={index} update={update} />
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        )}
+
+                                                        <Separator className="bg-white/10" />
+
+                                                        {/* Códex y Botín */}
+                                                         <div className='grid grid-cols-2 gap-4'>
+                                                            <div>
+                                                                <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Coins />Códex</h3>
+                                                                <div className="p-3 rounded-lg bg-secondary/30 text-center">
+                                                                    <p className="text-2xl font-bold text-yellow-400">+{simulatedBattleResult.rewards.codexGained}</p>
+                                                                </div>
+                                                            </div>
+                                                            <div>
+                                                                <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><TreasureChest />Botín</h3>
+                                                                <div className="p-3 rounded-lg bg-secondary/30 text-center min-h-[58px]">
+                                                                    {simulatedBattleResult.rewards.loot.length > 0 ? simulatedBattleResult.rewards.loot.map((item, index) => (
+                                                                        <div key={index} className="font-semibold"><LootItemDisplay item={item}/></div>
+                                                                    )) : <p className="text-sm text-muted-foreground">Sin botín.</p>}
+                                                                </div>
+                                                            </div>
+                                                         </div>
                                                     </div>
-                                                 </div>
+                                                </ScrollArea>
                                                 <DialogFooter>
                                                     <DialogClose asChild>
                                                         <Button className="w-full">Continuar</Button>
