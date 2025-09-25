@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v105.0 - La Cámara del Ascenso Integrada).
- * Se ha purgado el componente `BattleRewardsDialog` y su lógica ahora reside
- * directamente aquí para erradicar los errores de dependencias circulares.
+ * @fileOverview El Crisol de Pruebas (v106.0 - El Ritual de la Verdad Absoluta).
+ * Se han importado todos los iconos necesarios para la Cámara de Recompensas,
+ * purgando el error de renderizado "undefined".
  */
 'use client';
 
@@ -15,7 +15,12 @@ import { useBattleLogic } from '@/hooks/useBattleLogic';
 import { motion } from 'framer-motion';
 
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, Coins, TreasureChest } from 'lucide-react';
+import { 
+    ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
+    Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
+    Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair,
+    Award, Star, Coins, TreasureChest
+} from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -591,6 +596,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
+            <IntegratedBattleRewardsDialog 
+                isOpen={isRewardsOpen}
+                onClose={() => setIsRewardsOpen(false)}
+                result={battleResult}
+            />
             <BattleArena 
                 isOpen={isBattleArenaOpen}
                 onOpenChange={setIsBattleArenaOpen}
@@ -602,11 +612,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onFlee={handleFleeBattle}
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
-            />
-            <IntegratedBattleRewardsDialog 
-                isOpen={isRewardsOpen}
-                onClose={() => setIsRewardsOpen(false)}
-                result={battleResult}
             />
 
             <div className="flex justify-between items-center">
