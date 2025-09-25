@@ -1,7 +1,8 @@
 /**
- * @fileOverview La Academia de Habilidades (v25.0 - La Purga).
- * Se ha eliminado el sistema de mejora con Puntos de Job para las habilidades activas,
- * preparando el componente para la nueva lógica de "Maestría por Práctica".
+ * @fileOverview La Academia de Habilidades (v26.0 - El Cuerpo de la Maestría).
+ * Se ha forjado el cuerpo del nuevo sistema de maestría: se añade la barra de XP
+ * y el nivel de maestría a las habilidades activas, aunque aún sin lógica.
+ * Se ha purgado la lógica de mejora con PJ de las habilidades activas.
  */
 'use client';
 
@@ -17,6 +18,7 @@ import { Badge } from './ui/badge';
 import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
+import { Progress } from './ui/progress';
 
 
 const SkillCardComponent = ({
@@ -146,6 +148,16 @@ const SkillCardComponent = ({
                              {nextUpgradeCost !== null && (
                                 <span className="text-xs text-muted-foreground">(Próximo: {nextUpgradeCost} PJ)</span>
                             )}
+                        </div>
+                    )}
+                    {learned && !isPassive && (
+                        <div className="flex flex-col items-start md:items-end gap-1 w-full md:w-auto md:max-w-xs">
+                           <div className="w-full flex items-center gap-2">
+                             <span className="text-xs font-bold text-primary">Maestría</span>
+                             <Badge variant="secondary" className='ml-auto'>Nv. {maestriaLevel}</Badge>
+                           </div>
+                           <Progress value={30} className="h-2 w-full"/>
+                           <span className="text-xs text-muted-foreground self-end">150/500 XP</span>
                         </div>
                     )}
                 </div>
