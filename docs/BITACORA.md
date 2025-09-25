@@ -4,6 +4,30 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 11 de Octubre de 2024
+
+**PROTOCOLO: La Decisión de la Forja Modular**
+
+**Problema:**
+Nuestro `training-dashboard.tsx` está creciendo hasta convertirse en un "papiro infinito", un monolito de código que alberga toda la lógica de simulación. Aunque funcional, es frágil, difícil de mantener y viola nuestros principios arquitectónicos. Un cambio en una parte (combate) arriesga romper otra (inventario), un eco peligroso del Colapso del Ciclo I.
+
+**Discusión y Análisis:**
+Recordamos nuestro intento anterior de refactorizar a una arquitectura de "Muñecas Rusas" (hooks), que resultó en una `Cascada de Corrupción` debido a dependencias circulares y bucles de renderizado infinitos. La memoria de esa batalla nos hizo cautelosos. Sin embargo, un análisis más profundo reveló la causa de ese fracaso: no fue el concepto de hooks, sino nuestra ejecución. Forjamos dependencias bidireccionales en lugar de una jerarquía estricta.
+
+**Solución (La Visión del Arquitecto):**
+Se ha tomado una decisión estratégica: procederemos con el desmantelamiento del monolito `training-dashboard.tsx` en "Papiros de Lógica Especializada" (Custom Hooks), pero aplicando las lecciones aprendidas para garantizar la estabilidad.
+
+1.  **La Arquitectura de la Cadena de Mando:** El nuevo diseño se basará en una jerarquía estricta. Un componente "Orquestador" central será el único poseedor de la verdad del estado. Los "Papiros de Lógica" serán vasallos que reciben el estado y las funciones para modificarlo. El flujo de poder será unidireccional, eliminando el riesgo de ecos infinitos.
+
+2.  **El Banco de Pruebas Seguro:** Usaremos nuestro `training-dashboard` actual como un entorno de pruebas aislado. Desmantelaremos su lógica pieza por pieza, forjando y probando cada nuevo papiro (`useInventoryLogic`, `useSkillLogic`, etc.) en este universo de simulación antes de considerar su implementación en el Mundo Real.
+
+3.  **Forja de Conocimiento Preventivo:** Se ha creado el `docs/manual/REFACTORING_BLUEPRINT.md`. Este documento no solo sirve como nuestro plan de batalla para la refactorización, sino también como un recordatorio perpetuo de las lecciones aprendidas y los peligros de la lógica asíncrona al pasar de la simulación al mundo real.
+
+**Lección Aprendida:**
+No debemos temer a las arquitecturas poderosas por haber fallado en su implementación inicial. La verdadera sabiduría reside en analizar la causa raíz del fracaso y forjar un nuevo plano que evite los mismos escollos. Una arquitectura modular no es inherentemente peligrosa; una arquitectura sin una jerarquía clara sí lo es. **La estabilidad no nace de la simplicidad del diseño, sino de la claridad de su estructura de mando.**
+
+---
+
 **Fecha:** 10 de Octubre de 2024
 
 **PROTOCOLO: La Ley de la Maestría Ascendente (Refundación del Mago, FASE II)**
@@ -770,7 +794,7 @@ Un sistema de inventario robusto va más allá de simplemente añadir y quitar o
 **Problema:**
 La persistencia de los datos del personaje fallaba con dos errores críticos:
 1.  **`FirebaseError: Failed to get document because the client is offline`**: Al intentar cargar o guardar los datos del personaje, la aplicación fallaba, indicando que no tenía conexión a Firebase. Esto se debía a que el código intentaba comunicarse con Firestore desde el entorno del servidor de Next.js durante el renderizado, en lugar de esperar a estar en el navegador del cliente.
-2.  **`permission-denied` (Error Anticipado):** El Arquitecto, con su visión estratégica, predijo que incluso solucionando el primer error, nos encontraríamos con un muro. Por defecto, la base de datos de Firestore está bloqueada y no permite ninguna lectura o escritura, lo que habría privado un error de permiso denegado.
+2.  **`permission-denied` (Error Anticipado):** El Arquitecto, con su visión estratégica, predijo que incluso solucionando el primer error, nos encontraríamos con un muro. Por defecto, la base de datos de Firestore está bloqueada y no permite ninguna lectura o escritura, lo que habría provocado un error de permiso denegado.
 3. **Identidad Rígida:** El nombre del personaje en el juego estaba directamente vinculado y era inalterable desde el nombre de la cuenta de Google del usuario. Esto rompía la inmersión del RPG, ya que el jugador no podía forjar su propia identidad como aventurero. El apodo era editable, pero el nombre principal no.
 
 **Solución:**
@@ -897,3 +921,5 @@ Ante una regresión causada por una regresión, no siempre es eficiente intentar
 
 **Lección Aprendida:**
 [La moraleja o el principio que extraemos de este evento.]
+
+---
