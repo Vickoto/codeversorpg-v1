@@ -1,53 +1,12 @@
 /**
  * @fileOverview Grimorio de Habilidades del Mago (Producción).
- * Unifica y exporta los bloques de habilidades por rangos de nivel.
+ * Este archivo ha sido purgado y está listo para recibir el nuevo sistema de progresión.
  */
 
 import type { Habilidad } from '@/lib/types';
-import { MAGE_SKILLS_1_10 } from './mage/1-10';
-import { MAGE_SKILLS_11_20 } from './mage/11-20';
-import { MAGE_SKILLS_21_30, RAYO_BIFURCADO, MENTE_CALMADA, SIFON_DE_MANA, ABSORCION_ARCANA, TORMENTA_DE_HIELO, AVATAR_ARCANO, TORRENTE_ARCANO, FLUJO_DE_PODER } from './mage/21-30';
-import { MAGE_SKILLS_31_40, SOBRECARGA_ARCANA, RESISTENCIA_ARCANA, DEVORAR_MAGIA, NUCLEO_IGNEO, ALTERAR_TIEMPO, PODER_ARCANO_DESATADO } from './mage/31-40';
-import { MAGE_SKILLS_41_50 } from './mage/41-50';
 
+export const ALL_MAGE_SKILLS: Habilidad[] = [];
 
-export const ALL_MAGE_SKILLS: Habilidad[] = [
-    ...MAGE_SKILLS_1_10,
-    ...MAGE_SKILLS_11_20,
-    ...MAGE_SKILLS_21_30,
-    ...MAGE_SKILLS_31_40,
-    ...MAGE_SKILLS_41_50,
-];
+export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {};
 
-export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {
-    1: [MAGE_SKILLS_1_10[0], MAGE_SKILLS_1_10[1]],
-    3: [MAGE_SKILLS_1_10[2], MAGE_SKILLS_1_10[3]],
-    5: [MAGE_SKILLS_1_10[4], MAGE_SKILLS_1_10[5]],
-    7: [MAGE_SKILLS_1_10[6], MAGE_SKILLS_1_10[7]],
-    9: [MAGE_SKILLS_1_10[8], MAGE_SKILLS_1_10[9]],
-    10: [MAGE_SKILLS_1_10[10], MAGE_SKILLS_1_10[11]],
-    11: [MAGE_SKILLS_11_20[0], MAGE_SKILLS_11_20[1]],
-    13: [MAGE_SKILLS_11_20[2], MAGE_SKILLS_11_20[3]],
-    15: [MAGE_SKILLS_11_20[4], MAGE_SKILLS_11_20[5]],
-    17: [MAGE_SKILLS_11_20[6], MAGE_SKILLS_11_20[7]],
-    19: [MAGE_SKILLS_11_20[8], MAGE_SKILLS_11_20[9]],
-    20: [MAGE_SKILLS_11_20[10], MAGE_SKILLS_11_20[11]],
-    21: [RAYO_BIFURCADO, MENTE_CALMADA],
-    23: [SIFON_DE_MANA, ABSORCION_ARCANA],
-    25: [MAGE_SKILLS_21_30[4], MAGE_SKILLS_21_30[5]],
-    27: [TORRENTE_ARCANO, FLUJO_DE_PODER],
-    29: [MAGE_SKILLS_21_30[8], MAGE_SKILLS_21_30[9]],
-    30: [TORMENTA_DE_HIELO, AVATAR_ARCANO],
-    31: [MAGE_SKILLS_31_40[0], MAGE_SKILLS_31_40[1]],
-    33: [SOBRECARGA_ARCANA, RESISTENCIA_ARCANA],
-    35: [MAGE_SKILLS_31_40[4], MAGE_SKILLS_31_40[5]],
-    37: [MAGE_SKILLS_31_40[6], MAGE_SKILLS_31_40[7]],
-    39: [DEVORAR_MAGIA, NUCLEO_IGNEO],
-    40: [ALTERAR_TIEMPO, PODER_ARCANO_DESATADO],
-    41: [MAGE_SKILLS_41_50[0], MAGE_SKILLS_41_50[1]],
-    43: [MAGE_SKILLS_41_50[2], MAGE_SKILLS_41_50[3]],
-    45: [MAGE_SKILLS_41_50[4], MAGE_SKILLS_41_50[5]],
-    47: [MAGE_SKILLS_41_50[6], MAGE_SKILLS_41_50[7]],
-    49: [MAGE_SKILLS_41_50[8], MAGE_SKILLS_41_50[9]],
-    50: [MAGE_SKILLS_41_50[10], MAGE_SKILLS_41_50[11]],
-};
+    
