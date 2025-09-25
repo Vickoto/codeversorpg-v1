@@ -24,6 +24,8 @@ export function useBattleLogic(
     const [battleLayouts, setBattleLayouts] = useState<Record<string, any>>({});
     const [isFamiliarActive, setIsFamiliarActive] = useState(false);
     const [familiarAttackCounter, setFamiliarAttackCounter] = useState(0);
+    const [usedSkills, setUsedSkills] = useState<string[]>([]);
+
 
     const handleStartBattle = useCallback(() => {
         if (!personaje || !enemy) {
@@ -32,6 +34,7 @@ export function useBattleLogic(
         }
         setIsFamiliarActive(false);
         setFamiliarAttackCounter(0);
+        setUsedSkills([]); // Limpiar habilidades usadas al inicio
         setIsBattleArenaOpen(true);
     }, [personaje, enemy, notify]);
 
@@ -41,7 +44,58 @@ export function useBattleLogic(
     }, [notify]);
     
     const handleBattleEnd = useCallback((result: 'win' | 'lose') => {
-        if (result === 'win' && enemy?.battleRewards && personaje) {
+        if (!personaje) return;
+        
+        // Procesar recompensas de maestría
+        const masteryUpdates: { skillName: string, newLevel: number, evolution: string | null }[] = [];
+        updatePersonajeState(p => {
+            let p_copy = JSON.parse(JSON.stringify(p));
+            usedSkills.forEach(skillId => {
+                const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+                const skillDef = ALL_SKILLS_MAP[skillId];
+                if (!learnedSkill || !skillDef || skillDef.tipo === 'Pasiva') return;
+
+                const xpGainMapping: Record<number, number> = { 1: 10, 2: 8, 3: 6, 4: 5 };
+                const xpGained = xpGainMapping[learnedSkill.nivelMaestria] || 4;
+                learnedSkill.xpMaestria += xpGained;
+
+                if (learnedSkill.xpMaestria >= learnedSkill.xpProximoNivelMaestria) {
+                    learnedSkill.nivelMaestria += 1;
+                    learnedSkill.xpMaestria = 0;
+                    const xpNextLevelMapping: Record<number, number> = { 2: 150, 3: 250, 4: 400 };
+                    learnedSkill.xpProximoNivelMaestria = xpNextLevelMapping[learnedSkill.nivelMaestria] || learnedSkill.xpProximoNivelMaestria;
+                    
+                    if (skillDef.evoluciones && learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
+                        const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
+                        const nextSkillDef = ALL_SKILLS_MAP[nextSkillId];
+                        if (nextSkillDef) {
+                            p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
+                            p_copy.habilidadesAprendidas.push({
+                                habilidadId: nextSkillId, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100,
+                            });
+                            const equippedIndex = p_copy.habilidadesEquipadas.findIndex((h: HabilidadAprendida | null) => h?.habilidadId === skillId);
+                            if (equippedIndex !== -1) p_copy.habilidadesEquipadas[equippedIndex]!.habilidadId = nextSkillId;
+                            masteryUpdates.push({ skillName: skillDef.nombre, newLevel: learnedSkill.nivelMaestria, evolution: nextSkillDef.nombre });
+                        }
+                    } else {
+                         masteryUpdates.push({ skillName: skillDef.nombre, newLevel: learnedSkill.nivelMaestria, evolution: null });
+                    }
+                }
+            });
+            return p_copy;
+        });
+
+        masteryUpdates.forEach(update => {
+            if (update.evolution) {
+                notify({title: '¡EVOLUCIÓN!', description: `${update.skillName} ha evolucionado a ${update.evolution}!`});
+            } else {
+                notify({title: '¡Maestría Mejorada!', description: `${update.skillName} ha alcanzado el Nivel de Maestría ${update.newLevel}.`});
+            }
+        });
+
+
+        // Procesar recompensas de batalla
+        if (result === 'win' && enemy?.battleRewards) {
             const { xpGained, xpJobGained, codexGained, loot } = enemy.battleRewards;
 
             updatePersonajeState(p => {
@@ -94,7 +148,7 @@ export function useBattleLogic(
         }
         
         setTimeout(() => setIsBattleArenaOpen(false), 3000);
-    }, [enemy, personaje, updatePersonajeState, notify]);
+    }, [enemy, personaje, updatePersonajeState, notify, usedSkills]);
 
 
     const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
@@ -106,6 +160,7 @@ export function useBattleLogic(
         const skillDef = ALL_SKILLS_MAP[skillId];
         if (!skillDef) return { damageEvents, battleLog, isBattleOver: false };
         
+        // Verificar y deducir coste de recurso
         let canAfford = true;
         if (skillDef.costeMana && personaje.statsDerivadas.manaActual < skillDef.costeMana) {
             notify({ variant: 'destructive', title: 'Maná Insuficiente' });
@@ -115,7 +170,6 @@ export function useBattleLogic(
             notify({ variant: 'destructive', title: 'Energía Insuficiente' });
             canAfford = false;
         }
-
         if (!canAfford) return { damageEvents: [], battleLog: [], isBattleOver: false };
 
         updatePersonajeState(p => {
@@ -124,6 +178,11 @@ export function useBattleLogic(
             if (skillDef.costeEnergia) p_copy.statsDerivadas.energiaActual -= skillDef.costeEnergia;
             return p_copy;
         });
+        
+        // Registrar habilidad usada para maestría
+        if (skillDef.tipo !== 'Pasiva') {
+            setUsedSkills(prev => [...prev, skillId]);
+        }
 
         const resourceGain = getResourceGain(personaje, skillDef);
         if (resourceGain) {
@@ -136,39 +195,6 @@ export function useBattleLogic(
                 return p_copy;
             });
         }
-
-        updatePersonajeState(p => {
-            let p_copy = JSON.parse(JSON.stringify(p));
-            const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
-            if (!learnedSkill || skillDef.tipo === 'Pasiva') return p_copy;
-
-            const xpGainMapping: Record<number, number> = { 1: 10, 2: 8, 3: 6, 4: 5 };
-            const xpGained = xpGainMapping[learnedSkill.nivelMaestria] || 4;
-            learnedSkill.xpMaestria += xpGained;
-            
-            if (learnedSkill.xpMaestria >= learnedSkill.xpProximoNivelMaestria) {
-                learnedSkill.nivelMaestria += 1;
-                learnedSkill.xpMaestria = 0;
-                const xpNextLevelMapping: Record<number, number> = { 2: 150, 3: 250, 4: 400 };
-                learnedSkill.xpProximoNivelMaestria = xpNextLevelMapping[learnedSkill.nivelMaestria] || learnedSkill.xpProximoNivelMaestria;
-                notify({title: '¡Maestría Mejorada!', description: `${skillDef.nombre} ha alcanzado el Nivel de Maestría ${learnedSkill.nivelMaestria}.`});
-
-                if (skillDef.evoluciones && learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
-                    const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
-                    const nextSkillDef = ALL_SKILLS_MAP[nextSkillId];
-                    if (nextSkillDef) {
-                        p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
-                        p_copy.habilidadesAprendidas.push({
-                            habilidadId: nextSkillId, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100,
-                        });
-                        const equippedIndex = p_copy.habilidadesEquipadas.findIndex((h: HabilidadAprendida | null) => h?.habilidadId === skillId);
-                        if (equippedIndex !== -1) p_copy.habilidadesEquipadas[equippedIndex]!.habilidadId = nextSkillId;
-                        notify({title: '¡EVOLUCIÓN!', description: `${skillDef.nombre} ha evolucionado a ${nextSkillDef.nombre}!`});
-                    }
-                }
-            }
-            return p_copy;
-        });
 
         const learnedSkill = personaje.habilidadesAprendidas.find(h => h.habilidadId === skillId);
         
@@ -185,14 +211,17 @@ export function useBattleLogic(
                     damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: isPlayer });
                     battleLog.push({id: crypto.randomUUID(), message: `¡Inflige ${damage} de daño a ${isPlayer ? target.nombre : target.name}!`});
                     
-                    if (!isPlayer) {
-                        const newHp = (target as Enemy).hp - damage;
+                    if (!isPlayer && enemy) {
+                        const newHp = enemy.hp - damage;
                         setEnemy(e => e ? {...e, hp: newHp} : null);
                         if (newHp <= 0) {
                             handleBattleEnd('win');
                         }
-                    } else {
-                        // Daño al jugador se maneja en el state.
+                    } else if (isPlayer){
+                         updatePersonajeState(p => ({...p, statsDerivadas: {...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - damage)}}));
+                         if (personaje.statsDerivadas.hpActual - damage <= 0) {
+                            handleBattleEnd('lose');
+                         }
                     }
                 });
                 break;
@@ -216,7 +245,7 @@ export function useBattleLogic(
                 break;
         }
 
-        const isBattleOver = enemy ? enemy.hp <= 0 : false;
+        const isBattleOver = enemy ? enemy.hp <= 0 : (personaje.statsDerivadas.hpActual <= 0);
         return { damageEvents, battleLog, isBattleOver };
 
     }, [personaje, totalAttributes, updatePersonajeState, notify, handleBattleEnd, enemy]);
@@ -243,6 +272,8 @@ export function useBattleLogic(
         
         if (newPlayerHp <= 0) {
             handleBattleEnd('lose');
+        } else {
+             // Esto debería estar aquí para que el turno del jugador se active después del ataque del enemigo
         }
         
         return { log: newLog, damage: newDamageEvents };
