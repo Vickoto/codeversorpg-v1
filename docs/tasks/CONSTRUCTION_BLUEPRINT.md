@@ -6,38 +6,40 @@ Compañero, este es nuestro mapa viviente. Nuestra única fuente de verdad. Aqu�
 
 ## **PRIORIDAD ACTUAL: La Refundación de la Magia**
 
-### **1. Forjar el Alma de la Maestría (Lógica de Progresión)**
-*Aquí forjamos el corazón del sistema: la lógica que recompensa la acción del jugador.*
+### **FASE I: LA ARQUITECTURA DEL ALMA (Estructura de Datos)**
+1.1. **Expandir el Alma de la Habilidad (`types.ts`):** Modificar el tipo `HabilidadAprendida` para que contenga `xpMaestria` y `xpProximoNivelMaestria`. *(COMPLETADO)*
+1.2. **Expandir el Motor de Estadísticas (`stats.ts`):** Enseñar a `recalculateStats` a entender los nuevos bonos que otorgará cada nivel de maestría. *(COMPLETADO)*
+1.3. **Expandir el Motor de Combate (`combat.ts`):** Modificar `calculateSkillDamage` para que el poder de una habilidad tome en cuenta su `nivelMaestria` actual. *(COMPLETADO)*
 
-1.1. **Expandir el Alma de la Habilidad (`types.ts`):** Modificar el tipo `HabilidadAprendida` para que contenga `xpMaestria` y `xpProximoNivelMaestria`.
-1.2. **Expandir el Motor de Estadísticas (`stats.ts`):** Enseñar a `recalculateStats` a entender los nuevos bonos que otorgará cada nivel de maestría.
-1.3. **Expandir el Motor de Combate (`combat.ts`):** Modificar `calculateSkillDamage` para que el poder de una habilidad tome en cuenta su `nivelMaestria` actual.
-1.4. **Forjar la Función de Práctica (`training-dashboard.tsx`):** Crear una nueva función `handleSkillUsed(skillId)` que será llamada después de cada uso de habilidad en combate.
-1.5. **Implementar la Ganancia de XP:** Dentro de `handleSkillUsed`, la lógica incrementará la `xpMaestria` de la habilidad usada.
-1.6. **Implementar el Ascenso de Nivel:** La función comprobará si el XP alcanza el máximo. Si es así, incrementará el `nivelMaestria` de la habilidad, reseteará el XP y calculará el nuevo XP requerido para el siguiente nivel.
-1.7. **Implementar la Evolución:** Añadir la lógica que, al alcanzar el hito de maestría (ej. Nivel 4), transforme la habilidad en su siguiente forma (`Piro` -> `Piro+`).
+### **FASE II: EL MOTOR DE LA PRÁCTICA (Lógica de Progresión)**
+2.1. **Forjar la Memoria de Combate:** En el estado de la batalla, crear un registro (un array o un mapa) para contabilizar cada habilidad usada por el jugador durante el enfrentamiento.
+2.2. **Forjar la Función de Ascensión (`handleBattleEnd`):** Al finalizar la batalla, crear una nueva función que se ejecute y haga lo siguiente:
+    2.2.1. **Iterar sobre las Habilidades Usadas:** Leer la memoria de combate.
+    2.2.2. **Otorgar XP de Maestría:** Por cada habilidad usada, calcular y añadir la `xpMaestria` correspondiente al estado del personaje.
+    2.2.3. **Procesar Ascensos de Nivel:** Comprobar si alguna habilidad ha subido de nivel de maestría.
+    2.2.4. **Procesar Evoluciones:** Comprobar si alguna habilidad ha alcanzado el hito de evolución y transformarla a su siguiente forma.
+    2.2.5. **Generar Notificaciones:** Crear un array de eventos de maestría (ej. `['Piro ha ganado 50 XP', '¡Piro ha evolucionado a Piro+!']`).
 
-### **2. El Reflejo del Poder (Interfaz y Motores)**
-*Aquí hacemos visible el progreso y adaptamos los motores para que entiendan este nuevo poder.*
-
-2.1. **Forjar la Barra de Maestría (`skill-academy.tsx`):** Añadir un nuevo componente visual a la `SkillCardComponent` que muestre la barra de `xpMaestria / xpProximoNivelMaestria`.
-2.2. **Mostrar el Nivel de Maestría:** La tarjeta de la habilidad ahora mostrará claramente su `Nivel de Maestría` actual.
-2.3. **Reflejar la Evolución:** La interfaz deberá actualizarse dinámicamente para mostrar la nueva habilidad evolucionada (`Piro+`) cuando ocurra la transformación.
+### **FASE III: EL RITUAL DE LA VICTORIA (Interfaz de Usuario)**
+3.1. **Forjar la Barra de Maestría (`skill-academy.tsx`):** Añadir una barra de progreso para la `xpMaestria`. *(COMPLETADO)*
+3.2. **Mostrar el Nivel de Maestría (`skill-academy.tsx`):** La tarjeta de la habilidad mostrará su `Nivel de Maestría` actual. *(COMPLETADO)*
+3.3. **Crear la Pantalla de Recompensas de Maestría:** Diseñar un nuevo componente modal o una sección en la pantalla de victoria que muestre de forma espectacular los eventos de maestría generados en el paso 2.2.5.
 
 ---
 
 ## **Siguientes Pasos: Núcleo del Combate y Habilidades**
 
-### **3. Refundación de Habilidades Tácticas**
-3.1. **Completar la "Refundación del Hielo":** Actualizar la habilidad `Prisión de Hielo` para que aplique `Congelación Profunda` y su mejora aumente la probabilidad de un aturdimiento de 2 turnos.
+### **4. Sinergia y Balance de Habilidades**
+4.1. **Corregir la Sinergia de Quemadura:** Modificar `recalculateStats` en `stats.ts` para que el daño de `Quemadura` escale correctamente con la habilidad pasiva `Esencia de Fuego`.
+4.2. **Completar la "Refundación del Hielo":** Actualizar la habilidad `Prisión de Hielo` para que aplique `Congelación Profunda` y su mejora aumente la probabilidad de un aturdimiento de 2 turnos.
 
-### **4. El Núcleo Lógico del Combate**
-4.1. **Determinación de Turno por Agilidad:** Al inicio del combate, el personaje con mayor Agilidad ataca primero.
-4.2. **IA del Enemigo Básica:** Dotar al enemigo con un set de habilidades y una lógica simple para decidir cuál usar.
-4.3. **El Dado del Destino (Daño, Fallo, Crítico):** Implementar la tirada para cada ataque, determinando si es un golpe normal, un fallo, o un crítico.
-4.4. **El Veredicto Final (Victoria/Derrota):** Detectar cuando el HP de un combatiente llega a 0 y mostrar las pantallas correspondientes.
-4.5. **Fases de Jefes:** Permitir que los jefes cambien su patrón de ataque al alcanzar umbrales de vida.
-4.6. **El Sello del Vampiro (Robo de Vida/Maná):** Crear habilidades que curen al atacante en base al daño infligido.
+### **5. El Núcleo Lógico del Combate**
+5.1. **Determinación de Turno por Agilidad:** Al inicio del combate, el personaje con mayor Agilidad ataca primero.
+5.2. **IA del Enemigo Básica:** Dotar al enemigo con un set de habilidades y una lógica simple para decidir cuál usar.
+5.3. **El Dado del Destino (Daño, Fallo, Crítico):** Implementar la tirada para cada ataque, determinando si es un golpe normal, un fallo, o un crítico.
+5.4. **El Veredicto Final (Victoria/Derrota):** Detectar cuando el HP de un combatiente llega a 0 y mostrar las pantallas correspondientes.
+5.5. **Fases de Jefes:** Permitir que los jefes cambien su patrón de ataque al alcanzar umbrales de vida.
+5.6. **El Sello del Vampiro (Robo de Vida/Maná):** Crear habilidades que curen al atacante en base al daño infligido.
 
 ---
 
