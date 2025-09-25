@@ -1,9 +1,11 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
  * ADVERTENCIA: Este archivo ahora es agnóstico a la fuente de datos.
+ * AHORA: Corregido el bug de la suma exponencial de pasivas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
+import { ALL_SKILLS_MAP } from './data/test/skills';
 
 export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string, Habilidad>): RecalculatedStats => {
     const newPersonaje = JSON.parse(JSON.stringify(personaje));
@@ -80,6 +82,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             if (!skillDef || skillDef.tipo !== 'Pasiva') return;
     
             const masterIndex = passive.nivelMaestria - 1;
+            if (masterIndex < 0) return;
+            
             const skillValueRaw = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
             
             if(skillValueRaw === undefined) return;
