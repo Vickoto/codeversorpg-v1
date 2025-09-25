@@ -15,7 +15,7 @@ import { useSkillLogic } from '@/hooks/useSkillLogic';
 import { useBattleLogic } from '@/hooks/useBattleLogic';
 
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3 } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, Leaf, Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -54,7 +54,6 @@ import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Bone, BrainCircuit, Droplets, Flame, Heart, Leaf, Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair } from 'lucide-react';
 
 
 const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
@@ -443,6 +442,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleFleeBattle,
         handleSkillExecute,
         handleItemExecute,
+        handleEnemyTurn,
     } = useBattleLogic(personajeConStats, totalAttributes, updatePersonajeState);
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
@@ -463,6 +463,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 enemy={enemy}
                 onSkillExecute={handleSkillExecute}
                 onItemExecute={handleItemExecute}
+                onEnemyTurn={handleEnemyTurn}
                 onFlee={handleFleeBattle}
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
