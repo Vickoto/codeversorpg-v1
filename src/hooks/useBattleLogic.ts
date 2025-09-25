@@ -7,12 +7,11 @@
 'use client';
  
 import { useState, useCallback } from 'react';
-import type { Personaje, Enemy, BattleLogEntry, Habilidad, HabilidadAprendida, InventoryItem, EquipmentItem, BattleResult } from '@/lib/types';
+import type { Personaje, Enemy, BattleLogEntry, Habilidad, HabilidadAprendida, InventoryItem, EquipmentItem, BattleResult, BattleRewards } from '@/lib/types';
 import { useNotification } from '@/hooks/useNotification';
 import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { calculateSkillDamage, getResourceGain } from '@/lib/combat';
 import { LOGROS } from '@/lib/data/logros/logros';
-import { INVISIBLE_DUMMY_LOOT } from '@/lib/data/loot-tables';
 
 export function useBattleLogic(
     personaje: Personaje | null, 
@@ -50,6 +49,8 @@ export function useBattleLogic(
     const handleBattleEnd = useCallback((resultType: 'win' | 'lose', rewards?: BattleRewards) => {
         if (!personaje) return;
         
+        const oldState = JSON.parse(JSON.stringify(personaje));
+
         if (!rewards) {
             if (resultType === 'win') {
                 notify({ title: "¡Victoria!", description: "El adversario no ha dejado recompensas." });
@@ -60,96 +61,106 @@ export function useBattleLogic(
             return;
         }
         
-        const masteryUpdates: { skillName: string, oldLevel: number, newLevel: number, evolution: string | null }[] = [];
+        const masteryUpdates: BattleResult['masteryUpdates'] = [];
+        let newState = JSON.parse(JSON.stringify(personaje));
 
         if (resultType === 'win') {
-            updatePersonajeState(p => {
-                let p_copy = JSON.parse(JSON.stringify(p));
+            // Procesar recompensas de maestría
+            const skillsToUpdate = [...new Set([...usedSkills, ...(rewards.masteryXpGains?.map(g => g.skillId) || [])])];
+            
+            skillsToUpdate.forEach(skillId => {
+                const learnedSkill = newState.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+                const skillDef = ALL_SKILLS_MAP[skillId];
+                if (!learnedSkill || !skillDef || skillDef.tipo === 'Pasiva') return;
 
-                // Procesar recompensas de maestría
-                const skillsToUpdate = [...new Set([...usedSkills, ...(rewards.masteryXpGains?.map(g => g.skillId) || [])])];
+                const masteryGain = rewards.masteryXpGains?.find((g: { skillId: string; }) => g.skillId === skillId)?.xp || 0;
                 
-                skillsToUpdate.forEach(skillId => {
-                    const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
-                    const skillDef = ALL_SKILLS_MAP[skillId];
-                    if (!learnedSkill || !skillDef || skillDef.tipo === 'Pasiva') return;
+                const xpFromUse = usedSkills.includes(skillId) ? (skillDef.maestria.efectosPorNivel.valor?.[learnedSkill.nivelMaestria -1] ? 10 : 5) : 0;
+                const totalXpGained = xpFromUse + masteryGain;
 
-                    const masteryGain = rewards.masteryXpGains?.find((g: { skillId: string; }) => g.skillId === skillId)?.xp || 0;
-                    
-                    const xpFromUse = usedSkills.includes(skillId) ? (skillDef.maestria.efectosPorNivel.valor?.[learnedSkill.nivelMaestria -1] ? 10 : 5) : 0;
-                    const totalXpGained = xpFromUse + masteryGain;
-
-                    if (totalXpGained === 0) return;
-                    
-                    const oldLevel = learnedSkill.nivelMaestria;
-                    learnedSkill.xpMaestria += totalXpGained;
-
-                    while (learnedSkill.xpMaestria >= learnedSkill.xpProximoNivelMaestria) {
-                        learnedSkill.nivelMaestria += 1;
-                        learnedSkill.xpMaestria -= learnedSkill.xpProximoNivelMaestria;
-                        const xpNextLevelMapping: Record<number, number> = { 2: 150, 3: 250, 4: 400 };
-                        learnedSkill.xpProximoNivelMaestria = xpNextLevelMapping[learnedSkill.nivelMaestria] || learnedSkill.xpProximoNivelMaestria;
-                        
-                        if (skillDef.evoluciones && learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
-                            const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
-                            const nextSkillDef = ALL_SKILLS_MAP[nextSkillId];
-                            if (nextSkillDef) {
-                                p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
-                                p_copy.habilidadesAprendidas.push({
-                                    habilidadId: nextSkillId, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100,
-                                });
-                                const equippedIndex = p_copy.habilidadesEquipadas.findIndex((h: HabilidadAprendida | null) => h?.habilidadId === skillId);
-                                if (equippedIndex !== -1) p_copy.habilidadesEquipadas[equippedIndex]!.habilidadId = nextSkillId;
-                                masteryUpdates.push({ skillName: skillDef.nombre, oldLevel: oldLevel, newLevel: learnedSkill.nivelMaestria, evolution: nextSkillDef.nombre });
-                            }
-                        } else {
-                             masteryUpdates.push({ skillName: skillDef.nombre, oldLevel: oldLevel, newLevel: learnedSkill.nivelMaestria, evolution: null });
-                        }
-                    }
-                });
+                if (totalXpGained === 0) return;
                 
-                // Procesar recompensas de batalla
-                p_copy.xp += rewards.xpGained;
-                p_copy.job.xpJob += rewards.xpJobGained;
-                p_copy.codex += rewards.codexGained;
+                const oldLevel = learnedSkill.nivelMaestria;
+                const oldXp = learnedSkill.xpMaestria;
+                const xpToNext = learnedSkill.xpProximoNivelMaestria;
+                
+                learnedSkill.xpMaestria += totalXpGained;
+                let newLevel = oldLevel;
 
-                if (!p_copy.logros.includes(LOGROS.PRIMERA_VICTORIA.id)) {
-                    p_copy.logros.push(LOGROS.PRIMERA_VICTORIA.id);
+                while (learnedSkill.xpMaestria >= learnedSkill.xpProximoNivelMaestria) {
+                    newLevel += 1;
+                    learnedSkill.xpMaestria -= learnedSkill.xpProximoNivelMaestria;
+                    const xpNextLevelMapping: Record<number, number> = { 2: 150, 3: 250, 4: 400 };
+                    learnedSkill.xpProximoNivelMaestria = xpNextLevelMapping[newLevel] || learnedSkill.xpProximoNivelMaestria;
                 }
+                learnedSkill.nivelMaestria = newLevel;
 
-                rewards.loot.forEach((item: InventoryItem | EquipmentItem) => {
-                    if ('stats' in item) {
-                        p_copy.inventario.equipamiento.push(item);
+                const updateInfo = {
+                    skillName: skillDef.nombre,
+                    oldLevel,
+                    newLevel,
+                    oldXp,
+                    newXp: learnedSkill.xpMaestria,
+                    xpToNextLevel: learnedSkill.xpProximoNivelMaestria,
+                    evolution: null as string | null
+                };
+
+                if (skillDef.evoluciones && learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
+                    const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
+                    const nextSkillDef = ALL_SKILLS_MAP[nextSkillId];
+                    if (nextSkillDef) {
+                        newState.habilidadesAprendidas = newState.habilidadesAprendidas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
+                        newState.habilidadesAprendidas.push({
+                            habilidadId: nextSkillId, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100,
+                        });
+                        const equippedIndex = newState.habilidadesEquipadas.findIndex((h: HabilidadAprendida | null) => h?.habilidadId === skillId);
+                        if (equippedIndex !== -1) newState.habilidadesEquipadas[equippedIndex]!.habilidadId = nextSkillId;
+                        updateInfo.evolution = nextSkillDef.nombre;
+                    }
+                }
+                masteryUpdates.push(updateInfo);
+            });
+            
+            // Procesar recompensas de batalla
+            newState.xp += rewards.xpGained;
+            newState.job.xpJob += rewards.xpJobGained;
+            newState.codex += rewards.codexGained;
+
+            if (!newState.logros.includes(LOGROS.PRIMERA_VICTORIA.id)) {
+                newState.logros.push(LOGROS.PRIMERA_VICTORIA.id);
+            }
+
+            rewards.loot.forEach((item: InventoryItem | EquipmentItem) => {
+                if ('stats' in item) {
+                    newState.inventario.equipamiento.push(item);
+                } else {
+                    const existingItem = newState.inventario.consumibles.find((i: InventoryItem) => i.id === item.id) || newState.inventario.materiales.find((i: InventoryItem) => i.id === item.id) || newState.inventario.objetosClave.find((i: InventoryItem) => i.id === item.id);
+                    if (existingItem) {
+                        existingItem.cantidad += item.cantidad;
                     } else {
-                        const existingItem = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === item.id) || p_copy.inventario.materiales.find((i: InventoryItem) => i.id === item.id) || p_copy.inventario.objetosClave.find((i: InventoryItem) => i.id === item.id);
-                        if (existingItem) {
-                            existingItem.cantidad += item.cantidad;
-                        } else {
-                            if (item.id.includes('consumable')) p_copy.inventario.consumibles.push(item);
-                            else if (item.id.includes('material')) p_copy.inventario.materiales.push(item);
-                            else p_copy.inventario.objetosClave.push(item);
-                        }
+                        if (item.id.includes('consumable')) newState.inventario.consumibles.push(item);
+                        else if (item.id.includes('material')) newState.inventario.materiales.push(item);
+                        else newState.inventario.objetosClave.push(item);
                     }
-                });
-
-                // Check for level ups
-                while (p_copy.xp >= p_copy.xpSiguienteNivel) {
-                    p_copy.nivel += 1;
-                    p_copy.xp -= p_copy.xpSiguienteNivel;
-                    p_copy.xpSiguienteNivel = Math.floor(p_copy.xpSiguienteNivel * 1.5);
-                    p_copy.puntosDisponibles += 1;
-                    notify({ title: "¡Subiste de Nivel!", description: `Has alcanzado el nivel ${p_copy.nivel}.` });
-                }
-                while (p_copy.job.xpJob >= p_copy.job.xpSiguienteNivelJob) {
-                    p_copy.job.nivelJob += 1;
-                    p_copy.job.xpJob -= p_copy.job.xpSiguienteNivelJob;
-                    p_copy.job.xpSiguienteNivelJob = Math.floor(p_copy.job.xpSiguienteNivelJob * 1.2);
-                    notify({ title: "¡Nivel de Job Aumentado!", description: `Has alcanzado el nivel de job ${p_copy.job.nivelJob}.` });
                 }
             });
+
+            // Check for level ups
+            while (newState.xp >= newState.xpSiguienteNivel) {
+                newState.nivel += 1;
+                newState.xp -= newState.xpSiguienteNivel;
+                newState.xpSiguienteNivel = Math.floor(newState.xpSiguienteNivel * 1.5);
+                newState.puntosDisponibles += 1;
+            }
+            while (newState.job.xpJob >= newState.job.xpSiguienteNivelJob) {
+                newState.job.nivelJob += 1;
+                newState.job.xpJob -= newState.job.xpSiguienteNivelJob;
+                newState.job.xpSiguienteNivelJob = Math.floor(newState.job.xpSiguienteNivelJob * 1.2);
+            }
         }
         
-        setBattleResult({ result: resultType, rewards, masteryUpdates });
+        updatePersonajeState(() => newState);
+        setBattleResult({ result: resultType, rewards, masteryUpdates, oldState, newState });
         setIsRewardsOpen(true);
         setIsBattleArenaOpen(false);
 

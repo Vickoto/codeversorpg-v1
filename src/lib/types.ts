@@ -145,15 +145,21 @@ export type InventoryItem = {
 };
 
 export type BattleResult = {
-  result: 'win' | 'lose';
-  rewards: BattleRewards;
-  masteryUpdates: {
-      skillName: string;
-      oldLevel: number;
-      newLevel: number;
-      evolution: string | null;
-  }[];
+    result: 'win' | 'lose';
+    rewards: BattleRewards;
+    masteryUpdates: {
+        skillName: string;
+        oldLevel: number;
+        newLevel: number;
+        oldXp: number;
+        newXp: number;
+        xpToNextLevel: number;
+        evolution: string | null;
+    }[];
+    oldState: Personaje;
+    newState: Personaje;
 };
+
 
 
 export type JobProgression = {
