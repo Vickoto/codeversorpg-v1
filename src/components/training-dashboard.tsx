@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v101.0 - La Cámara de Recompensas).
- * Se ha integrado la nueva ventana modal para mostrar las recompensas de batalla,
- * junto con un botón para simular una victoria y probar el flujo completo.
+ * @fileOverview El Crisol de Pruebas (v102.0 - La Carga Resiliente).
+ * Se ha refactorizado la lógica de inicialización para eliminar bucles de carga
+ * y se han importado todos los iconos necesarios para prevenir futuros errores.
  */
 'use client';
 
