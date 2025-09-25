@@ -711,7 +711,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             if (!skillDef) return p_copy;
             
             const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-            const tierSkills = classChoices[level as number] || [];
+            const tierSkills = classChoices[choiceLevel as number] || [];
             const learnedInTier = tierSkills.filter(skill => p_copy.habilidadesAprendidas.some(h => h.habilidadId === skill.id));
             const wasSecondChoice = learnedInTier.length > 1;
 
