@@ -1,13 +1,12 @@
 /**
- * @fileOverview El Crisol de Pruebas (v112.0 - El Diálogo de la Victoria).
- * Implementa la directiva del Arquitecto de un Dialog de prueba simple
- * al presionar el botón de simulación de recompensas.
+ * @fileOverview El Crisol de Pruebas (v115.0 - La Cámara del Ascenso I).
+ * Se implementa el cuerpo de la ventana de recompensas, mostrando las barras
+ * de progreso de EXP y Job EXP con animación, como fue decretado.
  */
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType, Habilidad, HabilidadAprendida, EquipmentBonuses, BattleResult } from '@/lib/types';
-import { useNotification } from '@/hooks/useNotification';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { useSkillLogic } from '@/hooks/useSkillLogic';
@@ -18,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair, Award
+    Shield, ShieldAlert, Sparkles, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, Coins, TreasureChest, ArrowRight
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -39,7 +38,7 @@ import { attributeIcons } from '@/lib/icons';
 import { CLASS_RELEVANT_STATS } from '@/lib/data/classes';
 
 
-import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY } from '@/lib/data/monsters/test';
+import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test';
 
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
@@ -54,9 +53,54 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Progress } from './ui/progress';
 import { Badge } from './ui/badge';
 import { Label } from './ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
+
+
+// --- Sub-componentes para Recompensas ---
+
+const XPAward = ({ oldState, newState, xpGained }: { oldState: Personaje, newState: Personaje, xpGained: number }) => {
+    const oldXpPercentage = (oldState.xp / oldState.xpSiguienteNivel) * 100;
+    const newXpPercentage = (newState.xp / newState.xpSiguienteNivel) * 100;
+    const levelUp = newState.nivel > oldState.nivel;
+
+    return (
+        <div>
+            <div className="flex justify-between text-sm mb-1">
+                <span>Nivel Personaje (Nv. {oldState.nivel} {levelUp && `-> Nv. ${newState.nivel}`})</span>
+                <span>+{xpGained} XP</span>
+            </div>
+            <div className="relative h-3">
+                <Progress value={oldXpPercentage} className="absolute h-3" />
+                <motion.div initial={{ width: `${oldXpPercentage}%`}} animate={{ width: `${newXpPercentage}%` }} transition={{ duration: 1, delay: 0.5 }}>
+                     <Progress value={100} className="h-3 [&>div]:bg-yellow-400" />
+                </motion.div>
+            </div>
+        </div>
+    );
+};
+
+const JobXPAward = ({ oldState, newState, xpGained }: { oldState: Personaje, newState: Personaje, xpGained: number }) => {
+    const oldJobXpPercentage = (oldState.job.xpJob / oldState.job.xpSiguienteNivelJob) * 100;
+    const newJobXpPercentage = (newState.job.xpJob / newState.job.xpSiguienteNivelJob) * 100;
+    const levelUp = newState.job.nivelJob > oldState.job.nivelJob;
+    
+    return (
+         <div>
+            <div className="flex justify-between text-sm mb-1">
+                <span>Nivel Job (Nv. {oldState.job.nivelJob} {levelUp && `-> Nv. ${newState.job.nivelJob}`})</span>
+                <span>+{xpGained} XP</span>
+            </div>
+             <div className="relative h-3">
+                <Progress value={oldJobXpPercentage} className="absolute h-3" />
+                <motion.div initial={{ width: `${oldJobXpPercentage}%`}} animate={{ width: `${newJobXpPercentage}%` }} transition={{ duration: 1, delay: 0.7 }}>
+                    <Progress value={100} className="h-3 [&>div]:bg-sky-400" />
+                </motion.div>
+            </div>
+        </div>
+    );
+};
 
 
 const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
@@ -450,9 +494,49 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
 
+    // Lógica para el diálogo de recompensas de prueba
+    const handleSimulateWin = () => {
+        if (!personajeConStats) return;
+
+        const oldState = JSON.parse(JSON.stringify(personajeConStats));
+        let newState = JSON.parse(JSON.stringify(personajeConStats));
+        
+        const rewards = INVISIBLE_DUMMY_MONSTER.battleRewards!;
+        
+        // Simular ganancia de XP
+        newState.xp += rewards.xpGained;
+        newState.job.xpJob += rewards.xpJobGained;
+        
+        // Comprobar subida de nivel
+        if (newState.xp >= newState.xpSiguienteNivel) {
+            newState.nivel++;
+            newState.xp -= newState.xpSiguienteNivel;
+            newState.xpSiguienteNivel = Math.floor(newState.xpSiguienteNivel * 1.5);
+        }
+        if (newState.job.xpJob >= newState.job.xpSiguienteNivelJob) {
+            newState.job.nivelJob++;
+            newState.job.xpJob -= newState.job.xpSiguienteNivelJob;
+            newState.job.xpSiguienteNivelJob = Math.floor(newState.job.xpSiguienteNivelJob * 1.2);
+        }
+        
+        // Preparar datos para el diálogo
+        const simulatedResult: BattleResult = {
+            result: 'win',
+            rewards: rewards,
+            masteryUpdates: [],
+            oldState: oldState,
+            newState: newState
+        };
+        
+        return simulatedResult;
+    };
+
+
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
+
+    const simulatedResult = handleSimulateWin();
     
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
@@ -516,7 +600,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionTrigger className="text-xl font-semibold text-purple-400">Cámara de Recompensas (Prueba)</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="pt-4 text-center">
-                                        <p className="text-sm text-muted-foreground mb-4">Usa este botón para invocar directamente la ventana de recompensas con datos de prueba.</p>
                                         <Dialog>
                                             <DialogTrigger asChild>
                                                 <Button className="w-full max-w-sm mx-auto">
@@ -524,17 +607,36 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                     Reclamar Recompensa Simulada
                                                 </Button>
                                             </DialogTrigger>
-                                            <DialogContent>
-                                                <DialogHeader>
-                                                    <DialogTitle>Prueba de Diálogo</DialogTitle>
-                                                </DialogHeader>
-                                                <p>hola</p>
-                                            </DialogContent>
+                                            {simulatedResult && (
+                                                <DialogContent className="max-w-md bg-black/40 backdrop-blur-sm border-white/10">
+                                                    <DialogHeader className="text-center">
+                                                        <DialogTitle className="text-4xl font-bold text-yellow-400 [text-shadow:0_0_10px_#facc15] flex items-center justify-center gap-3">
+                                                            <Award className="size-10" />
+                                                            ¡VICTORIA!
+                                                        </DialogTitle>
+                                                        <DialogDescription>Has superado el desafío. Recoge tus recompensas.</DialogDescription>
+                                                    </DialogHeader>
+                                                    
+                                                    <div className="max-h-[60vh] space-y-4 p-1">
+                                                        <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Star />Experiencia Obtenida</h3>
+                                                        <div className="p-3 rounded-lg bg-secondary/30 space-y-3">
+                                                            <XPAward oldState={simulatedResult.oldState} newState={simulatedResult.newState} xpGained={simulatedResult.rewards.xpGained} />
+                                                            <JobXPAward oldState={simulatedResult.oldState} newState={simulatedResult.newState} xpGained={simulatedResult.rewards.xpJobGained} />
+                                                        </div>
+                                                    </div>
+
+                                                    <DialogFooter>
+                                                        <DialogClose asChild>
+                                                            <Button className="w-full">Continuar</Button>
+                                                        </DialogClose>
+                                                    </DialogFooter>
+                                                </DialogContent>
+                                            )}
                                         </Dialog>
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
-
+                            
                             <AccordionItem value="architect-tools" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
                                 <AccordionContent>
