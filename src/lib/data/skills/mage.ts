@@ -1,13 +1,19 @@
 /**
- * @fileOverview Grimorio de Habilidades del Mago (Producción - Post-Purga).
- * La estructura ha sido simplificada para esperar la nueva arquitectura de habilidades.
+ * @fileOverview Grimorio de Habilidades del Mago (Producción - Post-Refundación).
+ * Se ensamblan las habilidades desde la nueva Biblioteca Elemental.
  */
 
 import type { Habilidad } from '@/lib/types';
+import { ALL_FIRE_SPELLS } from './mage/elements/fire/spells';
+import { ALL_FIRE_PASSIVES } from './mage/elements/fire/passives';
 
-// Los grimorios por nivel han sido purgados.
-// Se importará desde el nuevo códice unificado cuando esté listo.
+// A medida que añadamos elementos, los importaremos y uniremos aquí.
+export const ALL_MAGE_SKILLS: Habilidad[] = [
+    ...ALL_FIRE_SPELLS,
+    ...ALL_FIRE_PASSIVES,
+];
 
-export const ALL_MAGE_SKILLS: Habilidad[] = [];
-
-export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {};
+// Aquí definiremos las elecciones que el jugador tiene en cada nivel de Job.
+export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {
+    1: [ALL_FIRE_SPELLS[0], ALL_FIRE_PASSIVES[0]], // Elección entre Piro y Esencia de Fuego
+};

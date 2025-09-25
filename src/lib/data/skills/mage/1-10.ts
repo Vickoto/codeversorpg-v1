@@ -1,10 +1,7 @@
 /**
- * @fileOverview Este grimorio ha sido purgado por orden del Arquitecto.
- * Las nuevas habilidades del Mago serán forjadas bajo la ley de "Maestría por Práctica"
- * en un nuevo pergamino unificado.
+ * @fileOverview Este grimorio ha sido purgado y su poder transferido a la nueva Biblioteca Elemental.
  */
 import type { Habilidad } from '@/lib/types';
 
 export const MAGE_SKILLS_1_10: Habilidad[] = [];
-
 export const MAGE_SKILL_CHOICES_1_10: Record<number, Habilidad[]> = {};
