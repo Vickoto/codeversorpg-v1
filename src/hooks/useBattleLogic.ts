@@ -1,6 +1,7 @@
 /**
  * @fileOverview Papiro de Guerra (Simulación).
  * Este hook encapsula toda la lógica para una sesión de combate.
+ * AHORA invoca la nueva función `getResourceGain` de combat.ts
  */
 
 'use client';
@@ -48,7 +49,20 @@ export function useBattleLogic(
         const skillDef = ALL_SKILLS_MAP[skillId];
         if (!skillDef) return { damageEvents, battleLog };
 
-        // Lógica de maestría y evolución se mueve aquí
+        // --- Regeneración de Recursos por Ataque Básico ---
+        const resourceGain = getResourceGain(personaje, skillDef);
+        if (resourceGain) {
+            updatePersonajeState(p => {
+                let p_copy = JSON.parse(JSON.stringify(p));
+                if (resourceGain.type === 'hp') p_copy.statsDerivadas.hpActual = Math.min(p_copy.statsDerivadas.hpMax, p_copy.statsDerivadas.hpActual + resourceGain.amount);
+                if (resourceGain.type === 'mana') p_copy.statsDerivadas.manaActual = Math.min(p_copy.statsDerivadas.manaMax, p_copy.statsDerivadas.manaActual + resourceGain.amount);
+                if (resourceGain.type === 'energia') p_copy.statsDerivadas.energiaActual = Math.min(p_copy.statsDerivadas.energiaMax, p_copy.statsDerivadas.energiaActual + resourceGain.amount);
+                battleLog.push({ id: crypto.randomUUID(), message: `${p.nombre} recupera ${resourceGain.amount} de ${resourceGain.type === 'hp' ? 'vida' : resourceGain.type}.` });
+                return p_copy;
+            });
+        }
+
+        // Lógica de maestría y evolución
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
             const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
