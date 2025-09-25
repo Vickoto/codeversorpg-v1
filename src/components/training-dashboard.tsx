@@ -14,7 +14,7 @@ import { useSkillLogic } from '@/hooks/useSkillLogic';
 import { useBattleLogic } from '@/hooks/useBattleLogic';
 
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3 } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
