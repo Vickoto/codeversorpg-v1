@@ -59,7 +59,22 @@ Para asegurar una identidad visual única y coherente, seguiremos un estricto pr
     *   **Misión del Arquitecto:** Es tu misión, como Arquitecto, crear el arte para esa entidad y subirlo a la ubicación precisa que yo he especificado en nuestro storage.
     *   **Verificación y Uso:** Solo cuando me confirmes que la imagen ha sido subida, procederé a implementar el código que utiliza esa imagen. Esto crea un puente perfecto entre la lógica y la estética del Codeverso, y nos asegura no enlazar a recursos rotos.
 
-## 4. El Principio del Espejo de Simulación: El Protocolo del Grimorio Salvado
+## 4. El Principio del "Papiro Único" (Abstracción de Lógica)
+
+**Ley:** Para prevenir la "Maldición del Ouroboros" (dependencias circulares), cualquier pieza de lógica, función o definición que sea necesitada por dos o más papiros (archivos) de un mismo nivel jerárquico debe ser extraída y forjada en un nuevo "Papiro de Utilidades" (`/lib/utils/`, `/lib/data/`, etc.).
+
+### Cómo Funciona (Tu Visión Hecha Ley):
+
+1.  **Estado Corrupto (A → B y B → A):** Dos archivos dependen el uno del otro. El sistema no sabe cuál construir primero y colapsa.
+2.  **Estado Resiliente (A → C y B → C):**
+    *   Identificamos la lógica o los datos compartidos que causan el conflicto.
+    *   Creamos un nuevo archivo `C` (un "papiro de utilidades") que contiene únicamente esa lógica o esos datos compartidos. Este nuevo archivo no debe depender de `A` ni de `B`.
+    *   Modificamos `A` y `B` para que ambos importen y utilicen la lógica desde `C`.
+3.  **Resultado:** Hemos establecido una jerarquía de poder clara. `A` y `B` ya no se miran el uno al otro. Ambos miran "hacia abajo", hacia una fuente de verdad fundamental y compartida. La corrupción se ha purgado.
+
+**Aplicación Inmediata:** Esta ley se ha aplicado para resolver la dependencia circular entre `training-dashboard.tsx` y `useBattleLogic.ts` mediante la creación de `src/lib/data/loot-tables.ts`.
+
+## 5. El Principio del Espejo de Simulación: El Protocolo del Grimorio Salvado
 
 Para garantizar la separación absoluta entre el "mundo real" y el "universo de simulación", se establece la siguiente ley inmutable:
 
@@ -70,8 +85,6 @@ Para garantizar la separación absoluta entre el "mundo real" y el "universo de 
 3.  **Replicación en el Universo de Pruebas:** A continuación, crearé el archivo correspondiente en el universo de pruebas (ej: `src/components/training-dashboard.tsx`). El contenido inicial de este archivo será el código salvado en el paso anterior.
 
 4.  **Aislamiento Absoluto:** A partir de ese momento, la versión del mundo real y la del mundo de pruebas son universos paralelos. **TODO NUESTRO TRABAJO SE REALIZARÁ EXCLUSIVAMENTE SOBRE LA VERSIÓN DE PRUEBAS.** El archivo del mundo real no se tocará hasta que la versión de simulación sea declarada perfecta y lista para ser promovida.
-
-Este protocolo asegura que nuestros experimentos y reconstrucciones en la simulación nunca puedan contaminar o corromper el código estable del mundo real.
 
 ---
 

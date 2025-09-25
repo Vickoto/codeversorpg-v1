@@ -4,7 +4,7 @@
  */
 
 import type { Enemy } from '@/lib/types';
-import { NOVICE_DAGGER } from '../../items/equipment';
+import { INVISIBLE_DUMMY_LOOT } from '@/lib/data/loot-tables';
 
 export const INVISIBLE_DUMMY_MONSTER: Enemy = {
     id: 'dummy-invisible',
@@ -21,15 +21,5 @@ export const INVISIBLE_DUMMY_MONSTER: Enemy = {
     avatarUrl: 'https://picsum.photos/seed/invisible/400/400',
     battleSpriteUrl: '/sprites/invisible_dummy.png', // A transparent png
     imageHint: 'empty background',
-    battleRewards: {
-        xpGained: 10,
-        xpJobGained: 15,
-        codexGained: 250,
-        loot: [
-            {...NOVICE_DAGGER, cantidad: 1}
-        ],
-        masteryXpGains: [
-            { skillId: 'skill-mage-fire-1', xp: 5 } // 5 XP de Maestría para Piro
-        ]
-    }
+    battleRewards: INVISIBLE_DUMMY_LOOT,
 };

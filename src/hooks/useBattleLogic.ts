@@ -12,6 +12,7 @@ import { useNotification } from '@/hooks/useNotification';
 import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { calculateSkillDamage, getResourceGain } from '@/lib/combat';
 import { LOGROS } from '@/lib/data/logros/logros';
+import { INVISIBLE_DUMMY_LOOT } from '@/lib/data/loot-tables';
 
 export function useBattleLogic(
     personaje: Personaje | null, 
@@ -46,10 +47,9 @@ export function useBattleLogic(
         notify({title: "Retirada Táctica", description: "Has abandonado el combate."});
     }, [notify]);
     
-    const handleBattleEnd = useCallback((resultType: 'win' | 'lose', simulatedRewards?: any) => {
+    const handleBattleEnd = useCallback((resultType: 'win' | 'lose', rewards?: BattleRewards) => {
         if (!personaje) return;
         
-        const rewards = simulatedRewards || enemy?.battleRewards;
         if (!rewards) {
             if (resultType === 'win') {
                 notify({ title: "¡Victoria!", description: "El adversario no ha dejado recompensas." });
@@ -59,21 +59,15 @@ export function useBattleLogic(
             setTimeout(() => setIsBattleArenaOpen(false), 3000);
             return;
         }
-
+        
         const masteryUpdates: { skillName: string, oldLevel: number, newLevel: number, evolution: string | null }[] = [];
-        updatePersonajeState(p => {
-            let p_copy = JSON.parse(JSON.stringify(p));
 
-            if (resultType === 'win') {
+        if (resultType === 'win') {
+            updatePersonajeState(p => {
+                let p_copy = JSON.parse(JSON.stringify(p));
+
                 // Procesar recompensas de maestría
-                const skillsToUpdate = [...usedSkills];
-                if (rewards.masteryXpGains) {
-                     rewards.masteryXpGains.forEach((gain: { skillId: any; }) => {
-                        if (!skillsToUpdate.includes(gain.skillId)) {
-                            skillsToUpdate.push(gain.skillId);
-                        }
-                    });
-                }
+                const skillsToUpdate = [...new Set([...usedSkills, ...(rewards.masteryXpGains?.map(g => g.skillId) || [])])];
                 
                 skillsToUpdate.forEach(skillId => {
                     const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
@@ -81,6 +75,7 @@ export function useBattleLogic(
                     if (!learnedSkill || !skillDef || skillDef.tipo === 'Pasiva') return;
 
                     const masteryGain = rewards.masteryXpGains?.find((g: { skillId: string; }) => g.skillId === skillId)?.xp || 0;
+                    
                     const xpFromUse = usedSkills.includes(skillId) ? (skillDef.maestria.efectosPorNivel.valor?.[learnedSkill.nivelMaestria -1] ? 10 : 5) : 0;
                     const totalXpGained = xpFromUse + masteryGain;
 
@@ -151,16 +146,14 @@ export function useBattleLogic(
                     p_copy.job.xpSiguienteNivelJob = Math.floor(p_copy.job.xpSiguienteNivelJob * 1.2);
                     notify({ title: "¡Nivel de Job Aumentado!", description: `Has alcanzado el nivel de job ${p_copy.job.nivelJob}.` });
                 }
-            }
-
-            return p_copy;
-        });
+            });
+        }
         
         setBattleResult({ result: resultType, rewards, masteryUpdates });
         setIsRewardsOpen(true);
         setIsBattleArenaOpen(false);
 
-    }, [enemy, personaje, updatePersonajeState, notify, usedSkills]);
+    }, [personaje, updatePersonajeState, notify, usedSkills, enemy]);
 
 
     const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
@@ -183,7 +176,7 @@ export function useBattleLogic(
                 notify({ variant: 'destructive', title: 'Energía Insuficiente' });
                 canAfford = false;
             }
-            if (!canAfford) return p;
+            if (!canAfford) return p_copy;
 
             if (skillDef.costeMana) p_copy.statsDerivadas.manaActual -= skillDef.costeMana;
             if (skillDef.costeEnergia) p_copy.statsDerivadas.energiaActual -= skillDef.costeEnergia;
@@ -227,7 +220,7 @@ export function useBattleLogic(
                         const newHp = enemy.hp - damage;
                         setEnemy(e => e ? {...e, hp: newHp} : null);
                         if (newHp <= 0) {
-                            handleBattleEnd('win');
+                            handleBattleEnd('win', enemy.battleRewards);
                         }
                     } else if (isPlayer){
                          updatePersonajeState(p => ({...p, statsDerivadas: {...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - damage)}}));
