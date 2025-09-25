@@ -212,7 +212,20 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     const bonoFisicoPct = 1 + (newStatsDerivadas.bonoDañoFisicoPorcentual / 100);
     const bonoCuracionPct = 1 + (newStatsDerivadas.bonoCuracionPorcentual / 100);
 
-    newStatsDerivadas.dañoQuemaduraPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2) * bonoMagicoPct);
+    // --- LEY DE LA ESENCIA MANIFIESTA: QUEMADURA ---
+    let bonoQuemadura = 0;
+    if (skillsMap) {
+        const esenciaFuego = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-mage-fire-passive-1');
+        if (esenciaFuego) {
+            const skillDef = skillsMap['skill-mage-fire-passive-1'];
+            if (skillDef) {
+                const masterIndex = esenciaFuego.nivelMaestria - 1;
+                bonoQuemadura = skillDef.maestria.efectosPorNivel.valor?.[masterIndex] as number || 0;
+            }
+        }
+    }
+    newStatsDerivadas.dañoQuemaduraPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2 + bonoQuemadura) * bonoMagicoPct);
+    
     newStatsDerivadas.dañoVenenoPorTurno = Math.floor((8 + totalAtributos.inteligencia * 0.15) * bonoMagicoPct);
     newStatsDerivadas.dañoSangradoPorTurno = Math.floor((12 + totalAtributos.fuerza * 0.25) * bonoFisicoPct);
     newStatsDerivadas.dañoCorrupcionArcanaPorTurno = Math.floor((15 + totalAtributos.inteligencia * 0.3) * bonoMagicoPct);
