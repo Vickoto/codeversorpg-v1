@@ -139,7 +139,7 @@ const LootItemIcon = ({ type }: { type: EquipmentItem['type'] }) => {
         case 'escudo':
             return <Shield className="size-4" />;
         case 'pecho':
-            return <Heart className="size-4" />; // Placeholder,
+            return <Heart className="size-4" />; // Placeholder
         default:
             return <SparklesIcon className="size-4" />; // Para accesorios
     }
