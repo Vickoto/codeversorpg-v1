@@ -1,85 +1,221 @@
 /**
- * @fileOverview Este hook encapsula toda la lógica de estado del personaje para el MUNDO REAL.
- * Ya no contiene lógica de simulación.
+ * @fileOverview Papiro de Lógica del Personaje (Simulación).
+ * Este hook encapsula toda la lógica de estado del personaje para el Maniquí.
  */
 
 'use client';
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import type { Personaje, EquipmentBonuses, AttributeBuildPreset } from '@/lib/types';
-import { getCleanInitialPersonaje } from '@/lib/player-data';
+import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, HabilidadAprendida, EquipmentBonuses, Enemy, BattleLogEntry, InventoryItem, DamageType } from '@/lib/types';
+import { useNotification } from '@/hooks/useNotification';
+import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
+import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
+import { SOULS } from '@/lib/data/test/personajes/souls';
+import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
 import { recalculateStats } from '@/lib/stats';
-import { LOGROS } from '@/lib/data/logros/logros';
-import { useNotification } from './useNotification';
+import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 
-export function useCharacterLogic(
-    initialData: Personaje | null
-) {
-    const [personaje, setPersonaje] = useState<Personaje | null>(initialData);
+export function useCharacterLogic() {
     const { notify } = useNotification();
+    const [personaje, setPersonaje] = useState<Personaje | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => {
-        if (initialData) {
-            setPersonaje(initialData);
-        }
-    }, [initialData]);
+    const [charLevelInput, setCharLevelInput] = useState('100');
+    const [jobLevelInput, setJobLevelInput] = useState('50');
 
-    const equipmentBonuses = useMemo(() => {
-        if (!personaje) return {} as EquipmentBonuses;
-        return recalculateStats(personaje).bonuses;
+    const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
+        if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos };
+        return recalculateStats(personaje, ALL_SKILLS_MAP);
     }, [personaje]);
 
-    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos']) => {
-        setPersonaje(p => {
-            if (!p || p.puntosDisponibles <= 0) return p;
-            const hasAchievement = p.logros.includes(LOGROS.PRIMER_PUNTO_ASIGNADO.id);
-            const newState = {
-                ...p,
-                puntosDisponibles: p.puntosDisponibles - 1,
-                atributos: { ...p.atributos, [attr]: p.atributos[attr] + 1 },
-                logros: hasAchievement ? p.logros : [...p.logros, LOGROS.PRIMER_PUNTO_ASIGNADO.id],
-            };
-            if (!hasAchievement) {
-                notify({ title: "¡Logro Desbloqueado!", description: LOGROS.PRIMER_PUNTO_ASIGNADO.descripcion });
-            }
-            const { stats } = recalculateStats(newState);
-            return { ...newState, statsDerivadas: stats };
-        });
-    }, [notify, setPersonaje]);
+    const personajeConStats = useMemo(() => {
+        if (!personaje) return null;
+        let final = { ...personaje, statsDerivadas: recalculatedStats, nombre: personaje.clase };
+        if (final.statsDerivadas.hpActual > final.statsDerivadas.hpMax) {
+            final.statsDerivadas.hpActual = final.statsDerivadas.hpMax;
+        }
+        return final;
+    }, [personaje, recalculatedStats]);
 
+
+    const initializeMannequin = useCallback(() => {
+        if (typeof window === 'undefined') return;
+        try {
+            const savedState = sessionStorage.getItem('trainingMannequin');
+            if (savedState) {
+                const parsedState = JSON.parse(savedState);
+                setPersonaje(parsedState);
+                setCharLevelInput(String(parsedState.nivel));
+                setJobLevelInput(String(parsedState.job.nivelJob));
+            } else {
+                const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
+                const soul = NOVICE_SOUL;
+                const possessedMannequin = { ...mannequin, ...soul, inventario: INVENTARIO_PRUEBA_INICIAL };
+                setPersonaje(possessedMannequin);
+                setCharLevelInput(String(possessedMannequin.nivel));
+                setJobLevelInput(String(possessedMannequin.job.nivelJob));
+            }
+        } catch (error) {
+            console.error("Error al inicializar el maniquí:", error);
+            sessionStorage.removeItem('trainingMannequin');
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        initializeMannequin();
+    }, [initializeMannequin]);
+
+    useEffect(() => {
+        if (personajeConStats && !isLoading) {
+             const currentSessionData = sessionStorage.getItem('trainingMannequin');
+             if(JSON.stringify(personajeConStats) !== currentSessionData) {
+                sessionStorage.setItem('trainingMannequin', JSON.stringify(personajeConStats));
+             }
+        }
+    }, [personajeConStats, isLoading]);
+    
+    const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
+        setPersonaje(prev => {
+            if (!prev) return null;
+            return updater(prev);
+        })
+    }, []);
+
+    const handleLevelChange = useCallback(() => {
+        const newCharLevel = parseInt(charLevelInput, 10);
+        const newJobLevel = parseInt(jobLevelInput, 10);
+
+        if (isNaN(newCharLevel) || isNaN(newJobLevel) || newCharLevel < 1 || newJobLevel < 1) {
+            notify({ variant: 'destructive', title: 'Niveles Inválidos' });
+            return;
+        }
+
+        updatePersonajeState(p => {
+            const p_copy = { ...p };
+
+            const baseAttributes = SOULS[p_copy.equipo.codex?.id || 'codex-novice-test']?.atributos || MANNEQUIN_BLUEPRINT.atributos;
+            const spentAttributePoints = Object.keys(p_copy.atributos).reduce((acc, key) => {
+                const attrKey = key as keyof typeof baseAttributes;
+                return acc + (p_copy.atributos[attrKey] - (baseAttributes[attrKey] || 0));
+            }, 0);
+            p_copy.puntosDisponibles = (newCharLevel - 1) - spentAttributePoints;
+
+            let totalJobPoints = 0;
+            if (p_copy.clase === 'Novato') {
+                const milestones = [
+                    { level: 1, points: 1 }, { level: 2, points: 2 }, { level: 3, points: 3 },
+                    { level: 4, points: 2 }, { level: 5, points: 5 }, { level: 6, points: 2 },
+                    { level: 7, points: 3 }, { level: 8, points: 2 }, { level: 9, points: 3 },
+                    { level: 10, points: 7 }
+                ];
+                for (let i = 1; i <= newJobLevel; i++) {
+                    const milestone = milestones.find(m => m.level === i);
+                    if(milestone) totalJobPoints += milestone.points;
+                }
+            } else {
+                for (let i = 1; i <= newJobLevel; i++) {
+                    if (i % 10 === 0) totalJobPoints += 10;
+                    else if (i % 5 === 0) totalJobPoints += 5;
+                    else totalJobPoints += 2;
+                }
+            }
+            
+            const spentJobPoints = p_copy.habilidadesAprendidas.reduce((acc, h) => {
+                 const skillDef = ALL_SKILLS_MAP[h.habilidadId];
+                 if (!skillDef) return acc;
+                 for (let i = 0; i < h.nivelMaestria - 1; i++) {
+                     acc += skillDef.maestria.costeMejora[i] || 0;
+                 }
+                 return acc;
+            }, 0);
+
+            p_copy.job.puntosJob = totalJobPoints - spentJobPoints;
+            p_copy.nivel = newCharLevel;
+            p_copy.job.nivelJob = newJobLevel;
+            
+            notify({ title: 'Niveles Ajustados', description: `Personaje Nv. ${newCharLevel}, Job Nv. ${newJobLevel}` });
+            return p_copy;
+        });
+    }, [charLevelInput, jobLevelInput, updatePersonajeState, notify]);
+
+    const handleClassChange = useCallback((codex: EquipmentItem) => {
+        updatePersonajeState(p => {
+            const soulToPossess = SOULS[codex.id];
+            if (!soulToPossess) return p;
+            
+            const buildsGuardadas = p.buildsGuardadas;
+            const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
+            let possessedMannequin = { ...mannequin, ...soulToPossess, inventario: p.inventario, buildsGuardadas };
+            
+            possessedMannequin.equipo.codex = codex;
+            
+            notify({ title: "Alma Cambiada", description: `El Maniquí ahora está poseído por: ${soulToPossess.clase}` });
+            return possessedMannequin as Personaje;
+        });
+    }, [notify, updatePersonajeState]);
+    
+    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos'], amount: number) => {
+        updatePersonajeState(p => {
+            if (p.puntosDisponibles < amount) {
+                notify({ variant: 'destructive', title: 'Puntos Insuficientes' });
+                return p;
+            }
+            const newState = { ...p, puntosDisponibles: p.puntosDisponibles - amount, atributos: { ...p.atributos, [attr]: p.atributos[attr] + amount } };
+            return newState;
+        });
+    }, [updatePersonajeState, notify]);
+
+    const handleResetAttributes = useCallback(() => {
+        updatePersonajeState(p => {
+            const soul = SOULS[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL;
+            const baseAttributes = soul.atributos!;
+            const currentPoints = Object.values(p.atributos).reduce((sum, val) => sum + val, 0) - Object.values(baseAttributes).reduce((sum, val) => sum + val, 0);
+            
+            const newState = { ...p, atributos: baseAttributes, puntosDisponibles: p.puntosDisponibles + currentPoints };
+            notify({ title: 'Atributos Reseteados', description: 'Todos los puntos han sido devueltos.' });
+            return newState;
+        });
+    }, [notify, updatePersonajeState]);
+    
     const handleSaveBuild = useCallback(() => {
-        setPersonaje(p => {
-            if (!p) return null;
-            const currentBuild: AttributeBuildPreset = {
-                nombre: `${p.clase} - ${new Date().toLocaleDateString()}`,
-                puntos: p.atributos,
-            };
-            notify({ title: "Build Guardada", description: `Tu distribución de atributos para ${p.clase} ha sido guardada.` });
+         updatePersonajeState(p => {
+            const currentBuild: AttributeBuildPreset = { nombre: `${p.clase} - Build`, puntos: p.atributos };
+            notify({ title: "Build Guardada (Sim)", description: `Tu distribución para ${p.clase} ha sido memorizada.` });
             return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase]: currentBuild } };
         });
-    }, [notify, setPersonaje]);
-    
+    }, [notify, updatePersonajeState]);
+
     const handleLoadBuild = useCallback(() => {
-        setPersonaje(p => {
-            if (!p) return null;
+       updatePersonajeState(p => {
+            if (!p.buildsGuardadas) return p;
             const savedBuild = p.buildsGuardadas[p.clase];
             if (!savedBuild) {
                 notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build para la clase ${p.clase}.` });
                 return p;
             }
-            
-            notify({ title: "Build Cargada", description: `Tus atributos han sido reasignados.` });
-            const { stats } = recalculateStats({ ...p, atributos: savedBuild.puntos });
-            return { ...p, atributos: savedBuild.puntos, statsDerivadas: stats };
+            const newState = { ...p, atributos: savedBuild.puntos };
+            notify({ title: "Build Cargada (Sim)", description: `Tus atributos han sido reasignados.` });
+            return newState;
         });
-    }, [notify, setPersonaje]);
+    }, [notify, updatePersonajeState]);
 
-    return { 
-        personaje,
-        setPersonaje, 
+    return {
+        personaje: personajeConStats,
+        isLoading,
         equipmentBonuses,
+        totalAttributes,
+        charLevelInput,
+        setCharLevelInput,
+        jobLevelInput,
+        setJobLevelInput,
+        handleLevelChange,
+        handleClassChange,
         handleAttributeIncrease,
+        handleResetAttributes,
         handleSaveBuild,
-        handleLoadBuild
+        handleLoadBuild,
+        updatePersonajeState,
     };
 }

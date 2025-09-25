@@ -1,16 +1,17 @@
 /**
- * @fileOverview El Crisol de Pruebas (v94.0 - El Alma de la Maestría).
- * Se ha forjado la lógica de ganancia de XP, subida de nivel de maestría
- * y evolución de habilidades. El sistema de progresión por práctica ahora es funcional.
+ * @fileOverview El Crisol de Pruebas (v95.0 - La Primera Abstracción).
+ * Comienza la Gran Re-arquitectura. Se extrae la lógica del personaje
+ * al hook `useCharacterLogic`.
  */
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, HabilidadAprendida, EquipmentBonuses, Enemy, BattleLogEntry, InventoryItem, DamageType } from '@/lib/types';
+import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType } from '@/lib/types';
 import { useAuth } from '@/components/auth-provider';
 import { useNotification } from '@/hooks/useNotification';
+import { useCharacterLogic } from '@/hooks/useCharacterLogic'; // Importamos el nuevo hook
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Swords, Target, Settings, Shield, HelpCircle, BarChart3, ChevronDown, BookOpen, Hammer, Wind, Crosshair, BrainCircuit, Heart, Sparkles, SlidersHorizontal, Eye, Bot, Star, RotateCcw, Plus, Minus, HeartPulse, GraduationCap, Flame, Droplets, Bone, Waves, TestTube, Leaf, ShieldAlert, Zap, Hourglass, Syringe, Link as LinkIcon, Search } from 'lucide-react';
+import { ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
@@ -18,19 +19,13 @@ import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
 import { BattleArena } from '@/components/battle-arena';
-import { LayoutState } from '@/components/battle-simulation/battle-scene';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
-import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
-import { WARRIOR_SOUL } from '@/lib/data/test/personajes/warrior_soul';
-import { MAGE_SOUL } from '@/lib/data/test/personajes/mage_soul';
-import { PRIEST_SOUL } from '@/lib/data/test/personajes/priest_soul';
-import { RANGER_SOUL } from '@/lib/data/test/personajes/ranger_soul';
-import { ASSASSIN_SOUL } from '@/lib/data/test/personajes/assassin_soul';
+import { SOULS } from '@/lib/data/test/personajes/souls';
 
 import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
 import { recalculateStats } from '@/lib/stats';
@@ -59,12 +54,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 
-
-const SOULS: Record<string, Partial<Personaje>> = {
-    'codex-novice-test': NOVICE_SOUL, 'codex-warrior-test': WARRIOR_SOUL,
-    'codex-mage-test': MAGE_SOUL, 'codex-priest-test': PRIEST_SOUL,
-    'codex-ranger-test': RANGER_SOUL, 'codex-assassin-test': ASSASSIN_SOUL,
-};
 
 const ADVERSARIES: Enemy[] = [INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY];
 
@@ -407,213 +396,48 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const { user } = useAuth();
     const { notify } = useNotification();
     const [view, setView] = useState(initialView);
-    const [personaje, setPersonaje] = useState<Personaje | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-
+    
+    // --- Lógica movida a useCharacterLogic ---
+    const {
+        personaje: personajeConStats,
+        isLoading,
+        equipmentBonuses,
+        totalAttributes,
+        charLevelInput,
+        setCharLevelInput,
+        jobLevelInput,
+        setJobLevelInput,
+        handleLevelChange,
+        handleClassChange,
+        handleAttributeIncrease,
+        handleResetAttributes,
+        handleSaveBuild,
+        handleLoadBuild,
+        updatePersonajeState, // <- Necesitamos esta función para otros hooks
+    } = useCharacterLogic();
+    // --- Fin de la lógica movida ---
+    
     const [enemy, setEnemy] = useState<Enemy | null>(null);
     const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
     const [battleLayouts, setBattleLayouts] = useState<Record<string, LayoutState>>({});
     
-    // Familiar State
     const [isFamiliarActive, setIsFamiliarActive] = useState(false);
     const [familiarAttackCounter, setFamiliarAttackCounter] = useState(0);
 
-    // State for Architect Controls
-    const [charLevelInput, setCharLevelInput] = useState('100');
-    const [jobLevelInput, setJobLevelInput] = useState('50');
-
-    const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
-        if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos };
-        return recalculateStats(personaje, ALL_SKILLS_MAP);
-    }, [personaje]);
-
-    const personajeConStats = useMemo(() => {
-        if (!personaje) return null;
-        let final = { ...personaje, statsDerivadas: recalculatedStats, nombre: personaje.clase };
-        if (final.statsDerivadas.hpActual > final.statsDerivadas.hpMax) {
-            final.statsDerivadas.hpActual = final.statsDerivadas.hpMax;
-        }
-        return final;
-    }, [personaje, recalculatedStats]);
-
-
-    const initializeMannequin = useCallback(() => {
-        if (typeof window === 'undefined' || !user) return;
-        try {
-            const savedState = sessionStorage.getItem('trainingMannequin');
+    // Persistencia de layouts de batalla
+    useEffect(() => {
+        if (!isLoading) {
             const savedLayouts = sessionStorage.getItem('trainingLayouts');
-            if (savedState) {
-                const parsedState = JSON.parse(savedState);
-                setPersonaje(parsedState);
-                setCharLevelInput(String(parsedState.nivel));
-                setJobLevelInput(String(parsedState.job.nivelJob));
-            } else {
-                const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
-                const soul = NOVICE_SOUL;
-                const possessedMannequin = { ...mannequin, ...soul, inventario: INVENTARIO_PRUEBA_INICIAL };
-                setPersonaje(possessedMannequin);
-                setCharLevelInput(String(possessedMannequin.nivel));
-                setJobLevelInput(String(possessedMannequin.job.nivelJob));
-            }
             if (savedLayouts) setBattleLayouts(JSON.parse(savedLayouts));
-
-        } catch (error) {
-            console.error("Error al inicializar el maniquí:", error);
-            sessionStorage.removeItem('trainingMannequin');
-            sessionStorage.removeItem('trainingLayouts');
-        } finally {
-            setIsLoading(false);
         }
-    }, [user]);
-
-    useEffect(() => {
-        initializeMannequin();
-    }, [initializeMannequin]);
-
-    useEffect(() => {
-        if (personajeConStats && !isLoading) {
-             const currentSessionData = sessionStorage.getItem('trainingMannequin');
-             if(JSON.stringify(personajeConStats) !== currentSessionData) {
-                sessionStorage.setItem('trainingMannequin', JSON.stringify(personajeConStats));
-             }
-        }
-    }, [personajeConStats, isLoading]);
+    }, [isLoading]);
 
     useEffect(() => {
         if (Object.keys(battleLayouts).length > 0 && !isLoading) {
             sessionStorage.setItem('trainingLayouts', JSON.stringify(battleLayouts));
         }
     }, [battleLayouts, isLoading]);
-    
-    const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
-        setPersonaje(prev => {
-            if (!prev) return null;
-            return updater(prev);
-        })
-    }, []);
 
-    const handleLevelChange = useCallback(() => {
-        const newCharLevel = parseInt(charLevelInput, 10);
-        const newJobLevel = parseInt(jobLevelInput, 10);
-
-        if (isNaN(newCharLevel) || isNaN(newJobLevel) || newCharLevel < 1 || newJobLevel < 1) {
-            notify({ variant: 'destructive', title: 'Niveles Inválidos' });
-            return;
-        }
-
-        updatePersonajeState(p => {
-            const p_copy = { ...p };
-
-            // Recalculate Attribute Points
-            const baseAttributes = SOULS[p_copy.equipo.codex?.id || 'codex-novice-test']?.atributos || MANNEQUIN_BLUEPRINT.atributos;
-            const spentAttributePoints = Object.keys(p_copy.atributos).reduce((acc, key) => {
-                const attrKey = key as keyof typeof baseAttributes;
-                return acc + (p_copy.atributos[attrKey] - (baseAttributes[attrKey] || 0));
-            }, 0);
-            p_copy.puntosDisponibles = (newCharLevel - 1) - spentAttributePoints;
-
-            // Recalculate Job Points based on the new Law of Progression
-            let totalJobPoints = 0;
-            if (p_copy.clase === 'Novato') {
-                // Ley del Novato (hasta nivel 10)
-                const milestones = [
-                    { level: 1, points: 1 }, { level: 2, points: 2 }, { level: 3, points: 3 },
-                    { level: 4, points: 2 }, { level: 5, points: 5 }, { level: 6, points: 2 },
-                    { level: 7, points: 3 }, { level: 8, points: 2 }, { level: 9, points: 3 },
-                    { level: 10, points: 7 }
-                ];
-                for (let i = 1; i <= newJobLevel; i++) {
-                    const milestone = milestones.find(m => m.level === i);
-                    if(milestone) totalJobPoints += milestone.points;
-                }
-            } else {
-                // Ley de Hitos para Clases Avanzadas
-                for (let i = 1; i <= newJobLevel; i++) {
-                    if (i % 10 === 0) totalJobPoints += 10;
-                    else if (i % 5 === 0) totalJobPoints += 5;
-                    else totalJobPoints += 2;
-                }
-            }
-            
-            const spentJobPoints = p_copy.habilidadesAprendidas.reduce((acc, h) => {
-                 const skillDef = ALL_SKILLS_MAP[h.habilidadId];
-                 if (!skillDef) return acc;
-                 for (let i = 0; i < h.nivelMaestria - 1; i++) {
-                     acc += skillDef.maestria.costeMejora[i] || 0;
-                 }
-                 return acc;
-            }, 0);
-
-            p_copy.job.puntosJob = totalJobPoints - spentJobPoints;
-            p_copy.nivel = newCharLevel;
-            p_copy.job.nivelJob = newJobLevel;
-            
-            notify({ title: 'Niveles Ajustados', description: `Personaje Nv. ${newCharLevel}, Job Nv. ${newJobLevel}` });
-            return p_copy;
-        });
-    }, [charLevelInput, jobLevelInput, updatePersonajeState, notify]);
-
-    const handleClassChange = useCallback((codex: EquipmentItem) => {
-        updatePersonajeState(p => {
-            const soulToPossess = SOULS[codex.id];
-            if (!soulToPossess) return p;
-            
-            const buildsGuardadas = p.buildsGuardadas;
-            const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
-            let possessedMannequin = { ...mannequin, ...soulToPossess, inventario: p.inventario, buildsGuardadas };
-            
-            possessedMannequin.equipo.codex = codex;
-            
-            notify({ title: "Alma Cambiada", description: `El Maniquí ahora está poseído por: ${soulToPossess.clase}` });
-            return possessedMannequin as Personaje;
-        });
-    }, [notify, updatePersonajeState]);
-    
-    const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos'], amount: number) => {
-        updatePersonajeState(p => {
-            if (p.puntosDisponibles < amount) {
-                notify({ variant: 'destructive', title: 'Puntos Insuficientes' });
-                return p;
-            }
-            const newState = { ...p, puntosDisponibles: p.puntosDisponibles - amount, atributos: { ...p.atributos, [attr]: p.atributos[attr] + amount } };
-            return newState;
-        });
-    }, [updatePersonajeState, notify]);
-
-    const handleResetAttributes = useCallback(() => {
-        updatePersonajeState(p => {
-            const soul = SOULS[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL;
-            const baseAttributes = soul.atributos!;
-            const currentPoints = Object.values(p.atributos).reduce((sum, val) => sum + val, 0) - Object.values(baseAttributes).reduce((sum, val) => sum + val, 0);
-            
-            const newState = { ...p, atributos: baseAttributes, puntosDisponibles: p.puntosDisponibles + currentPoints };
-            notify({ title: 'Atributos Reseteados', description: 'Todos los puntos han sido devueltos.' });
-            return newState;
-        });
-    }, [notify, updatePersonajeState]);
-    
-    const handleSaveBuild = useCallback(() => {
-         updatePersonajeState(p => {
-            const currentBuild: AttributeBuildPreset = { nombre: `${p.clase} - Build`, puntos: p.atributos };
-            notify({ title: "Build Guardada (Sim)", description: `Tu distribución para ${p.clase} ha sido memorizada.` });
-            return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase]: currentBuild } };
-        });
-    }, [notify, updatePersonajeState]);
-
-    const handleLoadBuild = useCallback(() => {
-       updatePersonajeState(p => {
-            if (!p.buildsGuardadas) return p;
-            const savedBuild = p.buildsGuardadas[p.clase];
-            if (!savedBuild) {
-                notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build para la clase ${p.clase}.` });
-                return p;
-            }
-            const newState = { ...p, atributos: savedBuild.puntos };
-            notify({ title: "Build Cargada (Sim)", description: `Tus atributos han sido reasignados.` });
-            return newState;
-        });
-    }, [notify, updatePersonajeState]);
-    
     const handleEquipItem = useCallback((itemToEquip: EquipmentItem) => {
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
@@ -700,7 +524,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             const skillDef = ALL_SKILLS_MAP[skill.id];
             if (!skillDef) return p_copy;
 
-            // Lógica de coste de "Segunda Oportunidad"
             const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
             const tierSkills = classChoices[level as number] || [];
             const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
@@ -712,7 +535,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                     if (levelNum === 5 && p_copy.clase === 'Novato') cost = 5;
                     else if (levelNum === 10) cost = 10;
                     else if (levelNum === 20) cost = 20;
-                    else cost = 1; // Fallback, aunque no debería ocurrir
+                    else cost = 1;
                 } else {
                      cost = 1;
                 }
@@ -728,10 +551,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 habilidadId: skill.id,
                 nivelMaestria: 1,
                 xpMaestria: 0,
-                xpProximoNivelMaestria: 100, // Valor inicial
+                xpProximoNivelMaestria: 100,
             };
 
-            // Ley del Pináculo Único: lógica para pasivas ultimate
             if (skillDef.tipo === 'Pasiva' && skillDef.esUltimate) {
                 const currentUltimatePassive = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => {
                     const existingSkillDef = ALL_SKILLS_MAP[h.habilidadId];
@@ -957,17 +779,15 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                     const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
                     const nextSkillDef = ALL_SKILLS_MAP[nextSkillId];
                     if (nextSkillDef) {
-                        // Olvidar la habilidad actual y aprender la nueva
-                        p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter(h => h.habilidadId !== skillId);
+                        p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
                         p_copy.habilidadesAprendidas.push({
                             habilidadId: nextSkillId,
                             nivelMaestria: 1,
                             xpMaestria: 0,
-                            xpProximoNivelMaestria: 100, // XP para la primera maestría de la nueva habilidad
+                            xpProximoNivelMaestria: 100,
                         });
                         
-                        // Actualizar si estaba equipada
-                        const equippedIndex = p_copy.habilidadesEquipadas.findIndex(h => h?.habilidadId === skillId);
+                        const equippedIndex = p_copy.habilidadesEquipadas.findIndex((h: HabilidadAprendida | null) => h?.habilidadId === skillId);
                         if (equippedIndex !== -1) {
                             p_copy.habilidadesEquipadas[equippedIndex]!.habilidadId = nextSkillId;
                         }
@@ -979,12 +799,14 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             return p_copy;
         });
 
-        // Lógica de daño y efectos...
+        const skillDef = ALL_SKILLS_MAP[skillId];
+        const learnedSkill = personajeConStats.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+
         if (skillId === 'skill-mage-arcane-familiar') {
             setIsFamiliarActive(true);
             setFamiliarAttackCounter(0);
             battleLog.push({ id: crypto.randomUUID(), message: `${personajeConStats.nombre} invoca a su Familiar Arcano!` });
-        } else {
+        } else if (skillDef && learnedSkill) {
             const damage = calculateSkillDamage(personajeConStats, skillDef, learnedSkill, totalAttributes);
             battleLog.push({id: crypto.randomUUID(), message: `${personajeConStats.nombre} usa ${skillDef.nombre}.`});
             targets.forEach(target => {
@@ -1012,7 +834,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     }, [personajeConStats, totalAttributes, isFamiliarActive, familiarAttackCounter, updatePersonajeState, notify]);
 
     const handleItemExecute = useCallback((itemId: string, targets: (Personaje | Enemy)[]) => {
-       // Lógica de uso de objeto aquí
     }, []);
 
 
@@ -1077,7 +898,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     <Button variant="outline" className="w-full sm:w-auto">
                                         <BookOpen className="mr-2"/>
                                         {personajeConStats.clase}
-                                        <ChevronDown className="ml-2"/>
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent>
@@ -1114,8 +934,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionContent>
                                     <Tabs defaultValue="control" className="w-full pt-4">
                                         <TabsList className="grid w-full grid-cols-2">
-                                            <TabsTrigger value="control"><SlidersHorizontal className="mr-2"/>Forja de Atributos</TabsTrigger>
-                                            <TabsTrigger value="analysis"><Eye className="mr-2"/>Espejo del Alma</TabsTrigger>
+                                            <TabsTrigger value="control">Forja de Atributos</TabsTrigger>
+                                            <TabsTrigger value="analysis">Espejo del Alma</TabsTrigger>
                                         </TabsList>
                                         <TabsContent value="control" className="mt-4">
                                             <div className="flex flex-col gap-6">
