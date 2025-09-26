@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v131.0 - El Santuario de la Victoria Restaurado).
- * Se ha restaurado el banco de pruebas para la ventana de recompensas.
+ * @fileOverview El Crisol de Pruebas (v132.0 - El Santuario de la Victoria Aislado).
+ * Se restaura el banco de pruebas aislado para la ventana de recompensas.
  */
 'use client';
 
@@ -603,10 +603,17 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                             <Button onClick={handleLevelChange} className="self-end w-full">
                                                 Aplicar Niveles
                                             </Button>
-                                             <Button onClick={handleTestRewards} variant="secondary" className="w-full">
-                                                <Award className="mr-2"/>Probar Ventana de Recompensas
-                                            </Button>
                                         </div>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de la Victoria (Recompensas)</AccordionTrigger>
+                                <AccordionContent>
+                                     <div className="pt-4 flex justify-center">
+                                        <Button onClick={handleTestRewards}>
+                                            <Award className="mr-2"/>Probar Ventana de Recompensas
+                                        </Button>
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>

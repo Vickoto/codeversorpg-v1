@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Santuario de la Victoria (v2.0 - El Alma Animada).
- * La Cámara del Ascenso ahora muestra barras de progreso que reflejan la
- * experiencia ganada en tiempo real, cumpliendo la visión del Arquitecto.
+ * @fileOverview El Santuario de la Victoria (v2.1 - Reparación de Glifo).
+ * Se corrige la importación faltante del icono `Package` para solucionar el crash de renderizado.
  */
 
 'use client';
@@ -11,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Progress } from '@/components/ui/progress';
-import { Award, Star, Coins, TreasureChest, ArrowRight, Sparkles, BookHeart } from 'lucide-react';
+import { Award, Star, Coins, TreasureChest, ArrowRight, Sparkles, BookHeart, Package } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { motion } from 'framer-motion';
 
