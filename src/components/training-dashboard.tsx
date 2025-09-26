@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v132.0 - El Santuario de la Victoria Aislado).
- * Se restaura el banco de pruebas aislado para la ventana de recompensas.
+ * @fileOverview El Crisol de Pruebas (v133.0 - El Santuario Aislado Restaurado).
+ * Se corta el lazo entre la prueba de recompensas y el motor de batalla,
+ * conectando el botón directamente al diálogo con datos estáticos.
  */
 'use client';
 
@@ -39,6 +40,7 @@ import { CLASS_RELEVANT_STATS } from '@/lib/data/classes';
 
 
 import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test';
+import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
 
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
@@ -500,6 +502,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         battleLayouts,
         setBattleLayouts,
         battleResult,
+        setBattleResult,
         isRewardsOpen,
         setIsRewardsOpen,
         handleBattleEnd,
@@ -515,8 +518,34 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     };
 
     const handleTestRewards = () => {
-        handleBattleEnd('win', INVISIBLE_DUMMY_MONSTER.battleRewards);
-    }
+        if (!personajeConStats) return;
+        const testResult: BattleResult = {
+            result: 'win',
+            rewards: {
+                xpGained: 50,
+                xpJobGained: 20,
+                codexGained: 100,
+                loot: [{ ...NOVICE_DAGGER, cantidad: 1 }]
+            },
+            masteryUpdates: [{
+                skillName: 'Piro',
+                oldLevel: 1,
+                newLevel: 1,
+                oldXp: 10,
+                newXp: 25,
+                xpToNextLevel: 100,
+                evolution: null
+            }],
+            oldState: personajeConStats,
+            newState: {
+                ...personajeConStats,
+                xp: personajeConStats.xp + 50,
+                job: { ...personajeConStats.job, xpJob: personajeConStats.job.xpJob + 20 }
+            },
+        };
+        setBattleResult(testResult);
+        setIsRewardsOpen(true);
+    };
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
