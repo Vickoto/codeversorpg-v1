@@ -47,7 +47,7 @@ export const PIRO_PLUS: Habilidad = {
         costeMejora: [],
         efectosPorNivel: { 
             valor: [85, 95, 105, 120, 140],
-            costeMana: [15, 18, 21, 24, 28],
+            costeMana: [22, 26, 30, 35, 40],
         },
     },
 };
@@ -67,7 +67,7 @@ export const PIRO_PLUS_PLUS: Habilidad = {
         costeMejora: [],
         efectosPorNivel: { 
             valor: [150, 170, 190, 215, 250],
-            costeMana: [22, 26, 30, 35, 40],
+            costeMana: [30, 35, 41, 48, 55],
         },
     },
 };
