@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * AHORA incluye la lógica de evolución de habilidades que DESBLOQUEA en lugar de REEMPLAZAR.
+ * AHORA incluye la lógica para equipar ultimates en sus slots dedicados.
  */
 'use client';
 
@@ -120,26 +120,6 @@ export function useSkillLogic(
                 xpMaestria: 0,
                 xpProximoNivelMaestria: 100,
             };
-
-            if (skillDef.tipo === 'Pasiva' && skillDef.esUltimate) {
-                const currentUltimatePassive = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => {
-                    const existingSkillDef = ALL_SKILLS_MAP[h.habilidadId];
-                    return existingSkillDef && existingSkillDef.esUltimate;
-                });
-
-                if (currentUltimatePassive) {
-                    const oldSkillDef = ALL_SKILLS_MAP[currentUltimatePassive.habilidadId];
-                    p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter(
-                        (h: HabilidadAprendida) => h.habilidadId !== currentUltimatePassive.habilidadId
-                    );
-                     if (oldSkillDef) {
-                        notify({ title: "Pasiva Ultimate Reemplazada", description: `Se ha desequipado '${oldSkillDef.nombre}' para equipar '${skillDef.nombre}'.` });
-                    }
-                }
-                p_copy.habilidadesPasivasEquipadas.push(newLearnedSkill);
-            } else if (skillDef.tipo === 'Pasiva') {
-                 p_copy.habilidadesPasivasEquipadas.push(newLearnedSkill);
-            }
             
             p_copy.habilidadesAprendidas.push(newLearnedSkill);
             
@@ -243,8 +223,14 @@ export function useSkillLogic(
             });
 
             p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => !skillsToForget.has(h.habilidadId));
-            p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((h: HabilidadAprendida | null) => h && skillsToForget.has(h.habilidadId) ? null : h);
-            p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter((h: HabilidadAprendida) => !skillsToForget.has(h.habilidadId));
+            
+            if (p_copy.ultimateActivaEquipada && skillsToForget.has(p_copy.ultimateActivaEquipada.habilidadId)) {
+                p_copy.ultimateActivaEquipada = null;
+            }
+            if (p_copy.ultimatePasivaEquipada && skillsToForget.has(p_copy.ultimatePasivaEquipada.habilidadId)) {
+                p_copy.ultimatePasivaEquipada = null;
+            }
+
             p_copy.job.puntosJob += totalRefund;
             
             notify({ title: "Habilidad Olvidada", description: `Has olvidado el linaje de ${skillDef.nombre} y recuperado ${totalRefund} PJ.` });
@@ -252,35 +238,33 @@ export function useSkillLogic(
         });
     }, [notify, updatePersonajeState]);
 
-    const handleEquipSkill = useCallback((skill: HabilidadAprendida) => {
+    const handleEquipSkill = useCallback((skill: HabilidadAprendida, type: 'active' | 'passive') => {
         updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
-            
-            if (p_copy.habilidadesEquipadas.some((s: HabilidadAprendida | null) => s?.habilidadId === skill.habilidadId)) {
-                notify({ variant: 'destructive', title: 'Habilidad ya equipada' });
-                return p_copy;
+            const skillDef = ALL_SKILLS_MAP[skill.habilidadId];
+            if(!skillDef) return p_copy;
+
+            if (type === 'active') {
+                p_copy.ultimateActivaEquipada = skill;
+                notify({title: "Ultimate Activa Equipada", description: skillDef.nombre});
+            } else {
+                p_copy.ultimatePasivaEquipada = skill;
+                notify({title: "Ultimate Pasiva Equipada", description: skillDef.nombre});
             }
 
-            const freeSlotIndex = p_copy.habilidadesEquipadas.findIndex((s: HabilidadAprendida | null) => s === null);
-            
-            if (freeSlotIndex !== -1) {
-                p_copy.habilidadesEquipadas[freeSlotIndex] = skill;
-                notify({ title: "Habilidad Equipada", description: `${ALL_SKILLS_MAP[skill.habilidadId]?.nombre} equipada en la ranura ${freeSlotIndex + 1}.` });
-            } else {
-                notify({ variant: 'destructive', title: 'Sin Ranuras Libres', description: 'Desequipa una habilidad para hacer espacio.' });
-            }
-            
             return p_copy;
         });
     }, [notify, updatePersonajeState]);
     
-    const handleUnequipSkill = useCallback((slotIndex: number) => {
+    const handleUnequipSkill = useCallback((type: 'active' | 'passive') => {
         updatePersonajeState(p => {
             const p_copy = JSON.parse(JSON.stringify(p));
-            const skillToUnequip = p_copy.habilidadesEquipadas[slotIndex];
-            if (skillToUnequip) {
-                p_copy.habilidadesEquipadas[slotIndex] = null;
-                notify({ title: "Habilidad Desequipada", description: `${ALL_SKILLS_MAP[skillToUnequip.habilidadId]?.nombre} desequipada.` });
+            if (type === 'active') {
+                p_copy.ultimateActivaEquipada = null;
+                notify({title: "Ultimate Activa Desequipada"});
+            } else {
+                p_copy.ultimatePasivaEquipada = null;
+                notify({title: "Ultimate Pasiva Desequipada"});
             }
             return p_copy;
         });
