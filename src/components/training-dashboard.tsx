@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v154.0 - El Santuario Vacío).
- * Se ha purgado el banco de pruebas de pasivas y se ha creado un nuevo
- * santuario vacío, esperando las directivas del Arquitecto.
+ * @fileOverview El Crisol de Pruebas (v156.0 - El Santuario Inteligente).
+ * Se implementa la lógica para que el Santuario de Habilidades Pasivas
+ * filtre y muestre los talentos según la clase activa del Maniquí.
  */
 'use client';
 
@@ -527,6 +527,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleItemExecute,
         handleEnemyTurn,
     } = useBattleLogic(personajeConStats, totalAttributes, updatePersonajeState);
+    
+    const relevantPassiveSkills = useMemo(() => {
+        if (!personajeConStats) return [];
+        return ALL_SKILLS_TEST.filter(skill => skill.tipo === 'Pasiva' && skill.clase.toLowerCase() === personajeConStats.clase.toLowerCase());
+    }, [personajeConStats]);
+
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
@@ -679,10 +685,26 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de Pruebas: Habilidades Pasivas</AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                     <Card className="bg-black/30">
-                                        <CardContent className="p-6">
-                                            <div className="text-center text-muted-foreground p-8">
-                                                El Santuario está listo. Esperando la directiva del Arquitecto para forjar su contenido.
-                                            </div>
+                                        <CardContent className="p-4">
+                                            {relevantPassiveSkills.length > 0 ? (
+                                                <ScrollArea className="h-72">
+                                                    <div className="space-y-4 pr-4">
+                                                        {relevantPassiveSkills.map(skill => {
+                                                            const isLearned = personajeConStats.habilidadesAprendidas.some(learned => learned.habilidadId === skill.id);
+                                                            return (
+                                                                <div key={skill.id} className={`p-3 rounded-lg border ${isLearned ? 'border-primary/50 bg-primary/10' : 'border-dashed border-muted-foreground/50'}`}>
+                                                                    <h4 className={`font-bold ${isLearned ? 'text-primary' : ''}`}>{skill.nombre}</h4>
+                                                                    <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
+                                                                </div>
+                                                            )
+                                                        })}
+                                                    </div>
+                                                </ScrollArea>
+                                            ) : (
+                                                <div className="text-center text-muted-foreground p-8">
+                                                    <p>La clase <span className='font-bold text-primary'>{personajeConStats.clase}</span> no tiene habilidades pasivas definidas en el universo de pruebas.</p>
+                                                </div>
+                                            )}
                                         </CardContent>
                                     </Card>
                                 </AccordionContent>
