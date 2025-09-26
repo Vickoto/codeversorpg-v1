@@ -309,7 +309,7 @@ const SkillCardComponent = ({
 };
 
 const SkillLineage = ({ baseSkill, personaje, ...props }: { baseSkill: Habilidad, personaje: Personaje, [key: string]: any }) => {
-    const [isOpen, setIsOpen] = useState(true);
+    const [isOpen, setIsOpen] = useState(false);
 
     const lineage: Habilidad[] = useMemo(() => {
         const result: Habilidad[] = [];
