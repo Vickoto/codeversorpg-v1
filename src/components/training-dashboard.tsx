@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v133.0 - El Santuario Aislado Restaurado).
- * Se corta el lazo entre la prueba de recompensas y el motor de batalla,
- * conectando el botón directamente al diálogo con datos estáticos.
+ * @fileOverview El Crisol de Pruebas (v134.0 - La Purga del Eco Lógico).
+ * Se extrae la lógica de recompensas del hook de batalla para aislarla
+ * completamente, como fue diseñado originalmente.
  */
 'use client';
 
@@ -456,6 +456,8 @@ type TrainingDashboardProps = {
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
     const [view, setView] = useState(initialView);
+    const [battleResult, setBattleResult] = useState<BattleResult | null>(null);
+    const [isRewardsOpen, setIsRewardsOpen] = useState(false);
     
     const {
         personaje: personajeConStats,
@@ -501,10 +503,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setIsBattleArenaOpen,
         battleLayouts,
         setBattleLayouts,
-        battleResult,
-        setBattleResult,
-        isRewardsOpen,
-        setIsRewardsOpen,
         handleBattleEnd,
         handleStartBattle,
         handleFleeBattle,
@@ -558,9 +556,25 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onOpenChange={setIsBattleArenaOpen}
                 personaje={personajeConStats}
                 enemy={enemy}
-                onSkillExecute={handleSkillExecute}
+                onSkillExecute={(skillId, targets) => {
+                    const result = handleSkillExecute(skillId, targets);
+                    if (result.isBattleOver) {
+                        const battleOutcome = handleBattleEnd('win', enemy?.battleRewards);
+                        if(battleOutcome) setBattleResult(battleOutcome);
+                        setIsRewardsOpen(true);
+                    }
+                    return result;
+                }}
                 onItemExecute={handleItemExecute}
-                onEnemyTurn={handleEnemyTurn}
+                onEnemyTurn={() => {
+                    const result = handleEnemyTurn();
+                    if(result && personajeConStats.statsDerivadas.hpActual - (result.damage.reduce((acc, d) => acc+d.amount,0)) <= 0) {
+                        const battleOutcome = handleBattleEnd('lose');
+                        if(battleOutcome) setBattleResult(battleOutcome);
+                        setIsRewardsOpen(true);
+                    }
+                    return result;
+                }}
                 onFlee={handleFleeBattle}
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
@@ -637,7 +651,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
                              <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de la Victoria (Recompensas)</AccordionTrigger>
+                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Banco de Pruebas: Recompensas</AccordionTrigger>
                                 <AccordionContent>
                                      <div className="pt-4 flex justify-center">
                                         <Button onClick={handleTestRewards}>
@@ -732,7 +746,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                             <CardTitle className="text-2xl text-glow-primary">VS</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <Button className="w-full" onClick={handleStartBattle}>
+                            <Button className="w-full" onClick={() => handleStartBattle()}>
                                 <Swords className="mr-2"/>Iniciar Simulación
                             </Button>
                         </CardContent>

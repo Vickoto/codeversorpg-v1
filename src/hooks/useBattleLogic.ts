@@ -28,8 +28,9 @@ export function useBattleLogic(
     const [isFamiliarActive, setIsFamiliarActive] = useState(false);
     const [familiarAttackCounter, setFamiliarAttackCounter] = useState(0);
     const [usedSkills, setUsedSkills] = useState<string[]>([]);
-    const [battleResult, setBattleResult] = useState<BattleResult | null>(null);
-    const [isRewardsOpen, setIsRewardsOpen] = useState(false);
+    
+    // La lógica de resultados y visibilidad del diálogo de recompensas
+    // se ha movido al componente TrainingDashboard para un mejor aislamiento.
 
 
     const handleStartBattle = useCallback(() => {
@@ -41,7 +42,6 @@ export function useBattleLogic(
         setFamiliarAttackCounter(0);
         setUsedSkills([]); // Limpiar habilidades usadas al inicio
         setIsBattleArenaOpen(true);
-        setBattleResult(null);
     }, [personaje, enemy, notify]);
 
     const handleFleeBattle = useCallback(() => {
@@ -49,8 +49,8 @@ export function useBattleLogic(
         notify({title: "Retirada Táctica", description: "Has abandonado el combate."});
     }, [notify]);
     
-    const handleBattleEnd = useCallback((resultType: 'win' | 'lose', rewards?: BattleRewards) => {
-        if (!personaje) return;
+    const handleBattleEnd = useCallback((resultType: 'win' | 'lose', rewards?: BattleRewards): BattleResult | null => {
+        if (!personaje) return null;
         
         const oldState = JSON.parse(JSON.stringify(personaje));
         let newState = JSON.parse(JSON.stringify(personaje));
@@ -58,7 +58,6 @@ export function useBattleLogic(
         const masteryUpdates: BattleResult['masteryUpdates'] = [];
 
         if (resultType === 'win' && rewards) {
-            // --- PROCESO DE MAESTRÍA ---
             const skillsToUpdate = [...new Set([...usedSkills, ...(rewards.masteryXpGains?.map(g => g.skillId) || [])])];
             
             skillsToUpdate.forEach(skillId => {
@@ -71,7 +70,6 @@ export function useBattleLogic(
 
                 if (totalXpGained === 0) return;
                 
-                // Lógica de Experiencia Residual en Cascada
                 const processXpCascade = (currentSkillId: string, xp: number) => {
                     const currentSkillDef = ALL_SKILLS_MAP[currentSkillId];
                     if (!currentSkillDef) return;
@@ -106,7 +104,6 @@ export function useBattleLogic(
                         evolution: evolutionResult.evolution,
                     });
 
-                    // Si hay una evolución y se usó una habilidad base, pasar XP residual
                     if (currentSkillDef.evoluciones) {
                         const nextSkillId = currentSkillDef.evoluciones.siguienteHabilidadId;
                         const nextSkillLearned = newState.habilidadesAprendidas.some((h: HabilidadAprendida) => h.habilidadId === nextSkillId);
@@ -115,11 +112,9 @@ export function useBattleLogic(
                         }
                     }
                 };
-
                 processXpCascade(skillId, totalXpGained);
             });
             
-            // --- PROCESO DE RECOMPENSAS ---
             newState.xp += rewards.xpGained;
             newState.job.xpJob += rewards.xpJobGained;
             newState.codex += rewards.codexGained;
@@ -143,8 +138,6 @@ export function useBattleLogic(
                 }
             });
 
-            // --- PROCESO DE ASCENSO DE NIVEL ---
-            const oldCharLevel = newState.nivel;
             while (newState.xp >= newState.xpSiguienteNivel) {
                 newState.nivel += 1;
                 newState.xp -= newState.xpSiguienteNivel;
@@ -153,7 +146,6 @@ export function useBattleLogic(
                  notify({ title: "¡Has subido de nivel!", description: `Has alcanzado el Nivel ${newState.nivel}.` });
             }
 
-            const oldJobLevel = newState.job.nivelJob;
             while (newState.job.xpJob >= newState.job.xpSiguienteNivelJob) {
                 newState.job.nivelJob += 1;
                 newState.job.xpJob -= newState.job.xpSiguienteNivelJob;
@@ -163,9 +155,8 @@ export function useBattleLogic(
         }
         
         updatePersonajeState(() => newState);
-        setBattleResult({ result: resultType, rewards: rewards || { xpGained: 0, xpJobGained: 0, codexGained: 0, loot: [] }, masteryUpdates, oldState, newState });
-        setIsRewardsOpen(true);
         setIsBattleArenaOpen(false);
+        return { result: resultType, rewards: rewards || { xpGained: 0, xpJobGained: 0, codexGained: 0, loot: [] }, masteryUpdates, oldState, newState };
 
     }, [personaje, updatePersonajeState, notify, usedSkills, enemy, checkForEvolution]);
 
@@ -173,6 +164,7 @@ export function useBattleLogic(
     const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
         const battleLog: BattleLogEntry[] = [];
         const damageEvents: any[] = [];
+        let battleResult: BattleResult | null = null;
 
         if (!personaje) return { damageEvents, battleLog, isBattleOver: false };
 
@@ -242,12 +234,12 @@ export function useBattleLogic(
                         const newHp = enemy.hp - damage;
                         setEnemy(e => e ? {...e, hp: newHp} : null);
                         if (newHp <= 0) {
-                            handleBattleEnd('win', enemy.battleRewards);
+                            battleResult = handleBattleEnd('win', enemy.battleRewards);
                         }
                     } else if (isPlayer){
                          updatePersonajeState(p => ({...p, statsDerivadas: {...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - damage)}}));
                          if (personaje.statsDerivadas.hpActual - damage <= 0) {
-                            handleBattleEnd('lose');
+                            battleResult = handleBattleEnd('lose');
                          }
                     }
                 });
@@ -272,7 +264,7 @@ export function useBattleLogic(
                 break;
         }
 
-        const isBattleOver = enemy ? enemy.hp <= 0 : (personaje.statsDerivadas.hpActual <= 0);
+        const isBattleOver = !!battleResult;
         return { damageEvents, battleLog, isBattleOver };
 
     }, [personaje, totalAttributes, updatePersonajeState, notify, handleBattleEnd, enemy]);
@@ -287,6 +279,7 @@ export function useBattleLogic(
         const enemyDamage = Math.floor(Math.random() * 10) + 15; // 15-25 damage
         
         const newPlayerHp = personaje.statsDerivadas.hpActual - enemyDamage;
+        let battleResult: BattleResult | null = null;
         
         updatePersonajeState(p => ({
             ...p,
@@ -297,7 +290,7 @@ export function useBattleLogic(
         const newDamageEvents = [{ id: crypto.randomUUID(), amount: enemyDamage, type: 'damage-crit', isPlayerTarget: true }];
         
         if (newPlayerHp <= 0) {
-            handleBattleEnd('lose');
+            battleResult = handleBattleEnd('lose');
         }
         
         return { log: newLog, damage: newDamageEvents };
@@ -310,9 +303,6 @@ export function useBattleLogic(
         setIsBattleArenaOpen,
         battleLayouts,
         setBattleLayouts,
-        isRewardsOpen,
-        setIsRewardsOpen,
-        battleResult,
         handleBattleEnd,
         handleStartBattle,
         handleFleeBattle,
