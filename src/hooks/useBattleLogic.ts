@@ -50,22 +50,12 @@ export function useBattleLogic(
         if (!personaje) return;
         
         const oldState = JSON.parse(JSON.stringify(personaje));
-
-        if (!rewards) {
-            if (resultType === 'win') {
-                notify({ title: "¡Victoria!", description: "El adversario no ha dejado recompensas." });
-            } else {
-                notify({ variant: 'destructive', title: "Derrota", description: "Has sido superado en combate." });
-            }
-            setTimeout(() => setIsBattleArenaOpen(false), 3000);
-            return;
-        }
-        
-        const masteryUpdates: BattleResult['masteryUpdates'] = [];
         let newState = JSON.parse(JSON.stringify(personaje));
 
-        if (resultType === 'win') {
-            // Procesar recompensas de maestría
+        const masteryUpdates: BattleResult['masteryUpdates'] = [];
+
+        if (resultType === 'win' && rewards) {
+            // --- PROCESO DE MAESTRÍA ---
             const skillsToUpdate = [...new Set([...usedSkills, ...(rewards.masteryXpGains?.map(g => g.skillId) || [])])];
             
             skillsToUpdate.forEach(skillId => {
@@ -75,7 +65,7 @@ export function useBattleLogic(
 
                 const masteryGain = rewards.masteryXpGains?.find((g: { skillId: string; }) => g.skillId === skillId)?.xp || 0;
                 
-                const xpFromUse = usedSkills.includes(skillId) ? (skillDef.maestria.efectosPorNivel.valor?.[learnedSkill.nivelMaestria -1] ? 10 : 5) : 0;
+                const xpFromUse = usedSkills.includes(skillId) ? 10 : 0;
                 const totalXpGained = xpFromUse + masteryGain;
 
                 if (totalXpGained === 0) return;
@@ -116,12 +106,13 @@ export function useBattleLogic(
                         const equippedIndex = newState.habilidadesEquipadas.findIndex((h: HabilidadAprendida | null) => h?.habilidadId === skillId);
                         if (equippedIndex !== -1) newState.habilidadesEquipadas[equippedIndex]!.habilidadId = nextSkillId;
                         updateInfo.evolution = nextSkillDef.nombre;
+                        notify({ title: "¡Evolución de Habilidad!", description: `${skillDef.nombre} ha evolucionado a ${nextSkillDef.nombre}.` });
                     }
                 }
                 masteryUpdates.push(updateInfo);
             });
             
-            // Procesar recompensas de batalla
+            // --- PROCESO DE RECOMPENSAS ---
             newState.xp += rewards.xpGained;
             newState.job.xpJob += rewards.xpJobGained;
             newState.codex += rewards.codexGained;
@@ -145,22 +136,24 @@ export function useBattleLogic(
                 }
             });
 
-            // Check for level ups
+            // --- PROCESO DE ASCENSO DE NIVEL ---
             while (newState.xp >= newState.xpSiguienteNivel) {
                 newState.nivel += 1;
                 newState.xp -= newState.xpSiguienteNivel;
                 newState.xpSiguienteNivel = Math.floor(newState.xpSiguienteNivel * 1.5);
                 newState.puntosDisponibles += 1;
+                notify({ title: "¡Has subido de nivel!", description: `Has alcanzado el Nivel ${newState.nivel}.` });
             }
             while (newState.job.xpJob >= newState.job.xpSiguienteNivelJob) {
                 newState.job.nivelJob += 1;
                 newState.job.xpJob -= newState.job.xpSiguienteNivelJob;
                 newState.job.xpSiguienteNivelJob = Math.floor(newState.job.xpSiguienteNivelJob * 1.2);
+                 notify({ title: "¡Maestría de Job Aumentada!", description: `Tu Nivel de Job de ${newState.clase} ahora es ${newState.job.nivelJob}.` });
             }
         }
         
         updatePersonajeState(() => newState);
-        setBattleResult({ result: resultType, rewards, masteryUpdates, oldState, newState });
+        setBattleResult({ result: resultType, rewards: rewards || { xpGained: 0, xpJobGained: 0, codexGained: 0, loot: [] }, masteryUpdates, oldState, newState });
         setIsRewardsOpen(true);
         setIsBattleArenaOpen(false);
 
