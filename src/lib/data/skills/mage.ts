@@ -4,10 +4,10 @@
  */
 
 import type { Habilidad } from '@/lib/types';
-import { ALL_FIRE_BASE_SPELLS } from './elements/fire/base';
-import { ALL_FIRE_PLUS_SPELLS } from './elements/fire/plus';
-import { ALL_FIRE_PLUS_PLUS_SPELLS } from './elements/fire/plus_plus';
-import { ALL_FIRE_PASSIVES } from './elements/fire/passives';
+import { ALL_FIRE_BASE_SPELLS } from '@/lib/data/skills/mage/elements/fire/base';
+import { ALL_FIRE_PLUS_SPELLS } from '@/lib/data/skills/mage/elements/fire/plus';
+import { ALL_FIRE_PLUS_PLUS_SPELLS } from '@/lib/data/skills/mage/elements/fire/plus_plus';
+import { ALL_FIRE_PASSIVES } from '@/lib/data/skills/mage/elements/fire/passives';
 // Importa aquí futuros elementos como hielo, rayo, etc.
 
 // A medida que añadamos elementos, los importaremos y uniremos aquí.
