@@ -1,11 +1,11 @@
 /**
- * @fileOverview La Academia de Habilidades (v29.0 - El Linaje del Poder).
- * El componente ahora sigue la cadena de evolución de las habilidades, mostrando
- * siempre la forma más avanzada que el jugador ha aprendido.
+ * @fileOverview La Academia de Habilidades (v30.0 - El Linaje del Poder Hecho Visible).
+ * Se implementa el contenedor de linaje, mostrando las habilidades y sus evoluciones
+ * de forma anidada y cohesiva, cumpliendo la visión del Arquitecto.
  */
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { Personaje, Habilidad, HabilidadAprendida } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -14,11 +14,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
-import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon } from 'lucide-react';
+import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon, ChevronDown, ChevronRight } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 import { Progress } from './ui/progress';
-
 
 const SkillCardComponent = ({
     skill,
@@ -143,8 +142,10 @@ const SkillCardComponent = ({
         return null;
     };
 
+    const isLocked = !learned && skill.evolucionDe && !personaje.habilidadesAprendidas.some(h => h.habilidadId === skill.evolucionDe);
+
     return (
-        <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''}`}>
+        <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''} ${isLocked ? 'opacity-50' : ''}`}>
             <CardHeader className="pb-2">
                 <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
                     <div>
@@ -261,16 +262,56 @@ const SkillCardComponent = ({
             </CardContent>
             <CardFooter className="p-3">
                  {learned ? (
-                    <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar</Button>
+                    <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
                 ) : (
-                    <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)}>
-                       Aprender {learnCost > 0 && `(Coste: ${learnCost} PJ)`}
+                    <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
                     </Button>
                 )}
             </CardFooter>
         </Card>
     );
 };
+
+const SkillLineage = ({ baseSkill, personaje, ...props }: { baseSkill: Habilidad, personaje: Personaje, [key: string]: any }) => {
+    const [isOpen, setIsOpen] = useState(true);
+
+    const lineage: Habilidad[] = useMemo(() => {
+        const result: Habilidad[] = [];
+        let currentSkill: Habilidad | undefined = baseSkill;
+        while (currentSkill) {
+            result.push(currentSkill);
+            const nextId = currentSkill.evoluciones?.siguienteHabilidadId;
+            currentSkill = nextId ? ALL_SKILLS_MAP[nextId] : undefined;
+        }
+        return result;
+    }, [baseSkill]);
+
+    const baseLearned = personaje.habilidadesAprendidas.some(h => h.habilidadId === baseSkill.id);
+
+    if (!baseLearned && baseSkill.evolucionDe) return null;
+
+    return (
+        <Card className="bg-black/20 p-4 border-white/10">
+            <button className="w-full flex justify-between items-center text-left" onClick={() => setIsOpen(!isOpen)}>
+                <h4 className="text-lg font-semibold">{baseSkill.nombre} Linaje</h4>
+                {isOpen ? <ChevronDown /> : <ChevronRight />}
+            </button>
+            {isOpen && (
+                <div className="mt-4 space-y-4">
+                    {lineage.map(skill => (
+                         <SkillCardComponent
+                            key={skill.id}
+                            skill={skill}
+                            personaje={personaje}
+                            {...props}
+                         />
+                    ))}
+                </div>
+            )}
+        </Card>
+    )
+}
 
 const getSkillChoicesForLevelBlock = (classChoices: Record<string, Habilidad[]>, startLevel: number, endLevel: number) => {
     const relevantLevels = Object.keys(classChoices)
@@ -317,25 +358,6 @@ export function SkillAcademy({
         choices: getSkillChoicesForLevelBlock(classChoices, block.start, block.end)
     }));
 
-    // Función para obtener la forma más evolucionada de una habilidad que el personaje conoce.
-    const getMostEvolvedSkill = (baseSkillId: string): string => {
-        let currentId = baseSkillId;
-        while (true) {
-            const skillDef = ALL_SKILLS_MAP[currentId];
-            if (!skillDef || !skillDef.evoluciones) {
-                break; // No hay más evoluciones
-            }
-            const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
-            const hasLearnedNext = personaje.habilidadesAprendidas.some(h => h.habilidadId === nextSkillId);
-            if (hasLearnedNext) {
-                currentId = nextSkillId;
-            } else {
-                break;
-            }
-        }
-        return currentId;
-    };
-
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
             <CardHeader>
@@ -360,14 +382,6 @@ export function SkillAcademy({
                                 <AccordionContent className="pt-4 space-y-6">
                                     {choices.map(({ level, skills }) => {
                                         const isUltimateTier = skills.some(s => s.tipo === 'Ultimate');
-                                        
-                                        const visibleSkills = skills.map(baseSkill => {
-                                            const mostEvolvedId = getMostEvolvedSkill(baseSkill.id);
-                                            return ALL_SKILLS_MAP[mostEvolvedId];
-                                        }).filter(Boolean); // Filtrar nulos si alguna ID no se encuentra
-
-                                        if (visibleSkills.length === 0) return null;
-
                                         return (
                                              <div key={level}>
                                                 <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
@@ -375,21 +389,46 @@ export function SkillAcademy({
                                                     {isUltimateTier && <Badge variant="destructive">ULTIMATE</Badge>}
                                                 </h3>
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                    {visibleSkills.map(skill => (
-                                                        <SkillCardComponent
-                                                            key={skill.id}
-                                                            skill={skill}
-                                                            personaje={personaje}
-                                                            choiceLevel={level}
-                                                            onLearn={onLearnSkill}
-                                                            onUpgrade={onUpgradeSkill}
-                                                            onDowngrade={onDowngradeSkill}
-                                                            onForget={onForgetSkill}
-                                                            onMasteryUpgrade={onMasteryUpgrade}
-                                                            onMasteryDowngrade={onMasteryDowngrade}
-                                                            totalAttributes={totalAttributes}
-                                                        />
-                                                    ))}
+                                                    {skills.map(skill => {
+                                                        // Si la habilidad es parte de una evolución pero no es la base, no la renderizamos aquí.
+                                                        if (skill.evolucionDe) return null;
+                                                        
+                                                        // Si la habilidad tiene evoluciones, usamos el contenedor de linaje.
+                                                        if (skill.evoluciones) {
+                                                            return (
+                                                                <SkillLineage
+                                                                    key={skill.id}
+                                                                    baseSkill={skill}
+                                                                    personaje={personaje}
+                                                                    choiceLevel={level}
+                                                                    onLearn={onLearnSkill}
+                                                                    onUpgrade={onUpgradeSkill}
+                                                                    onDowngrade={onDowngradeSkill}
+                                                                    onForget={onForgetSkill}
+                                                                    onMasteryUpgrade={onMasteryUpgrade}
+                                                                    onMasteryDowngrade={onMasteryDowngrade}
+                                                                    totalAttributes={totalAttributes}
+                                                                />
+                                                            );
+                                                        }
+
+                                                        // Si es una habilidad simple sin evolución.
+                                                        return (
+                                                            <SkillCardComponent
+                                                                key={skill.id}
+                                                                skill={skill}
+                                                                personaje={personaje}
+                                                                choiceLevel={level}
+                                                                onLearn={onLearnSkill}
+                                                                onUpgrade={onUpgradeSkill}
+                                                                onDowngrade={onDowngradeSkill}
+                                                                onForget={onForgetSkill}
+                                                                onMasteryUpgrade={onMasteryUpgrade}
+                                                                onMasteryDowngrade={onMasteryDowngrade}
+                                                                totalAttributes={totalAttributes}
+                                                            />
+                                                        )
+                                                    })}
                                                 </div>
                                             </div>
                                         )
