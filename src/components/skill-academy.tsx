@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v35.0 - El Espejo de Hielo).
- * Se ha forjado la lógica para que el poder de los efectos de Debuff
- * sea visible y escale en la tarjeta de la habilidad.
+ * @fileOverview La Academia de Habilidades (v36.0 - El Reloj de Hielo).
+ * Se ha forjado la lógica para que la duración del debuff sea visible
+ * en la tarjeta de la habilidad.
  */
 'use client';
 
@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
-import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon, ChevronDown, ChevronRight, Snowflake } from 'lucide-react';
+import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon, ChevronDown, ChevronRight, Snowflake, Clock } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 import { Progress } from './ui/progress';
@@ -132,7 +132,8 @@ const SkillCardComponent = ({
         return {
             id: debuffEffect.efectoId,
             label: debuffEffect.efectoId.charAt(0).toUpperCase() + debuffEffect.efectoId.slice(1).replace(/([A-Z])/g, ' $1'),
-            value: effectValue
+            value: effectValue,
+            duration: debuffEffect.duracion,
         };
     }, [skill, maestriaLevel]);
     
@@ -221,10 +222,16 @@ const SkillCardComponent = ({
                             </div>
                          ))}
                          {debuffDisplayValue && (
-                             <div className="flex justify-between items-center text-xs p-2 rounded-md bg-secondary/30">
-                                <span className="font-semibold">{debuffDisplayValue.label}</span>
-                                <span className="font-mono font-bold">{debuffDisplayValue.value} Agilidad</span>
-                            </div>
+                             <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
+                                <div className="flex justify-between items-center">
+                                    <span className="font-semibold">{debuffDisplayValue.label}</span>
+                                    <span className="font-mono font-bold">{debuffDisplayValue.value} Agilidad</span>
+                                </div>
+                                <div className="flex justify-between items-center text-muted-foreground">
+                                    <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> Duración</span>
+                                    <span className="font-mono font-bold">{debuffDisplayValue.duration} turnos</span>
+                                </div>
+                             </div>
                          )}
                     </div>
                 ): null}
@@ -293,7 +300,7 @@ const SkillCardComponent = ({
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
                 ) : (
                     <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
-                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${cost} PJ)` : ''}`}
                     </Button>
                 )}
             </CardFooter>
