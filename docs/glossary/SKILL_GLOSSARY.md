@@ -137,6 +137,21 @@ Arquitecto, este es el índice de todo poder conocido en el Codeverso. Cada habi
 
 ### I
 
+- **Ignis()**
+  - **Clase:** Mago
+  - **Tipo:** Daño Mágico
+  - **Efecto:** Un hechizo de fuego fundamental. Lanza una esfera ígnea que inflige daño y tiene probabilidad de aplicar Quemadura. Evoluciona con la práctica.
+
+- **Ignis.Pro**
+  - **Clase:** Mago
+  - **Tipo:** Daño Mágico
+  - **Efecto:** Una versión más potente de Ignis(). El fuego arde con más intensidad. Evoluciona de Ignis().
+
+- **Ignis.Max**
+  - **Clase:** Mago
+  - **Tipo:** Daño Mágico
+  - **Efecto:** La manifestación definitiva de Ignis(). Un sol en miniatura. Evoluciona de Ignis.Pro.
+
 - **Instinto de Cazador**
   - **Clase:** Guardabosques
   - **Tipo:** Pasiva
@@ -194,21 +209,6 @@ Arquitecto, este es el índice de todo poder conocido en el Codeverso. Cada habi
   - **Clase:** Guerrero
   - **Tipo:** Pasiva
   - **Efecto:** Aumenta permanentemente la Defensa Física base.
-
-- **Piro**
-  - **Clase:** Mago
-  - **Tipo:** Daño Mágico
-  - **Efecto:** Un hechizo de fuego fundamental que inflige daño y puede causar Quemadura. Evoluciona con la práctica.
-
-- **Piro+**
-  - **Clase:** Mago
-  - **Tipo:** Daño Mágico
-  - **Efecto:** Una versión más potente de Piro. Evoluciona de Piro.
-
-- **Piro++**
-  - **Clase:** Mago
-  - **Tipo:** Daño Mágico
-  - **Efecto:** La manifestación definitiva de Piro. Un sol en miniatura. Evoluciona de Piro+.
 
 - **Potencial Desatado**
   - **Clase:** Novato

@@ -2,6 +2,6 @@
  * @fileOverview Exporta todos los hechizos de fuego de nivel plus plus.
  */
 
-import { PIRO_PLUS_PLUS } from './pyro_plus_plus';
+import { IGNIS_MAX } from './pyro_plus_plus';
 
-export const ALL_FIRE_PLUS_PLUS_SPELLS = [PIRO_PLUS_PLUS];
+export const ALL_FIRE_PLUS_PLUS_SPELLS = [IGNIS_MAX];

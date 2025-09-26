@@ -22,5 +22,5 @@ export const ALL_MAGE_SKILLS: Habilidad[] = [
 
 // Aquí definiremos las elecciones que el jugador tiene en cada nivel de Job.
 export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {
-    1: [ALL_FIRE_BASE_SPELLS[0], ALL_FIRE_PASSIVES[0]], // Elección entre Piro y Esencia de Fuego
+    1: [ALL_FIRE_BASE_SPELLS[0], ALL_FIRE_PASSIVES[0]], // Elección entre Ignis() y Esencia de Fuego
 };

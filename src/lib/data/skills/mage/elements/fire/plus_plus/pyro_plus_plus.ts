@@ -1,14 +1,14 @@
 /**
- * @fileoverview Grimorio de Piro++ (Plus Plus).
+ * @fileoverview Grimorio de Ignis.Max (Plus Plus).
  * Contiene la definición de la evolución final del hechizo de fuego.
  */
 
 import type { Habilidad } from '@/lib/types';
 
-export const PIRO_PLUS_PLUS: Habilidad = {
+export const IGNIS_MAX: Habilidad = {
     id: 'skill-mage-fire-3',
-    nombre: 'Piro++',
-    descripcion: 'La manifestación definitiva del hechizo Piro. Un sol en miniatura que incinera a tus enemigos.',
+    nombre: 'Ignis.Max',
+    descripcion: 'La manifestación definitiva del hechizo Ignis(). Un sol en miniatura que incinera a tus enemigos.',
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'Mago',

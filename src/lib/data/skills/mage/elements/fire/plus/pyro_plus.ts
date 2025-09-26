@@ -1,14 +1,14 @@
 /**
- * @fileoverview Grimorio de Piro+ (Plus).
+ * @fileoverview Grimorio de Ignis.Pro (Plus).
  * Contiene la definición de la primera evolución del hechizo de fuego.
  */
 
 import type { Habilidad } from '@/lib/types';
 
-export const PIRO_PLUS: Habilidad = {
+export const IGNIS_PRO: Habilidad = {
     id: 'skill-mage-fire-2',
-    nombre: 'Piro+',
-    descripcion: 'Una versión más potente de Piro. El fuego arde con más intensidad. Puede evolucionar a Piro++.',
+    nombre: 'Ignis.Pro',
+    descripcion: 'Una versión más potente de Ignis(). El fuego arde con más intensidad. Puede evolucionar a Ignis.Max.',
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'Mago',
