@@ -4,35 +4,62 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 
 ---
 
-### **Fase III: Pruebas Pre-Lanzamiento (El Crisol de la Forja)**
-- [x] **8. Banco de Pruebas de Clases y Builds:**
-    - [x] Crear una página de simulación dedicada al cambio de clase.
-    - [x] Implementar la funcionalidad para guardar y cargar builds de atributos.
-- [ ] **9. Forja y Academia de Habilidades:**
-    - [ ] **[NUEVO]** Separar "Armería de Habilidades" (gestión de equipo) de "Academia de Habilidades" (aprendizaje y mejora).
-    - [ ] **[NUEVO]** Forjar el "Grimorio del Alma": crear la UI para visualizar el árbol de habilidades y el sistema de mejora con Puntos de Job (PJ).
-    - [ ] **[NUEVO]** Implementar el "Glosario de Escalado" (iconos de atributos que potencian la habilidad).
-    - [ ] **[NUEVO]** Implementar la "Sinergia de Habilidades" (etiquetas de combo, ej. `Aplica Quemadura`).
-    - [ ] **[NUEVO]** Asegurar que las bonificaciones de habilidades pasivas se sumen al total de atributos `(+X)`.
-- [ ] **10. Arena de Combate Avanzada:**
-    - [ ] Crear un banco de pruebas de batalla contra el jefe final del Prólogo (`El Compilador Corrupto`).
-    - [ ] Implementar el uso de habilidades en combate (tanto del jugador como del enemigo).
-    - [ ] Equipar al Maniquí de pruebas con el nuevo equipo (Físico y Mágico) para probar diferentes escenarios.
+## **FASE I: EL CRISOL DE LA FORJA (Finalización del Entorno de Simulación)**
 
-### **Fase IV: La Aventura y la Progresión (Juego Base)**
-- [ ] **11. El Mundo Interactivo:** Crear los sistemas para NPCs, diálogos con opciones y tiendas en el mundo real.
-- [ ] **12. Sistema de Gremio (Más Adelante):**
-    - [ ] Implementar la contratación de hasta 2 mercenarios NPC controlados por IA.
-    - [ ] Forjar el "Árbol de Habilidades de Gremio" (talentos utilitarios universales).
-- [ ] **13. La Arena de Ecos (PvP Asíncrono):** Construir la arena para combates contra "sombras" de otros jugadores.
-- [ ] **14. El Bestiario del Cronista:** Crear una sección en el Hub para visualizar los monstruos descubiertos.
+*Objetivo: Completar y perfeccionar todas las herramientas del `TrainingDashboard` para tener un banco de pruebas absoluto antes de pasar al mundo real.*
 
-### **Fase V: El Futuro del Codeverso (Expansión / DLC)**
-- [ ] **15. El Alma del Equipo (Afinidad):** Crear un sistema de niveles para el equipo, desbloqueando stats y lore.
-- [ ] **16. La Forja de Runas (Alquimia):** Diseñar el sistema para crear y engarzar runas en el equipo.
-- [ ] **17. Sistema de Reputación por Facciones:** Crear facciones con misiones y recompensas exclusivas.
-- [ ] **18. El Mundo Vivo:** Implementar ciclos de día/noche y clima dinámico que afecten el gameplay.
-- [ ] **19. Sistema de Némesis:** Crear un sistema de rivales persistentes que evolucionan.
-- [ ] **20. Contratos de Caza de Élites:** Diseñar misiones para cazar jefes opcionales y súper poderosos.
-- [ ] **21. El Abismo del Algoritmo:** Diseñar el concepto para una mazmorra infinita generada proceduralmente.
-- [ ] **22. Mascotas de Código:** Diseñar el sistema de compañeros coleccionables basados en conceptos de programación.
+- [ ] **1. Perfeccionar el Arsenal Táctico:**
+    - [ ] Implementar la selección y equipamiento de habilidades activas desde el banco de pruebas para la simulación de combate.
+- [ ] **2. Forjar la Lógica de Batalla Completa (Simulación):**
+    - [ ] Implementar la IA básica del enemigo para que use sus habilidades.
+    - [ ] Activar la lógica de estados alterados (veneno, parálisis, etc.).
+    - [ ] Implementar el sistema de turnos basado en agilidad.
+- [ ] **3. El Alma del Equipo (Afinidad y Mejora):**
+    - [ ] Crear un sistema de niveles para el equipo, desbloqueando estadísticas y lore a medida que se usa.
+    - [ ] Diseñar el sistema de mejora de equipo en la herrería.
+- [ ] **4. La Forja de Runas (Alquimia y Crafteo):**
+    - [ ] Diseñar el sistema para crear y engarzar runas en el equipo.
+    - [ ] Crear recetas de crafteo para consumibles y equipo.
+
+---
+
+## **FASE II: EL MUNDO REAL (Implementación del Juego Base)**
+
+*Objetivo: Migrar las mecánicas probadas del entorno de simulación al juego persistente, conectando todo a la base de datos (Firestore).*
+
+- [ ] **5. El Mundo Interactivo:**
+    - [ ] Crear los sistemas para NPCs, diálogos con opciones y tiendas en el mundo real.
+    - [ ] Implementar el mapa del mundo y el sistema de viaje entre zonas.
+- [ ] **6. El Bestiario del Cronista:**
+    - [ ] Crear una sección en el Hub para visualizar los monstruos descubiertos, con sus estadísticas y lore.
+- [ ] **7. El Gremio de Aventureros:**
+    - [ ] Implementar el sistema de misiones, rangos de gremio y reputación por facciones.
+
+---
+
+## **FASE III: EL JUEGO AVANZADO Y LA REJUGABILIDAD**
+
+*Objetivo: Añadir sistemas que proporcionen profundidad y contenido a largo plazo para los jugadores.*
+
+- [ ] **8. La Arena de Ecos (PvP Asíncrono):**
+    - [ ] Construir la arena para combates contra "sombras" de otros jugadores.
+- [ ] **9. El Sistema de Némesis:**
+    - [ ] Crear un sistema de rivales persistentes que recuerdan encuentros pasados y evolucionan.
+- [ ] **10. Contratos de Caza de Élites:**
+    - [ ] Diseñar misiones especiales para cazar jefes opcionales y súper poderosos con mecánicas únicas.
+
+---
+
+## **FASE IV: EL FUTURO DEL CODEVERSO (Expansiones y Contenido Descargable)**
+
+*Objetivo: Planificar las grandes expansiones que añadirán nuevas dimensiones al juego.*
+
+- [ ] **11. El Abismo del Algoritmo:**
+    - [ ] Diseñar una mazmorra infinita generada proceduralmente con desafíos y recompensas crecientes.
+- [ ] **12. Mascotas de Código:**
+    - [ ] Diseñar el sistema de compañeros coleccionables basados en conceptos de programación, con habilidades y bonificaciones pasivas.
+- [ ] **13. El Mundo Vivo:**
+    - [ ] Implementar ciclos de día/noche y clima dinámico que afecten el gameplay (ej. ciertos monstruos solo aparecen de noche o con lluvia).
+- [ ] **14. Contratación de Mercenarios:**
+    - [ ] Implementar la capacidad de contratar hasta 2 mercenarios NPC controlados por IA para que te ayuden en tu aventura.
+    - [ ] Forjar el "Árbol de Habilidades de Gremio" (talentos utilitarios universales que afectan a tu grupo).
