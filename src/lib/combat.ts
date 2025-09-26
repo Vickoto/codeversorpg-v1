@@ -28,6 +28,8 @@ export const calculateSkillDamage = (
 
     // Obtener el daño base del nivel de maestría actual
     if (habilidad.maestria.efectosPorNivel.valor && habilidad.maestria.efectosPorNivel.valor.length >= maestriaLevel) {
+        // --- CORRECCIÓN CRÍTICA ---
+        // La lógica anterior estaba hardcodeada a [0]. Ahora usa el nivel de maestría.
         const damageValue = habilidad.maestria.efectosPorNivel.valor[maestriaLevel - 1];
         if (typeof damageValue === 'number') {
             baseDamage = damageValue;

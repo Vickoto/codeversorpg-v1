@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Academia de Habilidades (v33.0 - El Camino Unificado).
- * Los botones de mejora para pasivas ahora funcionan correctamente, invocando la lógica de Puntos de Job.
+ * @fileOverview La Academia de Habilidades (v34.0 - La Carretera del Coste).
+ * Se corrige la lógica para mostrar el coste de maná/energía correcto según el nivel de maestría.
  */
 'use client';
 
@@ -111,8 +111,9 @@ const SkillCardComponent = ({
     }, [learned, maestriaLevel, maxMasteryLevel, skill.maestria.costeMejora]);
 
     const displayCost = useMemo(() => {
-        let manaCost = skill.maestria.efectosPorNivel.costeMana?.[maestriaLevel -1] || skill.costeMana;
-        let energyCost = skill.maestria.efectosPorNivel.costeEnergia?.[maestriaLevel -1] || skill.costeEnergia;
+        const levelIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
+        let manaCost = skill.maestria.efectosPorNivel.costeMana?.[levelIndex] || skill.costeMana;
+        let energyCost = skill.maestria.efectosPorNivel.costeEnergia?.[levelIndex] || skill.costeEnergia;
 
         if (manaCost) return `${manaCost} Maná`;
         if (energyCost) return `${energyCost} Energía`;
