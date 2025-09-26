@@ -50,6 +50,7 @@ export type Habilidad = {
         costeEnergia?: number[];
         costeMana?: number[];
         valor?: (string | number)[];
+        valorEfectoSecundario?: (string | number)[]; // NUEVO: Para escalar efectos como debuffs
       };
     };
 };

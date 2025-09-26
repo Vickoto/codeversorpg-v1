@@ -1,6 +1,7 @@
 /**
  * @fileoverview Grimorio de Glacies.Max (Plus Plus).
  * Contiene la definición de la evolución final del hechizo de hielo.
+ * Ahora con debuff porcentual escalable.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -14,13 +15,14 @@ export const GLACIES_MAX: Habilidad = {
     clase: 'Mago',
     nivelRequerido: 1,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.4 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'congelacionProfunda', probabilidad: 1.0, duracion: 3 }],
+    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'congelacionProfunda', probabilidad: 1.0, duracion: 3, valorFijo: '-45%' }],
     evolucionDe: 'skill-mage-ice-2',
     maestria: {
         costeMejora: [],
         efectosPorNivel: { 
             valor: [140, 160, 185, 210, 240],
             costeMana: [45, 52, 60, 68, 78],
+            valorEfectoSecundario: ['-45%', '-48%', '-52%', '-56%', '-60%'],
         },
     },
 };
