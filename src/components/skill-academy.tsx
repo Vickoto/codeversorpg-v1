@@ -1,7 +1,6 @@
 /**
- * @fileOverview La Academia de Habilidades (v31.0 - El Alma Pasiva Restaurada).
- * Se ha corregido la lógica de mejora de las habilidades pasivas, que ahora vuelven a
- * utilizar Puntos de Job correctamente.
+ * @fileOverview La Academia de Habilidades (v32.0 - El Reflejo de la Esencia).
+ * La tarjeta de Esencia de Fuego ahora muestra el poder del DoT que potencia.
  */
 'use client';
 
@@ -61,6 +60,14 @@ const SkillCardComponent = ({
     const passiveEffect = useMemo(() => {
         if (skill.tipo !== 'Pasiva') return null;
         
+        // --- LÓGICA ESPECIAL PARA ESENCIA DE FUEGO ---
+        if (skill.id === 'skill-mage-fire-passive-1') {
+            return {
+                label: 'Daño por Quemadura',
+                value: personaje.statsDerivadas.dañoQuemaduraPorTurno
+            };
+        }
+
         const masterIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
         let effectValue: string | number | undefined;
 
@@ -78,12 +85,8 @@ const SkillCardComponent = ({
             label = `Bono ${attr.charAt(0).toUpperCase() + attr.slice(1)}`;
         }
         
-        if (skill.nombre.includes('(Esencia)')) {
-            label = "Daño por Turno";
-        }
-        
         return { label, value: `${typeof effectValue === 'number' && effectValue > 0 && !String(effectValue).includes('%') ? '+' : ''}${effectValue}` };
-    }, [skill, maestriaLevel]);
+    }, [skill, maestriaLevel, personaje.statsDerivadas.dañoQuemaduraPorTurno]);
     
     const learnCost = useMemo(() => {
         const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
