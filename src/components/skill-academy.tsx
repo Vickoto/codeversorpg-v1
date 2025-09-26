@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v28.0 - El Yunque del Arquitecto).
- * Ahora incluye botones de prueba para modificar directamente el nivel de
- * maestría de las habilidades activas, permitiendo verificar la lógica de coste ascendente.
+ * @fileOverview La Academia de Habilidades (v29.0 - El Linaje del Poder).
+ * El componente ahora sigue la cadena de evolución de las habilidades, mostrando
+ * siempre la forma más avanzada que el jugador ha aprendido.
  */
 'use client';
 
@@ -317,6 +317,25 @@ export function SkillAcademy({
         choices: getSkillChoicesForLevelBlock(classChoices, block.start, block.end)
     }));
 
+    // Función para obtener la forma más evolucionada de una habilidad que el personaje conoce.
+    const getMostEvolvedSkill = (baseSkillId: string): string => {
+        let currentId = baseSkillId;
+        while (true) {
+            const skillDef = ALL_SKILLS_MAP[currentId];
+            if (!skillDef || !skillDef.evoluciones) {
+                break; // No hay más evoluciones
+            }
+            const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
+            const hasLearnedNext = personaje.habilidadesAprendidas.some(h => h.habilidadId === nextSkillId);
+            if (hasLearnedNext) {
+                currentId = nextSkillId;
+            } else {
+                break;
+            }
+        }
+        return currentId;
+    };
+
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
             <CardHeader>
@@ -342,14 +361,10 @@ export function SkillAcademy({
                                     {choices.map(({ level, skills }) => {
                                         const isUltimateTier = skills.some(s => s.tipo === 'Ultimate');
                                         
-                                        // Filtrar para no mostrar habilidades base que ya han evolucionado
-                                        const visibleSkills = skills.filter(skill => {
-                                            const isEvolved = personaje.habilidadesAprendidas.some(learned => {
-                                                const learnedSkillDef = ALL_SKILLS_MAP[learned.habilidadId];
-                                                return learnedSkillDef?.evolucionDe === skill.id;
-                                            });
-                                            return !isEvolved;
-                                        });
+                                        const visibleSkills = skills.map(baseSkill => {
+                                            const mostEvolvedId = getMostEvolvedSkill(baseSkill.id);
+                                            return ALL_SKILLS_MAP[mostEvolvedId];
+                                        }).filter(Boolean); // Filtrar nulos si alguna ID no se encuentra
 
                                         if (visibleSkills.length === 0) return null;
 
