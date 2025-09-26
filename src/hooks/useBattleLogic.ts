@@ -1,7 +1,8 @@
 /**
  * @fileOverview Papiro de Guerra (Simulación).
  * Este hook encapsula toda la lógica para una sesión de combate.
- * AHORA invoca la lógica de evolución desde el hook de habilidades.
+ * AHORA invoca la lógica de evolución desde el hook de habilidades
+ * e implementa la "Experiencia Residual en Cascada".
  */
 
 'use client';
@@ -61,47 +62,61 @@ export function useBattleLogic(
             const skillsToUpdate = [...new Set([...usedSkills, ...(rewards.masteryXpGains?.map(g => g.skillId) || [])])];
             
             skillsToUpdate.forEach(skillId => {
-                const learnedSkill = newState.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
                 const skillDef = ALL_SKILLS_MAP[skillId];
-                if (!learnedSkill || !skillDef || skillDef.tipo === 'Pasiva') return;
+                if (!skillDef || skillDef.tipo === 'Pasiva') return;
 
-                const masteryGain = rewards.masteryXpGains?.find((g: { skillId: string; }) => g.skillId === skillId)?.xp || 0;
-                
                 const xpFromUse = usedSkills.includes(skillId) ? 10 : 0;
-                const totalXpGained = xpFromUse + masteryGain;
+                const masteryGain = rewards.masteryXpGains?.find((g: { skillId: string; }) => g.skillId === skillId)?.xp || 0;
+                let totalXpGained = xpFromUse + masteryGain;
 
                 if (totalXpGained === 0) return;
                 
-                const oldLevel = learnedSkill.nivelMaestria;
-                const oldXp = learnedSkill.xpMaestria;
-                const xpToNext = learnedSkill.xpProximoNivelMaestria;
-                
-                learnedSkill.xpMaestria += totalXpGained;
-                let newLevel = oldLevel;
+                // Lógica de Experiencia Residual en Cascada
+                const processXpCascade = (currentSkillId: string, xp: number) => {
+                    const currentSkillDef = ALL_SKILLS_MAP[currentSkillId];
+                    if (!currentSkillDef) return;
 
-                while (learnedSkill.xpMaestria >= learnedSkill.xpProximoNivelMaestria) {
-                    newLevel += 1;
-                    learnedSkill.xpMaestria -= learnedSkill.xpProximoNivelMaestria;
-                    const xpNextLevelMapping: Record<number, number> = { 2: 150, 3: 250, 4: 400 };
-                    learnedSkill.xpProximoNivelMaestria = xpNextLevelMapping[newLevel] || learnedSkill.xpProximoNivelMaestria;
-                }
-                learnedSkill.nivelMaestria = newLevel;
+                    const learnedSkill = newState.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === currentSkillId);
+                    if (!learnedSkill) return;
+                    
+                    const oldLevel = learnedSkill.nivelMaestria;
+                    const oldXp = learnedSkill.xpMaestria;
+                    
+                    learnedSkill.xpMaestria += xp;
+                    let newLevel = oldLevel;
 
-                const evolutionResult = checkForEvolution(skillDef, learnedSkill, newState);
-                
-                masteryUpdates.push({
-                    skillName: skillDef.nombre,
-                    oldLevel,
-                    newLevel: evolutionResult.evolved ? evolutionResult.newSkillLevel : learnedSkill.nivelMaestria,
-                    oldXp,
-                    newXp: evolutionResult.evolved ? 0 : learnedSkill.xpMaestria,
-                    xpToNextLevel: evolutionResult.evolved ? 100 : learnedSkill.xpProximoNivelMaestria,
-                    evolution: evolutionResult.evolution,
-                });
-                
-                if (evolutionResult.evolved) {
+                    while (learnedSkill.xpMaestria >= learnedSkill.xpProximoNivelMaestria) {
+                        newLevel += 1;
+                        learnedSkill.xpMaestria -= learnedSkill.xpProximoNivelMaestria;
+                        const xpNextLevelMapping: Record<number, number> = { 2: 150, 3: 250, 4: 400 };
+                        learnedSkill.xpProximoNivelMaestria = xpNextLevelMapping[newLevel] || learnedSkill.xpProximoNivelMaestria;
+                    }
+                    learnedSkill.nivelMaestria = newLevel;
+
+                    const evolutionResult = checkForEvolution(currentSkillDef, learnedSkill, newState);
                     newState = evolutionResult.newState;
-                }
+                    
+                    masteryUpdates.push({
+                        skillName: currentSkillDef.nombre,
+                        oldLevel,
+                        newLevel: evolutionResult.evolved ? evolutionResult.newSkillLevel : learnedSkill.nivelMaestria,
+                        oldXp,
+                        newXp: evolutionResult.evolved ? 0 : learnedSkill.xpMaestria,
+                        xpToNextLevel: evolutionResult.evolved ? 100 : learnedSkill.xpProximoNivelMaestria,
+                        evolution: evolutionResult.evolution,
+                    });
+
+                    // Si hay una evolución y se usó una habilidad base, pasar XP residual
+                    if (currentSkillDef.evoluciones) {
+                        const nextSkillId = currentSkillDef.evoluciones.siguienteHabilidadId;
+                        const nextSkillLearned = newState.habilidadesAprendidas.some((h: HabilidadAprendida) => h.habilidadId === nextSkillId);
+                        if (nextSkillLearned) {
+                            processXpCascade(nextSkillId, Math.floor(xp / 2));
+                        }
+                    }
+                };
+
+                processXpCascade(skillId, totalXpGained);
             });
             
             // --- PROCESO DE RECOMPENSAS ---

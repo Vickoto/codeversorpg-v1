@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * AHORA incluye la lógica de evolución de habilidades.
+ * AHORA incluye la lógica de evolución de habilidades que DESBLOQUEA en lugar de REEMPLAZAR.
  */
 'use client';
 
@@ -24,28 +24,21 @@ export function useSkillLogic(
         if (skillDef.evoluciones && learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
             const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
             const nextSkillDef = ALL_SKILLS_MAP[nextSkillId];
-            if (nextSkillDef) {
+            
+            const alreadyHasEvolution = currentState.habilidadesAprendidas.some(h => h.habilidadId === nextSkillId);
+
+            if (nextSkillDef && !alreadyHasEvolution) {
                 newState = JSON.parse(JSON.stringify(newState)); // Deep copy
-                newState.habilidadesAprendidas = newState.habilidadesAprendidas.filter(
-                    (h: HabilidadAprendida) => h.habilidadId !== skillDef.id
-                );
                 newState.habilidadesAprendidas.push({
                     habilidadId: nextSkillId,
                     nivelMaestria: 1,
                     xpMaestria: 0,
                     xpProximoNivelMaestria: 100,
                 });
-                const equippedIndex = newState.habilidadesEquipadas.findIndex(
-                    (h: HabilidadAprendida | null) => h?.habilidadId === skillDef.id
-                );
-                if (equippedIndex !== -1) {
-                    newState.habilidadesEquipadas[equippedIndex] = { ...newState.habilidadesEquipadas[equippedIndex], habilidadId: nextSkillId, nivelMaestria: 1 };
-                }
                 
                 evolution = nextSkillDef.nombre;
                 evolved = true;
-                newSkillLevel = 1;
-                notify({ title: "¡Evolución de Habilidad!", description: `${skillDef.nombre} ha evolucionado a ${nextSkillDef.nombre}.` });
+                notify({ title: "¡Evolución Desbloqueada!", description: `${skillDef.nombre} ha abierto el camino a ${nextSkillDef.nombre}.` });
             }
         }
         return { evolved, evolution, newState, newSkillLevel };
@@ -60,18 +53,19 @@ export function useSkillLogic(
 
             if (!learnedSkill || !skillDef) return p_copy;
             
-            const maxLevel = skillDef.maestria.efectosPorNivel.valor?.length || 1;
+            const maxLevel = skillDef.evoluciones?.nivelMaestriaRequerido || (skillDef.maestria.efectosPorNivel.valor?.length || 1);
+            
             if (learnedSkill.nivelMaestria < maxLevel) {
                 learnedSkill.nivelMaestria++;
                 notify({ title: "Maestría Aumentada (Prueba)", description: `${skillDef.nombre} ahora es Nivel ${learnedSkill.nivelMaestria}` });
 
-                // Comprobar evolución aquí también
+                // Comprobar evolución
                 const { evolved, newState } = checkForEvolution(skillDef, learnedSkill, p_copy);
                 if (evolved) {
                     return newState;
                 }
             } else {
-                 notify({ variant: 'destructive', title: 'Nivel Máximo', description: 'Ya has alcanzado el máximo nivel de maestría para esta habilidad.' });
+                 notify({ variant: 'destructive', title: 'Nivel Máximo', description: 'Ya has alcanzado el máximo nivel de maestría para esta forma.' });
             }
 
             return p_copy;
@@ -223,40 +217,37 @@ export function useSkillLogic(
     const handleForgetSkill = useCallback((skillId: string, choiceLevel: string | number) => {
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
-            const skillToForget = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
-            if (!skillToForget) return p_copy;
-
             const skillDef = ALL_SKILLS_MAP[skillId];
             if (!skillDef) return p_copy;
-            
-            const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-            const tierSkills = classChoices[choiceLevel as number] || [];
-            const learnedInTier = tierSkills.filter(skill => p_copy.habilidadesAprendidas.some(h => h.habilidadId === skill.id));
-            const wasSecondChoice = learnedInTier.length > 1;
 
+            // Lógica de Olvido en Cascada
+            const skillsToForget = new Set<string>();
+            let currentId: string | undefined = skillId;
+            while(currentId) {
+                skillsToForget.add(currentId);
+                const currentDef = ALL_SKILLS_MAP[currentId];
+                currentId = currentDef?.evoluciones?.siguienteHabilidadId;
+            }
+            
             let totalRefund = 0;
-             if (wasSecondChoice) {
-                const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
-                if(skillDef.tipo === 'Ultimate' || skillDef.esUltimate) {
-                    if ((levelNum === 5 && p_copy.clase === 'Novato')) { totalRefund += 5; }
-                    else if (levelNum === 10) { totalRefund += 10; }
-                    else if (levelNum === 20) { totalRefund += 20; }
-                    else { totalRefund += 1; }
-                } else {
-                     totalRefund += 1;
-                }
-            }
-            
-            for(let i=0; i < skillToForget.nivelMaestria - 1; i++) {
-                totalRefund += skillDef.maestria.costeMejora[i] || 0;
-            }
 
-            p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
-            p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((h: HabilidadAprendida | null) => h?.habilidadId === skillId ? null : h);
-            p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
+            p_copy.habilidadesAprendidas.forEach((learned: HabilidadAprendida) => {
+                if (skillsToForget.has(learned.habilidadId)) {
+                    const def = ALL_SKILLS_MAP[learned.habilidadId];
+                    if (def && learned.nivelMaestria > 1) {
+                        for(let i=0; i < learned.nivelMaestria - 1; i++) {
+                            totalRefund += def.maestria.costeMejora[i] || 0;
+                        }
+                    }
+                }
+            });
+
+            p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => !skillsToForget.has(h.habilidadId));
+            p_copy.habilidadesEquipadas = p_copy.habilidadesEquipadas.map((h: HabilidadAprendida | null) => h && skillsToForget.has(h.habilidadId) ? null : h);
+            p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter((h: HabilidadAprendida) => !skillsToForget.has(h.habilidadId));
             p_copy.job.puntosJob += totalRefund;
             
-            notify({ title: "Habilidad Olvidada", description: `Has olvidado ${skillDef?.nombre} y recuperado ${totalRefund} PJ.` });
+            notify({ title: "Habilidad Olvidada", description: `Has olvidado el linaje de ${skillDef.nombre} y recuperado ${totalRefund} PJ.` });
             return p_copy;
         });
     }, [notify, updatePersonajeState]);
