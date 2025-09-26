@@ -75,7 +75,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
     
-    // *** LA LEY DEL MOTOR MAESTRO ***
+    // *** LA LEY DEL PODER ACUMULADO ***
     const activeSkillsMap = skillsMap || ALL_SKILLS_MAP;
     if (newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
         newPersonaje.habilidadesPasivasEquipadas.forEach((passive: HabilidadAprendida) => {
@@ -91,14 +91,20 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             const skillValueNum = typeof skillValueRaw === 'string' ? parseFloat(skillValueRaw.replace('%','')) : skillValueRaw as number;
             if (isNaN(skillValueNum)) return;
             
+            // --- APLICACIÓN DIRECTA DE BONOS ---
             if (skillDef.id === 'skill-mage-ice-barrier') {
                 newStatsDerivadas.escudo += skillValueNum;
             } else if (skillDef.id === 'skill-mage-glacial-fortress') {
                 newStatsDerivadas.bonoEscudoPorcentual += skillValueNum;
+            } else if (skillDef.id === 'skill-mage-ice-passive-1') { // Conocimiento Arcano
+                 newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
+            } else if (skillDef.id === 'skill-mage-fire-passive-1') { // Esencia de Fuego
+                 // Este es un bono al daño base del DoT, no un porcentaje.
+            } else if (skillDef.id === 'skill-priest-divine-will') {
+                newStatsDerivadas.bonoCuracionPorcentual += skillValueNum;
+            } else if (skillDef.id === 'skill-mage-arcanist-mind') {
+                newStatsDerivadas.aumentoManaPorcentual += skillValueNum;
             }
-            else if (skillDef.nombre.includes('Conocimiento Arcano')) newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
-            else if (skillDef.nombre.includes('Voluntad Divina')) newStatsDerivadas.bonoCuracionPorcentual += skillValueNum;
-            else if (skillDef.nombre.includes('Mente Arcanista')) newStatsDerivadas.aumentoManaPorcentual += skillValueNum;
             
             if(skillDef.escalaCon) {
                 skillDef.escalaCon.forEach(escala => {
