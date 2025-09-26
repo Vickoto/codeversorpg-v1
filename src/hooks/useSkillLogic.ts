@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * AHORA incluye la lógica para equipar ultimates en sus slots dedicados.
+ * AHORA implementa la ley de que las pasivas se equipan automáticamente al aprenderse.
  */
 'use client';
 
@@ -122,6 +122,11 @@ export function useSkillLogic(
             };
             
             p_copy.habilidadesAprendidas.push(newLearnedSkill);
+
+            // *** LEY DE EQUIPAMIENTO PASIVO AUTOMÁTICO ***
+            if (skillDef.tipo === 'Pasiva' && !p_copy.habilidadesPasivasEquipadas.some((h: HabilidadAprendida) => h.habilidadId === skill.id)) {
+                p_copy.habilidadesPasivasEquipadas.push(newLearnedSkill);
+            }
             
             const notificationDescription = cost > 0
                 ? `Has aprendido: ${skill.nombre} (Coste: ${cost} PJ)`
@@ -224,6 +229,9 @@ export function useSkillLogic(
 
             p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => !skillsToForget.has(h.habilidadId));
             
+            // *** PURGA DE PASIVAS ***
+            p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter((h: HabilidadAprendida) => !skillsToForget.has(h.habilidadId));
+
             if (p_copy.ultimateActivaEquipada && skillsToForget.has(p_copy.ultimateActivaEquipada.habilidadId)) {
                 p_copy.ultimateActivaEquipada = null;
             }

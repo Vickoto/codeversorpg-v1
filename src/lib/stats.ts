@@ -1,8 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * ADVERTENCIA: Este archivo ahora es agnóstico a la fuente de datos.
- * AHORA: Corregido el bug de la suma exponencial de pasivas y se implementa la
- * Ley de la Esencia Manifiesta.
+ * AHORA el motor itera sobre las pasivas equipadas para calcular los bonos.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -77,28 +75,27 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
     
-    if (skillsMap && newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
+    // *** LA LEY DEL MOTOR MAESTRO ***
+    const activeSkillsMap = skillsMap || ALL_SKILLS_MAP;
+    if (newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
         newPersonaje.habilidadesPasivasEquipadas.forEach((passive: HabilidadAprendida) => {
-            const skillDef = skillsMap[passive.habilidadId];
+            const skillDef = activeSkillsMap[passive.habilidadId];
             if (!skillDef || skillDef.tipo !== 'Pasiva') return;
     
             const masterIndex = passive.nivelMaestria - 1;
             if (masterIndex < 0) return;
             
             const skillValueRaw = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
-            
-            if(skillValueRaw === undefined) return;
-            
-            const skillValueNum = typeof skillValueRaw === 'string' ? parseFloat(skillValueRaw.replace('%','')) : skillValueRaw as number;
+            if (skillValueRaw === undefined) return;
 
-            if (typeof skillValueNum !== 'number' || isNaN(skillValueNum)) return;
+            const skillValueNum = typeof skillValueRaw === 'string' ? parseFloat(skillValueRaw.replace('%','')) : skillValueRaw as number;
+            if (isNaN(skillValueNum)) return;
             
             if (skillDef.id === 'skill-mage-ice-barrier') {
                 newStatsDerivadas.escudo += skillValueNum;
             } else if (skillDef.id === 'skill-mage-glacial-fortress') {
                 newStatsDerivadas.bonoEscudoPorcentual += skillValueNum;
             }
-            else if (skillDef.nombre.includes('Afinidad Elemental')) newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
             else if (skillDef.nombre.includes('Conocimiento Arcano')) newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
             else if (skillDef.nombre.includes('Voluntad Divina')) newStatsDerivadas.bonoCuracionPorcentual += skillValueNum;
             else if (skillDef.nombre.includes('Mente Arcanista')) newStatsDerivadas.aumentoManaPorcentual += skillValueNum;
@@ -122,25 +119,20 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
     
-    // Aplicar bono de porcentaje al escudo
     if (newStatsDerivadas.bonoEscudoPorcentual > 0) {
         newStatsDerivadas.escudo *= (1 + newStatsDerivadas.bonoEscudoPorcentual / 100);
     }
     newStatsDerivadas.escudo = Math.floor(newStatsDerivadas.escudo);
 
-    // --- LEY DE CRECIMIENTO POR NIVEL ---
     const level = newPersonaje.nivel > 1 ? newPersonaje.nivel - 1 : 0;
     
-    // Ganancias de Recursos Base
     const levelBonusHp = level * 10;
     let levelBonusMana = 0;
     let levelBonusEnergia = 0;
     
-    // Ganancias de Estadísticas Defensivas (Calibración Salomónica)
-    let levelBonusDefensaFisica = Math.floor(level * 0.2); // Base mínima para todos
-    let levelBonusDefensaMagica = Math.floor(level * 0.2); // Base mínima para todos
+    let levelBonusDefensaFisica = Math.floor(level * 0.2);
+    let levelBonusDefensaMagica = Math.floor(level * 0.2);
 
-    // Ganancias de Estadísticas Ofensivas y de Utilidad (Calibración Asimétrica)
     let levelBonusPrecision = Math.floor(level * 0.05);
     let levelBonusEvasion = Math.floor(level * 0.05);
     let levelBonusProbCritico = Math.floor(level * 0.02);
@@ -151,17 +143,17 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
     if (magicClasses.includes(newPersonaje.clase)) {
         levelBonusMana = level * 5;
-        levelBonusDefensaFisica += Math.floor(level * 0.8); // Ganan más defensa física
-        levelBonusPrecision += Math.floor(level * 0.15); // Ayuda a su precisión base baja
+        levelBonusDefensaFisica += Math.floor(level * 0.8);
+        levelBonusPrecision += Math.floor(level * 0.15);
     } else if (physicalClasses.includes(newPersonaje.clase)) {
         levelBonusEnergia = level * 7;
-        levelBonusDefensaMagica += Math.floor(level * 0.8); // Ganan más defensa mágica
+        levelBonusDefensaMagica += Math.floor(level * 0.8);
         
         if(newPersonaje.clase === 'Guerrero') {
-            levelBonusEvasion += Math.floor(level * 0.15); // El guerrero necesita más ayuda en evasión
+            levelBonusEvasion += Math.floor(level * 0.15);
         }
         if (newPersonaje.clase === 'Asesino' || newPersonaje.clase === 'Guardabosques') {
-             levelBonusProbCritico += Math.floor(level * 0.05); // Un pequeño extra para clases de crítico
+             levelBonusProbCritico += Math.floor(level * 0.05);
         }
 
     } else if (newPersonaje.clase === 'Novato') {
@@ -172,8 +164,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         levelBonusProbCritico += Math.floor(level * 0.05);
     }
     
-    // --- CÁLCULO FINAL DE ESTADÍSTICAS DERIVADAS ---
-
     let baseHp = 80 + (totalAtributos.vitalidad * 10) + levelBonusHp;
     newStatsDerivadas.hpMax = Math.floor(baseHp * (1 + newStatsDerivadas.aumentoHpPorcentual / 100));
     
@@ -213,17 +203,15 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
     newStatsDerivadas.pasos = 1 + Math.floor(totalAtributos.agilidad / 15);
 
-    // --- CÁLCULO DE PODER DE DoTs y HoTs (CALIBRADO) ---
     const bonoMagicoPct = 1 + (newStatsDerivadas.bonoDañoMagicoPorcentual / 100);
     const bonoFisicoPct = 1 + (newStatsDerivadas.bonoDañoFisicoPorcentual / 100);
     const bonoCuracionPct = 1 + (newStatsDerivadas.bonoCuracionPorcentual / 100);
 
-    // --- LEY DE LA ESENCIA MANIFIESTA: QUEMADURA ---
     let bonoQuemadura = 0;
-    if (skillsMap) {
+    if (activeSkillsMap) {
         const esenciaFuego = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-mage-fire-passive-1');
         if (esenciaFuego) {
-            const skillDef = skillsMap['skill-mage-fire-passive-1'];
+            const skillDef = activeSkillsMap['skill-mage-fire-passive-1'];
             if (skillDef) {
                 const masterIndex = esenciaFuego.nivelMaestria - 1;
                 bonoQuemadura = skillDef.maestria.efectosPorNivel.valor?.[masterIndex] as number || 0;
@@ -242,11 +230,10 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.dañoPlagaDeLangostasPorTurno = Math.floor((18 + totalAtributos.inteligencia * 0.1) * bonoMagicoPct);
     newStatsDerivadas.drenadoTormentoPsiquicoPorTurno = Math.floor(10 + totalAtributos.inteligencia * 0.1);
     
-    // --- LÓGICA SOBERANA DEL FAMILIAR ARCANO ---
-    if (skillsMap) {
+    if (activeSkillsMap) {
         const familiarSkill = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-mage-arcane-familiar');
         if (familiarSkill) {
-            const familiarDef = skillsMap['skill-mage-arcane-familiar'];
+            const familiarDef = activeSkillsMap['skill-mage-arcane-familiar'];
             if (familiarDef) {
                 const masterIndex = familiarSkill.nivelMaestria - 1;
                 const familiarBaseDamage = familiarDef.maestria.efectosPorNivel.valor?.[masterIndex];
@@ -260,7 +247,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.restauracionEnergiaPorTurno = Math.floor(10 + totalAtributos.constitucion * 0.1);
     newStatsDerivadas.escudoDeLuzPorTurno = Math.floor(20 + totalAtributos.inteligencia * 0.5);
 
-    // --- RESISTENCIAS ---
     newStatsDerivadas.resistenciaVeneno = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
     newStatsDerivadas.resistenciaParalisis = Math.floor(totalAtributos.fuerza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
     newStatsDerivadas.resistenciaPetrificacion = Math.floor(totalAtributos.constitucion * 0.5);
@@ -274,5 +260,3 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes: totalAtributos };
 };
-
-    
