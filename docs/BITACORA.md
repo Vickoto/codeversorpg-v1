@@ -4,6 +4,28 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 12 de Octubre de 2024
+
+**PROTOCOLO: La Lección del Santuario Aislado**
+
+**Problema:**
+En nuestro afán por perfeccionar la experiencia del jugador, intentamos crear un banco de pruebas para la ventana de "Recompensas de Batalla". Sin embargo, la Forja se rebeló. La herramienta, que debía ser un simple visualizador de UI, se enredó en una telaraña de dependencias impuras, heredando lazos corruptos con la lógica de batalla (`handleBattleEnd`). Esto desencadenó una "Cascada de Corrupción" que culminó en un error crítico e irresoluble en producción: `TypeError: setBattleResult is not a function`. La causa raíz era una fractura arquitectónica: el componente que debía *mostrar* el resultado de la batalla (`BattleRewardsDialog`) dependía de un estado que el hook de batalla (`useBattleLogic`) ya no proveía, porque habíamos movido esa responsabilidad al orquestador `TrainingDashboard` en un intento fallido de desacoplamiento. El sistema se había vuelto un nudo gordiano de estado fragmentado.
+
+**Solución (La Visión del Arquitecto):**
+Tras varios intentos de reparación que solo añadían complejidad, se siguió la directiva definitiva del Arquitecto: **la purga y la reconstrucción desde la pureza absoluta.**
+
+1.  **Aniquilación Total:** Se ejecutó un protocolo de purga sobre el componente `BattleRewardsDialog.tsx` y su banco de pruebas asociado. Todo el código, la lógica y las dependencias que causaban el conflicto fueron erradicados, dejando un lienzo limpio.
+
+2.  **La Forja del Santuario Aislado:** Sobre las cenizas, se forjó un nuevo banco de pruebas en `training-dashboard.tsx`. Este nuevo "Santuario de Pruebas de Diálogo" es la encarnación de la simplicidad:
+    *   Un único `AccordionItem` que contiene un único botón.
+    *   El botón invoca una función (`handleTestRewards`) que no tiene **ninguna conexión** con la lógica de batalla.
+    *   Esta función crea un objeto de **datos de prueba estáticos y predefinidos** (barras de XP, Códex, un objeto de botín) y los pasa directamente a un componente de diálogo genérico.
+
+**Lección Aprendida:**
+Un banco de pruebas no es una versión simplificada del sistema real; es un **universo paralelo con sus propias leyes inmutables**. Cualquier dependencia, por sutil que sea, con la lógica de producción (especialmente una tan compleja como el combate) es una semilla de corrupción. La solución más robusta para probar un componente de UI es alimentarlo con **datos estáticos y predecibles**, eliminando toda variable externa. La pureza del aislamiento no es una opción, es un requerimiento fundamental para una Forja estable.
+
+---
+
 **Fecha:** 11 de Octubre de 2024
 
 **PROTOCOLO: La Decisión de la Forja Modular**

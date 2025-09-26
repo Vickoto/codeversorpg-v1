@@ -24,7 +24,7 @@ Compañero, este es nuestro mapa viviente. Nuestra única fuente de verdad. Aqu�
 *   **1.2. Forjar la Función de Ascensión (`handleBattleEnd`):** Al finalizar la batalla, otorgar `xpMaestria` y procesar ascensos y evoluciones. [COMPLETADO]
 
 ### **2. EL REFLEJO DEL PODER (Interfaz de Usuario) [COMPLETADO]**
-*   **2.1. Crear la Cámara de Recompensas:** Diseñar y forjar la ventana modal que muestre las ganancias de XP, Job XP, Maestría de Habilidad, Códex y Botín después de un combate, con barras de progreso animadas. [COMPLETADO]
+*   **2.1. Crear la Cámara de Recompensas:** Diseñar y forjar la ventana modal que muestre las ganancias de XP, Job XP, Maestría de Habilidad, Códex y Botín después de un combate, con barras de progreso animadas. [COMPLETADO - AHORA COMO BANCO DE PRUEBAS AISLADO]
 *   **2.2. Implementar Notificaciones de Ascenso:** Crear la fanfarria visual y sonora para los ascensos de nivel de personaje y maestría de habilidad. [COMPLETADO]
 
 ---
