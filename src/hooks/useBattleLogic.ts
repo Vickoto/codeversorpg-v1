@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Guerra (Simulación).
  * Este hook encapsula toda la lógica para una sesión de combate.
- * AHORA implementa la lógica de IA del enemigo, sus ataques y las recompensas de batalla.
+ * AHORA invoca la lógica de evolución desde el hook de habilidades.
  */
 
 'use client';
@@ -12,6 +12,7 @@ import { useNotification } from '@/hooks/useNotification';
 import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { calculateSkillDamage, getResourceGain } from '@/lib/combat';
 import { LOGROS } from '@/lib/data/logros/logros';
+import { useSkillLogic } from './useSkillLogic';
 
 export function useBattleLogic(
     personaje: Personaje | null, 
@@ -19,6 +20,7 @@ export function useBattleLogic(
     updatePersonajeState: (updater: (p: Personaje) => Personaje) => void
 ) {
     const { notify } = useNotification();
+    const { checkForEvolution } = useSkillLogic(updatePersonajeState);
     const [enemy, setEnemy] = useState<Enemy | null>(null);
     const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
     const [battleLayouts, setBattleLayouts] = useState<Record<string, any>>({});
@@ -85,34 +87,21 @@ export function useBattleLogic(
                 }
                 learnedSkill.nivelMaestria = newLevel;
 
-                const updateInfo: BattleResult['masteryUpdates'][0] = {
+                const evolutionResult = checkForEvolution(skillDef, learnedSkill, newState);
+                
+                masteryUpdates.push({
                     skillName: skillDef.nombre,
                     oldLevel,
-                    newLevel,
+                    newLevel: evolutionResult.evolved ? evolutionResult.newSkillLevel : learnedSkill.nivelMaestria,
                     oldXp,
-                    newXp: learnedSkill.xpMaestria,
-                    xpToNextLevel: learnedSkill.xpProximoNivelMaestria,
-                    evolution: null
-                };
-
-                if (skillDef.evoluciones && learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
-                    const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
-                    const nextSkillDef = ALL_SKILLS_MAP[nextSkillId];
-                    if (nextSkillDef) {
-                        newState.habilidadesAprendidas = newState.habilidadesAprendidas.filter((h: HabilidadAprendida) => h.habilidadId !== skillId);
-                        newState.habilidadesAprendidas.push({
-                            habilidadId: nextSkillId, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100,
-                        });
-                        const equippedIndex = newState.habilidadesEquipadas.findIndex((h: HabilidadAprendida | null) => h?.habilidadId === skillId);
-                        if (equippedIndex !== -1) {
-                            newState.habilidadesEquipadas[equippedIndex] = { ...newState.habilidadesEquipadas[equippedIndex], habilidadId: nextSkillId };
-                        }
-                        
-                        updateInfo.evolution = nextSkillDef.nombre;
-                        notify({ title: "¡Evolución de Habilidad!", description: `${skillDef.nombre} ha evolucionado a ${nextSkillDef.nombre}.` });
-                    }
+                    newXp: evolutionResult.evolved ? 0 : learnedSkill.xpMaestria,
+                    xpToNextLevel: evolutionResult.evolved ? 100 : learnedSkill.xpProximoNivelMaestria,
+                    evolution: evolutionResult.evolution,
+                });
+                
+                if (evolutionResult.evolved) {
+                    newState = evolutionResult.newState;
                 }
-                masteryUpdates.push(updateInfo);
             });
             
             // --- PROCESO DE RECOMPENSAS ---
@@ -146,9 +135,7 @@ export function useBattleLogic(
                 newState.xp -= newState.xpSiguienteNivel;
                 newState.xpSiguienteNivel = Math.floor(newState.xpSiguienteNivel * 1.5);
                 newState.puntosDisponibles += 1;
-            }
-             if (oldCharLevel < newState.nivel) {
-                notify({ title: "¡Has subido de nivel!", description: `Has alcanzado el Nivel ${newState.nivel}.` });
+                 notify({ title: "¡Has subido de nivel!", description: `Has alcanzado el Nivel ${newState.nivel}.` });
             }
 
             const oldJobLevel = newState.job.nivelJob;
@@ -156,9 +143,7 @@ export function useBattleLogic(
                 newState.job.nivelJob += 1;
                 newState.job.xpJob -= newState.job.xpSiguienteNivelJob;
                 newState.job.xpSiguienteNivelJob = Math.floor(newState.job.xpSiguienteNivelJob * 1.2);
-            }
-             if (oldJobLevel < newState.job.nivelJob) {
-                notify({ title: "¡Maestría de Job Aumentada!", description: `Tu Nivel de Job de ${newState.clase} ahora es ${newState.job.nivelJob}.` });
+                 notify({ title: "¡Maestría de Job Aumentada!", description: `Tu Nivel de Job de ${newState.clase} ahora es ${newState.job.nivelJob}.` });
             }
         }
         
@@ -167,7 +152,7 @@ export function useBattleLogic(
         setIsRewardsOpen(true);
         setIsBattleArenaOpen(false);
 
-    }, [personaje, updatePersonajeState, notify, usedSkills, enemy]);
+    }, [personaje, updatePersonajeState, notify, usedSkills, enemy, checkForEvolution]);
 
 
     const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
