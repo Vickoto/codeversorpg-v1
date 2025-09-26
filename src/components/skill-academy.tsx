@@ -225,7 +225,7 @@ const SkillCardComponent = ({
                              <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
                                 <div className="flex justify-between items-center">
                                     <span className="font-semibold">{debuffDisplayValue.label}</span>
-                                    <span className="font-mono font-bold">{debuffDisplayValue.value} Agilidad</span>
+                                    <span className="font-mono font-bold">{debuffDisplayValue.value}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-muted-foreground">
                                     <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> Duración</span>
@@ -308,46 +308,6 @@ const SkillCardComponent = ({
     );
 };
 
-const SkillLineage = ({ baseSkill, personaje, ...props }: { baseSkill: Habilidad, personaje: Personaje, [key: string]: any }) => {
-    const [isOpen, setIsOpen] = useState(false);
-
-    const lineage: Habilidad[] = useMemo(() => {
-        const result: Habilidad[] = [];
-        let currentSkill: Habilidad | undefined = baseSkill;
-        while (currentSkill) {
-            result.push(currentSkill);
-            const nextId = currentSkill.evoluciones?.siguienteHabilidadId;
-            currentSkill = nextId ? ALL_SKILLS_MAP[nextId] : undefined;
-        }
-        return result;
-    }, [baseSkill]);
-
-    const baseLearned = personaje.habilidadesAprendidas.some(h => h.habilidadId === baseSkill.id);
-
-    if (!baseLearned && baseSkill.evolucionDe) return null;
-
-    return (
-        <Card className="bg-black/20 p-4 border-white/10">
-            <button className="w-full flex justify-between items-center text-left" onClick={() => setIsOpen(!isOpen)}>
-                <h4 className="text-lg font-semibold">{baseSkill.nombre} Linaje</h4>
-                {isOpen ? <ChevronDown /> : <ChevronRight />}
-            </button>
-            {isOpen && (
-                <div className="mt-4 space-y-4">
-                    {lineage.map(skill => (
-                         <SkillCardComponent
-                            key={skill.id}
-                            skill={skill}
-                            personaje={personaje}
-                            {...props}
-                         />
-                    ))}
-                </div>
-            )}
-        </Card>
-    )
-}
-
 const getSkillChoicesForLevelBlock = (classChoices: Record<string, Habilidad[]>, startLevel: number, endLevel: number) => {
     const relevantLevels = Object.keys(classChoices)
         .map(Number)
@@ -392,6 +352,47 @@ export function SkillAcademy({
         ...block,
         choices: getSkillChoicesForLevelBlock(classChoices, block.start, block.end)
     }));
+
+    // Componente interno para gestionar su propio estado de apertura
+    const SkillLineage = ({ baseSkill, ...props }: { baseSkill: Habilidad, personaje: Personaje, [key: string]: any }) => {
+        const [isOpen, setIsOpen] = useState(false);
+    
+        const lineage: Habilidad[] = useMemo(() => {
+            const result: Habilidad[] = [];
+            let currentSkill: Habilidad | undefined = baseSkill;
+            while (currentSkill) {
+                result.push(currentSkill);
+                const nextId = currentSkill.evoluciones?.siguienteHabilidadId;
+                currentSkill = nextId ? ALL_SKILLS_MAP[nextId] : undefined;
+            }
+            return result;
+        }, [baseSkill]);
+    
+        const baseLearned = personaje.habilidadesAprendidas.some(h => h.habilidadId === baseSkill.id);
+    
+        if (!baseLearned && baseSkill.evolucionDe) return null;
+    
+        return (
+            <Card className="bg-black/20 p-4 border-white/10">
+                <button className="w-full flex justify-between items-center text-left" onClick={() => setIsOpen(!isOpen)}>
+                    <h4 className="text-lg font-semibold">{baseSkill.nombre} Linaje</h4>
+                    {isOpen ? <ChevronDown /> : <ChevronRight />}
+                </button>
+                {isOpen && (
+                    <div className="mt-4 space-y-4">
+                        {lineage.map(skill => (
+                             <SkillCardComponent
+                                key={skill.id}
+                                skill={skill}
+                                personaje={personaje}
+                                {...props}
+                             />
+                        ))}
+                    </div>
+                )}
+            </Card>
+        )
+    }
 
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
@@ -477,3 +478,4 @@ export function SkillAcademy({
         </Card>
     );
 }
+
