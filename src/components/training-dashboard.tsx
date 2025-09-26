@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v156.0 - El Santuario Inteligente).
- * Se implementa la lógica para que el Santuario de Habilidades Pasivas
- * filtre y muestre los talentos según la clase activa del Maniquí.
+ * @fileOverview El Crisol de Pruebas (v158.0 - El Reflejo del Alma).
+ * Se implementa la lógica de cálculo en el nuevo Santuario de Pasivas,
+ * mostrando el poder real de cada talento.
  */
 'use client';
 
@@ -465,6 +465,70 @@ const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Pers
     );
 };
 
+const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
+    const relevantPassiveSkills = useMemo(() => {
+        if (!personaje) return [];
+        return ALL_SKILLS_TEST.filter(skill =>
+            skill.tipo === 'Pasiva' &&
+            skill.clase.toLowerCase() === personaje.clase.toLowerCase()
+        );
+    }, [personaje]);
+
+    return (
+        <Card className="bg-black/30">
+            <CardContent className="p-4">
+                {relevantPassiveSkills.length > 0 ? (
+                    <ScrollArea className="h-72">
+                        <div className="space-y-4 pr-4">
+                            {relevantPassiveSkills.map(skill => {
+                                const learned = personaje.habilidadesAprendidas.find(l => l.habilidadId === skill.id);
+                                if (!learned) return null;
+
+                                let displayValue: string | number | null = null;
+                                let displayLabel: string = 'Efecto';
+
+                                if (skill.id === 'skill-mage-fire-passive-1') {
+                                    displayLabel = 'Daño por Quemadura';
+                                    displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
+                                } else if (skill.id === 'skill-mage-ice-passive-1') {
+                                    displayLabel = 'Bono Daño Mágico';
+                                    displayValue = `+${personaje.statsDerivadas.bonoDañoMagicoPorcentual}%`;
+                                } else {
+                                    const masterIndex = learned.nivelMaestria - 1;
+                                    const effect = skill.maestria.efectosPorNivel.valor?.[masterIndex];
+                                    if(effect) {
+                                        displayValue = String(effect);
+                                        if (skill.escalaCon && skill.escalaCon.length > 0) {
+                                            const attr = skill.escalaCon[0].atributo;
+                                            displayLabel = `Bono ${attr.charAt(0).toUpperCase() + attr.slice(1)}`;
+                                        }
+                                    }
+                                }
+
+                                return (
+                                    <div key={skill.id} className="p-3 rounded-lg border border-primary/50 bg-primary/10">
+                                        <h4 className="font-bold text-primary">{skill.nombre}</h4>
+                                        <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
+                                        <Separator className="my-2 bg-primary/20" />
+                                        <div className="flex justify-between items-center text-sm">
+                                            <span className='font-semibold'>{displayLabel}:</span>
+                                            <span className="font-bold text-lg text-glow-primary">{displayValue}</span>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </ScrollArea>
+                ) : (
+                    <div className="text-center text-muted-foreground p-8">
+                        <p>La clase <span className='font-bold text-primary'>{personaje.clase}</span> no tiene habilidades pasivas definidas.</p>
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+    );
+};
+
 type TrainingDashboardProps = {
     view?: 'builder' | 'arena';
     activeZone?: any;
@@ -528,11 +592,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleEnemyTurn,
     } = useBattleLogic(personajeConStats, totalAttributes, updatePersonajeState);
     
-    const relevantPassiveSkills = useMemo(() => {
-        if (!personajeConStats) return [];
-        return ALL_SKILLS_TEST.filter(skill => skill.tipo === 'Pasiva' && skill.clase.toLowerCase() === personajeConStats.clase.toLowerCase());
-    }, [personajeConStats]);
-
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
@@ -681,32 +740,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
                             
-                             <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
+                            <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de Pruebas: Habilidades Pasivas</AccordionTrigger>
                                 <AccordionContent className="pt-4">
-                                    <Card className="bg-black/30">
-                                        <CardContent className="p-4">
-                                            {relevantPassiveSkills.length > 0 ? (
-                                                <ScrollArea className="h-72">
-                                                    <div className="space-y-4 pr-4">
-                                                        {relevantPassiveSkills.map(skill => {
-                                                            const isLearned = personajeConStats.habilidadesAprendidas.some(learned => learned.habilidadId === skill.id);
-                                                            return (
-                                                                <div key={skill.id} className={`p-3 rounded-lg border ${isLearned ? 'border-primary/50 bg-primary/10' : 'border-dashed border-muted-foreground/50'}`}>
-                                                                    <h4 className={`font-bold ${isLearned ? 'text-primary' : ''}`}>{skill.nombre}</h4>
-                                                                    <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
-                                                                </div>
-                                                            )
-                                                        })}
-                                                    </div>
-                                                </ScrollArea>
-                                            ) : (
-                                                <div className="text-center text-muted-foreground p-8">
-                                                    <p>La clase <span className='font-bold text-primary'>{personajeConStats.clase}</span> no tiene habilidades pasivas definidas en el universo de pruebas.</p>
-                                                </div>
-                                            )}
-                                        </CardContent>
-                                    </Card>
+                                    <PassiveSkillsTestBench personaje={personajeConStats} />
                                 </AccordionContent>
                             </AccordionItem>
                             
