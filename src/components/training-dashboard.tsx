@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v144.0 - El Arsenal Táctico Inteligente).
- * El banco de pruebas de habilidades activas ahora muestra el daño en tiempo real y
- * los detalles de combate de cada habilidad.
+ * @fileOverview El Crisol de Pruebas (v145.0 - El Espejo de los Talentos).
+ * El banco de pruebas de pasivas ahora refleja el poder real y calculado de los talentos,
+ * como el daño por quemadura de Esencia de Fuego.
  */
 'use client';
 
@@ -485,12 +485,24 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                             personaje.habilidadesPasivasEquipadas.map(pasiva => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
                                 if (!skillDef) return null;
+                                
+                                let displayValue: string | number = '';
+                                let displayLabel = 'Efecto';
+
+                                if (skillDef.id === 'skill-mage-fire-passive-1') {
+                                    displayLabel = 'Daño por Quemadura';
+                                    displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
+                                } else {
+                                     const masterIndex = pasiva.nivelMaestria - 1;
+                                     const rawValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
+                                     displayValue = `${typeof rawValue === 'number' && rawValue > 0 ? '+' : ''}${rawValue}`;
+                                }
 
                                 return (
                                     <div key={pasiva.habilidadId} className="flex justify-between items-center p-2 rounded-md bg-background/50">
                                         <div>
-                                            <p className="font-semibold">{skillDef.nombre}</p>
-                                            <Badge variant="secondary">Nivel {pasiva.nivelMaestria}</Badge>
+                                            <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
+                                            <p className="text-sm font-bold text-primary">{displayLabel}: <span className='text-white'>{displayValue}</span></p>
                                         </div>
                                         <DetailProvider>
                                             <DetailTrigger asChild>
@@ -747,6 +759,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionTrigger className="text-xl font-semibold">Armería de Ultimates (Equipar)</AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                      <SkillArmory personaje={personajeConStats} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
+                                </AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Banco de Pruebas: Recompensas</AccordionTrigger>
+                                <AccordionContent>
+                                    <p className="text-muted-foreground pt-4">La funcionalidad de recompensas de batalla se está rediseñando.</p>
                                 </AccordionContent>
                             </AccordionItem>
 

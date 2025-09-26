@@ -1,7 +1,8 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
  * ADVERTENCIA: Este archivo ahora es agnóstico a la fuente de datos.
- * AHORA: Corregido el bug de la suma exponencial de pasivas.
+ * AHORA: Corregido el bug de la suma exponencial de pasivas y se implementa la
+ * Ley de la Esencia Manifiesta.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
