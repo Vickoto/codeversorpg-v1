@@ -1,6 +1,6 @@
 /**
  * @fileoverview Grimorio de Hechizos de Fuego (Activos).
- * Forjado bajo la Ley de la Maestría por Práctica.
+ * Forjado bajo la Ley de la Maestría por Práctica y el Sacrificio Ascendente.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -13,7 +13,6 @@ export const PIRO: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'Mago',
     nivelRequerido: 1,
-    costeMana: 10,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.1 }],
     efectosSecundarios: [{ tipo: 'DoT', efectoId: 'quemadura', probabilidad: 0.3, duracion: 3 }],
     evoluciones: {
@@ -22,7 +21,10 @@ export const PIRO: Habilidad = {
     },
     maestria: {
         costeMejora: [], // No se mejora con PJ
-        efectosPorNivel: { valor: [30, 38, 47, 58, 70] },
+        efectosPorNivel: { 
+            valor: [30, 38, 47, 58, 70],
+            costeMana: [10, 12, 14, 17, 20],
+        },
     },
 };
 
@@ -34,7 +36,6 @@ export const PIRO_PLUS: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'Mago',
     nivelRequerido: 1, // Se desbloquea por evolución, no por nivel
-    costeMana: 15,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.3 }],
     efectosSecundarios: [{ tipo: 'DoT', efectoId: 'quemadura', probabilidad: 0.4, duracion: 3 }],
     evolucionDe: 'skill-mage-fire-1',
@@ -44,7 +45,10 @@ export const PIRO_PLUS: Habilidad = {
     },
     maestria: {
         costeMejora: [],
-        efectosPorNivel: { valor: [85, 95, 105, 120, 140] },
+        efectosPorNivel: { 
+            valor: [85, 95, 105, 120, 140],
+            costeMana: [15, 18, 21, 24, 28],
+        },
     },
 };
 
@@ -56,13 +60,15 @@ export const PIRO_PLUS_PLUS: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'Mago',
     nivelRequerido: 1,
-    costeMana: 20,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.6 }],
     efectosSecundarios: [{ tipo: 'DoT', efectoId: 'quemadura', probabilidad: 0.5, duracion: 4 }],
     evolucionDe: 'skill-mage-fire-2',
     maestria: {
         costeMejora: [],
-        efectosPorNivel: { valor: [150, 170, 190, 215, 250] },
+        efectosPorNivel: { 
+            valor: [150, 170, 190, 215, 250],
+            costeMana: [22, 26, 30, 35, 40],
+        },
     },
 };
 

@@ -138,17 +138,23 @@ export function useBattleLogic(
 
             // --- PROCESO DE ASCENSO DE NIVEL ---
             while (newState.xp >= newState.xpSiguienteNivel) {
+                const oldLevel = newState.nivel;
                 newState.nivel += 1;
                 newState.xp -= newState.xpSiguienteNivel;
                 newState.xpSiguienteNivel = Math.floor(newState.xpSiguienteNivel * 1.5);
                 newState.puntosDisponibles += 1;
-                notify({ title: "¡Has subido de nivel!", description: `Has alcanzado el Nivel ${newState.nivel}.` });
+                 if (oldLevel < newState.nivel) {
+                    notify({ title: "¡Has subido de nivel!", description: `Has alcanzado el Nivel ${newState.nivel}.` });
+                }
             }
             while (newState.job.xpJob >= newState.job.xpSiguienteNivelJob) {
+                const oldJobLevel = newState.job.nivelJob;
                 newState.job.nivelJob += 1;
                 newState.job.xpJob -= newState.job.xpSiguienteNivelJob;
                 newState.job.xpSiguienteNivelJob = Math.floor(newState.job.xpSiguienteNivelJob * 1.2);
-                 notify({ title: "¡Maestría de Job Aumentada!", description: `Tu Nivel de Job de ${newState.clase} ahora es ${newState.job.nivelJob}.` });
+                 if (oldJobLevel < newState.job.nivelJob) {
+                    notify({ title: "¡Maestría de Job Aumentada!", description: `Tu Nivel de Job de ${newState.clase} ahora es ${newState.job.nivelJob}.` });
+                }
             }
         }
         
@@ -169,10 +175,20 @@ export function useBattleLogic(
         const skillDef = ALL_SKILLS_MAP[skillId];
         if (!skillDef) return { damageEvents, battleLog, isBattleOver: false };
         
+        const learnedSkill = personaje.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+        const maestriaLevel = learnedSkill ? learnedSkill.nivelMaestria : 1;
+
         let canAfford = true;
+        let finalCost = 0;
+        
+        const manaCosts = skillDef.maestria.efectosPorNivel.costeMana;
+        if(manaCosts && manaCosts.length >= maestriaLevel) {
+            finalCost = manaCosts[maestriaLevel - 1];
+        }
+
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
-            if (skillDef.costeMana && p_copy.statsDerivadas.manaActual < skillDef.costeMana) {
+            if (finalCost > 0 && p_copy.statsDerivadas.manaActual < finalCost) {
                 notify({ variant: 'destructive', title: 'Maná Insuficiente' });
                 canAfford = false;
             }
@@ -182,7 +198,7 @@ export function useBattleLogic(
             }
             if (!canAfford) return p_copy;
 
-            if (skillDef.costeMana) p_copy.statsDerivadas.manaActual -= skillDef.costeMana;
+            if (finalCost > 0) p_copy.statsDerivadas.manaActual -= finalCost;
             if (skillDef.costeEnergia) p_copy.statsDerivadas.energiaActual -= skillDef.costeEnergia;
             return p_copy;
         });
@@ -204,8 +220,6 @@ export function useBattleLogic(
                 return p_copy;
             });
         }
-
-        const learnedSkill = personaje.habilidadesAprendidas.find(h => h.habilidadId === skillId);
         
         battleLog.push({id: crypto.randomUUID(), message: `${personaje.nombre} usa ${skillDef.nombre}.`});
 
