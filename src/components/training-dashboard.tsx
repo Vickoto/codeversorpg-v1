@@ -1,6 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v137.0 - El Saludo del Arquitecto).
- * Se añade un nuevo banco de pruebas de diálogo simple y aislado.
+ * @fileOverview El Crisol de Pruebas (v139.0 - El Espejo de la Maestría).
+ * Se modifica el diálogo de saludo para que ahora muestre una barra de progreso
+ * de la maestría de la primera habilidad aprendida, sirviendo como un
+ * banco de pruebas visual para la progresión.
  */
 'use client';
 
@@ -515,14 +517,26 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
+    const firstLearnedSkill = personajeConStats.habilidadesAprendidas[0];
+    const firstSkillDef = firstLearnedSkill ? ALL_SKILLS_MAP[firstLearnedSkill.habilidadId] : null;
+
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
              <Dialog open={isHolaDialogOpen} onOpenChange={setIsHolaDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Saludo del Arquitecto</DialogTitle>
+                        <DialogTitle>Saludo y Prueba de Maestría</DialogTitle>
                     </DialogHeader>
-                    <p>hola</p>
+                    <p>¡Hola, Arquitecto!</p>
+                    {firstLearnedSkill && firstSkillDef ? (
+                        <div className="space-y-2">
+                             <Label>Maestría de: {firstSkillDef.nombre}</Label>
+                             <Progress value={(firstLearnedSkill.xpMaestria / firstLearnedSkill.xpProximoNivelMaestria) * 100} />
+                            <p className="text-sm text-center text-muted-foreground">{firstLearnedSkill.xpMaestria} / {firstLearnedSkill.xpProximoNivelMaestria} XP</p>
+                        </div>
+                    ) : (
+                        <p className="text-sm text-muted-foreground">Aprende una habilidad para ver su progreso de maestría aquí.</p>
+                    )}
                 </DialogContent>
             </Dialog>
 
