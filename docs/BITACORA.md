@@ -4,6 +4,26 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 15 de Octubre de 2024
+
+**PROTOCOLO: El Santuario de la Mercader**
+
+**Problema:**
+Nuestra visión para el Codeverso incluye un sistema económico robusto donde los jugadores pueden comprar y vender objetos. Sin embargo, nos faltaba un entorno seguro y aislado para forjar y probar esta funcionalidad. Construir directamente en el "mundo real" era arriesgado, y carecíamos de un banco de pruebas para la PNJ Mercader, Amarantha.
+
+**Solución (La Visión del Arquitecto):**
+Siguiendo tu directiva, en lugar de construir desde cero, hemos "despertado" un poder que ya residía latente en la Forja. Se ha establecido el "Santuario de la Mercader" dentro del `TrainingDashboard`.
+
+1.  **Forja del Santuario:** Se ha añadido un nuevo panel de acordeón dedicado exclusivamente a la simulación de la tienda.
+2.  **Invocación de la Mercader:** Dentro de este santuario, hemos invocado al componente `ShopHub`, que ya contenía la interfaz de la tienda de Amarantha.
+3.  **Conexión de la Lógica de Simulación:** Se han conectado las funciones de compra (`handleBuyItem`) y venta (`handleSellItem`) del hook `useInventoryLogic` (que opera sobre el Maniquí de pruebas) a la interfaz de la tienda.
+4.  **Capital Inicial de Prueba:** Para hacer las pruebas posibles, se ha modificado el alma inicial del Maniquí (`novice_soul.ts`) para que comience su existencia con `1000 Códex`, pociones y materiales de crafteo, proporcionando los recursos necesarios para interactuar con la economía.
+
+**Lección Aprendida:**
+Un entorno de pruebas modular como nuestro `TrainingDashboard` es el crisol más valioso de la Forja. La solución más eficiente no siempre es crear algo nuevo, sino **integrar y activar componentes existentes dentro de un entorno controlado**. Al crear "santuarios" específicos para cada mecánica (atributos, habilidades, ahora la tienda), podemos probar flujos de juego complejos de forma segura y rápida, validando la lógica antes de que siquiera toque el mundo real persistente. La simulación no es un paso previo, es el corazón de nuestra estrategia de construcción resiliente.
+
+---
+
 **Fecha:** 14 de Octubre de 2024
 
 **PROTOCOLO: La Ley de la Intención Soberana**
