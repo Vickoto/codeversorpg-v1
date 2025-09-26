@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v139.0 - El Espejo de la Maestría).
- * Se modifica el diálogo de saludo para que ahora muestre una barra de progreso
- * de la maestría de la primera habilidad aprendida, sirviendo como un
- * banco de pruebas visual para la progresión.
+ * @fileOverview El Crisol de Pruebas (v141.0 - El Espejo de la Progresión Total).
+ * Se expande el diálogo de prueba para incluir las barras de XP de Personaje y Job XP,
+ * creando un banco de pruebas completo para la visualización del progreso.
  */
 'use client';
 
@@ -520,23 +519,38 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const firstLearnedSkill = personajeConStats.habilidadesAprendidas[0];
     const firstSkillDef = firstLearnedSkill ? ALL_SKILLS_MAP[firstLearnedSkill.habilidadId] : null;
 
+    const xpPercentage = (personajeConStats.xp / personajeConStats.xpSiguienteNivel) * 100;
+    const jobXpPercentage = (personajeConStats.job.xpJob / personajeConStats.job.xpSiguienteNivelJob) * 100;
+
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
              <Dialog open={isHolaDialogOpen} onOpenChange={setIsHolaDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Saludo y Prueba de Maestría</DialogTitle>
+                        <DialogTitle>Saludo y Prueba de Progresión</DialogTitle>
                     </DialogHeader>
                     <p>¡Hola, Arquitecto!</p>
-                    {firstLearnedSkill && firstSkillDef ? (
+                    <div className="space-y-4 pt-4">
                         <div className="space-y-2">
-                             <Label>Maestría de: {firstSkillDef.nombre}</Label>
-                             <Progress value={(firstLearnedSkill.xpMaestria / firstLearnedSkill.xpProximoNivelMaestria) * 100} />
-                            <p className="text-sm text-center text-muted-foreground">{firstLearnedSkill.xpMaestria} / {firstLearnedSkill.xpProximoNivelMaestria} XP</p>
+                             <Label>Experiencia de Personaje (Nivel {personajeConStats.nivel})</Label>
+                             <Progress value={xpPercentage} />
+                            <p className="text-sm text-center text-muted-foreground">{personajeConStats.xp} / {personajeConStats.xpSiguienteNivel} XP</p>
                         </div>
-                    ) : (
-                        <p className="text-sm text-muted-foreground">Aprende una habilidad para ver su progreso de maestría aquí.</p>
-                    )}
+                        <div className="space-y-2">
+                             <Label>Experiencia de Job ({personajeConStats.clase} Nivel {personajeConStats.job.nivelJob})</Label>
+                             <Progress value={jobXpPercentage} className="[&>div]:bg-purple-500" />
+                            <p className="text-sm text-center text-muted-foreground">{personajeConStats.job.xpJob} / {personajeConStats.job.xpSiguienteNivelJob} Job XP</p>
+                        </div>
+                         {firstLearnedSkill && firstSkillDef ? (
+                            <div className="space-y-2">
+                                <Label>Maestría de: {firstSkillDef.nombre}</Label>
+                                <Progress value={(firstLearnedSkill.xpMaestria / firstLearnedSkill.xpProximoNivelMaestria) * 100} className="[&>div]:bg-green-500" />
+                                <p className="text-sm text-center text-muted-foreground">{firstLearnedSkill.xpMaestria} / {firstLearnedSkill.xpProximoNivelMaestria} XP</p>
+                            </div>
+                        ) : (
+                            <p className="text-sm text-muted-foreground">Aprende una habilidad para ver su progreso de maestría aquí.</p>
+                        )}
+                    </div>
                 </DialogContent>
             </Dialog>
 
