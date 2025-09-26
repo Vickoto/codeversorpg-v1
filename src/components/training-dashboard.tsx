@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v134.0 - La Purga del Eco Lógico).
- * Se extrae la lógica de recompensas del hook de batalla para aislarla
- * completamente, como fue diseñado originalmente.
+ * @fileOverview El Crisol de Pruebas (v136.0 - La Purga Final).
+ * Se elimina por completo el banco de pruebas de recompensas y su lógica
+ * asociada para eliminar conflictos y estabilizar la Forja.
  */
 'use client';
 
@@ -26,7 +26,6 @@ import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
 import { BattleArena } from '@/components/battle-arena';
-import { BattleRewardsDialog } from '@/components/battle-rewards-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -40,7 +39,6 @@ import { CLASS_RELEVANT_STATS } from '@/lib/data/classes';
 
 
 import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test';
-import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
 
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
@@ -66,7 +64,7 @@ const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
     };
 
     return (
-         <div className="space-y-3">
+         <div className="space-y-3 p-4">
             <h4 className="font-bold text-lg text-primary">{skill.nombre}</h4>
             <p className="text-sm text-muted-foreground">{skill.descripcion}</p>
             <Separator />
@@ -456,8 +454,6 @@ type TrainingDashboardProps = {
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
     const [view, setView] = useState(initialView);
-    const [battleResult, setBattleResult] = useState<BattleResult | null>(null);
-    const [isRewardsOpen, setIsRewardsOpen] = useState(false);
     
     const {
         personaje: personajeConStats,
@@ -515,36 +511,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
 
-    const handleTestRewards = () => {
-        if (!personajeConStats) return;
-        const testResult: BattleResult = {
-            result: 'win',
-            rewards: {
-                xpGained: 50,
-                xpJobGained: 20,
-                codexGained: 100,
-                loot: [{ ...NOVICE_DAGGER, cantidad: 1 }]
-            },
-            masteryUpdates: [{
-                skillName: 'Piro',
-                oldLevel: 1,
-                newLevel: 1,
-                oldXp: 10,
-                newXp: 25,
-                xpToNextLevel: 100,
-                evolution: null
-            }],
-            oldState: personajeConStats,
-            newState: {
-                ...personajeConStats,
-                xp: personajeConStats.xp + 50,
-                job: { ...personajeConStats.job, xpJob: personajeConStats.job.xpJob + 20 }
-            },
-        };
-        setBattleResult(testResult);
-        setIsRewardsOpen(true);
-    };
-
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
@@ -559,9 +525,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onSkillExecute={(skillId, targets) => {
                     const result = handleSkillExecute(skillId, targets);
                     if (result.isBattleOver) {
-                        const battleOutcome = handleBattleEnd('win', enemy?.battleRewards);
-                        if(battleOutcome) setBattleResult(battleOutcome);
-                        setIsRewardsOpen(true);
+                        handleBattleEnd('win', enemy?.battleRewards);
                     }
                     return result;
                 }}
@@ -569,20 +533,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onEnemyTurn={() => {
                     const result = handleEnemyTurn();
                     if(result && personajeConStats.statsDerivadas.hpActual - (result.damage.reduce((acc, d) => acc+d.amount,0)) <= 0) {
-                        const battleOutcome = handleBattleEnd('lose');
-                        if(battleOutcome) setBattleResult(battleOutcome);
-                        setIsRewardsOpen(true);
+                        handleBattleEnd('lose');
                     }
                     return result;
                 }}
                 onFlee={handleFleeBattle}
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
-            />
-            <BattleRewardsDialog 
-                isOpen={isRewardsOpen}
-                onClose={() => setIsRewardsOpen(false)}
-                result={battleResult}
             />
 
             <div className="flex justify-between items-center">
@@ -650,17 +607,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
-                             <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Banco de Pruebas: Recompensas</AccordionTrigger>
-                                <AccordionContent>
-                                     <div className="pt-4 flex justify-center">
-                                        <Button onClick={handleTestRewards}>
-                                            <Award className="mr-2"/>Probar Ventana de Recompensas
-                                        </Button>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-
+                             
                             <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
                                 <AccordionContent>
@@ -679,6 +626,24 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                             <DerivedStatsViewer personaje={personajeConStats} bonuses={equipmentBonuses} totalAttributes={totalAttributes} onResourceChange={() => {}} />
                                         </TabsContent>
                                     </Tabs>
+                                </AccordionContent>
+                            </AccordionItem>
+                            
+                            <AccordionItem value="active-skills-test-bench" className="bg-black/20 border-blue-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="pt-4">
+                                        <ActiveSkillsTestBench personaje={personajeConStats} />
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+
+                             <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Habilidades Pasivas</AccordionTrigger>
+                                <AccordionContent>
+                                     <div className="pt-4">
+                                        <PassiveSkillsTestBench personaje={personajeConStats} />
+                                    </div>
                                 </AccordionContent>
                             </AccordionItem>
 
@@ -700,25 +665,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     />
                                 </AccordionContent>
                             </AccordionItem>
-
-                             <AccordionItem value="active-skills-test-bench" className="bg-black/20 border-blue-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4">
-                                        <ActiveSkillsTestBench personaje={personajeConStats} />
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-
-                             <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Habilidades Pasivas</AccordionTrigger>
-                                <AccordionContent>
-                                     <div className="pt-4">
-                                        <PassiveSkillsTestBench personaje={personajeConStats} />
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-
+                            
                             <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
                                 <AccordionContent>
