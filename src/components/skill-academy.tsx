@@ -341,6 +341,18 @@ export function SkillAcademy({
                                 <AccordionContent className="pt-4 space-y-6">
                                     {choices.map(({ level, skills }) => {
                                         const isUltimateTier = skills.some(s => s.tipo === 'Ultimate');
+                                        
+                                        // Filtrar para no mostrar habilidades base que ya han evolucionado
+                                        const visibleSkills = skills.filter(skill => {
+                                            const isEvolved = personaje.habilidadesAprendidas.some(learned => {
+                                                const learnedSkillDef = ALL_SKILLS_MAP[learned.habilidadId];
+                                                return learnedSkillDef?.evolucionDe === skill.id;
+                                            });
+                                            return !isEvolved;
+                                        });
+
+                                        if (visibleSkills.length === 0) return null;
+
                                         return (
                                              <div key={level}>
                                                 <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
@@ -348,7 +360,7 @@ export function SkillAcademy({
                                                     {isUltimateTier && <Badge variant="destructive">ULTIMATE</Badge>}
                                                 </h3>
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                    {skills.map(skill => (
+                                                    {visibleSkills.map(skill => (
                                                         <SkillCardComponent
                                                             key={skill.id}
                                                             skill={skill}

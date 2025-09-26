@@ -85,14 +85,14 @@ export function useBattleLogic(
                 }
                 learnedSkill.nivelMaestria = newLevel;
 
-                const updateInfo = {
+                const updateInfo: BattleResult['masteryUpdates'][0] = {
                     skillName: skillDef.nombre,
                     oldLevel,
                     newLevel,
                     oldXp,
                     newXp: learnedSkill.xpMaestria,
                     xpToNextLevel: learnedSkill.xpProximoNivelMaestria,
-                    evolution: null as string | null
+                    evolution: null
                 };
 
                 if (skillDef.evoluciones && learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
@@ -104,7 +104,10 @@ export function useBattleLogic(
                             habilidadId: nextSkillId, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100,
                         });
                         const equippedIndex = newState.habilidadesEquipadas.findIndex((h: HabilidadAprendida | null) => h?.habilidadId === skillId);
-                        if (equippedIndex !== -1) newState.habilidadesEquipadas[equippedIndex]!.habilidadId = nextSkillId;
+                        if (equippedIndex !== -1) {
+                            newState.habilidadesEquipadas[equippedIndex] = { ...newState.habilidadesEquipadas[equippedIndex], habilidadId: nextSkillId };
+                        }
+                        
                         updateInfo.evolution = nextSkillDef.nombre;
                         notify({ title: "¡Evolución de Habilidad!", description: `${skillDef.nombre} ha evolucionado a ${nextSkillDef.nombre}.` });
                     }
@@ -137,24 +140,25 @@ export function useBattleLogic(
             });
 
             // --- PROCESO DE ASCENSO DE NIVEL ---
+            const oldCharLevel = newState.nivel;
             while (newState.xp >= newState.xpSiguienteNivel) {
-                const oldLevel = newState.nivel;
                 newState.nivel += 1;
                 newState.xp -= newState.xpSiguienteNivel;
                 newState.xpSiguienteNivel = Math.floor(newState.xpSiguienteNivel * 1.5);
                 newState.puntosDisponibles += 1;
-                 if (oldLevel < newState.nivel) {
-                    notify({ title: "¡Has subido de nivel!", description: `Has alcanzado el Nivel ${newState.nivel}.` });
-                }
             }
+             if (oldCharLevel < newState.nivel) {
+                notify({ title: "¡Has subido de nivel!", description: `Has alcanzado el Nivel ${newState.nivel}.` });
+            }
+
+            const oldJobLevel = newState.job.nivelJob;
             while (newState.job.xpJob >= newState.job.xpSiguienteNivelJob) {
-                const oldJobLevel = newState.job.nivelJob;
                 newState.job.nivelJob += 1;
                 newState.job.xpJob -= newState.job.xpSiguienteNivelJob;
                 newState.job.xpSiguienteNivelJob = Math.floor(newState.job.xpSiguienteNivelJob * 1.2);
-                 if (oldJobLevel < newState.job.nivelJob) {
-                    notify({ title: "¡Maestría de Job Aumentada!", description: `Tu Nivel de Job de ${newState.clase} ahora es ${newState.job.nivelJob}.` });
-                }
+            }
+             if (oldJobLevel < newState.job.nivelJob) {
+                notify({ title: "¡Maestría de Job Aumentada!", description: `Tu Nivel de Job de ${newState.clase} ahora es ${newState.job.nivelJob}.` });
             }
         }
         
