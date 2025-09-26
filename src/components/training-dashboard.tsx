@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v136.0 - La Purga Final).
- * Se elimina por completo el banco de pruebas de recompensas y su lógica
- * asociada para eliminar conflictos y estabilizar la Forja.
+ * @fileOverview El Crisol de Pruebas (v137.0 - El Saludo del Arquitecto).
+ * Se añade un nuevo banco de pruebas de diálogo simple y aislado.
  */
 'use client';
 
@@ -17,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -454,6 +453,7 @@ type TrainingDashboardProps = {
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
     const [view, setView] = useState(initialView);
+    const [isHolaDialogOpen, setIsHolaDialogOpen] = useState(false);
     
     const {
         personaje: personajeConStats,
@@ -517,6 +517,15 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
+             <Dialog open={isHolaDialogOpen} onOpenChange={setIsHolaDialogOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Saludo del Arquitecto</DialogTitle>
+                    </DialogHeader>
+                    <p>hola</p>
+                </DialogContent>
+            </Dialog>
+
             <BattleArena 
                 isOpen={isBattleArenaOpen}
                 onOpenChange={setIsBattleArenaOpen}
@@ -643,6 +652,21 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionContent>
                                      <div className="pt-4">
                                         <PassiveSkillsTestBench personaje={personajeConStats} />
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+
+                            <AccordionItem value="simple-dialog-test" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Banco de Pruebas: Diálogo Simple</AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="pt-4 space-y-4">
+                                        <p className="text-sm text-muted-foreground">
+                                            Este es un banco de pruebas aislado para verificar la funcionalidad del componente de diálogo.
+                                        </p>
+                                        <Button onClick={() => setIsHolaDialogOpen(true)}>
+                                            <Handshake className="mr-2" />
+                                            Abrir Diálogo de Saludo
+                                        </Button>
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
