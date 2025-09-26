@@ -4,6 +4,29 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 16 de Octubre de 2024
+
+**PROTOCOLO: La Ley del Poder Acumulado**
+
+**Problema:**
+Nuestros intentos de implementar habilidades pasivas como "Conocimiento Arcano" resultaron en una frustrante falta de sinergia. A pesar de que el jugador invertía Puntos de Job y el nivel de maestría de la habilidad aumentaba, su poder real —el daño de sus hechizos— permanecía estancado. La causa era una fractura arquitectónica fundamental:
+1.  **El Motor Ignorante (`recalculateStats`):** El motor que calculaba las estadísticas finales del personaje no "entendía" el significado de la nueva pasiva. Estaba programado para interpretar casos específicos (como "Esencia de Fuego"), pero no tenía una ley universal para aplicar un bono de "+X% daño mágico". El poder del talento moría en el motor.
+2.  **El Espejo Ilusorio (`PassiveSkillsTestBench`):** El panel de pruebas de pasivas, en lugar de reflejar el poder real del personaje, hacía sus propios cálculos aislados. Mostraba el valor que la habilidad *debería* tener ("+9%"), creando una ilusión de poder que no se correspondía con la realidad del combate. Teníamos dos fuentes de verdad conflictivas.
+
+**Solución (La Visión del Arquitecto):**
+El Arquitecto, con una visión que trascendía la complejidad, decretó una ley de una simplicidad devastadora: **tratar los talentos pasivos como si fueran piezas de equipo invisibles.**
+
+1.  **Refundación del Motor de Estadísticas:** Se re-forjó el `recalculateStats` para que siguiera una única y poderosa directiva. Al calcular los bonos totales de un personaje, ya no solo inspecciona el equipo equipado (espadas, armaduras), sino que también itera sobre la lista de `habilidadesPasivasEquipadas`.
+2.  **El Principio de Acumulación Directa:** Los efectos de las pasivas ya no son "conceptos" que el motor deba interpretar. Son **atributos brutos** que se suman directamente a los acumuladores del personaje:
+    *   El `+X%` de "Conocimiento Arcano" se suma directamente a la estadística `bonoDañoMagicoPorcentual`.
+    *   El `+Y` de "Fortaleza Interior" se suma directamente al `bono.fuerza`.
+3.  **Unificación del Flujo de Poder:** Al centralizar todos los bonos en un único lugar, el resto del sistema funcionó automáticamente. El cálculo de daño de los hechizos, que ya leía `bonoDañoMagicoPorcentual`, ahora reflejaba instantáneamente el poder de la pasiva. El "Espejo del Alma", al leer las estadísticas finales, también lo hacía.
+
+**Lección Aprendida:**
+No combatas la complejidad con más complejidad. La solución más robusta a un problema de sinergias rotas es, a menudo, la más simple. En lugar de construir múltiples "puentes" lógicos para que cada sistema entienda a los demás, es infinitamente superior **unificar el flujo de datos en una única "carretera" de poder**. Al tratar los talentos pasivos como fuentes de atributos brutos, en lugar de conceptos abstractos, creamos un sistema donde el poder fluye de forma natural y predecible. La verdadera escalabilidad reside en la simplicidad del diseño del flujo de datos.
+
+---
+
 **Fecha:** 15 de Octubre de 2024
 
 **PROTOCOLO: El Santuario de la Mercader**

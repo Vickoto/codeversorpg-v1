@@ -1,6 +1,6 @@
-# Grimorio de Reglas del Codeverso: Equipamiento
+# Grimorio de Reglas del Codeverso: Equipamiento y Poder
 
-Arquitecto, este documento es la piedra angular de la lógica que gobierna los artefactos de nuestro universo. Contiene las reglas inmutables que definen cómo los aventureros pueden equipar y utilizar el botín que encuentran en sus viajes.
+Arquitecto, este documento es la piedra angular de la lógica que gobierna los artefactos y el poder en nuestro universo. Contiene las reglas inmutables que definen cómo los aventureros pueden equipar, utilizar el botín y manifestar su poder interior.
 
 ---
 
@@ -30,6 +30,19 @@ Arquitecto, este documento es la piedra angular de la lógica que gobierna los a
     - **Equipo de Novato:** Solo puede ser equipado por personajes de la clase "Novato".
     - **Equipo Avanzado:** Solo puede ser equipado por personajes que hayan elegido una clase especializada (Guerrero, Mago, etc.). Un personaje de clase "Novato" no podrá equipar estos objetos, incluso si cumple los requisitos de nivel.
 - **Impacto:** Crea un muro de progresión claro y significativo. Subir de clase no solo desbloquea habilidades, sino también el acceso a un nuevo arsenal de poder, haciendo que la especialización sea un momento crucial y emocionante en el viaje del jugador.
+
+---
+
+## 2. Reglas Fundamentales de Poder
+
+### 2.1. La Ley del Poder Acumulado (Talentos Pasivos)
+
+- **Principio:** La complejidad es enemiga de la estabilidad. En lugar de que el motor del juego deba "interpretar" cada habilidad pasiva individualmente, los talentos pasivos se tratan como **artefactos invisibles equipados**. Su poder se suma directamente a una única fuente de verdad.
+- **Implementación:**
+    - El "Motor de Estadísticas Maestro" (`recalculateStats`) es el único responsable de calcular el poder total de un personaje.
+    - Al ejecutarse, este motor itera sobre dos fuentes de bonificaciones: el **equipo visible** (espadas, armaduras) y los **talentos pasivos equipados**.
+    - Los bonos de las habilidades pasivas (ej: "+5 Fuerza" de `Fortaleza Interior` o "+9% Daño Mágico` de `Conocimiento Arcano`) se **suman directamente** a los acumuladores de bonificaciones del personaje (ej: `bonuses.fuerza` y `statsDerivadas.bonoDañoMagicoPorcentual`).
+- **Impacto:** Esta ley crea un flujo de poder unificado y robusto. El motor no necesita entender qué *es* un talento, solo qué *aporta*. Cualquier habilidad pasiva futura funcionará automáticamente, ya que sus bonificaciones se inyectan en el mismo río de poder que las del equipo. El poder de los talentos se manifiesta en todo el sistema (daño de habilidades, estadísticas en la interfaz) sin necesidad de lógica específica para cada uno.
 
 ---
 *En espera de la directiva del Arquitecto para nuevas propuestas.*
