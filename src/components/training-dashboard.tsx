@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v151.0 - La Purga y Refundición del Espejo Pasivo).
- * Se ha purgado y reconstruido el `PassiveSkillsTestBench` desde cero para
- * implementar la "Ley del Reflejo Universal" de forma limpia y robusta.
+ * @fileOverview El Crisol de Pruebas (v152.0 - La Purga del Espejo).
+ * Se ha purgado el banco de pruebas de habilidades pasivas por orden del Arquitecto.
  */
 'use client';
 
@@ -465,80 +464,6 @@ const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Pers
     );
 };
 
-
-const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
-    const isMobile = useIsMobile();
-    
-    const DetailProvider = isMobile ? Dialog : Popover;
-    const DetailTrigger = isMobile ? DialogTrigger : PopoverTrigger;
-    const DetailContent = isMobile ? DialogContent : PopoverContent;
-
-    return (
-        <Card className='bg-secondary/30 h-full flex flex-col'>
-            <CardHeader>
-                <CardTitle>Talentos Pasivos Activos</CardTitle>
-                <CardDescription>Los talentos que moldean tu poder de forma permanente.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-grow">
-                <ScrollArea className="h-48">
-                    <div className="space-y-2 pr-4">
-                        {personaje.habilidadesPasivasEquipadas.length > 0 ? (
-                            personaje.habilidadesPasivasEquipadas.map(pasiva => {
-                                const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
-                                if (!skillDef) return null;
-                                
-                                let displayValue: string | number = '';
-                                let displayLabel = 'Efecto';
-
-                                const masterIndex = pasiva.nivelMaestria > 0 ? pasiva.nivelMaestria - 1 : 0;
-                                const rawValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
-
-                                // Lógica de visualización universal
-                                if (rawValue !== undefined) {
-                                    if (skillDef.id === 'skill-mage-fire-passive-1') {
-                                        displayLabel = 'Daño por Quemadura';
-                                        displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
-                                    } else if (typeof rawValue === 'string' && rawValue.includes('%')) {
-                                        displayLabel = 'Bono Porcentual';
-                                        displayValue = rawValue;
-                                    } else if (typeof rawValue === 'number') {
-                                        displayLabel = 'Bono Numérico';
-                                        displayValue = `+${rawValue}`;
-                                    } else {
-                                        displayValue = String(rawValue);
-                                    }
-                                } else {
-                                    displayValue = 'N/A';
-                                }
-
-
-                                return (
-                                    <div key={pasiva.habilidadId} className="flex justify-between items-center p-2 rounded-md bg-background/50">
-                                        <div>
-                                            <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
-                                            <p className="text-sm font-bold text-primary">{displayLabel}: <span className='text-white'>{displayValue}</span></p>
-                                        </div>
-                                        <DetailProvider>
-                                            <DetailTrigger asChild>
-                                                <Button variant="ghost" size="icon"><HelpCircle className="size-4" /></Button>
-                                            </DetailTrigger>
-                                            <DetailContent className={!isMobile ? "w-80" : ""}>
-                                                <SkillDetailsContent skill={skillDef} />
-                                            </DetailContent>
-                                        </DetailProvider>
-                                    </div>
-                                )
-                            })
-                        ) : (
-                            <p className="text-center text-muted-foreground pt-12">No tienes talentos pasivos activos.</p>
-                        )}
-                    </div>
-                </ScrollArea>
-            </CardContent>
-        </Card>
-    );
-};
-
 type TrainingDashboardProps = {
     view?: 'builder' | 'arena';
     activeZone?: any;
@@ -748,16 +673,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
-
-                             <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Habilidades Pasivas</AccordionTrigger>
-                                <AccordionContent>
-                                     <div className="pt-4">
-                                        <PassiveSkillsTestBench personaje={personajeConStats} />
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-
+                            
                             <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
                                     <span>Academia de Habilidades (Aprender/Mejorar)</span>
