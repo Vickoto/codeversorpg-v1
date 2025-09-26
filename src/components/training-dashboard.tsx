@@ -493,7 +493,12 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                 if (skillDef.id === 'skill-mage-fire-passive-1') {
                                     displayLabel = 'Daño por Quemadura';
                                     displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
-                                } else {
+                                } else if (skillDef.id === 'skill-mage-ice-passive-1') {
+                                    displayLabel = 'Bono Daño Mágico';
+                                    const masterIndex = pasiva.nivelMaestria > 0 ? pasiva.nivelMaestria - 1 : 0;
+                                    displayValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex] || '0%';
+                                }
+                                else {
                                      const masterIndex = pasiva.nivelMaestria - 1;
                                      const rawValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
                                      displayValue = `${typeof rawValue === 'number' && rawValue > 0 ? '+' : ''}${rawValue}`;
