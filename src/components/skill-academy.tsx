@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v27.0 - El Alma Iluminada).
- * La barra de maestría ahora muestra el `xpMaestria` y `xpProximoNivelMaestria`
- * del estado del personaje. La lógica es ahora visible.
+ * @fileOverview La Academia de Habilidades (v28.0 - El Yunque del Arquitecto).
+ * Ahora incluye botones de prueba para modificar directamente el nivel de
+ * maestría de las habilidades activas, permitiendo verificar la lógica de coste ascendente.
  */
 'use client';
 
@@ -28,6 +28,8 @@ const SkillCardComponent = ({
     onUpgrade,
     onDowngrade,
     onForget,
+    onMasteryUpgrade,
+    onMasteryDowngrade,
     totalAttributes,
 }: {
     skill: Habilidad;
@@ -37,11 +39,13 @@ const SkillCardComponent = ({
     onUpgrade: (skillId: string, amount: number) => void;
     onDowngrade: (skillId: string) => void;
     onForget: (skillId: string, level: number | string) => void;
+    onMasteryUpgrade: (skillId: string) => void;
+    onMasteryDowngrade: (skillId: string) => void;
     totalAttributes: any;
 }) => {
     const learned = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
     const maestriaLevel = learned ? learned.nivelMaestria : 0;
-    const maxLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
+    const maxMasteryLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
     const isUltimate = skill.tipo === 'Ultimate';
     const isPassive = skill.tipo === 'Pasiva';
 
@@ -99,10 +103,20 @@ const SkillCardComponent = ({
     }, [personaje, choiceLevel, isUltimate, skill.id]);
     
     const nextUpgradeCost = useMemo(() => {
-        if (!learned || maestriaLevel >= maxLevel) return null;
+        if (!learned || maestriaLevel >= maxMasteryLevel) return null;
         const cost = skill.maestria.costeMejora[maestriaLevel - 1];
         return cost;
-    }, [learned, maestriaLevel, maxLevel, skill.maestria.costeMejora]);
+    }, [learned, maestriaLevel, maxMasteryLevel, skill.maestria.costeMejora]);
+
+    const displayCost = useMemo(() => {
+        let manaCost = skill.maestria.efectosPorNivel.costeMana?.[maestriaLevel -1] || skill.costeMana;
+        let energyCost = skill.maestria.efectosPorNivel.costeEnergia?.[maestriaLevel -1] || skill.costeEnergia;
+
+        if (manaCost) return `${manaCost} Maná`;
+        if (energyCost) return `${energyCost} Energía`;
+        if (skill.reutilizacionEnTurnos) return `${skill.reutilizacionEnTurnos} Turnos`;
+        return 'N/A';
+    }, [skill, maestriaLevel]);
     
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
@@ -141,8 +155,8 @@ const SkillCardComponent = ({
                          <div className="flex flex-col items-start md:items-end gap-1">
                             <div className="flex items-center gap-2">
                                 <Button size="icon" variant="outline" className="size-6" onClick={() => onDowngrade(skill.id)} disabled={maestriaLevel <= 1}><Minus className="size-4"/></Button>
-                                <Badge variant="secondary">Nivel {maestriaLevel}/{maxLevel}</Badge>
-                                <Button size="icon" variant="outline" className="size-6" onClick={() => onUpgrade(skill.id, 1)} disabled={maestriaLevel >= maxLevel}><Plus className="size-4"/></Button>
+                                <Badge variant="secondary">Nivel {maestriaLevel}/{maxMasteryLevel}</Badge>
+                                <Button size="icon" variant="outline" className="size-6" onClick={() => onUpgrade(skill.id, 1)} disabled={maestriaLevel >= maxMasteryLevel}><Plus className="size-4"/></Button>
                             </div>
                              {nextUpgradeCost !== null && (
                                 <span className="text-xs text-muted-foreground">(Próximo: {nextUpgradeCost} PJ)</span>
@@ -152,7 +166,11 @@ const SkillCardComponent = ({
                     {learned && !isPassive && (
                         <div className="flex flex-col items-start md:items-end gap-1 w-full md:w-auto md:max-w-xs">
                            <div className="w-full flex items-center gap-2">
-                             <span className="text-xs font-bold text-primary">Maestría</span>
+                             <div className="text-xs font-bold text-primary flex items-center gap-2">
+                                <Button variant="destructive" size="icon" className="size-5" onClick={() => onMasteryDowngrade(skill.id)}><Minus className="size-3"/></Button>
+                                Maestría
+                                <Button variant="secondary" size="icon" className="size-5" onClick={() => onMasteryUpgrade(skill.id)}><Plus className="size-3"/></Button>
+                             </div>
                              <Badge variant="secondary" className='ml-auto'>Nv. {learned.nivelMaestria}</Badge>
                            </div>
                            <Progress value={(learned.xpMaestria / learned.xpProximoNivelMaestria) * 100} className="h-2 w-full"/>
@@ -168,7 +186,7 @@ const SkillCardComponent = ({
                      <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                         <span className="font-bold text-primary">Coste / Cooldown</span>
                          <span className="font-mono text-lg">
-                            {skill.costeMana ? `${skill.costeMana} Maná` : skill.costeEnergia ? `${skill.costeEnergia} Energía` : skill.reutilizacionEnTurnos ? `${skill.reutilizacionEnTurnos} Turnos` : 'N/A'}
+                           {displayCost}
                         </span>
                     </div>
                 </div>
@@ -272,6 +290,8 @@ export function SkillAcademy({
     onUpgradeSkill,
     onDowngradeSkill,
     onForgetSkill,
+    onMasteryUpgrade,
+    onMasteryDowngrade,
     totalAttributes,
 }: {
     personaje: Personaje;
@@ -279,6 +299,8 @@ export function SkillAcademy({
     onUpgradeSkill: (skillId: string, amount: number) => void;
     onDowngradeSkill: (skillId: string) => void;
     onForgetSkill: (skillId: string, level: number | string) => void;
+    onMasteryUpgrade: (skillId: string) => void;
+    onMasteryDowngrade: (skillId: string) => void;
     totalAttributes: any;
 }) {
     const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
@@ -336,6 +358,8 @@ export function SkillAcademy({
                                                             onUpgrade={onUpgradeSkill}
                                                             onDowngrade={onDowngradeSkill}
                                                             onForget={onForgetSkill}
+                                                            onMasteryUpgrade={onMasteryUpgrade}
+                                                            onMasteryDowngrade={onMasteryDowngrade}
                                                             totalAttributes={totalAttributes}
                                                         />
                                                     ))}

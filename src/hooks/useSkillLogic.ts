@@ -1,6 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
+ * AHORA incluye la lógica para manipular el nivel de maestría directamente para pruebas.
  */
 'use client';
 
@@ -13,6 +14,33 @@ export function useSkillLogic(
     updatePersonajeState: (updater: (p: Personaje) => Personaje) => void
 ) {
     const { notify } = useNotification();
+
+    const handleMasteryUpgrade = useCallback((skillId: string) => {
+        updatePersonajeState(p => {
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            const skillDef = ALL_SKILLS_MAP[skillId];
+
+            if (!learnedSkill || !skillDef) return p_copy;
+            
+            const maxLevel = skillDef.maestria.efectosPorNivel.valor?.length || 1;
+            if (learnedSkill.nivelMaestria < maxLevel) {
+                learnedSkill.nivelMaestria++;
+            }
+            return p_copy;
+        });
+    }, [updatePersonajeState]);
+
+    const handleMasteryDowngrade = useCallback((skillId: string) => {
+        updatePersonajeState(p => {
+            const p_copy = JSON.parse(JSON.stringify(p));
+            const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            if (!learnedSkill || learnedSkill.nivelMaestria <= 1) return p_copy;
+            
+            learnedSkill.nivelMaestria--;
+            return p_copy;
+        });
+    }, [updatePersonajeState]);
 
     const handleLearnSkill = useCallback((skill: Habilidad, level: string | number) => {
         updatePersonajeState(p => {
@@ -225,5 +253,7 @@ export function useSkillLogic(
         handleForgetSkill,
         handleEquipSkill,
         handleUnequipSkill,
+        handleMasteryUpgrade,
+        handleMasteryDowngrade,
     };
 }

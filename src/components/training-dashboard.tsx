@@ -1,8 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v127.0 - La Cámara del Ascenso Restaurada).
- * Con todos los errores de referencia purgados, la ventana de recompensas
- * ha sido reconstruida en su totalidad, mostrando EXP de personaje, EXP de job,
- * maestría de habilidad y botín.
+ * @fileOverview El Crisol de Pruebas (v128.0 - El Yunque Integrado).
+ * La lógica de maestría para pruebas ahora se invoca y se pasa a la Academia de Habilidades.
  */
 'use client';
 
@@ -461,6 +459,7 @@ const MasteryAward = ({ update }: { update: BattleResult['masteryUpdates'][0] })
 const LootItemDisplay = ({ item }: { item: EquipmentItem | InventoryItem }) => {
     return (
         <div className="flex items-center gap-2">
+            <Package className="size-4" />
             <span>{item.nombre} x{item.cantidad || 1}</span>
         </div>
     )
@@ -506,7 +505,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleDowngradeSkill,
         handleForgetSkill,
         handleEquipSkill,
-        handleUnequipSkill
+        handleUnequipSkill,
+        handleMasteryUpgrade,
+        handleMasteryDowngrade,
     } = useSkillLogic(updatePersonajeState);
     
     const {
@@ -620,14 +621,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                             <DialogContent className="max-w-md bg-black/40 backdrop-blur-sm border-white/10">
                                                 <DialogHeader className="text-center">
                                                     <DialogTitle className="text-4xl font-bold text-yellow-400 [text-shadow:0_0_10px_#facc15] flex items-center justify-center gap-3">
-                                                        <Award className="size-10" />
-                                                        ¡VICTORIA!
+                                                         ¡VICTORIA!
                                                     </DialogTitle>
                                                     <DialogDescription>Has superado el desafío. Recoge tus recompensas.</DialogDescription>
                                                 </DialogHeader>
                                                  <ScrollArea className="max-h-[60vh] pr-4 -mr-4">
                                                     <div className="space-y-4 p-1">
-                                                        {/* Experiencia */}
                                                         <div>
                                                             <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Star />Experiencia Obtenida</h3>
                                                             <div className="p-3 rounded-lg bg-secondary/30 space-y-3">
@@ -636,7 +635,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                             </div>
                                                         </div>
                                                         
-                                                        {/* Maestría */}
                                                         {simulatedBattleResult.masteryUpdates.length > 0 && (
                                                             <div>
                                                                 <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><SparklesIcon />Maestría de Habilidad</h3>
@@ -650,7 +648,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
                                                         <Separator className="bg-white/10" />
 
-                                                        {/* Códex y Botín */}
                                                          <div className='grid grid-cols-2 gap-4'>
                                                             <div>
                                                                 <h3 className="font-bold text-lg mb-2 flex items-center gap-2">Códex</h3>
@@ -750,6 +747,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         onUpgradeSkill={handleUpgradeSkill}
                                         onDowngradeSkill={handleDowngradeSkill}
                                         onForgetSkill={handleForgetSkill}
+                                        onMasteryUpgrade={handleMasteryUpgrade}
+                                        onMasteryDowngrade={handleMasteryDowngrade}
                                         totalAttributes={totalAttributes}
                                     />
                                 </AccordionContent>
