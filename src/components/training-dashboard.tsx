@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v146.0 - La Restauración del Santuario).
- * Se restaura el banco de pruebas de recompensas que fue purgado por error.
- * Se corrige la lógica de coste de maná en la SkillAcademy para que sea dinámica.
+ * @fileOverview El Crisol de Pruebas (v147.0 - El Nuevo Santuario).
+ * Se añade un nuevo banco de pruebas aislado para la futura ventana de victoria.
  */
 'use client';
 
@@ -785,6 +784,27 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         <Button onClick={handleTestRewards}>
                                             <Award className="mr-2" />Probar Recompensas de Batalla
                                         </Button>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="victory-window-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de pruebas de ventana de victoria en la batalla</AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="pt-4">
+                                        <p className="text-muted-foreground mb-4">Usa este botón para probar la futura ventana de victoria.</p>
+                                        <Dialog>
+                                            <DialogTrigger asChild>
+                                                <Button>
+                                                    <Star className="mr-2" />Probar Ventana de Victoria
+                                                </Button>
+                                            </DialogTrigger>
+                                            <DialogContent>
+                                                <DialogHeader>
+                                                    <DialogTitle>¡VICTORIA!</DialogTitle>
+                                                </DialogHeader>
+                                                <p>hola</p>
+                                            </DialogContent>
+                                        </Dialog>
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
