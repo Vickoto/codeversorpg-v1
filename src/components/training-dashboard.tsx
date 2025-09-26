@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v143.0 - El Arsenal Táctico).
- * Se implementa el banco de pruebas de habilidades activas con pestañas para clasificar por tipo.
+ * @fileOverview El Crisol de Pruebas (v144.0 - El Arsenal Táctico Inteligente).
+ * El banco de pruebas de habilidades activas ahora muestra el daño en tiempo real y
+ * los detalles de combate de cada habilidad.
  */
 'use client';
 
@@ -56,6 +57,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
+import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 
 
 const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
@@ -386,27 +388,54 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
     );
 };
 
-const ActiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
+const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Personaje, totalAttributes: any }) => {
     const skillGroups = useMemo(() => {
-        const activeSkills = personaje.habilidadesAprendidas.map(learned => ALL_SKILLS_MAP[learned.habilidadId]).filter(skill => skill && skill.tipo !== 'Pasiva');
+        const activeSkills = personaje.habilidadesAprendidas
+            .map(learned => ({ ...ALL_SKILLS_MAP[learned.habilidadId], learnedInfo: learned }))
+            .filter(skill => skill && skill.tipo !== 'Pasiva');
         
         return {
-            damage: activeSkills.filter(s => s.tipo.startsWith('Daño') || s.tipo === 'Ultimate'),
+            damage: activeSkills.filter(s => s.tipo?.startsWith('Daño') || s.tipo === 'Ultimate'),
             buff: activeSkills.filter(s => s.tipo === 'Buff'),
             debuff: activeSkills.filter(s => s.tipo === 'Debuff'),
             support: activeSkills.filter(s => s.tipo === 'Curación'),
         };
     }, [personaje.habilidadesAprendidas]);
 
-    const renderSkillList = (skills: Habilidad[]) => (
-        <ScrollArea className="h-60">
-            <div className="space-y-2 pr-4">
-                {skills.length > 0 ? skills.map(skill => (
-                    <div key={skill.id} className="p-3 rounded-md bg-background/30">
-                        <p className="font-semibold">{skill.nombre}</p>
-                        <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
-                    </div>
-                )) : <p className="text-center text-muted-foreground py-8">Ninguna habilidad de este tipo aprendida.</p>}
+    const renderSkillList = (skills: (Habilidad & { learnedInfo: HabilidadAprendida })[]) => (
+        <ScrollArea className="h-[22rem]">
+            <div className="space-y-3 pr-4">
+                {skills.length > 0 ? skills.map(skill => {
+                    const power = calculateSkillDamage(personaje, skill, skill.learnedInfo, totalAttributes);
+                    const dotPowers = calculateDotHocPower(personaje, skill);
+                    
+                    return (
+                        <div key={skill.id} className="p-3 rounded-md bg-background/30 border border-transparent hover:border-primary/30">
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <p className="font-semibold">{skill.nombre} <span className="text-xs text-muted-foreground">(Nv. {skill.learnedInfo.nivelMaestria})</span></p>
+                                    <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
+                                </div>
+                                <div className='text-right'>
+                                     {skill.costeMana && <p className="text-xs text-blue-400">{skill.costeMana} Maná</p>}
+                                     {skill.costeEnergia && <p className="text-xs text-yellow-400">{skill.costeEnergia} Energía</p>}
+                                     {skill.reutilizacionEnTurnos && <p className="text-xs text-purple-400">{skill.reutilizacionEnTurnos} Turnos</p>}
+                                </div>
+                            </div>
+                            <Separator className="my-2 bg-white/10" />
+                            <div className="flex justify-between items-center text-sm">
+                                <span className='font-semibold'>Poder Actual:</span>
+                                <span className="font-bold text-lg text-glow-primary">{power}</span>
+                            </div>
+                            {dotPowers && dotPowers.map(dot => (
+                                 <div key={dot.id} className="flex justify-between items-center text-xs mt-1">
+                                    <span>{dot.name} (DoT):</span>
+                                    <span className="font-bold text-orange-400">{dot.power} / turno</span>
+                                </div>
+                            ))}
+                        </div>
+                    );
+                }) : <p className="text-center text-muted-foreground py-8">Ninguna habilidad de este tipo aprendida.</p>}
             </div>
         </ScrollArea>
     );
@@ -492,7 +521,6 @@ type TrainingDashboardProps = {
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
     const [view, setView] = useState(initialView);
-    const [isHolaDialogOpen, setIsHolaDialogOpen] = useState(false);
     
     const {
         personaje: personajeConStats,
@@ -550,63 +578,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
     
-    const handleTestRewards = () => {
-        // Esta función ahora solo abre el diálogo, ya no llama a handleBattleEnd.
-        // La lógica de `battleResult` se maneja dentro del diálogo o se simula aquí.
-        setIsHolaDialogOpen(true);
-    };
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
-    const firstLearnedSkill = personajeConStats.habilidadesAprendidas[0];
-
-    const xpPercentage = (personajeConStats.xp / personajeConStats.xpSiguienteNivel) * 100;
-    const jobXpPercentage = (personajeConStats.job.xpJob / personajeConStats.job.xpSiguienteNivelJob) * 100;
-
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
-             <Dialog open={isHolaDialogOpen} onOpenChange={setIsHolaDialogOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>¡Hola Arquitecto!</DialogTitle>
-                    </DialogHeader>
-                    
-                    <div className="space-y-4 pt-4">
-                         <div className="space-y-2">
-                             <Label>Experiencia de Personaje (Nivel {personajeConStats.nivel})</Label>
-                             <Progress value={xpPercentage} />
-                            <p className="text-sm text-center text-muted-foreground">{personajeConStats.xp} / {personajeConStats.xpSiguienteNivel} XP</p>
-                        </div>
-                        <div className="space-y-2">
-                             <Label>Experiencia de Job ({personajeConStats.clase} Nivel {personajeConStats.job.nivelJob})</Label>
-                             <Progress value={jobXpPercentage} className="[&>div]:bg-purple-500" />
-                            <p className="text-sm text-center text-muted-foreground">{personajeConStats.job.xpJob} / {personajeConStats.job.xpSiguienteNivelJob} Job XP</p>
-                        </div>
-                         {firstLearnedSkill && (
-                            <div className="space-y-2">
-                                <Label>Maestría de: {ALL_SKILLS_MAP[firstLearnedSkill.habilidadId]?.nombre}</Label>
-                                <Progress value={(firstLearnedSkill.xpMaestria / firstLearnedSkill.xpProximoNivelMaestria) * 100} className="[&>div]:bg-green-500" />
-                                <p className="text-sm text-center text-muted-foreground">{firstLearnedSkill.xpMaestria} / {firstLearnedSkill.xpProximoNivelMaestria} XP</p>
-                            </div>
-                        )}
-                        <Separator />
-                        <div className="space-y-2">
-                            <Label>Recompensas de Prueba</Label>
-                            <div className="flex items-center justify-between p-2 rounded-md bg-secondary">
-                                <span className="font-semibold">Códex</span>
-                                <span className="font-bold text-yellow-400">250</span>
-                            </div>
-                             <div className="flex items-center justify-between p-2 rounded-md bg-secondary">
-                                <span className="font-semibold">Botín</span>
-                                <span className="font-bold text-primary">Daga de Novato x1</span>
-                            </div>
-                        </div>
-                    </div>
-                </DialogContent>
-            </Dialog>
-
             <BattleArena 
                 isOpen={isBattleArenaOpen}
                 onOpenChange={setIsBattleArenaOpen}
@@ -723,7 +701,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="pt-4">
-                                        <ActiveSkillsTestBench personaje={personajeConStats} />
+                                        <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
@@ -733,21 +711,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionContent>
                                      <div className="pt-4">
                                         <PassiveSkillsTestBench personaje={personajeConStats} />
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-
-                            <AccordionItem value="simple-dialog-test" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Banco de Pruebas: Diálogo Simple</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4 space-y-4">
-                                        <p className="text-sm text-muted-foreground">
-                                            Este es un banco de pruebas aislado para verificar la funcionalidad del componente de diálogo y la visualización de progreso.
-                                        </p>
-                                        <Button onClick={handleTestRewards}>
-                                            <Handshake className="mr-2" />
-                                            Abrir Diálogo de Saludo
-                                        </Button>
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
