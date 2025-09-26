@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v145.0 - El Espejo de los Talentos).
- * El banco de pruebas de pasivas ahora refleja el poder real y calculado de los talentos,
- * como el daño por quemadura de Esencia de Fuego.
+ * @fileOverview El Crisol de Pruebas (v146.0 - La Restauración del Santuario).
+ * Se restaura el banco de pruebas de recompensas que fue purgado por error.
+ * Se corrige la lógica de coste de maná en la SkillAcademy para que sea dinámica.
  */
 'use client';
 
@@ -525,7 +525,6 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
     );
 };
 
-
 type TrainingDashboardProps = {
     view?: 'builder' | 'arena';
     activeZone?: any;
@@ -533,6 +532,7 @@ type TrainingDashboardProps = {
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
     const [view, setView] = useState(initialView);
+    const [battleResult, setBattleResult] = useState<BattleResult | null>(null);
     
     const {
         personaje: personajeConStats,
@@ -590,6 +590,20 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
     
+    const handleTestRewards = () => {
+        const testRewards: BattleRewards = {
+            xpGained: 123,
+            xpJobGained: 77,
+            codexGained: 42,
+            loot: [{ ...NOVICE_DAGGER, cantidad: 1 }],
+            masteryXpGains: [
+                { skillId: 'skill-mage-fire-1', xp: 5 }
+            ]
+        };
+        const result = handleBattleEnd('win', testRewards);
+        setBattleResult(result);
+    };
+
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -605,7 +619,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onSkillExecute={(skillId, targets) => {
                     const result = handleSkillExecute(skillId, targets);
                     if (result.isBattleOver) {
-                        handleBattleEnd('win', enemy?.battleRewards);
+                        const battleResult = handleBattleEnd('win', enemy?.battleRewards);
+                        setBattleResult(battleResult);
                     }
                     return result;
                 }}
@@ -613,7 +628,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onEnemyTurn={() => {
                     const result = handleEnemyTurn();
                     if(result && personajeConStats.statsDerivadas.hpActual - (result.damage.reduce((acc, d) => acc+d.amount,0)) <= 0) {
-                        handleBattleEnd('lose');
+                        const battleResult = handleBattleEnd('lose');
+                        setBattleResult(battleResult);
                     }
                     return result;
                 }}
@@ -761,13 +777,17 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                      <SkillArmory personaje={personajeConStats} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
                                 </AccordionContent>
                             </AccordionItem>
-                             <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Banco de Pruebas: Recompensas</AccordionTrigger>
+                            <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de Pruebas de Diálogo</AccordionTrigger>
                                 <AccordionContent>
-                                    <p className="text-muted-foreground pt-4">La funcionalidad de recompensas de batalla se está rediseñando.</p>
+                                    <div className="pt-4">
+                                        <p className="text-muted-foreground mb-4">Usa este botón para probar el diálogo de recompensas de batalla con datos estáticos, aislado de la lógica de combate.</p>
+                                        <Button onClick={handleTestRewards}>
+                                            <Award className="mr-2" />Probar Recompensas de Batalla
+                                        </Button>
+                                    </div>
                                 </AccordionContent>
                             </AccordionItem>
-
                         </Accordion>
                     </div>
                 </div>
