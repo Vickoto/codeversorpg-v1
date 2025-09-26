@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v148.0 - La Fanfarria de la Victoria).
- * Se implementa la ventana de recompensas de victoria en su propio santuario de pruebas.
+ * @fileOverview El Crisol de Pruebas (v149.0 - El Santuario de la Mercader).
+ * Se ha forjado un nuevo santuario de pruebas para Amarantha, la mercader,
+ * integrando su tienda directamente en un nuevo panel de acordeón.
  */
 'use client';
 
@@ -16,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -25,6 +26,7 @@ import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
 import { BattleArena } from '@/components/battle-arena';
+import { ShopHub } from './shop-hub';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -557,6 +559,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleUnequipAll,
         handleClearInventory,
         handleCheatGiveSet,
+        handleBuyItem,
+        handleSellItem,
     } = useInventoryLogic(updatePersonajeState);
 
     const {
@@ -849,6 +853,19 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                 </DialogFooter>
                                             </DialogContent>
                                         </Dialog>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="merchant-test-bench" className="bg-black/20 border-yellow-500/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-yellow-500">Santuario de la Mercader (Sim)</AccordionTrigger>
+                                <AccordionContent className="pt-4">
+                                    <div className="p-4 rounded-lg bg-black/30">
+                                         <ShopHub
+                                            personaje={personajeConStats}
+                                            handleBuyItem={handleBuyItem}
+                                            handleSellItem={handleSellItem}
+                                            isTestMode={true}
+                                        />
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>

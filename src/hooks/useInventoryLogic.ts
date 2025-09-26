@@ -1,12 +1,13 @@
 /**
  * @fileOverview Papiro de Lógica del Inventario (Simulación).
- * Este hook encapsula la lógica de equipamiento e inventario para el Maniquí.
+ * Este hook encapsula la lógica de equipamiento, inventario y transacciones
+ * para el Maniquí de pruebas.
  */
 
 'use client';
 
 import { useCallback } from 'react';
-import type { Personaje, EquipmentItem } from '@/lib/types';
+import type { Personaje, EquipmentItem, InventoryItem } from '@/lib/types';
 import { useNotification } from '@/hooks/useNotification';
 
 export function useInventoryLogic(
@@ -93,6 +94,70 @@ export function useInventoryLogic(
           return p_copy;
       });
   }, [notify, updatePersonajeState]);
+  
+  const handleBuyItem = useCallback((item: EquipmentItem | InventoryItem, quantity: number) => {
+    updatePersonajeState(p => {
+        const p_copy = JSON.parse(JSON.stringify(p));
+        const totalPrice = item.precioCompra * quantity;
+        
+        if (p_copy.codex < totalPrice) {
+            notify({ variant: 'destructive', title: 'Fondos Insuficientes', description: 'No tienes suficiente Códex.' });
+            return p_copy;
+        }
+
+        p_copy.codex -= totalPrice;
+
+        if ('stats' in item) { // Es EquipmentItem
+             for (let i = 0; i < quantity; i++) {
+                p_copy.inventario.equipamiento.push({ ...item });
+            }
+        } else { // Es InventoryItem
+            let existing = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === item.id) || p_copy.inventario.materiales.find((i: InventoryItem) => i.id === item.id);
+            if (existing) {
+                existing.cantidad += quantity;
+            } else {
+                 if (item.id.includes('consumable')) {
+                    p_copy.inventario.consumibles.push({ ...item, cantidad: quantity });
+                } else if (item.id.includes('material')) {
+                    p_copy.inventario.materiales.push({ ...item, cantidad: quantity });
+                }
+            }
+        }
+        notify({ title: 'Compra Realizada (Sim)', description: `Has comprado ${quantity}x ${item.nombre}.` });
+        return p_copy;
+    });
+}, [notify, updatePersonajeState]);
+
+  const handleSellItem = useCallback((item: EquipmentItem | InventoryItem, quantity: number) => {
+    updatePersonajeState(p => {
+      const p_copy = JSON.parse(JSON.stringify(p));
+      const totalPrice = item.precioVenta * quantity;
+
+      if ('stats' in item) { // EquipmentItem
+        let count = 0;
+        p_copy.inventario.equipamiento = p_copy.inventario.equipamiento.filter((i: EquipmentItem) => {
+          if (i.id === item.id && count < quantity) {
+            count++;
+            return false;
+          }
+          return true;
+        });
+      } else { // InventoryItem
+        const existing = p_copy.inventario.consumibles.find((i: InventoryItem) => i.id === item.id) || p_copy.inventario.materiales.find((i: InventoryItem) => i.id === item.id);
+        if (existing) {
+          if (existing.cantidad < quantity) {
+             notify({ variant: 'destructive', title: 'Venta Fallida', description: 'No tienes tantos objetos para vender.' });
+             return p_copy;
+          }
+          existing.cantidad -= quantity;
+        }
+      }
+
+      p_copy.codex += totalPrice;
+      notify({ title: 'Venta Exitosa (Sim)', description: `Has vendido ${quantity}x ${item.nombre} por ${totalPrice} Códex.` });
+      return p_copy;
+    });
+  }, [notify, updatePersonajeState]);
 
   return {
     handleEquipItem,
@@ -100,5 +165,7 @@ export function useInventoryLogic(
     handleUnequipAll,
     handleClearInventory,
     handleCheatGiveSet,
+    handleBuyItem,
+    handleSellItem,
   };
 }
