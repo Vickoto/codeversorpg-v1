@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v30.0 - El Linaje del Poder Hecho Visible).
- * Se implementa el contenedor de linaje, mostrando las habilidades y sus evoluciones
- * de forma anidada y cohesiva, cumpliendo la visión del Arquitecto.
+ * @fileOverview La Academia de Habilidades (v31.0 - El Alma Pasiva Restaurada).
+ * Se ha corregido la lógica de mejora de las habilidades pasivas, que ahora vuelven a
+ * utilizar Puntos de Job correctamente.
  */
 'use client';
 
