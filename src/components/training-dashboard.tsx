@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v149.0 - El Santuario de la Mercader).
- * Se ha forjado un nuevo santuario de pruebas para Amarantha, la mercader,
- * integrando su tienda directamente en un nuevo panel de acordeón.
+ * @fileOverview El Crisol de Pruebas (v150.0 - La Ley del Reflejo Universal).
+ * Se ha refactorizado el `PassiveSkillsTestBench` para que sea completamente
+ * dinámico, mostrando cualquier habilidad pasiva activa sin necesidad de reglas
+ * específicas por habilidad.
  */
 'use client';
 
@@ -490,19 +491,22 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                 let displayValue: string | number = '';
                                 let displayLabel = 'Efecto';
 
+                                const masterIndex = pasiva.nivelMaestria > 0 ? pasiva.nivelMaestria - 1 : 0;
+                                const rawValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex] ?? 'N/A';
+
                                 if (skillDef.id === 'skill-mage-fire-passive-1') {
                                     displayLabel = 'Daño por Quemadura';
                                     displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
-                                } else if (skillDef.id === 'skill-mage-ice-passive-1') {
-                                    displayLabel = 'Bono Daño Mágico';
-                                    const masterIndex = pasiva.nivelMaestria > 0 ? pasiva.nivelMaestria - 1 : 0;
-                                    displayValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex] || '0%';
+                                } else if (typeof rawValue === 'string' && rawValue.includes('%')) {
+                                    displayLabel = 'Bono Porcentual';
+                                    displayValue = rawValue;
+                                } else if (typeof rawValue === 'number') {
+                                    displayLabel = 'Bono Numérico';
+                                    displayValue = `+${rawValue}`;
+                                } else {
+                                    displayValue = String(rawValue);
                                 }
-                                else {
-                                     const masterIndex = pasiva.nivelMaestria - 1;
-                                     const rawValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
-                                     displayValue = `${typeof rawValue === 'number' && rawValue > 0 ? '+' : ''}${rawValue}`;
-                                }
+
 
                                 return (
                                     <div key={pasiva.habilidadId} className="flex justify-between items-center p-2 rounded-md bg-background/50">
