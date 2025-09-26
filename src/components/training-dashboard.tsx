@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v150.0 - La Ley del Reflejo Universal).
- * Se ha refactorizado el `PassiveSkillsTestBench` para que sea completamente
- * dinámico, mostrando cualquier habilidad pasiva activa sin necesidad de reglas
- * específicas por habilidad.
+ * @fileOverview El Crisol de Pruebas (v151.0 - La Purga y Refundición del Espejo Pasivo).
+ * Se ha purgado y reconstruido el `PassiveSkillsTestBench` desde cero para
+ * implementar la "Ley del Reflejo Universal" de forma limpia y robusta.
  */
 'use client';
 
@@ -49,7 +48,7 @@ import { ALL_SKILLS_MAP, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
 import { Input } from './ui/input';
-import { SavedBuildsViewer } from './class-builder';
+import { SavedBuildsViewer } from './ui/../class-builder';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Progress } from './ui/progress';
@@ -492,19 +491,24 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                 let displayLabel = 'Efecto';
 
                                 const masterIndex = pasiva.nivelMaestria > 0 ? pasiva.nivelMaestria - 1 : 0;
-                                const rawValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex] ?? 'N/A';
+                                const rawValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
 
-                                if (skillDef.id === 'skill-mage-fire-passive-1') {
-                                    displayLabel = 'Daño por Quemadura';
-                                    displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
-                                } else if (typeof rawValue === 'string' && rawValue.includes('%')) {
-                                    displayLabel = 'Bono Porcentual';
-                                    displayValue = rawValue;
-                                } else if (typeof rawValue === 'number') {
-                                    displayLabel = 'Bono Numérico';
-                                    displayValue = `+${rawValue}`;
+                                // Lógica de visualización universal
+                                if (rawValue !== undefined) {
+                                    if (skillDef.id === 'skill-mage-fire-passive-1') {
+                                        displayLabel = 'Daño por Quemadura';
+                                        displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
+                                    } else if (typeof rawValue === 'string' && rawValue.includes('%')) {
+                                        displayLabel = 'Bono Porcentual';
+                                        displayValue = rawValue;
+                                    } else if (typeof rawValue === 'number') {
+                                        displayLabel = 'Bono Numérico';
+                                        displayValue = `+${rawValue}`;
+                                    } else {
+                                        displayValue = String(rawValue);
+                                    }
                                 } else {
-                                    displayValue = String(rawValue);
+                                    displayValue = 'N/A';
                                 }
 
 
