@@ -1,11 +1,11 @@
 /**
- * @fileOverview El Crisol de Pruebas (v147.0 - El Nuevo Santuario).
- * Se añade un nuevo banco de pruebas aislado para la futura ventana de victoria.
+ * @fileOverview El Crisol de Pruebas (v148.0 - La Fanfarria de la Victoria).
+ * Se implementa la ventana de recompensas de victoria en su propio santuario de pruebas.
  */
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType, Habilidad, HabilidadAprendida, EquipmentBonuses, BattleResult } from '@/lib/types';
+import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType, Habilidad, HabilidadAprendida, EquipmentBonuses, BattleResult, BattleRewards } from '@/lib/types';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { useSkillLogic } from '@/hooks/useSkillLogic';
@@ -603,7 +603,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setBattleResult(result);
     };
 
-
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
@@ -787,7 +786,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
-                            <AccordionItem value="victory-window-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
+                             <AccordionItem value="victory-window-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de pruebas de ventana de victoria en la batalla</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="pt-4">
@@ -795,14 +794,59 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         <Dialog>
                                             <DialogTrigger asChild>
                                                 <Button>
-                                                    <Star className="mr-2" />Probar Ventana de Victoria
+                                                    Probar Ventana de Victoria
                                                 </Button>
                                             </DialogTrigger>
                                             <DialogContent>
                                                 <DialogHeader>
-                                                    <DialogTitle>¡VICTORIA!</DialogTitle>
+                                                    <DialogTitle className="text-3xl text-center text-glow-primary">¡VICTORIA!</DialogTitle>
                                                 </DialogHeader>
-                                                <p>hola</p>
+                                                <div className="space-y-4">
+                                                    <div>
+                                                        <h3 className="font-semibold text-center mb-2">Recompensas Obtenidas</h3>
+                                                        <div className="p-4 rounded-lg bg-secondary/30 space-y-3">
+                                                            <div>
+                                                                <div className="flex justify-between items-baseline text-sm font-mono">
+                                                                    <span>XP Personaje</span>
+                                                                    <span>+123</span>
+                                                                </div>
+                                                                <Progress value={100} className="h-3 [&>div]:bg-yellow-400" />
+                                                            </div>
+                                                            <div>
+                                                                <div className="flex justify-between items-baseline text-sm font-mono">
+                                                                    <span>XP Job</span>
+                                                                    <span>+77</span>
+                                                                </div>
+                                                                <Progress value={100} className="h-3 [&>div]:bg-purple-500" />
+                                                            </div>
+                                                             <div>
+                                                                <div className="flex justify-between items-baseline text-sm font-mono">
+                                                                    <span>Maestría "Piro"</span>
+                                                                    <span className="text-green-400 font-bold">¡RANGO AUMENTADO!</span>
+                                                                </div>
+                                                                <Progress value={100} className="h-3 [&>div]:bg-green-500" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h3 className="font-semibold text-center mb-2">Botín</h3>
+                                                        <div className="p-4 rounded-lg bg-secondary/30 space-y-2">
+                                                            <div className="flex justify-between items-center">
+                                                                <span className="font-semibold">Códex</span>
+                                                                <span className="font-mono font-bold text-yellow-400">+42</span>
+                                                            </div>
+                                                            <div className="flex justify-between items-center">
+                                                                <span className="font-semibold">Daga de Novato</span>
+                                                                <span className="font-mono font-bold">x1</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <DialogFooter>
+                                                    <DialogClose asChild>
+                                                        <Button className="w-full">Continuar</Button>
+                                                    </DialogClose>
+                                                </DialogFooter>
                                             </DialogContent>
                                         </Dialog>
                                     </div>
