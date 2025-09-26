@@ -99,6 +99,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
                 newStatsDerivadas.bonoEscudoPorcentual += skillValueNum;
             }
             else if (skillDef.nombre.includes('Afinidad Elemental')) newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
+            else if (skillDef.nombre.includes('Conocimiento Arcano')) newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
             else if (skillDef.nombre.includes('Voluntad Divina')) newStatsDerivadas.bonoCuracionPorcentual += skillValueNum;
             else if (skillDef.nombre.includes('Mente Arcanista')) newStatsDerivadas.aumentoManaPorcentual += skillValueNum;
             
@@ -273,3 +274,5 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes: totalAtributos };
 };
+
+    

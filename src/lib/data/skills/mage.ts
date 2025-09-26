@@ -11,6 +11,7 @@ import { ALL_FIRE_PASSIVES } from '@/lib/data/skills/mage/elements/fire/passives
 import { ALL_ICE_BASE_SPELLS } from '@/lib/data/skills/mage/elements/ice/base';
 import { ALL_ICE_PLUS_SPELLS } from '@/lib/data/skills/mage/elements/ice/plus';
 import { ALL_ICE_PLUS_PLUS_SPELLS } from '@/lib/data/skills/mage/elements/ice/plus_plus';
+import { ALL_ICE_PASSIVES } from '@/lib/data/skills/mage/elements/ice/passives';
 
 // A medida que añadamos elementos, los importaremos y uniremos aquí.
 export const ALL_MAGE_SKILLS: Habilidad[] = [
@@ -21,11 +22,13 @@ export const ALL_MAGE_SKILLS: Habilidad[] = [
     ...ALL_ICE_BASE_SPELLS,
     ...ALL_ICE_PLUS_SPELLS,
     ...ALL_ICE_PLUS_PLUS_SPELLS,
-    // ...ALL_ICE_PASSIVES,
+    ...ALL_ICE_PASSIVES,
 ];
 
 // Aquí definiremos las elecciones que el jugador tiene en cada nivel de Job.
 export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [ALL_FIRE_BASE_SPELLS[0], ALL_FIRE_PASSIVES[0]], // Elección entre Ignis() y Esencia de Fuego
-    3: [ALL_ICE_BASE_SPELLS[0]], // Placeholder
+    3: [ALL_ICE_BASE_SPELLS[0], ALL_ICE_PASSIVES[0]], // Elección entre Glacies() y Conocimiento Arcano
 };
+
+    
