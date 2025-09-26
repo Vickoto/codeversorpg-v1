@@ -176,9 +176,6 @@ export type AttributeBuildPreset = {
   puntos: Personaje['atributos'];
 };
 
-export type HabilidadesEquipadas = (HabilidadAprendida | null)[];
-
-
 export type Personaje = {
   userId: string;
   nombre: string;
@@ -283,9 +280,10 @@ export type Personaje = {
     equipamiento: EquipmentItem[];
     otro: EquipmentItem[];
   };
-  habilidadesAprendidas: HabilidadAprendida[]; // Array de habilidades aprendidas
-  habilidadesEquipadas: HabilidadesEquipadas; // Array de habilidades activas equipadas
-  habilidadesPasivasEquipadas: HabilidadAprendida[]; // Array de habilidades pasivas equipadas
+  habilidadesAprendidas: HabilidadAprendida[]; // Array de todas las habilidades aprendidas
+  ultimateActivaEquipada: HabilidadAprendida | null; // Solo una Ultimate activa
+  ultimatePasivaEquipada: HabilidadAprendida | null; // Solo una Ultimate pasiva
+  habilidadesPasivasEquipadas: HabilidadAprendida[]; // Array de habilidades pasivas normales equipadas
   logros: string[]; // Array de IDs de logros y medallas
   buildsGuardadas: {
     [claseId: string]: AttributeBuildPreset;
