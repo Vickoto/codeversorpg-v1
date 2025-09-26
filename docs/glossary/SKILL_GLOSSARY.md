@@ -108,6 +108,21 @@ Arquitecto, este es el índice de todo poder conocido en el Codeverso. Cada habi
 
 ### G
 
+- **Glacies()**
+  - **Clase:** Mago
+  - **Tipo:** Daño Mágico
+  - **Efecto:** El hechizo de hielo fundamental. Lanza fragmentos de datos congelados que infligen daño y aplican Congelación Profunda, ralentizando al enemigo. Evoluciona con la práctica.
+
+- **Glacies.Pro**
+  - **Clase:** Mago
+  - **Tipo:** Daño Mágico
+  - **Efecto:** Una versión avanzada de Glacies(). La temperatura desciende bruscamente, infligiendo mayor daño y asegurando la Congelación Profunda. Evoluciona de Glacies().
+
+- **Glacies.Max**
+  - **Clase:** Mago
+  - **Tipo:** Daño Mágico
+  - **Efecto:** La manifestación definitiva del hechizo Glacies(). Invoca una ventisca personal que inflige un daño considerable y aumenta la duración de la Congelación Profunda. Evoluciona de Glacies.Pro.
+
 - **Golpe Desestabilizador**
   - **Clase:** Novato
   - **Tipo:** Daño Físico
@@ -140,7 +155,7 @@ Arquitecto, este es el índice de todo poder conocido en el Codeverso. Cada habi
 - **Ignis()**
   - **Clase:** Mago
   - **Tipo:** Daño Mágico
-  - **Efecto:** Un hechizo de fuego fundamental. Lanza una esfera ígnea que inflige daño y tiene probabilidad de aplicar Quemadura. Evoluciona con la práctica.
+  - **Efecto:** El hechizo de fuego fundamental. Invoca una esfera de código ígneo que inflige daño y tiene una alta probabilidad de aplicar Quemadura. La práctica constante de este encantamiento es el camino para desatar sus formas más devastadoras: Ignis.Pro y Ignis.Max.
 
 - **Ignis.Pro**
   - **Clase:** Mago

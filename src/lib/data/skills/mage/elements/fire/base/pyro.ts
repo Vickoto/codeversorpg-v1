@@ -8,7 +8,7 @@ import type { Habilidad } from '@/lib/types';
 export const IGNIS: Habilidad = {
     id: 'skill-mage-fire-1',
     nombre: 'Ignis()',
-    descripcion: 'Un hechizo de fuego fundamental. Lanza una esfera ígnea que inflige daño y tiene probabilidad de aplicar Quemadura. Con la práctica constante, este hechizo puede evolucionar a formas más devastadoras como Ignis.Pro y Ignis.Max.',
+    descripcion: 'El hechizo de fuego fundamental. Invoca una esfera de código ígneo que inflige daño y tiene una alta probabilidad de aplicar Quemadura. La práctica constante de este encantamiento es el camino para desatar sus formas más devastadoras: Ignis.Pro y Ignis.Max.',
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'Mago',
