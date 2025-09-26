@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v142.0 - El Botín Fijo).
- * Se actualiza el banco de pruebas de diálogo para mostrar recompensas de Códex y objetos fijos.
+ * @fileOverview El Crisol de Pruebas (v143.0 - El Arsenal Táctico).
+ * Se implementa el banco de pruebas de habilidades activas con pestañas para clasificar por tipo.
  */
 'use client';
 
@@ -386,17 +386,55 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
     );
 };
 
-const ActiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => (
-    <Card className='bg-secondary/30 h-full flex flex-col'>
-        <CardHeader>
-            <CardTitle>Habilidades Activas Equipadas</CardTitle>
-            <CardDescription>Aquí se mostrarán las habilidades que llevas a la batalla.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex-grow flex items-center justify-center">
-            <p className="text-muted-foreground">Banco de pruebas en construcción.</p>
-        </CardContent>
-    </Card>
-);
+const ActiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
+    const skillGroups = useMemo(() => {
+        const activeSkills = personaje.habilidadesAprendidas.map(learned => ALL_SKILLS_MAP[learned.habilidadId]).filter(skill => skill && skill.tipo !== 'Pasiva');
+        
+        return {
+            damage: activeSkills.filter(s => s.tipo.startsWith('Daño') || s.tipo === 'Ultimate'),
+            buff: activeSkills.filter(s => s.tipo === 'Buff'),
+            debuff: activeSkills.filter(s => s.tipo === 'Debuff'),
+            support: activeSkills.filter(s => s.tipo === 'Curación'),
+        };
+    }, [personaje.habilidadesAprendidas]);
+
+    const renderSkillList = (skills: Habilidad[]) => (
+        <ScrollArea className="h-60">
+            <div className="space-y-2 pr-4">
+                {skills.length > 0 ? skills.map(skill => (
+                    <div key={skill.id} className="p-3 rounded-md bg-background/30">
+                        <p className="font-semibold">{skill.nombre}</p>
+                        <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
+                    </div>
+                )) : <p className="text-center text-muted-foreground py-8">Ninguna habilidad de este tipo aprendida.</p>}
+            </div>
+        </ScrollArea>
+    );
+
+    return (
+        <Card className='bg-secondary/30 h-full flex flex-col'>
+            <CardHeader>
+                <CardTitle>Arsenal Táctico</CardTitle>
+                <CardDescription>Clasificación de tus habilidades activas aprendidas.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow">
+                 <Tabs defaultValue="damage" className="w-full">
+                    <TabsList className="grid w-full grid-cols-4">
+                        <TabsTrigger value="damage"><Swords /><span className="hidden sm:inline ml-2">Daño</span></TabsTrigger>
+                        <TabsTrigger value="buffs"><ShieldAlert /><span className="hidden sm:inline ml-2">Buffs</span></TabsTrigger>
+                        <TabsTrigger value="debuffs"><Bone /><span className="hidden sm:inline ml-2">Debuffs</span></TabsTrigger>
+                        <TabsTrigger value="support"><Heart /><span className="hidden sm:inline ml-2">Soporte</span></TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="damage" className="mt-4">{renderSkillList(skillGroups.damage)}</TabsContent>
+                    <TabsContent value="buffs" className="mt-4">{renderSkillList(skillGroups.buff)}</TabsContent>
+                    <TabsContent value="debuffs" className="mt-4">{renderSkillList(skillGroups.debuff)}</TabsContent>
+                    <TabsContent value="support" className="mt-4">{renderSkillList(skillGroups.support)}</TabsContent>
+                </Tabs>
+            </CardContent>
+        </Card>
+    );
+};
+
 
 const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
     const isMobile = useIsMobile();
@@ -511,13 +549,18 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
+    
+    const handleTestRewards = () => {
+        // Esta función ahora solo abre el diálogo, ya no llama a handleBattleEnd.
+        // La lógica de `battleResult` se maneja dentro del diálogo o se simula aquí.
+        setIsHolaDialogOpen(true);
+    };
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
     const firstLearnedSkill = personajeConStats.habilidadesAprendidas[0];
-    const firstSkillDef = firstLearnedSkill ? ALL_SKILLS_MAP[firstLearnedSkill.habilidadId] : null;
 
     const xpPercentage = (personajeConStats.xp / personajeConStats.xpSiguienteNivel) * 100;
     const jobXpPercentage = (personajeConStats.job.xpJob / personajeConStats.job.xpSiguienteNivelJob) * 100;
@@ -531,7 +574,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                     </DialogHeader>
                     
                     <div className="space-y-4 pt-4">
-                        <div className="space-y-2">
+                         <div className="space-y-2">
                              <Label>Experiencia de Personaje (Nivel {personajeConStats.nivel})</Label>
                              <Progress value={xpPercentage} />
                             <p className="text-sm text-center text-muted-foreground">{personajeConStats.xp} / {personajeConStats.xpSiguienteNivel} XP</p>
@@ -541,14 +584,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                              <Progress value={jobXpPercentage} className="[&>div]:bg-purple-500" />
                             <p className="text-sm text-center text-muted-foreground">{personajeConStats.job.xpJob} / {personajeConStats.job.xpSiguienteNivelJob} Job XP</p>
                         </div>
-                         {firstLearnedSkill && firstSkillDef ? (
+                         {firstLearnedSkill && (
                             <div className="space-y-2">
-                                <Label>Maestría de: {firstSkillDef.nombre}</Label>
+                                <Label>Maestría de: {ALL_SKILLS_MAP[firstLearnedSkill.habilidadId]?.nombre}</Label>
                                 <Progress value={(firstLearnedSkill.xpMaestria / firstLearnedSkill.xpProximoNivelMaestria) * 100} className="[&>div]:bg-green-500" />
                                 <p className="text-sm text-center text-muted-foreground">{firstLearnedSkill.xpMaestria} / {firstLearnedSkill.xpProximoNivelMaestria} XP</p>
                             </div>
-                        ) : (
-                            <p className="text-sm text-muted-foreground">Aprende una habilidad para ver su progreso de maestría aquí.</p>
                         )}
                         <Separator />
                         <div className="space-y-2">
@@ -703,7 +744,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         <p className="text-sm text-muted-foreground">
                                             Este es un banco de pruebas aislado para verificar la funcionalidad del componente de diálogo y la visualización de progreso.
                                         </p>
-                                        <Button onClick={() => setIsHolaDialogOpen(true)}>
+                                        <Button onClick={handleTestRewards}>
                                             <Handshake className="mr-2" />
                                             Abrir Diálogo de Saludo
                                         </Button>
