@@ -1,6 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v34.0 - La Carretera del Coste).
- * Se corrige la lógica para mostrar el coste de maná/energía correcto según el nivel de maestría.
+ * @fileOverview La Academia de Habilidades (v35.0 - El Espejo de Hielo).
+ * Se ha forjado la lógica para que el poder de los efectos de Debuff
+ * sea visible y escale en la tarjeta de la habilidad.
  */
 'use client';
 
@@ -13,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
-import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon, ChevronDown, ChevronRight } from 'lucide-react';
+import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon, ChevronDown, ChevronRight, Snowflake } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 import { Progress } from './ui/progress';
@@ -60,7 +61,6 @@ const SkillCardComponent = ({
     const passiveEffect = useMemo(() => {
         if (skill.tipo !== 'Pasiva') return null;
         
-        // --- LÓGICA ESPECIAL PARA ESENCIA DE FUEGO ---
         if (skill.id === 'skill-mage-fire-passive-1') {
             return {
                 label: 'Daño por Quemadura',
@@ -119,6 +119,21 @@ const SkillCardComponent = ({
         if (energyCost) return `${energyCost} Energía`;
         if (skill.reutilizacionEnTurnos) return `${skill.reutilizacionEnTurnos} Turnos`;
         return 'N/A';
+    }, [skill, maestriaLevel]);
+
+    const debuffDisplayValue = useMemo(() => {
+        if (!skill.efectosSecundarios || skill.efectosSecundarios.length === 0) return null;
+        const debuffEffect = skill.efectosSecundarios.find(e => e.tipo === 'Debuff');
+        if (!debuffEffect) return null;
+
+        const levelIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
+        const effectValue = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[levelIndex] || debuffEffect.valorFijo;
+        
+        return {
+            id: debuffEffect.efectoId,
+            label: debuffEffect.efectoId.charAt(0).toUpperCase() + debuffEffect.efectoId.slice(1).replace(/([A-Z])/g, ' $1'),
+            value: effectValue
+        };
     }, [skill, maestriaLevel]);
     
     const renderPowerDisplay = () => {
@@ -196,17 +211,23 @@ const SkillCardComponent = ({
                     </div>
                 </div>
 
-                {dotHocDisplayPowers && dotHocDisplayPowers.length > 0 && (
+                {(dotHocDisplayPowers && dotHocDisplayPowers.length > 0) || debuffDisplayValue ? (
                      <div className="space-y-2 pt-2">
-                         <h4 className="font-bold text-primary text-xs">Efectos Potenciales por Turno</h4>
-                         {dotHocDisplayPowers.map(dot => (
+                         <h4 className="font-bold text-primary text-xs">Efectos Potenciales</h4>
+                         {dotHocDisplayPowers?.map(dot => (
                             <div key={dot.id} className="flex justify-between items-center text-xs p-2 rounded-md bg-secondary/30">
                                 <span className="font-semibold">{dot.name}</span>
                                 <span className="font-mono font-bold">{dot.power} / turno</span>
                             </div>
                          ))}
+                         {debuffDisplayValue && (
+                             <div className="flex justify-between items-center text-xs p-2 rounded-md bg-secondary/30">
+                                <span className="font-semibold">{debuffDisplayValue.label}</span>
+                                <span className="font-mono font-bold">{debuffDisplayValue.value} Agilidad</span>
+                            </div>
+                         )}
                     </div>
-                )}
+                ): null}
 
                  <div>
                     <div className="flex items-center gap-2">
@@ -225,12 +246,14 @@ const SkillCardComponent = ({
                                             <p>Escala con: {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}.</p>
                                         )}
                                         {skill.efectosSecundarios && skill.efectosSecundarios.map((efecto, index) => {
-                                            const dotPowerInfo = dotHocDisplayPowers?.find(d => d.id === efecto.efectoId);
+                                            const powerInfo = efecto.tipo === 'DoT' ? dotHocDisplayPowers?.find(d => d.id === efecto.efectoId) : null;
+                                            const debuffInfo = efecto.tipo === 'Debuff' ? debuffDisplayValue : null;
                                             return (
                                                 <p key={index} className="mt-1">
                                                     Tiene un {efecto.probabilidad * 100}% de probabilidad de aplicar 
                                                     {' '}<span className='font-bold text-primary'>{efecto.efectoId}</span>
-                                                    {(dotPowerInfo) ? `, infligiendo ${dotPowerInfo.power} de daño por turno` : ''}
+                                                    {powerInfo ? `, infligiendo ${powerInfo.power} de daño por turno` : ''}
+                                                    {debuffInfo ? `, reduciendo la Agilidad en un ${debuffInfo.value}` : ''}
                                                     {' '}durante {efecto.duracion} turnos.
                                                 </p>
                                             )
@@ -256,6 +279,7 @@ const SkillCardComponent = ({
                         )}
                         {skill.efectosSecundarios?.map(efecto => {
                             if (efecto.efectoId === 'quemadura') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400"><Flame className="inline-block size-4" /></div>
+                            if (efecto.efectoId === 'congelacionProfunda') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-cyan-400"><Snowflake className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'cuchillaViento') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-blue-300"><Wind className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'electrocucion') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><SparklesIcon className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'corrupcionArcana') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-purple-400"><ShieldAlert className="inline-block size-4" /></div>
