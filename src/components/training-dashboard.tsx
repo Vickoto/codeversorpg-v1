@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v141.0 - El Espejo de la Progresión Total).
- * Se expande el diálogo de prueba para incluir las barras de XP de Personaje y Job XP,
- * creando un banco de pruebas completo para la visualización del progreso.
+ * @fileOverview El Crisol de Pruebas (v142.0 - El Botín Fijo).
+ * Se actualiza el banco de pruebas de diálogo para mostrar recompensas de Códex y objetos fijos.
  */
 'use client';
 
@@ -56,6 +55,7 @@ import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
 
 
 const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
@@ -527,9 +527,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
              <Dialog open={isHolaDialogOpen} onOpenChange={setIsHolaDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Saludo y Prueba de Progresión</DialogTitle>
+                        <DialogTitle>¡Hola Arquitecto!</DialogTitle>
                     </DialogHeader>
-                    <p>¡Hola, Arquitecto!</p>
+                    
                     <div className="space-y-4 pt-4">
                         <div className="space-y-2">
                              <Label>Experiencia de Personaje (Nivel {personajeConStats.nivel})</Label>
@@ -550,6 +550,18 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         ) : (
                             <p className="text-sm text-muted-foreground">Aprende una habilidad para ver su progreso de maestría aquí.</p>
                         )}
+                        <Separator />
+                        <div className="space-y-2">
+                            <Label>Recompensas de Prueba</Label>
+                            <div className="flex items-center justify-between p-2 rounded-md bg-secondary">
+                                <span className="font-semibold">Códex</span>
+                                <span className="font-bold text-yellow-400">250</span>
+                            </div>
+                             <div className="flex items-center justify-between p-2 rounded-md bg-secondary">
+                                <span className="font-semibold">Botín</span>
+                                <span className="font-bold text-primary">Daga de Novato x1</span>
+                            </div>
+                        </div>
                     </div>
                 </DialogContent>
             </Dialog>
@@ -689,7 +701,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionContent>
                                     <div className="pt-4 space-y-4">
                                         <p className="text-sm text-muted-foreground">
-                                            Este es un banco de pruebas aislado para verificar la funcionalidad del componente de diálogo.
+                                            Este es un banco de pruebas aislado para verificar la funcionalidad del componente de diálogo y la visualización de progreso.
                                         </p>
                                         <Button onClick={() => setIsHolaDialogOpen(true)}>
                                             <Handshake className="mr-2" />
