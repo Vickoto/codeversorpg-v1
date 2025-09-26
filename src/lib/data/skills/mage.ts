@@ -4,13 +4,17 @@
  */
 
 import type { Habilidad } from '@/lib/types';
-import { ALL_FIRE_SPELLS } from './mage/elements/fire/spells';
-import { ALL_FIRE_PASSIVES } from './mage/elements/fire/passives';
+import { ALL_FIRE_BASE_SPELLS } from './elements/fire/base';
+import { ALL_FIRE_PLUS_SPELLS } from './elements/fire/plus';
+import { ALL_FIRE_PLUS_PLUS_SPELLS } from './elements/fire/plus_plus';
+import { ALL_FIRE_PASSIVES } from './elements/fire/passives';
 // Importa aquí futuros elementos como hielo, rayo, etc.
 
 // A medida que añadamos elementos, los importaremos y uniremos aquí.
 export const ALL_MAGE_SKILLS: Habilidad[] = [
-    ...ALL_FIRE_SPELLS,
+    ...ALL_FIRE_BASE_SPELLS,
+    ...ALL_FIRE_PLUS_SPELLS,
+    ...ALL_FIRE_PLUS_PLUS_SPELLS,
     ...ALL_FIRE_PASSIVES,
     // ...ALL_ICE_SPELLS,
     // ...ALL_ICE_PASSIVES,
@@ -18,5 +22,5 @@ export const ALL_MAGE_SKILLS: Habilidad[] = [
 
 // Aquí definiremos las elecciones que el jugador tiene en cada nivel de Job.
 export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {
-    1: [ALL_FIRE_SPELLS[0], ALL_FIRE_PASSIVES[0]], // Elección entre Piro y Esencia de Fuego
+    1: [ALL_FIRE_BASE_SPELLS[0], ALL_FIRE_PASSIVES[0]], // Elección entre Piro y Esencia de Fuego
 };
