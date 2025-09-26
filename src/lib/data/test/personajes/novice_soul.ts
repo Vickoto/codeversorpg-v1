@@ -1,33 +1,38 @@
 /**
  * @fileOverview Plano del Alma del Novato.
  * Define la esencia de un Novato de prueba a nivel 100 para poseer al Maniquí.
- * AHORA CON LA NUEVA LEY DE PROGRESIÓN DE JOB ACELERADA.
+ * AHORA CON LA NUEVA LEY DE PROGRESIÓN DE JOB ACELERADA y un inventario para pruebas.
  */
-import type { Personaje } from '@/lib/types';
+import type { Personaje, InventoryItem } from '@/lib/types';
 import { CODEX_NOVATO_PRUEBA } from '../codex_test';
+import { PIEL_LOBO } from '../../items/materials';
+import { POCION_CURACION_PEQUENA } from '../../items/consumables';
 
 const getXpParaSiguienteNivelJob = (nivel: number): number => {
     return Math.floor(50 * Math.pow(1.15, nivel - 1));
 };
 
 // --- LEY DE PROGRESIÓN DE JOB DEL NOVATO (HASTA NIVEL 10) ---
-// Nivel 1: +1 PJ
-// Nivel 2: +2 PJ
-// Nivel 3: +3 PJ
-// Nivel 4: +2 PJ
-// Nivel 5: +5 PJ (Ultimate)
-// Nivel 6: +2 PJ
-// Nivel 7: +3 PJ
-// Nivel 8: +2 PJ
-// Nivel 9: +3 PJ
-// Nivel 10: +7 PJ (Bono final)
-// TOTAL a Nivel 10: 30 PJ
-const PUNTOS_JOB_NOVATO_LVL_100 = 30; // Simulado a nivel 100, pero con los puntos de 10.
+const PUNTOS_JOB_NOVATO_LVL_100 = 30; 
+
+const inventarioInicialAlmaNovato: Personaje['inventario'] = {
+    consumibles: [
+        {...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 5}
+    ],
+    materiales: [
+        {...JSON.parse(JSON.stringify(PIEL_LOBO)), cantidad: 10}
+    ],
+    objetosClave: [],
+    equipamiento: [], // El equipo de prueba se añade desde la armería
+    otro: [],
+};
+
 
 export const NOVICE_SOUL: Partial<Personaje> = {
     clase: 'Novato',
     nivel: 100,
     puntosDisponibles: 99, // 1 por nivel
+    codex: 1000, // Codex inicial para pruebas de tienda
     job: {
         jobId: 'novice',
         nombreJob: 'Novato',
@@ -60,13 +65,7 @@ export const NOVICE_SOUL: Partial<Personaje> = {
         capa: null, aretes: null,
         codex: CODEX_NOVATO_PRUEBA,
     },
-     inventario: {
-        consumibles: [],
-        materiales: [],
-        objetosClave: [],
-        equipamiento: [CODEX_NOVATO_PRUEBA],
-        otro: [],
-    },
+     inventario: inventarioInicialAlmaNovato,
     habilidadesAprendidas: [],
     habilidadesEquipadas: [],
     habilidadesPasivasEquipadas: [],
