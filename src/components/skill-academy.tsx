@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Academia de Habilidades (v32.0 - El Reflejo de la Esencia).
- * La tarjeta de Esencia de Fuego ahora muestra el poder del DoT que potencia.
+ * @fileOverview La Academia de Habilidades (v33.0 - El Camino Unificado).
+ * Los botones de mejora para pasivas ahora funcionan correctamente, invocando la lógica de Puntos de Job.
  */
 'use client';
 
