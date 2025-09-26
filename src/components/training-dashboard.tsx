@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v152.0 - La Purga del Espejo).
- * Se ha purgado el banco de pruebas de habilidades pasivas por orden del Arquitecto.
+ * @fileOverview El Crisol de Pruebas (v154.0 - El Santuario Vacío).
+ * Se ha purgado el banco de pruebas de pasivas y se ha creado un nuevo
+ * santuario vacío, esperando las directivas del Arquitecto.
  */
 'use client';
 
@@ -671,6 +672,19 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     <div className="pt-4">
                                         <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
                                     </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                            
+                             <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de Pruebas: Habilidades Pasivas</AccordionTrigger>
+                                <AccordionContent className="pt-4">
+                                    <Card className="bg-black/30">
+                                        <CardContent className="p-6">
+                                            <div className="text-center text-muted-foreground p-8">
+                                                El Santuario está listo. Esperando la directiva del Arquitecto para forjar su contenido.
+                                            </div>
+                                        </CardContent>
+                                    </Card>
                                 </AccordionContent>
                             </AccordionItem>
                             
