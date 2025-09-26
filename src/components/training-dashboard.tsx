@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v130.0 - Los Bancos de Prueba).
- * Se han añadido dos nuevos bancos de prueba aislados para Habilidades Activas y Pasivas.
+ * @fileOverview El Crisol de Pruebas (v131.0 - El Santuario de la Victoria Restaurado).
+ * Se ha restaurado el banco de pruebas para la ventana de recompensas.
  */
 'use client';
 
@@ -25,6 +25,7 @@ import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
 import { BattleArena } from '@/components/battle-arena';
+import { BattleRewardsDialog } from '@/components/battle-rewards-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -499,6 +500,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         battleLayouts,
         setBattleLayouts,
         battleResult,
+        isRewardsOpen,
+        setIsRewardsOpen,
+        handleBattleEnd,
         handleStartBattle,
         handleFleeBattle,
         handleSkillExecute,
@@ -509,6 +513,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
+
+    const handleTestRewards = () => {
+        handleBattleEnd('win', INVISIBLE_DUMMY_MONSTER.battleRewards);
+    }
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -527,6 +535,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onFlee={handleFleeBattle}
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
+            />
+            <BattleRewardsDialog 
+                isOpen={isRewardsOpen}
+                onClose={() => setIsRewardsOpen(false)}
+                result={battleResult}
             />
 
             <div className="flex justify-between items-center">
@@ -586,9 +599,14 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                 <Input id="job-level" type="number" value={jobLevelInput} onChange={(e) => setJobLevelInput(e.target.value)} />
                                             </div>
                                         </div>
-                                        <Button onClick={handleLevelChange} className="self-end">
-                                            Aplicar Niveles
-                                        </Button>
+                                        <div className='flex flex-col gap-2'>
+                                            <Button onClick={handleLevelChange} className="self-end w-full">
+                                                Aplicar Niveles
+                                            </Button>
+                                             <Button onClick={handleTestRewards} variant="secondary" className="w-full">
+                                                <Award className="mr-2"/>Probar Ventana de Recompensas
+                                            </Button>
+                                        </div>
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
