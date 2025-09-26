@@ -4,6 +4,47 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 13 de Octubre de 2024
+
+**PROTOCOLO: La Ley de la Esencia Manifiesta**
+
+**Problema:**
+Nuestras habilidades pasivas, como "Esencia de Fuego", prometían potenciar ciertos efectos, pero su contribución era invisible y abstracta. El jugador podía invertir Puntos de Job en mejorar el talento, pero no tenía una forma clara de ver el fruto de su inversión fuera del combate. El poder de la sinergia era una promesa, no una estadística tangible.
+
+**Solución (La Visión del Arquitecto):**
+Se ha decretado e implementado la "Ley de la Esencia Manifiesta", una refactorización del núcleo del motor de estadísticas para que el poder de las pasivas sea visible y cuantificable.
+
+1.  **Forja de la Sinergia en el Motor (`stats.ts`):** Se ha re-forjado el motor `recalculateStats`. Ahora, al calcular el poder de los efectos sobre el tiempo (como `dañoQuemaduraPorTurno`), el motor busca activamente si el Maniquí tiene aprendida la habilidad pasiva correspondiente. Si `Esencia de Fuego` está activa, su bonificación se suma directamente al cálculo final.
+
+2.  **El Espejo de los Talentos (`training-dashboard.tsx`):** Se ha modificado el "Banco de Pruebas: Habilidades Pasivas". Ahora, en lugar de mostrar un valor genérico (`+5`), la tarjeta de la pasiva muestra el resultado final de su sinergia. Para `Esencia de Fuego`, ahora se lee "Daño por Quemadura: 30 / turno", un valor que cambia en tiempo real al mejorar el talento.
+
+**Lección Aprendida:**
+Un sistema de progresión es más satisfactorio cuando sus beneficios son transparentes. El poder de una habilidad pasiva no debe ser un misterio que solo se revela en combate, sino una estadística clara que el jugador puede observar y optimizar. Al hacer que el motor de estadísticas refleje las sinergias y que la interfaz muestre el resultado final de esas sinergias, convertimos la especialización de una apuesta a una decisión informada y gratificante.
+
+---
+
+**Fecha:** 13 de Octubre de 2024
+
+**PROTOCOLO: El Arsenal Táctico**
+
+**Problema:**
+El listado de habilidades aprendidas por el Maniquí era un grimorio caótico y desorganizado. Era imposible para un estratega como el Arquitecto evaluar rápidamente las opciones tácticas disponibles (daño, control, apoyo) o conocer el poder real de una habilidad sin entrar en combate. Faltaba una capa de inteligencia en la presentación del arsenal.
+
+**Solución (La Visión del Arquitecto):**
+Siguiendo tu directiva, hemos transformado el simple listado de habilidades en el "Arsenal Táctico", un banco de pruebas inteligente y clasificado dentro de `training-dashboard.tsx`.
+
+1.  **Forja de las Pestañas Tácticas:** Se implementó un sistema de pestañas (`<Tabs>`) que clasifica automáticamente cada habilidad aprendida según su `tipo` (`Daño`, `Buff`, `Debuff`, `Soporte`), usando iconos seguros y reconocibles (`Swords`, `ShieldAlert`, `Bone`, `Heart`).
+
+2.  **El Espejo de Poder Instantáneo:** Cada habilidad dentro de su pestaña ya no es solo un nombre. Es una "tarjeta de poder" que invoca al motor `calculateSkillDamage` en tiempo real para mostrar:
+    *   El **daño o poder exacto** que infligiría en ese instante, con el equipo y atributos actuales.
+    *   Su **coste** en Maná o Energía y su tiempo de reutilización.
+    *   Sus **efectos secundarios** potenciales, como `Quemadura`, con iconos descriptivos.
+
+**Lección Aprendida:**
+Un banco de pruebas efectivo no solo debe mostrar datos, debe organizarlos de forma estratégica y presentar información procesable. Al clasificar las habilidades por su función y mostrar su poder en tiempo real, hemos transformado un simple listado en una herramienta de planificación táctica. Esto permite al jugador (y al Arquitecto) tomar decisiones informadas sobre la build de su personaje antes de entrar en combate, haciendo la personalización más profunda y significativa.
+
+---
+
 **Fecha:** 12 de Octubre de 2024
 
 **PROTOCOLO: La Lección del Santuario Aislado**
@@ -733,7 +774,7 @@ Se ejecutó una **Re-arquitectura Completa del Flujo de Subida de Archivos**, ab
 3.  **Re-ingeniería del Diálogo de Imagen (`image-dialog.tsx`):** El componente de la ventana emergente se convirtió en el actor principal del proceso:
     *   Al seleccionar un archivo, primero llama a la acción `getSignedUploadUrl` para obtener el "ticket".
     *   Luego, usa la API `fetch` del navegador para enviar el archivo directamente a la URL firmada de R2. El archivo ya no pasa por nuestro servidor Next.js, eludiendo el límite de 1MB.
-4.  **Configuración de Permisos CORS en R2 (Acción del Arquitecto):** Se guio al Arquitecto para que configurara manualmente la política de **Cross-Origin Resource Sharing (CORS)** en el panel de Cloudflare R2. Se añadió una regla JSON que permite explícitamente las peticiones `PUT` y `GET` que se originan desde el dominio de nuestra Forja, autorizando así las subidas directas desde el navegador.
+4.  **Configuración de Permisos CORS en R2 (Acción del Arquitecto):** Se guio al Arquitecto para que configurara manually la política de **Cross-Origin Resource Sharing (CORS)** en el panel de Cloudflare R2. Se añadió una regla JSON que permite explícitamente las peticiones `PUT` y `GET` que se originan desde el dominio de nuestra Forja, autorizando así las subidas directas desde el navegador.
 
 **Lección Aprendida:**
 Las `Server Actions` de Next.js son poderosas, pero no están diseñadas para la transferencia de archivos grandes por defecto. Para la subida de archivos multimedia, la arquitectura más robusta, escalable y eficiente es la **subida directa del cliente al servicio de storage**. Este patrón evita sobrecargar el servidor de la aplicación y elude los límites de tamaño del cuerpo de la petición. Sin embargo, esta arquitectura requiere una configuración de seguridad explícita (CORS) en el proveedor de storage para permitir que los navegadores de los usuarios interactúen con él directamente. **La solución completa no reside solo en el código, sino en la correcta configuración de la infraestructura en la nube.**
