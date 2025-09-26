@@ -17,20 +17,21 @@ Compañero, este es nuestro mapa viviente. Nuestra única fuente de verdad. Aqu�
 
 ---
 
-## **Fase I: La Ley de la Maestría Ascendente (EN PROGRESO)**
+## **Fase I: La Ley de la Maestría Ascendente [COMPLETADO]**
 
-### **1. EL MOTOR DE LA PRÁCTICA (Lógica de Progresión)**
+**Objetivo:** Implementar un sistema de progresión de habilidades basado en el uso, donde las habilidades activas evolucionan con la práctica en lugar de con Puntos de Job.
+
 *   **1.1. Forjar la Memoria de Combate:** En el estado de la batalla, registrar cada habilidad usada. [COMPLETADO]
-*   **1.2. Forjar la Función de Ascensión (`handleBattleEnd`):** Al finalizar la batalla, otorgar `xpMaestria` y procesar ascensos y evoluciones. [EN PROGRESO]
-
-### **2. EL REFLEJO DEL PODER (Interfaz de Usuario)**
-*   **2.1. [NUEVO] Crear la Cámara de Recompensas:** Diseñar y forjar la ventana modal que muestre las ganancias de XP, Job XP, Maestría de Habilidad, Códex y Botín después de un combate. [EN PROGRESO]
-*   **2.2. Implementar Notificaciones de Ascenso:** Crear la fanfarria visual y sonora para los ascensos de nivel de personaje y maestría de habilidad. [PENDIENTE]
+*   **1.2. Forjar la Función de Ascensión (`handleBattleEnd`):** Al finalizar la batalla, otorgar `xpMaestria` y procesar ascensos y evoluciones. [COMPLETADO]
+*   **2.1. Crear la Cámara de Recompensas:** Diseñar y forjar la ventana modal que muestre las ganancias de XP, Job XP, Maestría de Habilidad, Códex y Botín después de un combate, con barras de progreso animadas. [COMPLETADO]
+*   **2.2. Implementar Notificaciones de Ascenso:** Crear la fanfarria visual (toasts) para los ascensos de nivel de personaje, Job y maestría de habilidad. [COMPLETADO]
 
 ---
 
-## **Siguientes Pasos (En Pausa)**
+## **Fase II: Sistema de Balance y Sinergia (EN PROGRESO)**
 
-*   **Sistema de Balance:** La Ley del Sacrificio Ascendente (coste de maná por maestría).
-*   **Sinergia de Habilidades:** Refundación del Hielo.
-*   **Núcleo Lógico del Combate:** IA del enemigo, tiradas de ataque, fases de jefes, etc.
+**Objetivo:** Añadir profundidad táctica y equilibrio al sistema de combate y habilidades.
+
+*   **1. Sistema de Balance:** Implementar la "Ley del Sacrificio Ascendente", donde el coste de maná/energía de una habilidad aumenta con su nivel de maestría. [PENDIENTE]
+*   **2. Sinergia de Habilidades:** Refundar el sistema de Hielo, creando el sistema universal de `escudo` y la `Prisión de Hielo` táctica. [PENDIENTE]
+*   **3. Núcleo Lógico del Combate:** IA del enemigo, tiradas de ataque, fases de jefes, etc. [PENDIENTE]
