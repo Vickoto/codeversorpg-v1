@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Santuario de la Victoria (v2.1 - Reparación de Glifo).
- * Se corrige la importación faltante del icono `Package` para solucionar el crash de renderizado.
+ * @fileOverview El Santuario de la Victoria (v3.0 - El Pacto Móvil).
+ * La interfaz ha sido forjada para ser completamente responsiva en dispositivos móviles.
  */
 
 'use client';
@@ -104,7 +104,7 @@ export function BattleRewardsDialog({ isOpen, onClose, result }: BattleRewardsDi
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-md bg-black/40 backdrop-blur-sm border-white/10">
+            <DialogContent className="max-w-sm sm:max-w-md bg-black/40 backdrop-blur-sm border-white/10">
                 <DialogHeader className="text-center">
                     <DialogTitle className="text-4xl font-bold text-yellow-400 [text-shadow:0_0_10px_#facc15] flex items-center justify-center gap-3">
                         <Award className="size-10" />
@@ -140,7 +140,7 @@ export function BattleRewardsDialog({ isOpen, onClose, result }: BattleRewardsDi
                             <Separator className="bg-white/10" />
 
                             {/* Códex y Botín */}
-                             <div className='grid grid-cols-2 gap-4'>
+                             <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
                                 <div>
                                     <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><BookHeart />Códex</h3>
                                     <div className="p-3 rounded-lg bg-secondary/30 text-center">
