@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v161.0 - La Verdad Numérica).
- * Se corrige la lógica de `debuffDisplayValue` para que la probabilidad de aturdimiento
- * del rayo se calcule usando números puros, solucionando el bug de concatenación de strings.
+ * @fileOverview El Crisol de Pruebas (v162.0 - La Manifestación Final).
+ * Se añade la visualización de `probAturdimientoBono` al Espejo del Alma,
+ * completando finalmente la carretera de poder para la pasiva del rayo.
  */
 'use client';
 
@@ -209,6 +209,8 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
         { label: 'Evasión', value: `${personaje.statsDerivadas.evasion}%`, tooltip: 'Probabilidad de esquivar ataques enemigos. Escala con Agilidad.', icon: attributeIcons.agilidad },
         { label: 'Prob. Crítico', value: `${personaje.statsDerivadas.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><SparklesIcon className="inline-block size-3" /></> },
         { label: 'Daño Crítico', value: `${personaje.statsDerivadas.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
+        { label: 'Prob. Aturdimiento (Bono)', value: `+${personaje.statsDerivadas.probAturdimientoBono || 0}%`, tooltip: 'Bono de pasivas a la probabilidad de aturdir.', icon: <Zap className="size-4 text-yellow-300" /> },
+
     ];
     
     const dotHotDefinitions = [
