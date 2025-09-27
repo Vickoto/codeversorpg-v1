@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v160.0 - El Vínculo Voltaico).
+ * @fileOverview El Crisol de Pruebas (v161.0 - La Verdad Numérica).
  * Se corrige la lógica de `debuffDisplayValue` para que la probabilidad de aturdimiento
- * del rayo refleje en tiempo real los bonos de las pasivas.
+ * del rayo se calcule usando números puros, solucionando el bug de concatenación de strings.
  */
 'use client';
 
@@ -468,10 +468,10 @@ const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Pers
 const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
     const relevantPassiveSkills = useMemo(() => {
         if (!personaje) return [];
-        return personaje.habilidadesAprendidas
+        return personaje.habilidadesPasivasEquipadas
             .map(learned => ({ learned, skillDef: ALL_SKILLS_MAP[learned.habilidadId] }))
             .filter(({ skillDef }) => skillDef && skillDef.tipo === 'Pasiva');
-    }, [personaje.habilidadesAprendidas]);
+    }, [personaje.habilidadesPasivasEquipadas]);
 
     return (
         <Card className="bg-black/30">
@@ -486,7 +486,7 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                 if (skillDef.id === 'skill-mage-fire-passive-1') {
                                     displayLabel = 'Daño por Quemadura';
                                     displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
-                                } else if (skillDef.id === 'skill-mage-ice-passive-1') {
+                                } else if (skillDef.id === 'skill-mage-ice-passive-1') { // Conocimiento Arcano
                                     displayLabel = 'Bono Daño Mágico';
                                     displayValue = `+${personaje.statsDerivadas.bonoDañoMagicoPorcentual}%`;
                                 } else {
