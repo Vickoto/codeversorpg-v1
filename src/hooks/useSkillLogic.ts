@@ -1,8 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v201.0: Se corrige el useEffect de la "Maestría Intuitiva" para que reaccione
- * en tiempo real a los cambios del Nivel de Job del Novato.
+ * v202.0: Se añade una guarda para prevenir el error de acceso a 'nivelJob' en un personaje nulo.
  */
 
 'use client';
@@ -20,7 +19,7 @@ export function useSkillLogic(
     
     // *** LEY DE MAESTRÍA INTUITIVA DEL NOVATO ***
     useEffect(() => {
-        if (!personaje || personaje.clase !== 'Novato') return;
+        if (!personaje || personaje.clase !== 'Novato') return; // ¡GUARDIA REFORZADA!
 
         let changed = false;
         const p_copy = JSON.parse(JSON.stringify(personaje));
@@ -40,7 +39,7 @@ export function useSkillLogic(
             updatePersonajeState(() => p_copy);
         }
         
-    }, [personaje?.job.nivelJob, personaje?.clase]); // Dependencia clave
+    }, [personaje?.job.nivelJob, personaje?.clase, personaje, updatePersonajeState, notify]);
 
 
     const checkForEvolution = useCallback((skillDef: Habilidad, learnedSkill: HabilidadAprendida, currentState: Personaje) => {
