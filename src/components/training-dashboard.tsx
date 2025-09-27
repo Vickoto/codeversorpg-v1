@@ -741,9 +741,25 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         </DialogTrigger>
                                         <DialogContent>
                                             <DialogHeader>
-                                                <DialogTitle>¡Victoria!</DialogTitle>
+                                                <DialogTitle className="text-center text-2xl text-glow-primary">¡Victoria!</DialogTitle>
+                                                <DialogDescription className="text-center">Resumen de recompensas (Prueba)</DialogDescription>
                                             </DialogHeader>
-                                            <p>hola</p>
+                                            <div className="space-y-4 py-4">
+                                                <div>
+                                                    <div className="flex justify-between font-mono text-sm mb-1">
+                                                        <span>XP Personaje</span>
+                                                        <span>150/200</span>
+                                                    </div>
+                                                    <Progress value={75} className="h-4" />
+                                                </div>
+                                                <div>
+                                                    <div className="flex justify-between font-mono text-sm mb-1 text-purple-300">
+                                                        <span>XP Job</span>
+                                                        <span>50/100</span>
+                                                    </div>
+                                                    <Progress value={50} className="h-4 [&>div]:bg-purple-500" />
+                                                </div>
+                                            </div>
                                         </DialogContent>
                                     </Dialog>
                                 </AccordionContent>
