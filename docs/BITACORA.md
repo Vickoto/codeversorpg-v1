@@ -4,6 +4,27 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 17 de Octubre de 2024
+
+**PROTOCOLO: La Elección del Poder Manifiesto**
+
+**Problema:**
+La progresión del Mago a nivel 10 carecía de un hito de poder, una elección que definiera su camino hacia la maestría. Propuse una sinergia compleja (`Sinergia Trina` + `Biblioteca Viviente`) que, si bien era conceptualmente poderosa, requería una reconstrucción masiva y arriesgada de nuestro motor de combate, introduciendo el riesgo de una nueva Cascada de Corrupción. Además, una propuesta inicial de una pasiva de "Afinidad Elemental" reveló una falla en nuestro diseño: no teníamos un sistema para clasificar los hechizos por elemento.
+
+**Solución (La Visión del Arquitecto):**
+Siguiendo tu sabia directiva, se descartó la complejidad innecesaria en favor de un poder robusto, claro y que se construyera sobre nuestros cimientos ya estables.
+
+1.  **Refundación de la Propuesta:** Se abandonó la idea de `Afinidad Elemental` y se forjó la pasiva **`Conocimiento Arcano`**. Esta nueva habilidad no intenta adivinar el "elemento" de un hechizo, sino que aplica un bono porcentual directo y universal a cualquier habilidad de `tipo: 'Daño Mágico'`, alineándose perfectamente con nuestra `Ley del Poder Acumulado`.
+
+2.  **Forja de la Elección Suprema:** Se implementó una nueva elección estratégica para el Nivel de Job 10 del Mago:
+    *   **Activa (`Lluvia de Meteoros`):** Una devastadora Ultimate de área de efecto, que representa el poder inmediato y visible.
+    *   **Pasiva (`Conocimiento Arcano`):** Un aumento de poder constante y universal para todo el arsenal mágico, que representa el crecimiento a largo plazo.
+
+**Lección Aprendida:**
+La mejor sinergia no es siempre la más compleja, sino la más robusta y coherente con la arquitectura existente. Antes de proponer una nueva mecánica, es imperativo verificar que la Forja tiene las carreteras necesarias para soportarla. Es preferible forjar una mecánica simple y funcional que funcione perfectamente, a una compleja que amenace con derribar el sistema entero. La verdadera maestría del diseño reside en saber cuándo elegir el poder directo sobre la complejidad frágil.
+
+---
+
 **Fecha:** 16 de Octubre de 2024
 
 **PROTOCOLO: La Ley del Poder Acumulado**
@@ -1045,5 +1066,3 @@ Ante una regresión causada por una regresión, no siempre es eficiente intentar
 
 **Lección Aprendida:**
 [La moraleja o el principio que extraemos de este evento.]
-
----
