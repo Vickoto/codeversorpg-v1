@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
  * AHORA el motor itera sobre las pasivas equipadas para calcular los bonos.
- * v163.0: Implementada la Ley del Potencial Infinito para el Novato.
+ * v164.0: Corregido el bono del Novato para que se muestre en los `bonuses`.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -127,19 +127,23 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         });
     }
 
-    const totalAtributos: { [key: string]: number } = {};
-    for (const key in newPersonaje.atributos) {
-        const attrKey = key as keyof Personaje['atributos'];
-        totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
-    }
-    
     // *** LEY DEL POTENCIAL INFINITO (NOVATO) ***
     const level = newPersonaje.nivel > 1 ? newPersonaje.nivel - 1 : 0;
     if (newPersonaje.clase === 'Novato') {
         const noviceBonus = 5 * level;
-        for (const key in totalAtributos) {
-            totalAtributos[key] += noviceBonus;
+        for (const key in bonuses) {
+            const attrKey = key as keyof Personaje['atributos'];
+            if (newPersonaje.atributos.hasOwnProperty(attrKey)) {
+                 (bonuses as any)[attrKey] += noviceBonus;
+            }
         }
+    }
+
+
+    const totalAtributos: { [key: string]: number } = {};
+    for (const key in newPersonaje.atributos) {
+        const attrKey = key as keyof Personaje['atributos'];
+        totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
 
     if (newStatsDerivadas.bonoEscudoPorcentual > 0) {
@@ -261,7 +265,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.dañoMaldicionNecroticaPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2) * bonoMagicoPct);
     newStatsDerivadas.dañoCongelacionProfundaPorTurno = Math.floor((5 + totalAtributos.inteligencia * 0.1) * bonoMagicoPct);
     newStatsDerivadas.dañoElectrocuciónPorTurno = Math.floor((8 + totalAtributos.inteligencia * 0.18) * bonoMagicoPct);
-    newStatsDerivadas.dañoDescomposicionAcidaPorTurno = Math.floor((10 + totalAtributos.constitucion * 0.15));
+    newStatsDerivadas.dañoDescomposicionAcidaPorTurno = Math.floor(10 + totalAtributos.constitucion * 0.15);
     newStatsDerivadas.dañoPlagaDeLangostasPorTurno = Math.floor((18 + totalAtributos.inteligencia * 0.1) * bonoMagicoPct);
     newStatsDerivadas.drenadoTormentoPsiquicoPorTurno = Math.floor(10 + totalAtributos.inteligencia * 0.1);
     
@@ -296,3 +300,5 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes: totalAtributos };
 };
+
+    
