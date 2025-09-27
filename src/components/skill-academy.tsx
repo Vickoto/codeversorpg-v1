@@ -94,7 +94,7 @@ const SkillCardComponent = ({
         const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
         const tierSkills = classChoices[choiceLevel as number] || [];
         const hasLearnedFromTier = tierSkills.some(s => personaje.habilidadesAprendidas.some(h => h.habilidadId === s.id));
-
+        
         if (!hasLearnedFromTier) return 0;
 
         return isPassive ? 1 : 0;
