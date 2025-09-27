@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato (Refundado v2.0).
- * Contiene el nuevo conjunto de 10 habilidades diseñadas por el Arquitecto,
- * introduciendo una variedad de arquetipos y mecánicas de juego.
+ * @fileOverview Grimorio de Prueba del Novato (Refundado v4.0).
+ * Se implementa la probabilidad de aturdimiento escalable para Golpe de Escudo.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -17,10 +16,10 @@ export const CHISPA_DE_FUEGO: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'Novato',
     nivelRequerido: 1,
-    costeMana: 8,
+    costeMana: 0, // Coste Cero por Ley del Potencial Infinito
     escalaCon: [{ atributo: 'inteligencia', modificador: 0.8 }],
     efectosSecundarios: [{ tipo: 'DoT', efectoId: 'quemadura', probabilidad: 0.7, duracion: 2 }],
-    maestria: { costeMejora: [1,1,1,2,2], efectosPorNivel: { valor: [15, 20, 26, 33, 40] } }
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [15, 20, 26, 33, 40] } }
 };
 
 // 2. Golpe de Escudo (Guerrero - Daño Físico/Control)
@@ -32,10 +31,16 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'Novato',
     nivelRequerido: 1,
-    costeEnergia: 10,
+    costeEnergia: 0,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.0 }],
     efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.15, duracion: 1 }],
-    maestria: { costeMejora: [1,1,1,2,2], efectosPorNivel: { valor: [20, 26, 33, 42, 55] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [20, 26, 33, 42, 55],
+            valorEfectoSecundario: ['15%', '20%', '25%', '30%', '35%'] // Probabilidad de Aturdimiento
+        } 
+    }
 };
 
 // 3. Corte Rápido (Asesino/Pícaro - Daño Físico)
@@ -47,9 +52,9 @@ export const CORTE_RAPIDO: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'Novato',
     nivelRequerido: 3,
-    costeEnergia: 8,
+    costeEnergia: 0,
     escalaCon: [{ atributo: 'agilidad', modificador: 1.2 }],
-    maestria: { costeMejora: [1,1,2,2,3], efectosPorNivel: { valor: [25, 32, 40, 50, 65] } }
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [25, 32, 40, 50, 65] } }
 };
 
 // 4. Luz Restauradora (Sacerdote - Curación)
@@ -61,9 +66,9 @@ export const LUZ_RESTAURADORA: Habilidad = {
     objetivo: 'Aliado',
     clase: 'Novato',
     nivelRequerido: 3,
-    costeMana: 12,
+    costeMana: 0,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
-    maestria: { costeMejora: [1,1,2,2,3], efectosPorNivel: { valor: [40, 55, 70, 90, 115] } }
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [40, 55, 70, 90, 115] } }
 };
 
 // 5. Daga Gélida (Mago - Daño Mágico/Debuff)
@@ -75,10 +80,10 @@ export const DAGA_GELIDA: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'Novato',
     nivelRequerido: 5,
-    costeMana: 15,
+    costeMana: 0,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.0 }],
     efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'congelacionProfunda', probabilidad: 0.5, duracion: 2, valorFijo: '-20%' }],
-    maestria: { costeMejora: [2,2,2,3,3], efectosPorNivel: { valor: [35, 45, 55, 68, 80] } }
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [35, 45, 55, 68, 80] } }
 };
 
 // 6. Égida Temporal (Mago/Tanque - Buff Activable)
@@ -90,24 +95,25 @@ export const EGIDA_TEMPORAL: Habilidad = {
     objetivo: 'Propio',
     clase: 'Novato',
     nivelRequerido: 5,
-    costeMana: 20,
+    costeMana: 0,
     reutilizacionEnTurnos: 5,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.2 }, { atributo: 'vitalidad', modificador: 0.5 }],
-    maestria: { costeMejora: [2,2,3,3,4], efectosPorNivel: { valor: [50, 70, 95, 125, 160] } } // Valor del escudo
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [50, 70, 95, 125, 160] } } // Valor del escudo
 };
 
-// 7. Danza de Acero (Guerrero/Pícaro - Ultimate)
+// 7. Danza de Acero (Guerrero/Pícaro - Habilidad Especial)
 export const DANZA_DE_ACERO: Habilidad = {
     id: 'skill-novice-steel-dance',
     nombre: 'Danza de Acero',
     descripcion: 'Una ráfaga de dos cortes rápidos e precisos con tu daga.',
-    tipo: 'Ultimate',
+    tipo: 'Daño Físico',
     objetivo: 'Enemigo',
     clase: 'Novato',
     nivelRequerido: 10,
     reutilizacionEnTurnos: 4,
+    costeEnergia: 0,
     escalaCon: [{ atributo: 'agilidad', modificador: 1.0 }], // Cada golpe
-    maestria: { costeMejora: [3,4,5,6,7], efectosPorNivel: { valor: [40, 50, 60, 75, 90] } } // Daño por golpe
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [40, 50, 60, 75, 90] } } // Daño por golpe
 };
 
 // 8. Daga Envenenada (Asesino - Daño Físico/DoT)
@@ -119,10 +125,10 @@ export const DAGA_ENVENENADA: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'Novato',
     nivelRequerido: 7,
-    costeEnergia: 15,
+    costeEnergia: 0,
     escalaCon: [{ atributo: 'destreza', modificador: 0.7 }],
     efectosSecundarios: [{ tipo: 'DoT', efectoId: 'veneno', probabilidad: 0.8, duracion: 3 }],
-    maestria: { costeMejora: [2,2,3,3,4], efectosPorNivel: { valor: [15, 20, 25, 30, 35] } }
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [15, 20, 25, 30, 35] } }
 };
 
 // 9. Manos Rápidas (Pícaro - Utilidad)
@@ -134,8 +140,8 @@ export const MANOS_RAPIDAS: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'Novato',
     nivelRequerido: 7,
-    costeEnergia: 25,
-    maestria: { costeMejora: [2,3,4,5,6], efectosPorNivel: { valor: ['15%','20%','25%','30%','40%'] } } // Probabilidad base de éxito
+    costeEnergia: 0,
+    maestria: { costeMejora: [], efectosPorNivel: { valor: ['15%','20%','25%','30%','40%'] } } // Probabilidad base de éxito
 };
 
 // 10. Esfera de Vitalidad (Híbrido - Daño Mágico)
@@ -147,9 +153,9 @@ export const ESFERA_DE_VITALIDAD: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'Novato',
     nivelRequerido: 10,
-    costeMana: 18,
+    costeMana: 0,
     escalaCon: [{ atributo: 'hpMax', modificador: 0.15 }], // 15% del HP Max como daño
-    maestria: { costeMejora: [3,4,5,6,7], efectosPorNivel: { valor: ['15%','17%','20%','23%','27%'] } } // Mejora el modificador de HP
+    maestria: { costeMejora: [], efectosPorNivel: { valor: ['15%','17%','20%','23%','27%'] } } // Mejora el modificador de HP
 };
 
 
