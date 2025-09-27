@@ -759,6 +759,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                     </div>
                                                     <Progress value={50} className="h-4 [&>div]:bg-purple-500" />
                                                 </div>
+                                                <div>
+                                                    <div className="flex justify-between font-mono text-sm mb-1 text-orange-400">
+                                                        <span>Maestría: Ignis.Pro</span>
+                                                        <span>30/150</span>
+                                                    </div>
+                                                    <Progress value={20} className="h-4 [&>div]:bg-orange-500" />
+                                                </div>
                                             </div>
                                         </DialogContent>
                                     </Dialog>
