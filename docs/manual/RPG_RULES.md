@@ -31,6 +31,14 @@ Arquitecto, este documento es la piedra angular de la lógica que gobierna los a
     - **Equipo Avanzado:** Solo puede ser equipado por personajes que hayan elegido una clase especializada (Guerrero, Mago, etc.). Un personaje de clase "Novato" no podrá equipar estos objetos, incluso si cumple los requisitos de nivel.
 - **Impacto:** Crea un muro de progresión claro y significativo. Subir de clase no solo desbloquea habilidades, sino también el acceso a un nuevo arsenal de poder, haciendo que la especialización sea un momento crucial y emocionante en el viaje del jugador.
 
+### 1.4. Regla de Competencia de Armas por Clase
+
+- **Principio:** Al igual que con las armaduras, el entrenamiento de un aventurero define las armas que puede blandir con eficacia.
+- **Implementación:**
+    - Cada arma tendrá una propiedad que define qué clase o clases pueden equiparla (ej: `clase: 'Mago' | 'Sacerdote'`).
+    - El motor de equipamiento (`handleEquipItem`) verificará esta propiedad. Si la clase del personaje no coincide con la del arma, la acción será denegada y se notificará al jugador.
+- **Impacto:** Añade una capa más profunda de identidad de clase y previene que un Guerrero utilice un bastón arcano, o que un Mago intente blandir un mandoble, manteniendo la coherencia y el balance del mundo.
+
 ---
 
 ## 2. Reglas Fundamentales de Poder

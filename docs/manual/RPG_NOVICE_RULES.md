@@ -33,6 +33,7 @@ Arquitecto, este es el papiro que consagra las reglas únicas y especiales que r
     - **Crecimiento Exponencial:** Por cada nivel de personaje, además de los puntos de atributo normales para distribuir, el Novato gana un bono pasivo de **+15 a TODAS sus estadísticas base**.
     - **Resiliencia Superior:** El crecimiento de sus Puntos de Vida (HP) por nivel es porcentualmente mayor al de cualquier otra clase.
     - **Inmortalidad del Aprendiz:** El HP del Novato no puede bajar de 1. No puede morir. Al ser "derrotado" en combate, se retira de la batalla pero no sufre las penalizaciones de la muerte.
+    - **Arsenal Restringido:** El Novato solo puede equipar objetos designados como de clase "Novato" o "Cualquiera". No puede empuñar los artefactos especializados de las clases avanzadas.
 
 ## 5. La Ley del Alma Única (La Transición Irreversible)
 
@@ -41,8 +42,9 @@ Arquitecto, este es el papiro que consagra las reglas únicas y especiales que r
     - **Camino de un Solo Sentido:** Una vez que el jugador equipa un Códex de Alma de una clase avanzada (Guerrero, Mago, etc.), la transformación es permanente. El Códex del Novato se desvanece; no se puede volver a equipar.
     - **El Ritual de Renacimiento:** Al cambiar de clase:
         1.  **Purga de Estadísticas:** Todos los bonos de +15 por nivel y cualquier otra estadística ganada como Novato se eliminan.
-        2.  **Implantación del Alma:** Las estadísticas base de la nueva clase reemplazan a las del Novato.
-        3.  **Devolución del Poder:** Todos los puntos de atributo que el jugador asignó manualmente se devuelven a la reserva de `puntosDisponibles`, permitiéndole moldear su nuevo ser desde cero.
+        2.  **Purga de Talentos:** Todas las habilidades pasivas aprendidas como Novato se desactivan y sus bonificaciones se eliminan para evitar desequilibrios.
+        3.  **Implantación del Alma:** Las estadísticas base de la nueva clase reemplazan a las del Novato.
+        4.  **Devolución del Poder:** Todos los puntos de atributo que el jugador asignó manualmente se devuelven a la reserva de `puntosDisponibles`, permitiéndole moldear su nuevo ser desde cero.
 
 ---
 *Este grimorio define la experiencia única del Novato, asegurando que su viaje sea una introducción justa, poderosa y memorable al vasto universo del Codeverso.*
