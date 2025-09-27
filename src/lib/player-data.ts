@@ -1,9 +1,10 @@
 import { doc, getDoc, setDoc, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import { getFirebaseInstances } from '@/lib/firebase';
 import type { Personaje } from './types';
-import { CODEX_DEL_NOVATO, NOVICE_DAGGER } from './data/items/equipment';
-import { POCION_CURACION_PEQUENA } from './data/items/consumables';
+import { CODEX_DEL_NOVATO } from './data/items/equipment';
+import { POCION_CURACION_PEQUENA, POCION_MANA_PEQUENA } from './data/items/consumables';
 import { PIEL_LOBO } from './data/items/materials';
+import { StalwartRecruitSet, VanguardRecruitSet } from './data/items/equipment/armor';
 
 export const getCleanInitialPersonaje = (userId: string, displayName: string | null): Personaje => {
   const baseStats = {
@@ -50,9 +51,15 @@ export const getCleanInitialPersonaje = (userId: string, displayName: string | n
   };
 
   // Prepara el inventario inicial asegurando copias profundas.
-  const initialConsumables = [{...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 10}];
+  const initialConsumables = [
+    {...JSON.parse(JSON.stringify(POCION_CURACION_PEQUENA)), cantidad: 20},
+    {...JSON.parse(JSON.stringify(POCION_MANA_PEQUENA)), cantidad: 20}
+  ];
   const initialMaterials = [{...JSON.parse(JSON.stringify(PIEL_LOBO)), cantidad: 10}];
-  const initialBunkerItem = JSON.parse(JSON.stringify(NOVICE_DAGGER));
+  const initialEquipment = [
+    ...JSON.parse(JSON.stringify(StalwartRecruitSet)),
+    ...JSON.parse(JSON.stringify(VanguardRecruitSet))
+  ];
 
   return {
     userId,
@@ -71,8 +78,8 @@ export const getCleanInitialPersonaje = (userId: string, displayName: string | n
       consumibles: initialConsumables,
       materiales: initialMaterials,
       objetosClave: [],
-      equipamiento: [], // Empieza vacío, el jugador reclama el equipo de novato.
-      otro: [initialBunkerItem],
+      equipamiento: initialEquipment,
+      otro: [],
     },
     habilidadesAprendidas: [],
     habilidadesEquipadas: [null, null, null, null, null],
@@ -83,8 +90,8 @@ export const getCleanInitialPersonaje = (userId: string, displayName: string | n
     battleSpriteUrl: '/sprites/player/novice_hero_sim.png',
     bannerUrl: 'https://pub-af85324f993c4dfda354711174224aed.r2.dev/defaults/banners/default-banner.jpg',
     imageHint: 'pixel art character',
-    haRecibidoEquipoNovato: false, // Inicia en false para que el jugador lo reclame.
-    haRecibidoPaqueteNovato: false,
+    haRecibidoEquipoNovato: true, // Se marca como recibido ya que se da al inicio
+    haRecibidoPaqueteNovato: true,
     haVistoIntro: false,
     haVistoGuiaHub: false,
   };
