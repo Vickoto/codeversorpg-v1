@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v197.0: Se implementa la Ley de la Maestría Intuitiva para el Novato.
+ * v200.0: Implementa la "Ley de la Maestría Intuitiva" con un useEffect para sincronizar el nivel de Job del Novato con la maestría de sus habilidades.
  */
 
 'use client';
@@ -16,7 +16,7 @@ export function useSkillLogic(
 ) {
     const { notify } = useNotification();
     
-    // Ley de Maestría Intuitiva del Novato
+    // *** LEY DE MAESTRÍA INTUITIVA DEL NOVATO ***
     useEffect(() => {
         updatePersonajeState(p => {
             if (p.clase !== 'Novato') return p;
