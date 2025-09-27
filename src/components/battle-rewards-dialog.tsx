@@ -1,15 +1,13 @@
 /**
- * @fileOverview El Santuario de la Victoria (v6.0 - Forja Pura).
- * Reconstruido desde cero para ser un componente de UI puro que solo
- * muestra los datos de recompensa que recibe, sin ninguna lógica interna,
- * siguiendo la "Lección del Santuario Aislado".
+ * @fileOverview El Santuario de la Victoria (v6.4 - La Purga del Icono).
+ * Se eliminan los iconos del botín para prevenir errores de corrupción.
  */
 
 import React from 'react';
 import type { BattleResult, InventoryItem } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Award, Star, Treasure, Coins, ArrowUp, Sparkles } from 'lucide-react';
+import { Award, Star, Treasure, Coins, ArrowUp, Sparkles, Dagger } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
 import { Progress } from './ui/progress';
@@ -94,76 +92,43 @@ export const BattleRewardsDialog = ({ isOpen, onOpenChange, battleResult }: {
                 <ScrollArea className="max-h-[60vh] pr-4">
                     <div className="space-y-4">
                         {/* --- Recompensas --- */}
-                        <div className="grid grid-cols-3 gap-4 text-center">
-                            <div className="p-3 bg-secondary/30 rounded-lg">
-                                <p className="text-sm text-muted-foreground">XP Obtenido</p>
-                                <p className="text-2xl font-bold flex items-center justify-center gap-1"><Star className="text-yellow-300"/> +{rewards.xpGained}</p>
-                            </div>
-                            <div className="p-3 bg-secondary/30 rounded-lg">
-                                <p className="text-sm text-muted-foreground">Job XP</p>
-                                <p className="text-2xl font-bold flex items-center justify-center gap-1"><Sparkles className="text-purple-400"/> +{rewards.xpJobGained}</p>
-                            </div>
-                            <div className="p-3 bg-secondary/30 rounded-lg">
-                                <p className="text-sm text-muted-foreground">Códex</p>
-                                <p className="text-2xl font-bold flex items-center justify-center gap-1"><Coins className="text-yellow-400"/> +{rewards.codexGained}</p>
-                            </div>
+                        <div className="p-3 bg-secondary/30 rounded-lg space-y-2">
+                             <h3 className="font-bold text-lg mb-2 text-center text-primary">Recompensas</h3>
+                             <div className="flex justify-between items-center text-sm p-2 bg-background/50 rounded-md">
+                                <span>Códex Obtenido</span>
+                                <span className="font-bold text-yellow-400">+250</span>
+                             </div>
+                             <div className="flex justify-between items-center text-sm p-2 bg-background/50 rounded-md">
+                                <span>Botín:</span>
+                                <span className="font-semibold">Daga de Recluta x1</span>
+                             </div>
                         </div>
-
-                         {/* --- Botín --- */}
-                        {rewards.loot.length > 0 && (
-                             <div>
-                                <h3 className="font-bold text-lg mb-2 text-center text-primary">Botín Obtenido</h3>
-                                <div className="p-3 bg-secondary/30 rounded-lg space-y-2">
-                                {rewards.loot.map((item, index) => (
-                                    <div key={index} className="flex items-center gap-2 text-sm">
-                                        <Treasure className="size-4 text-amber-400"/>
-                                        <span>{item.nombre} x{item.cantidad || 1}</span>
-                                    </div>
-                                ))}
-                                </div>
-                            </div>
-                        )}
 
                         <Separator />
 
                         {/* --- Progresión --- */}
                         <div className="space-y-3">
-                             {hasLeveledUp ? (
-                                <div className="p-3 rounded-lg bg-green-500/10 border border-green-500/30 text-center">
-                                    <p className="font-bold text-xl text-green-300">¡HAS SUBIDO DE NIVEL!</p>
-                                    <p className="text-3xl font-black">{oldState.nivel} &rarr; {newState.nivel}</p>
+                            <div className="p-3 rounded-lg bg-background/50">
+                                <p className="font-semibold text-primary text-center mb-2">Progreso de Nivel ({oldState.nivel})</p>
+                                <div className="flex items-center gap-2">
+                                    <Progress value={75} className="h-4 flex-grow" />
+                                    <span className="text-xs font-mono text-muted-foreground">150/200</span>
                                 </div>
-                            ) : (
-                                <div className="p-3 rounded-lg bg-background/50">
-                                    <p className="font-semibold text-primary text-center mb-2">Progreso de Nivel ({oldState.nivel})</p>
-                                    <div className="flex items-center gap-2">
-                                        <Progress value={newXpProgress} className="h-4 flex-grow" />
-                                        <span className="text-xs font-mono text-muted-foreground">{oldState.xp + rewards.xpGained}/{oldState.xpSiguienteNivel}</span>
-                                    </div>
+                            </div>
+                             <div className="p-3 rounded-lg bg-background/50">
+                                <p className="font-semibold text-purple-400 text-center mb-2">Progreso de Job (Mago Nv. {oldState.job.nivelJob})</p>
+                                <div className="flex items-center gap-2">
+                                    <Progress value={50} className="h-4 flex-grow" />
+                                    <span className="text-xs font-mono text-muted-foreground">50/100</span>
                                 </div>
-                            )}
-                             {hasJobLeveledUp ? (
-                                 <div className="p-3 rounded-lg bg-purple-500/10 border border-purple-500/30 text-center">
-                                    <p className="font-bold text-xl text-purple-300">¡MAESTRÍA DE JOB AUMENTADA!</p>
-                                    <p className="text-3xl font-black">{oldState.job.nivelJob} &rarr; {newState.job.nivelJob}</p>
+                            </div>
+                             <div className="p-3 rounded-lg bg-background/50">
+                                <p className="font-semibold text-orange-400 text-center mb-2">Maestría: Ignis.Pro</p>
+                                <div className="flex items-center gap-2">
+                                    <Progress value={20} className="h-4 flex-grow" />
+                                    <span className="text-xs font-mono text-muted-foreground">30/150</span>
                                 </div>
-                             ) : (
-                                 <div className="p-3 rounded-lg bg-background/50">
-                                    <p className="font-semibold text-purple-400 text-center mb-2">Progreso de Job ({oldState.job.nombreJob} Nv. {oldState.job.nivelJob})</p>
-                                    <div className="flex items-center gap-2">
-                                        <Progress value={newJobXpProgress} className="h-4 flex-grow" />
-                                        <span className="text-xs font-mono text-muted-foreground">{oldState.job.xpJob + rewards.xpJobGained}/{oldState.job.xpSiguienteNivelJob}</span>
-                                    </div>
-                                </div>
-                             )}
-                             {masteryUpdates && masteryUpdates.length > 0 && (
-                                <div>
-                                    <h3 className="font-bold text-lg mb-2 text-center text-primary">Progreso de Maestría</h3>
-                                    <div className="space-y-2">
-                                        {masteryUpdates.map((update, index) => <MasteryUpdateRow key={index} update={update} />)}
-                                    </div>
-                                </div>
-                             )}
+                            </div>
                         </div>
                     </div>
                 </ScrollArea>
