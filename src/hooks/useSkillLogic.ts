@@ -12,36 +12,10 @@ import { useNotification } from '@/hooks/useNotification';
 import { ALL_SKILLS_MAP, ALL_SKILL_CHOICES } from '@/lib/data/test/skills';
 
 export function useSkillLogic(
-    personaje: Personaje | null,
     updatePersonajeState: (updater: (p: Personaje) => Personaje) => void
 ) {
     const { notify } = useNotification();
     
-    // *** LEY DE MAESTRÍA INTUITIVA DEL NOVATO ***
-    useEffect(() => {
-        if (!personaje || personaje.clase !== 'Novato') return; // ¡GUARDIA REFORZADA!
-
-        let changed = false;
-        const p_copy = JSON.parse(JSON.stringify(personaje));
-        
-        const newMasteryLevel = Math.min(p_copy.job.nivelJob, 5);
-
-        p_copy.habilidadesAprendidas.forEach((h: HabilidadAprendida) => {
-            if (h.nivelMaestria !== newMasteryLevel) {
-                h.nivelMaestria = newMasteryLevel;
-                changed = true;
-            }
-        });
-
-        if (changed) {
-            notify({ title: 'Maestría Intuitiva', description: `Tus habilidades de Novato han ascendido al nivel ${newMasteryLevel}.`});
-            // Directamente llamamos a la función de estado del hook padre
-            updatePersonajeState(() => p_copy);
-        }
-        
-    }, [personaje?.job.nivelJob, personaje?.clase, personaje, updatePersonajeState, notify]);
-
-
     const checkForEvolution = useCallback((skillDef: Habilidad, learnedSkill: HabilidadAprendida, currentState: Personaje) => {
         let evolved = false;
         let evolution: string | null = null;
