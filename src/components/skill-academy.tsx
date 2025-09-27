@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v38.0 - El Guardián del Vacío).
- * Se ha añadido una comprobación para prevenir un error cuando una clase
- * no tiene habilidades definidas (como el Novato tras la purga).
+ * @fileOverview La Academia de Habilidades (v39.0 - La Verdad Manifiesta).
+ * Se corrige la lógica de visualización de costes en el botón de "Aprender"
+ * para que refleje fielmente la nueva ley universal de costes.
  */
 'use client';
 
@@ -89,20 +89,16 @@ const SkillCardComponent = ({
     }, [skill, maestriaLevel, personaje.statsDerivadas]);
     
     const learnCost = useMemo(() => {
+        if (personaje.clase === 'Novato') return 0;
+        
         const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
         const tierSkills = classChoices[choiceLevel as number] || [];
         const hasLearnedFromTier = tierSkills.some(s => personaje.habilidadesAprendidas.some(h => h.habilidadId === s.id));
-        const levelNum = typeof choiceLevel === 'string' ? parseInt(choiceLevel, 10) : choiceLevel;
 
         if (!hasLearnedFromTier) return 0;
 
-        if (isUltimate) {
-            if (levelNum === 5 && personaje.clase === 'Novato') return 5;
-            if (levelNum === 10) return 10;
-            if (levelNum === 20) return 20;
-        }
-        return 1;
-    }, [personaje, choiceLevel, isUltimate, skill.id]);
+        return isPassive ? 1 : 0;
+    }, [personaje.clase, personaje.habilidadesAprendidas, choiceLevel, isPassive]);
     
     const nextUpgradeCost = useMemo(() => {
         if (!learned || maestriaLevel >= maxMasteryLevel) return null;
