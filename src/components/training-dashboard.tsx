@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v180.0 - El Santuario de la Victoria Refundado).
- * Se forja un nuevo santuario de pruebas para el diálogo de recompensas,
- * ahora con las tres barras de experiencia por defecto.
+ * @fileOverview El Crisol de Pruebas (v181.0 - Santuario Puro).
+ * Se restaura el santuario de pruebas de diálogos con datos estáticos para el botín.
  */
 'use client';
 
@@ -30,6 +29,7 @@ import { ShopHub } from './shop-hub';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { BattleRewardsDialog } from './battle-rewards-dialog';
 
 
 import { SOULS } from '@/lib/data/test/personajes/souls';
@@ -553,6 +553,7 @@ type TrainingDashboardProps = {
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
     const [view, setView] = useState(initialView);
     const [isTestDialogOpen, setIsTestDialogOpen] = useState(false);
+    const [testRewards, setTestRewards] = useState<any>(null);
     
     const {
         personaje: personajeConStats,
@@ -614,6 +615,17 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
 
+    const handleTestRewards = () => {
+        setTestRewards({
+            xp: { current: 50, max: 100 },
+            jobXp: { current: 75, max: 100 },
+            masteryXp: { name: 'Ignis.Pro', current: 30, max: 100 },
+            codex: 250,
+            loot: [{ name: 'Daga de Novato' }],
+        });
+        setIsTestDialogOpen(true);
+    };
+
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
@@ -645,6 +657,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 layouts={battleLayouts}
                 setLayouts={setBattleLayouts}
             />
+
+            <BattleRewardsDialog 
+                isOpen={isTestDialogOpen} 
+                onOpenChange={setIsTestDialogOpen}
+                rewards={testRewards}
+            />
+
 
             <div className="flex justify-between items-center">
                 <div className='flex items-center gap-4'>
@@ -689,37 +708,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         </div>
                         
                         <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
-                            <AccordionItem value="dialogue-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-yellow-400">Santuario de Batalla Ganada</AccordionTrigger>
+                             <AccordionItem value="dialogue-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">Santuario de Batalla Ganada</AccordionTrigger>
                                 <AccordionContent>
-                                    <div className="pt-4 flex justify-center">
-                                        <Dialog>
-                                            <DialogTrigger asChild>
-                                                <Button>Probar Victoria</Button>
-                                            </DialogTrigger>
-                                            <DialogContent>
-                                                <DialogHeader>
-                                                    <DialogTitle>Victoria (Simulación)</DialogTitle>
-                                                    <DialogDescription>
-                                                        Ejemplo de recompensas obtenidas.
-                                                    </DialogDescription>
-                                                </DialogHeader>
-                                                <div className="space-y-4 py-4">
-                                                    <div>
-                                                        <Label className="text-sm font-medium">Experiencia</Label>
-                                                        <Progress value={50} className="w-full" />
-                                                    </div>
-                                                    <div>
-                                                        <Label className="text-sm font-medium">Maestría de Job</Label>
-                                                        <Progress value={75} className="w-full" />
-                                                    </div>
-                                                    <div>
-                                                        <Label className="text-sm font-medium">Maestría: Ignis.Pro</Label>
-                                                        <Progress value={30} className="w-full" />
-                                                    </div>
-                                                </div>
-                                            </DialogContent>
-                                        </Dialog>
+                                    <div className="pt-4 flex flex-col items-center gap-4">
+                                        <p className="text-center text-muted-foreground">Prueba la ventana de diálogo de recompensas con datos estáticos predefinidos.</p>
+                                        <Button onClick={handleTestRewards}>Probar Victoria</Button>
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
