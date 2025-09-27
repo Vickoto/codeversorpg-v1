@@ -1,12 +1,12 @@
 /**
- * @fileOverview El Crisol de Pruebas (v170.0 - El Santuario Restaurado Definitivo).
- * El Santuario de Pruebas de Diálogo se re-implementa de forma aislada y con
- * datos estáticos, honrando la lección de la Bitácora.
+ * @fileOverview El Crisol de Pruebas (v172.0 - Purga del Santuario Corrupto).
+ * Se elimina por completo el santuario de pruebas de diálogo y su lógica asociada,
+ * atendiendo la orden del Arquitecto de purgar el código problemático.
  */
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType, Habilidad, HabilidadAprendida, EquipmentBonuses, BattleResult, BattleRewards, RecalculatedStats } from '@/lib/types';
+import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType, Habilidad, HabilidadAprendida, EquipmentBonuses, RecalculatedStats } from '@/lib/types';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { useSkillLogic } from '@/hooks/useSkillLogic';
@@ -26,7 +26,6 @@ import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
 import { BattleArena } from '@/components/battle-arena';
-import { BattleRewardsDialog } from '@/components/battle-rewards-dialog';
 import { ShopHub } from './shop-hub';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -58,7 +57,6 @@ import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 
 
@@ -554,8 +552,6 @@ type TrainingDashboardProps = {
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
     const [view, setView] = useState(initialView);
-    const [battleResult, setBattleResult] = useState<BattleResult | null>(null);
-    const [isRewardsDialogOpen, setIsRewardsDialogOpen] = useState(false);
     
     const {
         personaje: personajeConStats,
@@ -617,42 +613,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
 
-    const handleTestRewards = () => {
-        if (!personajeConStats) return;
-        const testResult: BattleResult = {
-            result: 'win',
-            rewards: {
-                xpGained: 123,
-                xpJobGained: 78,
-                codexGained: 543,
-                loot: [NOVICE_DAGGER],
-            },
-            masteryUpdates: [
-                { skillName: 'Ignis()', oldLevel: 1, newLevel: 2, oldXp: 50, newXp: 20, xpToNextLevel: 150, evolution: null },
-                { skillName: 'Glacies()', oldLevel: 4, newLevel: 1, oldXp: 390, newXp: 0, xpToNextLevel: 100, evolution: 'Glacies.Pro' },
-            ],
-            oldState: personajeConStats,
-            newState: { // Simula subida de nivel
-                ...personajeConStats, 
-                nivel: personajeConStats.nivel + 1, 
-                job: {...personajeConStats.job, nivelJob: personajeConStats.job.nivelJob + 1}
-            },
-        };
-        setBattleResult(testResult);
-        setIsRewardsDialogOpen(true);
-    };
-
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
-             <BattleRewardsDialog 
-                isOpen={isRewardsDialogOpen}
-                onOpenChange={setIsRewardsDialogOpen}
-                battleResult={battleResult}
-            />
 
             <BattleArena 
                 isOpen={isBattleArenaOpen}
@@ -662,9 +628,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onSkillExecute={(skillId, targets) => {
                     const result = handleSkillExecute(skillId, targets);
                     if (result.isBattleOver) {
-                        const battleEndResult = handleBattleEnd('win', enemy?.battleRewards);
-                        setBattleResult(battleEndResult);
-                        setIsRewardsDialogOpen(true);
+                        handleBattleEnd('win', enemy?.battleRewards);
                     }
                     return result;
                 }}
@@ -672,9 +636,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onEnemyTurn={() => {
                     const result = handleEnemyTurn();
                     if(result && personajeConStats.statsDerivadas.hpActual - (result.damage.reduce((acc, d) => acc+d.amount,0)) <= 0) {
-                        const battleEndResult = handleBattleEnd('lose');
-                        setBattleResult(battleEndResult);
-                        setIsRewardsDialogOpen(true);
+                        handleBattleEnd('lose');
                     }
                     return result;
                 }}
@@ -769,17 +731,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     </Tabs>
                                 </AccordionContent>
                             </AccordionItem>
-                            
-                             <AccordionItem value="dialogue-test-sanctuary" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de Pruebas: Diálogos</AccordionTrigger>
-                                <AccordionContent className="pt-4 space-y-4">
-                                     <p className="text-center text-muted-foreground">Aquí se prueban los sistemas de diálogo, misiones y recompensas.</p>
-                                     <Button onClick={handleTestRewards} className="w-full">
-                                        <Trophy className="mr-2"/> Probar Recompensas de Batalla
-                                     </Button>
-                                </AccordionContent>
-                            </AccordionItem>
-                            
+
                             <AccordionItem value="shop-sanctuary" className="bg-black/20 border-green-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de la Mercader</AccordionTrigger>
                                 <AccordionContent className="pt-4">
