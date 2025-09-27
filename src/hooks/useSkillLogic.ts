@@ -1,11 +1,11 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * AHORA implementa la ley de que las pasivas se equipan automáticamente al aprenderse.
+ * AHORA IMPLEMENTA LA LEY DE MAESTRÍA INTUITIVA DEL NOVATO.
  */
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import type { Personaje, Habilidad, HabilidadAprendida } from '@/lib/types';
 import { useNotification } from '@/hooks/useNotification';
 import { ALL_SKILLS_MAP, ALL_SKILL_CHOICES } from '@/lib/data/test/skills';
@@ -14,6 +14,33 @@ export function useSkillLogic(
     updatePersonajeState: (updater: (p: Personaje) => Personaje) => void
 ) {
     const { notify } = useNotification();
+    
+    // Ley de Maestría Intuitiva del Novato
+    useEffect(() => {
+        updatePersonajeState(p => {
+            if (p.clase !== 'Novato') return p;
+            
+            let changed = false;
+            const p_copy = JSON.parse(JSON.stringify(p));
+            
+            const newMasteryLevel = Math.min(p_copy.job.nivelJob, 5);
+
+            p_copy.habilidadesAprendidas.forEach((h: HabilidadAprendida) => {
+                if (h.nivelMaestria !== newMasteryLevel) {
+                    h.nivelMaestria = newMasteryLevel;
+                    changed = true;
+                }
+            });
+
+            if (changed) {
+                notify({ title: 'Maestría Intuitiva', description: `Tus habilidades de Novato han ascendido al nivel ${newMasteryLevel}.`});
+                return p_copy;
+            }
+            
+            return p;
+        });
+    }, [updatePersonajeState, notify]);
+
 
     const checkForEvolution = useCallback((skillDef: Habilidad, learnedSkill: HabilidadAprendida, currentState: Personaje) => {
         let evolved = false;
@@ -140,6 +167,11 @@ export function useSkillLogic(
     
     const handleUpgradeSkill = useCallback((skillId: string, amount: number) => {
         updatePersonajeState(p => {
+             if (p.clase === 'Novato') {
+                notify({ variant: 'destructive', title: 'Maestría Intuitiva', description: 'Las habilidades de Novato mejoran con tu Nivel de Job, no con Puntos de Job.' });
+                return p;
+            }
+
             const p_copy = JSON.parse(JSON.stringify(p));
             const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
             const skillDef = ALL_SKILLS_MAP[skillId];
@@ -178,6 +210,11 @@ export function useSkillLogic(
 
     const handleDowngradeSkill = useCallback((skillId: string) => {
          updatePersonajeState(p => {
+             if (p.clase === 'Novato') {
+                notify({ variant: 'destructive', title: 'Maestría Intuitiva', description: 'Las habilidades de Novato no se pueden degradar.' });
+                return p;
+            }
+
             const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
             const skillDef = ALL_SKILLS_MAP[skillId];
             if (!learnedSkill || !skillDef || learnedSkill.nivelMaestria <= 1) return p;
@@ -219,7 +256,7 @@ export function useSkillLogic(
             p_copy.habilidadesAprendidas.forEach((learned: HabilidadAprendida) => {
                 if (skillsToForget.has(learned.habilidadId)) {
                     const def = ALL_SKILLS_MAP[learned.habilidadId];
-                    if (def && learned.nivelMaestria > 1) {
+                    if (def && learned.nivelMaestria > 1 && def.maestria.costeMejora) {
                         for(let i=0; i < learned.nivelMaestria - 1; i++) {
                             totalRefund += def.maestria.costeMejora[i] || 0;
                         }

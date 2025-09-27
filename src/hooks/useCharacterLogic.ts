@@ -1,6 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica del Personaje (Simulación).
  * Este hook encapsula toda la lógica de estado del personaje para el Maniquí.
+ * AHORA IMPLEMENTA LA LEY DEL ALMA ÚNICA para la transición del Novato.
  */
 
 'use client';
@@ -145,13 +146,29 @@ export function useCharacterLogic() {
             const soulToPossess = SOULS[codex.id];
             if (!soulToPossess) return p;
             
+            const wasNovice = p.clase === 'Novato';
+            
             const buildsGuardadas = p.buildsGuardadas;
             const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
             let possessedMannequin = { ...mannequin, ...soulToPossess, inventario: p.inventario, buildsGuardadas };
             
             possessedMannequin.equipo.codex = codex;
+
+            if (wasNovice && soulToPossess.clase !== 'Novato') {
+                // Ley del Alma Única: Ritual de Renacimiento
+                const pointsToRefund = Object.keys(p.atributos).reduce((acc, key) => {
+                    const attrKey = key as keyof typeof p.atributos;
+                    return acc + (p.atributos[attrKey] - (NOVICE_SOUL.atributos![attrKey] || 0));
+                }, 0);
+
+                possessedMannequin.puntosDisponibles = (p.nivel - 1) + pointsToRefund;
+                possessedMannequin.atributos = soulToPossess.atributos!;
+                possessedMannequin.habilidadesPasivasEquipadas = []; // Purga de pasivas
+                notify({ title: '¡Renacimiento!', description: 'Has dejado atrás la senda del Novato. Tus bonos han sido purgados y tus puntos devueltos.' });
+            } else {
+                 notify({ title: "Alma Cambiada", description: `El Maniquí ahora está poseído por: ${soulToPossess.clase}` });
+            }
             
-            notify({ title: "Alma Cambiada", description: `El Maniquí ahora está poseído por: ${soulToPossess.clase}` });
             return possessedMannequin as Personaje;
         });
     }, [notify, updatePersonajeState]);

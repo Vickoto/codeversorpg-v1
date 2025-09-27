@@ -1,8 +1,7 @@
 /**
  * @fileOverview Papiro de Guerra (Simulación).
  * Este hook encapsula toda la lógica para una sesión de combate.
- * AHORA invoca la lógica de evolución desde el hook de habilidades
- * e implementa la "Experiencia Residual en Cascada".
+ * AHORA implementa la Ley del Potencial Infinito y la Inmortalidad del Aprendiz.
  */
 
 'use client';
@@ -171,35 +170,39 @@ export function useBattleLogic(
         const skillDef = ALL_SKILLS_MAP[skillId];
         if (!skillDef) return { damageEvents, battleLog, isBattleOver: false };
         
-        const learnedSkill = personaje.habilidadesAprendidas.find(h => h.habilidadId === skillId);
-        const maestriaLevel = learnedSkill ? learnedSkill.nivelMaestria : 1;
+        const isNovice = personaje.clase === 'Novato';
 
-        let canAfford = true;
-        let finalCost = 0;
-        
-        const manaCosts = skillDef.maestria.efectosPorNivel.costeMana;
-        if(manaCosts && manaCosts.length >= maestriaLevel) {
-            finalCost = manaCosts[maestriaLevel - 1];
+        if (!isNovice) {
+            const learnedSkill = personaje.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+            const maestriaLevel = learnedSkill ? learnedSkill.nivelMaestria : 1;
+
+            let canAfford = true;
+            let finalCost = 0;
+            
+            const manaCosts = skillDef.maestria.efectosPorNivel.costeMana;
+            if(manaCosts && manaCosts.length >= maestriaLevel) {
+                finalCost = manaCosts[maestriaLevel - 1];
+            }
+
+            updatePersonajeState(p => {
+                let p_copy = JSON.parse(JSON.stringify(p));
+                if (finalCost > 0 && p_copy.statsDerivadas.manaActual < finalCost) {
+                    notify({ variant: 'destructive', title: 'Maná Insuficiente' });
+                    canAfford = false;
+                }
+                if (skillDef.costeEnergia && p_copy.statsDerivadas.energiaActual < skillDef.costeEnergia) {
+                    notify({ variant: 'destructive', title: 'Energía Insuficiente' });
+                    canAfford = false;
+                }
+                if (!canAfford) return p_copy;
+
+                if (finalCost > 0) p_copy.statsDerivadas.manaActual -= finalCost;
+                if (skillDef.costeEnergia) p_copy.statsDerivadas.energiaActual -= skillDef.costeEnergia;
+                return p_copy;
+            });
+
+            if (!canAfford) return { damageEvents: [], battleLog: [], isBattleOver: false };
         }
-
-        updatePersonajeState(p => {
-            let p_copy = JSON.parse(JSON.stringify(p));
-            if (finalCost > 0 && p_copy.statsDerivadas.manaActual < finalCost) {
-                notify({ variant: 'destructive', title: 'Maná Insuficiente' });
-                canAfford = false;
-            }
-            if (skillDef.costeEnergia && p_copy.statsDerivadas.energiaActual < skillDef.costeEnergia) {
-                notify({ variant: 'destructive', title: 'Energía Insuficiente' });
-                canAfford = false;
-            }
-            if (!canAfford) return p_copy;
-
-            if (finalCost > 0) p_copy.statsDerivadas.manaActual -= finalCost;
-            if (skillDef.costeEnergia) p_copy.statsDerivadas.energiaActual -= skillDef.costeEnergia;
-            return p_copy;
-        });
-
-        if (!canAfford) return { damageEvents: [], battleLog: [], isBattleOver: false };
         
         if (skillDef.tipo !== 'Pasiva') {
             setUsedSkills(prev => [...new Set([...prev, skillId])]);
@@ -218,7 +221,9 @@ export function useBattleLogic(
         }
         
         battleLog.push({id: crypto.randomUUID(), message: `${personaje.nombre} usa ${skillDef.nombre}.`});
-
+        
+        const learnedSkill = personaje.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+        
         switch(skillDef.tipo) {
             case 'Daño Físico':
             case 'Daño Mágico':
@@ -237,8 +242,10 @@ export function useBattleLogic(
                             battleResult = handleBattleEnd('win', enemy.battleRewards);
                         }
                     } else if (isPlayer){
-                         updatePersonajeState(p => ({...p, statsDerivadas: {...p.statsDerivadas, hpActual: Math.max(0, p.statsDerivadas.hpActual - damage)}}));
-                         if (personaje.statsDerivadas.hpActual - damage <= 0) {
+                         let finalHp = personaje.statsDerivadas.hpActual - damage;
+                         if (personaje.clase === 'Novato') finalHp = Math.max(1, finalHp);
+                         updatePersonajeState(p => ({...p, statsDerivadas: {...p.statsDerivadas, hpActual: finalHp}}));
+                         if (finalHp <= 0) {
                             battleResult = handleBattleEnd('lose');
                          }
                     }
@@ -278,7 +285,11 @@ export function useBattleLogic(
 
         const enemyDamage = Math.floor(Math.random() * 10) + 15; // 15-25 damage
         
-        const newPlayerHp = personaje.statsDerivadas.hpActual - enemyDamage;
+        let newPlayerHp = personaje.statsDerivadas.hpActual - enemyDamage;
+        if (personaje.clase === 'Novato') {
+            newPlayerHp = Math.max(1, newPlayerHp);
+        }
+        
         let battleResult: BattleResult | null = null;
         
         updatePersonajeState(p => ({
