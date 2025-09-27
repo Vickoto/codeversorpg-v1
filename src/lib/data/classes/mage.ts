@@ -11,6 +11,7 @@ const relevantDots: (keyof Personaje['statsDerivadas'])[] = [
     'dañoElectrocuciónPorTurno',
     'dañoCorrupcionArcanaPorTurno',
     'dañoFamiliarArcanoPorTurno',
+    'dañoCuchillaVientoPorTurno',
 ];
 
 const relevantHots: (keyof Personaje['statsDerivadas'])[] = [
