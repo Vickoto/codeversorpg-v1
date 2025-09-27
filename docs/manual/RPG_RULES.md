@@ -44,5 +44,14 @@ Arquitecto, este documento es la piedra angular de la lógica que gobierna los a
     - Los bonos de las habilidades pasivas (ej: "+5 Fuerza" de `Fortaleza Interior` o "+9% Daño Mágico` de `Conocimiento Arcano`) se **suman directamente** a los acumuladores de bonificaciones del personaje (ej: `bonuses.fuerza` y `statsDerivadas.bonoDañoMagicoPorcentual`).
 - **Impacto:** Esta ley crea un flujo de poder unificado y robusto. El motor no necesita entender qué *es* un talento, solo qué *aporta*. Cualquier habilidad pasiva futura funcionará automáticamente, ya que sus bonificaciones se inyectan en el mismo río de poder que las del equipo. El poder de los talentos se manifiesta en todo el sistema (daño de habilidades, estadísticas en la interfaz) sin necesidad de lógica específica para cada uno.
 
+### 2.2. La Ley de la Manifestación Visible del Poder
+
+- **Principio:** Un poder que no se ve, no existe. Para que una habilidad pasiva que otorga un bono especial (como `probAturdimientoBono`) sea funcional y satisfactoria, su efecto debe ser tangible y visible para el Arquitecto y el jugador.
+- **Implementación (El Ritual de Tres Pasos):**
+    1.  **Forjar el Receptáculo (`types.ts`):** Primero, se debe declarar la nueva estadística en el alma del personaje, añadiendo la propiedad correspondiente (ej. `probAturdimientoBono: number;`) a la interfaz `statsDerivadas`.
+    2.  **Enseñar al Motor (`stats.ts`):** Segundo, se debe imbuir al motor `recalculateStats` con el conocimiento para calcular esta nueva estadística, sumando los bonos de las pasivas relevantes.
+    3.  **Encender el Espejo (`training-dashboard.tsx`):** Tercero y crucial, se debe modificar el componente "Espejo del Alma" (`DerivedStatsViewer`) para que lea y muestre esta nueva estadística.
+- **Impacto:** Esta ley garantiza que cada nueva mecánica de poder siga un ciclo de vida completo, desde su definición conceptual hasta su manifestación visual. Previene la creación de "poderes fantasma" y asegura que la interfaz siempre sea un reflejo fiel del poder real del personaje.
+
 ---
 *En espera de la directiva del Arquitecto para nuevas propuestas.*
