@@ -231,7 +231,7 @@ export type Personaje = {
     resistenciaConfusion: number;
     resistenciaSueño: number;
     resistenciaMaldicion: number;
-    resistenciaAturdimiento: number; // NUEVO
+    resistenciaAturdimiento: number; 
     // --- Acumuladores de Bonos Pasivos ---
     bonoDañoFisicoPorcentual: number;
     bonoDañoMagicoPorcentual: number;
@@ -242,7 +242,7 @@ export type Personaje = {
     aumentoManaPorcentual: number;
     aumentoEnergiaPorcentual: number;
     bonoEscudoPorcentual: number;
-    probAturdimientoBono: number; // NUEVO
+    probAturdimientoBono: number; 
     // --- Poder de Efectos Sobre el Tiempo (DoTs y HoTs) ---
     dañoQuemaduraPorTurno: number;
     dañoVenenoPorTurno: number;

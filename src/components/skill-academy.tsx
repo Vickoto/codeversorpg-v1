@@ -86,7 +86,7 @@ const SkillCardComponent = ({
         }
         
         return { label, value: `${typeof effectValue === 'number' && effectValue > 0 && !String(effectValue).includes('%') ? '+' : ''}${effectValue}` };
-    }, [skill, maestriaLevel, personaje.statsDerivadas.dañoQuemaduraPorTurno]);
+    }, [skill, maestriaLevel, personaje.statsDerivadas]);
     
     const learnCost = useMemo(() => {
         const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
@@ -122,20 +122,22 @@ const SkillCardComponent = ({
     }, [skill, maestriaLevel]);
 
     const debuffDisplayValue = useMemo(() => {
-        if (!skill.efectosSecundarios || skill.efectosSecundarios.length === 0) return null;
-        const debuffEffect = skill.efectosSecundarios.find(e => e.tipo === 'Debuff');
+        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.efectoId === 'aturdimiento');
         if (!debuffEffect) return null;
 
-        const levelIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
-        const effectValue = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[levelIndex] || debuffEffect.valorFijo;
+        const baseValueRaw = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0] ?? debuffEffect.valorFijo ?? '0%';
+        const baseValue = parseFloat(String(baseValueRaw).replace('%', ''));
+        const bonusValue = personaje.statsDerivadas.probAturdimientoBono || 0;
+        
+        const totalValue = baseValue + bonusValue;
         
         return {
             id: debuffEffect.efectoId,
-            label: debuffEffect.efectoId.charAt(0).toUpperCase() + debuffEffect.efectoId.slice(1).replace(/([A-Z])/g, ' $1'),
-            value: effectValue,
+            label: 'Prob. Aturdimiento',
+            value: `${totalValue}%`,
             duration: debuffEffect.duracion,
         };
-    }, [skill, maestriaLevel]);
+    }, [skill, maestriaLevel, personaje.statsDerivadas.probAturdimientoBono]);
     
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
@@ -260,7 +262,7 @@ const SkillCardComponent = ({
                                                     Tiene un {efecto.probabilidad * 100}% de probabilidad de aplicar 
                                                     {' '}<span className='font-bold text-primary'>{efecto.efectoId}</span>
                                                     {powerInfo ? `, infligiendo ${powerInfo.power} de daño por turno` : ''}
-                                                    {debuffInfo ? `, reduciendo la Agilidad en un ${debuffInfo.value}` : ''}
+                                                    {debuffInfo ? `, con una probabilidad total de ${debuffInfo.value}` : ''}
                                                     {' '}durante {efecto.duracion} turnos.
                                                 </p>
                                             )
