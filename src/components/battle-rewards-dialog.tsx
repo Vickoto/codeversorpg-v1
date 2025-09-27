@@ -1,18 +1,20 @@
 /**
- * @fileOverview El Santuario de la Victoria (v5.0 - Renacido).
- * Un componente de diálogo puro para mostrar los resultados de una batalla.
+ * @fileOverview El Santuario de la Victoria (v6.0 - Forja Pura).
+ * Reconstruido desde cero para ser un componente de UI puro que solo
+ * muestra los datos de recompensa que recibe, sin ninguna lógica interna,
+ * siguiendo la "Lección del Santuario Aislado".
  */
 
 import React from 'react';
-import type { BattleResult, InventoryItem, EquipmentItem } from '@/lib/types';
+import type { BattleResult, InventoryItem } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Award, Star, Treasure, Coins, ArrowUp, ArrowDown, Sparkles } from 'lucide-react';
+import { Award, Star, Treasure, Coins, ArrowUp, Sparkles } from 'lucide-react';
 import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
 import { Progress } from './ui/progress';
 
-const MasteryUpdateRow = ({ update }: { update: BattleResult['masteryUpdates'][0] }) => {
+const MasteryUpdateRow = ({ update }: { update: NonNullable<BattleResult['masteryUpdates']>[0] }) => {
     const oldProgress = (update.oldXp / update.xpToNextLevel) * 100;
     const newProgress = (update.newXp / update.xpToNextLevel) * 100;
 
@@ -72,6 +74,13 @@ export const BattleRewardsDialog = ({ isOpen, onOpenChange, battleResult }: {
     
     const hasLeveledUp = newState.nivel > oldState.nivel;
     const hasJobLeveledUp = newState.job.nivelJob > oldState.job.nivelJob;
+    
+    const oldXpProgress = (oldState.xp / oldState.xpSiguienteNivel) * 100;
+    const newXpProgress = hasLeveledUp ? (newState.xp / newState.xpSiguienteNivel) * 100 : ((oldState.xp + rewards.xpGained) / oldState.xpSiguienteNivel) * 100;
+    
+    const oldJobXpProgress = (oldState.job.xpJob / oldState.job.xpSiguienteNivelJob) * 100;
+    const newJobXpProgress = hasJobLeveledUp ? (newState.job.xpJob / newState.job.xpSiguienteNivelJob) * 100 : ((oldState.job.xpJob + rewards.xpJobGained) / oldState.job.xpSiguienteNivelJob) * 100;
+
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -91,7 +100,7 @@ export const BattleRewardsDialog = ({ isOpen, onOpenChange, battleResult }: {
                                 <p className="text-2xl font-bold flex items-center justify-center gap-1"><Star className="text-yellow-300"/> +{rewards.xpGained}</p>
                             </div>
                             <div className="p-3 bg-secondary/30 rounded-lg">
-                                <p className="text-sm text-muted-foreground">Job XP Obtenido</p>
+                                <p className="text-sm text-muted-foreground">Job XP</p>
                                 <p className="text-2xl font-bold flex items-center justify-center gap-1"><Sparkles className="text-purple-400"/> +{rewards.xpJobGained}</p>
                             </div>
                             <div className="p-3 bg-secondary/30 rounded-lg">
@@ -119,18 +128,34 @@ export const BattleRewardsDialog = ({ isOpen, onOpenChange, battleResult }: {
 
                         {/* --- Progresión --- */}
                         <div className="space-y-3">
-                             {hasLeveledUp && (
+                             {hasLeveledUp ? (
                                 <div className="p-3 rounded-lg bg-green-500/10 border border-green-500/30 text-center">
                                     <p className="font-bold text-xl text-green-300">¡HAS SUBIDO DE NIVEL!</p>
                                     <p className="text-3xl font-black">{oldState.nivel} &rarr; {newState.nivel}</p>
                                 </div>
+                            ) : (
+                                <div className="p-3 rounded-lg bg-background/50">
+                                    <p className="font-semibold text-primary text-center mb-2">Progreso de Nivel ({oldState.nivel})</p>
+                                    <div className="flex items-center gap-2">
+                                        <Progress value={newXpProgress} className="h-4 flex-grow" />
+                                        <span className="text-xs font-mono text-muted-foreground">{oldState.xp + rewards.xpGained}/{oldState.xpSiguienteNivel}</span>
+                                    </div>
+                                </div>
                             )}
-                             {hasJobLeveledUp && (
-                                <div className="p-3 rounded-lg bg-purple-500/10 border border-purple-500/30 text-center">
+                             {hasJobLeveledUp ? (
+                                 <div className="p-3 rounded-lg bg-purple-500/10 border border-purple-500/30 text-center">
                                     <p className="font-bold text-xl text-purple-300">¡MAESTRÍA DE JOB AUMENTADA!</p>
                                     <p className="text-3xl font-black">{oldState.job.nivelJob} &rarr; {newState.job.nivelJob}</p>
                                 </div>
-                            )}
+                             ) : (
+                                 <div className="p-3 rounded-lg bg-background/50">
+                                    <p className="font-semibold text-purple-400 text-center mb-2">Progreso de Job ({oldState.job.nombreJob} Nv. {oldState.job.nivelJob})</p>
+                                    <div className="flex items-center gap-2">
+                                        <Progress value={newJobXpProgress} className="h-4 flex-grow" />
+                                        <span className="text-xs font-mono text-muted-foreground">{oldState.job.xpJob + rewards.xpJobGained}/{oldState.job.xpSiguienteNivelJob}</span>
+                                    </div>
+                                </div>
+                             )}
                              {masteryUpdates && masteryUpdates.length > 0 && (
                                 <div>
                                     <h3 className="font-bold text-lg mb-2 text-center text-primary">Progreso de Maestría</h3>

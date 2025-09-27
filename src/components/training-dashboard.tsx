@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v168.0 - El Santuario Restaurado).
- * Se re-implementa el banco de pruebas para el diálogo de recompensas.
+ * @fileOverview El Crisol de Pruebas (v169.0 - El Santuario Restaurado Definitivo).
+ * Se re-implementa el banco de pruebas para el diálogo de recompensas de forma
+ * aislada y con datos estáticos, honrando la lección de la Bitácora.
  */
 'use client';
 
@@ -630,7 +631,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 { skillName: 'Glacies()', oldLevel: 4, newLevel: 1, oldXp: 390, newXp: 0, xpToNextLevel: 100, evolution: 'Glacies.Pro' },
             ],
             oldState: personajeConStats,
-            newState: personajeConStats, // En una prueba real, esto sería el estado actualizado
+            newState: { // Simula subida de nivel
+                ...personajeConStats, 
+                nivel: personajeConStats.nivel + 1, 
+                job: {...personajeConStats.job, nivelJob: personajeConStats.job.nivelJob + 1}
+            },
         };
         setBattleResult(testResult);
         setIsRewardsDialogOpen(true);
@@ -767,7 +772,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                             <AccordionItem value="dialogue-test-sanctuary" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de Pruebas: Diálogos</AccordionTrigger>
                                 <AccordionContent className="pt-4 space-y-4">
-                                     <p className="text-center text-muted-foreground">Aquí se probarán los sistemas de diálogo, misiones y recompensas.</p>
+                                     <p className="text-center text-muted-foreground">Aquí se prueban los sistemas de diálogo, misiones y recompensas.</p>
                                      <Button onClick={handleTestRewards} className="w-full">
                                         <Trophy className="mr-2"/> Probar Recompensas de Batalla
                                      </Button>
@@ -818,7 +823,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                             
                             <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
-                                <AccordionContent>
+                                <AccordionContent className="pt-4">
                                     <div className="pt-4">
                                         <SimulationArmory personaje={personajeConStats} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onCheatGiveSet={handleCheatGiveSet} onUnequipAll={handleUnequipAll} onClearInventory={handleClearInventory} />
                                     </div>
