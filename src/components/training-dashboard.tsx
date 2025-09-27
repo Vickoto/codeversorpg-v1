@@ -716,10 +716,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         
                         <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
                              <AccordionItem value="dialogue-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">Santuario de Batalla Ganada</AccordionTrigger>
+                                <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">Santuario de Diálogos de Prueba</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="pt-4 flex flex-col items-center gap-4">
-                                        <p className="text-center text-muted-foreground">Prueba la ventana de diálogo de recompensas con datos estáticos predefinidos.</p>
+                                        <p className="text-center text-muted-foreground">Prueba la ventana de diálogo con datos estáticos predefinidos.</p>
                                         <Button onClick={handleTestRewards}>Probar Victoria</Button>
                                     </div>
                                 </AccordionContent>
@@ -772,7 +772,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                             <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
                                     <span>Academia de Habilidades (Aprender/Mejorar)</span>
-                                    <Badge variant="default" className="text-base">PJ: {personajeConStats.job.puntosJob}</Badge>
+                                    {personajeConStats.clase !== 'Novato' && (
+                                        <Badge variant="default" className="text-base">PJ: {personajeConStats.job.puntosJob}</Badge>
+                                    )}
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                      <SkillAcademy 

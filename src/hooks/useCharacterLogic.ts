@@ -2,7 +2,8 @@
  * @fileOverview Papiro de Lógica del Personaje (Simulación).
  * Este hook encapsula toda la lógica de estado del personaje para el Maniquí.
  * AHORA IMPLEMENTA LA LEY DEL ALMA ÚNICA para la transición del Novato.
- * v194.0: Se corrige el cálculo de Puntos de Job del Novato.
+ * v195.0: Se corrige el cálculo de Puntos de Job del Novato y se elimina la lógica de coste
+ * al aprender habilidades, que ahora reside en useSkillLogic.
  */
 
 'use client';
@@ -106,7 +107,7 @@ export function useCharacterLogic() {
 
             let totalJobPoints = 0;
             if (p_copy.clase === 'Novato') {
-                totalJobPoints = newJobLevel; // 1 PJ por nivel de Job.
+                totalJobPoints = newJobLevel;
             } else {
                 for (let i = 1; i <= newJobLevel; i++) {
                     if (i % 10 === 0) totalJobPoints += 10;
