@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v166.0 - El Espejo del Novato).
- * Se implementa el desglose de bonificaciones en el Tooltip de atributos.
+ * @fileOverview El Crisol de Pruebas (v168.0 - El Santuario Restaurado).
+ * Se re-implementa el banco de pruebas para el diálogo de recompensas.
  */
 'use client';
 
@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -25,6 +25,7 @@ import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
 import { BattleArena } from '@/components/battle-arena';
+import { BattleRewardsDialog } from '@/components/battle-rewards-dialog';
 import { ShopHub } from './shop-hub';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -322,6 +323,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
                                     const bonusValue = bonuses[attrKey] || 0;
                                     const noviceBonus = noviceLevelBonuses[attrKey] || 0;
                                     const totalValue = totalAttributes[attrKey] || 0;
+                                    const totalBonus = bonusValue + noviceBonus;
 
                                     return (
                                         <div key={key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
@@ -332,14 +334,14 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
                                                 {baseValue}
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
-                                                        <span className="text-green-400 cursor-help">(+{bonusValue + noviceBonus})</span>
+                                                        <span className="text-green-400 cursor-help">(+{totalBonus})</span>
                                                     </TooltipTrigger>
                                                     <TooltipContent>
                                                         <div className='space-y-1 text-xs'>
                                                             <p>Equipo y Pasivas: <span className='font-bold'>{bonusValue}</span></p>
                                                             {personaje.clase === 'Novato' && <p>Bono de Nivel: <span className='font-bold'>{noviceBonus}</span></p>}
                                                             <Separator/>
-                                                            <p>Total Bono: <span className='font-bold'>{bonusValue + noviceBonus}</span></p>
+                                                            <p>Total Bono: <span className='font-bold'>{totalBonus}</span></p>
                                                         </div>
                                                     </TooltipContent>
                                                 </Tooltip>
@@ -544,13 +546,14 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
 
 
 type TrainingDashboardProps = {
-    view?: 'builder' | 'arena' | 'world-simulation';
+    view?: 'builder' | 'arena' | 'world-simulation' | 'shop-test' | 'equipment' | 'inventory' | 'travel' | 'crafting-test';
     activeZone?: any;
 }
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
     const [view, setView] = useState(initialView);
     const [battleResult, setBattleResult] = useState<BattleResult | null>(null);
+    const [isRewardsDialogOpen, setIsRewardsDialogOpen] = useState(false);
     
     const {
         personaje: personajeConStats,
@@ -612,12 +615,39 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
 
+    const handleTestRewards = () => {
+        if (!personajeConStats) return;
+        const testResult: BattleResult = {
+            result: 'win',
+            rewards: {
+                xpGained: 123,
+                xpJobGained: 78,
+                codexGained: 543,
+                loot: [NOVICE_DAGGER],
+            },
+            masteryUpdates: [
+                { skillName: 'Ignis()', oldLevel: 1, newLevel: 2, oldXp: 50, newXp: 20, xpToNextLevel: 150, evolution: null },
+                { skillName: 'Glacies()', oldLevel: 4, newLevel: 1, oldXp: 390, newXp: 0, xpToNextLevel: 100, evolution: 'Glacies.Pro' },
+            ],
+            oldState: personajeConStats,
+            newState: personajeConStats, // En una prueba real, esto sería el estado actualizado
+        };
+        setBattleResult(testResult);
+        setIsRewardsDialogOpen(true);
+    };
+
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
+             <BattleRewardsDialog 
+                isOpen={isRewardsDialogOpen}
+                onOpenChange={setIsRewardsDialogOpen}
+                battleResult={battleResult}
+            />
+
             <BattleArena 
                 isOpen={isBattleArenaOpen}
                 onOpenChange={setIsBattleArenaOpen}
@@ -626,8 +656,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onSkillExecute={(skillId, targets) => {
                     const result = handleSkillExecute(skillId, targets);
                     if (result.isBattleOver) {
-                        const battleResult = handleBattleEnd('win', enemy?.battleRewards);
-                        setBattleResult(battleResult);
+                        const battleEndResult = handleBattleEnd('win', enemy?.battleRewards);
+                        setBattleResult(battleEndResult);
+                        setIsRewardsDialogOpen(true);
                     }
                     return result;
                 }}
@@ -635,8 +666,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 onEnemyTurn={() => {
                     const result = handleEnemyTurn();
                     if(result && personajeConStats.statsDerivadas.hpActual - (result.damage.reduce((acc, d) => acc+d.amount,0)) <= 0) {
-                        const battleResult = handleBattleEnd('lose');
-                        setBattleResult(battleResult);
+                        const battleEndResult = handleBattleEnd('lose');
+                        setBattleResult(battleEndResult);
+                        setIsRewardsDialogOpen(true);
                     }
                     return result;
                 }}
@@ -729,6 +761,23 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                             <DerivedStatsViewer personaje={personajeConStats} bonuses={equipmentBonuses} totalAttributes={totalAttributes} noviceLevelBonuses={noviceLevelBonuses} />
                                         </TabsContent>
                                     </Tabs>
+                                </AccordionContent>
+                            </AccordionItem>
+                            
+                            <AccordionItem value="dialogue-test-sanctuary" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de Pruebas: Diálogos</AccordionTrigger>
+                                <AccordionContent className="pt-4 space-y-4">
+                                     <p className="text-center text-muted-foreground">Aquí se probarán los sistemas de diálogo, misiones y recompensas.</p>
+                                     <Button onClick={handleTestRewards} className="w-full">
+                                        <Trophy className="mr-2"/> Probar Recompensas de Batalla
+                                     </Button>
+                                </AccordionContent>
+                            </AccordionItem>
+                            
+                            <AccordionItem value="shop-sanctuary" className="bg-black/20 border-green-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de la Mercader</AccordionTrigger>
+                                <AccordionContent className="pt-4">
+                                    <ShopHub personaje={personajeConStats} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} isTestMode={true} />
                                 </AccordionContent>
                             </AccordionItem>
                             
