@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v181.0 - Santuario Puro).
- * Se restaura el santuario de pruebas de diálogos con datos estáticos para el botín.
+ * @fileOverview El Crisol de Pruebas (v182.0 - Panel de Control Restaurado).
+ * Se restaura el panel para ajustar los niveles de personaje y job, que fue
+ * eliminado por error.
  */
 'use client';
 
@@ -16,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -682,29 +683,35 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div className="lg:col-span-8">
                      <div className='space-y-4'>
-                        <div className='flex flex-wrap justify-between items-center bg-black/30 backdrop-blur-sm border-white/10 p-2 rounded-lg gap-2'>
-                             <div className='flex items-center gap-4'>
-                                <h2 className="text-2xl font-bold text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
-                                <div className='text-sm text-muted-foreground'>
-                                    <span>Nivel: {personajeConStats.nivel}</span>
-                                    <span className="text-primary font-bold"> / Job: {personajeConStats.job.nivelJob}</span>
+                        <div className='flex flex-wrap justify-between items-center bg-black/30 backdrop-blur-sm border-white/10 p-2 rounded-lg gap-4'>
+                            <h2 className="text-2xl font-bold text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
+                            <div className="flex items-center gap-2 flex-wrap">
+                                 <div className="flex items-center gap-2">
+                                    <Label htmlFor="char-level">Nivel:</Label>
+                                    <Input id="char-level" type="number" value={charLevelInput} onChange={e => setCharLevelInput(e.target.value)} className="w-20 h-8" />
                                 </div>
-                             </div>
-                             <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" className="w-full sm:w-auto">
-                                        <BookOpen className="mr-2"/>
-                                        {personajeConStats.clase}
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                     {Array.from(new Map([...(personajeConStats.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personajeConStats.equipo.codex ? [personajeConStats.equipo.codex] : [])].map((item: any) => [item.id, item])).values()).map((codex: EquipmentItem) => (
-                                         <DropdownMenuItem key={codex.id} onClick={() => handleClassChange(codex)}>
-                                            {codex.nombre.replace('(Prueba)', '').trim()}
-                                         </DropdownMenuItem>
-                                     ))}
-                                </DropdownMenuContent>
-                             </DropdownMenu>
+                                <div className="flex items-center gap-2">
+                                    <Label htmlFor="job-level">Job:</Label>
+                                    <Input id="job-level" type="number" value={jobLevelInput} onChange={e => setJobLevelInput(e.target.value)} className="w-20 h-8" />
+                                </div>
+                                <Button size="sm" onClick={handleLevelChange}><ChevronsUpDown className="mr-2"/> Ajustar Niveles</Button>
+
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="outline" size="sm">
+                                            <BookOpen className="mr-2"/>
+                                            {personajeConStats.clase}
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent>
+                                        {Array.from(new Map([...(personajeConStats.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personajeConStats.equipo.codex ? [personajeConStats.equipo.codex] : [])].map((item: any) => [item.id, item])).values()).map((codex: EquipmentItem) => (
+                                            <DropdownMenuItem key={codex.id} onClick={() => handleClassChange(codex)}>
+                                                {codex.nombre.replace('(Prueba)', '').trim()}
+                                            </DropdownMenuItem>
+                                        ))}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </div>
                         </div>
                         
                         <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
