@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v159.0 - El Vínculo en Tiempo Real).
- * Se corrige la dependencia del `useMemo` en el Santuario de Pasivas para que
- * reaccione a los cambios en las habilidades aprendidas, reflejando las mejoras al instante.
+ * @fileOverview El Crisol de Pruebas (v160.0 - El Vínculo Voltaico).
+ * Se corrige la lógica de `debuffDisplayValue` para que la probabilidad de aturdimiento
+ * del rayo refleje en tiempo real los bonos de las pasivas.
  */
 'use client';
 
