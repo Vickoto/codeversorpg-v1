@@ -52,6 +52,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         restauracionManaPorTurno: 0,
         restauracionEnergiaPorTurno: 0,
         escudoDeLuzPorTurno: 0,
+        resistenciaAturdimiento: 0,
+        probAturdimientoBono: 0,
      } as Personaje['statsDerivadas'];
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -98,6 +100,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
                 newStatsDerivadas.bonoEscudoPorcentual += skillValueNum;
             } else if (skillDef.id === 'skill-mage-ice-passive-1') { // Conocimiento Arcano
                  newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
+            } else if (skillDef.id === 'skill-mage-lightning-passive-1') { // Maestría Voltaica
+                 newStatsDerivadas.probAturdimientoBono += skillValueNum;
             } else if (skillDef.id === 'skill-mage-fire-passive-1') { // Esencia de Fuego
                  // Este es un bono al daño base del DoT, no un porcentaje.
             } else if (skillDef.id === 'skill-priest-divine-will') {
@@ -263,6 +267,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.resistenciaConfusion = Math.floor(totalAtributos.inteligencia * 0.3) + Math.floor(totalAtributos.suerte * 0.2);
     newStatsDerivadas.resistenciaSueño = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.inteligencia * 0.2);
     newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAtributos.suerte * 0.5);
+    newStatsDerivadas.resistenciaAturdimiento = Math.floor(totalAtributos.constitucion * 0.4) + Math.floor(totalAtributos.suerte * 0.1);
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes: totalAtributos };
 };

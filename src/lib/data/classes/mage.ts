@@ -22,6 +22,7 @@ const relevantResistances: (keyof Personaje['statsDerivadas'])[] = [
     'resistenciaQuemadura',
     'resistenciaSilencio',
     'resistenciaConfusion',
+    'resistenciaAturdimiento',
 ];
 
 export const MAGE_RELEVANT_STATS = {

@@ -30,7 +30,7 @@ export type Habilidad = {
     }[];
     efectosSecundarios?: {
       tipo: 'Debuff' | 'Buff' | 'DoT' | 'HoT';
-      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'maldicion' | 'ralentizar' | 'aturdir' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana';
+      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'maldicion' | 'ralentizar' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana';
       probabilidad: number; // 0 a 1
       duracion: number; // en turnos
       dañoBase?: number;
@@ -231,6 +231,7 @@ export type Personaje = {
     resistenciaConfusion: number;
     resistenciaSueño: number;
     resistenciaMaldicion: number;
+    resistenciaAturdimiento: number; // NUEVO
     // --- Acumuladores de Bonos Pasivos ---
     bonoDañoFisicoPorcentual: number;
     bonoDañoMagicoPorcentual: number;
@@ -241,6 +242,7 @@ export type Personaje = {
     aumentoManaPorcentual: number;
     aumentoEnergiaPorcentual: number;
     bonoEscudoPorcentual: number;
+    probAturdimientoBono: number; // NUEVO
     // --- Poder de Efectos Sobre el Tiempo (DoTs y HoTs) ---
     dañoQuemaduraPorTurno: number;
     dañoVenenoPorTurno: number;
