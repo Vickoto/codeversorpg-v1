@@ -3,5 +3,6 @@
  */
 
 import { IGNIS } from './pyro';
+import { MURO_DE_FUEGO } from './firewall';
 
-export const ALL_FIRE_BASE_SPELLS = [IGNIS];
+export const ALL_FIRE_BASE_SPELLS = [IGNIS, MURO_DE_FUEGO];

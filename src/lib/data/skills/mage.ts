@@ -43,9 +43,9 @@ export const ALL_MAGE_SKILLS: Habilidad[] = [
 
 // Aquí definiremos las elecciones que el jugador tiene en cada nivel de Job.
 export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {
-    1: [ALL_FIRE_BASE_SPELLS[0], ALL_FIRE_PASSIVES[0]], // Elección entre Ignis() y Esencia de Fuego
+    1: [ALL_FIRE_BASE_SPELLS.find(s => s.id === 'skill-mage-fire-1')!, ALL_FIRE_PASSIVES[0]], // Elección entre Ignis() y Esencia de Fuego
     3: [ALL_ICE_BASE_SPELLS[0], ALL_ICE_PASSIVES.find(p => p.id === 'skill-mage-ice-passive-1')!], // Elección entre Glacies() y Conocimiento Arcano
     5: [ALL_LIGHTNING_BASE_SPELLS[0], ALL_LIGHTNING_PASSIVES[0]], // Elección entre Tonitrus() y Maestría Voltaica
     7: [ALL_WIND_BASE_SPELLS[0], ALL_ICE_PASSIVES.find(p => p.id === 'skill-mage-ice-barrier')!], // Elección entre Aura() y la Barrera de Hielo
-    9: [ALL_WIND_PASSIVES[0]], // Placeholder para la elección, por ahora solo está la pasiva
+    9: [ALL_FIRE_BASE_SPELLS.find(s => s.id === 'skill-mage-fire-aoe-1')!, ALL_WIND_PASSIVES[0]], // Elección entre Muro de Fuego y Filo del Tifón
 };
