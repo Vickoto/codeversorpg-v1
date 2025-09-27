@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato (Refundado v4.0).
- * Se implementa la probabilidad de aturdimiento escalable para Golpe de Escudo.
+ * @fileOverview Grimorio de Prueba del Novato (Refundado v5.0).
+ * Se añade el efecto de Regeneración (HoT) a la habilidad Luz Restauradora.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -57,19 +57,27 @@ export const CORTE_RAPIDO: Habilidad = {
     maestria: { costeMejora: [], efectosPorNivel: { valor: [25, 32, 40, 50, 65] } }
 };
 
-// 4. Luz Restauradora (Sacerdote - Curación)
+// 4. Luz Restauradora (Sacerdote - Curación / HoT)
 export const LUZ_RESTAURADORA: Habilidad = {
     id: 'skill-novice-restoring-light',
     nombre: 'Luz Restauradora',
-    descripcion: 'Un pulso de energía divina que restaura HP a un aliado.',
+    descripcion: 'Un pulso de energía divina que aplica Regeneración, curando al objetivo durante varios turnos.',
     tipo: 'Curación',
     objetivo: 'Aliado',
     clase: 'Novato',
     nivelRequerido: 3,
     costeMana: 0,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [40, 55, 70, 90, 115] } }
+    escalaCon: [{ atributo: 'inteligencia', modificador: 0.5 }], // Curación inicial reducida
+    efectosSecundarios: [{ tipo: 'HoT', efectoId: 'regeneracion', probabilidad: 1.0, duracion: 3, escalaCon: { atributo: 'vitalidad', modificador: 0.3 }}],
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [10, 15, 20, 25, 30], // Curación inicial
+            // Aquí podríamos escalar el HoT si quisiéramos, por ahora es fijo
+        } 
+    }
 };
+
 
 // 5. Daga Gélida (Mago - Daño Mágico/Debuff)
 export const DAGA_GELIDA: Habilidad = {

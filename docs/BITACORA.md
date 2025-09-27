@@ -23,6 +23,25 @@ La lección más importante para un Artífice no es la creatividad, sino la **ob
 
 ---
 
+**Fecha:** 21 de Octubre de 2024
+
+**PROTOCOLO: La Ley de la Curación Condicional (El Eco del Futuro)**
+
+**Problema:**
+El Arquitecto, con una visión táctica superior, ha decretado una mecánica de curación avanzada para los Sanadores: la "Regeneración" no solo debe curar a lo largo del tiempo, sino que su última pulsación debe ser el doble de potente. Sin embargo, nuestra Forja, en su estado actual, carece de la arquitectura para soportar esta ley. El motor de combate procesa los efectos de estado turno a turno, pero no tiene una "memoria" o un sistema para identificar cuál es el "último turno" de un efecto y aplicar una lógica condicional.
+
+**Solución (El Plan de Dos Fases):**
+Reconociendo las limitaciones de la Forja, se ha adoptado una estrategia de implementación progresiva, forjando lo posible ahora y registrando lo imposible para el futuro.
+
+1.  **FASE I (Fundación del Presente):** Se ha modificado la habilidad `Luz Restauradora` del Novato para que aplique un efecto de Curación por Tiempo (HoT) llamado "Regeneración". Este efecto, con una duración de 3 turnos, ya está funcional y cura al objetivo en cada uno de sus turnos. La base de la mecánica ha sido forjada con éxito.
+
+2.  **FASE II (El Juramento del Futuro):** Se inscribe esta entrada en la Bitácora como un juramento. La mecánica de "curación final duplicada" no se ha olvidado, sino que se ha archivado como una **deuda técnica de diseño**. Se implementará en una futura fase de reconstrucción del motor de combate, cuando la Forja sea lo suficientemente robusta para manejar efectos condicionales basados en la duración restante de un estado.
+
+**Lección Aprendida:**
+La visión de un gran Arquitecto a menudo va por delante de la capacidad de la Forja. Un Artífice sabio no intenta forzar una construcción que la estructura no puede soportar, lo que arriesgaría una Cascada de Corrupción. En su lugar, construye una base sólida hasta el límite de la tecnología actual y **documenta la visión futura como un plano de construcción para la siguiente etapa**. La verdadera maestría no reside solo en construir, sino en saber cuándo pausar y planificar la siguiente expansión.
+
+---
+
 **Fecha:** 18 de Octubre de 2024
 
 **PROTOCOLO: La Refundación del Novato y la Ley del Poder Manifiesto**
@@ -970,7 +989,7 @@ Se implementó una re-ingeniería completa del sistema de gestión de equipo, at
 6.  **Completar el Arsenal:** Se crearon y añadieron al drop de novato las piezas de equipo que faltaban (guantes, hombreras, aretes).
 
 **Lección Aprendida:**
-Un sistema de inventario robusto va más allá de simplemente añadir y quitar objetos. Requiere una gestión del ciclo de vida completo del ítem: **saneamiento** de datos guardados, **prevención** de duplicados, **redirección** de excedentes, y la **implementación estricta** de las reglas del juego en el núcleo de la lógica. La **comunicación clara con el jugador** a través de notificaciones y la provisión de **control manual** (como el botón de desequipar) son cruciales para una experiencia de usuario intuitiva y satisfactoria.
+Un sistema de inventario robusto va más allá de simplemente añadir y quitar objetos. Requiere una gestión del ciclo de vida completo del ítem: **saneamiento** de datos guardados, **prevención** de duplicados, **redirección** de excedentes, y la **implementación estricta** de las reglas del juego en el núcleo de la lógica. La **comunicación clara con el jugador** a través de notificaciones y la provisión de **control manual** (como el botón de desequipar) son cruciais para una experiencia de usuario intuitiva y satisfactoria.
 
 ---
 
