@@ -1,8 +1,9 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v195.0: Se implementa la Ley del Potencial Infinito. Las habilidades de Novato ahora tienen coste 0.
+ * v196.0: Se implementa la ley de coste global: La 2da habilidad de un tier cuesta 1PJ solo si es pasiva.
  */
+
 'use client';
 
 import { useCallback, useEffect } from 'react';
@@ -119,21 +120,15 @@ export function useSkillLogic(
             if (!skillDef) return p_copy;
             
             let cost = 0;
-            // *** LEY DEL POTENCIAL INFINITO (NOVATO) ***
-            if (p_copy.clase !== 'Novato') {
-                const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-                const tierSkills = classChoices[level as number] || [];
-                const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
-                const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
-                
-                if (hasLearnedFromTier) {
-                    if (skillDef.esUltimate) {
-                        if (levelNum === 10) { cost = 10; }
-                        else if (levelNum === 20) { cost = 20; }
-                        else { cost = 1; }
-                    } else {
-                         cost = 1;
-                    }
+            const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
+            const tierSkills = classChoices[level as number] || [];
+            const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
+
+            if (hasLearnedFromTier) {
+                if (skillDef.tipo === 'Pasiva') {
+                    cost = 1;
+                } else {
+                    cost = 0; // Las habilidades activas secundarias son gratuitas.
                 }
             }
             
