@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
  * AHORA el motor itera sobre las pasivas equipadas para calcular los bonos.
- * v162.2: El motor ahora calcula el daño de Cuchilla de Viento y el escudo base.
+ * v162.3: El motor ahora reconoce AMBAS versiones de Conocimiento Arcano.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -100,7 +100,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
                 newStatsDerivadas.escudo += skillValueNum;
             } else if (skillDef.id === 'skill-mage-glacial-fortress') {
                 newStatsDerivadas.bonoEscudoPorcentual += skillValueNum;
-            } else if (skillDef.id === 'skill-mage-ice-passive-1') { // Conocimiento Arcano
+            } else if (skillDef.id === 'skill-mage-ice-passive-1' || skillDef.id === 'skill-mage-arcane-ultimate-passive-1') { // AMBAS versiones de Conocimiento Arcano
                  newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
             } else if (skillDef.id === 'skill-mage-lightning-passive-1') { // Maestría Voltaica
                  newStatsDerivadas.probAturdimientoBono += skillValueNum;
