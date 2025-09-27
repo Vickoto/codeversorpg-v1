@@ -1,7 +1,8 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v200.0: Implementa la "Ley de la Maestría Intuitiva" con un useEffect para sincronizar el nivel de Job del Novato con la maestría de sus habilidades.
+ * v201.0: Se corrige el useEffect de la "Maestría Intuitiva" para que reaccione
+ * en tiempo real a los cambios del Nivel de Job del Novato.
  */
 
 'use client';
@@ -12,35 +13,34 @@ import { useNotification } from '@/hooks/useNotification';
 import { ALL_SKILLS_MAP, ALL_SKILL_CHOICES } from '@/lib/data/test/skills';
 
 export function useSkillLogic(
+    personaje: Personaje | null,
     updatePersonajeState: (updater: (p: Personaje) => Personaje) => void
 ) {
     const { notify } = useNotification();
     
     // *** LEY DE MAESTRÍA INTUITIVA DEL NOVATO ***
     useEffect(() => {
-        updatePersonajeState(p => {
-            if (p.clase !== 'Novato') return p;
-            
-            let changed = false;
-            const p_copy = JSON.parse(JSON.stringify(p));
-            
-            const newMasteryLevel = Math.min(p_copy.job.nivelJob, 5);
+        if (!personaje || personaje.clase !== 'Novato') return;
 
-            p_copy.habilidadesAprendidas.forEach((h: HabilidadAprendida) => {
-                if (h.nivelMaestria !== newMasteryLevel) {
-                    h.nivelMaestria = newMasteryLevel;
-                    changed = true;
-                }
-            });
+        let changed = false;
+        const p_copy = JSON.parse(JSON.stringify(personaje));
+        
+        const newMasteryLevel = Math.min(p_copy.job.nivelJob, 5);
 
-            if (changed) {
-                notify({ title: 'Maestría Intuitiva', description: `Tus habilidades de Novato han ascendido al nivel ${newMasteryLevel}.`});
-                return p_copy;
+        p_copy.habilidadesAprendidas.forEach((h: HabilidadAprendida) => {
+            if (h.nivelMaestria !== newMasteryLevel) {
+                h.nivelMaestria = newMasteryLevel;
+                changed = true;
             }
-            
-            return p;
         });
-    }, [updatePersonajeState, notify]);
+
+        if (changed) {
+            notify({ title: 'Maestría Intuitiva', description: `Tus habilidades de Novato han ascendido al nivel ${newMasteryLevel}.`});
+            // Directamente llamamos a la función de estado del hook padre
+            updatePersonajeState(() => p_copy);
+        }
+        
+    }, [personaje?.job.nivelJob, personaje?.clase]); // Dependencia clave
 
 
     const checkForEvolution = useCallback((skillDef: Habilidad, learnedSkill: HabilidadAprendida, currentState: Personaje) => {
@@ -139,8 +139,6 @@ export function useSkillLogic(
             if (hasLearnedFromTier) {
                 if (skillDef.tipo === 'Pasiva') {
                     cost = 1;
-                } else {
-                    cost = 0; // Las habilidades activas secundarias son gratuitas.
                 }
             }
             
