@@ -1,6 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
  * AHORA el motor itera sobre las pasivas equipadas para calcular los bonos.
+ * v162.1: El motor ahora calcula el daño de Cuchilla de Viento y el escudo base.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
