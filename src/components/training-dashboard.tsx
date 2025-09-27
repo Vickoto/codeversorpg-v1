@@ -1,7 +1,7 @@
 
 /**
- * @fileOverview El Crisol de Pruebas (v164.0 - El Santuario del Mundo Espejo).
- * Se ha creado el nuevo santuario de pruebas para mecánicas de mundo.
+ * @fileOverview El Crisol de Pruebas (v165.0 - La Purga).
+ * Se ha purgado el Santuario de Pruebas de Mundo para mantener el aislamiento.
  */
 'use client';
 
@@ -596,20 +596,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
-    
-    const handleTestRewards = () => {
-        const testRewards: BattleRewards = {
-            xpGained: 123,
-            xpJobGained: 77,
-            codexGained: 42,
-            loot: [{ ...NOVICE_DAGGER, cantidad: 1 }],
-            masteryXpGains: [
-                { skillId: 'skill-mage-fire-1', xp: 5 }
-            ]
-        };
-        const result = handleBattleEnd('win', testRewards);
-        setBattleResult(result);
-    };
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -779,38 +765,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionTrigger className="text-xl font-semibold">Armería de Ultimates (Equipar)</AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                      <SkillArmory personaje={personajeConStats} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                            <AccordionItem value="world-simulation" className="bg-black/20 border-cyan-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-cyan-400">Santuario de Pruebas de Mundo</AccordionTrigger>
-                                <AccordionContent className="pt-4 space-y-4">
-                                    <p className="text-muted-foreground">Este santuario es para probar interacciones del mundo real en un entorno seguro: diálogos, PNJ, misiones, tiendas, etc.</p>
-                                    <Card className="bg-black/20">
-                                        <CardHeader>
-                                            <CardTitle className="flex items-center gap-2"><MessageSquare /> Pruebas de Diálogo</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <Button onClick={handleTestRewards}>
-                                                <Award className="mr-2" />Probar Diálogo de Recompensas
-                                            </Button>
-                                        </CardContent>
-                                    </Card>
-                                     <Card className="bg-black/20">
-                                        <CardHeader>
-                                            <CardTitle className="flex items-center gap-2"><ShoppingCart /> Pruebas de Mercader</CardTitle>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <div className="p-4 rounded-lg bg-black/30">
-                                                <ShopHub
-                                                    personaje={personajeConStats}
-                                                    handleBuyItem={handleBuyItem}
-                                                    handleSellItem={handleSellItem}
-                                                    isTestMode={true}
-                                                />
-                                            </div>
-                                        </CardContent>
-                                    </Card>
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>
