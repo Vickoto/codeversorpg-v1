@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -732,7 +732,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
 
-                            <AccordionItem value="battle-rewards-sanctuary" className="bg-black/20 border-green-400/50 rounded-lg px-4">
+                             <AccordionItem value="battle-rewards-sanctuary" className="bg-black/20 border-green-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de Batalla Ganada</AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                     <Dialog>
@@ -745,6 +745,22 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                 <DialogDescription className="text-center">Resumen de recompensas (Prueba)</DialogDescription>
                                             </DialogHeader>
                                             <div className="space-y-4 py-4">
+                                                <div className="grid grid-cols-1 gap-4 text-center">
+                                                    <div className="p-3 bg-secondary/30 rounded-lg">
+                                                        <p className="text-sm text-muted-foreground">Códex Obtenido</p>
+                                                        <p className="text-2xl font-bold flex items-center justify-center gap-1"><Coins className="text-yellow-400"/> +250</p>
+                                                    </div>
+                                                </div>
+
+                                                <div className="p-3 bg-secondary/30 rounded-lg">
+                                                    <h4 className="font-bold text-lg mb-2 text-center text-primary">Botín Obtenido</h4>
+                                                    <div className="flex items-center gap-2 text-sm p-2 bg-background/50 rounded-md">
+                                                        <Dagger className="size-4 text-amber-400"/>
+                                                        <span>Daga de Recluta x1</span>
+                                                    </div>
+                                                </div>
+                                                <Separator/>
+
                                                 <div>
                                                     <div className="flex justify-between font-mono text-sm mb-1">
                                                         <span>XP Personaje</span>
