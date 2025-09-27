@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v196.0: Se implementa la ley de coste global: La 2da habilidad de un tier cuesta 1PJ solo si es pasiva.
+ * v197.0: Se implementa la Ley de la Maestría Intuitiva para el Novato.
  */
 
 'use client';
@@ -118,6 +118,18 @@ export function useSkillLogic(
             let p_copy = JSON.parse(JSON.stringify(p));
             const skillDef = ALL_SKILLS_MAP[skill.id];
             if (!skillDef) return p_copy;
+
+            if (p.clase === 'Novato') {
+                 const newLearnedSkill: HabilidadAprendida = {
+                    habilidadId: skill.id,
+                    nivelMaestria: Math.min(p_copy.job.nivelJob, 5), // Asigna el nivel de maestría correcto
+                    xpMaestria: 0,
+                    xpProximoNivelMaestria: 100,
+                };
+                p_copy.habilidadesAprendidas.push(newLearnedSkill);
+                notify({ title: "Habilidad Aprendida", description: `Has aprendido: ${skill.nombre}` });
+                return p_copy;
+            }
             
             let cost = 0;
             const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
