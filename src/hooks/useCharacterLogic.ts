@@ -2,8 +2,7 @@
  * @fileOverview Papiro de Lógica del Personaje (Simulación).
  * Este hook encapsula toda la lógica de estado del personaje para el Maniquí.
  * AHORA IMPLEMENTA LA LEY DEL ALMA ÚNICA para la transición del Novato.
- * v195.0: Se corrige el cálculo de Puntos de Job del Novato y se elimina la lógica de coste
- * al aprender habilidades, que ahora reside en useSkillLogic.
+ * v203.0: Se centraliza aquí la Ley de la Maestría Intuitiva del Novato para garantizar la reactividad.
  */
 
 'use client';
@@ -86,6 +85,32 @@ export function useCharacterLogic() {
         })
     }, []);
 
+    // *** LEY DE LA MAESTRÍA INTUITIVA (CENTRALIZADA) ***
+    useEffect(() => {
+        if (!personaje) return;
+
+        if (personaje.clase === 'Novato') {
+            const nivelJobActual = Math.min(personaje.job.nivelJob, 5);
+            const needsUpdate = personaje.habilidadesAprendidas.some(h => {
+                const skillDef = ALL_SKILLS_MAP[h.habilidadId];
+                return skillDef && skillDef.clase === 'Novato' && h.nivelMaestria !== nivelJobActual;
+            });
+
+            if (needsUpdate) {
+                updatePersonajeState(p => {
+                    const p_copy = JSON.parse(JSON.stringify(p));
+                    p_copy.habilidadesAprendidas.forEach((h: HabilidadAprendida) => {
+                        const skillDef = ALL_SKILLS_MAP[h.habilidadId];
+                        if (skillDef && skillDef.clase === 'Novato') {
+                            h.nivelMaestria = nivelJobActual;
+                        }
+                    });
+                    return p_copy;
+                });
+            }
+        }
+    }, [personaje?.job.nivelJob, personaje?.clase, personaje?.habilidadesAprendidas, updatePersonajeState]);
+
     const handleLevelChange = useCallback(() => {
         const newCharLevel = parseInt(charLevelInput, 10);
         const newJobLevel = parseInt(jobLevelInput, 10);
@@ -96,7 +121,7 @@ export function useCharacterLogic() {
         }
 
         updatePersonajeState(p => {
-            const p_copy = { ...p };
+            let p_copy = { ...p };
 
             const baseAttributes = SOULS[p_copy.equipo.codex?.id || 'codex-novice-test']?.atributos || MANNEQUIN_BLUEPRINT.atributos;
             const spentAttributePoints = Object.keys(p_copy.atributos).reduce((acc, key) => {
@@ -107,7 +132,7 @@ export function useCharacterLogic() {
 
             let totalJobPoints = 0;
             if (p_copy.clase === 'Novato') {
-                totalJobPoints = newJobLevel;
+                 totalJobPoints = newJobLevel;
             } else {
                 for (let i = 1; i <= newJobLevel; i++) {
                     if (i % 10 === 0) totalJobPoints += 10;
@@ -116,14 +141,17 @@ export function useCharacterLogic() {
                 }
             }
             
-            const spentJobPoints = p_copy.habilidadesAprendidas.reduce((acc, h) => {
-                 const skillDef = ALL_SKILLS_MAP[h.habilidadId];
-                 if (!skillDef) return acc;
-                 for (let i = 0; i < h.nivelMaestria - 1; i++) {
-                     acc += skillDef.maestria.costeMejora[i] || 0;
-                 }
-                 return acc;
-            }, 0);
+            let spentJobPoints = 0;
+            if (p_copy.clase !== 'Novato') {
+                spentJobPoints = p_copy.habilidadesAprendidas.reduce((acc, h) => {
+                     const skillDef = ALL_SKILLS_MAP[h.habilidadId];
+                     if (!skillDef || skillDef.tipo !== 'Pasiva') return acc;
+                     for (let i = 0; i < h.nivelMaestria - 1; i++) {
+                         acc += skillDef.maestria.costeMejora[i] || 0;
+                     }
+                     return acc;
+                }, 0);
+            }
 
             p_copy.job.puntosJob = totalJobPoints - spentJobPoints;
             p_copy.nivel = newCharLevel;

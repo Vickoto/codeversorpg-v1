@@ -1,7 +1,8 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v202.0: Se añade una guarda para prevenir el error de acceso a 'nivelJob' en un personaje nulo.
+ * v203.0: Se purga el useEffect de sincronización del Novato; esa lógica ahora vive
+ * en el hook de personaje para garantizar la reactividad.
  */
 
 'use client';
