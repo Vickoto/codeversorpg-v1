@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v172.0 - Purga del Santuario Corrupto).
- * Se elimina por completo el santuario de pruebas de diálogo y su lógica asociada,
- * atendiendo la orden del Arquitecto de purgar el código problemático.
+ * @fileOverview El Crisol de Pruebas (v173.0 - El Santuario de la Victoria Renacido).
+ * Sobre las cenizas del santuario corrupto, se forja uno nuevo, puro y simple,
+ * para probar el diálogo de victoria de forma aislada.
  */
 'use client';
 
@@ -729,6 +729,23 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                             <DerivedStatsViewer personaje={personajeConStats} bonuses={equipmentBonuses} totalAttributes={totalAttributes} noviceLevelBonuses={noviceLevelBonuses} />
                                         </TabsContent>
                                     </Tabs>
+                                </AccordionContent>
+                            </AccordionItem>
+
+                            <AccordionItem value="battle-rewards-sanctuary" className="bg-black/20 border-green-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de Batalla Ganada</AccordionTrigger>
+                                <AccordionContent className="pt-4">
+                                    <Dialog>
+                                        <DialogTrigger asChild>
+                                            <Button>Probar Victoria</Button>
+                                        </DialogTrigger>
+                                        <DialogContent>
+                                            <DialogHeader>
+                                                <DialogTitle>¡Victoria!</DialogTitle>
+                                            </DialogHeader>
+                                            <p>hola</p>
+                                        </DialogContent>
+                                    </Dialog>
                                 </AccordionContent>
                             </AccordionItem>
 
