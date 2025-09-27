@@ -1,6 +1,7 @@
+
 /**
- * @fileOverview El Crisol de Pruebas (v163.0 - La Manifestación del Viento).
- * El Espejo del Alma ahora muestra correctamente el daño de Cuchilla de Viento y la estadística de Escudo.
+ * @fileOverview El Crisol de Pruebas (v164.0 - El Santuario del Mundo Espejo).
+ * Se ha creado el nuevo santuario de pruebas para mecánicas de mundo.
  */
 'use client';
 
@@ -16,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -488,7 +489,7 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                 if (skillDef.id === 'skill-mage-fire-passive-1') {
                                     displayLabel = 'Daño por Quemadura';
                                     displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
-                                } else if (skillDef.id === 'skill-mage-ice-passive-1') { // Conocimiento Arcano
+                                } else if (skillDef.id === 'skill-mage-ice-passive-1' || skillDef.id === 'skill-mage-arcane-ultimate-passive-1') { // Conocimiento Arcano
                                     displayLabel = 'Bono Daño Mágico';
                                     displayValue = `+${personaje.statsDerivadas.bonoDañoMagicoPorcentual}%`;
                                 } else {
@@ -529,7 +530,7 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
 
 
 type TrainingDashboardProps = {
-    view?: 'builder' | 'arena';
+    view?: 'builder' | 'arena' | 'world-simulation';
     activeZone?: any;
 }
 
@@ -780,94 +781,36 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                      <SkillArmory personaje={personajeConStats} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
                                 </AccordionContent>
                             </AccordionItem>
-                            <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de Pruebas de Diálogo</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4">
-                                        <p className="text-muted-foreground mb-4">Usa este botón para probar el diálogo de recompensas de batalla con datos estáticos, aislado de la lógica de combate.</p>
-                                        <Button onClick={handleTestRewards}>
-                                            <Award className="mr-2" />Probar Recompensas de Batalla
-                                        </Button>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                             <AccordionItem value="victory-window-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de pruebas de ventana de victoria en la batalla</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4">
-                                        <p className="text-muted-foreground mb-4">Usa este botón para probar la futura ventana de victoria.</p>
-                                        <Dialog>
-                                            <DialogTrigger asChild>
-                                                <Button>
-                                                    Probar Ventana de Victoria
-                                                </Button>
-                                            </DialogTrigger>
-                                            <DialogContent>
-                                                <DialogHeader>
-                                                    <DialogTitle className="text-3xl text-center text-glow-primary">¡VICTORIA!</DialogTitle>
-                                                </DialogHeader>
-                                                <div className="space-y-4">
-                                                    <div>
-                                                        <h3 className="font-semibold text-center mb-2">Recompensas Obtenidas</h3>
-                                                        <div className="p-4 rounded-lg bg-secondary/30 space-y-3">
-                                                            <div>
-                                                                <div className="flex justify-between items-baseline text-sm font-mono">
-                                                                    <span>XP Personaje</span>
-                                                                    <span>+123</span>
-                                                                </div>
-                                                                <Progress value={100} className="h-3 [&>div]:bg-yellow-400" />
-                                                            </div>
-                                                            <div>
-                                                                <div className="flex justify-between items-baseline text-sm font-mono">
-                                                                    <span>XP Job</span>
-                                                                    <span>+77</span>
-                                                                </div>
-                                                                <Progress value={100} className="h-3 [&>div]:bg-purple-500" />
-                                                            </div>
-                                                             <div>
-                                                                <div className="flex justify-between items-baseline text-sm font-mono">
-                                                                    <span>Maestría "Piro"</span>
-                                                                    <span className="text-green-400 font-bold">¡RANGO AUMENTADO!</span>
-                                                                </div>
-                                                                <Progress value={100} className="h-3 [&>div]:bg-green-500" />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div>
-                                                        <h3 className="font-semibold text-center mb-2">Botín</h3>
-                                                        <div className="p-4 rounded-lg bg-secondary/30 space-y-2">
-                                                            <div className="flex justify-between items-center">
-                                                                <span className="font-semibold">Códex</span>
-                                                                <span className="font-mono font-bold text-yellow-400">+42</span>
-                                                            </div>
-                                                            <div className="flex justify-between items-center">
-                                                                <span className="font-semibold">Daga de Novato</span>
-                                                                <span className="font-mono font-bold">x1</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <DialogFooter>
-                                                    <DialogClose asChild>
-                                                        <Button className="w-full">Continuar</Button>
-                                                    </DialogClose>
-                                                </DialogFooter>
-                                            </DialogContent>
-                                        </Dialog>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                             <AccordionItem value="merchant-test-bench" className="bg-black/20 border-yellow-500/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-yellow-500">Santuario de la Mercader (Sim)</AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                    <div className="p-4 rounded-lg bg-black/30">
-                                         <ShopHub
-                                            personaje={personajeConStats}
-                                            handleBuyItem={handleBuyItem}
-                                            handleSellItem={handleSellItem}
-                                            isTestMode={true}
-                                        />
-                                    </div>
+                            
+                            <AccordionItem value="world-simulation" className="bg-black/20 border-cyan-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-cyan-400">Santuario de Pruebas de Mundo</AccordionTrigger>
+                                <AccordionContent className="pt-4 space-y-4">
+                                    <p className="text-muted-foreground">Este santuario es para probar interacciones del mundo real en un entorno seguro: diálogos, PNJ, misiones, tiendas, etc.</p>
+                                    <Card className="bg-black/20">
+                                        <CardHeader>
+                                            <CardTitle className="flex items-center gap-2"><MessageSquare /> Pruebas de Diálogo</CardTitle>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <Button onClick={handleTestRewards}>
+                                                <Award className="mr-2" />Probar Diálogo de Recompensas
+                                            </Button>
+                                        </CardContent>
+                                    </Card>
+                                     <Card className="bg-black/20">
+                                        <CardHeader>
+                                            <CardTitle className="flex items-center gap-2"><ShoppingCart /> Pruebas de Mercader</CardTitle>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="p-4 rounded-lg bg-black/30">
+                                                <ShopHub
+                                                    personaje={personajeConStats}
+                                                    handleBuyItem={handleBuyItem}
+                                                    handleSellItem={handleSellItem}
+                                                    isTestMode={true}
+                                                />
+                                            </div>
+                                        </CardContent>
+                                    </Card>
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>

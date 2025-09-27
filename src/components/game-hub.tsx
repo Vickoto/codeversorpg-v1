@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { BookHeart, ShoppingCart, HelpCircle, UserCheck, Swords, Star, Bot, TestTube2 } from 'lucide-react';
+import { BookHeart, ShoppingCart, HelpCircle, UserCheck, Swords, Star, Bot, TestTube2, MessageSquare, ScrollText } from 'lucide-react';
 import { Button } from './ui/button';
 
 export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
@@ -26,6 +26,15 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
             title: 'Prueba de Funcionalidad',
             description: 'Un universo aislado para reconstruir y validar las mecánicas de combate.'
         },
+    ];
+
+    const worldSimulationPortals = [
+        {
+            href: '/training/world-simulation',
+            icon: <ScrollText className="size-16 text-cyan-400 mb-4" />,
+            title: 'Santuario de Pruebas de Mundo',
+            description: 'Un entorno aislado para validar diálogos, misiones y mercaderes sin riesgo.'
+        }
     ];
 
     return (
@@ -56,6 +65,25 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
                         <CardContent className="flex-grow flex items-end justify-center">
                             <Link href={portal.href} passHref className='w-full'>
                                 <Button className="w-full">
+                                    <Bot className="mr-2" />
+                                    Entrar a Simulación
+                                </Button>
+                            </Link>
+                        </CardContent>
+                    </Card>
+                ))}
+                 {worldSimulationPortals.map(portal => (
+                    <Card key={portal.href} className="bg-black/30 backdrop-blur-sm border-cyan-400/50 h-full flex flex-col hover:border-cyan-400 transform hover:-translate-y-1 transition-all">
+                        <CardHeader className="items-center text-center">
+                            {portal.icon}
+                            <CardTitle className="text-3xl text-cyan-300">{portal.title}</CardTitle>
+                            <CardDescription className="text-base min-h-[48px]">
+                                {portal.description}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex-grow flex items-end justify-center">
+                            <Link href={portal.href} passHref className='w-full'>
+                                <Button className="w-full" variant="secondary">
                                     <Bot className="mr-2" />
                                     Entrar a Simulación
                                 </Button>
