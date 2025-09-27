@@ -1,6 +1,7 @@
 /**
  * @fileOverview Este es el Orquestador del Mundo Real.
  * Gestiona el estado persistente del personaje que se guarda en Firestore.
+ * v2.0: Se purga la importación conflictiva de `BattleRewardsDialog`.
  */
 
 'use client';

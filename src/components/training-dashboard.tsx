@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v169.0 - El Santuario Restaurado Definitivo).
- * Se re-implementa el banco de pruebas para el diálogo de recompensas de forma
- * aislada y con datos estáticos, honrando la lección de la Bitácora.
+ * @fileOverview El Crisol de Pruebas (v170.0 - El Santuario Restaurado Definitivo).
+ * El Santuario de Pruebas de Diálogo se re-implementa de forma aislada y con
+ * datos estáticos, honrando la lección de la Bitácora.
  */
 'use client';
 
@@ -331,23 +331,24 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
                                             <span className="font-semibold capitalize flex items-center gap-2">
                                                 {attributeIcons[attrKey]} {key}
                                             </span>
-                                            <span className="font-mono font-bold flex items-center gap-1">
-                                                {baseValue}
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <span className="text-green-400 cursor-help">(+{totalBonus})</span>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent>
-                                                        <div className='space-y-1 text-xs'>
-                                                            <p>Equipo y Pasivas: <span className='font-bold'>{bonusValue}</span></p>
-                                                            {personaje.clase === 'Novato' && <p>Bono de Nivel: <span className='font-bold'>{noviceBonus}</span></p>}
-                                                            <Separator/>
-                                                            <p>Total Bono: <span className='font-bold'>{totalBonus}</span></p>
-                                                        </div>
-                                                    </TooltipContent>
-                                                </Tooltip>
-                                                = <span className="text-xl text-primary">{totalValue}</span>
-                                            </span>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <span className="font-mono font-bold flex items-center gap-1 cursor-help">
+                                                        {baseValue}
+                                                        <span className="text-green-400">(+{totalBonus})</span>
+                                                        = <span className="text-xl text-primary">{totalValue}</span>
+                                                    </span>
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    <div className='space-y-1 text-xs'>
+                                                        <p>Base: {baseValue}</p>
+                                                        <p>Equipo y Pasivas: <span className='font-bold'>{bonusValue}</span></p>
+                                                        {personaje.clase === 'Novato' && <p>Bono de Nivel: <span className='font-bold'>{noviceBonus}</span></p>}
+                                                        <Separator/>
+                                                        <p>Total Bono: <span className='font-bold'>{totalBonus}</span></p>
+                                                    </div>
+                                                </TooltipContent>
+                                            </Tooltip>
                                         </div>
                                     )
                                 })}
@@ -769,7 +770,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
                             
-                            <AccordionItem value="dialogue-test-sanctuary" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                             <AccordionItem value="dialogue-test-sanctuary" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de Pruebas: Diálogos</AccordionTrigger>
                                 <AccordionContent className="pt-4 space-y-4">
                                      <p className="text-center text-muted-foreground">Aquí se prueban los sistemas de diálogo, misiones y recompensas.</p>
