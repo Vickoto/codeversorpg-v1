@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
  * AHORA el motor itera sobre las pasivas equipadas para calcular los bonos.
- * v162.1: El motor ahora calcula el daño de Cuchilla de Viento y el escudo base.
+ * v162.2: El motor ahora calcula el daño de Cuchilla de Viento y el escudo base.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -232,6 +232,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     newStatsDerivadas.dañoQuemaduraPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2 + bonoQuemadura) * bonoMagicoPct);
     
+    newStatsDerivadas.dañoCuchillaVientoPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2) * bonoMagicoPct);
     newStatsDerivadas.dañoVenenoPorTurno = Math.floor((8 + totalAtributos.inteligencia * 0.15) * bonoMagicoPct);
     newStatsDerivadas.dañoSangradoPorTurno = Math.floor((12 + totalAtributos.fuerza * 0.25) * bonoFisicoPct);
     newStatsDerivadas.dañoCorrupcionArcanaPorTurno = Math.floor((15 + totalAtributos.inteligencia * 0.3) * bonoMagicoPct);
@@ -241,7 +242,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.dañoDescomposicionAcidaPorTurno = Math.floor((10 + totalAtributos.constitucion * 0.15));
     newStatsDerivadas.dañoPlagaDeLangostasPorTurno = Math.floor((18 + totalAtributos.inteligencia * 0.1) * bonoMagicoPct);
     newStatsDerivadas.drenadoTormentoPsiquicoPorTurno = Math.floor(10 + totalAtributos.inteligencia * 0.1);
-    newStatsDerivadas.dañoCuchillaVientoPorTurno = Math.floor((12 + totalAtributos.inteligencia * 0.22) * bonoMagicoPct);
     
     if (activeSkillsMap) {
         const familiarSkill = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-mage-arcane-familiar');

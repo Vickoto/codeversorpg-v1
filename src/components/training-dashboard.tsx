@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v162.0 - La Manifestación Final).
- * Se añade la visualización de `probAturdimientoBono` al Espejo del Alma,
- * completando finalmente la carretera de poder para la pasiva del rayo.
+ * @fileOverview El Crisol de Pruebas (v163.0 - La Manifestación del Viento).
+ * El Espejo del Alma ahora muestra correctamente el daño de Cuchilla de Viento y la estadística de Escudo.
  */
 'use client';
 
@@ -215,6 +214,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
     
     const dotHotDefinitions = [
         { key: 'dañoQuemaduraPorTurno', label: 'Quemadura', tooltip: 'Daño de Fuego infligido por turno.', icon: <Flame className="size-4 text-orange-400" /> },
+        { key: 'dañoCuchillaVientoPorTurno', label: 'Cuchilla Viento', tooltip: 'Daño de Viento que ignora parte de la armadura, por turno.', icon: <Wind className="size-4 text-blue-300" /> },
         { key: 'dañoVenenoPorTurno', label: 'Veneno', tooltip: 'Daño de Naturaleza infligido por turno.', icon: <TestTube2 className="size-4 text-green-400" /> },
         { key: 'dañoSangradoPorTurno', label: 'Sangrado', tooltip: 'Daño Físico que ignora parte de la armadura, infligido por turno.', icon: <Droplets className="size-4 text-red-500" /> },
         { key: 'dañoCorrupcionArcanaPorTurno', label: 'Corrupción Arcana', tooltip: 'Daño Mágico que aumenta el coste de maná del objetivo, por turno.', icon: <ShieldAlert className="size-4 text-purple-400" /> },
