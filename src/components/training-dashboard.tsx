@@ -732,62 +732,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
 
-                             <AccordionItem value="battle-rewards-sanctuary" className="bg-black/20 border-green-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de Batalla Ganada</AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                    <Dialog>
-                                        <DialogTrigger asChild>
-                                            <Button>Probar Victoria</Button>
-                                        </DialogTrigger>
-                                        <DialogContent>
-                                            <DialogHeader>
-                                                <DialogTitle className="text-center text-2xl text-glow-primary">¡Victoria!</DialogTitle>
-                                                <DialogDescription className="text-center">Resumen de recompensas (Prueba)</DialogDescription>
-                                            </DialogHeader>
-                                            <div className="space-y-4 py-4">
-                                                <div className="grid grid-cols-1 gap-4 text-center">
-                                                    <div className="p-3 bg-secondary/30 rounded-lg">
-                                                        <p className="text-sm text-muted-foreground">Códex Obtenido</p>
-                                                        <p className="text-2xl font-bold flex items-center justify-center gap-1"><Coins className="text-yellow-400"/> +250</p>
-                                                    </div>
-                                                </div>
-
-                                                <div className="p-3 bg-secondary/30 rounded-lg">
-                                                    <h4 className="font-bold text-lg mb-2 text-center text-primary">Botín Obtenido</h4>
-                                                    <div className="flex items-center gap-2 text-sm p-2 bg-background/50 rounded-md">
-                                                        <Dagger className="size-4 text-amber-400"/>
-                                                        <span>Daga de Recluta x1</span>
-                                                    </div>
-                                                </div>
-                                                <Separator/>
-
-                                                <div>
-                                                    <div className="flex justify-between font-mono text-sm mb-1">
-                                                        <span>XP Personaje</span>
-                                                        <span>150/200</span>
-                                                    </div>
-                                                    <Progress value={75} className="h-4" />
-                                                </div>
-                                                <div>
-                                                    <div className="flex justify-between font-mono text-sm mb-1 text-purple-300">
-                                                        <span>XP Job</span>
-                                                        <span>50/100</span>
-                                                    </div>
-                                                    <Progress value={50} className="h-4 [&>div]:bg-purple-500" />
-                                                </div>
-                                                <div>
-                                                    <div className="flex justify-between font-mono text-sm mb-1 text-orange-400">
-                                                        <span>Maestría: Ignis.Pro</span>
-                                                        <span>30/150</span>
-                                                    </div>
-                                                    <Progress value={20} className="h-4 [&>div]:bg-orange-500" />
-                                                </div>
-                                            </div>
-                                        </DialogContent>
-                                    </Dialog>
-                                </AccordionContent>
-                            </AccordionItem>
-
                             <AccordionItem value="shop-sanctuary" className="bg-black/20 border-green-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de la Mercader</AccordionTrigger>
                                 <AccordionContent className="pt-4">
