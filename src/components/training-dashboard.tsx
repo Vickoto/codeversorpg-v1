@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v173.0 - El Santuario de la Victoria Renacido).
- * Sobre las cenizas del santuario corrupto, se forja uno nuevo, puro y simple,
- * para probar el diálogo de victoria de forma aislada.
+ * @fileOverview El Crisol de Pruebas (v175.0 - El Renacimiento del Santuario).
+ * Se forja un nuevo santuario de pruebas para diálogos, simple y puro,
+ * con un único botón que invoca un diálogo con "hola".
  */
 'use client';
 
@@ -552,6 +552,7 @@ type TrainingDashboardProps = {
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
     const [view, setView] = useState(initialView);
+    const [isTestDialogOpen, setIsTestDialogOpen] = useState(false);
     
     const {
         personaje: personajeConStats,
@@ -688,29 +689,24 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         </div>
                         
                         <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
-                            <AccordionItem value="architect-tools" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
+                             <AccordionItem value="dialogue-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-yellow-400">Santuario de Batalla Ganada</AccordionTrigger>
                                 <AccordionContent>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-                                        <div className="grid grid-cols-2 gap-2">
-                                            <div className="space-y-2">
-                                                <Label htmlFor="char-level">Nivel Personaje</Label>
-                                                <Input id="char-level" type="number" value={charLevelInput} onChange={(e) => setCharLevelInput(e.target.value)} />
-                                            </div>
-                                             <div className="space-y-2">
-                                                <Label htmlFor="job-level">Nivel Job</Label>
-                                                <Input id="job-level" type="number" value={jobLevelInput} onChange={(e) => setJobLevelInput(e.target.value)} />
-                                            </div>
-                                        </div>
-                                        <div className='flex flex-col gap-2'>
-                                            <Button onClick={handleLevelChange} className="self-end w-full">
-                                                Aplicar Niveles
-                                            </Button>
-                                        </div>
+                                    <div className="pt-4 flex justify-center">
+                                         <Dialog>
+                                            <DialogTrigger asChild>
+                                                <Button>Probar Victoria</Button>
+                                            </DialogTrigger>
+                                            <DialogContent>
+                                                <DialogHeader>
+                                                    <DialogTitle>¡Hola!</DialogTitle>
+                                                </DialogHeader>
+                                            </DialogContent>
+                                        </Dialog>
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
-                             
+
                             <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
                                 <AccordionContent>
