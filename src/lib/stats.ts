@@ -106,6 +106,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
                  newStatsDerivadas.probAturdimientoBono += skillValueNum;
             } else if (skillDef.id === 'skill-mage-fire-passive-1') { // Esencia de Fuego
                  // Este es un bono al daño base del DoT, no un porcentaje.
+            } else if (skillDef.id === 'skill-mage-wind-passive-1') { // Filo del Tifón
+                 // Este es un bono al daño base del DoT, no un porcentaje.
             } else if (skillDef.id === 'skill-priest-divine-will') {
                 newStatsDerivadas.bonoCuracionPorcentual += skillValueNum;
             } else if (skillDef.id === 'skill-mage-arcanist-mind') {
@@ -232,7 +234,19 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     newStatsDerivadas.dañoQuemaduraPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2 + bonoQuemadura) * bonoMagicoPct);
     
-    newStatsDerivadas.dañoCuchillaVientoPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2) * bonoMagicoPct);
+    let bonoCuchillaViento = 0;
+    if (activeSkillsMap) {
+        const filoTifon = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-mage-wind-passive-1');
+        if (filoTifon) {
+            const skillDef = activeSkillsMap['skill-mage-wind-passive-1'];
+            if (skillDef) {
+                const masterIndex = filoTifon.nivelMaestria - 1;
+                bonoCuchillaViento = skillDef.maestria.efectosPorNivel.valor?.[masterIndex] as number || 0;
+            }
+        }
+    }
+    newStatsDerivadas.dañoCuchillaVientoPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2 + bonoCuchillaViento) * bonoMagicoPct);
+    
     newStatsDerivadas.dañoVenenoPorTurno = Math.floor((8 + totalAtributos.inteligencia * 0.15) * bonoMagicoPct);
     newStatsDerivadas.dañoSangradoPorTurno = Math.floor((12 + totalAtributos.fuerza * 0.25) * bonoFisicoPct);
     newStatsDerivadas.dañoCorrupcionArcanaPorTurno = Math.floor((15 + totalAtributos.inteligencia * 0.3) * bonoMagicoPct);
