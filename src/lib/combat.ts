@@ -120,7 +120,7 @@ export const calculateDotHocPower = (
             'quemadura': 'dañoQuemaduraPorTurno',
             'congelacionProfunda': 'dañoCongelacionProfundaPorTurno',
             'electrocucion': 'dañoElectrocuciónPorTurno',
-            'cuchillaViento': 'dañoFamiliarArcanoPorTurno', // Placeholder, no existe stat para cuchilla de viento
+            'cuchillaViento': 'dañoCuchillaVientoPorTurno',
             'corrupcionArcana': 'dañoCorrupcionArcanaPorTurno',
             'veneno': 'dañoVenenoPorTurno',
             'sangrado': 'dañoSangradoPorTurno',
