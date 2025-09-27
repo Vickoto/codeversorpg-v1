@@ -2,6 +2,7 @@
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
  * AHORA IMPLEMENTA LA LEY DE MAESTRÍA INTUITIVA DEL NOVATO.
+ * v194.0: Corrige la validación para habilidades de coste 0.
  */
 'use client';
 
@@ -135,7 +136,7 @@ export function useSkillLogic(
                 }
             }
 
-            if (p_copy.job.puntosJob < cost) {
+            if (cost > 0 && p_copy.job.puntosJob < cost) {
                 notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes', description: `Necesitas ${cost} PJ para aprender esta habilidad.` });
                 return p_copy;
             }
