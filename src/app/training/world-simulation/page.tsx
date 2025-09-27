@@ -1,16 +1,14 @@
 
 'use client';
 
-import { Button } from "@/components/ui/button";
-import Link from 'next/link';
 import { Accordion } from "@/components/ui/accordion";
-import { ArrowLeft, ScrollText } from "lucide-react";
 import { DialogueSanctuary } from "@/components/world-simulation/dialogue-sanctuary";
 import { MerchantSanctuary } from "@/components/world-simulation/merchant-sanctuary";
 import { MovementSanctuary } from "@/components/world-simulation/movement-sanctuary";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, ScrollText } from "lucide-react";
 
-// Este es el nuevo Orquestador para el Mundo Espejo.
-// Ahora invoca componentes especializados para cada santuario de pruebas.
 
 export default function WorldSimulationPage() {
     return (
@@ -28,7 +26,7 @@ export default function WorldSimulationPage() {
                 <Link href="/" passHref><Button variant="outline"><ArrowLeft className="mr-2"/> Volver a la Realidad</Button></Link>
             </div>
 
-             <Accordion type="multiple" defaultValue={['dialogue-sanctuary']} className="w-full space-y-4">
+             <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
                 <DialogueSanctuary />
                 <MerchantSanctuary />
                 <MovementSanctuary />

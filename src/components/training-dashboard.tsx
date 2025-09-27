@@ -1,12 +1,11 @@
-
 /**
- * @fileOverview El Crisol de Pruebas (v165.0 - La Purga).
- * Se ha purgado el Santuario de Pruebas de Mundo para mantener el aislamiento.
+ * @fileOverview El Crisol de Pruebas (v166.0 - El Espejo del Novato).
+ * Se implementa el desglose de bonificaciones en el Tooltip de atributos.
  */
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType, Habilidad, HabilidadAprendida, EquipmentBonuses, BattleResult, BattleRewards } from '@/lib/types';
+import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType, Habilidad, HabilidadAprendida, EquipmentBonuses, BattleResult, BattleRewards, RecalculatedStats } from '@/lib/types';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { useSkillLogic } from '@/hooks/useSkillLogic';
@@ -196,7 +195,7 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceChange }: { personaje: Personaje, bonuses: EquipmentBonuses, totalAttributes: any, onResourceChange: (type: 'mana'|'energia', amount: number) => void }) => {
+const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBonuses }: { personaje: Personaje, bonuses: EquipmentBonuses, totalAttributes: any, noviceLevelBonuses: EquipmentBonuses }) => {
     
     const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], resistances: [] };
 
@@ -321,6 +320,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                     const attrKey = key as keyof Personaje['atributos'];
                                     const baseValue = personaje.atributos[attrKey] || 0;
                                     const bonusValue = bonuses[attrKey] || 0;
+                                    const noviceBonus = noviceLevelBonuses[attrKey] || 0;
                                     const totalValue = totalAttributes[attrKey] || 0;
 
                                     return (
@@ -329,7 +329,21 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, onResourceCha
                                                 {attributeIcons[attrKey]} {key}
                                             </span>
                                             <span className="font-mono font-bold flex items-center gap-1">
-                                                {baseValue} <span className="text-green-400 font-normal">(+{bonusValue})</span> = <span className="text-xl text-primary">{totalValue}</span>
+                                                {baseValue}
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <span className="text-green-400 cursor-help">(+{bonusValue + noviceBonus})</span>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                        <div className='space-y-1 text-xs'>
+                                                            <p>Equipo y Pasivas: <span className='font-bold'>{bonusValue}</span></p>
+                                                            {personaje.clase === 'Novato' && <p>Bono de Nivel: <span className='font-bold'>{noviceBonus}</span></p>}
+                                                            <Separator/>
+                                                            <p>Total Bono: <span className='font-bold'>{bonusValue + noviceBonus}</span></p>
+                                                        </div>
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                                = <span className="text-xl text-primary">{totalValue}</span>
                                             </span>
                                         </div>
                                     )
@@ -489,7 +503,7 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                 if (skillDef.id === 'skill-mage-fire-passive-1') {
                                     displayLabel = 'Daño por Quemadura';
                                     displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
-                                } else if (skillDef.id === 'skill-mage-ice-passive-1' || skillDef.id === 'skill-mage-arcane-ultimate-passive-1') { // Conocimiento Arcano
+                                } else if (skillDef.id === 'skill-mage-ice-passive-1' || skillDef.id === 'skill-mage-arcane-ultimate-passive-1') { // AMBAS versiones de Conocimiento Arcano
                                     displayLabel = 'Bono Daño Mágico';
                                     displayValue = `+${personaje.statsDerivadas.bonoDañoMagicoPorcentual}%`;
                                 } else {
@@ -542,6 +556,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         personaje: personajeConStats,
         isLoading,
         equipmentBonuses,
+        noviceLevelBonuses,
         totalAttributes,
         charLevelInput,
         setCharLevelInput,
@@ -711,7 +726,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                             </div>
                                         </TabsContent>
                                         <TabsContent value="analysis" className="mt-4">
-                                            <DerivedStatsViewer personaje={personajeConStats} bonuses={equipmentBonuses} totalAttributes={totalAttributes} onResourceChange={() => {}} />
+                                            <DerivedStatsViewer personaje={personajeConStats} bonuses={equipmentBonuses} totalAttributes={totalAttributes} noviceLevelBonuses={noviceLevelBonuses} />
                                         </TabsContent>
                                     </Tabs>
                                 </AccordionContent>

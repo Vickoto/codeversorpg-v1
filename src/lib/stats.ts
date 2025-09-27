@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
  * AHORA el motor itera sobre las pasivas equipadas para calcular los bonos.
- * v164.0: Corregido el bono del Novato para que se muestre en los `bonuses`.
+ * v165.0: El bono de nivel del Novato ahora se calcula y devuelve por separado.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -21,6 +21,13 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     };
     
     const bonuses: EquipmentBonuses = {
+        fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, 
+        vitalidad: 0, constitucion: 0, suerte: 0, 
+        defensaFisica: 0, defensaMagica: 0,
+        dañoMin: 0, dañoMax: 0,
+    };
+
+    const noviceLevelBonuses: EquipmentBonuses = {
         fuerza: 0, agilidad: 0, destreza: 0, inteligencia: 0, 
         vitalidad: 0, constitucion: 0, suerte: 0, 
         defensaFisica: 0, defensaMagica: 0,
@@ -131,10 +138,10 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     const level = newPersonaje.nivel > 1 ? newPersonaje.nivel - 1 : 0;
     if (newPersonaje.clase === 'Novato') {
         const noviceBonus = 5 * level;
-        for (const key in bonuses) {
+        for (const key in noviceLevelBonuses) {
             const attrKey = key as keyof Personaje['atributos'];
             if (newPersonaje.atributos.hasOwnProperty(attrKey)) {
-                 (bonuses as any)[attrKey] += noviceBonus;
+                 (noviceLevelBonuses as any)[attrKey] += noviceBonus;
             }
         }
     }
@@ -143,7 +150,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     const totalAtributos: { [key: string]: number } = {};
     for (const key in newPersonaje.atributos) {
         const attrKey = key as keyof Personaje['atributos'];
-        totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
+        totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0) + (noviceLevelBonuses[attrKey] || 0);
     }
 
     if (newStatsDerivadas.bonoEscudoPorcentual > 0) {
@@ -298,7 +305,5 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAtributos.suerte * 0.5);
     newStatsDerivadas.resistenciaAturdimiento = Math.floor(totalAtributos.constitucion * 0.4) + Math.floor(totalAtributos.suerte * 0.1);
 
-    return { stats: newStatsDerivadas, bonuses, totalAttributes: totalAtributos };
+    return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
 };
-
-    

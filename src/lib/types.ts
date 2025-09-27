@@ -319,6 +319,7 @@ export type EquipmentBonuses = {
 export type RecalculatedStats = {
     stats: Personaje['statsDerivadas'];
     bonuses: EquipmentBonuses;
+    noviceLevelBonuses: EquipmentBonuses;
     totalAttributes: Record<keyof Personaje['atributos'], number>;
 };
 

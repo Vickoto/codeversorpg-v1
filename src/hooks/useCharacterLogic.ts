@@ -24,8 +24,8 @@ export function useCharacterLogic() {
     const [charLevelInput, setCharLevelInput] = useState('100');
     const [jobLevelInput, setJobLevelInput] = useState('50');
 
-    const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes } = useMemo(() => {
-        if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos };
+    const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes, noviceLevelBonuses } = useMemo(() => {
+        if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos, noviceLevelBonuses: {} };
         return recalculateStats(personaje, ALL_SKILLS_MAP);
     }, [personaje]);
 
@@ -222,6 +222,7 @@ export function useCharacterLogic() {
         personaje: personajeConStats,
         isLoading,
         equipmentBonuses,
+        noviceLevelBonuses,
         totalAttributes,
         charLevelInput,
         setCharLevelInput,
