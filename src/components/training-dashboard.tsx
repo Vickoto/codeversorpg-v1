@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v175.0 - El Renacimiento del Santuario).
- * Se forja un nuevo santuario de pruebas para diálogos, simple y puro,
- * con un único botón que invoca un diálogo con "hola".
+ * @fileOverview El Crisol de Pruebas (v180.0 - El Santuario de la Victoria Refundado).
+ * Se forja un nuevo santuario de pruebas para el diálogo de recompensas,
+ * ahora con las tres barras de experiencia por defecto.
  */
 'use client';
 
@@ -689,18 +689,35 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         </div>
                         
                         <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
-                             <AccordionItem value="dialogue-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                            <AccordionItem value="dialogue-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-yellow-400">Santuario de Batalla Ganada</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="pt-4 flex justify-center">
-                                         <Dialog>
+                                        <Dialog>
                                             <DialogTrigger asChild>
                                                 <Button>Probar Victoria</Button>
                                             </DialogTrigger>
                                             <DialogContent>
                                                 <DialogHeader>
-                                                    <DialogTitle>¡Hola!</DialogTitle>
+                                                    <DialogTitle>Victoria (Simulación)</DialogTitle>
+                                                    <DialogDescription>
+                                                        Ejemplo de recompensas obtenidas.
+                                                    </DialogDescription>
                                                 </DialogHeader>
+                                                <div className="space-y-4 py-4">
+                                                    <div>
+                                                        <Label className="text-sm font-medium">Experiencia</Label>
+                                                        <Progress value={50} className="w-full" />
+                                                    </div>
+                                                    <div>
+                                                        <Label className="text-sm font-medium">Maestría de Job</Label>
+                                                        <Progress value={75} className="w-full" />
+                                                    </div>
+                                                    <div>
+                                                        <Label className="text-sm font-medium">Maestría: Ignis.Pro</Label>
+                                                        <Progress value={30} className="w-full" />
+                                                    </div>
+                                                </div>
                                             </DialogContent>
                                         </Dialog>
                                     </div>
