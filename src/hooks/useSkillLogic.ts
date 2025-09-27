@@ -1,8 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * AHORA IMPLEMENTA LA LEY DE MAESTRÍA INTUITIVA DEL NOVATO.
- * v194.0: Corrige la validación para habilidades de coste 0.
+ * v195.0: Se implementa la Ley del Potencial Infinito. Las habilidades de Novato ahora tienen coste 0.
  */
 'use client';
 
@@ -118,28 +117,31 @@ export function useSkillLogic(
             let p_copy = JSON.parse(JSON.stringify(p));
             const skillDef = ALL_SKILLS_MAP[skill.id];
             if (!skillDef) return p_copy;
-
-            const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-            const tierSkills = classChoices[level as number] || [];
-            const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
-            const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
             
             let cost = 0;
-            if (hasLearnedFromTier) {
-                if (skillDef.esUltimate) {
-                    if ((levelNum === 5 && p_copy.clase === 'Novato')) { cost = 5; }
-                    else if (levelNum === 10) { cost = 10; }
-                    else if (levelNum === 20) { cost = 20; }
-                    else { cost = 1; }
-                } else {
-                     cost = 1;
+            // *** LEY DEL POTENCIAL INFINITO (NOVATO) ***
+            if (p_copy.clase !== 'Novato') {
+                const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
+                const tierSkills = classChoices[level as number] || [];
+                const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
+                const levelNum = typeof level === 'string' ? parseInt(level, 10) : level;
+                
+                if (hasLearnedFromTier) {
+                    if (skillDef.esUltimate) {
+                        if (levelNum === 10) { cost = 10; }
+                        else if (levelNum === 20) { cost = 20; }
+                        else { cost = 1; }
+                    } else {
+                         cost = 1;
+                    }
                 }
             }
-
+            
             if (cost > 0 && p_copy.job.puntosJob < cost) {
                 notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes', description: `Necesitas ${cost} PJ para aprender esta habilidad.` });
                 return p_copy;
             }
+            
             p_copy.job.puntosJob -= cost;
 
             const newLearnedSkill: HabilidadAprendida = {
