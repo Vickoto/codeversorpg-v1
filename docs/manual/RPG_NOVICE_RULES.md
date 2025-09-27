@@ -35,14 +35,21 @@ Arquitecto, este es el papiro que consagra las reglas únicas y especiales que r
     - **Inmortalidad del Aprendiz:** El HP del Novato no puede bajar de 1. No puede morir. Al ser "derrotado" en combate, se retira de la batalla pero no sufre las penalizaciones de la muerte.
     - **Arsenal Restringido:** El Novato solo puede equipar objetos designados como de clase "Novato" o "Cualquiera". No puede empuñar los artefactos especializados de las clases avanzadas.
 
-## 5. La Ley del Alma Única (La Transición Irreversible)
+## 5. La Ley de la Acción Pura (Arsenal de Habilidades)
+
+- **Principio:** La senda del Novato es una de acción y reacción, no de poder pasivo o momentos culminantes. Su fuerza reside en la versatilidad constante, no en la especialización.
+- **Implementación:**
+    - El Novato **solo puede aprender y utilizar habilidades Activas** (Daño, Curación, Buff, Debuff).
+    - La clase Novato **no tiene acceso a Habilidades Pasivas ni a Habilidades Ultimate**. Estas formas de poder más complejas están reservadas para las clases avanzadas.
+
+## 6. La Ley del Alma Única (La Transición Irreversible)
 
 - **Principio:** La senda del Novato es un prólogo, un recuerdo que se deja atrás para abrazar un nuevo destino.
 - **Implementación:**
     - **Camino de un Solo Sentido:** Una vez que el jugador equipa un Códex de Alma de una clase avanzada (Guerrero, Mago, etc.), la transformación es permanente. El Códex del Novato se desvanece; no se puede volver a equipar.
     - **El Ritual de Renacimiento:** Al cambiar de clase:
         1.  **Purga de Estadísticas:** Todos los bonos de +15 por nivel y cualquier otra estadística ganada como Novato se eliminan.
-        2.  **Purga de Talentos:** Todas las habilidades pasivas aprendidas como Novato se desactivan y sus bonificaciones se eliminan para evitar desequilibrios.
+        2.  **Purga de Talentos:** Todas las habilidades aprendidas como Novato se desactivan y sus bonificaciones se eliminan para evitar desequilibrios.
         3.  **Implantación del Alma:** Las estadísticas base de la nueva clase reemplazan a las del Novato.
         4.  **Devolución del Poder:** Todos los puntos de atributo que el jugador asignó manualmente se devuelven a la reserva de `puntosDisponibles`, permitiéndole moldear su nuevo ser desde cero.
 
