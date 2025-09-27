@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
  * AHORA el motor itera sobre las pasivas equipadas para calcular los bonos.
- * v162.3: El motor ahora reconoce AMBAS versiones de Conocimiento Arcano.
+ * v163.0: Implementada la Ley del Potencial Infinito para el Novato.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -133,14 +133,22 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0);
     }
     
+    // *** LEY DEL POTENCIAL INFINITO (NOVATO) ***
+    const level = newPersonaje.nivel > 1 ? newPersonaje.nivel - 1 : 0;
+    if (newPersonaje.clase === 'Novato') {
+        const noviceBonus = 5 * level;
+        for (const key in totalAtributos) {
+            totalAtributos[key] += noviceBonus;
+        }
+    }
+
     if (newStatsDerivadas.bonoEscudoPorcentual > 0) {
         newStatsDerivadas.escudo *= (1 + newStatsDerivadas.bonoEscudoPorcentual / 100);
     }
     newStatsDerivadas.escudo = Math.floor(newStatsDerivadas.escudo);
 
-    const level = newPersonaje.nivel > 1 ? newPersonaje.nivel - 1 : 0;
     
-    const levelBonusHp = level * 10;
+    const levelBonusHp = (newPersonaje.clase === 'Novato') ? level * 20 : level * 10;
     let levelBonusMana = 0;
     let levelBonusEnergia = 0;
     
