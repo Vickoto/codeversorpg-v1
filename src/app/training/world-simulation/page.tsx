@@ -4,7 +4,7 @@
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from 'next/link';
-import { ArrowLeft, MessageSquare, ShoppingCart, Footprints } from "lucide-react";
+import { ArrowLeft, MessageSquare, ShoppingCart, Footprints, ScrollText } from "lucide-react";
 
 // Este será el nuevo Orquestador para el Mundo Espejo.
 // Por ahora, solo contiene los marcadores de posición.
