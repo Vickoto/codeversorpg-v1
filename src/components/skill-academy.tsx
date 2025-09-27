@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v37.0 - La Separación de Caminos).
- * Se ha refactorizado la estructura de renderizado para separar las habilidades
- * activas de las pasivas, solucionando el problema de altura desigual en las tarjetas.
+ * @fileOverview La Academia de Habilidades (v38.0 - El Guardián del Vacío).
+ * Se ha añadido una comprobación para prevenir un error cuando una clase
+ * no tiene habilidades definidas (como el Novato tras la purga).
  */
 'use client';
 
@@ -419,6 +419,8 @@ export function SkillAcademy({
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4 space-y-6">
                                     {choices.map(({ level, skills }) => {
+                                        if (!skills) return null; // Guardián del Vacío
+                                        
                                         const isUltimateTier = skills.some(s => s.tipo === 'Ultimate');
                                         const activeSkills = skills.filter(s => s.tipo !== 'Pasiva');
                                         const passiveSkills = skills.filter(s => s.tipo === 'Pasiva');
