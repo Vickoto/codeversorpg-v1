@@ -2,6 +2,7 @@
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
  * AHORA el motor itera sobre las pasivas equipadas para calcular los bonos.
  * v165.0: El bono de nivel del Novato ahora se calcula y devuelve por separado.
+ * v167.0: Se corrige un ReferenceError al mover el cálculo de totalAtributos antes de su uso.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -147,10 +148,10 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
 
 
-    const totalAtributos: { [key: string]: number } = {};
+    const totalAttributes: { [key: string]: number } = {};
     for (const key in newPersonaje.atributos) {
         const attrKey = key as keyof Personaje['atributos'];
-        totalAtributos[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0) + (noviceLevelBonuses[attrKey] || 0);
+        totalAttributes[attrKey] = (newPersonaje.atributos[attrKey] || 0) + (bonuses[attrKey] || 0) + (noviceLevelBonuses[attrKey] || 0);
     }
 
     if (newStatsDerivadas.bonoEscudoPorcentual > 0) {
@@ -197,13 +198,13 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         levelBonusProbCritico += Math.floor(level * 0.05);
     }
     
-    let baseHp = 80 + (totalAtributos.vitalidad * 10) + levelBonusHp;
+    let baseHp = 80 + (totalAttributes.vitalidad * 10) + levelBonusHp;
     newStatsDerivadas.hpMax = Math.floor(baseHp * (1 + newStatsDerivadas.aumentoHpPorcentual / 100));
     
-    let baseMana = 40 + (totalAtributos.inteligencia * 5) + levelBonusMana;
+    let baseMana = 40 + (totalAttributes.inteligencia * 5) + levelBonusMana;
     newStatsDerivadas.manaMax = Math.floor(baseMana + newStatsDerivadas.aumentoManaPorcentual);
 
-    let baseEnergia = 90 + (totalAtributos.constitucion * 10) + levelBonusEnergia;
+    let baseEnergia = 90 + (totalAttributes.constitucion * 10) + levelBonusEnergia;
     newStatsDerivadas.energiaMax = Math.floor(baseEnergia * (1 + newStatsDerivadas.aumentoEnergiaPorcentual / 100));
 
 
@@ -217,24 +218,24 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         newStatsDerivadas.energiaActual = newStatsDerivadas.energiaMax;
     }
 
-    const baseDamageFromStr = Math.floor(totalAtributos.fuerza * 1.5);
-    const baseDamageFromInt = Math.floor(totalAtributos.inteligencia * 1.5);
+    const baseDamageFromStr = Math.floor(totalAttributes.fuerza * 1.5);
+    const baseDamageFromInt = Math.floor(totalAttributes.inteligencia * 1.5);
 
     newStatsDerivadas.ataqueFisicoMin = 5 + baseDamageFromStr + bonuses.dañoMin;
     newStatsDerivadas.ataqueFisicoMax = 8 + baseDamageFromStr + bonuses.dañoMax;
     newStatsDerivadas.ataqueMagicoMin = 5 + baseDamageFromInt + bonuses.dañoMin;
     newStatsDerivadas.ataqueMagicoMax = 8 + baseDamageFromInt + bonuses.dañoMax;
     
-    newStatsDerivadas.defensaFisica = Math.floor(totalAtributos.constitucion * 0.5) + bonuses.defensaFisica + levelBonusDefensaFisica;
-    newStatsDerivadas.defensaMagica = Math.floor(totalAtributos.inteligencia * 0.5) + levelBonusDefensaMagica;
+    newStatsDerivadas.defensaFisica = Math.floor(totalAttributes.constitucion * 0.5) + bonuses.defensaFisica + levelBonusDefensaFisica;
+    newStatsDerivadas.defensaMagica = Math.floor(totalAttributes.inteligencia * 0.5) + levelBonusDefensaMagica;
 
-    newStatsDerivadas.precision = 90 + Math.floor(totalAtributos.destreza * 0.5) + levelBonusPrecision;
-    newStatsDerivadas.evasion = 5 + Math.floor(totalAtributos.agilidad * 0.25) + levelBonusEvasion;
-    newStatsDerivadas.probCritico = 5 + Math.floor(totalAtributos.destreza * 0.3) + Math.floor(totalAtributos.suerte * 0.1) + levelBonusProbCritico;
-    newStatsDerivadas.dañoCritico = 150 + Math.floor(totalAtributos.destreza * 0.5);
+    newStatsDerivadas.precision = 90 + Math.floor(totalAttributes.destreza * 0.5) + levelBonusPrecision;
+    newStatsDerivadas.evasion = 5 + Math.floor(totalAttributes.agilidad * 0.25) + levelBonusEvasion;
+    newStatsDerivadas.probCritico = 5 + Math.floor(totalAttributes.destreza * 0.3) + Math.floor(totalAttributes.suerte * 0.1) + levelBonusProbCritico;
+    newStatsDerivadas.dañoCritico = 150 + Math.floor(totalAttributes.destreza * 0.5);
 
-    newStatsDerivadas.velocidadAtaque = 1.0 + (totalAtributos.agilidad / 100);
-    newStatsDerivadas.pasos = 1 + Math.floor(totalAtributos.agilidad / 15);
+    newStatsDerivadas.velocidadAtaque = 1.0 + (totalAttributes.agilidad / 100);
+    newStatsDerivadas.pasos = 1 + Math.floor(totalAttributes.agilidad / 15);
 
     const bonoMagicoPct = 1 + (newStatsDerivadas.bonoDañoMagicoPorcentual / 100);
     const bonoFisicoPct = 1 + (newStatsDerivadas.bonoDañoFisicoPorcentual / 100);
@@ -251,7 +252,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             }
         }
     }
-    newStatsDerivadas.dañoQuemaduraPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2 + bonoQuemadura) * bonoMagicoPct);
+    newStatsDerivadas.dañoQuemaduraPorTurno = Math.floor((10 + totalAttributes.inteligencia * 0.2 + bonoQuemadura) * bonoMagicoPct);
     
     let bonoCuchillaViento = 0;
     if (activeSkillsMap) {
@@ -264,17 +265,17 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             }
         }
     }
-    newStatsDerivadas.dañoCuchillaVientoPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2 + bonoCuchillaViento) * bonoMagicoPct);
+    newStatsDerivadas.dañoCuchillaVientoPorTurno = Math.floor((10 + totalAttributes.inteligencia * 0.2 + bonoCuchillaViento) * bonoMagicoPct);
     
-    newStatsDerivadas.dañoVenenoPorTurno = Math.floor((8 + totalAtributos.inteligencia * 0.15) * bonoMagicoPct);
-    newStatsDerivadas.dañoSangradoPorTurno = Math.floor((12 + totalAtributos.fuerza * 0.25) * bonoFisicoPct);
-    newStatsDerivadas.dañoCorrupcionArcanaPorTurno = Math.floor((15 + totalAtributos.inteligencia * 0.3) * bonoMagicoPct);
-    newStatsDerivadas.dañoMaldicionNecroticaPorTurno = Math.floor((10 + totalAtributos.inteligencia * 0.2) * bonoMagicoPct);
-    newStatsDerivadas.dañoCongelacionProfundaPorTurno = Math.floor((5 + totalAtributos.inteligencia * 0.1) * bonoMagicoPct);
-    newStatsDerivadas.dañoElectrocuciónPorTurno = Math.floor((8 + totalAtributos.inteligencia * 0.18) * bonoMagicoPct);
-    newStatsDerivadas.dañoDescomposicionAcidaPorTurno = Math.floor(10 + totalAtributos.constitucion * 0.15);
-    newStatsDerivadas.dañoPlagaDeLangostasPorTurno = Math.floor((18 + totalAtributos.inteligencia * 0.1) * bonoMagicoPct);
-    newStatsDerivadas.drenadoTormentoPsiquicoPorTurno = Math.floor(10 + totalAtributos.inteligencia * 0.1);
+    newStatsDerivadas.dañoVenenoPorTurno = Math.floor((8 + totalAttributes.inteligencia * 0.15) * bonoMagicoPct);
+    newStatsDerivadas.dañoSangradoPorTurno = Math.floor((12 + totalAttributes.fuerza * 0.25) * bonoFisicoPct);
+    newStatsDerivadas.dañoCorrupcionArcanaPorTurno = Math.floor((15 + totalAttributes.inteligencia * 0.3) * bonoMagicoPct);
+    newStatsDerivadas.dañoMaldicionNecroticaPorTurno = Math.floor((10 + totalAttributes.inteligencia * 0.2) * bonoMagicoPct);
+    newStatsDerivadas.dañoCongelacionProfundaPorTurno = Math.floor((5 + totalAttributes.inteligencia * 0.1) * bonoMagicoPct);
+    newStatsDerivadas.dañoElectrocuciónPorTurno = Math.floor((8 + totalAttributes.inteligencia * 0.18) * bonoMagicoPct);
+    newStatsDerivadas.dañoDescomposicionAcidaPorTurno = Math.floor(10 + totalAttributes.constitucion * 0.15);
+    newStatsDerivadas.dañoPlagaDeLangostasPorTurno = Math.floor((18 + totalAttributes.inteligencia * 0.1) * bonoMagicoPct);
+    newStatsDerivadas.drenadoTormentoPsiquicoPorTurno = Math.floor(10 + totalAttributes.inteligencia * 0.1);
     
     if (activeSkillsMap) {
         const familiarSkill = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-mage-arcane-familiar');
@@ -283,27 +284,27 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             if (familiarDef) {
                 const masterIndex = familiarSkill.nivelMaestria - 1;
                 const familiarBaseDamage = familiarDef.maestria.efectosPorNivel.valor?.[masterIndex];
-                newStatsDerivadas.dañoFamiliarArcanoPorTurno = Math.floor((Number(familiarBaseDamage) || 0) + totalAtributos.inteligencia * 0.75);
+                newStatsDerivadas.dañoFamiliarArcanoPorTurno = Math.floor((Number(familiarBaseDamage) || 0) + totalAttributes.inteligencia * 0.75);
             }
         }
     }
     
-    newStatsDerivadas.curacionRegeneracionPorTurno = Math.floor((15 + totalAtributos.vitalidad * 0.2) * bonoCuracionPct);
-    newStatsDerivadas.restauracionManaPorTurno = Math.floor(10 + totalAtributos.inteligencia * 0.1);
-    newStatsDerivadas.restauracionEnergiaPorTurno = Math.floor(10 + totalAtributos.constitucion * 0.1);
-    newStatsDerivadas.escudoDeLuzPorTurno = Math.floor(20 + totalAtributos.inteligencia * 0.5);
+    newStatsDerivadas.curacionRegeneracionPorTurno = Math.floor((15 + totalAttributes.vitalidad * 0.2) * bonoCuracionPct);
+    newStatsDerivadas.restauracionManaPorTurno = Math.floor(10 + totalAttributes.inteligencia * 0.1);
+    newStatsDerivadas.restauracionEnergiaPorTurno = Math.floor(10 + totalAttributes.constitucion * 0.1);
+    newStatsDerivadas.escudoDeLuzPorTurno = Math.floor(20 + totalAttributes.inteligencia * 0.5);
 
-    newStatsDerivadas.resistenciaVeneno = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
-    newStatsDerivadas.resistenciaParalisis = Math.floor(totalAtributos.fuerza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
-    newStatsDerivadas.resistenciaPetrificacion = Math.floor(totalAtributos.constitucion * 0.5);
-    newStatsDerivadas.resistenciaSangrado = Math.floor(totalAtributos.vitalidad * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
-    newStatsDerivadas.resistenciaQuemadura = Math.floor(totalAtributos.vitalidad * 0.2) + Math.floor(totalAtributos.inteligencia * 0.1);
-    newStatsDerivadas.resistenciaSilencio = Math.floor(totalAtributos.inteligencia * 0.5);
-    newStatsDerivadas.resistenciaCeguera = Math.floor(totalAtributos.destreza * 0.3) + Math.floor(totalAtributos.suerte * 0.1);
-    newStatsDerivadas.resistenciaConfusion = Math.floor(totalAtributos.inteligencia * 0.3) + Math.floor(totalAtributos.suerte * 0.2);
-    newStatsDerivadas.resistenciaSueño = Math.floor(totalAtributos.constitucion * 0.3) + Math.floor(totalAtributos.inteligencia * 0.2);
-    newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAtributos.suerte * 0.5);
-    newStatsDerivadas.resistenciaAturdimiento = Math.floor(totalAtributos.constitucion * 0.4) + Math.floor(totalAtributos.suerte * 0.1);
+    newStatsDerivadas.resistenciaVeneno = Math.floor(totalAttributes.constitucion * 0.3) + Math.floor(totalAttributes.suerte * 0.1);
+    newStatsDerivadas.resistenciaParalisis = Math.floor(totalAttributes.fuerza * 0.3) + Math.floor(totalAttributes.suerte * 0.1);
+    newStatsDerivadas.resistenciaPetrificacion = Math.floor(totalAttributes.constitucion * 0.5);
+    newStatsDerivadas.resistenciaSangrado = Math.floor(totalAttributes.vitalidad * 0.3) + Math.floor(totalAttributes.suerte * 0.1);
+    newStatsDerivadas.resistenciaQuemadura = Math.floor(totalAttributes.vitalidad * 0.2) + Math.floor(totalAttributes.inteligencia * 0.1);
+    newStatsDerivadas.resistenciaSilencio = Math.floor(totalAttributes.inteligencia * 0.5);
+    newStatsDerivadas.resistenciaCeguera = Math.floor(totalAttributes.destreza * 0.3) + Math.floor(totalAttributes.suerte * 0.1);
+    newStatsDerivadas.resistenciaConfusion = Math.floor(totalAttributes.inteligencia * 0.3) + Math.floor(totalAttributes.suerte * 0.2);
+    newStatsDerivadas.resistenciaSueño = Math.floor(totalAttributes.constitucion * 0.3) + Math.floor(totalAttributes.inteligencia * 0.2);
+    newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAttributes.suerte * 0.5);
+    newStatsDerivadas.resistenciaAturdimiento = Math.floor(totalAttributes.constitucion * 0.4) + Math.floor(totalAttributes.suerte * 0.1);
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
 };
