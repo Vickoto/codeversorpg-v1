@@ -43,3 +43,9 @@ Este documento no es un glosario técnico. Es el mapa de nuestro lenguaje, la cr
 
 ### **Prompt Maestro**
 - **Definición:** Una instrucción única, detallada y completa diseñada para guiar al Artífice en la creación de una característica compleja desde cero, como la página de combate del RPG. Es el "plano" de una pieza específica del universo.
+
+### **Pasiva Tipo 1 (de Elección)**
+- **Definición:** Una habilidad pasiva que se presenta al jugador como una opción estratégica junto a una habilidad activa en un mismo nivel de progresión. Representa la elección entre una nueva acción o una mejora permanente.
+
+### **Pasiva Tipo 2 (de Linaje)**
+- **Definición:** Una habilidad pasiva que se aprende de forma independiente, a menudo en su propia ventana o árbol de talentos. Representa una mejora fundamental y especializada de la identidad de la clase.
