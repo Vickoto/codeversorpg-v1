@@ -1,8 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v226.0 - La Ley del Molde Vacío).
- * Se implementa una ley de renderizado específica y prioritaria para la
- * `Daga Gélida` que muestra tres contenedores de diagnóstico vacíos,
- * cumpliendo la directiva del Arquitecto.
+ * @fileOverview El Crisol de Pruebas (v229.0 - El Molde Vacío Forzado).
+ * Se implementa la ley de renderizado específica y prioritaria para la `Daga Gélida`,
+ * asegurando que su estructura de diagnóstico de 3 espacios se muestre
+ * sin ser afectada por la lógica de renderizado de las otras habilidades.
  */
 'use client';
 
@@ -93,7 +93,7 @@ const SkillCardComponent = ({
                      <CardTitle className="text-lg">{skill.nombre}</CardTitle>
                      <CardDescription className="text-xs">{skill.tipo}</CardDescription>
                 </CardHeader>
-                <CardContent className="text-sm flex-grow space-y-3">
+                <CardContent className="text-sm space-y-3">
                     <p className="text-muted-foreground">{skill.descripcion}</p>
                      <div className="grid grid-cols-2 gap-2 text-xs">
                         <div className="h-20 rounded-md bg-secondary/30 p-2 border border-dashed border-white/20"></div>
@@ -101,7 +101,7 @@ const SkillCardComponent = ({
                     </div>
                      <div className="h-12 rounded-md bg-secondary/30 p-2 border border-dashed border-white/20"></div>
                 </CardContent>
-                <CardFooter className="p-3">
+                <CardFooter className="p-3 mt-auto">
                     <Button className="w-full" disabled>En Diagnóstico</Button>
                 </CardFooter>
             </Card>

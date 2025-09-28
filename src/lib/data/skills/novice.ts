@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v226.0 - La Purga).
- * Se purga la Daga Gélida para una reconstrucción limpia.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v229.0 - El Molde Vacío).
+ * Se forja la Daga Gélida con su molde de diagnóstico de 3 espacios.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -93,14 +93,14 @@ export const EGIDA_TEMPORAL: Habilidad = {
 // 6. Daga Gélida (Pícaro/Mago - Daño Mágico/Control) - VERSIÓN DE DIAGNÓSTICO
 export const DAGA_GELIDA: Habilidad = {
     id: 'skill-novice-ice-dagger',
-    nombre: 'Daga Gélida',
-    descripcion: 'Un corte infundido con escarcha. Su poder exacto está siendo determinado en la Forja.',
+    nombre: 'Daga Gélida (Diagnóstico)',
+    descripcion: 'Un corte infundido con escarcha. Su estructura está siendo forjada para tu inspección.',
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'Novato',
     nivelRequerido: 5,
     costeEnergia: 0,
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [1] } }
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [1] } } // Valor mínimo para existir
 };
 
 

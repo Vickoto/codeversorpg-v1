@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato (Refundado v227.0 - Molde Vacío).
- * Se implementa la nueva Daga Gélida en el nivel 5 para pruebas.
+ * @fileOverview Grimorio de Prueba del Novato (Refundado v229.0 - Molde Vacío).
+ * Se actualiza para incluir la nueva `DAGA_GELIDA` de diagnóstico.
  */
 
 import type { Habilidad } from '@/lib/types';
