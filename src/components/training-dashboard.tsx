@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v222.0 - El Molde Roto).
- * Se refactoriza la SkillCardComponent para mostrar un espacio dedicado
- * al poder del debuff de ralentización, sacrificando la sección de coste
- * para garantizar la visibilidad del efecto.
+ * @fileOverview El Crisol de Pruebas (v223.0 - El Molde Roto, Fase Final).
+ * Se reconstruye la lógica de renderizado del SkillCardComponent para mostrar
+ * correctamente la sección del debuff de ralentización, cumpliendo la visión del Arquitecto.
  */
 'use client';
 
@@ -160,18 +159,18 @@ const SkillCardComponent = ({
     }, [skill, maestriaLevel]);
 
     const debuffDisplayValue = useMemo(() => {
-        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.statAfectada);
+        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.statAfectada === 'reduccionVelocidadAtaqueDebuff');
         if (!debuffEffect) return null;
 
-        const finalValue = personaje.statsDerivadas[debuffEffect.statAfectada as keyof typeof personaje.statsDerivadas] || 0;
+        const finalValue = personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff || 0;
         
         return {
             id: debuffEffect.efectoId,
             label: 'Efecto de Ralentización',
-            value: `${finalValue}%`,
+            value: `-${finalValue}%`,
             duration: debuffEffect.duracion,
         };
-    }, [skill, personaje.statsDerivadas]);
+    }, [skill, personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff]);
     
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
@@ -229,25 +228,25 @@ const SkillCardComponent = ({
             <CardContent className="text-sm flex-grow space-y-3">
                 <p className="text-muted-foreground">{skill.descripcion}</p>
                  <div className="grid grid-cols-2 gap-2 text-xs">
-                     {renderPowerDisplay()}
-                      {debuffDisplayValue ? (
+                    {renderPowerDisplay()}
+                    {debuffDisplayValue ? (
                         <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                             <span className="font-bold text-cyan-400">{debuffDisplayValue.label}</span>
-                             <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                            <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
                                 {debuffDisplayValue.value}
                             </span>
-                             <span className="text-xs text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                                 durante {debuffDisplayValue.duration} turnos
                             </span>
                         </div>
-                     ) : (
-                         <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                            <span className="font-bold text-primary">Coste / Cooldown</span>
-                             <span className="font-mono text-lg">
-                               {displayCost}
-                            </span>
-                        </div>
-                     )}
+                    ) : (
+                        <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                           <span className="font-bold text-primary">Coste / Cooldown</span>
+                            <span className="font-mono text-lg">
+                              {displayCost}
+                           </span>
+                       </div>
+                    )}
                 </div>
 
                  {(dotHocPowers && dotHocPowers.length > 0) && (
