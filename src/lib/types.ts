@@ -30,7 +30,7 @@ export type Habilidad = {
     }[];
     efectosSecundarios?: {
       tipo: 'Debuff' | 'Buff' | 'DoT' | 'HoT';
-      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionNovato' | 'maldicion' | 'ralentizar' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'ralentizarAtaque';
+      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionNovato' | 'maldicion' | 'ralentizarAtaque' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa';
       probabilidad: number; // 0 a 1
       duracion: number; // en turnos
       dañoBase?: number;
