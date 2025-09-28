@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v212.0 - El Espejo de los Debuffs).
- * Se imbuye a la tarjeta de habilidad con la capacidad de entender y mostrar
- * efectos de tipo 'Debuff' como 'aturdimiento' y 'congelacionProfunda',
- * mostrando su probabilidad y duración finales.
+ * @fileOverview El Crisol de Pruebas (v213.0 - El Pergamino del Debuff).
+ * Se imbuye a la tarjeta de habilidad con la capacidad de mostrar una descripción
+ * completa de los debuffs, incluyendo nombre, valor y duración.
  */
 'use client';
 
@@ -45,7 +44,7 @@ import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY
 
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
-import { ALL_SKILLS_MAP, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
+import { ALL_SKILLS_MAP, ALL_SKILLS_TEST, ALL_SKILL_CHOICES } from '@/lib/data/test/skills';
 
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
@@ -173,10 +172,16 @@ const SkillCardComponent = ({
 
         const totalProb = baseProb + bonusProb;
         
+        const nameMapping: Record<string, string> = {
+            aturdimiento: 'Aturdimiento',
+            congelacionProfunda: 'Congelación Profunda',
+        };
+        
         return {
             id: debuffEffect.efectoId,
+            name: nameMapping[debuffEffect.efectoId] || 'Debuff',
             label: debuffEffect.efectoId === 'aturdimiento' ? 'Prob. Aturdimiento' : 'Efecto',
-            value: `${totalProb.toFixed(0)}%`,
+            value: totalProb.toFixed(0) + '%',
             duration: debuffEffect.duracion,
             extra: debuffEffect.valorFijo,
         };
@@ -275,7 +280,7 @@ const SkillCardComponent = ({
                          {debuffDisplayValue && (
                              <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
                                 <div className="flex justify-between items-center">
-                                    <span className="font-semibold">{debuffDisplayValue.label}</span>
+                                    <span className="font-semibold">{debuffDisplayValue.name}</span>
                                     <span className="font-mono font-bold">{debuffDisplayValue.value} {debuffDisplayValue.extra && `(${debuffDisplayValue.extra})`}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-muted-foreground">
@@ -1105,4 +1110,3 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
-
