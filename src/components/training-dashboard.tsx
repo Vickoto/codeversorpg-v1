@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v215.0 - El Espejo Táctico).
- * El componente de la tarjeta de habilidad ahora muestra los detalles de los Debuffs.
+ * @fileOverview El Crisol de Pruebas (v216.0 - La Verdad del Debuff).
+ * La tarjeta de habilidad ahora muestra el poder real y calculado de cualquier debuff.
  */
 'use client';
 
@@ -158,33 +158,25 @@ const SkillCardComponent = ({
     }, [skill, maestriaLevel]);
 
     const debuffDisplayValue = useMemo(() => {
-        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff');
-        if (!debuffEffect) return null;
-
-        const baseProbRaw = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0] ?? debuffEffect.probabilidad * 100 + '%';
-        const baseProb = parseFloat(String(baseProbRaw).replace('%', ''));
-        
-        let bonusProb = 0;
-        if(debuffEffect.efectoId === 'aturdimiento') {
-            bonusProb = personaje.statsDerivadas.probAturdimientoBono || 0;
-        }
-
-        const totalProb = baseProb + bonusProb;
-        
+        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.statAfectada);
+        if (!debuffEffect || !debuffEffect.statAfectada) return null;
+    
         const nameMapping: Record<string, string> = {
-            aturdimiento: 'Aturdimiento',
-            congelacionProfunda: 'Congelación Profunda',
+            'ralentizarAtaque': 'Congelación Profunda',
+            'aturdimiento': 'Aturdimiento',
         };
-        
+
+        const affectedStatKey = debuffEffect.statAfectada as keyof Personaje['statsDerivadas'];
+        const totalValue = personaje.statsDerivadas[affectedStatKey] as number || 0;
+    
         return {
             id: debuffEffect.efectoId,
-            name: nameMapping[debuffEffect.efectoId] || 'Debuff',
-            label: debuffEffect.efectoId === 'aturdimiento' ? 'Prob. Aturdimiento' : 'Efecto',
-            value: totalProb.toFixed(0) + '%',
+            name: nameMapping[debuffEffect.efectoId] || 'Debuff Desconocido',
+            label: `Poder del Debuff`,
+            value: totalValue > 0 ? `+${totalValue}%` : `${totalValue}%`,
             duration: debuffEffect.duracion,
-            extra: debuffEffect.valorFijo,
         };
-    }, [skill, maestriaLevel, personaje.statsDerivadas.probAturdimientoBono]);
+    }, [skill, personaje.statsDerivadas]);
     
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
@@ -280,7 +272,7 @@ const SkillCardComponent = ({
                              <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
                                 <div className="flex justify-between items-center">
                                     <span className="font-semibold">{debuffDisplayValue.name} (Debuff)</span>
-                                    <span className="font-mono font-bold text-cyan-300">{debuffDisplayValue.extra} Velocidad de Ataque</span>
+                                    <span className="font-mono font-bold text-cyan-300">{debuffDisplayValue.value} Vel. Ataque</span>
                                 </div>
                                 <div className="flex justify-between items-center text-muted-foreground">
                                     <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> Duración</span>
@@ -315,7 +307,7 @@ const SkillCardComponent = ({
                                                     Tiene un {efecto.probabilidad * 100}% de probabilidad de aplicar 
                                                     {' '}<span className='font-bold text-primary'>{efecto.efectoId}</span>
                                                     {powerInfo ? `, infligiendo ${powerInfo.power} / turno` : ''}
-                                                    {debuffInfo ? `, con una probabilidad total de ${debuffInfo.value}` : ''}
+                                                    {debuffInfo ? `, con un poder de ${debuffInfo.value}` : ''}
                                                     {' '}durante {efecto.duracion} turnos.
                                                 </p>
                                             )
@@ -341,7 +333,7 @@ const SkillCardComponent = ({
                         )}
                         {skill.efectosSecundarios?.map(efecto => {
                             if (efecto.efectoId === 'quemadura') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400"><Flame className="inline-block size-4" /></div>
-                            if (efecto.efectoId === 'congelacionProfunda') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-cyan-400"><Snowflake className="inline-block size-4" /></div>
+                            if (efecto.efectoId === 'congelacionProfunda' || efecto.efectoId === 'ralentizarAtaque') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-cyan-400"><Snowflake className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'aturdimiento') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><Zap className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'cuchillaViento') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-blue-300"><Wind className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'electrocucion') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><SparklesIcon className="inline-block size-4" /></div>
@@ -987,3 +979,4 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
+
