@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v6.0 - La Senda Coherente).
- * Se intercambia la pasiva de nivel 3 por una activa más lógica.
+ * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v7.0 - La Senda Equilibrada).
+ * Se corrige la elección de Nivel 3 para ofrecer una pasiva (`Veterano de Batalla`) en lugar de una segunda activa.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -257,21 +257,6 @@ export const BARRIDO_CICLONICO_MAX: Habilidad = {
 };
 
 
-// --- Habilidad de Buff ---
-export const GRITO_DE_GUERRA: Habilidad = {
-    id: 'skill-warrior-war-cry',
-    nombre: 'Grito de Guerra',
-    descripcion: 'Un rugido que inspira coraje, aumentando tu Fuerza por 3 turnos.',
-    tipo: 'Buff',
-    objetivo: 'Propio',
-    clase: 'Guerrero',
-    nivelRequerido: 3,
-    costeEnergia: 15,
-    efectosSecundarios: [{ tipo: 'Buff', efectoId: 'bonoFuerza', probabilidad: 1.0, duracion: 3, valorFijo: '+15%' }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [], costeEnergia: [15, 18, 22, 26, 30] } }
-};
-
-
 // --- ULTIMATE ---
 export const SENTENCIA_DE_GUERRA: Habilidad = {
     id: 'skill-warrior-war-sentence',
@@ -302,19 +287,20 @@ export const FURIA_CONTROLADA: Habilidad = {
     },
 };
 
-export const VOLUNTAD_DE_ACERO: Habilidad = {
-    id: 'skill-warrior-steel-will',
-    nombre: 'Voluntad de Acero',
-    descripcion: 'Tu determinación endurece tus defensas arcanas. Aumenta la efectividad de todas tus habilidades de escudo en un porcentaje.',
+export const VETERANO_DE_BATALLA: Habilidad = {
+    id: 'skill-warrior-battle-veteran',
+    nombre: 'Veterano de Batalla',
+    descripcion: 'Tu cuerpo está acostumbrado al castigo de la batalla. Aumenta permanentemente tu Constitución base, otorgándote más energía y resistencia.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 3,
     maestria: {
-        costeMejora: [2, 2, 3, 3, 4],
-        efectosPorNivel: { valor: ['5%', '7%', '9%', '12%', '15%', '20%'] },
+        costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
+        efectosPorNivel: { valor: [2, 3, 4, 5, 6, 7, 8, 9, 11, 13] },
     },
 };
+
 
 export const PIEL_DE_HIERRO: Habilidad = {
     id: 'skill-warrior-iron-skin',
@@ -365,10 +351,9 @@ export const ALL_WARRIOR_SKILLS: Habilidad[] = [
     SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX,
     GOLPE_DE_ESCUDO, GOLPE_DE_ESCUDO_PRO, GOLPE_DE_ESCUDO_MAX,
     BARRIDO_CICLONICO, BARRIDO_CICLONICO_PRO, BARRIDO_CICLONICO_MAX,
-    GRITO_DE_GUERRA,
     SENTENCIA_DE_GUERRA,
     FURIA_CONTROLADA,
-    VOLUNTAD_DE_ACERO,
+    VETERANO_DE_BATALLA,
     PIEL_DE_HIERRO,
     VIGOR_INAGOTABLE,
     CORAZON_DE_LEON,
@@ -376,7 +361,7 @@ export const ALL_WARRIOR_SKILLS: Habilidad[] = [
 
 export const WARRIOR_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [CORTE_PODEROSO, FURIA_CONTROLADA],
-    3: [GOLPE_DE_ESCUDO, GRITO_DE_GUERRA],
+    3: [GOLPE_DE_ESCUDO, VETERANO_DE_BATALLA],
     5: [BARRIDO_CICLONICO, PIEL_DE_HIERRO],
     7: [SEGUNDO_ALIENTO, VIGOR_INAGOTABLE],
     10: [SENTENCIA_DE_GUERRA, CORAZON_DE_LEON],

@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v6.0 - La Senda Coherente).
- * Refleja el nuevo árbol de habilidades estratégico para simulación.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v7.0 - La Senda Equilibrada).
+ * Refleja el árbol de habilidades corregido, con "Veterano de Batalla" en Nivel 3.
  */
 
 import type { Habilidad } from '@/lib/types';
