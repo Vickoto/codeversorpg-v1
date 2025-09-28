@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato (Refundado v225.0 - El Molde Vacío).
- * Se reintroduce la Daga Gélida con una estructura mínima.
+ * @fileOverview Grimorio de Prueba del Novato (Refundado v226.0 - La Inclusión).
+ * Se re-añade la Daga Gélida a las elecciones de nivel 5 para que pueda ser renderizada.
  */
 
 import type { Habilidad } from '@/lib/types';
