@@ -1,7 +1,7 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v15.0).
- * La habilidad 'Luz Restauradora' ahora manifiesta su efecto HoT como una
- * pasiva visual, reflejando el poder calculado en el motor de estadísticas.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v16.0).
+ * Se restaura el lazo entre 'Luz Restauradora' y el efecto 'regeneracionNovato',
+ * permitiendo que la interfaz refleje el poder del HoT calculado en el motor.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -69,6 +69,7 @@ export const LUZ_RESTAURADORA: Habilidad = {
     nivelRequerido: 3,
     costeMana: 0,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
+    efectosSecundarios: [{ tipo: 'HoT', efectoId: 'regeneracionNovato', probabilidad: 1.0, duracion: 3 }],
     maestria: {
         costeMejora: [],
         efectosPorNivel: { valor: [40, 55, 75, 100, 130] },
