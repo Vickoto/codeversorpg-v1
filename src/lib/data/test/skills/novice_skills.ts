@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato (Refundado v6.0).
- * Se añade un poder base a la Regeneración para que la curación por tiempo sea tangible.
+ * @fileOverview Grimorio de Prueba del Novato (Refundado v7.0).
+ * Se purga la habilidad `Luz Restauradora` por orden del Arquitecto.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -55,26 +55,6 @@ export const CORTE_RAPIDO: Habilidad = {
     costeEnergia: 0,
     escalaCon: [{ atributo: 'agilidad', modificador: 1.2 }],
     maestria: { costeMejora: [], efectosPorNivel: { valor: [25, 32, 40, 50, 65] } }
-};
-
-// 4. Luz Restauradora (Sacerdote - Curación / HoT)
-export const LUZ_RESTAURADORA: Habilidad = {
-    id: 'skill-novice-restoring-light',
-    nombre: 'Luz Restauradora',
-    descripcion: 'Un pulso de energía divina que aplica Regeneración, curando al objetivo durante varios turnos.',
-    tipo: 'Curación',
-    objetivo: 'Aliado',
-    clase: 'Novato',
-    nivelRequerido: 3,
-    costeMana: 0,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 0.5 }], // Curación inicial reducida
-    efectosSecundarios: [{ tipo: 'HoT', efectoId: 'regeneracion', probabilidad: 1.0, duracion: 3, dañoBase: 10, escalaCon: { atributo: 'vitalidad', modificador: 0.3 }}],
-    maestria: { 
-        costeMejora: [], 
-        efectosPorNivel: { 
-            valor: [10, 15, 20, 25, 30], // Curación inicial
-        } 
-    }
 };
 
 
@@ -169,7 +149,7 @@ export const ESFERA_DE_VITALIDAD: Habilidad = {
 // --- LISTA COMPLETA Y ELECCIONES ---
 export const ALL_NOVICE_SKILLS_TEST: Habilidad[] = [
     CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO,
-    CORTE_RAPIDO, LUZ_RESTAURADORA,
+    CORTE_RAPIDO,
     DAGA_GELIDA, EGIDA_TEMPORAL,
     DAGA_ENVENENADA, MANOS_RAPIDAS,
     DANZA_DE_ACERO, ESFERA_DE_VITALIDAD
@@ -177,7 +157,7 @@ export const ALL_NOVICE_SKILLS_TEST: Habilidad[] = [
 
 export const NOVICE_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     1: [CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO],
-    3: [CORTE_RAPIDO, LUZ_RESTAURADORA],
+    3: [CORTE_RAPIDO],
     5: [DAGA_GELIDA, EGIDA_TEMPORAL],
     7: [DAGA_ENVENENADA, MANOS_RAPIDAS],
     10: [DANZA_DE_ACERO, ESFERA_DE_VITALIDAD],

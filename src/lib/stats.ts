@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v173.0: Se purga y reconstruye por completo la lógica de Regeneración para implementar la fórmula correcta.
+ * v174.0: Se purga la lógica de Regeneración por orden del Arquitecto.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -260,25 +260,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     newStatsDerivadas.dañoCuchillaVientoPorTurno = Math.floor((10 + totalAttributes.inteligencia * 0.2 + bonoCuchillaViento) * bonoMagicoPct);
     
-    // --- Lógica de Regeneración (HoT) - Refundada ---
-    let bonoRegeneracionPorMaestria = 0;
-    let escalaRegeneracion = 0;
-    const luzRestauradora = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-restoring-light');
-    if (luzRestauradora) {
-        const skillDef = activeSkillsMap['skill-novice-restoring-light'];
-        if (skillDef) {
-            const masterIndex = luzRestauradora.nivelMaestria > 0 ? luzRestauradora.nivelMaestria - 1 : 0;
-            // Usa el `valor` de la maestría, que es la curación inicial
-            bonoRegeneracionPorMaestria = (skillDef.maestria.efectosPorNivel.valor?.[masterIndex] as number || 0);
-
-            const regenEffect = skillDef.efectosSecundarios?.find(e => e.efectoId === 'regeneracion');
-            if (regenEffect && regenEffect.escalaCon) {
-                const attrValue = totalAttributes[regenEffect.escalaCon.atributo as keyof Personaje['atributos']] || 0;
-                escalaRegeneracion = attrValue * regenEffect.escalaCon.modificador;
-            }
-        }
-    }
-    newStatsDerivadas.curacionRegeneracionPorTurno = Math.floor((bonoRegeneracionPorMaestria + escalaRegeneracion) * bonoCuracionPct);
+    newStatsDerivadas.curacionRegeneracionPorTurno = 0; // Purgado por orden del Arquitecto
     
     newStatsDerivadas.dañoVenenoPorTurno = Math.floor((8 + totalAttributes.inteligencia * 0.15) * bonoMagicoPct);
     newStatsDerivadas.dañoSangradoPorTurno = Math.floor((12 + totalAttributes.fuerza * 0.25) * bonoFisicoPct);
