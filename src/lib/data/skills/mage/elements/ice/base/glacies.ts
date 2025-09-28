@@ -1,7 +1,7 @@
 /**
  * @fileoverview Grimorio de Glacies() (Base).
  * Contiene la definición del hechizo fundamental de hielo.
- * Ahora con debuff porcentual escalable.
+ * Ahora invoca el efecto desde la Biblioteca Universal.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -15,7 +15,7 @@ export const GLACIES: Habilidad = {
     clase: 'Mago',
     nivelRequerido: 1,
     escalaCon: [{ atributo: 'inteligencia', modificador: 0.9 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'congelacionProfunda', probabilidad: 0.8, duracion: 2, valorFijo: '-15%' }],
+    efectosSecundarios: [{ efectoId: 'congelacionProfunda', probabilidad: 0.8, duracion: 2, valorFijo: '-15%' }],
     evoluciones: {
         nivelMaestriaRequerido: 5,
         siguienteHabilidadId: 'skill-mage-ice-2',

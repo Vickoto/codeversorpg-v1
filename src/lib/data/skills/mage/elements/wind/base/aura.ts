@@ -1,6 +1,7 @@
 /**
  * @fileoverview Grimorio de Aura() (Base).
  * Contiene la definición del hechizo fundamental de viento.
+ * Ahora invoca el efecto desde la Biblioteca Universal.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -14,7 +15,7 @@ export const AURA: Habilidad = {
     clase: 'Mago',
     nivelRequerido: 7,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.1 }],
-    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'cuchillaViento', probabilidad: 0.7, duracion: 3 }],
+    efectosSecundarios: [{ efectoId: 'cuchillaViento', probabilidad: 0.7, duracion: 3 }],
     evoluciones: {
         nivelMaestriaRequerido: 5,
         siguienteHabilidadId: 'skill-mage-wind-2',

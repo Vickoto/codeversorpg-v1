@@ -1,6 +1,7 @@
 /**
  * @fileoverview Grimorio de Tonitrus() (Base).
  * Contiene la definición del hechizo fundamental de rayo.
+ * Ahora invoca el efecto desde la Biblioteca Universal.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -14,7 +15,7 @@ export const TONITRUS: Habilidad = {
     clase: 'Mago',
     nivelRequerido: 5,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.0 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.15, duracion: 1 }],
+    efectosSecundarios: [{ efectoId: 'aturdimiento', probabilidad: 0.15, duracion: 1 }],
     evoluciones: {
         nivelMaestriaRequerido: 5,
         siguienteHabilidadId: 'skill-mage-lightning-2',
