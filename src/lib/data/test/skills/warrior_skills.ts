@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v2.0).
- * Se añaden las nuevas pasivas para pruebas.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v3.0 - La Maestría Ascendente).
+ * Refleja el nuevo y completo arsenal del Guerrero, incluyendo evoluciones.
  */
 
 import type { Habilidad } from '@/lib/types';
