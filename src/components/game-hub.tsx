@@ -15,13 +15,13 @@ export function GameHub({ onOpenGuide }: { onOpenGuide: () => void }) {
             description: 'Accede al Maniquí del Héroe para probar las 5 clases base y sus builds.'
         },
         {
-            href: '/training/skill-academy',
+            href: '/training/class-builder',
             icon: <Star className="size-16 text-primary mb-4" />,
             title: 'Academia de Habilidades (Sim)',
             description: 'Explora y mejora el árbol de habilidades completo de cada clase.'
         },
         {
-            href: '/training/functionality-test',
+            href: '/training/class-builder',
             icon: <TestTube2 className="size-16 text-primary mb-4" />,
             title: 'Prueba de Funcionalidad',
             description: 'Un universo aislado para reconstruir y validar las mecánicas de combate.'
