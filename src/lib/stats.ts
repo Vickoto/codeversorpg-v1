@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v171.0: Se implementa la "Ley de la Llama Vital". La Regeneración ahora escala con la maestría de la habilidad que la aplica.
+ * v172.0: Se implementa la "Ley de la Curación Fundamental". La Regeneración ahora tiene un poder base fijo al que se suman los bonos de maestría y atributos.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -85,7 +85,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
     
-    // *** LA LEY DEL PODER ACUMULADO ***
     const activeSkillsMap = skillsMap || ALL_SKILLS_MAP;
     if (newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
         newPersonaje.habilidadesPasivasEquipadas.forEach((passive: HabilidadAprendida) => {
@@ -101,19 +100,16 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             const skillValueNum = typeof skillValueRaw === 'string' ? parseFloat(skillValueRaw.replace('%','')) : skillValueRaw as number;
             if (isNaN(skillValueNum)) return;
             
-            // --- APLICACIÓN DIRECTA DE BONOS ---
             if (skillDef.id === 'skill-mage-ice-barrier') {
                 newStatsDerivadas.escudo += skillValueNum;
             } else if (skillDef.id === 'skill-mage-glacial-fortress') {
                 newStatsDerivadas.bonoEscudoPorcentual += skillValueNum;
-            } else if (skillDef.id === 'skill-mage-ice-passive-1' || skillDef.id === 'skill-mage-arcane-ultimate-passive-1') { // AMBAS versiones de Conocimiento Arcano
+            } else if (skillDef.id === 'skill-mage-ice-passive-1' || skillDef.id === 'skill-mage-arcane-ultimate-passive-1') {
                  newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
-            } else if (skillDef.id === 'skill-mage-lightning-passive-1') { // Maestría Voltaica
+            } else if (skillDef.id === 'skill-mage-lightning-passive-1') {
                  newStatsDerivadas.probAturdimientoBono += skillValueNum;
-            } else if (skillDef.id === 'skill-mage-fire-passive-1') { // Esencia de Fuego
-                 // Este es un bono al daño base del DoT, no un porcentaje.
-            } else if (skillDef.id === 'skill-mage-wind-passive-1') { // Filo del Tifón
-                 // Este es un bono al daño base del DoT, no un porcentaje.
+            } else if (skillDef.id === 'skill-mage-fire-passive-1') {
+            } else if (skillDef.id === 'skill-mage-wind-passive-1') {
             } else if (skillDef.id === 'skill-priest-divine-will') {
                 newStatsDerivadas.bonoCuracionPorcentual += skillValueNum;
             } else if (skillDef.id === 'skill-mage-arcanist-mind') {
@@ -133,7 +129,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         });
     }
 
-    // *** LEY DEL POTENCIAL INFINITO (NOVATO) ***
     const level = newPersonaje.nivel > 1 ? newPersonaje.nivel - 1 : 0;
     if (newPersonaje.clase === 'Novato') {
         const noviceBonus = 5 * level;
@@ -265,24 +260,25 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     newStatsDerivadas.dañoCuchillaVientoPorTurno = Math.floor((10 + totalAttributes.inteligencia * 0.2 + bonoCuchillaViento) * bonoMagicoPct);
     
-    // --- LÓGICA REFUNDADA DE REGENERACIÓN ---
-    let bonoRegeneracion = 0;
+    let bonoBaseRegen = 0;
     let escalaRegeneracion = 0;
     if (activeSkillsMap) {
         const luzRestauradora = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-restoring-light');
         if (luzRestauradora) {
             const skillDef = activeSkillsMap['skill-novice-restoring-light'];
-            const regenEffect = skillDef?.efectosSecundarios?.find(e => e.efectoId === 'regeneracion');
-            if (regenEffect) {
-                bonoRegeneracion = regenEffect.dañoBase || 0; 
-                if (regenEffect.escalaCon) {
-                    const attrValue = totalAttributes[regenEffect.escalaCon.atributo as keyof Personaje['atributos']] || 0;
-                    escalaRegeneracion = attrValue * regenEffect.escalaCon.modificador;
+            if (skillDef) {
+                const regenEffect = skillDef.efectosSecundarios?.find(e => e.efectoId === 'regeneracion');
+                if (regenEffect) {
+                    bonoBaseRegen = regenEffect.dañoBase || 0; 
+                    if (regenEffect.escalaCon) {
+                        const attrValue = totalAttributes[regenEffect.escalaCon.atributo as keyof Personaje['atributos']] || 0;
+                        escalaRegeneracion = attrValue * regenEffect.escalaCon.modificador;
+                    }
                 }
             }
         }
     }
-    newStatsDerivadas.curacionRegeneracionPorTurno = Math.floor((bonoRegeneracion + escalaRegeneracion) * bonoCuracionPct);
+    newStatsDerivadas.curacionRegeneracionPorTurno = Math.floor((bonoBaseRegen + escalaRegeneracion) * bonoCuracionPct);
     
     newStatsDerivadas.dañoVenenoPorTurno = Math.floor((8 + totalAttributes.inteligencia * 0.15) * bonoMagicoPct);
     newStatsDerivadas.dañoSangradoPorTurno = Math.floor((12 + totalAttributes.fuerza * 0.25) * bonoFisicoPct);
