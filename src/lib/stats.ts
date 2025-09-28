@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v234.0: El motor ahora aplica correctamente el bono porcentual de Vigor Inagotable.
+ * v235.0: El motor ahora reconoce y suma los bonos de atributos de las pasivas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -113,6 +113,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
                 bonuses.vitalidad += Number(effectValue) || 0;
             } else if (skillDef.id === 'skill-warrior-tireless-vigor') {
                 newStatsDerivadas.aumentoEnergiaPorcentual += parseFloat(String(effectValue)) || 0;
+            } else if (skillDef.id === 'skill-warrior-controlled-fury') {
+                bonuses.fuerza += Number(effectValue) || 0;
             }
         });
     }
