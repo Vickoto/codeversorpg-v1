@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v224.0 - Purga Total).
- * Se ha eliminado la Daga Gélida y toda su lógica asociada por orden del Arquitecto
- * para preparar una reconstrucción desde cero.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v225.0 - El Molde Vacío).
+ * Se reintroduce la Daga Gélida con una estructura mínima para pruebas de diseño.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -91,6 +90,20 @@ export const EGIDA_TEMPORAL: Habilidad = {
     maestria: { costeMejora: [], efectosPorNivel: { valor: [50, 70, 95, 125, 160] } } // Valor del escudo
 };
 
+// 6. Daga Gélida (Pícaro/Mago - Daño Mágico/Control) - VERSIÓN DE DIAGNÓSTICO
+export const DAGA_GELIDA: Habilidad = {
+    id: 'skill-novice-ice-dagger',
+    nombre: 'Daga Gélida',
+    descripcion: 'Un corte infundido con escarcha. Su poder exacto está siendo determinado en la Forja.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Enemigo',
+    clase: 'Novato',
+    nivelRequerido: 5,
+    costeEnergia: 0,
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [1] } }
+};
+
+
 // 7. Danza de Acero (Guerrero/Pícaro - Habilidad Especial)
 export const DANZA_DE_ACERO: Habilidad = {
     id: 'skill-novice-steel-dance',
@@ -152,7 +165,7 @@ export const ESFERA_DE_VITALIDAD: Habilidad = {
 export const ALL_NOVICE_SKILLS: Habilidad[] = [
     CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO,
     CORTE_RAPIDO, LUZ_RESTAURADORA,
-    EGIDA_TEMPORAL,
+    EGIDA_TEMPORAL, DAGA_GELIDA,
     DAGA_ENVENENADA, MANOS_RAPIDAS,
     DANZA_DE_ACERO, ESFERA_DE_VITALIDAD
 ];
@@ -160,7 +173,7 @@ export const ALL_NOVICE_SKILLS: Habilidad[] = [
 export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO],
     3: [CORTE_RAPIDO, LUZ_RESTAURADORA],
-    5: [EGIDA_TEMPORAL],
+    5: [EGIDA_TEMPORAL, DAGA_GELIDA],
     7: [DAGA_ENVENENADA, MANOS_RAPIDAS],
     10: [DANZA_DE_ACERO, ESFERA_DE_VITALIDAD],
 };
