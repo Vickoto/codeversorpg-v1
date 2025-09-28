@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v217.0 - La Daga de Diagnóstico).
- * Se refunde la tarjeta de habilidad para mostrar el poder de un debuff
- * como una estadística principal, sin mostrar el "Poder Actual" de daño.
+ * @fileOverview El Crisol de Pruebas (v218.0 - La Purga de la Daga Rota).
+ * Se ha purgado toda la lógica de diagnóstico de la tarjeta de habilidad para `Daga Gélida`.
  */
 'use client';
 
@@ -17,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -159,39 +158,24 @@ const SkillCardComponent = ({
     }, [skill, maestriaLevel]);
 
     const debuffDisplayValue = useMemo(() => {
-        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.statAfectada);
-        if (!debuffEffect || !debuffEffect.statAfectada) return null;
-    
-        const nameMapping: Record<string, string> = {
-            'ralentizarAtaque': 'Congelación Profunda',
-            'aturdimiento': 'Aturdimiento',
-        };
+        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.efectoId === 'aturdimiento');
+        if (!debuffEffect) return null;
 
-        const affectedStatKey = debuffEffect.statAfectada as keyof Personaje['statsDerivadas'];
-        const totalValue = personaje.statsDerivadas[affectedStatKey] as number || 0;
-    
+        const baseValueRaw = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0] ?? debuffEffect.valorFijo ?? '0%';
+        const baseValue = parseFloat(String(baseValueRaw).replace('%', ''));
+        const bonusValue = personaje.statsDerivadas.probAturdimientoBono || 0;
+        
+        const totalValue = baseValue + bonusValue;
+        
         return {
             id: debuffEffect.efectoId,
-            name: nameMapping[debuffEffect.efectoId] || 'Debuff Desconocido',
-            label: `Poder de ${nameMapping[debuffEffect.efectoId] || 'Debuff'}`,
-            value: totalValue,
+            label: 'Prob. Aturdimiento',
+            value: `${totalValue}%`,
             duration: debuffEffect.duracion,
         };
-    }, [skill, personaje.statsDerivadas]);
+    }, [skill, maestriaLevel, personaje.statsDerivadas.probAturdimientoBono]);
     
     const renderPowerDisplay = () => {
-        // Para Daga Gélida de diagnóstico, mostrar SOLO el debuff
-        if (skill.id === 'skill-novice-frost-dagger' && debuffDisplayValue) {
-            return (
-                <div className="flex flex-col space-y-1 rounded-md bg-cyan-900/50 p-2 col-span-2">
-                    <span className="font-bold text-cyan-300">{debuffDisplayValue.label}</span>
-                    <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
-                        {debuffDisplayValue.value}%
-                    </span>
-                </div>
-            );
-        }
-
         const powerDisplay = power !== null && (
             <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                 <span className="font-bold text-primary">Poder Actual</span>
@@ -258,17 +242,15 @@ const SkillCardComponent = ({
                 <p className="text-muted-foreground">{skill.descripcion}</p>
                  <div className="grid grid-cols-2 gap-2 text-xs">
                      {renderPowerDisplay()}
-                     {skill.id !== 'skill-novice-frost-dagger' && (
-                         <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                            <span className="font-bold text-primary">Coste / Cooldown</span>
-                             <span className="font-mono text-lg">
-                               {displayCost}
-                            </span>
-                        </div>
-                     )}
+                      <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                        <span className="font-bold text-primary">Coste / Cooldown</span>
+                         <span className="font-mono text-lg">
+                           {displayCost}
+                        </span>
+                    </div>
                 </div>
 
-                {(dotHocPowers && dotHocPowers.length > 0) || (debuffDisplayValue && skill.id !== 'skill-novice-frost-dagger') ? (
+                {(dotHocPowers && dotHocPowers.length > 0) || debuffDisplayValue ? (
                      <div className="space-y-2 pt-2">
                          <h4 className="font-bold text-primary text-xs">Efectos Potenciales</h4>
                          {dotHocPowers?.filter(e => e.type === 'DoT').map(dot => (
@@ -283,11 +265,11 @@ const SkillCardComponent = ({
                                 <span className="font-mono font-bold text-green-400">{hot.power} / turno</span>
                             </div>
                          ))}
-                         {debuffDisplayValue && skill.id !== 'skill-novice-frost-dagger' && (
+                         {debuffDisplayValue && (
                              <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
                                 <div className="flex justify-between items-center">
-                                    <span className="font-semibold">{debuffDisplayValue.name} (Debuff)</span>
-                                    <span className="font-mono font-bold text-cyan-300">{debuffDisplayValue.value}% Vel. Ataque</span>
+                                    <span className="font-semibold">{debuffDisplayValue.label}</span>
+                                    <span className="font-mono font-bold">{debuffDisplayValue.value}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-muted-foreground">
                                     <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> Duración</span>
@@ -544,7 +526,6 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         { key: 'bonoFuerzaBuff', label: 'Bono de Fuerza', tooltip: 'Aumento temporal a la Fuerza.', icon: <TrendingUp className="size-4 text-green-400" />, type: 'buffs' },
         // Debuffs
         { key: 'reduccionDefensaDebuff', label: 'Defensa Reducida', tooltip: 'Disminución temporal a la Defensa.', icon: <TrendingDown className="size-4 text-red-400" />, type: 'debuffs' },
-        { key: 'reduccionVelocidadAtaqueDebuff', label: 'Vel. Ataque Reducida', tooltip: 'Disminución porcentual a la Velocidad de Ataque del objetivo.', icon: <WindIcon className="size-4 text-cyan-400" />, type: 'debuffs' },
     ];
     
     const renderEffectList = (type: 'dots' | 'hots' | 'buffs' | 'debuffs') => {

@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v217.0: Se implementa la nueva Ley Universal de Debuffs, que lee `statAfectada`.
+ * v218.0: Se purga la lógica de `reduccionVelocidadAtaqueDebuff`.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -64,7 +64,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         probAturdimientoBono: 0,
         bonoFuerzaBuff: 0,
         reduccionDefensaDebuff: 0,
-        reduccionVelocidadAtaqueDebuff: 0,
      } as Personaje['statsDerivadas'];
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -94,20 +93,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             const skillDef = activeSkillsMap[passive.habilidadId];
             if (!skillDef) return;
 
-            if (skillDef.efectosSecundarios) {
-                skillDef.efectosSecundarios.forEach(efecto => {
-                    if (efecto.tipo === 'Debuff' && efecto.statAfectada) {
-                         const masterIndex = passive.nivelMaestria > 0 ? passive.nivelMaestria - 1 : 0;
-                         const valueRaw = skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[masterIndex] || efecto.valorFijo;
-                         if (typeof valueRaw === 'string') {
-                            const valueNum = parseFloat(valueRaw.replace('%', ''));
-                            if (!isNaN(valueNum)) {
-                                (newStatsDerivadas as any)[efecto.statAfectada as any] += valueNum;
-                            }
-                         }
-                    }
-                })
-            }
+            // La lógica para `statAfectada` se purga para una reconstrucción limpia.
         });
     }
 
