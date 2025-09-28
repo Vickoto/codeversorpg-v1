@@ -15,6 +15,10 @@ const relevantHots: (keyof Personaje['statsDerivadas'])[] = [
     'escudoDeLuzPorTurno',
 ];
 
+const relevantBuffs: (keyof Personaje['statsDerivadas'])[] = [];
+
+const relevantDebuffs: (keyof Personaje['statsDerivadas'])[] = [];
+
 const relevantResistances: (keyof Personaje['statsDerivadas'])[] = [
     'resistenciaMaldicion',
     'resistenciaSilencio',
@@ -24,5 +28,7 @@ const relevantResistances: (keyof Personaje['statsDerivadas'])[] = [
 export const PRIEST_RELEVANT_STATS = {
     dots: relevantDots,
     hots: relevantHots,
+    buffs: relevantBuffs,
+    debuffs: relevantDebuffs,
     resistances: relevantResistances,
 };

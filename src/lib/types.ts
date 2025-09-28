@@ -30,7 +30,7 @@ export type Habilidad = {
     }[];
     efectosSecundarios?: {
       tipo: 'Debuff' | 'Buff' | 'DoT' | 'HoT';
-      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionNovato' | 'maldicion' | 'ralentizar' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana';
+      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionNovato' | 'maldicion' | 'ralentizar' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa';
       probabilidad: number; // 0 a 1
       duracion: number; // en turnos
       dañoBase?: number;
@@ -260,6 +260,10 @@ export type Personaje = {
     restauracionManaPorTurno: number;
     restauracionEnergiaPorTurno: number;
     escudoDeLuzPorTurno: number;
+
+    // --- Buffs y Debuffs Potenciales ---
+    bonoFuerzaBuff?: number;
+    reduccionDefensaDebuff?: number;
   };
   equipo: {
     cabeza: EquipmentItem | null;

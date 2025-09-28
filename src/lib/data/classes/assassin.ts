@@ -15,6 +15,10 @@ const relevantHots: (keyof Personaje['statsDerivadas'])[] = [
     'restauracionEnergiaPorTurno',
 ];
 
+const relevantBuffs: (keyof Personaje['statsDerivadas'])[] = [];
+
+const relevantDebuffs: (keyof Personaje['statsDerivadas'])[] = [];
+
 const relevantResistances: (keyof Personaje['statsDerivadas'])[] = [
     'resistenciaVeneno',
     'resistenciaSangrado',
@@ -25,5 +29,7 @@ const relevantResistances: (keyof Personaje['statsDerivadas'])[] = [
 export const ASSASSIN_RELEVANT_STATS = {
     dots: relevantDots,
     hots: relevantHots,
+    buffs: relevantBuffs,
+    debuffs: relevantDebuffs,
     resistances: relevantResistances,
 };

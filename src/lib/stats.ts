@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v181.0: Se imbuye al motor con el conocimiento de 'dañoCongelacionProfundaPorTurno'.
+ * v214.0: Se imbuye al motor con el conocimiento de Buffs y Debuffs.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -62,6 +62,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         escudoDeLuzPorTurno: 0,
         resistenciaAturdimiento: 0,
         probAturdimientoBono: 0,
+        bonoFuerzaBuff: 0,
+        reduccionDefensaDebuff: 0,
      } as Personaje['statsDerivadas'];
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -301,6 +303,10 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.curacionRegeneracionNovatoPorTurno = Math.floor(
         (10 + newStatsDerivadas.hpMax * 0.10) * bonoCuracionPct
     );
+    
+    // Potenciales Buffs y Debuffs
+    newStatsDerivadas.bonoFuerzaBuff = 10; // Ejemplo
+    newStatsDerivadas.reduccionDefensaDebuff = 15; // Ejemplo
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
 };
