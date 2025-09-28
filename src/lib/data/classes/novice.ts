@@ -1,7 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Novato.
  * Define qué estadísticas son pertinentes para la clase Novato.
- * Se añade la ralentización a su lista de debuffs relevantes.
+ * Ahora incluye la regeneración vital.
  */
 
 import type { Personaje } from '@/lib/types';
@@ -13,7 +13,7 @@ const relevantDots: (keyof Personaje['statsDerivadas'])[] = [
 ];
 
 const relevantHots: (keyof Personaje['statsDerivadas'])[] = [
-    'curacionRegeneracionNovatoPorTurno',
+    'curacionRegeneracionVitalPorTurno',
 ];
 
 const relevantBuffs: (keyof Personaje['statsDerivadas'])[] = [

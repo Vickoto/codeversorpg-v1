@@ -1,7 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Guerrero.
  * Define qué estadísticas son pertinentes para la clase Guerrero.
- * AHORA INCLUYE el nuevo bono de aturdimiento.
+ * AHORA INCLUYE la curación por tiempo.
  */
 
 import type { Personaje } from '@/lib/types';
@@ -12,6 +12,7 @@ const relevantDots: (keyof Personaje['statsDerivadas'])[] = [
 
 const relevantHots: (keyof Personaje['statsDerivadas'])[] = [
     'restauracionEnergiaPorTurno',
+    'curacionRegeneracionVitalPorTurno',
 ];
 
 const relevantBuffs: (keyof Personaje['statsDerivadas'])[] = [

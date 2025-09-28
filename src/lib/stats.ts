@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v245.0: El motor ahora usa el Conducto Universal para los bonos de daño de quemadura,
- * daño mágico porcentual y aumento de maná porcentual.
+ * v246.0: El motor ahora usa el nombre de estadística universal `curacionRegeneracionVitalPorTurno`.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -57,7 +56,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         drenadoTormentoPsiquicoPorTurno: 0,
         dañoCuchillaVientoPorTurno: 0,
         dañoFamiliarArcanoPorTurno: 0,
-        curacionRegeneracionNovatoPorTurno: 0,
+        curacionRegeneracionVitalPorTurno: 0,
         restauracionManaPorTurno: 0,
         restauracionEnergiaPorTurno: 0,
         escudoDeLuzPorTurno: 0,
@@ -97,7 +96,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             const skillDef = activeSkillsMap[passive.habilidadId];
             if (!skillDef || !skillDef.bono || !skillDef.bono.valorPorNivel) return;
             
-            const masterIndex = passive.nivelMaestria -1;
+            const masterIndex = passive.nivelMaestria - 1;
             const effectValue = skillDef.bono.valorPorNivel[masterIndex];
             const bonoTipo = skillDef.bono.tipo;
 
@@ -270,7 +269,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAttributes.suerte * 0.5);
     newStatsDerivadas.resistenciaAturdimiento = Math.floor(totalAttributes.constitucion * 0.4) + Math.floor(totalAttributes.suerte * 0.1);
     
-    newStatsDerivadas.curacionRegeneracionNovatoPorTurno = Math.floor(
+    newStatsDerivadas.curacionRegeneracionVitalPorTurno = Math.floor(
         (10 + newStatsDerivadas.hpMax * 0.10) * bonoCuracionPct
     );
     

@@ -61,14 +61,14 @@ export const CORTE_RAPIDO: Habilidad = {
 export const LUZ_RESTAURADORA: Habilidad = {
     id: 'skill-novice-restoring-light',
     nombre: 'Luz Restauradora',
-    descripcion: 'Envuelve a un aliado en luz, restaurando HP y aplicando Regeneración del Novato.',
+    descripcion: 'Envuelve a un aliado en luz, restaurando HP y aplicando Regeneración Vital.',
     tipo: 'Curación',
     objetivo: 'Aliado',
     clase: 'Novato',
     nivelRequerido: 3,
     costeMana: 0,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
-    efectosSecundarios: [{ efectoId: 'regeneracionNovato', probabilidad: 1.0, duracion: 3 }],
+    efectosSecundarios: [{ efectoId: 'regeneracionVital', probabilidad: 1.0, duracion: 3 }],
     maestria: {
         costeMejora: [],
         efectosPorNivel: { valor: [40, 55, 75, 100, 130] },

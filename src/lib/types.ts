@@ -12,7 +12,7 @@ export type Player = {
 };
 
 export type EfectoDeEstado = {
-    id: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionNovato' | 'maldicion' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'reduccionVelocidadAtaque';
+    id: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionVital' | 'maldicion' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'reduccionVelocidadAtaque';
     nombre: string;
     descripcion: string;
     tipo: 'DoT' | 'HoT' | 'Buff' | 'Debuff';
@@ -273,7 +273,7 @@ export type Personaje = {
     drenadoTormentoPsiquicoPorTurno: number;
     dañoCuchillaVientoPorTurno: number;
     dañoFamiliarArcanoPorTurno: number; // NUEVO
-    curacionRegeneracionNovatoPorTurno: number;
+    curacionRegeneracionVitalPorTurno: number;
     restauracionManaPorTurno: number;
     restauracionEnergiaPorTurno: number;
     escudoDeLuzPorTurno: number;

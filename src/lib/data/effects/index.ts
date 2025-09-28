@@ -11,7 +11,7 @@ import { EFECTO_BONO_FUERZA } from './buffs/strength_buff';
 import { EFECTO_ATURDIMIENTO } from './debuffs/stun';
 import { EFECTO_CONGELACION_PROFUNDA } from './debuffs/deep_freeze';
 
-import { EFECTO_REGENERACION_NOVATO } from './hots/novice_regeneration';
+import { EFECTO_REGENERACION_VITAL } from './hots/vital_regeneration';
 
 export {
     EFECTO_QUEMADURA,
@@ -19,5 +19,5 @@ export {
     EFECTO_BONO_FUERZA,
     EFECTO_ATURDIMIENTO,
     EFECTO_CONGELACION_PROFUNDA,
-    EFECTO_REGENERACION_NOVATO,
+    EFECTO_REGENERACION_VITAL,
 };
