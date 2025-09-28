@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v216.0 - La Verdad del Debuff).
- * La tarjeta de habilidad ahora muestra el poder real y calculado de cualquier debuff.
+ * @fileOverview El Crisol de Pruebas (v217.0 - La Daga de Diagnóstico).
+ * Se refunde la tarjeta de habilidad para mostrar el poder de un debuff
+ * como una estadística principal, sin mostrar el "Poder Actual" de daño.
  */
 'use client';
 
@@ -362,7 +363,7 @@ const SkillCardComponent = ({
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
                 ) : (
                     <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
-                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${coste} PJ)` : ''}`}
                     </Button>
                 )}
             </CardFooter>
@@ -543,7 +544,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         { key: 'bonoFuerzaBuff', label: 'Bono de Fuerza', tooltip: 'Aumento temporal a la Fuerza.', icon: <TrendingUp className="size-4 text-green-400" />, type: 'buffs' },
         // Debuffs
         { key: 'reduccionDefensaDebuff', label: 'Defensa Reducida', tooltip: 'Disminución temporal a la Defensa.', icon: <TrendingDown className="size-4 text-red-400" />, type: 'debuffs' },
-        { key: 'reduccionVelocidadAtaqueDebuff', label: 'Velocidad de Ataque Reducida', tooltip: 'Disminución porcentual a la Velocidad de Ataque del objetivo.', icon: <WindIcon className="size-4 text-cyan-400" />, type: 'debuffs' },
+        { key: 'reduccionVelocidadAtaqueDebuff', label: 'Vel. Ataque Reducida', tooltip: 'Disminución porcentual a la Velocidad de Ataque del objetivo.', icon: <WindIcon className="size-4 text-cyan-400" />, type: 'debuffs' },
     ];
     
     const renderEffectList = (type: 'dots' | 'hots' | 'buffs' | 'debuffs') => {
@@ -568,7 +569,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
                         </Tooltip>
                         <span className="font-mono font-bold">
                             {personaje.statsDerivadas[item.key as keyof Personaje['statsDerivadas']] || 0}
-                             {typeof personaje.statsDerivadas[item.key as keyof Personaje['statsDerivadas']] === 'number' && (item.key.includes('Debuff') || item.key.includes('Buff')) ? '%' : ''}
+                             {typeof personaje.statsDerivadas[item.key as keyof Personaje['statsDerivadas']] === 'number' && (item.key.includes('Debuff') || item.key.includes('Buff') || item.key.includes('reduccion')) ? '%' : ''}
                         </span>
                     </div>
                 ))}

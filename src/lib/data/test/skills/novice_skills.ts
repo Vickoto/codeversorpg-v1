@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato (Refundado v23.0).
- * Se re-introduce Daga Gélida para pruebas de diagnóstico.
+ * @fileOverview Grimorio de Prueba del Novato (Refundado v216.0).
+ * Se re-introduce Daga Gélida con su nueva mecánica de diagnóstico.
  */
 
 import type { Habilidad } from '@/lib/types';

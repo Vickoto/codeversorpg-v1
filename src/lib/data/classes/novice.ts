@@ -1,7 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Novato.
  * Define qué estadísticas son pertinentes para la clase Novato.
- * AHORA INCLUYE la nueva Regeneración del Novato y los Debuffs.
+ * AHORA INCLUYE la nueva estadística de Debuff para la ralentización.
  */
 
 import type { Personaje } from '@/lib/types';

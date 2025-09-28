@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v23.0).
- * Se purga Daga Gélida para una reconstrucción limpia y de diagnóstico.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v216.0).
+ * Se re-introduce Daga Gélida con su nueva mecánica de diagnóstico.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -90,6 +90,34 @@ export const EGIDA_TEMPORAL: Habilidad = {
     maestria: { costeMejora: [], efectosPorNivel: { valor: [50, 70, 95, 125, 160] } } // Valor del escudo
 };
 
+// 6. Daga Gélida (Diagnóstico)
+export const DAGA_GELIDA: Habilidad = {
+    id: 'skill-novice-frost-dagger',
+    nombre: 'Daga Gélida (Diagnóstico)',
+    descripcion: 'Un corte gélido que inflige un daño mágico menor y ralentiza la velocidad de ataque del enemigo.',
+    tipo: 'Daño Mágico',
+    objetivo: 'Enemigo',
+    clase: 'Novato',
+    nivelRequerido: 5,
+    costeMana: 0,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 0.5 }],
+    efectosSecundarios: [{ 
+        tipo: 'Debuff', 
+        efectoId: 'ralentizarAtaque',
+        probabilidad: 1.0, 
+        duracion: 2, 
+        valorFijo: '-10%',
+        statAfectada: 'reduccionVelocidadAtaqueDebuff'
+    }],
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [10, 12, 14, 16, 20],
+            valorEfectoSecundario: ['-10%', '-12%', '-15%', '-18%', '-22%']
+        } 
+    }
+};
+
 // 7. Danza de Acero (Guerrero/Pícaro - Habilidad Especial)
 export const DANZA_DE_ACERO: Habilidad = {
     id: 'skill-novice-steel-dance',
@@ -145,34 +173,6 @@ export const ESFERA_DE_VITALIDAD: Habilidad = {
     costeMana: 0,
     escalaCon: [{ atributo: 'hpMax', modificador: 0.15 }], // 15% del HP Max como daño
     maestria: { costeMejora: [], efectosPorNivel: { valor: ['15%','17%','20%','23%','27%'] } } // Mejora el modificador de HP
-};
-
-// --- HABILIDAD DE DIAGNÓSTICO ---
-export const DAGA_GELIDA: Habilidad = {
-    id: 'skill-novice-frost-dagger',
-    nombre: 'Daga Gélida (Diagnóstico)',
-    descripcion: 'Un corte gélido que inflige un daño mágico menor y ralentiza al enemigo.',
-    tipo: 'Daño Mágico',
-    objetivo: 'Enemigo',
-    clase: 'Novato',
-    nivelRequerido: 5,
-    costeMana: 0,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 0.5 }],
-    efectosSecundarios: [{ 
-        tipo: 'Debuff', 
-        efectoId: 'ralentizarAtaque',
-        probabilidad: 1.0, 
-        duracion: 2, 
-        valorFijo: '-10%',
-        statAfectada: 'reduccionVelocidadAtaqueDebuff'
-    }],
-    maestria: { 
-        costeMejora: [], 
-        efectosPorNivel: { 
-            valor: [10, 12, 14, 16, 20],
-            valorEfectoSecundario: ['-10%', '-12%', '-15%', '-18%', '-22%']
-        } 
-    }
 };
 
 
