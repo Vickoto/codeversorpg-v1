@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v235.0: El motor ahora reconoce y suma los bonos de atributos de las pasivas.
+ * v236.0: Se imbuye al motor con el conocimiento de la pasiva "Veterano de Batalla".
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -106,7 +106,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
                  newStatsDerivadas.probAturdimientoBono += parseFloat(String(effectValue));
             } else if (skillDef.id === 'skill-mage-ice-barrier') {
                 newStatsDerivadas.escudo += Number(effectValue) || 0;
-            } else if (skillDef.id === 'skill-warrior-steel-will') {
+            } else if (skillDef.id === 'skill-warrior-steel-will' || skillDef.id === 'skill-warrior-passive-will-of-steel') { // Añadido para compatibilidad
                 newStatsDerivadas.bonoEscudoPorcentual += parseFloat(String(effectValue));
             } else if (skillDef.id === 'skill-warrior-lionheart') {
                 bonuses.fuerza += Number(effectValue) || 0;
@@ -115,6 +115,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
                 newStatsDerivadas.aumentoEnergiaPorcentual += parseFloat(String(effectValue)) || 0;
             } else if (skillDef.id === 'skill-warrior-controlled-fury') {
                 bonuses.fuerza += Number(effectValue) || 0;
+            } else if (skillDef.id === 'skill-warrior-battle-veteran') {
+                bonuses.constitucion += Number(effectValue) || 0;
             }
         });
     }
