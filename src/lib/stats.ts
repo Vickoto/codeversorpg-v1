@@ -260,9 +260,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     newStatsDerivadas.dañoCuchillaVientoPorTurno = Math.floor((10 + totalAttributes.inteligencia * 0.2 + bonoCuchillaViento) * bonoMagicoPct);
     
-    newStatsDerivadas.curacionRegeneracionPorTurno = 0; // Purgado
-
-    
     newStatsDerivadas.dañoVenenoPorTurno = Math.floor((8 + totalAttributes.inteligencia * 0.15) * bonoMagicoPct);
     newStatsDerivadas.dañoSangradoPorTurno = Math.floor((12 + totalAttributes.fuerza * 0.25) * bonoFisicoPct);
     newStatsDerivadas.dañoCorrupcionArcanaPorTurno = Math.floor((15 + totalAttributes.inteligencia * 0.3) * bonoMagicoPct);
