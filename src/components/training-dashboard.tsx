@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v225.0 - El Molde Vacío).
- * Se implementa la maquetación de diagnóstico para la Daga Gélida, mostrando
- * tres espacios vacíos como solicitó el Arquitecto.
+ * @fileOverview El Crisol de Pruebas (v226.0 - La Ley del Molde Vacío).
+ * Se implementa una ley de renderizado específica y prioritaria para la
+ * `Daga Gélida` que muestra tres contenedores de diagnóstico vacíos,
+ * cumpliendo la directiva del Arquitecto.
  */
 'use client';
 
@@ -84,8 +85,32 @@ const SkillCardComponent = ({
     onMasteryDowngrade: (skillId: string) => void;
     totalAttributes: any;
 }) => {
+    // --- LEY DEL MOLDE VACÍO ---
+    if (skill.id === 'skill-novice-ice-dagger') {
+        return (
+            <Card className="bg-background/40 flex flex-col h-full border-dashed">
+                 <CardHeader className="pb-2">
+                     <CardTitle className="text-lg">{skill.nombre}</CardTitle>
+                     <CardDescription className="text-xs">{skill.tipo}</CardDescription>
+                </CardHeader>
+                <CardContent className="text-sm flex-grow space-y-3">
+                    <p className="text-muted-foreground">{skill.descripcion}</p>
+                     <div className="grid grid-cols-2 gap-2 text-xs">
+                        <div className="h-20 rounded-md bg-secondary/30 p-2 border border-dashed border-white/20"></div>
+                        <div className="h-20 rounded-md bg-secondary/30 p-2 border border-dashed border-white/20"></div>
+                    </div>
+                     <div className="h-12 rounded-md bg-secondary/30 p-2 border border-dashed border-white/20"></div>
+                </CardContent>
+                <CardFooter className="p-3">
+                    <Button className="w-full" disabled>En Diagnóstico</Button>
+                </CardFooter>
+            </Card>
+        );
+    }
+    // --- FIN DE LA LEY ---
+
     const learned = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
-    const maestriaLevel = learned ? learned.nivelMaestria : 0;
+    const maestriaLevel = learned ? learned.nivelMaestria : 1;
     const maxMasteryLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
     const isUltimate = skill.tipo === 'Ultimate';
     const isPassive = skill.tipo === 'Pasiva';
@@ -144,31 +169,6 @@ const SkillCardComponent = ({
     };
 
     const isLocked = !learned && skill.evolucionDe && !personaje.habilidadesAprendidas.some(h => h.habilidadId === skill.evolucionDe);
-    
-    // --- LEY DEL MOLDE VACÍO ---
-    if (skill.id === 'skill-novice-ice-dagger') {
-        return (
-            <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''} ${isLocked ? 'opacity-50' : ''}`}>
-                 <CardHeader className="pb-2">
-                     <CardTitle className="text-lg">{skill.nombre}</CardTitle>
-                     <CardDescription className="text-xs">{skill.tipo}</CardDescription>
-                </CardHeader>
-                <CardContent className="text-sm flex-grow space-y-3">
-                    <p className="text-muted-foreground">{skill.descripcion}</p>
-                     <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="h-20 rounded-md bg-secondary/30 p-2 border border-dashed border-white/20"></div>
-                        <div className="h-20 rounded-md bg-secondary/30 p-2 border border-dashed border-white/20"></div>
-                    </div>
-                     <div className="h-12 rounded-md bg-secondary/30 p-2 border border-dashed border-white/20"></div>
-                </CardContent>
-                <CardFooter className="p-3">
-                    <Button className="w-full" disabled>En Diagnóstico</Button>
-                </CardFooter>
-            </Card>
-        );
-    }
-    // --- FIN DE LA LEY ---
-
 
     return (
         <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''} ${isLocked ? 'opacity-50' : ''}`}>

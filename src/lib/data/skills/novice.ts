@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v225.0 - El Molde Vacío).
- * Se reintroduce la Daga Gélida con una estructura mínima para pruebas de diseño.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v226.0 - La Purga).
+ * Se purga la Daga Gélida para una reconstrucción limpia.
  */
 
 import type { Habilidad } from '@/lib/types';

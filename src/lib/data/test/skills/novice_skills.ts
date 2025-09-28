@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato (Refundado v226.0 - La Inclusión).
- * Se re-añade la Daga Gélida a las elecciones de nivel 5 para que pueda ser renderizada.
+ * @fileOverview Grimorio de Prueba del Novato (Refundado v227.0 - Molde Vacío).
+ * Se implementa la nueva Daga Gélida en el nivel 5 para pruebas.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -10,7 +10,7 @@ import {
     CORTE_RAPIDO, 
     LUZ_RESTAURADORA,
     EGIDA_TEMPORAL,
-    DAGA_GELIDA, // Añadida de nuevo
+    DAGA_GELIDA,
     DAGA_ENVENENADA, 
     MANOS_RAPIDAS,
     DANZA_DE_ACERO, 
