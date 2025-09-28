@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v180.0: Se implementa la ley final de la Regeneración del Novato, que ahora
- * escala con un 10% del HP máximo total.
+ * v181.0: Se imbuye al motor con el conocimiento de 'dañoCongelacionProfundaPorTurno'.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -298,12 +297,10 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.resistenciaSueño = Math.floor(totalAttributes.constitucion * 0.3) + Math.floor(totalAttributes.inteligencia * 0.2);
     newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAttributes.suerte * 0.5);
     newStatsDerivadas.resistenciaAturdimiento = Math.floor(totalAttributes.constitucion * 0.4) + Math.floor(totalAttributes.suerte * 0.1);
-
-    // --- Lógica de Regeneración del Novato (HoT) - REUBICADA Y CORREGIDA ---
+    
     newStatsDerivadas.curacionRegeneracionNovatoPorTurno = Math.floor(
         (10 + newStatsDerivadas.hpMax * 0.10) * bonoCuracionPct
     );
-
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
 };

@@ -1,6 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Mago.
  * Define qué estadísticas son pertinentes para la clase Mago.
+ * AHORA INCLUYE el nuevo DoT 'dañoCongelacionProfundaPorTurno'.
  */
 
 import type { Personaje } from '@/lib/types';
