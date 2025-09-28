@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato (Refundado v5.0).
- * Se añade el efecto de Regeneración (HoT) a la habilidad Luz Restauradora.
+ * @fileOverview Grimorio de Prueba del Novato (Refundado v6.0).
+ * Se añade un poder base a la Regeneración para que la curación por tiempo sea tangible.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -68,12 +68,11 @@ export const LUZ_RESTAURADORA: Habilidad = {
     nivelRequerido: 3,
     costeMana: 0,
     escalaCon: [{ atributo: 'inteligencia', modificador: 0.5 }], // Curación inicial reducida
-    efectosSecundarios: [{ tipo: 'HoT', efectoId: 'regeneracion', probabilidad: 1.0, duracion: 3, escalaCon: { atributo: 'vitalidad', modificador: 0.3 }}],
+    efectosSecundarios: [{ tipo: 'HoT', efectoId: 'regeneracion', probabilidad: 1.0, duracion: 3, dañoBase: 10, escalaCon: { atributo: 'vitalidad', modificador: 0.3 }}],
     maestria: { 
         costeMejora: [], 
         efectosPorNivel: { 
             valor: [10, 15, 20, 25, 30], // Curación inicial
-            // Aquí podríamos escalar el HoT si quisiéramos, por ahora es fijo
         } 
     }
 };

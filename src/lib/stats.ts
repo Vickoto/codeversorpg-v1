@@ -1,8 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * AHORA el motor itera sobre las pasivas equipadas para calcular los bonos.
- * v165.0: El bono de nivel del Novato ahora se calcula y devuelve por separado.
- * v167.0: Se corrige un ReferenceError al mover el cálculo de totalAtributos antes de su uso.
+ * v168.0: Se modifica el cálculo de Regeneración para que tome en cuenta el daño base del efecto.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -289,7 +287,17 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
     
-    newStatsDerivadas.curacionRegeneracionPorTurno = Math.floor((15 + totalAttributes.vitalidad * 0.2) * bonoCuracionPct);
+    // --- Cálculo de Regeneración ---
+    const luzRestauradoraDef = activeSkillsMap['skill-novice-restoring-light'];
+    let regeneracionBase = 0;
+    if(luzRestauradoraDef?.efectosSecundarios) {
+        const regenEffect = luzRestauradoraDef.efectosSecundarios.find(e => e.efectoId === 'regeneracion');
+        if(regenEffect) {
+            regeneracionBase = regenEffect.dañoBase || 0;
+        }
+    }
+    newStatsDerivadas.curacionRegeneracionPorTurno = Math.floor((regeneracionBase + totalAttributes.vitalidad * 0.3) * bonoCuracionPct);
+    
     newStatsDerivadas.restauracionManaPorTurno = Math.floor(10 + totalAttributes.inteligencia * 0.1);
     newStatsDerivadas.restauracionEnergiaPorTurno = Math.floor(10 + totalAttributes.constitucion * 0.1);
     newStatsDerivadas.escudoDeLuzPorTurno = Math.floor(20 + totalAttributes.inteligencia * 0.5);
