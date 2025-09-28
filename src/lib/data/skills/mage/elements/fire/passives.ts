@@ -1,9 +1,11 @@
 /**
  * @fileoverview Grimorio de Talentos de Fuego (Pasivos).
  * Forjado bajo la Ley de la Sinergia Pasiva.
+ * Ahora referenciando el Conducto Universal.
  */
 
 import type { Habilidad } from '@/lib/types';
+import { BONO_DAÑO_QUEMADURA_PASIVA } from '@/lib/data/skills/shared/passives';
 
 export const ESENCIA_DE_FUEGO: Habilidad = {
     id: 'skill-mage-fire-passive-1',
@@ -13,9 +15,10 @@ export const ESENCIA_DE_FUEGO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Mago',
     nivelRequerido: 1,
+    bono: BONO_DAÑO_QUEMADURA_PASIVA,
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
-        efectosPorNivel: { valor: [5, 8, 11, 15, 20, 26] }, // Aumento al daño base del DoT
+        efectosPorNivel: { valor: BONO_DAÑO_QUEMADURA_PASIVA.valorPorNivel }, // Para visualización
     },
 };
 

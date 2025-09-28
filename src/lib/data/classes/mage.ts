@@ -20,7 +20,9 @@ const relevantHots: (keyof Personaje['statsDerivadas'])[] = [
     'escudoDeLuzPorTurno',
 ];
 
-const relevantBuffs: (keyof Personaje['statsDerivadas'])[] = [];
+const relevantBuffs: (keyof Personaje['statsDerivadas'])[] = [
+    'aumentoManaPorcentual'
+];
 
 const relevantDebuffs: (keyof Personaje['statsDerivadas'])[] = [
     'reduccionDefensaDebuff',

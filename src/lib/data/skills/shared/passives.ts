@@ -2,6 +2,7 @@
  * @fileOverview El Santuario de los Poderes Universales.
  * Este grimorio contiene los planos para todos los bonos pasivos compartidos.
  * Cada bono define su tipo y su curva de progresión.
+ * v2.0: Se añaden los bonos para el Mago.
  */
 import type { Habilidad } from "@/lib/types";
 
@@ -31,7 +32,27 @@ export const BONO_FUERZA_VITALIDAD_ULTIMATE: Habilidad['bono'] = {
     valorPorNivel: [5, 8, 11, 15, 20, 25]
 };
 
+// --- NUEVOS BONOS UNIVERSALES PARA EL MAGO ---
+export const BONO_DAÑO_QUEMADURA_PASIVA: Habilidad['bono'] = {
+    tipo: 'dañoQuemaduraPorTurno',
+    valorPorNivel: [5, 8, 11, 15, 20, 26]
+};
+
+export const BONO_DAÑO_MAGICO_PORCENTUAL_PASIVA: Habilidad['bono'] = {
+    tipo: 'bonoDañoMagicoPorcentual',
+    valorPorNivel: ['2%', '3%', '4%', '5%', '7%', '9%']
+};
+
+export const BONO_AUMENTO_MANA_PORCENTUAL_PASIVA: Habilidad['bono'] = {
+    tipo: 'aumentoManaPorcentual',
+    valorPorNivel: ['5%', '8%', '11%', '15%', '20%']
+};
+
+export const BONO_ESCUDO_PASIVO: Habilidad['bono'] = {
+    tipo: 'escudo',
+    valorPorNivel: [50, 75, 105, 140, 180, 225]
+};
+
+
 // Este array es solo para asegurar que el sistema conozca estos bonos, no son habilidades aprendibles
 export const ALL_SHARED_PASSIVES: any[] = [];
-
-    

@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v243.0: Se imbuye al motor con la capacidad de calcular la probabilidad total
- * de aturdimiento de Golpe de Escudo.
+ * v245.0: El motor ahora usa el Conducto Universal para los bonos de daño de quemadura,
+ * daño mágico porcentual y aumento de maná porcentual.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -178,7 +178,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.hpMax = Math.floor(baseHp * (1 + newStatsDerivadas.aumentoHpPorcentual / 100));
     
     let baseMana = 40 + (totalAttributes.inteligencia * 5) + levelBonusMana;
-    newStatsDerivadas.manaMax = Math.floor(baseMana + newStatsDerivadas.aumentoManaPorcentual);
+    newStatsDerivadas.manaMax = Math.floor(baseMana * (1 + newStatsDerivadas.aumentoManaPorcentual / 100));
 
     let baseEnergia = 90 + (totalAttributes.constitucion * 10) + levelBonusEnergia;
     newStatsDerivadas.energiaMax = Math.floor(baseEnergia * (1 + newStatsDerivadas.aumentoEnergiaPorcentual / 100));
@@ -217,18 +217,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     const bonoFisicoPct = 1 + (newStatsDerivadas.bonoDañoFisicoPorcentual / 100);
     const bonoCuracionPct = 1 + (newStatsDerivadas.bonoCuracionPorcentual / 100);
 
-    let bonoQuemadura = 0;
-    if (activeSkillsMap) {
-        const esenciaFuego = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-mage-fire-passive-1');
-        if (esenciaFuego) {
-            const skillDef = activeSkillsMap['skill-mage-fire-passive-1'];
-            if (skillDef) {
-                const masterIndex = esenciaFuego.nivelMaestria - 1;
-                bonoQuemadura = skillDef.maestria.efectosPorNivel.valor?.[masterIndex] as number || 0;
-            }
-        }
-    }
-    newStatsDerivadas.dañoQuemaduraPorTurno = Math.floor((10 + totalAttributes.inteligencia * 0.2 + bonoQuemadura) * bonoMagicoPct);
+    newStatsDerivadas.dañoQuemaduraPorTurno = Math.floor((10 + totalAttributes.inteligencia * 0.2 + (newStatsDerivadas.dañoQuemaduraPorTurno || 0)) * bonoMagicoPct);
     
     let bonoCuchillaViento = 0;
     if (activeSkillsMap) {

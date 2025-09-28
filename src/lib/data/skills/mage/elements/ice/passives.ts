@@ -1,9 +1,11 @@
 /**
  * @fileoverview Grimorio de Talentos de Hielo (Pasivos).
- * Forjado bajo la Ley de la Sinergia Pasiva. AHORA INCLUYE BARRERA DE HIELO.
+ * Forjado bajo la Ley de la Sinergia Pasiva y el Conducto Universal.
  */
 
 import type { Habilidad } from '@/lib/types';
+import { BONO_DAÑO_MAGICO_PORCENTUAL_PASIVA, BONO_ESCUDO_PASIVO } from '@/lib/data/skills/shared/passives';
+
 
 export const CONOCIMIENTO_ARCANO: Habilidad = {
     id: 'skill-mage-ice-passive-1',
@@ -13,9 +15,10 @@ export const CONOCIMIENTO_ARCANO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Mago',
     nivelRequerido: 3,
+    bono: BONO_DAÑO_MAGICO_PORCENTUAL_PASIVA,
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],
-        efectosPorNivel: { valor: ['2%', '3%', '4%', '5%', '7%', '9%'] },
+        efectosPorNivel: { valor: BONO_DAÑO_MAGICO_PORCENTUAL_PASIVA.valorPorNivel },
     },
 };
 
@@ -27,9 +30,10 @@ export const BARRERA_DE_HIELO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Mago',
     nivelRequerido: 7,
+    bono: BONO_ESCUDO_PASIVO,
     maestria: {
         costeMejora: [2, 3, 3, 4, 5],
-        efectosPorNivel: { valor: [50, 75, 105, 140, 180, 225] }, // Valor base del escudo
+        efectosPorNivel: { valor: BONO_ESCUDO_PASIVO.valorPorNivel },
     },
 };
 

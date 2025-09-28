@@ -1,9 +1,11 @@
 /**
  * @fileoverview Grimorio de Talentos de Rayo (Pasivos).
- * Forjado para la sinergia con la mecánica de Aturdimiento.
+ * Forjado para la sinergia con la mecánica de Aturdimiento y el Conducto Universal.
  */
 
 import type { Habilidad } from '@/lib/types';
+import { BONO_PROB_ATURDIMIENTO } from '@/lib/data/skills/shared/passives';
+
 
 export const MAESTRIA_VOLTAICA: Habilidad = {
     id: 'skill-mage-lightning-passive-1',
@@ -13,9 +15,10 @@ export const MAESTRIA_VOLTAICA: Habilidad = {
     objetivo: 'Propio',
     clase: 'Mago',
     nivelRequerido: 5,
+    bono: BONO_PROB_ATURDIMIENTO,
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],
-        efectosPorNivel: { valor: ['2%', '4%', '6%', '8%', '11%', '15%'] }, // Bono a la probabilidad de aturdimiento
+        efectosPorNivel: { valor: BONO_PROB_ATURDIMIENTO.valorPorNivel }, 
     },
 };
 
