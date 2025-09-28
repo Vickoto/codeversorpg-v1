@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v206.0 - El Espejo Manifiesto).
- * Se añade la definición de 'Regeneración del Novato' al grimorio interno del
- * 'Espejo del Alma' para que la nueva estadística sea visible.
+ * @fileOverview El Crisol de Pruebas (v207.0 - La Vitalidad Manifiesta).
+ * Se añade el HP Máximo como estadística visible en el Espejo del Alma.
  */
 'use client';
 
@@ -201,6 +200,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
     const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], resistances: [] };
 
     const statItems = [
+        { label: 'HP Máximo', value: personaje.statsDerivadas.hpMax, tooltip: 'Puntos de Vida totales. Escala con Vitalidad.', icon: <Heart className="size-4 text-red-400"/>},
         { label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
         { label: 'Ataque Mágico', value: `${personaje.statsDerivadas.ataqueMagicoMin}-${personaje.statsDerivadas.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
         { label: 'Defensa Física', value: personaje.statsDerivadas.defensaFisica, tooltip: 'Reduce el daño físico recibido. Escala con Constitución.', icon: attributeIcons.constitucion },
@@ -252,59 +252,35 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><BarChart3 />Espejo del Alma</CardTitle>
                 <CardDescription>El poder real de tu Maniquí, calculado con equipo y pasivas.</CardDescription>
-                <div className="space-y-3 pt-2">
+                <div className="space-y-2 pt-2">
                      <TooltipProvider>
                         <div className="grid gap-2">
-                             <div className="flex items-center gap-2">
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <div className='text-red-400'><HeartPulse className="size-6"/></div>
-                                    </TooltipTrigger>
-                                    <TooltipContent><p>HP: {Math.round(hpPercentage)}%</p></TooltipContent>
-                                </Tooltip>
-                                <div className="relative w-full">
-                                    <Progress value={hpPercentage} className="h-6 [&>div]:bg-red-600" />
-                                    {personaje.statsDerivadas.escudo > 0 && (
-                                        <Progress value={shieldPercentage} className="h-6 absolute inset-0 [&>div]:bg-slate-300 opacity-70" />
-                                    )}
-                                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                        {Math.ceil(personaje.statsDerivadas.hpActual)} / {personaje.statsDerivadas.hpMax}
-                                        {personaje.statsDerivadas.escudo > 0 && ` (+${personaje.statsDerivadas.escudo})`}
-                                    </span>
-                                </div>
+                             <div className="relative w-full">
+                                <Progress value={hpPercentage} className="h-6 [&>div]:bg-red-600" />
+                                {personaje.statsDerivadas.escudo > 0 && (
+                                    <Progress value={shieldPercentage} className="h-6 absolute inset-0 [&>div]:bg-slate-300 opacity-70" />
+                                )}
+                                <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
+                                    HP: {Math.ceil(personaje.statsDerivadas.hpActual)} / {personaje.statsDerivadas.hpMax}
+                                    {personaje.statsDerivadas.escudo > 0 && ` (+${personaje.statsDerivadas.escudo})`}
+                                </span>
                             </div>
                            
                             {isMagicClass && (
-                                <div className="flex items-center gap-2">
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <div className='text-blue-400'><SparklesIcon className="size-6"/></div>
-                                        </TooltipTrigger>
-                                        <TooltipContent><p>Maná: {Math.round(manaPercentage)}%</p></TooltipContent>
-                                    </Tooltip>
-                                    <div className="relative w-full">
-                                        <Progress value={manaPercentage} className="h-6 [&>div]:bg-blue-600" />
-                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                            {Math.ceil(personaje.statsDerivadas.manaActual)} / {personaje.statsDerivadas.manaMax}
-                                        </span>
-                                    </div>
+                                <div className="relative w-full">
+                                    <Progress value={manaPercentage} className="h-6 [&>div]:bg-blue-600" />
+                                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
+                                        Maná: {Math.ceil(personaje.statsDerivadas.manaActual)} / {personaje.statsDerivadas.manaMax}
+                                    </span>
                                 </div>
                             )}
 
                              {isPhysicalClass && (
-                                <div className="flex items-center gap-2">
-                                     <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <div className='text-yellow-400'><Hammer className="size-6"/></div>
-                                        </TooltipTrigger>
-                                        <TooltipContent><p>Energía: {Math.round(energyPercentage)}%</p></TooltipContent>
-                                    </Tooltip>
-                                    <div className="relative w-full">
-                                        <Progress value={energyPercentage} className="h-6 [&>div]:bg-yellow-500" />
-                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                            {Math.ceil(personaje.statsDerivadas.energiaActual)} / {personaje.statsDerivadas.energiaMax}
-                                        </span>
-                                    </div>
+                                <div className="relative w-full">
+                                    <Progress value={energyPercentage} className="h-6 [&>div]:bg-yellow-500" />
+                                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
+                                        Energía: {Math.ceil(personaje.statsDerivadas.energiaActual)} / {personaje.statsDerivadas.energiaMax}
+                                    </span>
                                 </div>
                             )}
                         </div>
