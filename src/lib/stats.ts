@@ -1,6 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v178.0: Se implementa la lógica para la nueva "Regeneración del Novato".
+ * v179.0: Se corrige el orden de cálculo para que la Regeneración del Novato
+ * utilice el valor final de hpMax, asegurando que el escalado sea correcto.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -234,25 +235,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     const bonoFisicoPct = 1 + (newStatsDerivadas.bonoDañoFisicoPorcentual / 100);
     const bonoCuracionPct = 1 + (newStatsDerivadas.bonoCuracionPorcentual / 100);
 
-    // --- Lógica de Regeneración del Novato (HoT) ---
-    let bonoRegeneracionNovato = 0;
-    let escalaRegeneracionNovato = 0;
-    const luzRestauradora = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-restoring-light');
-    if (luzRestauradora) {
-        const skillDef = activeSkillsMap['skill-novice-restoring-light'];
-        if (skillDef?.efectosSecundarios) {
-            const efecto = skillDef.efectosSecundarios.find(e => e.efectoId === 'regeneracionNovato');
-            if (efecto) {
-                bonoRegeneracionNovato = efecto.dañoBase || 0;
-                if (efecto.escalaCon?.atributo === 'hpMax') {
-                    escalaRegeneracionNovato = newStatsDerivadas.hpMax * (efecto.escalaCon.modificador || 0);
-                }
-            }
-        }
-    }
-    newStatsDerivadas.curacionRegeneracionNovatoPorTurno = Math.floor((bonoRegeneracionNovato + escalaRegeneracionNovato) * bonoCuracionPct);
-
-
     let bonoQuemadura = 0;
     if (activeSkillsMap) {
         const esenciaFuego = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-mage-fire-passive-1');
@@ -316,6 +298,26 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.resistenciaSueño = Math.floor(totalAttributes.constitucion * 0.3) + Math.floor(totalAttributes.inteligencia * 0.2);
     newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAttributes.suerte * 0.5);
     newStatsDerivadas.resistenciaAturdimiento = Math.floor(totalAttributes.constitucion * 0.4) + Math.floor(totalAttributes.suerte * 0.1);
+
+    // --- Lógica de Regeneración del Novato (HoT) - REUBICADA ---
+    let bonoRegeneracionNovato = 0;
+    let escalaRegeneracionNovato = 0;
+    const luzRestauradora = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-restoring-light');
+    if (luzRestauradora) {
+        const skillDef = activeSkillsMap['skill-novice-restoring-light'];
+        if (skillDef?.efectosSecundarios) {
+            const efecto = skillDef.efectosSecundarios.find(e => e.efectoId === 'regeneracionNovato');
+            if (efecto) {
+                bonoRegeneracionNovato = efecto.dañoBase || 0;
+                if (efecto.escalaCon?.atributo === 'hpMax') {
+                    // USA EL HP MÁXIMO FINAL YA CALCULADO
+                    escalaRegeneracionNovato = newStatsDerivadas.hpMax * (efecto.escalaCon.modificador || 0);
+                }
+            }
+        }
+    }
+    newStatsDerivadas.curacionRegeneracionNovatoPorTurno = Math.floor((bonoRegeneracionNovato + escalaRegeneracionNovato) * bonoCuracionPct);
+
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
 };
