@@ -1,6 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Novato.
  * Define qué estadísticas son pertinentes para la clase Novato.
+ * AHORA INCLUYE LA CURACIÓN POR TIEMPO.
  */
 
 import type { Personaje } from '@/lib/types';
