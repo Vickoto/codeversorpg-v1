@@ -14,5 +14,9 @@ Arquitecto, este pergamino registrará todas aquellas mecánicas y habilidades c
     -   **Objetivo de la Prueba:** Implementar y verificar que una sola habilidad puede ejecutar múltiples ataques en secuencia, cada uno con sus propios modificadores y mostrando un evento de daño individual.
     -   **Condición de Victoria:** Al usar `Corte Rápido`, el enemigo recibe dos golpes, con el segundo teniendo una probabilidad de crítico aumentada. Dos números de daño flotan desde el objetivo.
 
+3.  **Habilidad: `Golpe Doble`**
+    -   **Objetivo de la Prueba:** Confirmar que al usar la habilidad, el motor de combate (`calculateSkillDamage`) aplica correctamente el multiplicador de daño x2 después de todos los demás cálculos.
+    -   **Condición de Victoria:** El número de daño flotante que aparece sobre el objetivo es el doble del daño base que infligiría un ataque normal con el mismo poder y estadísticas. El cooldown de 4 turnos se activa correctamente.
+
 ---
 *(La bitácora espera nuevas mecánicas para poner a prueba.)*
