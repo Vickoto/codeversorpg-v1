@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v221.0 - El Reflejo Fiel).
- * La tarjeta de habilidad ahora lee directamente el poder final del debuff
- * desde las `statsDerivadas`, garantizando que siempre muestre la verdad.
+ * @fileOverview El Crisol de Pruebas (v222.0 - El Molde Roto).
+ * Se refactoriza la SkillCardComponent para mostrar un espacio dedicado
+ * al poder del debuff de ralentización, sacrificando la sección de coste
+ * para garantizar la visibilidad del efecto.
  */
 'use client';
 
@@ -166,7 +167,7 @@ const SkillCardComponent = ({
         
         return {
             id: debuffEffect.efectoId,
-            label: 'Ralentización de Ataque',
+            label: 'Efecto de Ralentización',
             value: `${finalValue}%`,
             duration: debuffEffect.duracion,
         };
@@ -229,15 +230,27 @@ const SkillCardComponent = ({
                 <p className="text-muted-foreground">{skill.descripcion}</p>
                  <div className="grid grid-cols-2 gap-2 text-xs">
                      {renderPowerDisplay()}
-                      <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                        <span className="font-bold text-primary">Coste / Cooldown</span>
-                         <span className="font-mono text-lg">
-                           {displayCost}
-                        </span>
-                    </div>
+                      {debuffDisplayValue ? (
+                        <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                            <span className="font-bold text-cyan-400">{debuffDisplayValue.label}</span>
+                             <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                                {debuffDisplayValue.value}
+                            </span>
+                             <span className="text-xs text-muted-foreground">
+                                durante {debuffDisplayValue.duration} turnos
+                            </span>
+                        </div>
+                     ) : (
+                         <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                            <span className="font-bold text-primary">Coste / Cooldown</span>
+                             <span className="font-mono text-lg">
+                               {displayCost}
+                            </span>
+                        </div>
+                     )}
                 </div>
 
-                 {(dotHocPowers && dotHocPowers.length > 0) || debuffDisplayValue ? (
+                 {(dotHocPowers && dotHocPowers.length > 0) && (
                      <div className="space-y-2 pt-2">
                          <h4 className="font-bold text-primary text-xs">Efectos Potenciales</h4>
                          {dotHocPowers?.filter(e => e.type === 'DoT').map(dot => (
@@ -252,20 +265,8 @@ const SkillCardComponent = ({
                                 <span className="font-mono font-bold text-green-400">{hot.power} / turno</span>
                             </div>
                          ))}
-                         {debuffDisplayValue && (
-                             <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
-                                <div className="flex justify-between items-center">
-                                    <span className="font-semibold">{debuffDisplayValue.label}</span>
-                                    <span className="font-mono font-bold text-cyan-300">{debuffDisplayValue.value}</span>
-                                </div>
-                                <div className="flex justify-between items-center text-muted-foreground">
-                                    <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> Duración</span>
-                                    <span className="font-mono font-bold">{debuffDisplayValue.duration} turnos</span>
-                                </div>
-                             </div>
-                         )}
                     </div>
-                ): null}
+                )}
                  <div>
                     <div className="flex items-center gap-2">
                          <span className="font-bold text-primary text-xs">Atributos y Efectos</span>
