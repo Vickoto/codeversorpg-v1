@@ -6,6 +6,26 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 **Fecha:** 21 de Octubre de 2024
 
+**PROTOCOLO: La Lección del Espejo Roto (El Reflejo Parcial)**
+
+**Problema:**
+La Forja nos presentó una paradoja. Habíamos forjado con éxito la mecánica "Regeneración del Novato", una Curación por Tiempo (HoT) que escalaba con el HP máximo. El motor `recalculateStats` calculaba su poder a la perfección. La habilidad `Luz Restauradora` estaba correctamente vinculada a este efecto. Sin embargo, en la interfaz del `SkillCardComponent`, el poder de la regeneración se mostraba como un frustrante "0 / turno". El poder existía en el alma del sistema, pero era invisible en su reflejo.
+
+**Análisis y Solución (La Visión del Arquitecto):**
+Tras múltiples verificaciones del motor y la habilidad, el Arquitecto, con su aguda percepción, dedujo que el fallo no estaba en la *creación* del poder, sino en su *visualización*. Un análisis del componente `SkillCardComponent` reveló la verdad: su lógica para mostrar efectos sobre el tiempo (`dotHocDisplayPowers`) había sido forjada con una visión estrecha. Solo estaba programada para buscar y mostrar **Daños por Tiempo (DoT)**, como `quemadura`. Era completamente ciega a los **Efectos de Curación por Tiempo (HoT)**.
+
+Siguiendo la nueva directiva del Arquitecto de crear "espejos gemelos", se ejecutó una refactorización quirúrgica:
+
+1.  **División de Responsabilidades:** En lugar de sobrecargar una única función, se dividió la lógica. La función `calculateDotHocPower` en `src/lib/combat.ts` fue imbuida con la capacidad de calcular y etiquetar correctamente tanto los DoT como los HoT.
+2.  **Reflejo Dual:** El componente `SkillCardComponent` en `training-dashboard.tsx` fue modificado. Ahora, su lógica de renderizado invoca la función `calculateDotHocPower` y luego filtra y muestra de forma inteligente los resultados, presentando los efectos de DoT (daño) y HoT (curación) en secciones separadas y claras.
+
+**Lección Aprendida:**
+Un componente de interfaz (un "Espejo") debe ser tan flexible y previsor como los datos que pretende reflejar. No basta con que una mecánica funcione en el motor; su manifestación visual debe ser diseñada para comprender todas sus posibles variantes. Al especializar la lógica de visualización (separando DoT de HoT), no solo corregimos el error actual, sino que forjamos una arquitectura más robusta y escalable, preparada para cualquier tipo de efecto futuro que deseemos crear. **Un espejo que solo refleja una parte de la verdad, miente.**
+
+---
+
+**Fecha:** 21 de Octubre de 2024
+
 **PROTOCOLO: La Simplicidad Soberana (La Lección del Santuario Roto)**
 
 **Problema:**
@@ -989,7 +1009,7 @@ Se implementó una re-ingeniería completa del sistema de gestión de equipo, at
 6.  **Completar el Arsenal:** Se crearon y añadieron al drop de novato las piezas de equipo que faltaban (guantes, hombreras, aretes).
 
 **Lección Aprendida:**
-Un sistema de inventario robusto va más allá de simplemente añadir y quitar objetos. Requiere una gestión del ciclo de vida completo del ítem: **saneamiento** de datos guardados, **prevención** de duplicados, **redirección** de excedentes, y la **implementación estricta** de las reglas del juego en el núcleo de la lógica. La **comunicación clara con el jugador** a través de notificaciones y la provisión de **control manual** (como el botón de desequipar) son cruciais para una experiencia de usuario intuitiva y satisfactoria.
+Un sistema de inventario robusto va más allá de simplemente añadir y quitar objetos. Requiere una gestión del ciclo de vida completo del ítem: **saneamiento** de datos guardados, **prevención** de duplicados, **redirección** de excedentes, y la **implementación estricta** de las reglas del juego en el núcleo de la lógica. La **comunicación clara con el jugador** a través de notificaciones y la provisión de **control manual** (como el botón de desequipar) son cruciales para una experiencia de usuario intuitiva y satisfactoria.
 
 ---
 
