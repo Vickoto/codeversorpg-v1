@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v182.0 - Panel de Control Restaurado).
- * Se restaura el panel para ajustar los niveles de personaje y job, que fue
- * eliminado por error.
+ * @fileOverview El Crisol de Pruebas (v204.0 - El Espejo Revelador).
+ * Se actualiza el DerivedStatsViewer para que muestre los efectos de Curación por Tiempo (HoTs).
  */
 'use client';
 
@@ -27,7 +26,7 @@ import { SkillAcademy } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
 import { BattleArena } from '@/components/battle-arena';
 import { ShopHub } from './shop-hub';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BattleRewardsDialog } from './battle-rewards-dialog';
