@@ -64,6 +64,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         probAturdimientoBono: 0,
         bonoFuerzaBuff: 0,
         reduccionDefensaDebuff: 0,
+        reduccionVelocidadAtaqueDebuff: 0, // <-- NUEVA ESTADÍSTICA
      } as Personaje['statsDerivadas'];
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -88,48 +89,28 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     
     const activeSkillsMap = skillsMap || ALL_SKILLS_MAP;
-    if (newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
-        newPersonaje.habilidadesPasivasEquipadas.forEach((passive: HabilidadAprendida) => {
+    if (newPersonaje.habilidadesAprendidas && Array.isArray(newPersonaje.habilidadesAprendidas)) {
+        newPersonaje.habilidadesAprendidas.forEach((passive: HabilidadAprendida) => {
             const skillDef = activeSkillsMap[passive.habilidadId];
-            if (!skillDef || skillDef.tipo !== 'Pasiva') return;
-    
-            const masterIndex = passive.nivelMaestria - 1;
-            if (masterIndex < 0) return;
-            
-            const skillValueRaw = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
-            if (skillValueRaw === undefined) return;
+            if (!skillDef) return;
 
-            const skillValueNum = typeof skillValueRaw === 'string' ? parseFloat(skillValueRaw.replace('%','')) : skillValueRaw as number;
-            if (isNaN(skillValueNum)) return;
-            
-            if (skillDef.id === 'skill-mage-ice-barrier') {
-                newStatsDerivadas.escudo += skillValueNum;
-            } else if (skillDef.id === 'skill-mage-glacial-fortress') {
-                newStatsDerivadas.bonoEscudoPorcentual += skillValueNum;
-            } else if (skillDef.id === 'skill-mage-ice-passive-1' || skillDef.id === 'skill-mage-arcane-ultimate-passive-1') {
-                 newStatsDerivadas.bonoDañoMagicoPorcentual += skillValueNum;
-            } else if (skillDef.id === 'skill-mage-lightning-passive-1') {
-                 newStatsDerivadas.probAturdimientoBono += skillValueNum;
-            } else if (skillDef.id === 'skill-mage-fire-passive-1') {
-            } else if (skillDef.id === 'skill-mage-wind-passive-1') {
-            } else if (skillDef.id === 'skill-priest-divine-will') {
-                newStatsDerivadas.bonoCuracionPorcentual += skillValueNum;
-            } else if (skillDef.id === 'skill-mage-arcanist-mind') {
-                newStatsDerivadas.aumentoManaPorcentual += skillValueNum;
-            }
-            
-            if(skillDef.escalaCon) {
-                skillDef.escalaCon.forEach(escala => {
-                    const attrKey = escala.atributo as keyof EquipmentBonuses;
-                    if (bonuses.hasOwnProperty(attrKey)) {
-                         if (typeof (bonuses as any)[attrKey] === 'number') {
-                           (bonuses as any)[attrKey] += skillValueNum;
-                        }
+            if (skillDef.efectosSecundarios) {
+                skillDef.efectosSecundarios.forEach(efecto => {
+                    if (efecto.tipo === 'Debuff' && efecto.statAfectada && efecto.statAfectada === 'reduccionVelocidadAtaqueDebuff') {
+                         const masterIndex = passive.nivelMaestria > 0 ? passive.nivelMaestria - 1 : 0;
+                         const valueRaw = skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[masterIndex] || efecto.valorFijo;
+                         if (typeof valueRaw === 'string') {
+                            const valueNum = parseFloat(valueRaw.replace('%', ''));
+                            if (!isNaN(valueNum)) {
+                                newStatsDerivadas.reduccionVelocidadAtaqueDebuff += valueNum;
+                            }
+                         }
                     }
-                });
+                })
             }
         });
     }
+
 
     const level = newPersonaje.nivel > 1 ? newPersonaje.nivel - 1 : 0;
     if (newPersonaje.clase === 'Novato') {
@@ -304,27 +285,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         (10 + newStatsDerivadas.hpMax * 0.10) * bonoCuracionPct
     );
     
-    // Ley Universal de Debuffs - Acumulador
-    if (activeSkillsMap) {
-        newPersonaje.habilidadesAprendidas.forEach((learned: HabilidadAprendida) => {
-            const skillDef = activeSkillsMap[learned.habilidadId];
-            if (!skillDef?.efectosSecundarios) return;
-
-            skillDef.efectosSecundarios.forEach(efecto => {
-                if (efecto.tipo === 'Debuff' && efecto.statAfectada) {
-                    const masterIndex = learned.nivelMaestria > 0 ? learned.nivelMaestria - 1 : 0;
-                    const valueRaw = skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[masterIndex] || efecto.valorFijo;
-                    if (typeof valueRaw === 'string') {
-                        const valueNum = parseFloat(valueRaw.replace('%', ''));
-                        if (!isNaN(valueNum) && newStatsDerivadas.hasOwnProperty(efecto.statAfectada!)) {
-                            // No se debe acumular. Se debe tomar el valor más alto.
-                            // Esta lógica se simplificará más adelante.
-                        }
-                    }
-                }
-            });
-        });
-    }
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
 };

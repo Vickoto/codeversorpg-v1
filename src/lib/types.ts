@@ -244,6 +244,7 @@ export type Personaje = {
     aumentoEnergiaPorcentual: number;
     bonoEscudoPorcentual: number;
     probAturdimientoBono: number; 
+    reduccionVelocidadAtaqueDebuff: number;
     // --- Poder de Efectos Sobre el Tiempo (DoTs y HoTs) ---
     dañoQuemaduraPorTurno: number;
     dañoVenenoPorTurno: number;
