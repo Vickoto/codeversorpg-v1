@@ -1,7 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Novato.
  * Define qué estadísticas son pertinentes para la clase Novato.
- * Se ha purgado la lógica de ralentización.
+ * Se añade la ralentización a su lista de debuffs relevantes.
  */
 
 import type { Personaje } from '@/lib/types';
@@ -22,6 +22,7 @@ const relevantBuffs: (keyof Personaje['statsDerivadas'])[] = [
 
 const relevantDebuffs: (keyof Personaje['statsDerivadas'])[] = [
     'reduccionDefensaDebuff',
+    'reduccionVelocidadAtaqueDebuff',
 ];
 
 const relevantResistances: (keyof Personaje['statsDerivadas'])[] = [
