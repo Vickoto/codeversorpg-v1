@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v232.0 - El Poder Manifiesto, de Nuevo).
- * Se re-implementa el display del debuff de Daga Gélida, esta vez de forma robusta y visible.
+ * @fileOverview El Crisol de Pruebas (v233.0 - La Verdad Helada).
+ * Se corrige la lógica de visualización del debuff de Daga Gélida tanto en el
+ * Espejo del Alma como en la propia tarjeta de la habilidad.
  */
 'use client';
 
@@ -128,32 +129,19 @@ const SkillCardComponent = ({
     }, [skill, maestriaLevel]);
     
     const debuffDisplayValue = useMemo(() => {
-        const debuffEffect = skill.efectosSecundarios?.find(e => ['aturdimiento', 'reduccionVelocidadAtaque'].includes(e.efectoId));
+        const debuffEffect = skill.efectosSecundarios?.find(e => e.efectoId === 'reduccionVelocidadAtaque');
         if (!debuffEffect) return null;
     
-        let label = '';
-        let value = '';
-    
-        if (debuffEffect.efectoId === 'aturdimiento') {
-            label = 'Prob. Aturdimiento';
-            const baseValueRaw = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0] ?? debuffEffect.valorFijo ?? '0%';
-            const baseValue = parseFloat(String(baseValueRaw).replace('%', ''));
-            const bonusValue = personaje.statsDerivadas.probAturdimientoBono || 0;
-            value = `${baseValue + bonusValue}%`;
-        } else if (debuffEffect.efectoId === 'reduccionVelocidadAtaque') {
-            label = 'Efecto: Ralentización';
-            const statValue = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel - 1] ?? debuffEffect.valorFijo;
-            value = String(statValue);
-        }
+        const rawValue = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[learned ? learned.nivelMaestria - 1 : 0] ?? debuffEffect.valorFijo ?? '0%';
+        const finalValue = personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff || parseFloat(String(rawValue));
     
         return {
             id: debuffEffect.efectoId,
-            label,
-            value,
+            label: 'Efecto: Ralentización',
+            value: `${finalValue}%`,
             duration: debuffEffect.duracion,
         };
-    }, [skill, maestriaLevel, personaje.statsDerivadas]);
-    
+    }, [skill, learned, personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff]);
     
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
@@ -210,9 +198,9 @@ const SkillCardComponent = ({
             </CardHeader>
             <CardContent className="text-sm flex-grow space-y-3">
                 <p className="text-muted-foreground">{skill.descripcion}</p>
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                 <div className="grid grid-cols-2 gap-2 text-xs">
                     {renderPowerDisplay()}
-                    {debuffDisplayValue && skill.id === 'skill-novice-ice-dagger' ? (
+                    {debuffDisplayValue ? (
                         <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                             <span className="font-bold text-primary">{debuffDisplayValue.label}</span>
                             <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
@@ -468,7 +456,6 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         { key: 'probCritico', label: 'Prob. Crítico', value: `${personaje.statsDerivadas.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><SparklesIcon className="inline-block size-3" /></> },
         { key: 'dañoCritico', label: 'Daño Crítico', value: `${personaje.statsDerivadas.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
         { key: 'probAturdimientoBono', label: 'Prob. Aturdimiento (Bono)', value: `+${personaje.statsDerivadas.probAturdimientoBono || 0}%`, tooltip: 'Bono de pasivas a la probabilidad de aturdir.', icon: <Zap className="size-4 text-yellow-300" /> },
-        { key: 'reduccionVelocidadAtaqueDebuff', label: 'Vel. Ataque Reducida', value: `${personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff || 0}%`, tooltip: 'Reducción a la velocidad de ataque del enemigo.', icon: <WindIcon className="size-4 text-cyan-400" /> },
     ];
     
     const effectDefinitions = [
@@ -488,6 +475,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         { key: 'bonoFuerzaBuff', label: 'Bono de Fuerza', tooltip: 'Aumento temporal a la Fuerza.', icon: <TrendingUp className="size-4 text-green-400" />, type: 'buffs' },
         // Debuffs
         { key: 'reduccionDefensaDebuff', label: 'Defensa Reducida', tooltip: 'Disminución temporal a la Defensa.', icon: <TrendingDown className="size-4 text-red-400" />, type: 'debuffs' },
+        { key: 'reduccionVelocidadAtaqueDebuff', label: 'Vel. Ataque Reducida', tooltip: 'Reducción a la velocidad de ataque del enemigo.', icon: <WindIcon className="size-4 text-cyan-400" />, type: 'debuffs' },
     ];
     
     const renderEffectList = (type: 'dots' | 'hots' | 'buffs' | 'debuffs') => {
