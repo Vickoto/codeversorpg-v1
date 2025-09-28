@@ -1,37 +1,10 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v219.0 - La Daga Renacida).
- * Se re-introduce la Daga Gélida con su nueva mecánica universal de debuff.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v224.0 - Purga Total).
+ * Se ha eliminado la Daga Gélida y toda su lógica asociada por orden del Arquitecto
+ * para preparar una reconstrucción desde cero.
  */
 
 import type { Habilidad } from '@/lib/types';
-
-// 6. Daga Gélida (Mago/Pícaro - Daño Físico/Control)
-export const DAGA_GELIDA: Habilidad = {
-    id: 'skill-novice-frost-dagger',
-    nombre: 'Daga Gélida',
-    descripcion: 'Un corte imbuido con escarcha que inflige daño y ralentiza la velocidad de ataque del enemigo.',
-    tipo: 'Daño Físico',
-    objetivo: 'Enemigo',
-    clase: 'Novato',
-    nivelRequerido: 5,
-    costeEnergia: 0,
-    escalaCon: [{ atributo: 'agilidad', modificador: 0.9 }],
-    efectosSecundarios: [{ 
-        tipo: 'Debuff', 
-        efectoId: 'ralentizarAtaque',
-        statAfectada: 'reduccionVelocidadAtaqueDebuff',
-        probabilidad: 1.0, 
-        duracion: 2, 
-        valorFijo: '-10%'
-    }],
-    maestria: { 
-        costeMejora: [], 
-        efectosPorNivel: { 
-            valor: [22, 28, 35, 44, 55],
-            valorEfectoSecundario: ['-10%', '-12%', '-15%', '-18%', '-22%'],
-        } 
-    }
-};
 
 // --- HABILIDADES DEL NUEVO NOVATO ---
 
@@ -118,7 +91,6 @@ export const EGIDA_TEMPORAL: Habilidad = {
     maestria: { costeMejora: [], efectosPorNivel: { valor: [50, 70, 95, 125, 160] } } // Valor del escudo
 };
 
-
 // 7. Danza de Acero (Guerrero/Pícaro - Habilidad Especial)
 export const DANZA_DE_ACERO: Habilidad = {
     id: 'skill-novice-steel-dance',
@@ -176,12 +148,11 @@ export const ESFERA_DE_VITALIDAD: Habilidad = {
     maestria: { costeMejora: [], efectosPorNivel: { valor: ['15%','17%','20%','23%','27%'] } } // Mejora el modificador de HP
 };
 
-
 // --- LISTA COMPLETA Y ELECCIONES ---
 export const ALL_NOVICE_SKILLS: Habilidad[] = [
     CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO,
     CORTE_RAPIDO, LUZ_RESTAURADORA,
-    EGIDA_TEMPORAL, DAGA_GELIDA,
+    EGIDA_TEMPORAL,
     DAGA_ENVENENADA, MANOS_RAPIDAS,
     DANZA_DE_ACERO, ESFERA_DE_VITALIDAD
 ];
@@ -189,7 +160,7 @@ export const ALL_NOVICE_SKILLS: Habilidad[] = [
 export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO],
     3: [CORTE_RAPIDO, LUZ_RESTAURADORA],
-    5: [EGIDA_TEMPORAL, DAGA_GELIDA],
+    5: [EGIDA_TEMPORAL],
     7: [DAGA_ENVENENADA, MANOS_RAPIDAS],
     10: [DANZA_DE_ACERO, ESFERA_DE_VITALIDAD],
 };
