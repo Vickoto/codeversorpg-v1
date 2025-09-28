@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v229.0 - El Molde Vacío Forzado).
- * Se implementa la ley de renderizado específica y prioritaria para la `Daga Gélida`,
- * asegurando que su estructura de diagnóstico de 3 espacios se muestre
- * sin ser afectada por la lógica de renderizado de las otras habilidades.
+ * @fileOverview El Crisol de Pruebas (v231.0 - El Reflejo Verdadero).
+ * Se purga la lógica de diagnóstico de la Daga Gélida del SkillCardComponent.
+ * La tarjeta ahora muestra el poder de ralentización si el debuff está presente.
  */
 'use client';
 
@@ -85,30 +84,6 @@ const SkillCardComponent = ({
     onMasteryDowngrade: (skillId: string) => void;
     totalAttributes: any;
 }) => {
-    // --- LEY DEL MOLDE VACÍO ---
-    if (skill.id === 'skill-novice-ice-dagger') {
-        return (
-            <Card className="bg-background/40 flex flex-col h-full border-dashed">
-                 <CardHeader className="pb-2">
-                     <CardTitle className="text-lg">{skill.nombre}</CardTitle>
-                     <CardDescription className="text-xs">{skill.tipo}</CardDescription>
-                </CardHeader>
-                <CardContent className="text-sm space-y-3">
-                    <p className="text-muted-foreground">{skill.descripcion}</p>
-                     <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="h-20 rounded-md bg-secondary/30 p-2 border border-dashed border-white/20"></div>
-                        <div className="h-20 rounded-md bg-secondary/30 p-2 border border-dashed border-white/20"></div>
-                    </div>
-                     <div className="h-12 rounded-md bg-secondary/30 p-2 border border-dashed border-white/20"></div>
-                </CardContent>
-                <CardFooter className="p-3 mt-auto">
-                    <Button className="w-full" disabled>En Diagnóstico</Button>
-                </CardFooter>
-            </Card>
-        );
-    }
-    // --- FIN DE LA LEY ---
-
     const learned = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
     const maestriaLevel = learned ? learned.nivelMaestria : 1;
     const maxMasteryLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
@@ -152,6 +127,34 @@ const SkillCardComponent = ({
         if (skill.reutilizacionEnTurnos) return `${skill.reutilizacionEnTurnos} Turnos`;
         return 'N/A';
     }, [skill, maestriaLevel]);
+    
+    const debuffDisplayValue = useMemo(() => {
+        const debuffEffect = skill.efectosSecundarios?.find(e => ['aturdimiento', 'reduccionVelocidadAtaque'].includes(e.efectoId));
+        if (!debuffEffect) return null;
+    
+        let label = '';
+        let value = '';
+    
+        if (debuffEffect.efectoId === 'aturdimiento') {
+            label = 'Prob. Aturdimiento';
+            const baseValueRaw = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0] ?? debuffEffect.valorFijo ?? '0%';
+            const baseValue = parseFloat(String(baseValueRaw).replace('%', ''));
+            const bonusValue = personaje.statsDerivadas.probAturdimientoBono || 0;
+            value = `${baseValue + bonusValue}%`;
+        } else if (debuffEffect.efectoId === 'reduccionVelocidadAtaque') {
+            label = 'Vel. Ataque Reducida';
+             const statValue = personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff || 0;
+             value = `${statValue}%`;
+        }
+    
+        return {
+            id: debuffEffect.efectoId,
+            label,
+            value,
+            duration: debuffEffect.duracion,
+        };
+    }, [skill, maestriaLevel, personaje.statsDerivadas]);
+    
     
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
@@ -209,14 +212,22 @@ const SkillCardComponent = ({
             <CardContent className="text-sm flex-grow space-y-3">
                 <p className="text-muted-foreground">{skill.descripcion}</p>
                  <div className="grid grid-cols-2 gap-2 text-xs">
-                     {renderPowerDisplay()}
-                    <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                       <span className="font-bold text-primary">Coste / Cooldown</span>
-                        <span className="font-mono text-lg">
-                          {displayCost}
-                       </span>
-                   </div>
+                    {renderPowerDisplay()}
+                    {debuffDisplayValue ? (
+                        <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                            <span className="font-bold text-primary">{debuffDisplayValue.label}</span>
+                            <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                                {debuffDisplayValue.value}
+                            </span>
+                        </div>
+                    ) : (
+                        <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                            <span className="font-bold text-primary">Coste / Cooldown</span>
+                            <span className="font-mono text-lg">{displayCost}</span>
+                        </div>
+                    )}
                 </div>
+
 
                  {(dotHocPowers && dotHocPowers.length > 0) ? (
                      <div className="space-y-2 pt-2">
@@ -298,7 +309,7 @@ const SkillCardComponent = ({
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
                 ) : (
                     <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
-                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${cost} PJ)` : ''}`}
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
                     </Button>
                 )}
             </CardFooter>
@@ -459,7 +470,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         { key: 'probCritico', label: 'Prob. Crítico', value: `${personaje.statsDerivadas.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><SparklesIcon className="inline-block size-3" /></> },
         { key: 'dañoCritico', label: 'Daño Crítico', value: `${personaje.statsDerivadas.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
         { key: 'probAturdimientoBono', label: 'Prob. Aturdimiento (Bono)', value: `+${personaje.statsDerivadas.probAturdimientoBono || 0}%`, tooltip: 'Bono de pasivas a la probabilidad de aturdir.', icon: <Zap className="size-4 text-yellow-300" /> },
-
+        { key: 'reduccionVelocidadAtaqueDebuff', label: 'Vel. Ataque Reducida', value: `${personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff || 0}%`, tooltip: 'Reducción a la velocidad de ataque del enemigo.', icon: <WindIcon className="size-4 text-cyan-400" /> },
     ];
     
     const effectDefinitions = [

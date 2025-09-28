@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v229.0 - El Molde Vacío).
- * Se forja la Daga Gélida con su molde de diagnóstico de 3 espacios.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v231.0 - La Hoja Funcional).
+ * Se forja una Daga Gélida funcional que aplica daño y un debuff de ralentización.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -90,19 +90,26 @@ export const EGIDA_TEMPORAL: Habilidad = {
     maestria: { costeMejora: [], efectosPorNivel: { valor: [50, 70, 95, 125, 160] } } // Valor del escudo
 };
 
-// 6. Daga Gélida (Pícaro/Mago - Daño Mágico/Control) - VERSIÓN DE DIAGNÓSTICO
+// 6. Daga Gélida (Funcional)
 export const DAGA_GELIDA: Habilidad = {
     id: 'skill-novice-ice-dagger',
-    nombre: 'Daga Gélida (Diagnóstico)',
-    descripcion: 'Un corte infundido con escarcha. Su estructura está siendo forjada para tu inspección.',
+    nombre: 'Daga Gélida',
+    descripcion: 'Un corte infundido con escarcha que inflige daño mágico y ralentiza al enemigo.',
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'Novato',
     nivelRequerido: 5,
     costeEnergia: 0,
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [1] } } // Valor mínimo para existir
+    escalaCon: [{ atributo: 'inteligencia', modificador: 0.9 }],
+    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'reduccionVelocidadAtaque', probabilidad: 0.9, duracion: 2, valorFijo: '-10%' }],
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [22, 28, 35, 44, 55],
+            valorEfectoSecundario: ['-10%', '-12%', '-15%', '-18%', '-22%'],
+        } 
+    }
 };
-
 
 // 7. Danza de Acero (Guerrero/Pícaro - Habilidad Especial)
 export const DANZA_DE_ACERO: Habilidad = {

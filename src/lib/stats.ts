@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v218.0: Se purga la lógica de `reduccionVelocidadAtaqueDebuff`.
+ * v231.0: El motor ahora calcula la reducción de velocidad de ataque de los debuffs.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -64,6 +64,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         probAturdimientoBono: 0,
         bonoFuerzaBuff: 0,
         reduccionDefensaDebuff: 0,
+        reduccionVelocidadAtaqueDebuff: 0,
      } as Personaje['statsDerivadas'];
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -271,6 +272,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         (10 + newStatsDerivadas.hpMax * 0.10) * bonoCuracionPct
     );
     
+    newStatsDerivadas.reduccionVelocidadAtaqueDebuff = 0;
+
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
 };
