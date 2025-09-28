@@ -1,6 +1,7 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato (Refundado v10.0).
- * Se purga la habilidad 'Luz Restauradora' por orden del Arquitecto.
+ * @fileOverview Grimorio de Prueba del Novato (Refundado v12.0).
+ * Se reintroduce la habilidad 'Luz Restauradora' desde cero, con solo su
+ * efecto de curación directa, restaurando la elección de nivel 3.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -56,6 +57,24 @@ export const CORTE_RAPIDO: Habilidad = {
     escalaCon: [{ atributo: 'agilidad', modificador: 1.2 }],
     maestria: { costeMejora: [], efectosPorNivel: { valor: [25, 32, 40, 50, 65] } }
 };
+
+// 4. Luz Restauradora (Sacerdote - Curación) - FASE 1: CURACIÓN DIRECTA
+export const LUZ_RESTAURADORA: Habilidad = {
+    id: 'skill-novice-restoring-light',
+    nombre: 'Luz Restauradora',
+    descripcion: 'Envuelve a un aliado en luz para restaurar una cantidad de HP instantáneamente.',
+    tipo: 'Curación',
+    objetivo: 'Aliado',
+    clase: 'Novato',
+    nivelRequerido: 3,
+    costeMana: 0,
+    escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
+    maestria: {
+        costeMejora: [],
+        efectosPorNivel: { valor: [40, 55, 75, 100, 130] },
+    },
+};
+
 
 // 5. Daga Gélida (Mago - Daño Mágico/Debuff)
 export const DAGA_GELIDA: Habilidad = {
@@ -148,7 +167,7 @@ export const ESFERA_DE_VITALIDAD: Habilidad = {
 // --- LISTA COMPLETA Y ELECCIONES ---
 export const ALL_NOVICE_SKILLS_TEST: Habilidad[] = [
     CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO,
-    CORTE_RAPIDO,
+    CORTE_RAPIDO, LUZ_RESTAURADORA,
     DAGA_GELIDA, EGIDA_TEMPORAL,
     DAGA_ENVENENADA, MANOS_RAPIDAS,
     DANZA_DE_ACERO, ESFERA_DE_VITALIDAD
@@ -156,7 +175,7 @@ export const ALL_NOVICE_SKILLS_TEST: Habilidad[] = [
 
 export const NOVICE_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     1: [CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO],
-    3: [CORTE_RAPIDO], // Placeholder, se eliminará la otra opción
+    3: [CORTE_RAPIDO, LUZ_RESTAURADORA],
     5: [DAGA_GELIDA, EGIDA_TEMPORAL],
     7: [DAGA_ENVENENADA, MANOS_RAPIDAS],
     10: [DANZA_DE_ACERO, ESFERA_DE_VITALIDAD],
