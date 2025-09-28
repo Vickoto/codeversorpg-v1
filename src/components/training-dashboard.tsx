@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v207.0 - La Vitalidad Manifiesta).
- * Se añade el HP Máximo como estadística visible en el Espejo del Alma.
+ * @fileOverview El Crisol de Pruebas (v208.0 - Los Espejos Gemelos).
+ * Se implementa la visión del Arquitecto: la lógica de visualización de efectos
+ * ahora se divide en DoT (daño) y HoT (curación) para mayor claridad y robustez.
  */
 'use client';
 
@@ -59,6 +60,300 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 
+
+const SkillCardComponent = ({
+    skill,
+    personaje,
+    choiceLevel,
+    onLearn,
+    onUpgrade,
+    onDowngrade,
+    onForget,
+    onMasteryUpgrade,
+    onMasteryDowngrade,
+    totalAttributes,
+}: {
+    skill: Habilidad;
+    personaje: Personaje;
+    choiceLevel: number | string;
+    onLearn: (skill: Habilidad, level: number | string) => void;
+    onUpgrade: (skillId: string, amount: number) => void;
+    onDowngrade: (skillId: string) => void;
+    onForget: (skillId: string, level: number | string) => void;
+    onMasteryUpgrade: (skillId: string) => void;
+    onMasteryDowngrade: (skillId: string) => void;
+    totalAttributes: any;
+}) => {
+    const learned = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
+    const maestriaLevel = learned ? learned.nivelMaestria : 0;
+    const maxMasteryLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
+    const isUltimate = skill.tipo === 'Ultimate';
+    const isPassive = skill.tipo === 'Pasiva';
+
+    const dotHocPowers = useMemo(() => {
+        return calculateDotHocPower(personaje, skill);
+    }, [personaje, skill]);
+
+    const power = useMemo(() => {
+        if (skill.tipo === 'Pasiva') return null;
+        return calculateSkillDamage(personaje, skill, learned, totalAttributes);
+    }, [personaje, skill, learned, totalAttributes]);
+    
+    const passiveEffect = useMemo(() => {
+        if (skill.tipo !== 'Pasiva') return null;
+        
+        if (skill.id === 'skill-mage-fire-passive-1') {
+            return {
+                label: 'Daño por Quemadura',
+                value: personaje.statsDerivadas.dañoQuemaduraPorTurno
+            };
+        }
+
+        const masterIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
+        let effectValue: string | number | undefined;
+
+        if (maestriaLevel === 0) {
+             effectValue = skill.maestria.efectosPorNivel.valor?.[0];
+        } else {
+             effectValue = skill.maestria.efectosPorNivel.valor?.[masterIndex];
+        }
+
+        if (effectValue === undefined) return null;
+        
+        let label = "Efecto";
+        if (skill.escalaCon && skill.escalaCon.length > 0) {
+            const attr = skill.escalaCon[0].atributo;
+            label = `Bono ${attr.charAt(0).toUpperCase() + attr.slice(1)}`;
+        }
+        
+        return { label, value: `${typeof effectValue === 'number' && effectValue > 0 && !String(effectValue).includes('%') ? '+' : ''}${effectValue}` };
+    }, [skill, maestriaLevel, personaje.statsDerivadas]);
+    
+    const learnCost = useMemo(() => {
+        if (personaje.clase === 'Novato') return 0;
+        
+        const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
+        const tierSkills = classChoices[choiceLevel as number] || [];
+        const hasLearnedFromTier = tierSkills.some(s => personaje.habilidadesAprendidas.some(h => h.habilidadId === s.id));
+        
+        if (!hasLearnedFromTier) return 0;
+
+        return isPassive ? 1 : 0;
+    }, [personaje.clase, personaje.habilidadesAprendidas, choiceLevel, isPassive]);
+    
+    const nextUpgradeCost = useMemo(() => {
+        if (!learned || maestriaLevel >= maxMasteryLevel) return null;
+        const cost = skill.maestria.costeMejora[maestriaLevel - 1];
+        return cost;
+    }, [learned, maestriaLevel, maxMasteryLevel, skill.maestria.costeMejora]);
+
+    const displayCost = useMemo(() => {
+        const levelIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
+        let manaCost = skill.maestria.efectosPorNivel.costeMana?.[levelIndex] || skill.costeMana;
+        let energyCost = skill.maestria.efectosPorNivel.costeEnergia?.[levelIndex] || skill.costeEnergia;
+
+        if (manaCost) return `${manaCost} Maná`;
+        if (energyCost) return `${energyCost} Energía`;
+        if (skill.reutilizacionEnTurnos) return `${skill.reutilizacionEnTurnos} Turnos`;
+        return 'N/A';
+    }, [skill, maestriaLevel]);
+
+    const debuffDisplayValue = useMemo(() => {
+        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.efectoId === 'aturdimiento');
+        if (!debuffEffect) return null;
+
+        const baseValueRaw = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0] ?? debuffEffect.valorFijo ?? '0%';
+        const baseValue = parseFloat(String(baseValueRaw).replace('%', ''));
+        const bonusValue = personaje.statsDerivadas.probAturdimientoBono || 0;
+        
+        const totalValue = baseValue + bonusValue;
+        
+        return {
+            id: debuffEffect.efectoId,
+            label: 'Prob. Aturdimiento',
+            value: `${totalValue}%`,
+            duration: debuffEffect.duracion,
+        };
+    }, [skill, maestriaLevel, personaje.statsDerivadas.probAturdimientoBono]);
+    
+    const renderPowerDisplay = () => {
+        const powerDisplay = power !== null && (
+            <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                <span className="font-bold text-primary">Poder Actual</span>
+                <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                    {power}
+                </span>
+            </div>
+        );
+
+        const passiveDisplay = passiveEffect && (
+            <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                <span className="font-bold text-primary">{passiveEffect.label}</span>
+                <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                    {passiveEffect.value}
+                </span>
+            </div>
+        );
+        
+        if (powerDisplay) return powerDisplay;
+        if (passiveDisplay) return passiveDisplay;
+
+        return null;
+    };
+
+    const isLocked = !learned && skill.evolucionDe && !personaje.habilidadesAprendidas.some(h => h.habilidadId === skill.evolucionDe);
+
+    return (
+        <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''} ${isLocked ? 'opacity-50' : ''}`}>
+            <CardHeader className="pb-2">
+                <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
+                    <div>
+                        <CardTitle className="text-lg">{skill.nombre}</CardTitle>
+                        <CardDescription className="text-xs">{isUltimate ? `Ultimate (${skill.tipo})` : skill.tipo}</CardDescription>
+                    </div>
+                    {learned && isPassive && (
+                         <div className="flex flex-col items-start md:items-end gap-1">
+                            <div className="flex items-center gap-2">
+                                <Button size="icon" variant="outline" className="size-6" onClick={() => onDowngrade(skill.id)} disabled={maestriaLevel <= 1}><Minus className="size-4"/></Button>
+                                <Badge variant="secondary">Nivel {maestriaLevel}/{maxMasteryLevel}</Badge>
+                                <Button size="icon" variant="outline" className="size-6" onClick={() => onUpgrade(skill.id, 1)} disabled={maestriaLevel >= maxMasteryLevel}><Plus className="size-4"/></Button>
+                            </div>
+                             {nextUpgradeCost !== null && (
+                                <span className="text-xs text-muted-foreground">(Próximo: {nextUpgradeCost} PJ)</span>
+                            )}
+                        </div>
+                    )}
+                    {learned && !isPassive && (
+                        <div className="flex flex-col items-start md:items-end gap-1 w-full md:w-auto md:max-w-xs">
+                           <div className="w-full flex items-center gap-2">
+                             <div className="text-xs font-bold text-primary flex items-center gap-2">
+                                <Button variant="destructive" size="icon" className="size-5" onClick={() => onMasteryDowngrade(skill.id)}><Minus className="size-3"/></Button>
+                                Maestría
+                                <Button variant="secondary" size="icon" className="size-5" onClick={() => onMasteryUpgrade(skill.id)}><Plus className="size-3"/></Button>
+                             </div>
+                             <Badge variant="secondary" className='ml-auto'>Nv. {learned.nivelMaestria}</Badge>
+                           </div>
+                           <Progress value={(learned.xpMaestria / learned.xpProximoNivelMaestria) * 100} className="h-2 w-full"/>
+                           <span className="text-xs text-muted-foreground self-end">{learned.xpMaestria}/{learned.xpProximoNivelMaestria} XP</span>
+                        </div>
+                    )}
+                </div>
+            </CardHeader>
+            <CardContent className="text-sm flex-grow space-y-3">
+                <p className="text-muted-foreground">{skill.descripcion}</p>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                     {renderPowerDisplay()}
+                     <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                        <span className="font-bold text-primary">Coste / Cooldown</span>
+                         <span className="font-mono text-lg">
+                           {displayCost}
+                        </span>
+                    </div>
+                </div>
+
+                {(dotHocPowers && dotHocPowers.length > 0) || debuffDisplayValue ? (
+                     <div className="space-y-2 pt-2">
+                         <h4 className="font-bold text-primary text-xs">Efectos Potenciales</h4>
+                         {dotHocPowers?.filter(e => e.type === 'DoT').map(dot => (
+                            <div key={dot.id} className="flex justify-between items-center text-xs p-2 rounded-md bg-secondary/30">
+                                <span className="font-semibold">{dot.name} (DoT)</span>
+                                <span className="font-mono font-bold text-red-400">{dot.power} / turno</span>
+                            </div>
+                         ))}
+                          {dotHocPowers?.filter(e => e.type === 'HoT').map(hot => (
+                            <div key={hot.id} className="flex justify-between items-center text-xs p-2 rounded-md bg-secondary/30">
+                                <span className="font-semibold">{hot.name} (HoT)</span>
+                                <span className="font-mono font-bold text-green-400">{hot.power} / turno</span>
+                            </div>
+                         ))}
+                         {debuffDisplayValue && (
+                             <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
+                                <div className="flex justify-between items-center">
+                                    <span className="font-semibold">{debuffDisplayValue.label}</span>
+                                    <span className="font-mono font-bold">{debuffDisplayValue.value}</span>
+                                </div>
+                                <div className="flex justify-between items-center text-muted-foreground">
+                                    <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> Duración</span>
+                                    <span className="font-mono font-bold">{debuffDisplayValue.duration} turnos</span>
+                                </div>
+                             </div>
+                         )}
+                    </div>
+                ): null}
+
+                 <div>
+                    <div className="flex items-center gap-2">
+                         <span className="font-bold text-primary text-xs">Atributos y Efectos</span>
+                          <Dialog>
+                            <DialogTrigger asChild>
+                                <button><HelpCircle className="size-4 text-muted-foreground cursor-pointer" /></button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-md">
+                                <DialogHeader>
+                                    <DialogTitle>Detalles de: {skill.nombre}</DialogTitle>
+                                </DialogHeader>
+                                <ScrollArea className="max-h-[60vh] pr-4">
+                                    <div className="space-y-2 text-sm">
+                                        {skill.escalaCon && skill.escalaCon.length > 0 && (
+                                            <p>Escala con: {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}.</p>
+                                        )}
+                                        {skill.efectosSecundarios && skill.efectosSecundarios.map((efecto, index) => {
+                                            const powerInfo = efecto.tipo === 'DoT' ? dotHocPowers?.find(d => d.id === efecto.efectoId) : null;
+                                            const debuffInfo = efecto.tipo === 'Debuff' ? debuffDisplayValue : null;
+                                            return (
+                                                <p key={index} className="mt-1">
+                                                    Tiene un {efecto.probabilidad * 100}% de probabilidad de aplicar 
+                                                    {' '}<span className='font-bold text-primary'>{efecto.efectoId}</span>
+                                                    {powerInfo ? `, infligiendo ${powerInfo.power} de daño por turno` : ''}
+                                                    {debuffInfo ? `, con una probabilidad total de ${debuffInfo.value}` : ''}
+                                                    {' '}durante {efecto.duracion} turnos.
+                                                </p>
+                                            )
+                                        })}
+                                         {(!skill.escalaCon || skill.escalaCon.length === 0) && (!skill.efectosSecundarios || skill.efectosSecundarios.length === 0) && (
+                                            <p>Esta habilidad no tiene escalados ni efectos secundarios directos.</p>
+                                        )}
+                                    </div>
+                                </ScrollArea>
+                            </DialogContent>
+                          </Dialog>
+                    </div>
+                    <div className="flex gap-2 mt-1">
+                        {skill.escalaCon?.map((escala, index) => (
+                             <div key={index} className="p-2 rounded-md bg-secondary/30 cursor-help">
+                                {attributeIcons[escala.atributo as keyof typeof attributeIcons]}
+                            </div>
+                        ))}
+                         {skill.tipo === 'Pasiva' && !skill.escalaCon && (
+                             <div className="p-2 rounded-md bg-secondary/30">
+                                <Zap className="inline-block size-4" />
+                            </div>
+                        )}
+                        {skill.efectosSecundarios?.map(efecto => {
+                            if (efecto.efectoId === 'quemadura') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400"><Flame className="inline-block size-4" /></div>
+                            if (efecto.efectoId === 'congelacionProfunda') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-cyan-400"><Snowflake className="inline-block size-4" /></div>
+                            if (efecto.efectoId === 'cuchillaViento') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-blue-300"><Wind className="inline-block size-4" /></div>
+                            if (efecto.efectoId === 'electrocucion') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><SparklesIcon className="inline-block size-4" /></div>
+                            if (efecto.efectoId === 'corrupcionArcana') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-purple-400"><ShieldAlert className="inline-block size-4" /></div>
+                            return null;
+                        })}
+                    </div>
+                </div>
+            </CardContent>
+            <CardFooter className="p-3">
+                 {learned ? (
+                    <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
+                ) : (
+                    <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
+                    </Button>
+                )}
+            </CardFooter>
+        </Card>
+    );
+};
+
+// ... (El resto del archivo no cambia)
 
 const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
     const dotHocDisplayPowers = (skill: Habilidad) => {
@@ -424,10 +719,10 @@ const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Pers
                                 <span className='font-semibold'>Poder Actual:</span>
                                 <span className="font-bold text-lg text-glow-primary">{power}</span>
                             </div>
-                            {dotPowers && dotPowers.map(dot => (
+                            {dotPowers?.map(dot => (
                                  <div key={dot.id} className="flex justify-between items-center text-xs mt-1">
-                                    <span>{dot.name} (DoT):</span>
-                                    <span className="font-bold text-orange-400">{dot.power} / turno</span>
+                                    <span>{dot.name} ({dot.type}):</span>
+                                    <span className={`font-bold ${dot.type === 'DoT' ? 'text-red-400' : 'text-green-400'}`}>{dot.power} / turno</span>
                                 </div>
                             ))}
                         </div>

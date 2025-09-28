@@ -1,8 +1,8 @@
 /**
  * @fileOverview Grimorio de Lógica de Combate.
  * Contiene las fórmulas y funciones puras para los cálculos de batalla.
- * AHORA implementa la ley de "Esencia Manifiesta": el poder de los DoTs escala
- * con su habilidad pasiva correspondiente, o un valor por defecto si no se ha aprendido.
+ * v181.0: Se imbuye a `calculateDotHocPower` con la capacidad de discernir y
+ * etiquetar los efectos de DoT y HoT para una visualización precisa.
  */
 
 import type { Personaje, Habilidad, HabilidadAprendida } from './types';
@@ -106,7 +106,7 @@ export const calculateSkillDamage = (
 export const calculateDotHocPower = (
     personaje: Personaje, 
     aplicandoHabilidad: Habilidad
-): { id: string, name: string, power: number }[] | null => {
+): { id: string, name: string, power: number, type: 'DoT' | 'HoT' }[] | null => {
     if (!aplicandoHabilidad.efectosSecundarios || aplicandoHabilidad.efectosSecundarios.length === 0) {
         return null;
     }
@@ -124,6 +124,7 @@ export const calculateDotHocPower = (
             'corrupcionArcana': 'dañoCorrupcionArcanaPorTurno',
             'veneno': 'dañoVenenoPorTurno',
             'sangrado': 'dañoSangradoPorTurno',
+            'regeneracionNovato': 'curacionRegeneracionNovatoPorTurno',
         };
 
         const statKey = keyMapping[effectId];
@@ -132,6 +133,7 @@ export const calculateDotHocPower = (
                 id: effectId,
                 name: effectId.charAt(0).toUpperCase() + effectId.slice(1).replace(/([A-Z])/g, ' $1'),
                 power: 0,
+                type: dotEffect.tipo
             };
         }
 
@@ -140,7 +142,8 @@ export const calculateDotHocPower = (
         return {
             id: effectId,
             name: effectId.charAt(0).toUpperCase() + effectId.slice(1).replace(/([A-Z])/g, ' $1'),
-            power: Math.floor(power)
+            power: Math.floor(power),
+            type: dotEffect.tipo
         };
     }).filter(item => item !== null);
 
