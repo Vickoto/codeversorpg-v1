@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v214.0: Se imbuye al motor con el conocimiento de Buffs y Debuffs.
+ * v215.0: Se imbuye al motor con el conocimiento de Buffs y Debuffs.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';

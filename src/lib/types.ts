@@ -262,7 +262,7 @@ export type Personaje = {
     escudoDeLuzPorTurno: number;
 
     // --- Buffs y Debuffs Potenciales ---
-    bonoFuerzaBuff?: number;
+    bonoFuerzaBuff: number;
     reduccionDefensaDebuff: number;
     reduccionVelocidadAtaqueDebuff: number;
   };
