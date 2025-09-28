@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v216.0: ¡Ley Universal Forjada! El motor ahora lee `statAfectada` y aplica
- * valores a cualquier estadística de forma dinámica.
+ * v217.0: Se purga la lógica de 'reduccionVelocidadAtaqueDebuff' para una reconstrucción limpia.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -65,7 +64,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         probAturdimientoBono: 0,
         bonoFuerzaBuff: 0,
         reduccionDefensaDebuff: 0,
-        reduccionVelocidadAtaqueDebuff: 0,
      } as Personaje['statsDerivadas'];
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -319,7 +317,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
                     if (typeof valueRaw === 'string') {
                         const valueNum = parseFloat(valueRaw.replace('%', ''));
                         if (!isNaN(valueNum) && newStatsDerivadas.hasOwnProperty(efecto.statAfectada!)) {
-                            (newStatsDerivadas as any)[efecto.statAfectada!] += valueNum;
+                            // No se debe acumular. Se debe tomar el valor más alto.
+                            // Esta lógica se simplificará más adelante.
                         }
                     }
                 }

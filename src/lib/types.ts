@@ -39,7 +39,7 @@ export type Habilidad = {
         modificador: number;
       };
       valorFijo?: string | number; // Para debuffs/buffs sin escalado (ej: -15%)
-      statAfectada?: keyof Personaje['statsDerivadas']; // NUEVO: La estadística que este efecto modifica
+      statAfectada?: keyof Personaje['statsDerivadas'];
     }[];
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
     clase: string;
@@ -51,7 +51,7 @@ export type Habilidad = {
         costeEnergia?: number[];
         costeMana?: number[];
         valor?: (string | number)[];
-        valorEfectoSecundario?: (string | number)[]; // NUEVO: Para escalar efectos como debuffs
+        valorEfectoSecundario?: (string | number)[];
       };
     };
 };
@@ -265,7 +265,6 @@ export type Personaje = {
     // --- Buffs y Debuffs Potenciales ---
     bonoFuerzaBuff: number;
     reduccionDefensaDebuff: number;
-    reduccionVelocidadAtaqueDebuff: number;
   };
   equipo: {
     cabeza: EquipmentItem | null;
