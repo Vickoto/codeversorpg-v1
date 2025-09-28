@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v168.0: Se modifica el cálculo de Regeneración para que tome en cuenta el daño base del efecto.
+ * v169.0: Se repara la lógica de cálculo de Regeneración para que lea los datos desde la habilidad aprendida.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -287,16 +287,24 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
     
-    // --- Cálculo de Regeneración ---
-    const luzRestauradoraDef = activeSkillsMap['skill-novice-restoring-light'];
+    // --- Cálculo de Regeneración Reparado ---
     let regeneracionBase = 0;
-    if(luzRestauradoraDef?.efectosSecundarios) {
-        const regenEffect = luzRestauradoraDef.efectosSecundarios.find(e => e.efectoId === 'regeneracion');
-        if(regenEffect) {
-            regeneracionBase = regenEffect.dañoBase || 0;
+    let regeneracionEscala = 0;
+    if (activeSkillsMap) {
+        const luzRestauradora = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-restoring-light');
+        if (luzRestauradora) {
+            const skillDef = activeSkillsMap['skill-novice-restoring-light'];
+            const regenEffect = skillDef?.efectosSecundarios?.find(e => e.efectoId === 'regeneracion');
+            if (regenEffect) {
+                regeneracionBase = regenEffect.dañoBase || 0;
+                if (regenEffect.escalaCon) {
+                    const attrValue = totalAttributes[regenEffect.escalaCon.atributo as keyof Personaje['atributos']] || 0;
+                    regeneracionEscala = attrValue * regenEffect.escalaCon.modificador;
+                }
+            }
         }
     }
-    newStatsDerivadas.curacionRegeneracionPorTurno = Math.floor((regeneracionBase + totalAttributes.vitalidad * 0.3) * bonoCuracionPct);
+    newStatsDerivadas.curacionRegeneracionPorTurno = Math.floor((regeneracionBase + regeneracionEscala) * bonoCuracionPct);
     
     newStatsDerivadas.restauracionManaPorTurno = Math.floor(10 + totalAttributes.inteligencia * 0.1);
     newStatsDerivadas.restauracionEnergiaPorTurno = Math.floor(10 + totalAttributes.constitucion * 0.1);
