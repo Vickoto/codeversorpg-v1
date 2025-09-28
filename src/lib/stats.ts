@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v179.0: Se corrige el orden de cálculo para que la Regeneración del Novato
- * utilice el valor final de hpMax, asegurando que el escalado sea correcto.
+ * v180.0: Se implementa la ley final de la Regeneración del Novato, que ahora
+ * escala con un 10% del HP máximo total.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -299,24 +299,10 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAttributes.suerte * 0.5);
     newStatsDerivadas.resistenciaAturdimiento = Math.floor(totalAttributes.constitucion * 0.4) + Math.floor(totalAttributes.suerte * 0.1);
 
-    // --- Lógica de Regeneración del Novato (HoT) - REUBICADA ---
-    let bonoRegeneracionNovato = 0;
-    let escalaRegeneracionNovato = 0;
-    const luzRestauradora = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-restoring-light');
-    if (luzRestauradora) {
-        const skillDef = activeSkillsMap['skill-novice-restoring-light'];
-        if (skillDef?.efectosSecundarios) {
-            const efecto = skillDef.efectosSecundarios.find(e => e.efectoId === 'regeneracionNovato');
-            if (efecto) {
-                bonoRegeneracionNovato = efecto.dañoBase || 0;
-                if (efecto.escalaCon?.atributo === 'hpMax') {
-                    // USA EL HP MÁXIMO FINAL YA CALCULADO
-                    escalaRegeneracionNovato = newStatsDerivadas.hpMax * (efecto.escalaCon.modificador || 0);
-                }
-            }
-        }
-    }
-    newStatsDerivadas.curacionRegeneracionNovatoPorTurno = Math.floor((bonoRegeneracionNovato + escalaRegeneracionNovato) * bonoCuracionPct);
+    // --- Lógica de Regeneración del Novato (HoT) - REUBICADA Y CORREGIDA ---
+    newStatsDerivadas.curacionRegeneracionNovatoPorTurno = Math.floor(
+        (10 + newStatsDerivadas.hpMax * 0.10) * bonoCuracionPct
+    );
 
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
