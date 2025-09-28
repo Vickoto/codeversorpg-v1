@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -280,7 +280,7 @@ const SkillCardComponent = ({
                              <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
                                 <div className="flex justify-between items-center">
                                     <span className="font-semibold">{debuffDisplayValue.name} (Debuff)</span>
-                                    <span className="font-mono font-bold">{debuffDisplayValue.extra}</span>
+                                    <span className="font-mono font-bold text-cyan-300">{debuffDisplayValue.extra} Velocidad de Ataque</span>
                                 </div>
                                 <div className="flex justify-between items-center text-muted-foreground">
                                     <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> Duración</span>
@@ -506,17 +506,17 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
     const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], buffs: [], debuffs: [], resistances: [] };
 
     const statItems = [
-        { label: 'HP Máximo', value: personaje.statsDerivadas.hpMax, tooltip: 'Puntos de Vida totales. Escala con Vitalidad.', icon: <Heart className="size-4 text-red-400"/>},
-        { label: 'Maná Máximo', value: personaje.statsDerivadas.manaMax, tooltip: 'Reserva de energía para hechizos. Escala con Inteligencia.', icon: <SparklesIcon className="size-4 text-blue-400"/>},
-        { label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
-        { label: 'Ataque Mágico', value: `${personaje.statsDerivadas.ataqueMagicoMin}-${personaje.statsDerivadas.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
-        { label: 'Defensa Física', value: personaje.statsDerivadas.defensaFisica, tooltip: 'Reduce el daño físico recibido. Escala con Constitución.', icon: attributeIcons.constitucion },
-        { label: 'Defensa Mágica', value: personaje.statsDerivadas.defensaMagica, tooltip: 'Reduce el daño mágico recibido. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
-        { label: 'Precisión', value: `${personaje.statsDerivadas.precision}%`, tooltip: 'Probabilidad de acertar tus ataques. Escala con Destreza.', icon: attributeIcons.destreza },
-        { label: 'Evasión', value: `${personaje.statsDerivadas.evasion}%`, tooltip: 'Probabilidad de esquivar ataques enemigos. Escala con Agilidad.', icon: attributeIcons.agilidad },
-        { label: 'Prob. Crítico', value: `${personaje.statsDerivadas.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><SparklesIcon className="inline-block size-3" /></> },
-        { label: 'Daño Crítico', value: `${personaje.statsDerivadas.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
-        { label: 'Prob. Aturdimiento (Bono)', value: `+${personaje.statsDerivadas.probAturdimientoBono || 0}%`, tooltip: 'Bono de pasivas a la probabilidad de aturdir.', icon: <Zap className="size-4 text-yellow-300" /> },
+        { key: 'hpMax', label: 'HP Máximo', value: personaje.statsDerivadas.hpMax, tooltip: 'Puntos de Vida totales. Escala con Vitalidad.', icon: <Heart className="size-4 text-red-400"/>},
+        { key: 'manaMax', label: 'Maná Máximo', value: personaje.statsDerivadas.manaMax, tooltip: 'Reserva de energía para hechizos. Escala con Inteligencia.', icon: <SparklesIcon className="size-4 text-blue-400"/>},
+        { key: 'ataqueFisico', label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
+        { key: 'ataqueMagico', label: 'Ataque Mágico', value: `${personaje.statsDerivadas.ataqueMagicoMin}-${personaje.statsDerivadas.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
+        { key: 'defensaFisica', label: 'Defensa Física', value: personaje.statsDerivadas.defensaFisica, tooltip: 'Reduce el daño físico recibido. Escala con Constitución.', icon: attributeIcons.constitucion },
+        { key: 'defensaMagica', label: 'Defensa Mágica', value: personaje.statsDerivadas.defensaMagica, tooltip: 'Reduce el daño mágico recibido. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
+        { key: 'precision', label: 'Precisión', value: `${personaje.statsDerivadas.precision}%`, tooltip: 'Probabilidad de acertar tus ataques. Escala con Destreza.', icon: attributeIcons.destreza },
+        { key: 'evasion', label: 'Evasión', value: `${personaje.statsDerivadas.evasion}%`, tooltip: 'Probabilidad de esquivar ataques enemigos. Escala con Agilidad.', icon: attributeIcons.agilidad },
+        { key: 'probCritico', label: 'Prob. Crítico', value: `${personaje.statsDerivadas.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><SparklesIcon className="inline-block size-3" /></> },
+        { key: 'dañoCritico', label: 'Daño Crítico', value: `${personaje.statsDerivadas.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
+        { key: 'probAturdimientoBono', label: 'Prob. Aturdimiento (Bono)', value: `+${personaje.statsDerivadas.probAturdimientoBono || 0}%`, tooltip: 'Bono de pasivas a la probabilidad de aturdir.', icon: <Zap className="size-4 text-yellow-300" /> },
 
     ];
     
@@ -537,6 +537,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         { key: 'bonoFuerzaBuff', label: 'Bono de Fuerza', tooltip: 'Aumento temporal a la Fuerza.', icon: <TrendingUp className="size-4 text-green-400" />, type: 'buffs' },
         // Debuffs
         { key: 'reduccionDefensaDebuff', label: 'Defensa Reducida', tooltip: 'Disminución temporal a la Defensa.', icon: <TrendingDown className="size-4 text-red-400" />, type: 'debuffs' },
+        { key: 'reduccionVelocidadAtaqueDebuff', label: 'Vel. Ataque Reducida', tooltip: 'Disminución temporal a la Velocidad de Ataque del objetivo.', icon: <WindIcon className="size-4 text-cyan-400" />, type: 'debuffs' },
     ];
     
     const renderEffectList = (type: 'dots' | 'hots' | 'buffs' | 'debuffs') => {
@@ -561,6 +562,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
                         </Tooltip>
                         <span className="font-mono font-bold">
                             {personaje.statsDerivadas[item.key as keyof Personaje['statsDerivadas']] || 0}
+                             {typeof personaje.statsDerivadas[item.key as keyof Personaje['statsDerivadas']] === 'number' && item.key.includes('Debuff') ? '%' : ''}
                         </span>
                     </div>
                 ))}
@@ -662,7 +664,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
                             <div>
                                 <h4 className='font-bold text-lg mb-2 text-primary'>Estadísticas de Combate</h4>
                                 {statItems.map(stat => (
-                                    <div key={stat.label} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                    <div key={stat.key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <span className="font-semibold flex items-center gap-2 cursor-help">
@@ -916,10 +918,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                             
                             <AccordionItem value="active-skills-test-bench" className="bg-black/20 border-blue-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4">
-                                        <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
-                                    </div>
+                                <AccordionContent className="pt-4">
+                                    <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
                                 </AccordionContent>
                             </AccordionItem>
                             

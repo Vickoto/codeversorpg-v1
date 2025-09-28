@@ -9,6 +9,7 @@ import type { Personaje } from '@/lib/types';
 const relevantDots: (keyof Personaje['statsDerivadas'])[] = [
     'dañoQuemaduraPorTurno',
     'dañoVenenoPorTurno',
+    'dañoCongelacionProfundaPorTurno',
 ];
 
 const relevantHots: (keyof Personaje['statsDerivadas'])[] = [
@@ -21,6 +22,7 @@ const relevantBuffs: (keyof Personaje['statsDerivadas'])[] = [
 
 const relevantDebuffs: (keyof Personaje['statsDerivadas'])[] = [
     'reduccionDefensaDebuff',
+    'reduccionVelocidadAtaqueDebuff',
 ];
 
 const relevantResistances: (keyof Personaje['statsDerivadas'])[] = [

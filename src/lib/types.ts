@@ -263,7 +263,8 @@ export type Personaje = {
 
     // --- Buffs y Debuffs Potenciales ---
     bonoFuerzaBuff?: number;
-    reduccionDefensaDebuff?: number;
+    reduccionDefensaDebuff: number;
+    reduccionVelocidadAtaqueDebuff: number;
   };
   equipo: {
     cabeza: EquipmentItem | null;

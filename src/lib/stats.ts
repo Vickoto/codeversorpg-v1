@@ -64,6 +64,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         probAturdimientoBono: 0,
         bonoFuerzaBuff: 0,
         reduccionDefensaDebuff: 0,
+        reduccionVelocidadAtaqueDebuff: 0,
      } as Personaje['statsDerivadas'];
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -307,6 +308,17 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     // Potenciales Buffs y Debuffs
     newStatsDerivadas.bonoFuerzaBuff = 10; // Ejemplo
     newStatsDerivadas.reduccionDefensaDebuff = 15; // Ejemplo
+    
+    const frostDaggerSkill = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-frost-dagger');
+    if (frostDaggerSkill) {
+        const skillDef = activeSkillsMap['skill-novice-frost-dagger'];
+        if (skillDef) {
+            const masterIndex = frostDaggerSkill.nivelMaestria - 1;
+            const debuffValueRaw = skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[masterIndex] as string || '-0%';
+            newStatsDerivadas.reduccionVelocidadAtaqueDebuff = parseFloat(debuffValueRaw.replace('%',''));
+        }
+    }
+
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
 };
