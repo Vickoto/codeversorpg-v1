@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v208.0 - Los Espejos Gemelos).
- * Se implementa la visión del Arquitecto: la lógica de visualización de efectos
- * ahora se divide en DoT (daño) y HoT (curación) para mayor claridad y robustez.
+ * @fileOverview El Crisol de Pruebas (v209.0 - La Reserva Arcana).
+ * Se añade el Maná Máximo a las estadísticas de combate visibles en el Espejo del Alma.
  */
 'use client';
 
@@ -496,6 +495,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
 
     const statItems = [
         { label: 'HP Máximo', value: personaje.statsDerivadas.hpMax, tooltip: 'Puntos de Vida totales. Escala con Vitalidad.', icon: <Heart className="size-4 text-red-400"/>},
+        { label: 'Maná Máximo', value: personaje.statsDerivadas.manaMax, tooltip: 'Reserva de energía para hechizos. Escala con Inteligencia.', icon: <SparklesIcon className="size-4 text-blue-400"/>},
         { label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño base de ataques y habilidades físicas. Escala con Fuerza.', icon: attributeIcons.fuerza },
         { label: 'Ataque Mágico', value: `${personaje.statsDerivadas.ataqueMagicoMin}-${personaje.statsDerivadas.ataqueMagicoMax}`, tooltip: 'Daño base de hechizos. Escala con Inteligencia.', icon: attributeIcons.inteligencia },
         { label: 'Defensa Física', value: personaje.statsDerivadas.defensaFisica, tooltip: 'Reduce el daño físico recibido. Escala con Constitución.', icon: attributeIcons.constitucion },
