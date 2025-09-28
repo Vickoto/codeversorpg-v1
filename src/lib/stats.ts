@@ -1,6 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v169.0: Se repara la lógica de cálculo de Regeneración para que lea los datos desde la habilidad aprendida.
+ * v170.0: Se repara la lógica de cálculo de Regeneración para que lea los datos desde la habilidad aprendida.
+ * Se corrige un error de tipo que impedía el cálculo correcto del HoT.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -287,7 +288,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
     
-    // --- Cálculo de Regeneración Reparado ---
     let regeneracionBase = 0;
     let regeneracionEscala = 0;
     if (activeSkillsMap) {
