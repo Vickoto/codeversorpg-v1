@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v231.0 - El Reflejo Verdadero).
- * Se purga la lógica de diagnóstico de la Daga Gélida del SkillCardComponent.
- * La tarjeta ahora muestra el poder de ralentización si el debuff está presente.
+ * @fileOverview El Crisol de Pruebas (v232.0 - El Poder Manifiesto, de Nuevo).
+ * Se re-implementa el display del debuff de Daga Gélida, esta vez de forma robusta y visible.
  */
 'use client';
 
@@ -142,9 +141,9 @@ const SkillCardComponent = ({
             const bonusValue = personaje.statsDerivadas.probAturdimientoBono || 0;
             value = `${baseValue + bonusValue}%`;
         } else if (debuffEffect.efectoId === 'reduccionVelocidadAtaque') {
-            label = 'Vel. Ataque Reducida';
-             const statValue = personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff || 0;
-             value = `${statValue}%`;
+            label = 'Efecto: Ralentización';
+            const statValue = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel - 1] ?? debuffEffect.valorFijo;
+            value = String(statValue);
         }
     
         return {
@@ -211,9 +210,9 @@ const SkillCardComponent = ({
             </CardHeader>
             <CardContent className="text-sm flex-grow space-y-3">
                 <p className="text-muted-foreground">{skill.descripcion}</p>
-                 <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-2 gap-2 text-xs">
                     {renderPowerDisplay()}
-                    {debuffDisplayValue ? (
+                    {debuffDisplayValue && skill.id === 'skill-novice-ice-dagger' ? (
                         <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                             <span className="font-bold text-primary">{debuffDisplayValue.label}</span>
                             <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
@@ -227,7 +226,6 @@ const SkillCardComponent = ({
                         </div>
                     )}
                 </div>
-
 
                  {(dotHocPowers && dotHocPowers.length > 0) ? (
                      <div className="space-y-2 pt-2">
