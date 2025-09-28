@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v244.0 - El Santuario Universal).
- * Las pasivas ahora hacen referencia a los planos de bonos universales.
+ * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v245.0 - La Biblioteca Universal).
+ * Las habilidades ahora referencian los efectos desde la Biblioteca de Efectos.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -138,7 +138,7 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
     clase: 'Guerrero',
     nivelRequerido: 3,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.5 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.25, duracion: 1, valorFijo: '25%' }],
+    efectosSecundarios: [{ efectoId: 'aturdimiento', probabilidad: 0.25, duracion: 1, valorFijo: '25%' }],
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-shield-bash-pro' },
     maestria: { 
         costeMejora: [], 
@@ -162,8 +162,8 @@ export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-shield-bash-max' },
     escalaCon: [{ atributo: 'fuerza', modificador: 0.7 }],
     efectosSecundarios: [
-        { tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.45, duracion: 1, valorFijo: '45%' },
-        { tipo: 'Debuff', efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 2, valorFijo: '-10%' }
+        { efectoId: 'aturdimiento', probabilidad: 0.45, duracion: 1, valorFijo: '45%' },
+        { efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 2, valorFijo: '-10%' }
     ],
     maestria: { 
         costeMejora: [], 
@@ -186,8 +186,8 @@ export const GOLPE_DE_ESCUDO_MAX: Habilidad = {
     evolucionDe: 'skill-warrior-shield-bash-pro',
     escalaCon: [{ atributo: 'fuerza', modificador: 0.9 }],
     efectosSecundarios: [
-        { tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.65, duracion: 2, valorFijo: '65%' },
-        { tipo: 'Debuff', efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 3, valorFijo: '-20%' }
+        { efectoId: 'aturdimiento', probabilidad: 0.65, duracion: 2, valorFijo: '65%' },
+        { efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 3, valorFijo: '-20%' }
     ],
     maestria: { 
         costeMejora: [], 
@@ -231,7 +231,7 @@ export const BARRIDO_CICLONICO_PRO: Habilidad = {
     evolucionDe: 'skill-warrior-cyclone-sweep',
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-cyclone-sweep-max' },
     escalaCon: [{ atributo: 'fuerza', modificador: 1.1 }],
-    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'sangrado', probabilidad: 0.3, duracion: 2 }],
+    efectosSecundarios: [{ efectoId: 'sangrado', probabilidad: 0.3, duracion: 2 }],
     maestria: { 
         costeMejora: [], 
         efectosPorNivel: { 
@@ -251,7 +251,7 @@ export const BARRIDO_CICLONICO_MAX: Habilidad = {
     nivelRequerido: 5,
     evolucionDe: 'skill-warrior-cyclone-sweep-pro',
     escalaCon: [{ atributo: 'fuerza', modificador: 1.4 }],
-    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'sangrado', probabilidad: 0.6, duracion: 3 }],
+    efectosSecundarios: [{ efectoId: 'sangrado', probabilidad: 0.6, duracion: 3 }],
     maestria: { 
         costeMejora: [], 
         efectosPorNivel: { 

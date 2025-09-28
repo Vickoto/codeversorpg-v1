@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v233.0 - El Golpe Doble).
- * Se reemplaza "Danza de Acero" por "Golpe Doble", una habilidad de daño duplicado.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v245.0 - La Biblioteca Universal).
+ * Las habilidades ahora referencian los efectos desde la Biblioteca de Efectos.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -18,7 +18,7 @@ export const CHISPA_DE_FUEGO: Habilidad = {
     nivelRequerido: 1,
     costeMana: 0, // Coste Cero por Ley del Potencial Infinito
     escalaCon: [{ atributo: 'inteligencia', modificador: 0.8 }],
-    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'quemadura', probabilidad: 0.7, duracion: 2 }],
+    efectosSecundarios: [{ efectoId: 'quemadura', probabilidad: 0.7, duracion: 2 }],
     maestria: { costeMejora: [], efectosPorNivel: { valor: [15, 20, 26, 33, 40] } }
 };
 
@@ -33,7 +33,7 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
     nivelRequerido: 1,
     costeEnergia: 0,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.0 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.15, duracion: 1 }],
+    efectosSecundarios: [{ efectoId: 'aturdimiento', probabilidad: 0.15, duracion: 1 }],
     maestria: { 
         costeMejora: [], 
         efectosPorNivel: { 
@@ -68,7 +68,7 @@ export const LUZ_RESTAURADORA: Habilidad = {
     nivelRequerido: 3,
     costeMana: 0,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
-    efectosSecundarios: [{ tipo: 'HoT', efectoId: 'regeneracionNovato', probabilidad: 1.0, duracion: 3 }],
+    efectosSecundarios: [{ efectoId: 'regeneracionNovato', probabilidad: 1.0, duracion: 3 }],
     maestria: {
         costeMejora: [],
         efectosPorNivel: { valor: [40, 55, 75, 100, 130] },
@@ -101,7 +101,7 @@ export const DAGA_GELIDA: Habilidad = {
     nivelRequerido: 5,
     costeEnergia: 0,
     escalaCon: [{ atributo: 'inteligencia', modificador: 0.9 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'reduccionVelocidadAtaque', probabilidad: 0.9, duracion: 2, valorFijo: '-10%' }],
+    efectosSecundarios: [{ efectoId: 'reduccionVelocidadAtaque', probabilidad: 0.9, duracion: 2, valorFijo: '-10%' }],
     maestria: { 
         costeMejora: [], 
         efectosPorNivel: { 
@@ -122,7 +122,7 @@ export const DAGA_ENVENENADA: Habilidad = {
     nivelRequerido: 7,
     costeEnergia: 0,
     escalaCon: [{ atributo: 'destreza', modificador: 0.7 }],
-    efectosSecundarios: [{ tipo: 'DoT', efectoId: 'veneno', probabilidad: 0.8, duracion: 3 }],
+    efectosSecundarios: [{ efectoId: 'veneno', probabilidad: 0.8, duracion: 3 }],
     maestria: { costeMejora: [], efectosPorNivel: { valor: [15, 20, 25, 30, 35] } }
 };
 

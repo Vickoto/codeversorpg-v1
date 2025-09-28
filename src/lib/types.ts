@@ -11,6 +11,25 @@ export type Player = {
   imageHint: string;
 };
 
+export type EfectoDeEstado = {
+    id: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionNovato' | 'maldicion' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'reduccionVelocidadAtaque';
+    nombre: string;
+    descripcion: string;
+    tipo: 'DoT' | 'HoT' | 'Buff' | 'Debuff';
+    // Opcional: información específica para ciertos tipos de efectos
+    dañoBase?: number;
+    curacionBase?: number;
+    bonoEstadistica?: {
+        atributo: keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'];
+        valor: number | string; // Puede ser un número o un porcentaje
+    };
+    escalaCon?: {
+        atributo: keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'];
+        modificador: number;
+    }[];
+};
+
+
 export type Habilidad = {
     id: string;
     nombre: string;
@@ -33,17 +52,10 @@ export type Habilidad = {
       valorPorNivel: (string | number)[];
     };
     efectosSecundarios?: {
-      tipo: 'Debuff' | 'Buff' | 'DoT' | 'HoT';
-      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionNovato' | 'maldicion' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'reduccionVelocidadAtaque';
+      efectoId: EfectoDeEstado['id']; // Referencia al efecto universal
       probabilidad: number; // 0 a 1
       duracion: number; // en turnos
-      dañoBase?: number;
-      escalaCon?: {
-        atributo: keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'];
-        modificador: number;
-      };
-      valorFijo?: string | number; // Para debuffs/buffs sin escalado (ej: -15%)
-      statAfectada?: keyof Personaje['statsDerivadas'];
+      valorFijo?: string | number; // Para sobreescribir el valor base del efecto si es necesario
     }[];
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
     clase: string;
