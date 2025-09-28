@@ -1,6 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v231.0: El motor ahora calcula la reducción de velocidad de ataque de los debuffs.
+ * v232.0: El motor ahora calcula y aplica correctamente el debuff de ralentización
+ * de la Daga Gélida, centralizando la lógica y evitando errores de tipos.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -89,12 +90,24 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     
     const activeSkillsMap = skillsMap || ALL_SKILLS_MAP;
-    if (newPersonaje.habilidadesAprendidas && Array.isArray(newPersonaje.habilidadesAprendidas)) {
-        newPersonaje.habilidadesAprendidas.forEach((passive: HabilidadAprendida) => {
+    // --- LEY DEL PODER ACUMULADO ---
+    if (newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
+        newPersonaje.habilidadesPasivasEquipadas.forEach((passive: HabilidadAprendida) => {
             const skillDef = activeSkillsMap[passive.habilidadId];
-            if (!skillDef) return;
+            if (!skillDef || !skillDef.maestria.efectosPorNivel.valor) return;
+            
+            const masterIndex = passive.nivelMaestria -1;
+            const effectValue = skillDef.maestria.efectosPorNivel.valor[masterIndex];
 
-            // La lógica para `statAfectada` se purga para una reconstrucción limpia.
+            if(skillDef.id.includes('arcane-ultimate-passive')){
+                newStatsDerivadas.bonoDañoMagicoPorcentual += parseFloat(String(effectValue));
+            } else if (skillDef.id.includes('ice-passive-1')) {
+                newStatsDerivadas.bonoDañoMagicoPorcentual += parseFloat(String(effectValue));
+            } else if (skillDef.id.includes('lightning-passive-1')) {
+                 newStatsDerivadas.probAturdimientoBono += parseFloat(String(effectValue));
+            } else if (skillDef.id === 'skill-mage-ice-barrier') {
+                newStatsDerivadas.escudo += Number(effectValue) || 0;
+            }
         });
     }
 
@@ -272,7 +285,18 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         (10 + newStatsDerivadas.hpMax * 0.10) * bonoCuracionPct
     );
     
-    newStatsDerivadas.reduccionVelocidadAtaqueDebuff = 0;
+    // Nueva lógica para Reducción de Velocidad de Ataque
+    let totalSlowPower = 0;
+    const iceDagger = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-ice-dagger');
+    if (iceDagger) {
+        const skillDef = activeSkillsMap['skill-novice-ice-dagger'];
+        if (skillDef) {
+            const masterIndex = iceDagger.nivelMaestria - 1;
+            const rawValue = skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[masterIndex];
+            totalSlowPower += parseFloat(String(rawValue) || '0');
+        }
+    }
+    newStatsDerivadas.reduccionVelocidadAtaqueDebuff = totalSlowPower;
 
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };

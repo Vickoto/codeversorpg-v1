@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v233.0 - La Verdad Helada).
- * Se corrige la lógica de visualización del debuff de Daga Gélida tanto en el
- * Espejo del Alma como en la propia tarjeta de la habilidad.
+ * @fileOverview El Crisol de Pruebas (v234.0 - La Autopista de Poder).
+ * Se reconstruye la lógica de visualización del debuff para que lea directamente
+ * el valor final calculado por el motor de estadísticas, eliminando la suma
+ * de strings que causaba el error.
  */
 'use client';
 
@@ -130,18 +131,15 @@ const SkillCardComponent = ({
     
     const debuffDisplayValue = useMemo(() => {
         const debuffEffect = skill.efectosSecundarios?.find(e => e.efectoId === 'reduccionVelocidadAtaque');
-        if (!debuffEffect) return null;
-    
-        const rawValue = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[learned ? learned.nivelMaestria - 1 : 0] ?? debuffEffect.valorFijo ?? '0%';
-        const finalValue = personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff || parseFloat(String(rawValue));
+        if (!debuffEffect || !personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff) return null;
     
         return {
             id: debuffEffect.efectoId,
             label: 'Efecto: Ralentización',
-            value: `${finalValue}%`,
+            value: `${personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff}%`,
             duration: debuffEffect.duracion,
         };
-    }, [skill, learned, personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff]);
+    }, [skill, personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff]);
     
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
@@ -815,7 +813,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                             </div>
                         </div>
                         
-                        <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
+                        <Accordion type="multiple" defaultValue={['skill-academy']} className="w-full space-y-4">
                              <AccordionItem value="dialogue-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">Santuario de Diálogos de Prueba</AccordionTrigger>
                                 <AccordionContent>
