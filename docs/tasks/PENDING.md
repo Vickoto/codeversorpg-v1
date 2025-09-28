@@ -10,6 +10,7 @@ Arquitecto, este es nuestro mapa, nuestra secuencia de creación para dar vida a
 
 - [ ] **1. Perfeccionar el Arsenal Táctico:**
     - [ ] Implementar la selección y equipamiento de habilidades activas desde el banco de pruebas para la simulación de combate.
+    - [ ] **Corregir la Visualización del Poder de Debuffs en `SkillCardComponent`:** Asegurar que los efectos como la ralentización de la `Daga Gélida` muestren su poder dinámico correctamente en la tarjeta de habilidad.
 - [ ] **2. Forjar la Lógica de Batalla Completa (Simulación):**
     - [ ] Implementar la IA básica del enemigo para que use sus habilidades.
     - [ ] Activar la lógica de estados alterados (veneno, parálisis, etc.).

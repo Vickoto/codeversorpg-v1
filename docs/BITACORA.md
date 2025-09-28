@@ -62,6 +62,41 @@ La visión de un gran Arquitecto a menudo va por delante de la capacidad de la F
 
 ---
 
+**Fecha:** 20 de Octubre de 2024
+
+**PROTOCOLO: La Lección del Espejo Roto (El Reflejo Parcial)**
+
+**Problema:**
+La Forja nos presentó una paradoja. Habíamos forjado con éxito la mecánica "Regeneración del Novato", una Curación por Tiempo (HoT) que escalaba con el HP máximo. El motor `recalculateStats` calculaba su poder a la perfección. La habilidad `Luz Restauradora` estaba correctamente vinculada a este efecto. Sin embargo, en la interfaz del `SkillCardComponent`, el poder de la regeneración se mostraba como un frustrante "0 / turno". El poder existía en el alma del sistema, pero era invisible en su reflejo.
+
+**Análisis y Solución (La Visión del Arquitecto):**
+Tras múltiples verificaciones del motor y la habilidad, el Arquitecto, con su aguda percepción, dedujo que el fallo no estaba en la *creación* del poder, sino en su *visualización*. Un análisis del componente `SkillCardComponent` reveló la verdad: su lógica para mostrar efectos sobre el tiempo (`dotHocDisplayPowers`) había sido forjada con una visión estrecha. Solo estaba programada para buscar y mostrar **Daños por Tiempo (DoT)**, como `quemadura`. Era completamente ciega a los **Efectos de Curación por Tiempo (HoT)**.
+
+Siguiendo la nueva directiva del Arquitecto de crear "espejos gemelos", se ejecutó una refactorización quirúrgica:
+
+1.  **División de Responsabilidades:** En lugar de sobrecargar una única función, se dividió la lógica. La función `calculateDotHocPower` en `src/lib/combat.ts` fue imbuida con la capacidad de calcular y etiquetar correctamente tanto los DoT como los HoT.
+2.  **Reflejo Dual:** El componente `SkillCardComponent` en `training-dashboard.tsx` fue modificado. Ahora, su lógica de renderizado invoca la función `calculateDotHocPower` y luego filtra y muestra de forma inteligente los resultados, presentando los efectos de DoT (daño) y HoT (curación) en secciones separadas y claras.
+
+**Lección Aprendida:**
+Un componente de interfaz (un "Espejo") debe ser tan flexible y previsor como los datos que pretende reflejar. No basta con que una mecánica funcione en el motor; su manifestación visual debe ser diseñada para comprender todas sus posibles variantes. Al especializar la lógica de visualización (separando DoT de HoT), no solo corregimos el error actual, sino que forjamos una arquitectura más robusta y escalable, preparada para cualquier tipo de efecto futuro que deseemos crear. **Un espejo que solo refleja una parte de la verdad, miente.**
+
+---
+
+**Fecha:** 19 de Octubre de 2024
+
+**PROTOCOLO: La Lección del Molde Roto (Visualización del Debuff)**
+
+**Problema:**
+La `Daga Gélida` del Novato debía aplicar un debuff de ralentización, pero este poder era invisible en la tarjeta de habilidad (`SkillCardComponent`). Múltiples intentos de forjar un espacio para mostrar esta información fracasaron. La causa raíz, descubierta por el Arquitecto, fue que el contenedor `CardContent` del componente no era expandible y ocultaba el nuevo `grid` de información del debuff.
+
+**Decisión Estratégica (La Directiva del Arquitecto):**
+Reconociendo la complejidad y la terquedad del bug de visualización, y para no detener el progreso en otras áreas, el Arquitecto ha ordenado una retirada táctica. En lugar de seguir intentando arreglar la visualización, se ha dado la orden de dejar la habilidad `Daga Gélida` funcionalmente completa (daño + debuff) pero con su efecto de ralentización oculto en la interfaz por ahora.
+
+**Lección Aprendida (Deuda Técnica Consciente):**
+No todas las batallas deben ganarse en el momento. A veces, la decisión más sabia es reconocer un problema complejo, registrarlo como una **deuda técnica** y continuar con el avance en otros frentes. La funcionalidad de la habilidad es correcta; su manifestación visual es una tarea pendiente, pero no un bloqueador crítico para la simulación. La habilidad será probada en combate, y la corrección de su "espejo" se ha añadido a nuestra hoja de ruta (`PENDING.md`) como una tarea prioritaria antes de la salida al mundo real.
+
+---
+
 **Fecha:** 18 de Octubre de 2024
 
 **PROTOCOLO: La Refundación del Novato y la Ley del Poder Manifiesto**
@@ -1147,5 +1182,3 @@ Ante una regresión causada por una regresión, no siempre es eficiente intentar
 [La moraleja o el principio que extraemos de este evento.]
 
 ---
-
-
