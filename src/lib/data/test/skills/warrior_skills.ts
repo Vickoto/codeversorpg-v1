@@ -1,5 +1,5 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v241.0 - Protocolo del Conducto).
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v242.0 - Doble Corrección).
  * Se actualiza para reflejar la nueva arquitectura de pasivas.
  */
 

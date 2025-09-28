@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v241.0: Se implementa el "Protocolo del Conducto Universal". El motor ahora
- * lee la propiedad `bono` de las pasivas en lugar de depender de IDs específicos.
+ * v242.0: Se implementa la corrección final al Protocolo del Conducto Universal.
+ * El motor ahora lee bonos de `defensaFisica`.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
