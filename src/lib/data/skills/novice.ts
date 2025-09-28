@@ -1,9 +1,37 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v217.0 - Post-Purga).
- * Se ha purgado Daga Gélida.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v219.0 - La Daga Renacida).
+ * Se re-introduce la Daga Gélida con su nueva mecánica universal de debuff.
  */
 
 import type { Habilidad } from '@/lib/types';
+
+// 6. Daga Gélida (Mago/Pícaro - Daño Físico/Control)
+export const DAGA_GELIDA: Habilidad = {
+    id: 'skill-novice-frost-dagger',
+    nombre: 'Daga Gélida',
+    descripcion: 'Un corte imbuido con escarcha que inflige daño y ralentiza la velocidad de ataque del enemigo.',
+    tipo: 'Daño Físico',
+    objetivo: 'Enemigo',
+    clase: 'Novato',
+    nivelRequerido: 5,
+    costeEnergia: 0,
+    escalaCon: [{ atributo: 'agilidad', modificador: 0.9 }],
+    efectosSecundarios: [{ 
+        tipo: 'Debuff', 
+        efectoId: 'ralentizarAtaque',
+        statAfectada: 'reduccionVelocidadAtaqueDebuff',
+        probabilidad: 1.0, 
+        duracion: 2, 
+        valorFijo: '-10%'
+    }],
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [22, 28, 35, 44, 55],
+            valorEfectoSecundario: ['-10%', '-12%', '-15%', '-18%', '-22%'],
+        } 
+    }
+};
 
 // --- HABILIDADES DEL NUEVO NOVATO ---
 
@@ -153,7 +181,7 @@ export const ESFERA_DE_VITALIDAD: Habilidad = {
 export const ALL_NOVICE_SKILLS: Habilidad[] = [
     CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO,
     CORTE_RAPIDO, LUZ_RESTAURADORA,
-    EGIDA_TEMPORAL, // Daga Gélida purgada
+    EGIDA_TEMPORAL, DAGA_GELIDA,
     DAGA_ENVENENADA, MANOS_RAPIDAS,
     DANZA_DE_ACERO, ESFERA_DE_VITALIDAD
 ];
@@ -161,7 +189,7 @@ export const ALL_NOVICE_SKILLS: Habilidad[] = [
 export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO],
     3: [CORTE_RAPIDO, LUZ_RESTAURADORA],
-    5: [EGIDA_TEMPORAL], // Slot de elección de Daga Gélida purgado
+    5: [EGIDA_TEMPORAL, DAGA_GELIDA],
     7: [DAGA_ENVENENADA, MANOS_RAPIDAS],
     10: [DANZA_DE_ACERO, ESFERA_DE_VITALIDAD],
 };
