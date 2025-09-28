@@ -1,11 +1,14 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v3.0 - La Maestría Ascendente).
- * Refleja el nuevo y completo arsenal del Guerrero, incluyendo evoluciones.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v4.0 - La Senda del Guerrero).
+ * Refleja el nuevo árbol de habilidades estratégico para simulación.
  */
 
 import type { Habilidad } from '@/lib/types';
-import { ALL_WARRIOR_SKILLS, WARRIOR_SKILL_CHOICES } from '@/lib/data/skills/warrior';
+import { 
+    ALL_WARRIOR_SKILLS as ALL_WARRIOR_SKILLS_PROD,
+    WARRIOR_SKILL_CHOICES as WARRIOR_SKILL_CHOICES_PROD
+} from '@/lib/data/skills/warrior';
 
 
-export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = ALL_WARRIOR_SKILLS;
-export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = WARRIOR_SKILL_CHOICES;
+export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = ALL_WARRIOR_SKILLS_PROD;
+export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = WARRIOR_SKILL_CHOICES_PROD;
