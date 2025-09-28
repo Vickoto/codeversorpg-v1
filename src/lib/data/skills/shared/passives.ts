@@ -25,6 +25,7 @@ export const BONO_ENERGIA_PORCENTUAL_PASIVA: Habilidad['bono'] = {
     valorPorNivel: ['5%', '8%', '11%', '15%', '20%']
 };
 
+
 export const BONO_FUERZA_VITALIDAD_ULTIMATE: Habilidad['bono'] = {
     tipo: 'fuerza', // Este bono también podría ser dual, pero simplificamos a fuerza por ahora
     valorPorNivel: [5, 8, 11, 15, 20, 25]
