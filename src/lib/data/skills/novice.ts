@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v18.0).
- * Se reintroduce 'Daga Gélida' con una descripción clara de su pasiva.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v19.0).
+ * Se purga 'Daga Gélida' por orden del Arquitecto.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -73,27 +73,6 @@ export const LUZ_RESTAURADORA: Habilidad = {
         costeMejora: [],
         efectosPorNivel: { valor: [40, 55, 75, 100, 130] },
     },
-};
-
-// 5. Daga Gélida (Mago/Pícaro - Daño Híbrido/Control)
-export const DAGA_GELIDA: Habilidad = {
-    id: 'skill-novice-frost-dagger',
-    nombre: 'Daga Gélida',
-    descripcion: 'Un corte imbuido con escarcha que inflige daño y aplica Congelación Profunda, un efecto pasivo que ralentiza la velocidad de ataque del enemigo.',
-    tipo: 'Daño Físico',
-    objetivo: 'Enemigo',
-    clase: 'Novato',
-    nivelRequerido: 5,
-    costeEnergia: 0,
-    escalaCon: [{ atributo: 'destreza', modificador: 0.8 }, { atributo: 'inteligencia', modificador: 0.4 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'congelacionProfunda', probabilidad: 0.9, duracion: 2, valorFijo: '-10%' }],
-    maestria: { 
-        costeMejora: [], 
-        efectosPorNivel: { 
-            valor: [22, 28, 35, 44, 55],
-            valorEfectoSecundario: ['-10%', '-12%', '-15%', '-18%', '-22%'],
-        } 
-    }
 };
 
 // 6. Égida Temporal (Mago/Tanque - Buff Activable)
@@ -173,7 +152,7 @@ export const ESFERA_DE_VITALIDAD: Habilidad = {
 export const ALL_NOVICE_SKILLS: Habilidad[] = [
     CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO,
     CORTE_RAPIDO, LUZ_RESTAURADORA,
-    DAGA_GELIDA, EGIDA_TEMPORAL,
+    EGIDA_TEMPORAL,
     DAGA_ENVENENADA, MANOS_RAPIDAS,
     DANZA_DE_ACERO, ESFERA_DE_VITALIDAD
 ];
@@ -181,7 +160,7 @@ export const ALL_NOVICE_SKILLS: Habilidad[] = [
 export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO],
     3: [CORTE_RAPIDO, LUZ_RESTAURADORA],
-    5: [DAGA_GELIDA, EGIDA_TEMPORAL],
+    5: [EGIDA_TEMPORAL],
     7: [DAGA_ENVENENADA, MANOS_RAPIDAS],
     10: [DANZA_DE_ACERO, ESFERA_DE_VITALIDAD],
 };
