@@ -29,7 +29,7 @@ export type Habilidad = {
         modificador: number;
     }[];
     bono?: {
-      tipo: keyof Personaje['statsDerivadas'];
+      tipo: keyof Personaje['statsDerivadas'] | keyof Personaje['atributos'];
       valorPorNivel: (string | number)[];
     };
     efectosSecundarios?: {

@@ -297,7 +297,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     newStatsDerivadas.reduccionVelocidadAtaqueDebuff = totalSlowPower;
 
-    // --- NUEVA LÓGICA: CALCULAR PROBABILIDAD TOTAL DE ATURDIMIENTO ---
     let totalStunChance = 0;
     const shieldBash = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-warrior-shield-bash');
     if (shieldBash && activeSkillsMap) {
