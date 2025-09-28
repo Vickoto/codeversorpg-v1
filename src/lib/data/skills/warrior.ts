@@ -1,7 +1,7 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v236.0 - El Aturdimiento Justo).
- * Se recalibran las probabilidades de aturdimiento de la línea de 'Golpe de Escudo'
- * para un mejor balance de juego.
+ * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v239.0 - La Senda Sinergica).
+ * Se introduce la pasiva "Voluntad de Acero" en el nivel 3 para crear una elección
+ * lógica con "Golpe de Escudo", y se archiva "Veterano de Batalla".
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -137,7 +137,7 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
     clase: 'Guerrero',
     nivelRequerido: 3,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.5 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.25, duracion: 1 }],
+    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.25, duracion: 1, valorFijo: '25%' }],
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-shield-bash-pro' },
     maestria: { 
         costeMejora: [], 
@@ -161,7 +161,7 @@ export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-shield-bash-max' },
     escalaCon: [{ atributo: 'fuerza', modificador: 0.7 }],
     efectosSecundarios: [
-        { tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.45, duracion: 1 },
+        { tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.45, duracion: 1, valorFijo: '45%' },
         { tipo: 'Debuff', efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 2, valorFijo: '-10%' }
     ],
     maestria: { 
@@ -185,7 +185,7 @@ export const GOLPE_DE_ESCUDO_MAX: Habilidad = {
     evolucionDe: 'skill-warrior-shield-bash-pro',
     escalaCon: [{ atributo: 'fuerza', modificador: 0.9 }],
     efectosSecundarios: [
-        { tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.65, duracion: 2 },
+        { tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.65, duracion: 2, valorFijo: '65%' },
         { tipo: 'Debuff', efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 3, valorFijo: '-20%' }
     ],
     maestria: { 
@@ -291,17 +291,17 @@ export const FURIA_CONTROLADA: Habilidad = {
     },
 };
 
-export const VETERANO_DE_BATALLA: Habilidad = {
-    id: 'skill-warrior-battle-veteran',
-    nombre: 'Veterano de Batalla',
-    descripcion: 'Tu cuerpo está acostumbrado al castigo de la batalla. Aumenta permanentemente tu Constitución base, otorgándote más energía y resistencia.',
+export const VOLUNTAD_DE_ACERO: Habilidad = {
+    id: 'skill-warrior-passive-will-of-steel',
+    nombre: 'Voluntad de Acero',
+    descripcion: 'Tu determinación es un escudo en sí misma. Aumenta la probabilidad de éxito de tus habilidades de aturdimiento.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 3,
     maestria: {
-        costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
-        efectosPorNivel: { valor: [2, 3, 4, 5, 6, 7, 8, 9, 11, 13] },
+        costeMejora: [1, 1, 2, 2, 3],
+        efectosPorNivel: { valor: ['2%', '4%', '6%', '8%', '10%'] },
     },
 };
 
@@ -356,7 +356,7 @@ export const ALL_WARRIOR_SKILLS: Habilidad[] = [
     SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX,
     SENTENCIA_DE_GUERRA,
     FURIA_CONTROLADA,
-    VETERANO_DE_BATALLA,
+    VOLUNTAD_DE_ACERO,
     PIEL_DE_HIERRO,
     VIGOR_INAGOTABLE,
     CORAZON_DE_LEON,
@@ -364,7 +364,7 @@ export const ALL_WARRIOR_SKILLS: Habilidad[] = [
 
 export const WARRIOR_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [CORTE_PODEROSO, FURIA_CONTROLADA],
-    3: [GOLPE_DE_ESCUDO, VETERANO_DE_BATALLA],
+    3: [GOLPE_DE_ESCUDO, VOLUNTAD_DE_ACERO],
     5: [BARRIDO_CICLONICO, PIEL_DE_HIERRO],
     7: [SEGUNDO_ALIENTO, VIGOR_INAGOTABLE],
     10: [SENTENCIA_DE_GUERRA, CORAZON_DE_LEON],

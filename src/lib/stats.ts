@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v238.0: Se forja el vínculo final para que el motor reconozca y aplique los
- * bonos de aturdimiento de las pasivas.
+ * v240.0: Se forja el vínculo para que "Voluntad de Acero" otorgue su bono.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -104,6 +103,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             } else if (skillDef.id.includes('ice-passive-1')) {
                 newStatsDerivadas.bonoDañoMagicoPorcentual += parseFloat(String(effectValue));
             } else if (skillDef.id.includes('lightning-passive-1')) {
+                 newStatsDerivadas.probAturdimientoBono += parseFloat(String(effectValue));
+            } else if (skillDef.id === 'skill-warrior-passive-will-of-steel') {
                  newStatsDerivadas.probAturdimientoBono += parseFloat(String(effectValue));
             } else if (skillDef.id === 'skill-mage-ice-barrier') {
                 newStatsDerivadas.escudo += Number(effectValue) || 0;
@@ -311,4 +312,3 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
 };
-
