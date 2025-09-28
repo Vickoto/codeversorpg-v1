@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v170.0: Se repara la lógica de cálculo de Regeneración para que lea los datos desde la habilidad aprendida.
- * Se corrige un error de tipo que impedía el cálculo correcto del HoT.
+ * v171.0: Se implementa la "Ley de la Llama Vital". La Regeneración ahora escala con la maestría de la habilidad que la aplica.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -266,6 +265,25 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     newStatsDerivadas.dañoCuchillaVientoPorTurno = Math.floor((10 + totalAttributes.inteligencia * 0.2 + bonoCuchillaViento) * bonoMagicoPct);
     
+    // --- LÓGICA REFUNDADA DE REGENERACIÓN ---
+    let bonoRegeneracion = 0;
+    let escalaRegeneracion = 0;
+    if (activeSkillsMap) {
+        const luzRestauradora = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-restoring-light');
+        if (luzRestauradora) {
+            const skillDef = activeSkillsMap['skill-novice-restoring-light'];
+            const regenEffect = skillDef?.efectosSecundarios?.find(e => e.efectoId === 'regeneracion');
+            if (regenEffect) {
+                bonoRegeneracion = regenEffect.dañoBase || 0; 
+                if (regenEffect.escalaCon) {
+                    const attrValue = totalAttributes[regenEffect.escalaCon.atributo as keyof Personaje['atributos']] || 0;
+                    escalaRegeneracion = attrValue * regenEffect.escalaCon.modificador;
+                }
+            }
+        }
+    }
+    newStatsDerivadas.curacionRegeneracionPorTurno = Math.floor((bonoRegeneracion + escalaRegeneracion) * bonoCuracionPct);
+    
     newStatsDerivadas.dañoVenenoPorTurno = Math.floor((8 + totalAttributes.inteligencia * 0.15) * bonoMagicoPct);
     newStatsDerivadas.dañoSangradoPorTurno = Math.floor((12 + totalAttributes.fuerza * 0.25) * bonoFisicoPct);
     newStatsDerivadas.dañoCorrupcionArcanaPorTurno = Math.floor((15 + totalAttributes.inteligencia * 0.3) * bonoMagicoPct);
@@ -287,24 +305,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             }
         }
     }
-    
-    let regeneracionBase = 0;
-    let regeneracionEscala = 0;
-    if (activeSkillsMap) {
-        const luzRestauradora = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-restoring-light');
-        if (luzRestauradora) {
-            const skillDef = activeSkillsMap['skill-novice-restoring-light'];
-            const regenEffect = skillDef?.efectosSecundarios?.find(e => e.efectoId === 'regeneracion');
-            if (regenEffect) {
-                regeneracionBase = regenEffect.dañoBase || 0;
-                if (regenEffect.escalaCon) {
-                    const attrValue = totalAttributes[regenEffect.escalaCon.atributo as keyof Personaje['atributos']] || 0;
-                    regeneracionEscala = attrValue * regenEffect.escalaCon.modificador;
-                }
-            }
-        }
-    }
-    newStatsDerivadas.curacionRegeneracionPorTurno = Math.floor((regeneracionBase + regeneracionEscala) * bonoCuracionPct);
     
     newStatsDerivadas.restauracionManaPorTurno = Math.floor(10 + totalAttributes.inteligencia * 0.1);
     newStatsDerivadas.restauracionEnergiaPorTurno = Math.floor(10 + totalAttributes.constitucion * 0.1);
