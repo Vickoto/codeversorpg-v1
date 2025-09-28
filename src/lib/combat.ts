@@ -1,8 +1,7 @@
 /**
  * @fileOverview Grimorio de Lógica de Combate.
  * Contiene las fórmulas y funciones puras para los cálculos de batalla.
- * v181.0: Se imbuye a `calculateDotHocPower` con la capacidad de discernir y
- * etiquetar los efectos de DoT y HoT para una visualización precisa.
+ * v233.0: Se imbuye al motor con el conocimiento del "Golpe Doble".
  */
 
 import type { Personaje, Habilidad, HabilidadAprendida } from './types';
@@ -28,8 +27,6 @@ export const calculateSkillDamage = (
 
     // Obtener el daño base del nivel de maestría actual
     if (habilidad.maestria.efectosPorNivel.valor && habilidad.maestria.efectosPorNivel.valor.length >= maestriaLevel) {
-        // --- CORRECCIÓN CRÍTICA ---
-        // La lógica anterior estaba hardcodeada a [0]. Ahora usa el nivel de maestría.
         const damageValue = habilidad.maestria.efectosPorNivel.valor[maestriaLevel - 1];
         if (typeof damageValue === 'number') {
             baseDamage = damageValue;
@@ -90,6 +87,11 @@ export const calculateSkillDamage = (
     } else if (habilidad.tipo === 'Curación') {
       const bonoCuracion = personaje.statsDerivadas.bonoCuracionPorcentual || 0;
       finalDamage *= (1 + bonoCuracion / 100);
+    }
+
+    // Ley del Golpe Doble
+    if (habilidad.id === 'skill-novice-double-strike') {
+        finalDamage *= 2;
     }
 
     return Math.floor(finalDamage);

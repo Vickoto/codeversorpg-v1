@@ -99,6 +99,11 @@ Arquitecto, este es el índice de todo poder conocido en el Codeverso. Cada habi
   - **Tipo:** Pasiva
   - **Efecto:** Aumenta permanentemente el daño por turno de todos tus efectos de Quemadura.
 
+- **Esfera de Vitalidad**
+  - **Clase:** Novato
+  - **Tipo:** Daño Mágico
+  - **Efecto:** Lanza una esfera de energía pura cuyo daño escala con tus Puntos de Vida máximos.
+
 ### F
 
 - **Fe Inquebrantable**
@@ -132,6 +137,11 @@ Arquitecto, este es el índice de todo poder conocido en el Codeverso. Cada habi
   - **Clase:** Novato
   - **Tipo:** Daño Físico
   - **Efecto:** Un ataque preciso que tiene una pequeña probabilidad de reducir la defensa del enemigo por 2 turnos.
+
+- **Golpe Doble**
+  - **Clase:** Novato
+  - **Tipo:** Daño Físico
+  - **Efecto:** Concentra toda tu fuerza en un único y devastador ataque que inflige el doble de daño. Tiene un tiempo de reutilización.
 
 - **Golpe Mortal**
   - **Clase:** Asesino
@@ -294,5 +304,3 @@ Arquitecto, este es el índice de todo poder conocido en el Codeverso. Cada habi
   - **Clase:** Sacerdote
   - **Tipo:** Pasiva
   - **Efecto:** Aumenta la potencia de todas tus curaciones.
-
-    

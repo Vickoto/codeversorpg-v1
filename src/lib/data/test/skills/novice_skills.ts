@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato (Refundado v231.0 - Hoja Funcional).
- * Se actualiza para reflejar la nueva Daga Gélida funcional.
+ * @fileOverview Grimorio de Prueba del Novato (Refundado v233.0 - El Golpe Doble).
+ * Se reemplaza "Danza de Acero" por "Golpe Doble".
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -13,7 +13,7 @@ import {
     DAGA_GELIDA,
     DAGA_ENVENENADA, 
     MANOS_RAPIDAS,
-    DANZA_DE_ACERO, 
+    GOLPE_DOBLE, 
     ESFERA_DE_VITALIDAD,
 } from '@/lib/data/skills/novice';
 
@@ -24,7 +24,7 @@ export const ALL_NOVICE_SKILLS_TEST: Habilidad[] = [
     CORTE_RAPIDO, LUZ_RESTAURADORA,
     EGIDA_TEMPORAL, DAGA_GELIDA,
     DAGA_ENVENENADA, MANOS_RAPIDAS,
-    DANZA_DE_ACERO, ESFERA_DE_VITALIDAD
+    GOLPE_DOBLE, ESFERA_DE_VITALIDAD
 ];
 
 export const NOVICE_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -32,5 +32,5 @@ export const NOVICE_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     3: [CORTE_RAPIDO, LUZ_RESTAURADORA],
     5: [EGIDA_TEMPORAL, DAGA_GELIDA],
     7: [DAGA_ENVENENADA, MANOS_RAPIDAS],
-    10: [DANZA_DE_ACERO, ESFERA_DE_VITALIDAD],
+    10: [GOLPE_DOBLE, ESFERA_DE_VITALIDAD],
 };

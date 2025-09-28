@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v231.0 - La Hoja Funcional).
- * Se forja una Daga Gélida funcional que aplica daño y un debuff de ralentización.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v233.0 - El Golpe Doble).
+ * Se reemplaza "Danza de Acero" por "Golpe Doble", una habilidad de daño duplicado.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -111,22 +111,7 @@ export const DAGA_GELIDA: Habilidad = {
     }
 };
 
-// 7. Danza de Acero (Guerrero/Pícaro - Habilidad Especial)
-export const DANZA_DE_ACERO: Habilidad = {
-    id: 'skill-novice-steel-dance',
-    nombre: 'Danza de Acero',
-    descripcion: 'Una ráfaga de dos cortes rápidos e precisos con tu daga.',
-    tipo: 'Daño Físico',
-    objetivo: 'Enemigo',
-    clase: 'Novato',
-    nivelRequerido: 10,
-    reutilizacionEnTurnos: 4,
-    costeEnergia: 0,
-    escalaCon: [{ atributo: 'agilidad', modificador: 1.0 }], // Cada golpe
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [40, 50, 60, 75, 90] } } // Daño por golpe
-};
-
-// 8. Daga Envenenada (Asesino - Daño Físico/DoT)
+// 7. Daga Envenenada (Asesino - Daño Físico/DoT)
 export const DAGA_ENVENENADA: Habilidad = {
     id: 'skill-novice-poison-dagger',
     nombre: 'Daga Envenenada',
@@ -141,7 +126,7 @@ export const DAGA_ENVENENADA: Habilidad = {
     maestria: { costeMejora: [], efectosPorNivel: { valor: [15, 20, 25, 30, 35] } }
 };
 
-// 9. Manos Rápidas (Pícaro - Utilidad)
+// 8. Manos Rápidas (Pícaro - Utilidad)
 export const MANOS_RAPIDAS: Habilidad = {
     id: 'skill-novice-sleight-of-hand',
     nombre: 'Manos Rápidas',
@@ -152,6 +137,21 @@ export const MANOS_RAPIDAS: Habilidad = {
     nivelRequerido: 7,
     costeEnergia: 0,
     maestria: { costeMejora: [], efectosPorNivel: { valor: ['15%','20%','25%','30%','40%'] } } // Probabilidad base de éxito
+};
+
+// 9. Golpe Doble (Guerrero/Pícaro - Daño Físico Multiplicado)
+export const GOLPE_DOBLE: Habilidad = {
+    id: 'skill-novice-double-strike',
+    nombre: 'Golpe Doble',
+    descripcion: 'Concentra toda tu fuerza en un único y devastador ataque que inflige el doble de daño. Tiene un tiempo de reutilización.',
+    tipo: 'Daño Físico',
+    objetivo: 'Enemigo',
+    clase: 'Novato',
+    nivelRequerido: 10,
+    reutilizacionEnTurnos: 4,
+    costeEnergia: 0,
+    escalaCon: [{ atributo: 'fuerza', modificador: 1.2 }, { atributo: 'agilidad', modificador: 0.5 }],
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [50, 65, 80, 100, 125] } } // Daño base antes del multiplicador
 };
 
 // 10. Esfera de Vitalidad (Híbrido - Daño Mágico)
@@ -174,7 +174,7 @@ export const ALL_NOVICE_SKILLS: Habilidad[] = [
     CORTE_RAPIDO, LUZ_RESTAURADORA,
     EGIDA_TEMPORAL, DAGA_GELIDA,
     DAGA_ENVENENADA, MANOS_RAPIDAS,
-    DANZA_DE_ACERO, ESFERA_DE_VITALIDAD
+    GOLPE_DOBLE, ESFERA_DE_VITALIDAD
 ];
 
 export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
@@ -182,5 +182,5 @@ export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     3: [CORTE_RAPIDO, LUZ_RESTAURADORA],
     5: [EGIDA_TEMPORAL, DAGA_GELIDA],
     7: [DAGA_ENVENENADA, MANOS_RAPIDAS],
-    10: [DANZA_DE_ACERO, ESFERA_DE_VITALIDAD],
+    10: [GOLPE_DOBLE, ESFERA_DE_VITALIDAD],
 };
