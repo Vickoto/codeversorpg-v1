@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v218.0 - La Purga de la Daga Rota).
- * Se ha purgado toda la lógica de diagnóstico de la tarjeta de habilidad para `Daga Gélida`.
+ * @fileOverview El Crisol de Pruebas (v220.0 - El Espejo Reflectante).
+ * Se ha forjado el Espejo del Alma para que muestre el debuff de ralentización.
  */
 'use client';
 
@@ -158,22 +158,19 @@ const SkillCardComponent = ({
     }, [skill, maestriaLevel]);
 
     const debuffDisplayValue = useMemo(() => {
-        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.efectoId === 'aturdimiento');
+        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.statAfectada);
         if (!debuffEffect) return null;
 
         const baseValueRaw = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0] ?? debuffEffect.valorFijo ?? '0%';
         const baseValue = parseFloat(String(baseValueRaw).replace('%', ''));
-        const bonusValue = personaje.statsDerivadas.probAturdimientoBono || 0;
-        
-        const totalValue = baseValue + bonusValue;
         
         return {
             id: debuffEffect.efectoId,
-            label: 'Prob. Aturdimiento',
-            value: `${totalValue}%`,
+            label: debuffEffect.efectoId === 'ralentizarAtaque' ? 'Poder de Ralentización' : 'Poder de Debuff',
+            value: `${baseValue}%`,
             duration: debuffEffect.duracion,
         };
-    }, [skill, maestriaLevel, personaje.statsDerivadas.probAturdimientoBono]);
+    }, [skill, maestriaLevel]);
     
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
@@ -185,17 +182,7 @@ const SkillCardComponent = ({
             </div>
         );
 
-        const passiveDisplay = passiveEffect && (
-            <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                <span className="font-bold text-primary">{passiveEffect.label}</span>
-                <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
-                    {passiveEffect.value}
-                </span>
-            </div>
-        );
-        
         if (powerDisplay) return powerDisplay;
-        if (passiveDisplay) return passiveDisplay;
 
         return null;
     };
@@ -250,7 +237,7 @@ const SkillCardComponent = ({
                     </div>
                 </div>
 
-                {(dotHocPowers && dotHocPowers.length > 0) || debuffDisplayValue ? (
+                 {(dotHocPowers && dotHocPowers.length > 0) || debuffDisplayValue ? (
                      <div className="space-y-2 pt-2">
                          <h4 className="font-bold text-primary text-xs">Efectos Potenciales</h4>
                          {dotHocPowers?.filter(e => e.type === 'DoT').map(dot => (
@@ -269,7 +256,7 @@ const SkillCardComponent = ({
                              <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
                                 <div className="flex justify-between items-center">
                                     <span className="font-semibold">{debuffDisplayValue.label}</span>
-                                    <span className="font-mono font-bold">{debuffDisplayValue.value}</span>
+                                    <span className="font-mono font-bold text-cyan-300">{debuffDisplayValue.value}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-muted-foreground">
                                     <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> Duración</span>
@@ -279,7 +266,6 @@ const SkillCardComponent = ({
                          )}
                     </div>
                 ): null}
-
                  <div>
                     <div className="flex items-center gap-2">
                          <span className="font-bold text-primary text-xs">Atributos y Efectos</span>
@@ -304,7 +290,7 @@ const SkillCardComponent = ({
                                                     Tiene un {efecto.probabilidad * 100}% de probabilidad de aplicar 
                                                     {' '}<span className='font-bold text-primary'>{efecto.efectoId}</span>
                                                     {powerInfo ? `, infligiendo ${powerInfo.power} / turno` : ''}
-                                                    {debuffInfo ? `, con un poder de ${debuffInfo.value}%` : ''}
+                                                    {debuffInfo ? `, con un poder de ${debuffInfo.value}` : ''}
                                                     {' '}durante {efecto.duracion} turnos.
                                                 </p>
                                             )
@@ -330,7 +316,7 @@ const SkillCardComponent = ({
                         )}
                         {skill.efectosSecundarios?.map(efecto => {
                             if (efecto.efectoId === 'quemadura') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400"><Flame className="inline-block size-4" /></div>
-                            if (efecto.efectoId === 'congelacionProfunda' || efecto.efectoId === 'ralentizarAtaque') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-cyan-400"><Snowflake className="inline-block size-4" /></div>
+                            if (efecto.efectoId === 'ralentizarAtaque') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-cyan-400"><Snowflake className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'aturdimiento') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><Zap className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'cuchillaViento') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-blue-300"><Wind className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'electrocucion') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><SparklesIcon className="inline-block size-4" /></div>
@@ -345,7 +331,7 @@ const SkillCardComponent = ({
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
                 ) : (
                     <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
-                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${coste} PJ)` : ''}`}
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
                     </Button>
                 )}
             </CardFooter>
@@ -526,6 +512,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         { key: 'bonoFuerzaBuff', label: 'Bono de Fuerza', tooltip: 'Aumento temporal a la Fuerza.', icon: <TrendingUp className="size-4 text-green-400" />, type: 'buffs' },
         // Debuffs
         { key: 'reduccionDefensaDebuff', label: 'Defensa Reducida', tooltip: 'Disminución temporal a la Defensa.', icon: <TrendingDown className="size-4 text-red-400" />, type: 'debuffs' },
+        { key: 'reduccionVelocidadAtaqueDebuff', label: 'Vel. Ataque Reducida', tooltip: 'Disminución temporal a la Velocidad de Ataque.', icon: <WindIcon className="size-4 text-cyan-400" />, type: 'debuffs' },
     ];
     
     const renderEffectList = (type: 'dots' | 'hots' | 'buffs' | 'debuffs') => {
