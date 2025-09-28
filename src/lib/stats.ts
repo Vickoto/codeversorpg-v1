@@ -1,6 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v215.0: Se imbuye al motor con el conocimiento de Buffs y Debuffs.
+ * v216.0: ¡Ley Universal Forjada! El motor ahora lee `statAfectada` y aplica
+ * valores a cualquier estadística de forma dinámica.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -305,20 +306,26 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         (10 + newStatsDerivadas.hpMax * 0.10) * bonoCuracionPct
     );
     
-    // Potenciales Buffs y Debuffs
-    newStatsDerivadas.bonoFuerzaBuff = 10; // Ejemplo
-    newStatsDerivadas.reduccionDefensaDebuff = 15; // Ejemplo
-    
-    const frostDaggerSkill = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-frost-dagger');
-    if (frostDaggerSkill) {
-        const skillDef = activeSkillsMap['skill-novice-frost-dagger'];
-        if (skillDef) {
-            const masterIndex = frostDaggerSkill.nivelMaestria - 1;
-            const debuffValueRaw = skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[masterIndex] as string || '-0%';
-            newStatsDerivadas.reduccionVelocidadAtaqueDebuff = parseFloat(debuffValueRaw.replace('%',''));
-        }
-    }
+    // Ley Universal de Debuffs - Acumulador
+    if (activeSkillsMap) {
+        newPersonaje.habilidadesAprendidas.forEach((learned: HabilidadAprendida) => {
+            const skillDef = activeSkillsMap[learned.habilidadId];
+            if (!skillDef?.efectosSecundarios) return;
 
+            skillDef.efectosSecundarios.forEach(efecto => {
+                if (efecto.tipo === 'Debuff' && efecto.statAfectada) {
+                    const masterIndex = learned.nivelMaestria > 0 ? learned.nivelMaestria - 1 : 0;
+                    const valueRaw = skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[masterIndex] || efecto.valorFijo;
+                    if (typeof valueRaw === 'string') {
+                        const valueNum = parseFloat(valueRaw.replace('%', ''));
+                        if (!isNaN(valueNum) && newStatsDerivadas.hasOwnProperty(efecto.statAfectada!)) {
+                            (newStatsDerivadas as any)[efecto.statAfectada!] += valueNum;
+                        }
+                    }
+                }
+            });
+        });
+    }
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
 };

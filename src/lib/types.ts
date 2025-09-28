@@ -30,7 +30,7 @@ export type Habilidad = {
     }[];
     efectosSecundarios?: {
       tipo: 'Debuff' | 'Buff' | 'DoT' | 'HoT';
-      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionNovato' | 'maldicion' | 'ralentizar' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa';
+      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionNovato' | 'maldicion' | 'ralentizar' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'ralentizarAtaque';
       probabilidad: number; // 0 a 1
       duracion: number; // en turnos
       dañoBase?: number;
@@ -39,6 +39,7 @@ export type Habilidad = {
         modificador: number;
       };
       valorFijo?: string | number; // Para debuffs/buffs sin escalado (ej: -15%)
+      statAfectada?: keyof Personaje['statsDerivadas']; // NUEVO: La estadística que este efecto modifica
     }[];
     objetivo: 'Enemigo' | 'Propio' | 'Aliado' | 'Todos los Enemigos' | 'Todos los Aliados';
     clase: string;

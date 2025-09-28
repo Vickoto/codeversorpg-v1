@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato (Refundado v21.0).
- * Se reintroduce `DAGA_GELIDA`.
+ * @fileOverview Grimorio de Prueba del Novato (Refundado v22.0).
+ * Se reintroduce `DAGA_GELIDA` con la nueva arquitectura universal.
  */
 
 import type { Habilidad } from '@/lib/types';

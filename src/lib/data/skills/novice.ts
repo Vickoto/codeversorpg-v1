@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v20.0).
- * La Daga Gélida ha renacido, ahora con la propiedad `valorFijo` para su debuff.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v21.0).
+ * Se reintroduce `DAGA_GELIDA` con la nueva arquitectura de debuffs universales.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -79,14 +79,21 @@ export const LUZ_RESTAURADORA: Habilidad = {
 export const DAGA_GELIDA: Habilidad = {
     id: 'skill-novice-frost-dagger',
     nombre: 'Daga Gélida',
-    descripcion: 'Un corte imbuido en hielo que inflige daño mágico y aplica Congelación Profunda, ralentizando la velocidad de ataque del enemigo.',
+    descripcion: 'Un corte imbuido en hielo que inflige daño mágico y aplica una ralentización a la velocidad de ataque del enemigo.',
     tipo: 'Daño Mágico',
     objetivo: 'Enemigo',
     clase: 'Novato',
     nivelRequerido: 5,
     costeMana: 0,
     escalaCon: [{ atributo: 'inteligencia', modificador: 0.9 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'congelacionProfunda', probabilidad: 1.0, duracion: 2, valorFijo: '-10%' }],
+    efectosSecundarios: [{ 
+        tipo: 'Debuff', 
+        efectoId: 'ralentizarAtaque', 
+        probabilidad: 1.0, 
+        duracion: 2, 
+        valorFijo: '-10%',
+        statAfectada: 'reduccionVelocidadAtaqueDebuff'
+    }],
     maestria: { 
         costeMejora: [], 
         efectosPorNivel: { 
