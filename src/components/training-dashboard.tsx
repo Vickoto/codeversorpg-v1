@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v214.0 - Los Santuarios de Poder).
- * El Espejo del Alma ahora muestra Buffs y Debuffs en secciones dedicadas.
+ * @fileOverview El Crisol de Pruebas (v215.0 - El Espejo Táctico).
+ * El componente de la tarjeta de habilidad ahora muestra los detalles de los Debuffs.
  */
 'use client';
 
@@ -279,8 +279,8 @@ const SkillCardComponent = ({
                          {debuffDisplayValue && (
                              <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
                                 <div className="flex justify-between items-center">
-                                    <span className="font-semibold">{debuffDisplayValue.name}</span>
-                                    <span className="font-mono font-bold">{debuffDisplayValue.value} {debuffDisplayValue.extra && `(${debuffDisplayValue.extra})`}</span>
+                                    <span className="font-semibold">{debuffDisplayValue.name} (Debuff)</span>
+                                    <span className="font-mono font-bold">{debuffDisplayValue.extra}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-muted-foreground">
                                     <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> Duración</span>
