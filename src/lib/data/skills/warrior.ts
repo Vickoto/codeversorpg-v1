@@ -1,6 +1,7 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v7.0 - La Senda Equilibrada).
- * Se corrige la elección de Nivel 3 para ofrecer una pasiva (`Veterano de Batalla`) en lugar de una segunda activa.
+ * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v236.0 - El Aturdimiento Justo).
+ * Se recalibran las probabilidades de aturdimiento de la línea de 'Golpe de Escudo'
+ * para un mejor balance de juego.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -130,20 +131,20 @@ export const SEGUNDO_ALIENTO_MAX: Habilidad = {
 export const GOLPE_DE_ESCUDO: Habilidad = {
     id: 'skill-warrior-shield-bash',
     nombre: 'Golpe de Escudo',
-    descripcion: 'Un ataque rápido con el escudo que inflige poco daño pero tiene una alta probabilidad de aturdir al enemigo por 1 turno.',
+    descripcion: 'Un ataque rápido con el escudo que inflige poco daño pero tiene una probabilidad de aturdir al enemigo por 1 turno.',
     tipo: 'Daño Físico',
     objetivo: 'Enemigo',
     clase: 'Guerrero',
     nivelRequerido: 3,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.5 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.75, duracion: 1 }],
+    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.25, duracion: 1 }],
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-shield-bash-pro' },
     maestria: { 
         costeMejora: [], 
         efectosPorNivel: { 
             valor: [15, 20, 25, 30, 35],
             costeEnergia: [12, 14, 16, 18, 20],
-            valorEfectoSecundario: ['75%', '80%', '85%', '90%', '95%'],
+            valorEfectoSecundario: ['25%', '30%', '35%', '40%', '45%'],
         } 
     }
 };
@@ -151,7 +152,7 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
 export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
     id: 'skill-warrior-shield-bash-pro',
     nombre: 'Golpe de Escudo.Pro',
-    descripcion: 'El impacto es más fuerte, garantizando el aturdimiento y además reduce la defensa del objetivo.',
+    descripcion: 'El impacto es más fuerte, aumentando la probabilidad de aturdimiento y además reduce la defensa del objetivo.',
     tipo: 'Daño Físico',
     objetivo: 'Enemigo',
     clase: 'Guerrero',
@@ -160,7 +161,7 @@ export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-shield-bash-max' },
     escalaCon: [{ atributo: 'fuerza', modificador: 0.7 }],
     efectosSecundarios: [
-        { tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 1.0, duracion: 1 },
+        { tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.45, duracion: 1 },
         { tipo: 'Debuff', efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 2, valorFijo: '-10%' }
     ],
     maestria: { 
@@ -168,7 +169,7 @@ export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
         efectosPorNivel: { 
             valor: [40, 45, 50, 55, 60],
             costeEnergia: [18, 20, 22, 25, 28],
-            valorEfectoSecundario: ['100%', '100%', '100%', '100%', '100%'],
+            valorEfectoSecundario: ['45%', '50%', '55%', '60%', '65%'],
         } 
     }
 };
@@ -176,7 +177,7 @@ export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
 export const GOLPE_DE_ESCUDO_MAX: Habilidad = {
     id: 'skill-warrior-shield-bash-max',
     nombre: 'Golpe de Escudo.Max',
-    descripcion: 'Un golpe legendario que aturde, rompe defensas y tiene una probabilidad de extender la duración del aturdimiento a 2 turnos.',
+    descripcion: 'Un golpe legendario que tiene una alta probabilidad de aturdir, rompe defensas y puede extender la duración del efecto.',
     tipo: 'Daño Físico',
     objetivo: 'Enemigo',
     clase: 'Guerrero',
@@ -184,7 +185,7 @@ export const GOLPE_DE_ESCUDO_MAX: Habilidad = {
     evolucionDe: 'skill-warrior-shield-bash-pro',
     escalaCon: [{ atributo: 'fuerza', modificador: 0.9 }],
     efectosSecundarios: [
-        { tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 1.0, duracion: 2 },
+        { tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.65, duracion: 2 },
         { tipo: 'Debuff', efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 3, valorFijo: '-20%' }
     ],
     maestria: { 
@@ -192,7 +193,7 @@ export const GOLPE_DE_ESCUDO_MAX: Habilidad = {
         efectosPorNivel: { 
             valor: [65, 70, 75, 80, 90],
             costeEnergia: [24, 27, 30, 34, 38],
-            valorEfectoSecundario: ['100%', '100%', '100%', '100%', '100%'],
+            valorEfectoSecundario: ['65%', '70%', '75%', '80%', '85%'],
         } 
     }
 };
@@ -304,7 +305,6 @@ export const VETERANO_DE_BATALLA: Habilidad = {
     },
 };
 
-
 export const PIEL_DE_HIERRO: Habilidad = {
     id: 'skill-warrior-iron-skin',
     nombre: 'Piel de Hierro',
@@ -351,9 +351,9 @@ export const CORAZON_DE_LEON: Habilidad = {
 // --- LISTA COMPLETA Y ELECCIONES ---
 export const ALL_WARRIOR_SKILLS: Habilidad[] = [
     CORTE_PODEROSO, CORTE_PODEROSO_PRO, CORTE_PODEROSO_MAX,
-    SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX,
     GOLPE_DE_ESCUDO, GOLPE_DE_ESCUDO_PRO, GOLPE_DE_ESCUDO_MAX,
     BARRIDO_CICLONICO, BARRIDO_CICLONICO_PRO, BARRIDO_CICLONICO_MAX,
+    SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX,
     SENTENCIA_DE_GUERRA,
     FURIA_CONTROLADA,
     VETERANO_DE_BATALLA,

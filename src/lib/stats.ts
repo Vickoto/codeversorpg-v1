@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v236.0: Se imbuye al motor con el conocimiento de la pasiva "Veterano de Batalla".
+ * v237.0: Se imbuye al motor con el conocimiento del bono de Aturdimiento de las pasivas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
