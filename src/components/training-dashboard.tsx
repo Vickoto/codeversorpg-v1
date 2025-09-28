@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v209.0 - La Reserva Arcana).
- * Se añade el Maná Máximo a las estadísticas de combate visibles en el Espejo del Alma.
+ * @fileOverview El Crisol de Pruebas (v211.0 - El Espejo de Escarcha).
+ * Se enseña a la tarjeta de habilidad a reconocer y mostrar el efecto 'congelacionProfunda'.
  */
 'use client';
 
@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -297,13 +297,13 @@ const SkillCardComponent = ({
                                             <p>Escala con: {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}.</p>
                                         )}
                                         {skill.efectosSecundarios && skill.efectosSecundarios.map((efecto, index) => {
-                                            const powerInfo = efecto.tipo === 'DoT' ? dotHocPowers?.find(d => d.id === efecto.efectoId) : null;
+                                            const powerInfo = efecto.tipo === 'DoT' || efecto.tipo === 'HoT' ? dotHocPowers?.find(d => d.id === efecto.efectoId) : null;
                                             const debuffInfo = efecto.tipo === 'Debuff' ? debuffDisplayValue : null;
                                             return (
                                                 <p key={index} className="mt-1">
                                                     Tiene un {efecto.probabilidad * 100}% de probabilidad de aplicar 
                                                     {' '}<span className='font-bold text-primary'>{efecto.efectoId}</span>
-                                                    {powerInfo ? `, infligiendo ${powerInfo.power} de daño por turno` : ''}
+                                                    {powerInfo ? `, infligiendo ${powerInfo.power} / turno` : ''}
                                                     {debuffInfo ? `, con una probabilidad total de ${debuffInfo.value}` : ''}
                                                     {' '}durante {efecto.duracion} turnos.
                                                 </p>
