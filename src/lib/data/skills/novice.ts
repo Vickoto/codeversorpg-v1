@@ -69,12 +69,6 @@ export const LUZ_RESTAURADORA: Habilidad = {
     nivelRequerido: 3,
     costeMana: 0,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
-    efectosSecundarios: [{
-        tipo: 'HoT',
-        efectoId: 'regeneracionNovato',
-        probabilidad: 1.0,
-        duracion: 3,
-    }],
     maestria: {
         costeMejora: [],
         efectosPorNivel: { valor: [40, 55, 75, 100, 130] },
