@@ -143,6 +143,7 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
         efectosPorNivel: { 
             valor: [15, 20, 25, 30, 35],
             costeEnergia: [12, 14, 16, 18, 20],
+            valorEfectoSecundario: ['75%', '80%', '85%', '90%', '95%'],
         } 
     }
 };
@@ -167,6 +168,7 @@ export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
         efectosPorNivel: { 
             valor: [40, 45, 50, 55, 60],
             costeEnergia: [18, 20, 22, 25, 28],
+            valorEfectoSecundario: ['100%', '100%', '100%', '100%', '100%'],
         } 
     }
 };
@@ -190,6 +192,7 @@ export const GOLPE_DE_ESCUDO_MAX: Habilidad = {
         efectosPorNivel: { 
             valor: [65, 70, 75, 80, 90],
             costeEnergia: [24, 27, 30, 34, 38],
+            valorEfectoSecundario: ['100%', '100%', '100%', '100%', '100%'],
         } 
     }
 };

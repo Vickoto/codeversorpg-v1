@@ -295,7 +295,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         (10 + newStatsDerivadas.hpMax * 0.10) * bonoCuracionPct
     );
     
-    // Nueva lógica para Reducción de Velocidad de Ataque
     let totalSlowPower = 0;
     const iceDagger = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-ice-dagger');
     if (iceDagger && activeSkillsMap) {
