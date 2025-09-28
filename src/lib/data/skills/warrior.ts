@@ -1,10 +1,11 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v242.0 - Doble Corrección).
- * Se corrige la estructura de las pasivas para permitir su mejora y se implementa
- * el Protocolo del Conducto Universal para la defensa.
+ * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v244.0 - El Santuario Universal).
+ * Las pasivas ahora hacen referencia a los planos de bonos universales.
  */
 
 import type { Habilidad } from '@/lib/types';
+import { BONO_FUERZA_PASIVA, BONO_PROB_ATURDIMIENTO, BONO_DEFENSA_FISICA_PASIVA, BONO_ENERGIA_PORCENTUAL_PASIVA, BONO_FUERZA_VITALIDAD_ULTIMATE } from './shared/passives';
+
 
 // --- HABILIDADES ACTIVAS SELECCIONADAS ---
 
@@ -285,10 +286,10 @@ export const FURIA_CONTROLADA: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 1,
-    bono: { tipo: 'fuerza', valorPorNivel: [2, 3, 4, 5, 6, 7, 8, 9, 11, 13] },
+    bono: BONO_FUERZA_PASIVA,
     maestria: {
         costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
-        efectosPorNivel: { valor: [2, 3, 4, 5, 6, 7, 8, 9, 11, 13] },
+        efectosPorNivel: { valor: BONO_FUERZA_PASIVA.valorPorNivel },
     },
 };
 
@@ -300,10 +301,10 @@ export const VOLUNTAD_DE_ACERO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 3,
-    bono: { tipo: 'probAturdimientoBono', valorPorNivel: ['2%', '4%', '6%', '8%', '10%'] },
+    bono: BONO_PROB_ATURDIMIENTO,
     maestria: {
         costeMejora: [1, 1, 2, 2, 3],
-        efectosPorNivel: { valor: ['2%', '4%', '6%', '8%', '10%'] },
+        efectosPorNivel: { valor: BONO_PROB_ATURDIMIENTO.valorPorNivel },
     },
 };
 
@@ -316,10 +317,10 @@ export const PIEL_DE_HIERRO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 5,
-    bono: { tipo: 'defensaFisica', valorPorNivel: [5, 8, 11, 14, 17, 20, 24, 28, 32, 37] },
+    bono: BONO_DEFENSA_FISICA_PASIVA,
     maestria: {
         costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
-        efectosPorNivel: { valor: [5, 8, 11, 14, 17, 20, 24, 28, 32, 37] },
+        efectosPorNivel: { valor: BONO_DEFENSA_FISICA_PASIVA.valorPorNivel },
     },
 };
 
@@ -331,10 +332,10 @@ export const VIGOR_INAGOTABLE: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 7,
-    bono: { tipo: 'aumentoEnergiaPorcentual', valorPorNivel: ['5%', '8%', '11%', '15%', '20%'] },
+    bono: BONO_ENERGIA_PORCENTUAL_PASIVA,
     maestria: {
         costeMejora: [2, 3, 3, 4, 4],
-        efectosPorNivel: { valor: ['5%', '8%', '11%', '15%', '20%'] },
+        efectosPorNivel: { valor: BONO_ENERGIA_PORCENTUAL_PASIVA.valorPorNivel },
     },
 };
 
@@ -347,30 +348,11 @@ export const CORAZON_DE_LEON: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 10,
+    bono: BONO_FUERZA_VITALIDAD_ULTIMATE,
     maestria: {
         costeMejora: [3, 4, 4, 5, 6],
-        efectosPorNivel: { valor: [5, 8, 11, 15, 20, 25] },
+        efectosPorNivel: { valor: BONO_FUERZA_VITALIDAD_ULTIMATE.valorPorNivel },
     },
-};
-
-// --- HABILIDADES ARCHIVADAS ---
-export const GRITO_DE_GUERRA: Habilidad = {
-    id: 'skill-warrior-war-cry',
-    nombre: 'Grito de Guerra',
-    descripcion: 'Un grito que infunde poder, aumentando temporalmente tu Fuerza.',
-    tipo: 'Buff',
-    objetivo: 'Propio',
-    clase: 'Guerrero',
-    nivelRequerido: 3,
-    costeEnergia: 15,
-    efectosSecundarios: [{ tipo: 'Buff', efectoId: 'bonoFuerza', probabilidad: 1.0, duracion: 3, valorFijo: '+10%' }],
-    maestria: { 
-        costeMejora: [], 
-        efectosPorNivel: { 
-            valor: [],
-            costeEnergia: [15, 17, 19, 21, 24]
-        } 
-    }
 };
 
 // --- LISTA COMPLETA Y ELECCIONES ---
@@ -394,3 +376,5 @@ export const WARRIOR_SKILL_CHOICES: Record<number, Habilidad[]> = {
     7: [SEGUNDO_ALIENTO, VIGOR_INAGOTABLE],
     10: [SENTENCIA_DE_GUERRA, CORAZON_DE_LEON],
 };
+
+    

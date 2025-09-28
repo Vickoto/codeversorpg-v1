@@ -10,6 +10,7 @@ import { ALL_MAGE_SKILLS_TEST, MAGE_SKILL_CHOICES_TEST } from './mage_skills';
 import { ALL_PRIEST_SKILLS_TEST, PRIEST_SKILL_CHOICES_TEST } from './priest_skills';
 import { ALL_RANGER_SKILLS_TEST, RANGER_SKILL_CHOICES_TEST } from './ranger_skills';
 import { ALL_ASSASSIN_SKILLS_TEST, ASSASSIN_SKILL_CHOICES_TEST } from './assassin_skills';
+import { ALL_SHARED_PASSIVES } from '../../skills/shared/passives';
 
 // --- Agregación de Todas las Habilidades de Prueba ---
 export const ALL_SKILLS_TEST: Habilidad[] = [
@@ -19,6 +20,7 @@ export const ALL_SKILLS_TEST: Habilidad[] = [
     ...ALL_PRIEST_SKILLS_TEST,
     ...ALL_RANGER_SKILLS_TEST,
     ...ALL_ASSASSIN_SKILLS_TEST,
+    ...ALL_SHARED_PASSIVES,
 ].filter(Boolean);
 
 // --- Mapa de Habilidades para Acceso Rápido ---
@@ -39,3 +41,5 @@ export const ALL_SKILL_CHOICES = {
     Guardabosques: RANGER_SKILL_CHOICES_TEST,
     Asesino: ASSASSIN_SKILL_CHOICES_TEST,
 };
+
+    
