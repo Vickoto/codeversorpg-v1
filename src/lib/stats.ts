@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v242.0: Se implementa la corrección final al Protocolo del Conducto Universal.
- * El motor ahora lee bonos de `defensaFisica`.
+ * v243.0: Se imbuye al motor con la capacidad de calcular la probabilidad total
+ * de aturdimiento de Golpe de Escudo.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -66,6 +66,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         bonoFuerzaBuff: 0,
         reduccionDefensaDebuff: 0,
         reduccionVelocidadAtaqueDebuff: 0,
+        probTotalAturdimientoGolpeEscudo: 0,
      } as Personaje['statsDerivadas'];
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -295,6 +296,19 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
     newStatsDerivadas.reduccionVelocidadAtaqueDebuff = totalSlowPower;
+
+    // --- NUEVA LÓGICA: CALCULAR PROBABILIDAD TOTAL DE ATURDIMIENTO ---
+    let totalStunChance = 0;
+    const shieldBash = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-warrior-shield-bash');
+    if (shieldBash && activeSkillsMap) {
+        const skillDef = activeSkillsMap['skill-warrior-shield-bash'];
+        if (skillDef) {
+            const masterIndex = shieldBash.nivelMaestria - 1;
+            const baseValue = skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[masterIndex];
+            totalStunChance = parseFloat(String(baseValue) || '0') + (newStatsDerivadas.probAturdimientoBono || 0);
+        }
+    }
+    newStatsDerivadas.probTotalAturdimientoGolpeEscudo = totalStunChance;
 
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };

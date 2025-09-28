@@ -1,6 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Guerrero.
  * Define qué estadísticas son pertinentes para la clase Guerrero.
+ * AHORA INCLUYE el nuevo bono de aturdimiento.
  */
 
 import type { Personaje } from '@/lib/types';
@@ -17,7 +18,9 @@ const relevantBuffs: (keyof Personaje['statsDerivadas'])[] = [
     'bonoFuerzaBuff',
 ];
 
-const relevantDebuffs: (keyof Personaje['statsDerivadas'])[] = [];
+const relevantDebuffs: (keyof Personaje['statsDerivadas'])[] = [
+    'probTotalAturdimientoGolpeEscudo'
+];
 
 
 const relevantResistances: (keyof Personaje['statsDerivadas'])[] = [

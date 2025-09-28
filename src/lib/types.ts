@@ -270,6 +270,7 @@ export type Personaje = {
     bonoFuerzaBuff: number;
     reduccionDefensaDebuff: number;
     reduccionVelocidadAtaqueDebuff: number;
+    probTotalAturdimientoGolpeEscudo: number;
   };
   equipo: {
     cabeza: EquipmentItem | null;
