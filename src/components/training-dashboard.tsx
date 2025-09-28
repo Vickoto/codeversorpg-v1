@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v220.0 - El Espejo Reflectante).
- * Se ha forjado el Espejo del Alma para que muestre el debuff de ralentización.
+ * @fileOverview El Crisol de Pruebas (v221.0 - El Reflejo Fiel).
+ * La tarjeta de habilidad ahora lee directamente el poder final del debuff
+ * desde las `statsDerivadas`, garantizando que siempre muestre la verdad.
  */
 'use client';
 
@@ -161,16 +162,15 @@ const SkillCardComponent = ({
         const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.statAfectada);
         if (!debuffEffect) return null;
 
-        const baseValueRaw = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0] ?? debuffEffect.valorFijo ?? '0%';
-        const baseValue = parseFloat(String(baseValueRaw).replace('%', ''));
+        const finalValue = personaje.statsDerivadas[debuffEffect.statAfectada as keyof typeof personaje.statsDerivadas] || 0;
         
         return {
             id: debuffEffect.efectoId,
-            label: debuffEffect.efectoId === 'ralentizarAtaque' ? 'Poder de Ralentización' : 'Poder de Debuff',
-            value: `${baseValue}%`,
+            label: 'Ralentización de Ataque',
+            value: `${finalValue}%`,
             duration: debuffEffect.duracion,
         };
-    }, [skill, maestriaLevel]);
+    }, [skill, personaje.statsDerivadas]);
     
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
