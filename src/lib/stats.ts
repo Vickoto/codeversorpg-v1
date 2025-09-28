@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v233.0: El motor ahora aplica el bono de "Voluntad de Acero" y "Corazón de León".
+ * v234.0: El motor ahora aplica correctamente el bono porcentual de Vigor Inagotable.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -111,6 +111,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             } else if (skillDef.id === 'skill-warrior-lionheart') {
                 bonuses.fuerza += Number(effectValue) || 0;
                 bonuses.vitalidad += Number(effectValue) || 0;
+            } else if (skillDef.id === 'skill-warrior-tireless-vigor') {
+                newStatsDerivadas.aumentoEnergiaPorcentual += parseFloat(String(effectValue)) || 0;
             }
         });
     }
@@ -292,7 +294,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     // Nueva lógica para Reducción de Velocidad de Ataque
     let totalSlowPower = 0;
     const iceDagger = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-ice-dagger');
-    if (iceDagger) {
+    if (iceDagger && activeSkillsMap) {
         const skillDef = activeSkillsMap['skill-novice-ice-dagger'];
         if (skillDef) {
             const masterIndex = iceDagger.nivelMaestria - 1;
