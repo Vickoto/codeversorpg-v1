@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v5.0 - La Ley del Sacrificio).
- * Se implementa el escalado de coste de energía para las habilidades activas.
+ * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v6.0 - La Senda Coherente).
+ * Se intercambia la pasiva de nivel 3 por una activa más lógica.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -257,6 +257,21 @@ export const BARRIDO_CICLONICO_MAX: Habilidad = {
 };
 
 
+// --- Habilidad de Buff ---
+export const GRITO_DE_GUERRA: Habilidad = {
+    id: 'skill-warrior-war-cry',
+    nombre: 'Grito de Guerra',
+    descripcion: 'Un rugido que inspira coraje, aumentando tu Fuerza por 3 turnos.',
+    tipo: 'Buff',
+    objetivo: 'Propio',
+    clase: 'Guerrero',
+    nivelRequerido: 3,
+    costeEnergia: 15,
+    efectosSecundarios: [{ tipo: 'Buff', efectoId: 'bonoFuerza', probabilidad: 1.0, duracion: 3, valorFijo: '+15%' }],
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [], costeEnergia: [15, 18, 22, 26, 30] } }
+};
+
+
 // --- ULTIMATE ---
 export const SENTENCIA_DE_GUERRA: Habilidad = {
     id: 'skill-warrior-war-sentence',
@@ -350,6 +365,7 @@ export const ALL_WARRIOR_SKILLS: Habilidad[] = [
     SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX,
     GOLPE_DE_ESCUDO, GOLPE_DE_ESCUDO_PRO, GOLPE_DE_ESCUDO_MAX,
     BARRIDO_CICLONICO, BARRIDO_CICLONICO_PRO, BARRIDO_CICLONICO_MAX,
+    GRITO_DE_GUERRA,
     SENTENCIA_DE_GUERRA,
     FURIA_CONTROLADA,
     VOLUNTAD_DE_ACERO,
@@ -360,7 +376,7 @@ export const ALL_WARRIOR_SKILLS: Habilidad[] = [
 
 export const WARRIOR_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [CORTE_PODEROSO, FURIA_CONTROLADA],
-    3: [GOLPE_DE_ESCUDO, VOLUNTAD_DE_ACERO],
+    3: [GOLPE_DE_ESCUDO, GRITO_DE_GUERRA],
     5: [BARRIDO_CICLONICO, PIEL_DE_HIERRO],
     7: [SEGUNDO_ALIENTO, VIGOR_INAGOTABLE],
     10: [SENTENCIA_DE_GUERRA, CORAZON_DE_LEON],

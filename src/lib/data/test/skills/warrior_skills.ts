@@ -1,5 +1,5 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v4.0 - La Senda del Guerrero).
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v6.0 - La Senda Coherente).
  * Refleja el nuevo árbol de habilidades estratégico para simulación.
  */
 
