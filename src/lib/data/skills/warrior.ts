@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v4.0 - La Senda del Guerrero).
- * El árbol de habilidades ha sido reconstruido para ofrecer elecciones estratégicas
- * entre una habilidad activa y una pasiva en cada nivel, según la directiva del Arquitecto.
+ * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v5.0 - La Ley del Sacrificio).
+ * Se implementa el escalado de coste de energía para las habilidades activas.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -17,10 +16,15 @@ export const CORTE_PODEROSO: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'Guerrero',
     nivelRequerido: 1,
-    costeEnergia: 20,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.5 }],
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-power-cleave-pro' },
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [40, 50, 65, 80, 100] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [40, 50, 65, 80, 100],
+            costeEnergia: [20, 22, 24, 27, 30],
+        } 
+    }
 };
 
 export const CORTE_PODEROSO_PRO: Habilidad = {
@@ -33,9 +37,14 @@ export const CORTE_PODEROSO_PRO: Habilidad = {
     nivelRequerido: 1,
     evolucionDe: 'skill-warrior-power-cleave',
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-power-cleave-max' },
-    costeEnergia: 25,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.7 }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [120, 140, 160, 185, 210] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [120, 140, 160, 185, 210],
+            costeEnergia: [32, 35, 39, 44, 50],
+        } 
+    }
 };
 
 export const CORTE_PODEROSO_MAX: Habilidad = {
@@ -47,9 +56,14 @@ export const CORTE_PODEROSO_MAX: Habilidad = {
     clase: 'Guerrero',
     nivelRequerido: 1,
     evolucionDe: 'skill-warrior-power-cleave-pro',
-    costeEnergia: 30,
     escalaCon: [{ atributo: 'fuerza', modificador: 2.0 }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [230, 255, 280, 310, 340] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [230, 255, 280, 310, 340],
+            costeEnergia: [55, 60, 66, 74, 82],
+        } 
+    }
 };
 
 
@@ -61,11 +75,16 @@ export const SEGUNDO_ALIENTO: Habilidad = {
     tipo: 'Curación',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 1,
-    costeEnergia: 15,
+    nivelRequerido: 7,
     escalaCon: [{ atributo: 'vitalidad', modificador: 2.0 }],
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-second-wind-pro' },
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [50, 65, 80, 100, 125] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [50, 65, 80, 100, 125],
+            costeEnergia: [15, 17, 19, 21, 24],
+        } 
+    }
 };
 
 export const SEGUNDO_ALIENTO_PRO: Habilidad = {
@@ -75,12 +94,17 @@ export const SEGUNDO_ALIENTO_PRO: Habilidad = {
     tipo: 'Curación',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 1,
+    nivelRequerido: 7,
     evolucionDe: 'skill-warrior-second-wind',
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-second-wind-max' },
-    costeEnergia: 20,
     escalaCon: [{ atributo: 'vitalidad', modificador: 2.5 }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [140, 160, 180, 205, 230] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [140, 160, 180, 205, 230],
+            costeEnergia: [26, 29, 33, 37, 42],
+        } 
+    }
 };
 
 export const SEGUNDO_ALIENTO_MAX: Habilidad = {
@@ -90,11 +114,16 @@ export const SEGUNDO_ALIENTO_MAX: Habilidad = {
     tipo: 'Curación',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 1,
+    nivelRequerido: 7,
     evolucionDe: 'skill-warrior-second-wind-pro',
-    costeEnergia: 25,
     escalaCon: [{ atributo: 'vitalidad', modificador: 3.0 }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [250, 275, 300, 330, 360] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [250, 275, 300, 330, 360],
+            costeEnergia: [45, 50, 56, 63, 70],
+        } 
+    }
 };
 
 // --- Linaje de Golpe de Escudo ---
@@ -106,11 +135,16 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
     objetivo: 'Enemigo',
     clase: 'Guerrero',
     nivelRequerido: 3,
-    costeEnergia: 12,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.5 }],
     efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.75, duracion: 1 }],
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-shield-bash-pro' },
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [15, 20, 25, 30, 35] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [15, 20, 25, 30, 35],
+            costeEnergia: [12, 14, 16, 18, 20],
+        } 
+    }
 };
 
 export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
@@ -123,13 +157,18 @@ export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
     nivelRequerido: 3,
     evolucionDe: 'skill-warrior-shield-bash',
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-shield-bash-max' },
-    costeEnergia: 18,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.7 }],
     efectosSecundarios: [
         { tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 1.0, duracion: 1 },
         { tipo: 'Debuff', efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 2, valorFijo: '-10%' }
     ],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [40, 45, 50, 55, 60] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [40, 45, 50, 55, 60],
+            costeEnergia: [18, 20, 22, 25, 28],
+        } 
+    }
 };
 
 export const GOLPE_DE_ESCUDO_MAX: Habilidad = {
@@ -141,13 +180,18 @@ export const GOLPE_DE_ESCUDO_MAX: Habilidad = {
     clase: 'Guerrero',
     nivelRequerido: 3,
     evolucionDe: 'skill-warrior-shield-bash-pro',
-    costeEnergia: 24,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.9 }],
     efectosSecundarios: [
         { tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 1.0, duracion: 2 },
         { tipo: 'Debuff', efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 3, valorFijo: '-20%' }
     ],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [65, 70, 75, 80, 90] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [65, 70, 75, 80, 90],
+            costeEnergia: [24, 27, 30, 34, 38],
+        } 
+    }
 };
 
 
@@ -160,10 +204,15 @@ export const BARRIDO_CICLONICO: Habilidad = {
     objetivo: 'Todos los Enemigos',
     clase: 'Guerrero',
     nivelRequerido: 5,
-    costeEnergia: 25,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.9 }],
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-cyclone-sweep-pro' },
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [35, 45, 55, 65, 75] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [35, 45, 55, 65, 75],
+            costeEnergia: [25, 28, 32, 36, 40],
+        } 
+    }
 };
 
 export const BARRIDO_CICLONICO_PRO: Habilidad = {
@@ -176,10 +225,15 @@ export const BARRIDO_CICLONICO_PRO: Habilidad = {
     nivelRequerido: 5,
     evolucionDe: 'skill-warrior-cyclone-sweep',
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-cyclone-sweep-max' },
-    costeEnergia: 35,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.1 }],
     efectosSecundarios: [{ tipo: 'DoT', efectoId: 'sangrado', probabilidad: 0.3, duracion: 2 }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [85, 95, 105, 120, 135] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [85, 95, 105, 120, 135],
+            costeEnergia: [35, 39, 44, 49, 55],
+        } 
+    }
 };
 
 export const BARRIDO_CICLONICO_MAX: Habilidad = {
@@ -191,10 +245,15 @@ export const BARRIDO_CICLONICO_MAX: Habilidad = {
     clase: 'Guerrero',
     nivelRequerido: 5,
     evolucionDe: 'skill-warrior-cyclone-sweep-pro',
-    costeEnergia: 45,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.4 }],
     efectosSecundarios: [{ tipo: 'DoT', efectoId: 'sangrado', probabilidad: 0.6, duracion: 3 }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [150, 165, 180, 200, 220] } }
+    maestria: { 
+        costeMejora: [], 
+        efectosPorNivel: { 
+            valor: [150, 165, 180, 200, 220],
+            costeEnergia: [45, 50, 56, 63, 70],
+        } 
+    }
 };
 
 
@@ -235,7 +294,7 @@ export const VOLUNTAD_DE_ACERO: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 4,
+    nivelRequerido: 3,
     maestria: {
         costeMejora: [2, 2, 3, 3, 4],
         efectosPorNivel: { valor: ['5%', '7%', '9%', '12%', '15%', '20%'] },
@@ -249,7 +308,7 @@ export const PIEL_DE_HIERRO: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 1,
+    nivelRequerido: 5,
     maestria: {
         costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
         efectosPorNivel: { valor: [5, 8, 11, 14, 17, 20, 24, 28, 32, 37] },

@@ -120,15 +120,15 @@ const SkillCardComponent = ({
 
     const displayCost = useMemo(() => {
         const levelIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
-        let manaCost = skill.maestria.efectosPorNivel.costeMana?.[levelIndex] || skill.costeMana;
-        let energyCost = skill.maestria.efectosPorNivel.costeEnergia?.[levelIndex] || skill.costeEnergia;
+        let manaCost = skill.maestria.efectosPorNivel.costeMana?.[levelIndex];
+        let energyCost = skill.maestria.efectosPorNivel.costeEnergia?.[levelIndex];
 
         if (manaCost) return `${manaCost} Maná`;
         if (energyCost) return `${energyCost} Energía`;
         if (skill.reutilizacionEnTurnos) return `${skill.reutilizacionEnTurnos} Turnos`;
         return 'N/A';
     }, [skill, maestriaLevel]);
-    
+
     const debuffDisplayValue = useMemo(() => {
         const debuffEffect = skill.efectosSecundarios?.find(e => e.efectoId === 'reduccionVelocidadAtaque');
         if (!debuffEffect || !personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff) return null;
