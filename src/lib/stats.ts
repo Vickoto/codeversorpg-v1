@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v232.0: El motor ahora calcula y aplica correctamente el debuff de ralentización
- * de la Daga Gélida, centralizando la lógica y evitando errores de tipos.
+ * v233.0: El motor ahora aplica el bono de "Voluntad de Acero" y "Corazón de León".
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -107,6 +106,11 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
                  newStatsDerivadas.probAturdimientoBono += parseFloat(String(effectValue));
             } else if (skillDef.id === 'skill-mage-ice-barrier') {
                 newStatsDerivadas.escudo += Number(effectValue) || 0;
+            } else if (skillDef.id === 'skill-warrior-steel-will') {
+                newStatsDerivadas.bonoEscudoPorcentual += parseFloat(String(effectValue));
+            } else if (skillDef.id === 'skill-warrior-lionheart') {
+                bonuses.fuerza += Number(effectValue) || 0;
+                bonuses.vitalidad += Number(effectValue) || 0;
             }
         });
     }

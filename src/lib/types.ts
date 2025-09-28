@@ -237,12 +237,12 @@ export type Personaje = {
     bonoDañoFisicoPorcentual: number;
     bonoDañoMagicoPorcentual: number;
     bonoCuracionPorcentual: number;
+    bonoEscudoPorcentual: number;
     reduccionCostoManaPorcentual: number;
     reduccionCostoEnergiaPorcentual: number;
     aumentoHpPorcentual: number;
     aumentoManaPorcentual: number;
     aumentoEnergiaPorcentual: number;
-    bonoEscudoPorcentual: number;
     probAturdimientoBono: number; 
     // --- Poder de Efectos Sobre el Tiempo (DoTs y HoTs) ---
     dañoQuemaduraPorTurno: number;

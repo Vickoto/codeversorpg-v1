@@ -1,12 +1,12 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v1.0).
- * Contiene el nuevo árbol de habilidades del Guerrero, forjado bajo la
- * directiva del Arquitecto.
+ * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v2.0).
+ * Se añaden las pasivas "Voluntad de Acero" y "Corazón de León".
  */
 
 import type { Habilidad } from '@/lib/types';
 
-// --- NIVEL 1 ---
+// --- HABILIDADES ACTIVAS ---
+
 export const CORTE_PODEROSO: Habilidad = {
     id: 'skill-warrior-power-cleave',
     nombre: 'Corte Poderoso',
@@ -33,7 +33,6 @@ export const SEGUNDO_ALIENTO: Habilidad = {
     maestria: { costeMejora: [1,1,2,2,3], efectosPorNivel: { valor: [50, 65, 80, 100, 125, 150] } }
 };
 
-// --- NIVEL 3 ---
 export const GOLPE_DE_ESCUDO: Habilidad = {
     id: 'skill-warrior-shield-bash',
     nombre: 'Golpe de Escudo',
@@ -61,7 +60,6 @@ export const GRITO_DE_GUERRA: Habilidad = {
     maestria: { costeMejora: [2,2,3,3,4], efectosPorNivel: { valor: ['10%', '12%', '15%', '18%', '22%', '25%'] } }
 };
 
-// --- NIVEL 5 ---
 export const BARRIDO_CICLONICO: Habilidad = {
     id: 'skill-warrior-cyclone-sweep',
     nombre: 'Barrido Ciclónico',
@@ -89,7 +87,6 @@ export const BALUARTE_INAMOVIBLE: Habilidad = {
     maestria: { costeMejora: [2,3,3,4,4], efectosPorNivel: { valor: [80, 110, 145, 185, 230, 280] } }
 };
 
-// --- NIVEL 7 ---
 export const GOLPE_RESONANTE: Habilidad = {
     id: 'skill-warrior-resonant-strike',
     nombre: 'Golpe Resonante',
@@ -99,7 +96,7 @@ export const GOLPE_RESONANTE: Habilidad = {
     clase: 'Guerrero',
     nivelRequerido: 7,
     costeEnergia: 18,
-    escalaCon: [{ atributo: 'fuerza', modificador: 0.8 }, { atributo: 'hpMax', modificador: 0.1 }], // 10% del HP Max como daño extra
+    escalaCon: [{ atributo: 'fuerza', modificador: 0.8 }, { atributo: 'hpMax', modificador: 0.1 }],
     maestria: { costeMejora: [2,3,4,4,5], efectosPorNivel: { valor: [30, 40, 50, 60, 70, 85] } }
 };
 
@@ -112,10 +109,9 @@ export const REUNIR_FUERZAS: Habilidad = {
     clase: 'Guerrero',
     nivelRequerido: 7,
     reutilizacionEnTurnos: 4,
-    maestria: { costeMejora: [1,1,2,2,2], efectosPorNivel: { valor: ['30%', '35%', '40%', '45%', '50%', '60%'] } } // % de Energía recuperada
+    maestria: { costeMejora: [1,1,2,2,2], efectosPorNivel: { valor: ['30%', '35%', '40%', '45%', '50%', '60%'] } }
 };
 
-// --- NIVEL 10 (ULTIMATE) ---
 export const SENTENCIA_DE_GUERRA: Habilidad = {
     id: 'skill-warrior-war-sentence',
     nombre: 'Sentencia de Guerra',
@@ -129,44 +125,46 @@ export const SENTENCIA_DE_GUERRA: Habilidad = {
     maestria: { costeMejora: [3,4,5,6,8], efectosPorNivel: { valor: [80, 100, 125, 150, 180, 220] } }
 };
 
-// --- HABILIDADES ADICIONALES (Para completar las 11) ---
-export const CARGA_TEMERARIA: Habilidad = {
-    id: 'skill-warrior-reckless-charge',
-    nombre: 'Carga Temeraria',
-    descripcion: 'Te lanzas contra el enemigo, infligiendo daño y con una pequeña probabilidad de aturdirlo.',
-    tipo: 'Daño Físico',
-    objetivo: 'Enemigo',
-    clase: 'Guerrero',
-    nivelRequerido: 2,
-    costeEnergia: 15,
-    escalaCon: [{ atributo: 'fuerza', modificador: 1.2 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.25, duracion: 1 }],
-    maestria: { costeMejora: [1,2,2,3,3], efectosPorNivel: { valor: [30, 40, 50, 60, 75, 90] } }
-};
+// --- HABILIDADES PASIVAS ---
 
-export const GOLPE_ROMPE_ESCUDOS: Habilidad = {
-    id: 'skill-warrior-shield-breaker',
-    nombre: 'Golpe Rompe-Escudos',
-    descripcion: 'Un impacto contundente que inflige daño moderado y garantiza la aplicación de "Defensa Reducida".',
-    tipo: 'Daño Físico',
-    objetivo: 'Enemigo',
+export const VOLUNTAD_DE_ACERO: Habilidad = {
+    id: 'skill-warrior-steel-will',
+    nombre: 'Voluntad de Acero',
+    descripcion: 'Tu determinación endurece tus defensas arcanas. Aumenta la efectividad de todas tus habilidades de escudo en un porcentaje.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 4,
-    costeEnergia: 18,
-    escalaCon: [{ atributo: 'fuerza', modificador: 1.0 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 3, valorFijo: '-15%' }],
-    maestria: { costeMejora: [2,2,3,3,4], efectosPorNivel: { valor: [25, 30, 35, 40, 45, 50] } }
+    maestria: {
+        costeMejora: [2, 2, 3, 3, 4],
+        efectosPorNivel: { valor: ['5%', '7%', '9%', '12%', '15%', '20%'] },
+    },
 };
 
-// --- LISTA COMPLETA Y ELECCIONES ---
+export const CORAZON_DE_LEON: Habilidad = {
+    id: 'skill-warrior-lionheart',
+    nombre: 'Corazón de León',
+    descripcion: 'Tu espíritu es el de un líder nato. Aumenta permanentemente tu Fuerza y Vitalidad.',
+    tipo: 'Pasiva',
+    esUltimate: true,
+    objetivo: 'Propio',
+    clase: 'Guerrero',
+    nivelRequerido: 10,
+    maestria: {
+        costeMejora: [3, 4, 4, 5, 6],
+        efectosPorNivel: { valor: ['+5', '+8', '+11', '+15', '+20', '+25'] }, // Aplica a ambas stats
+    },
+};
+
+
 export const ALL_WARRIOR_SKILLS: Habilidad[] = [
     CORTE_PODEROSO, SEGUNDO_ALIENTO,
-    CARGA_TEMERARIA,
-    GRITO_DE_GUERRA, GOLPE_DE_ESCUDO,
-    GOLPE_ROMPE_ESCUDOS,
+    GOLPE_DE_ESCUDO, GRITO_DE_GUERRA,
     BARRIDO_CICLONICO, BALUARTE_INAMOVIBLE,
     GOLPE_RESONANTE, REUNIR_FUERZAS,
+    VOLUNTAD_DE_ACERO,
     SENTENCIA_DE_GUERRA,
+    CORAZON_DE_LEON,
 ];
 
 export const WARRIOR_SKILL_CHOICES: Record<number, Habilidad[]> = {
@@ -174,5 +172,5 @@ export const WARRIOR_SKILL_CHOICES: Record<number, Habilidad[]> = {
     3: [GOLPE_DE_ESCUDO, GRITO_DE_GUERRA],
     5: [BARRIDO_CICLONICO, BALUARTE_INAMOVIBLE],
     7: [GOLPE_RESONANTE, REUNIR_FUERZAS],
-    10: [SENTENCIA_DE_GUERRA], // Solo hay una Ultimate por ahora
+    10: [SENTENCIA_DE_GUERRA, CORAZON_DE_LEON],
 };

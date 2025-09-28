@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v1.0).
- * Refleja el nuevo arsenal del Guerrero forjado por el Arquitecto.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v2.0).
+ * Se añaden las nuevas pasivas para pruebas.
  */
 
 import type { Habilidad } from '@/lib/types';
