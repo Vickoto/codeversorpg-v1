@@ -1,7 +1,7 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v14.0).
- * La habilidad 'Luz Restauradora' ahora aplica 'Regeneración del Novato',
- * un efecto de curación por tiempo exclusivo que escala con el HP máximo.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v15.0).
+ * La habilidad 'Luz Restauradora' ahora manifiesta su efecto HoT como una
+ * pasiva visual, reflejando el poder calculado en el motor de estadísticas.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -74,11 +74,6 @@ export const LUZ_RESTAURADORA: Habilidad = {
         efectoId: 'regeneracionNovato',
         probabilidad: 1.0,
         duracion: 3,
-        dañoBase: 10,
-        escalaCon: {
-            atributo: 'hpMax',
-            modificador: 0.10, // 10% del HP máximo del objetivo por turno
-        }
     }],
     maestria: {
         costeMejora: [],
