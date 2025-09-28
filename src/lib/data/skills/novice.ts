@@ -76,22 +76,6 @@ export const LUZ_RESTAURADORA: Habilidad = {
     },
 };
 
-
-// 5. Daga Gélida (Mago - Daño Mágico/Debuff)
-export const DAGA_GELIDA: Habilidad = {
-    id: 'skill-novice-frost-dagger',
-    nombre: 'Daga Gélida',
-    descripcion: 'Imbuyes tu daga con escarcha, infligiendo daño mágico y ralentizando al enemigo.',
-    tipo: 'Daño Mágico',
-    objetivo: 'Enemigo',
-    clase: 'Novato',
-    nivelRequerido: 5,
-    costeMana: 0,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 1.0 }],
-    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'congelacionProfunda', probabilidad: 0.5, duracion: 2, valorFijo: '-20%' }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [35, 45, 55, 68, 80] } }
-};
-
 // 6. Égida Temporal (Mago/Tanque - Buff Activable)
 export const EGIDA_TEMPORAL: Habilidad = {
     id: 'skill-novice-aegis',
@@ -169,7 +153,7 @@ export const ESFERA_DE_VITALIDAD: Habilidad = {
 export const ALL_NOVICE_SKILLS: Habilidad[] = [
     CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO,
     CORTE_RAPIDO, LUZ_RESTAURADORA,
-    DAGA_GELIDA, EGIDA_TEMPORAL,
+    EGIDA_TEMPORAL,
     DAGA_ENVENENADA, MANOS_RAPIDAS,
     DANZA_DE_ACERO, ESFERA_DE_VITALIDAD
 ];
@@ -177,7 +161,7 @@ export const ALL_NOVICE_SKILLS: Habilidad[] = [
 export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO],
     3: [CORTE_RAPIDO, LUZ_RESTAURADORA],
-    5: [DAGA_GELIDA, EGIDA_TEMPORAL],
+    5: [EGIDA_TEMPORAL], // Daga Gélida purgada
     7: [DAGA_ENVENENADA, MANOS_RAPIDAS],
     10: [DANZA_DE_ACERO, ESFERA_DE_VITALIDAD],
 };
