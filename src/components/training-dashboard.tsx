@@ -1,6 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v211.0 - El Espejo de Escarcha).
- * Se enseña a la tarjeta de habilidad a reconocer y mostrar el efecto 'congelacionProfunda'.
+ * @fileOverview El Crisol de Pruebas (v212.0 - El Espejo de los Debuffs).
+ * Se imbuye a la tarjeta de habilidad con la capacidad de entender y mostrar
+ * efectos de tipo 'Debuff' como 'aturdimiento' y 'congelacionProfunda',
+ * mostrando su probabilidad y duración finales.
  */
 'use client';
 
@@ -24,7 +26,7 @@ import { AttributeManager } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
-import { BattleArena } from '@/components/battle-arena';
+import { BattleArena } from './battle-arena';
 import { ShopHub } from './shop-hub';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -158,20 +160,25 @@ const SkillCardComponent = ({
     }, [skill, maestriaLevel]);
 
     const debuffDisplayValue = useMemo(() => {
-        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.efectoId === 'aturdimiento');
+        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff');
         if (!debuffEffect) return null;
 
-        const baseValueRaw = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0] ?? debuffEffect.valorFijo ?? '0%';
-        const baseValue = parseFloat(String(baseValueRaw).replace('%', ''));
-        const bonusValue = personaje.statsDerivadas.probAturdimientoBono || 0;
+        const baseProbRaw = skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0] ?? debuffEffect.probabilidad * 100 + '%';
+        const baseProb = parseFloat(String(baseProbRaw).replace('%', ''));
         
-        const totalValue = baseValue + bonusValue;
+        let bonusProb = 0;
+        if(debuffEffect.efectoId === 'aturdimiento') {
+            bonusProb = personaje.statsDerivadas.probAturdimientoBono || 0;
+        }
+
+        const totalProb = baseProb + bonusProb;
         
         return {
             id: debuffEffect.efectoId,
-            label: 'Prob. Aturdimiento',
-            value: `${totalValue}%`,
+            label: debuffEffect.efectoId === 'aturdimiento' ? 'Prob. Aturdimiento' : 'Efecto',
+            value: `${totalProb.toFixed(0)}%`,
             duration: debuffEffect.duracion,
+            extra: debuffEffect.valorFijo,
         };
     }, [skill, maestriaLevel, personaje.statsDerivadas.probAturdimientoBono]);
     
@@ -269,7 +276,7 @@ const SkillCardComponent = ({
                              <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
                                 <div className="flex justify-between items-center">
                                     <span className="font-semibold">{debuffDisplayValue.label}</span>
-                                    <span className="font-mono font-bold">{debuffDisplayValue.value}</span>
+                                    <span className="font-mono font-bold">{debuffDisplayValue.value} {debuffDisplayValue.extra && `(${debuffDisplayValue.extra})`}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-muted-foreground">
                                     <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> Duración</span>
@@ -331,6 +338,7 @@ const SkillCardComponent = ({
                         {skill.efectosSecundarios?.map(efecto => {
                             if (efecto.efectoId === 'quemadura') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400"><Flame className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'congelacionProfunda') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-cyan-400"><Snowflake className="inline-block size-4" /></div>
+                            if (efecto.efectoId === 'aturdimiento') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><Zap className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'cuchillaViento') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-blue-300"><Wind className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'electrocucion') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><SparklesIcon className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'corrupcionArcana') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-purple-400"><ShieldAlert className="inline-block size-4" /></div>
@@ -1097,3 +1105,4 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
+
