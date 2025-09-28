@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v11.0).
- * Se reintroduce la Luz Restauradora, forjada desde cero solo con su
- * componente de curación directa, sin HoT.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v13.0).
+ * Se añade el efecto secundario de Regeneración (HoT) a la habilidad `Luz Restauradora`.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -58,20 +57,31 @@ export const CORTE_RAPIDO: Habilidad = {
     maestria: { costeMejora: [], efectosPorNivel: { valor: [25, 32, 40, 50, 65] } }
 };
 
-// 4. Luz Restauradora (Sacerdote - Curación) - FASE 1: CURACIÓN DIRECTA
+// 4. Luz Restauradora (Sacerdote - Curación + HoT) - FASE 2
 export const LUZ_RESTAURADORA: Habilidad = {
     id: 'skill-novice-restoring-light',
     nombre: 'Luz Restauradora',
-    descripcion: 'Envuelve a un aliado en luz para restaurar una cantidad de HP instantáneamente.',
+    descripcion: 'Envuelve a un aliado en luz, restaurando HP instantáneamente y aplicando un efecto de Regeneración que cura con el tiempo.',
     tipo: 'Curación',
     objetivo: 'Aliado',
     clase: 'Novato',
     nivelRequerido: 3,
     costeMana: 0,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
+    efectosSecundarios: [{ 
+        tipo: 'HoT', 
+        efectoId: 'regeneracion', 
+        probabilidad: 1.0, 
+        duracion: 3,
+        dañoBase: 10, // Poder base de 10 por turno
+        escalaCon: {
+            atributo: 'hpMax',
+            modificador: 0.10 // 10% del HP máximo del objetivo
+        }
+    }],
     maestria: {
         costeMejora: [],
-        efectosPorNivel: { valor: [40, 55, 75, 100, 130] }, // Curación base por maestría
+        efectosPorNivel: { valor: [40, 55, 75, 100, 130] },
     },
 };
 
@@ -165,7 +175,7 @@ export const ESFERA_DE_VITALIDAD: Habilidad = {
 
 
 // --- LISTA COMPLETA Y ELECCIONES ---
-export const ALL_NOVICE_SKILLS_TEST: Habilidad[] = [
+export const ALL_NOVICE_SKILLS: Habilidad[] = [
     CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO,
     CORTE_RAPIDO, LUZ_RESTAURADORA,
     DAGA_GELIDA, EGIDA_TEMPORAL,
@@ -173,7 +183,7 @@ export const ALL_NOVICE_SKILLS_TEST: Habilidad[] = [
     DANZA_DE_ACERO, ESFERA_DE_VITALIDAD
 ];
 
-export const NOVICE_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
+export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO],
     3: [CORTE_RAPIDO, LUZ_RESTAURADORA],
     5: [DAGA_GELIDA, EGIDA_TEMPORAL],
