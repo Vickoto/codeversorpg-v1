@@ -1,7 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Novato.
  * Define qué estadísticas son pertinentes para la clase Novato.
- * AHORA PURGADO de la Regeneración.
+ * AHORA INCLUYE la nueva Regeneración del Novato.
  */
 
 import type { Personaje } from '@/lib/types';
@@ -12,7 +12,9 @@ const relevantDots: (keyof Personaje['statsDerivadas'])[] = [
     'dañoSangradoPorTurno',
 ];
 
-const relevantHots: (keyof Personaje['statsDerivadas'])[] = [];
+const relevantHots: (keyof Personaje['statsDerivadas'])[] = [
+    'curacionRegeneracionNovatoPorTurno',
+];
 
 const relevantResistances: (keyof Personaje['statsDerivadas'])[] = [
     'resistenciaVeneno',

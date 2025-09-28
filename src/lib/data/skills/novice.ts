@@ -1,6 +1,7 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v13.0).
- * Se añade el efecto secundario de Regeneración (HoT) a la habilidad `Luz Restauradora`.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v14.0).
+ * La habilidad 'Luz Restauradora' ahora aplica 'Regeneración del Novato',
+ * un efecto de curación por tiempo exclusivo que escala con el HP máximo.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -57,26 +58,26 @@ export const CORTE_RAPIDO: Habilidad = {
     maestria: { costeMejora: [], efectosPorNivel: { valor: [25, 32, 40, 50, 65] } }
 };
 
-// 4. Luz Restauradora (Sacerdote - Curación + HoT) - FASE 2
+// 4. Luz Restauradora (Sacerdote - Curación + HoT)
 export const LUZ_RESTAURADORA: Habilidad = {
     id: 'skill-novice-restoring-light',
     nombre: 'Luz Restauradora',
-    descripcion: 'Envuelve a un aliado en luz, restaurando HP instantáneamente y aplicando un efecto de Regeneración que cura con el tiempo.',
+    descripcion: 'Envuelve a un aliado en luz, restaurando HP y aplicando Regeneración del Novato.',
     tipo: 'Curación',
     objetivo: 'Aliado',
     clase: 'Novato',
     nivelRequerido: 3,
     costeMana: 0,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
-    efectosSecundarios: [{ 
-        tipo: 'HoT', 
-        efectoId: 'regeneracion', 
-        probabilidad: 1.0, 
+    efectosSecundarios: [{
+        tipo: 'HoT',
+        efectoId: 'regeneracionNovato',
+        probabilidad: 1.0,
         duracion: 3,
-        dañoBase: 10, // Poder base de 10 por turno
+        dañoBase: 10,
         escalaCon: {
             atributo: 'hpMax',
-            modificador: 0.10 // 10% del HP máximo del objetivo
+            modificador: 0.10, // 10% del HP máximo del objetivo por turno
         }
     }],
     maestria: {

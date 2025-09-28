@@ -30,12 +30,12 @@ export type Habilidad = {
     }[];
     efectosSecundarios?: {
       tipo: 'Debuff' | 'Buff' | 'DoT' | 'HoT';
-      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'maldicion' | 'ralentizar' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana';
+      efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionNovato' | 'maldicion' | 'ralentizar' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana';
       probabilidad: number; // 0 a 1
       duracion: number; // en turnos
       dañoBase?: number;
       escalaCon?: {
-        atributo: keyof Personaje['atributos'];
+        atributo: keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'];
         modificador: number;
       };
       valorFijo?: string | number; // Para debuffs/buffs sin escalado (ej: -15%)
@@ -256,6 +256,7 @@ export type Personaje = {
     drenadoTormentoPsiquicoPorTurno: number;
     dañoCuchillaVientoPorTurno: number;
     dañoFamiliarArcanoPorTurno: number; // NUEVO
+    curacionRegeneracionNovatoPorTurno: number;
     restauracionManaPorTurno: number;
     restauracionEnergiaPorTurno: number;
     escudoDeLuzPorTurno: number;

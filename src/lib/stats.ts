@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v177.0: Se purga la lógica de Regeneración para una reconstrucción limpia.
+ * v178.0: Se implementa la lógica para la nueva "Regeneración del Novato".
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -56,7 +56,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         drenadoTormentoPsiquicoPorTurno: 0,
         dañoCuchillaVientoPorTurno: 0,
         dañoFamiliarArcanoPorTurno: 0,
-        curacionRegeneracionPorTurno: 0,
+        curacionRegeneracionNovatoPorTurno: 0,
         restauracionManaPorTurno: 0,
         restauracionEnergiaPorTurno: 0,
         escudoDeLuzPorTurno: 0,
@@ -233,6 +233,25 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     const bonoMagicoPct = 1 + (newStatsDerivadas.bonoDañoMagicoPorcentual / 100);
     const bonoFisicoPct = 1 + (newStatsDerivadas.bonoDañoFisicoPorcentual / 100);
     const bonoCuracionPct = 1 + (newStatsDerivadas.bonoCuracionPorcentual / 100);
+
+    // --- Lógica de Regeneración del Novato (HoT) ---
+    let bonoRegeneracionNovato = 0;
+    let escalaRegeneracionNovato = 0;
+    const luzRestauradora = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-restoring-light');
+    if (luzRestauradora) {
+        const skillDef = activeSkillsMap['skill-novice-restoring-light'];
+        if (skillDef?.efectosSecundarios) {
+            const efecto = skillDef.efectosSecundarios.find(e => e.efectoId === 'regeneracionNovato');
+            if (efecto) {
+                bonoRegeneracionNovato = efecto.dañoBase || 0;
+                if (efecto.escalaCon?.atributo === 'hpMax') {
+                    escalaRegeneracionNovato = newStatsDerivadas.hpMax * (efecto.escalaCon.modificador || 0);
+                }
+            }
+        }
+    }
+    newStatsDerivadas.curacionRegeneracionNovatoPorTurno = Math.floor((bonoRegeneracionNovato + escalaRegeneracionNovato) * bonoCuracionPct);
+
 
     let bonoQuemadura = 0;
     if (activeSkillsMap) {
