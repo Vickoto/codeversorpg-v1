@@ -10,7 +10,7 @@ const relevantDots: (keyof Personaje['statsDerivadas'])[] = [
 ];
 
 const relevantHots: (keyof Personaje['statsDerivadas'])[] = [
-    'curacionRegeneracionPorTurno',
+    'curacionRegeneracionVitalPorTurno',
     'restauracionManaPorTurno',
     'escudoDeLuzPorTurno',
 ];

@@ -12,7 +12,7 @@ export type Player = {
 };
 
 export type EfectoDeEstado = {
-    id: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionVital' | 'maldicion' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'reduccionVelocidadAtaque';
+    id: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionVital' | 'maldicion' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'reduccionVelocidadAtaque' | 'restauracionMana' | 'restauracionEnergia';
     nombre: string;
     descripcion: string;
     tipo: 'DoT' | 'HoT' | 'Buff' | 'Debuff';

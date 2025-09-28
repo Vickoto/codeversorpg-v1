@@ -253,6 +253,9 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
     
+    newStatsDerivadas.curacionRegeneracionVitalPorTurno = Math.floor(
+        (10 + newStatsDerivadas.hpMax * 0.10) * bonoCuracionPct
+    );
     newStatsDerivadas.restauracionManaPorTurno = Math.floor(10 + totalAttributes.inteligencia * 0.1);
     newStatsDerivadas.restauracionEnergiaPorTurno = Math.floor(10 + totalAttributes.constitucion * 0.1);
     newStatsDerivadas.escudoDeLuzPorTurno = Math.floor(20 + totalAttributes.inteligencia * 0.5);
@@ -268,10 +271,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.resistenciaSueño = Math.floor(totalAttributes.constitucion * 0.3) + Math.floor(totalAttributes.inteligencia * 0.2);
     newStatsDerivadas.resistenciaMaldicion = Math.floor(totalAttributes.suerte * 0.5);
     newStatsDerivadas.resistenciaAturdimiento = Math.floor(totalAttributes.constitucion * 0.4) + Math.floor(totalAttributes.suerte * 0.1);
-    
-    newStatsDerivadas.curacionRegeneracionVitalPorTurno = Math.floor(
-        (10 + newStatsDerivadas.hpMax * 0.10) * bonoCuracionPct
-    );
     
     let totalSlowPower = 0;
     const iceDagger = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-novice-ice-dagger');
