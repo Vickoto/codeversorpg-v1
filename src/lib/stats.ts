@@ -1,6 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v237.0: Se imbuye al motor con el conocimiento del bono de Aturdimiento de las pasivas.
+ * v238.0: Se forja el vínculo final para que el motor reconozca y aplique los
+ * bonos de aturdimiento de las pasivas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -310,3 +311,4 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
 };
+
