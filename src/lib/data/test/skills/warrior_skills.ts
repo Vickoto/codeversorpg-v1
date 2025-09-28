@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v9.0 - La Senda Sinergica).
- * Refleja el nuevo árbol de habilidades, incluyendo "Voluntad de Acero".
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v241.0 - Protocolo del Conducto).
+ * Se actualiza para reflejar la nueva arquitectura de pasivas.
  */
 
 import type { Habilidad } from '@/lib/types';

@@ -28,6 +28,10 @@ export type Habilidad = {
         atributo: keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'];
         modificador: number;
     }[];
+    bono?: {
+      tipo: keyof Personaje['statsDerivadas'];
+      valorPorNivel: (string | number)[];
+    };
     efectosSecundarios?: {
       tipo: 'Debuff' | 'Buff' | 'DoT' | 'HoT';
       efectoId: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionNovato' | 'maldicion' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'reduccionVelocidadAtaque';

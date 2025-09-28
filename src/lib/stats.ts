@@ -1,6 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v240.0: Se forja el vínculo para que "Voluntad de Acero" otorgue su bono.
+ * v241.0: Se implementa el "Protocolo del Conducto Universal". El motor ahora
+ * lee la propiedad `bono` de las pasivas en lugar de depender de IDs específicos.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -89,36 +90,22 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     
     const activeSkillsMap = skillsMap || ALL_SKILLS_MAP;
-    // --- LEY DEL PODER ACUMULADO ---
+    // --- PROTOCOLO DEL CONDUCTO UNIVERSAL ---
     if (newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
         newPersonaje.habilidadesPasivasEquipadas.forEach((passive: HabilidadAprendida) => {
             const skillDef = activeSkillsMap[passive.habilidadId];
-            if (!skillDef || !skillDef.maestria.efectosPorNivel.valor) return;
+            if (!skillDef || !skillDef.bono || !skillDef.bono.valorPorNivel) return;
             
             const masterIndex = passive.nivelMaestria -1;
-            const effectValue = skillDef.maestria.efectosPorNivel.valor[masterIndex];
+            const effectValue = skillDef.bono.valorPorNivel[masterIndex];
+            const bonoTipo = skillDef.bono.tipo;
 
-            if(skillDef.id.includes('arcane-ultimate-passive')){
-                newStatsDerivadas.bonoDañoMagicoPorcentual += parseFloat(String(effectValue));
-            } else if (skillDef.id.includes('ice-passive-1')) {
-                newStatsDerivadas.bonoDañoMagicoPorcentual += parseFloat(String(effectValue));
-            } else if (skillDef.id.includes('lightning-passive-1')) {
-                 newStatsDerivadas.probAturdimientoBono += parseFloat(String(effectValue));
-            } else if (skillDef.id === 'skill-warrior-passive-will-of-steel') {
-                 newStatsDerivadas.probAturdimientoBono += parseFloat(String(effectValue));
-            } else if (skillDef.id === 'skill-mage-ice-barrier') {
-                newStatsDerivadas.escudo += Number(effectValue) || 0;
-            } else if (skillDef.id === 'skill-warrior-steel-will' || skillDef.id === 'skill-warrior-passive-will-of-steel') { // Añadido para compatibilidad
-                newStatsDerivadas.bonoEscudoPorcentual += parseFloat(String(effectValue));
-            } else if (skillDef.id === 'skill-warrior-lionheart') {
-                bonuses.fuerza += Number(effectValue) || 0;
-                bonuses.vitalidad += Number(effectValue) || 0;
-            } else if (skillDef.id === 'skill-warrior-tireless-vigor') {
-                newStatsDerivadas.aumentoEnergiaPorcentual += parseFloat(String(effectValue)) || 0;
-            } else if (skillDef.id === 'skill-warrior-controlled-fury') {
-                bonuses.fuerza += Number(effectValue) || 0;
-            } else if (skillDef.id === 'skill-warrior-battle-veteran') {
-                bonuses.constitucion += Number(effectValue) || 0;
+            if (bonoTipo in newStatsDerivadas) {
+                 const key = bonoTipo as keyof typeof newStatsDerivadas;
+                 (newStatsDerivadas[key] as number) += parseFloat(String(effectValue));
+            } else if (bonoTipo in bonuses) {
+                 const key = bonoTipo as keyof typeof bonuses;
+                 (bonuses[key] as number) += Number(effectValue);
             }
         });
     }

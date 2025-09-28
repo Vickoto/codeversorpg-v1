@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v239.0 - La Senda Sinergica).
- * Se introduce la pasiva "Voluntad de Acero" en el nivel 3 para crear una elección
- * lógica con "Golpe de Escudo", y se archiva "Veterano de Batalla".
+ * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v241.0 - Protocolo del Conducto).
+ * Se implementa la nueva arquitectura de bonos para las pasivas, haciendo el sistema más robusto.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -285,25 +284,28 @@ export const FURIA_CONTROLADA: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 1,
+    bono: { tipo: 'fuerza', valorPorNivel: [2, 3, 4, 5, 6, 7, 8, 9, 11, 13] },
     maestria: {
         costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
-        efectosPorNivel: { valor: [2, 3, 4, 5, 6, 7, 8, 9, 11, 13] },
+        efectosPorNivel: { valor: [] }, // El valor está en la propiedad `bono`
     },
 };
 
 export const VOLUNTAD_DE_ACERO: Habilidad = {
-    id: 'skill-warrior-passive-will-of-steel',
+    id: 'skill-warrior-will-of-steel',
     nombre: 'Voluntad de Acero',
     descripcion: 'Tu determinación es un escudo en sí misma. Aumenta la probabilidad de éxito de tus habilidades de aturdimiento.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 3,
+    bono: { tipo: 'probAturdimientoBono', valorPorNivel: ['2%', '4%', '6%', '8%', '10%'] },
     maestria: {
         costeMejora: [1, 1, 2, 2, 3],
-        efectosPorNivel: { valor: ['2%', '4%', '6%', '8%', '10%'] },
+        efectosPorNivel: { valor: [] },
     },
 };
+
 
 export const PIEL_DE_HIERRO: Habilidad = {
     id: 'skill-warrior-iron-skin',
@@ -327,9 +329,10 @@ export const VIGOR_INAGOTABLE: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 7,
+    bono: { tipo: 'aumentoEnergiaPorcentual', valorPorNivel: ['5%', '8%', '11%', '15%', '20%', '25%'] },
     maestria: {
         costeMejora: [2, 3, 3, 4, 4],
-        efectosPorNivel: { valor: ['5%', '8%', '11%', '15%', '20%', '25%'] },
+        efectosPorNivel: { valor: [] },
     },
 };
 
