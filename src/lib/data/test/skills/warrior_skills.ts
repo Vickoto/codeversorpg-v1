@@ -1,7 +1,7 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v274.0 - La Voluntad del Arquitecto).
- * Se purga Segundo Aliento, se coloca Vigor Inagotable en el nivel 8 y se añade
- * la nueva pasiva de HP Máx, Voluntad del Coloso, a la elección del nivel 9.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v275.0 - Purga Final).
+ * Se elimina Vigor Inagotable del árbol de talentos, reservándolo para el mercader.
+ * El nivel 8 ahora solo ofrece Piel de Hierro.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -13,7 +13,6 @@ import { FURIA_CONTROLADA_PRO } from './warrior/passives_pro/controlled_fury_pro
 import { FURIA_CONTROLADA_MAX } from './warrior/passives_max/controlled_fury_max';
 import { GRITO_DESAFIANTE, GRITO_DESAFIANTE_PRO, GRITO_DESAFIANTE_MAX } from './warrior/activas/challenging_shout';
 import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './warrior/passives/iron_skin';
-import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
 import { VOLUNTAD_COLOSO, VOLUNTAD_COLOSO_PRO, VOLUNTAD_COLOSO_MAX } from './warrior/passives/colossus_will';
 
 
@@ -90,7 +89,6 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     FURIA_CONTROLADA_PRO,
     FURIA_CONTROLADA_MAX,
     IMPACTO_CONTUNDENTE,
-    VIGOR_INAGOTABLE,
     BARRIDO_CICLONICO,
     BARRIDO_CICLONICO_PRO,
     BARRIDO_CICLONICO_MAX,
@@ -112,10 +110,10 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
     7: [GRITO_DESAFIANTE],
-    8: [PIEL_DE_HIERRO, VIGOR_INAGOTABLE],
+    8: [PIEL_DE_HIERRO],
     9: [VOLUNTAD_COLOSO],
     10: [FURIA_CONTROLADA_PRO], 
-    12: [], // Placeholder for a Pro passive
+    12: [], 
     20: [FURIA_CONTROLADA_MAX], 
-    22: [], // Placeholder for a Max passive
+    22: [], 
 };
