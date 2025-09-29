@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v278.0 - El Santuario del Ultimate).
- * Se refactoriza la Academia de Habilidades para separar el nivel 10 en
- * su propio acordeón, preparando el terreno para el Santuario de Ultimates.
+ * @fileOverview El Crisol de Pruebas (v279.0 - La Purga de Niveles).
+ * Se eliminan los acordeones de los niveles 11-50 para simplificar la interfaz
+ * y centrarse en la progresión inicial.
  */
 'use client';
 
@@ -446,10 +446,6 @@ export function SkillAcademy({
     const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
     const levelBlocks = [
         { start: 1, end: 9 },
-        { start: 11, end: 20 },
-        { start: 21, end: 30 },
-        { start: 31, end: 40 },
-        { start: 41, end: 50 },
     ];
     
     const skillsByBlock = levelBlocks.map(block => ({
