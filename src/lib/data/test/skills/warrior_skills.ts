@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v263.0 - Purga de Segundo Aliento).
- * Se purga por completo el linaje de 'Segundo Aliento' del árbol de talentos de prueba,
- * dejando su definición exclusivamente en la bóveda del Mercader de Habilidades.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v264.0 - Sendas Corregidas).
+ * Se corrige la ruta de importación de Vigor Inagotable.
  */
 
 import type { Habilidad } from '@/lib/types';
