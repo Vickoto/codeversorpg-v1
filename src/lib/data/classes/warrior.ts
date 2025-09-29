@@ -1,7 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Guerrero.
  * Define qué estadísticas son pertinentes para la clase Guerrero.
- * AHORA INCLUYE la curación por tiempo.
+ * AHORA INCLUYE la curación por tiempo y la probabilidad total de aturdimiento.
  */
 
 import type { Personaje } from '@/lib/types';

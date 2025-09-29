@@ -1,8 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v234.0 - La Autopista de Poder).
- * Se reconstruye la lógica de visualización del debuff para que lea directamente
- * el valor final calculado por el motor de estadísticas, eliminando la suma
- * de strings que causaba el error.
+ * @fileOverview El Crisol de Pruebas (v235.0 - El Espejo Iluminado).
+ * Se corrige el Espejo del Alma para que muestre la probabilidad total de aturdimiento del Guerrero.
  */
 'use client';
 
@@ -466,7 +464,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         { key: 'dañoMaldicionNecroticaPorTurno', label: 'Maldición Necrótica', tooltip: 'Daño de Oscuridad que reduce la curación recibida, por turno.', icon: <Bone className="size-4 text-gray-400" />, type: 'dots' },
         { key: 'dañoCongelacionProfundaPorTurno', label: 'Congelación', tooltip: 'Daño de Hielo que reduce la agilidad del objetivo, por turno.', icon: <Waves className="size-4 text-blue-300" />, type: 'dots' },
         // HoTs
-        { key: 'curacionRegeneracionNovatoPorTurno', label: 'Regeneración del Novato', tooltip: 'Curación por tiempo exclusiva del Novato que escala con su HP máximo.', icon: <Heart className="size-4 text-green-400" />, type: 'hots' },
+        { key: 'curacionRegeneracionVitalPorTurno', label: 'Regeneración Vital', tooltip: 'Curación por tiempo que escala con HP máximo.', icon: <Heart className="size-4 text-green-400" />, type: 'hots' },
         { key: 'restauracionManaPorTurno', label: 'Rest. Maná', tooltip: 'Restaura Maná por turno.', icon: <SparklesIcon className="size-4 text-blue-500" />, type: 'hots' },
         { key: 'restauracionEnergiaPorTurno', label: 'Rest. Energía', tooltip: 'Restaura Energía por turno.', icon: <Hammer className="size-4 text-yellow-500" />, type: 'hots' },
         // Buffs
@@ -474,6 +472,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         // Debuffs
         { key: 'reduccionDefensaDebuff', label: 'Defensa Reducida', tooltip: 'Disminución temporal a la Defensa.', icon: <TrendingDown className="size-4 text-red-400" />, type: 'debuffs' },
         { key: 'reduccionVelocidadAtaqueDebuff', label: 'Vel. Ataque Reducida', tooltip: 'Reducción a la velocidad de ataque del enemigo.', icon: <WindIcon className="size-4 text-cyan-400" />, type: 'debuffs' },
+        { key: 'probTotalAturdimientoGolpeEscudo', label: 'Prob. Aturdimiento (Golpe Escudo)', tooltip: 'Probabilidad final de aturdir con Golpe de Escudo, incluyendo todos los bonos.', icon: <Zap className="size-4 text-yellow-300" />, type: 'debuffs' },
     ];
     
     const renderEffectList = (type: 'dots' | 'hots' | 'buffs' | 'debuffs') => {
@@ -485,7 +484,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
 
         return (
             <div>
-                <h4 className='font-bold text-lg mb-2 text-primary capitalize'>{type === 'dots' ? 'Daño en el Tiempo' : type === 'hots' ? 'Curación en el Tiempo' : type}</h4>
+                <h4 className='font-bold text-lg mb-2 text-primary capitalize'>{type === 'dots' ? 'Daño en el Tiempo' : type === 'hots' ? 'Curación en el Tiempo' : type === 'debuffs' ? 'Debuffs Notables' : type}</h4>
                 {items.map(item => (
                     <div key={item.key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
                         <Tooltip>
@@ -498,7 +497,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
                         </Tooltip>
                         <span className="font-mono font-bold">
                             {personaje.statsDerivadas[item.key as keyof Personaje['statsDerivadas']] || 0}
-                             {typeof personaje.statsDerivadas[item.key as keyof Personaje['statsDerivadas']] === 'number' && (item.key.includes('Debuff') || item.key.includes('Buff') || item.key.includes('reduccion')) ? '%' : ''}
+                             {typeof personaje.statsDerivadas[item.key as keyof Personaje['statsDerivadas']] === 'number' && (item.key.includes('Debuff') || item.key.includes('Buff') || item.key.includes('reduccion') || item.key.includes('prob')) ? '%' : ''}
                         </span>
                     </div>
                 ))}
