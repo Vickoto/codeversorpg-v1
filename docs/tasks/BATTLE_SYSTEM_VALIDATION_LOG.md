@@ -18,5 +18,9 @@ Arquitecto, este pergamino registrará todas aquellas mecánicas y habilidades c
     -   **Objetivo de la Prueba:** Confirmar que al usar la habilidad, el motor de combate (`calculateSkillDamage`) aplica correctamente el multiplicador de daño x2 después de todos los demás cálculos.
     -   **Condición de Victoria:** El número de daño flotante que aparece sobre el objetivo es el doble del daño base que infligiría un ataque normal con el mismo poder y estadísticas. El cooldown de 4 turnos se activa correctamente.
 
+4.  **Habilidad: `Grito Desafiante`**
+    -   **Objetivo de la Prueba:** Confirmar que al usar la habilidad, se aplica el efecto `provocacion` al objetivo y el `buff` de defensas sobre el Guerrero, y que ambos efectos se pueden verificar en la UI (cuando los indicadores de estado se implementen).
+    -   **Condición de Victoria:** La IA del enemigo (una vez implementada) prioriza atacar al Guerrero. Un icono de buff aparece sobre el Guerrero.
+
 ---
 *(La bitácora espera nuevas mecánicas para poner a prueba.)*
