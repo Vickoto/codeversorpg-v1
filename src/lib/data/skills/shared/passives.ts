@@ -2,7 +2,7 @@
  * @fileOverview El Santuario de los Poderes Universales.
  * Este grimorio contiene los planos para todos los bonos pasivos compartidos.
  * Cada bono define su tipo y su curva de progresión.
- * v2.0: Se añaden los bonos para el Mago.
+ * v3.0: Se añaden los bonos para las evoluciones de Furia Controlada.
  */
 import type { Habilidad } from "@/lib/types";
 
@@ -10,6 +10,17 @@ export const BONO_FUERZA_PASIVA: Habilidad['bono'] = {
     tipo: 'fuerza',
     valorPorNivel: [2, 3, 4, 5, 6, 7, 8, 9, 11, 13]
 };
+
+export const BONO_FUERZA_PASIVA_PRO: Habilidad['bono'] = {
+    tipo: 'fuerza',
+    valorPorNivel: [15, 17, 20, 23, 26]
+};
+
+export const BONO_FUERZA_PASIVA_MAX: Habilidad['bono'] = {
+    tipo: 'fuerza',
+    valorPorNivel: [30, 35, 40, 45, 50]
+};
+
 
 export const BONO_PROB_ATURDIMIENTO: Habilidad['bono'] = {
     tipo: 'probAturdimientoBono',
