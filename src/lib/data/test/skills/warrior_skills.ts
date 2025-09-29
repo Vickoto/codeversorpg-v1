@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v272.0 - La Voluntad del Coloso).
- * Se añade la nueva pasiva de HP Máximo y se rectifica la progresión del Nivel 6.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v273.0 - Restauración del Nivel 9).
+ * Se añade la habilidad "Segundo Aliento" al nivel 9 para completar la progresión.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -14,6 +14,7 @@ import { GRITO_DESAFIANTE, GRITO_DESAFIANTE_PRO, GRITO_DESAFIANTE_MAX } from './
 import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './warrior/passives/iron_skin';
 import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
 import { VOLUNTAD_COLOSO, VOLUNTAD_COLOSO_PRO, VOLUNTAD_COLOSO_MAX } from './warrior/passives/colossus_will';
+import { SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX } from '@/lib/data/merchant/skills/warrior/activas/second_wind';
 
 
 // --- Habilidades de Nivel de Job 5 ---
@@ -102,6 +103,9 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     VOLUNTAD_COLOSO,
     VOLUNTAD_COLOSO_PRO,
     VOLUNTAD_COLOSO_MAX,
+    SEGUNDO_ALIENTO,
+    SEGUNDO_ALIENTO_PRO,
+    SEGUNDO_ALIENTO_MAX,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -113,6 +117,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     6: [VIGOR_INAGOTABLE],
     7: [GRITO_DESAFIANTE],
     8: [PIEL_DE_HIERRO],
+    9: [SEGUNDO_ALIENTO],
     10: [FURIA_CONTROLADA_PRO], 
     12: [VOLUNTAD_COLOSO_PRO],
     20: [FURIA_CONTROLADA_MAX], 

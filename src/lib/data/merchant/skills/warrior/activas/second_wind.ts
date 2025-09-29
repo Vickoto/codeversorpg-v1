@@ -14,7 +14,7 @@ export const SEGUNDO_ALIENTO: Habilidad = {
     tipo: 'Curación',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 7,
+    nivelRequerido: 9,
     escalaCon: [{ atributo: 'vitalidad', modificador: 2.5 }],
     evoluciones: {
         nivelMaestriaRequerido: 5,
@@ -37,7 +37,7 @@ export const SEGUNDO_ALIENTO_PRO: Habilidad = {
     tipo: 'Curación',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 7, 
+    nivelRequerido: 9, 
     escalaCon: [{ atributo: 'vitalidad', modificador: 3.0 }],
     evolucionDe: 'skill-warrior-second-wind',
     evoluciones: {
@@ -61,7 +61,7 @@ export const SEGUNDO_ALIENTO_MAX: Habilidad = {
     tipo: 'Curación',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 7,
+    nivelRequerido: 9,
     escalaCon: [{ atributo: 'vitalidad', modificador: 3.5 }],
     evolucionDe: 'skill-warrior-second-wind-2',
     maestria: {
