@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v254.0 - El Veredicto Final).
- * Se refactoriza la lógica de `passiveEffect` en `SkillCardComponent`
- * para que lea el tipo de bono y muestre una etiqueta descriptiva y el
- * símbolo de porcentaje (%) cuando corresponda.
+ * @fileOverview El Crisol de Pruebas (v255.0 - La Senda Pasiva Unificada).
+ * Se refactoriza el renderizado de la SkillAcademy para que las habilidades pasivas
+ * con evoluciones también se agrupen en un "Linaje" visual, igual que las activas.
  */
 'use client';
 
@@ -18,13 +17,12 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock, ChevronDown, ChevronRight
 } from 'lucide-react';
 import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
-import { SkillAcademy } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
 import { BattleArena } from './battle-arena';
 import { ShopHub } from './shop-hub';
@@ -347,13 +345,165 @@ const SkillCardComponent = ({
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
                 ) : (
                     <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
-                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${cost} PJ)` : ''}`}
                     </Button>
                 )}
             </CardFooter>
         </Card>
     );
 };
+
+// --- Componente de Linaje de Habilidad con estado interno ---
+const SkillLineage = (props: React.ComponentProps<typeof SkillCardComponent> & { baseSkill: Habilidad }) => {
+    const { baseSkill, ...rest } = props;
+    const [isOpen, setIsOpen] = useState(false);
+
+    const lineage: Habilidad[] = useMemo(() => {
+        const result: Habilidad[] = [];
+        let currentSkill: Habilidad | undefined = baseSkill;
+        while (currentSkill) {
+            result.push(currentSkill);
+            const nextId = currentSkill.evoluciones?.siguienteHabilidadId;
+            currentSkill = nextId ? ALL_SKILLS_MAP[nextId] : undefined;
+        }
+        return result;
+    }, [baseSkill]);
+
+    const baseLearned = props.personaje.habilidadesAprendidas.some(h => h.habilidadId === baseSkill.id);
+
+    if (!baseLearned && baseSkill.evolucionDe) return null;
+
+    return (
+        <Card className="bg-black/20 p-4 border-white/10">
+            <button className="w-full flex justify-between items-center text-left" onClick={() => setIsOpen(!isOpen)}>
+                <h4 className="text-lg font-semibold">{baseSkill.nombre} Linaje</h4>
+                {isOpen ? <ChevronDown /> : <ChevronRight />}
+            </button>
+            {isOpen && (
+                <div className="mt-4 space-y-4">
+                    {lineage.map(skill => (
+                         <SkillCardComponent
+                            key={skill.id}
+                            skill={skill}
+                            {...rest}
+                         />
+                    ))}
+                </div>
+            )}
+        </Card>
+    )
+}
+
+const getSkillChoicesForLevelBlock = (classChoices: Record<string, Habilidad[]>, startLevel: number, endLevel: number) => {
+    const relevantLevels = Object.keys(classChoices)
+        .map(Number)
+        .filter(level => level >= startLevel && level <= endLevel)
+        .sort((a, b) => a - b);
+    
+    return relevantLevels.map(level => ({
+        level,
+        skills: classChoices[level]
+    }));
+};
+
+export function SkillAcademy({
+    personaje,
+    onLearnSkill,
+    onUpgradeSkill,
+    onDowngradeSkill,
+    onForgetSkill,
+    onMasteryUpgrade,
+    onMasteryDowngrade,
+    totalAttributes,
+}: {
+    personaje: Personaje;
+    onLearnSkill: (skill: Habilidad, level: number | string) => void;
+    onUpgradeSkill: (skillId: string, amount: number) => void;
+    onDowngradeSkill: (skillId: string) => void;
+    onForgetSkill: (skillId: string, level: number | string) => void;
+    onMasteryUpgrade: (skillId: string) => void;
+    onMasteryDowngrade: (skillId: string) => void;
+    totalAttributes: any;
+}) {
+    const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
+    const levelBlocks = [
+        { start: 1, end: 10 },
+        { start: 11, end: 20 },
+        { start: 21, end: 30 },
+        { start: 31, end: 40 },
+        { start: 41, end: 50 },
+    ];
+    
+    const skillsByBlock = levelBlocks.map(block => ({
+        ...block,
+        choices: getSkillChoicesForLevelBlock(classChoices, block.start, block.end)
+    }));
+
+    const skillCardProps = {
+        personaje,
+        onLearn: onLearnSkill,
+        onUpgrade: onUpgradeSkill,
+        onDowngrade: onDowngradeSkill,
+        onForget: onForgetSkill,
+        onMasteryUpgrade,
+        onMasteryDowngrade,
+        totalAttributes,
+    };
+
+    return (
+        <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
+            <CardHeader>
+                <CardTitle className="text-2xl font-bold text-glow-primary flex items-center gap-2">
+                    <GraduationCap /> Academia de Habilidades
+                </CardTitle>
+                <CardDescription className="flex justify-between items-center">
+                    <span>Invierte Puntos de Job (PJ) para aprender y mejorar las habilidades de tu Maniquí.</span>
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ScrollArea className="h-[48rem] pr-4">
+                    <Accordion type="multiple" defaultValue={['1-10']} className="w-full space-y-4">
+                        {skillsByBlock.map(({ start, end, choices }) => (
+                             <AccordionItem key={`${start}-${end}`} value={`${start}-${end}`} className="bg-black/20 border-white/10 rounded-lg px-4" disabled={choices.length === 0}>
+                                 <AccordionTrigger className="text-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <div className="flex items-center gap-4">
+                                        <span>Nivel de Job {start}-{end}</span>
+                                        {choices.length === 0 && <Lock className="size-5" />}
+                                    </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="pt-4 space-y-6">
+                                    {choices.map(({ level, skills }) => {
+                                        if (!skills) return null;
+                                        const isUltimateTier = skills.some(s => s.tipo === 'Ultimate');
+                                        
+                                        return (
+                                             <div key={level}>
+                                                <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
+                                                    Elección de Nivel {level}
+                                                    {isUltimateTier && <Badge variant="destructive">ULTIMATE</Badge>}
+                                                </h3>
+                                                
+                                                <div className="space-y-4">
+                                                     {skills.map(skill => {
+                                                        if (skill.evolucionDe) return null;
+                                                        if (skill.evoluciones) {
+                                                            return <SkillLineage key={skill.id} baseSkill={skill} choiceLevel={level} {...skillCardProps} />;
+                                                        }
+                                                        return <SkillCardComponent key={skill.id} skill={skill} choiceLevel={level} {...skillCardProps} />;
+                                                    })}
+                                                </div>
+                                            </div>
+                                        )
+                                    })}
+                                </AccordionContent>
+                             </AccordionItem>
+                        ))}
+                    </Accordion>
+                </ScrollArea>
+            </CardContent>
+        </Card>
+    );
+}
 
 // ... (El resto del archivo no cambia)
 
