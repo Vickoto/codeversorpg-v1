@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v293.0 - La Restauración Final).
- * Se restaura el componente completo desde el grimorio `TRAINING_DASHBOARD_GRIMOIRE.tsx`
- * para reintegrar todos los santuarios perdidos, incluyendo la crucial Armería de Ultimates.
+ * @fileOverview El Crisol de Pruebas (v295.0 - El Grimorio Viviente).
+ * Se ha forjado un nuevo santuario para visualizar todas las habilidades
+ * aprendidas, divididas en activas y pasivas.
  */
 'use client';
 
@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock, ChevronDown, ChevronRight, GraduationCap
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock, ChevronDown, ChevronRight, GraduationCap, BookCopy
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -368,7 +368,7 @@ const SkillCardComponent = ({
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
                 ) : (
                     <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
-                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${cost} PJ)` : ''}`}
                     </Button>
                 )}
             </CardFooter>
@@ -582,6 +582,59 @@ export function SkillAcademy({
         </Card>
     );
 }
+
+const LearnedSkillsViewer = ({ personaje }: { personaje: Personaje }) => {
+    const activeSkills = personaje.habilidadesAprendidas.filter(h => {
+        const def = ALL_SKILLS_MAP[h.habilidadId];
+        return def && def.tipo !== 'Pasiva';
+    });
+    const passiveSkills = personaje.habilidadesAprendidas.filter(h => {
+        const def = ALL_SKILLS_MAP[h.habilidadId];
+        return def && def.tipo === 'Pasiva';
+    });
+
+    const SkillItem = ({ skill: learnedSkill }: { skill: HabilidadAprendida }) => {
+        const skillDef = ALL_SKILLS_MAP[learnedSkill.habilidadId];
+        if (!skillDef) return null;
+        return (
+            <div className="flex justify-between items-center p-2 bg-background/50 rounded-md">
+                <span className="font-semibold">{skillDef.nombre}</span>
+                <Badge variant="secondary">Nv. {learnedSkill.nivelMaestria}</Badge>
+            </div>
+        );
+    };
+
+    return (
+        <Tabs defaultValue="active" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="active">Activas</TabsTrigger>
+                <TabsTrigger value="passive">Pasivas</TabsTrigger>
+            </TabsList>
+            <TabsContent value="active">
+                <ScrollArea className="h-48 pr-2">
+                    {activeSkills.length > 0 ? (
+                        <div className="space-y-2">
+                            {activeSkills.map(s => <SkillItem key={s.habilidadId} skill={s} />)}
+                        </div>
+                    ) : (
+                        <p className="text-center text-muted-foreground pt-12">Ninguna habilidad activa aprendida.</p>
+                    )}
+                </ScrollArea>
+            </TabsContent>
+            <TabsContent value="passive">
+                 <ScrollArea className="h-48 pr-2">
+                    {passiveSkills.length > 0 ? (
+                        <div className="space-y-2">
+                            {passiveSkills.map(s => <SkillItem key={s.habilidadId} skill={s} />)}
+                        </div>
+                    ) : (
+                        <p className="text-center text-muted-foreground pt-12">Ninguna habilidad pasiva aprendida.</p>
+                    )}
+                </ScrollArea>
+            </TabsContent>
+        </Tabs>
+    );
+};
 
 const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
     const dotHocDisplayPowers = (skill: Habilidad) => {
@@ -995,32 +1048,27 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         const skillToLearn = ALL_SKILLS_MAP[skillId];
         if (!skillToLearn) return;
         
-        // La lógica de coste ya está dentro de handleLearnSkill, pero para el mercader
-        // es un coste fijo, así que lo manejamos aquí.
         updatePersonajeState(p => {
             if (!p) return null;
             if (p.job.puntosJob < cost) {
                 notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes' });
                 return p;
             }
+            
             const p_copy = JSON.parse(JSON.stringify(p));
             p_copy.job.puntosJob -= cost;
-            
-            // Inscribir la habilidad
-             p_copy.habilidadesAprendidas.push({
-                habilidadId: skillId,
-                nivelMaestria: 1,
-                xpMaestria: 0,
-                xpProximoNivelMaestria: 100,
-            });
+
+            // Invocar la lógica de aprendizaje ya existente
+            const finalState = handleLearnSkill(skillToLearn, 0)(p_copy);
+
             notify({ title: 'Habilidad Comprada', description: `Has adquirido ${skillToLearn.nombre}.` });
 
-             setMerchantSkills(prev => prev.filter(s => s.skill.id !== skillId));
+            setMerchantSkills(prev => prev.filter(s => s.skill.id !== skillId));
 
-            return p_copy;
+            return finalState;
         });
 
-    }, [updatePersonajeState, notify]);
+    }, [updatePersonajeState, notify, handleLearnSkill]);
 
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
@@ -1166,6 +1214,18 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     />
                                 </AccordionContent>
                             </AccordionItem>
+
+                            <AccordionItem value="learned-skills" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
+                                    <BookCopy/>
+                                    Habilidades Aprendidas
+                                </AccordionTrigger>
+                                <AccordionContent className="pt-4">
+                                     <LearnedSkillsViewer personaje={personajeConStats} />
+                                </AccordionContent>
+                            </AccordionItem>
+
+
                              <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
                                 <AccordionContent className="pt-4">
@@ -1188,34 +1248,15 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     Mercader de Habilidades
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4 space-y-4">
-                                    <div>
-                                        <h4 className="font-bold text-lg mb-2 text-yellow-300">Habilidades Pasivas</h4>
-                                        <div className="space-y-2">
-                                            {merchantSkills.filter(ms => ms.skill.tipo === 'Pasiva').map(({ skill, cost }) => (
-                                                <SkillMerchantCard 
-                                                    key={skill.id}
-                                                    skill={skill}
-                                                    onBuy={() => handleBuySkillFromMerchant(skill.id, cost)}
-                                                    jobPoints={personajeConStats.job.puntosJob}
-                                                    disabled={personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === skill.id)}
-                                                />
-                                            ))}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h4 className="font-bold text-lg mb-2 text-yellow-300">Habilidades Activas</h4>
-                                        <div className="space-y-2">
-                                            {merchantSkills.filter(ms => ms.skill.tipo !== 'Pasiva' && !ms.skill.evolucionDe).map(({ skill, cost }) => (
-                                                <SkillMerchantCard 
-                                                    key={skill.id}
-                                                    skill={skill}
-                                                    onBuy={() => handleBuySkillFromMerchant(skill.id, cost)}
-                                                    jobPoints={personajeConStats.job.puntosJob}
-                                                    disabled={personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === skill.id)}
-                                                />
-                                            ))}
-                                        </div>
-                                    </div>
+                                    {personaje.habilidadesAprendidas.some(h => h.habilidadId === VIGOR_INAGOTABLE.id)
+                                        ? <SkillCardComponent skill={VIGOR_INAGOTABLE} choiceLevel={0} {...skillCardProps} />
+                                        : <SkillMerchantCard skill={VIGOR_INAGOTABLE} onBuy={() => handleBuySkillFromMerchant(VIGOR_INAGOTABLE.id, 2)} jobPoints={personajeConStats.job.puntosJob} disabled={false} />
+                                    }
+                                    {personaje.habilidadesAprendidas.some(h => h.habilidadId === SEGUNDO_ALIENTO.id) ? (
+                                        <SkillLineage baseSkill={SEGUNDO_ALIENTO} choiceLevel={0} {...skillCardProps} />
+                                    ) : (
+                                        <SkillMerchantCard skill={SEGUNDO_ALIENTO} onBuy={() => handleBuySkillFromMerchant(SEGUNDO_ALIENTO.id, 2)} jobPoints={personajeConStats.job.puntosJob} disabled={false} />
+                                    )}
                                 </AccordionContent>
                             </AccordionItem>
 
@@ -1249,3 +1290,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
+
+const skillCardProps = {
+    onLearn: () => {},
+    onUpgrade: () => {},
+    onDowngrade: () => {},
+    onForget: () => {},
+    onMasteryUpgrade: () => {},
+    onMasteryDowngrade: () => {},
+    totalAttributes: {},
+};
