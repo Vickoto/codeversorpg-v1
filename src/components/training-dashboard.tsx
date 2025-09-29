@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v305.0 - La Conexión del Grimorio).
- * Se conecta el grimorio del tutor a las habilidades del mercader.
+ * @fileOverview El Crisol de Pruebas (v306.0 - La Conexión Final del Tutor).
+ * La sección del Tutor de Talentos ahora carga las habilidades desde la nueva
+ * arquitectura de `merchant_skills`, completando la visión del Arquitecto.
  */
 'use client';
 
@@ -23,7 +24,7 @@ import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
-import { SkillAcademy, SkillGlossarySearch, LearnedSkillsViewer } from '@/components/skill-academy';
+import { SkillAcademy, LearnedSkillsViewer, SkillGlossarySearch } from '@/components/skill-academy';
 import { SkillArmory } from './skill-armory';
 import { BattleArena } from './battle-arena';
 import { ShopHub } from './shop-hub';
@@ -45,6 +46,8 @@ import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { ALL_SKILLS_MAP, ALL_SKILL_CHOICES, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
+import { ALL_MERCHANT_SKILLS } from '@/lib/data/skills/merchant_skills';
+
 
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
@@ -59,9 +62,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
-import { VETERANO_DE_BATALLA } from '@/lib/data/merchant/skills/warrior/pasivas/veteran_of_battle';
-import { SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX } from '@/lib/data/merchant/skills/warrior/activas/second_wind';
-import { VIGOR_INAGOTABLE } from '@/lib/data/merchant/skills/warrior/pasivas/tireless_vigor';
 
 
 const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
@@ -350,12 +350,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleBuySkillFromMerchant = useCallback((skillId: string, cost: number) => {
         handleLearnSkill({ id: skillId } as Habilidad, 0, cost); // Usamos handleLearnSkill con un coste
     }, [handleLearnSkill]);
-
-    const merchantSkills = useMemo(() => [
-        { skill: VETERANO_DE_BATALLA, cost: 1 },
-        { skill: VIGOR_INAGOTABLE, cost: 2 },
-        { skill: SEGUNDO_ALIENTO, cost: 2 },
-    ], []);
+    
+    const merchantSkills = useMemo(() => {
+        if (!personajeConStats) return [];
+        return ALL_MERCHANT_SKILLS.filter(skill => skill.clase === personajeConStats.clase);
+    }, [personajeConStats?.clase]);
 
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
@@ -505,7 +504,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         handleMasteryUpgrade={handleMasteryUpgrade}
                                         handleMasteryDowngrade={handleMasteryDowngrade}
                                         totalAttributes={totalAttributes}
-                                        merchantSkills={merchantSkills.map(ms => ms.skill)}
+                                        merchantSkills={merchantSkills}
                                     />
                                 </AccordionContent>
                             </AccordionItem>
@@ -531,7 +530,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
                             
-                            <AccordionItem value="tutor-skills" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                             <AccordionItem value="tutor-skills" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline flex items-center gap-4">
                                     <BookHeart className="text-yellow-400" />
                                     Tutor de Talentos Olvidados
@@ -539,7 +538,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionContent className="pt-4 space-y-4">
                                     <p className="text-sm text-muted-foreground">Aquí puedes aprender habilidades raras a cambio de Puntos de Job.</p>
                                     
-                                    {merchantSkills.map(({skill, cost}) => {
+                                    {merchantSkills.map((skill) => {
                                         const isLearned = personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === skill.id);
                                         return (
                                             <Card key={skill.id} className="flex justify-between items-center p-3 bg-background/50">
@@ -547,8 +546,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                     <p className="font-bold">{skill.nombre}</p>
                                                     <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
                                                 </div>
-                                                <Button onClick={() => handleBuySkillFromMerchant(skill.id, cost)} disabled={isLearned || personajeConStats.job.puntosJob < cost}>
-                                                    {isLearned ? 'Adquirido' : `Comprar (${cost} PJ)`}
+                                                <Button onClick={() => handleBuySkillFromMerchant(skill.id, 2)} disabled={isLearned || personajeConStats.job.puntosJob < 2}>
+                                                    {isLearned ? 'Adquirido' : `Comprar (2 PJ)`}
                                                 </Button>
                                             </Card>
                                         )
