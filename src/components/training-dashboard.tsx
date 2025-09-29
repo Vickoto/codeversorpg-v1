@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v248.0 - El Espejo Cristalino).
- * Se restaura la visualización de efectos con desglose de bonos de maestría.
+ * @fileOverview El Crisol de Pruebas (v249.0 - La Verdad Final).
+ * Se refactoriza `SkillCardComponent` para mostrar correctamente el desglose de los debuffs.
  */
 'use client';
 
@@ -130,21 +130,21 @@ const SkillCardComponent = ({
     const debuffDisplayValue = useMemo(() => {
         const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff');
         if (!debuffEffect) return null;
-        
+
         const baseProb = parseFloat(String(debuffEffect.valorFijo).replace('%', ''));
-        
-        const masteryBonus = (skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel - 1] as number) || 0;
+        const masteryBonus = (skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0] as number) || 0;
+        const totalProb = baseProb + masteryBonus;
         
         return {
             id: debuffEffect.efectoId,
             label: `Prob. ${debuffEffect.efectoId}`,
-            value: `${baseProb + masteryBonus}%`,
+            value: `${totalProb}%`,
             base: `${baseProb}%`,
             bonus: `+${masteryBonus}%`,
             duration: debuffEffect.duracion,
         };
     }, [skill, maestriaLevel]);
-
+    
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
             <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">

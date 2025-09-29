@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v248.0: Se purga la lógica de cálculo incorrecta de la probabilidad de aturdimiento.
- * El cálculo ahora se basa en la suma simple de la base, el bono por maestría y el bono de pasivas.
+ * v249.0: Se simplifica y corrige el cálculo de `probTotalAturdimientoGolpeEscudo`.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -289,10 +288,13 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     const shieldBash = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-warrior-shield-bash');
     if (shieldBash && activeSkillsMap) {
         const skillDef = activeSkillsMap['skill-warrior-shield-bash'];
-        if (skillDef) {
-            const baseProb = parseFloat(String(skillDef.efectosSecundarios?.[0].valorFijo).replace('%', ''));
-            const masteryBonus = parseFloat(String(skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[shieldBash.nivelMaestria - 1]).replace('%', ''));
-            totalStunChance = baseProb + masteryBonus + (newStatsDerivadas.probAturdimientoBono || 0);
+        if (skillDef && skillDef.efectosSecundarios) {
+            const stunEffect = skillDef.efectosSecundarios.find(e => e.efectoId === 'aturdimiento');
+            if (stunEffect) {
+                const baseProb = parseFloat(String(stunEffect.valorFijo).replace('%', ''));
+                const masteryBonus = (skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[shieldBash.nivelMaestria - 1] as number) || 0;
+                totalStunChance = baseProb + masteryBonus + (newStatsDerivadas.probAturdimientoBono || 0);
+            }
         }
     }
     newStatsDerivadas.probTotalAturdimientoGolpeEscudo = totalStunChance;
