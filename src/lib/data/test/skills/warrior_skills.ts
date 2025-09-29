@@ -12,6 +12,7 @@ import { FURIA_CONTROLADA_PRO } from './warrior/passives_pro/controlled_fury_pro
 import { FURIA_CONTROLADA_MAX } from './warrior/passives_max/controlled_fury_max';
 import { SEGUNDO_ALIENTO_PRO } from './warrior/plus/second_wind_pro';
 import { SEGUNDO_ALIENTO_MAX } from './warrior/plus_plus/second_wind_max';
+import { VETERANO_DE_BATALLA } from '@/lib/data/merchant/skills/warrior/pasivas/veteran_of_battle';
 
 // --- Habilidades de Nivel de Job 5 ---
 export const BARRIDO_CICLONICO: Habilidad = {
@@ -75,25 +76,6 @@ export const BARRIDO_CICLONICO_MAX: Habilidad = {
             valor: [160, 180, 205, 230, 260],
             costeEnergia: [45, 50, 55, 61, 68],
         },
-    },
-};
-
-// --- Habilidades de Nivel de Job 6 ---
-export const VETERANO_DE_BATALLA: Habilidad = {
-    id: 'skill-warrior-battle-veteran',
-    nombre: 'Veterano de Batalla',
-    descripcion: 'Tu cuerpo se ha acostumbrado al rigor del combate, aumentando permanentemente tu Constitución.',
-    tipo: 'Pasiva',
-    objetivo: 'Propio',
-    clase: 'Guerrero',
-    nivelRequerido: 6,
-    bono: {
-        tipo: 'constitucion',
-        valorPorNivel: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-    },
-    maestria: {
-        costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
-        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
     },
 };
 
