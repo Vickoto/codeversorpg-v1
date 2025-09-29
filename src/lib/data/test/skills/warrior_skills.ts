@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v265.0 - La Senda Restaurada).
- * Se corrige la posición de Vigor Inagotable, devolviéndola al Nivel 6.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v266.0 - El Grito y la Piel).
+ * Se integra el nuevo linaje de "Grito Desafiante" en Nivel 7 y "Piel de Hierro" en Nivel 8.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -12,6 +12,8 @@ import { FURIA_CONTROLADA_PRO } from './warrior/passives_pro/controlled_fury_pro
 import { FURIA_CONTROLADA_MAX } from './warrior/passives_max/controlled_fury_max';
 import { VETERANO_DE_BATALLA } from '@/lib/data/merchant/skills/warrior/pasivas/veteran_of_battle';
 import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
+import { GRITO_DESAFIANTE, GRITO_DESAFIANTE_PRO, GRITO_DESAFIANTE_MAX } from './warrior/activas/challenging_shout';
+import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './warrior/passivas/iron_skin';
 
 
 // --- Habilidades de Nivel de Job 5 ---
@@ -92,6 +94,12 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     BARRIDO_CICLONICO_MAX,
     VETERANO_DE_BATALLA,
     VIGOR_INAGOTABLE,
+    GRITO_DESAFIANTE,
+    GRITO_DESAFIANTE_PRO,
+    GRITO_DESAFIANTE_MAX,
+    PIEL_DE_HIERRO,
+    PIEL_DE_HIERRO_PRO,
+    PIEL_DE_HIERRO_MAX,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -101,6 +109,10 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
     6: [VIGOR_INAGOTABLE],
+    7: [GRITO_DESAFIANTE],
+    8: [PIEL_DE_HIERRO],
     10: [FURIA_CONTROLADA_PRO], 
+    15: [PIEL_DE_HIERRO_PRO],
     20: [FURIA_CONTROLADA_MAX], 
+    25: [PIEL_DE_HIERRO_MAX],
 };
