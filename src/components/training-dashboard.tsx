@@ -553,34 +553,6 @@ export function SkillAcademy({
                                 (Santuario en construcción)
                             </AccordionContent>
                         </AccordionItem>
-                         <AccordionItem value="merchant-passives" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                            <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">
-                                Habilidades Pasivas (Mercader)
-                            </AccordionTrigger>
-                            <AccordionContent className="pt-4 space-y-4">
-                               {merchantPassiveSkills.map(skill => {
-                                   if (personaje.habilidadesAprendidas.some(h => h.habilidadId === skill.id)) {
-                                       return <SkillCardComponent key={skill.id} skill={skill} choiceLevel={0} {...skillCardProps} />;
-                                   }
-                                   // Si no está aprendida, mostramos la tarjeta de compra
-                                   return <SkillMerchantCard key={skill.id} skill={skill} onBuy={() => onLearnSkill(skill, 0)} jobPoints={personaje.job.puntosJob} disabled={false} />;
-                               })}
-                            </AccordionContent>
-                        </AccordionItem>
-
-                        <AccordionItem value="merchant-actives" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                            <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">
-                                Habilidades Activas (Mercader)
-                            </AccordionTrigger>
-                            <AccordionContent className="pt-4 space-y-4">
-                               {/* Mostramos el linaje de 'Segundo Aliento' si la base está aprendida */}
-                               {personaje.habilidadesAprendidas.some(h => h.habilidadId === SEGUNDO_ALIENTO.id) ? (
-                                   <SkillLineage baseSkill={SEGUNDO_ALIENTO} choiceLevel={0} {...skillCardProps} />
-                               ) : (
-                                   <SkillMerchantCard skill={SEGUNDO_ALIENTO} onBuy={() => onLearnSkill(SEGUNDO_ALIENTO, 0)} jobPoints={personaje.job.puntosJob} disabled={false} />
-                               )}
-                            </AccordionContent>
-                        </AccordionItem>
                     </Accordion>
                 </ScrollArea>
             </CardContent>
@@ -1175,21 +1147,25 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
 
-                            <AccordionItem value="merchant-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">Mercader de Habilidades</AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                    <p className="text-sm text-center text-muted-foreground mb-4">Usa tus Puntos de Job para adquirir talentos únicos.</p>
-                                    <div className="space-y-4">
-                                        {merchantSkills.map(({ skill, cost }) => (
-                                            <SkillMerchantCard 
-                                                key={skill.id} 
-                                                skill={skill}
-                                                jobPoints={personajeConStats.job.puntosJob}
-                                                onBuy={() => handleBuySkillFromMerchant(skill.id, cost)}
-                                                disabled={personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === skill.id)}
-                                            />
-                                        ))}
-                                    </div>
+                            <AccordionItem value="merchant-passives" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">Habilidades Pasivas (Mercader)</AccordionTrigger>
+                                <AccordionContent className="pt-4 space-y-4">
+                                    {VIGOR_INAGOTABLE && (
+                                        personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === VIGOR_INAGOTABLE.id)
+                                            ? <SkillCardComponent skill={VIGOR_INAGOTABLE} choiceLevel={0} {...skillCardProps} />
+                                            : <SkillMerchantCard skill={VIGOR_INAGOTABLE} onBuy={() => handleBuySkillFromMerchant(VIGOR_INAGOTABLE.id, 2)} jobPoints={personajeConStats.job.puntosJob} disabled={false} />
+                                    )}
+                                </AccordionContent>
+                            </AccordionItem>
+
+                             <AccordionItem value="merchant-actives" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">Habilidades Activas (Mercader)</AccordionTrigger>
+                                <AccordionContent className="pt-4 space-y-4">
+                                    {personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === SEGUNDO_ALIENTO.id) ? (
+                                        <SkillLineage baseSkill={SEGUNDO_ALIENTO} choiceLevel={0} {...skillCardProps} />
+                                    ) : (
+                                        <SkillMerchantCard skill={SEGUNDO_ALIENTO} onBuy={() => handleBuySkillFromMerchant(SEGUNDO_ALIENTO.id, 2)} jobPoints={personajeConStats.job.puntosJob} disabled={false} />
+                                    )}
                                 </AccordionContent>
                             </AccordionItem>
 
