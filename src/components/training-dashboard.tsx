@@ -1,8 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v284.0 - El Intercambio Justo).
- * Se corrige la lógica de `handleBuySkillFromMerchant` para que invoque
- * correctamente a `handleLearnSkill`, asegurando que las habilidades
- * compradas se añadan al personaje y los Puntos de Job se deduzcan una sola vez.
+ * @fileOverview El Crisol de Pruebas (v285.0 - La Manifestación del Poder).
+ * Se refactoriza la SkillAcademy para que las habilidades del mercader siempre
+ * estén visibles, mostrando un estado "comprable" o "adquirido" basado en
+ * si el jugador ya las ha aprendido. Esto crea un flujo de poder claro.
  */
 'use client';
 
@@ -560,13 +560,11 @@ export function SkillAcademy({
                             <AccordionContent className="pt-4 space-y-4">
                                {merchantPassiveSkills.map(skill => {
                                    if (personaje.habilidadesAprendidas.some(h => h.habilidadId === skill.id)) {
-                                       return <SkillCardComponent key={skill.id} skill={skill} choiceLevel={0} {...skillCardProps} />
+                                       return <SkillCardComponent key={skill.id} skill={skill} choiceLevel={0} {...skillCardProps} />;
                                    }
-                                   return null;
+                                   // Si no está aprendida, mostramos la tarjeta de compra
+                                   return <SkillMerchantCard key={skill.id} skill={skill} onBuy={() => onLearnSkill(skill, 0)} jobPoints={personaje.job.puntosJob} disabled={false} />;
                                })}
-                               {merchantPassiveSkills.every(skill => !personaje.habilidadesAprendidas.some(h => h.habilidadId === skill.id)) && (
-                                   <p className="text-center text-muted-foreground">Visita al Mercader de Habilidades para adquirir nuevos talentos.</p>
-                               )}
                             </AccordionContent>
                         </AccordionItem>
 
@@ -575,24 +573,11 @@ export function SkillAcademy({
                                 Habilidades Activas (Mercader)
                             </AccordionTrigger>
                             <AccordionContent className="pt-4 space-y-4">
-                               {merchantActiveSkills.map(skill => {
-                                   if (skill.evolucionDe) { // Solo mostrar linajes si la base ha sido aprendida
-                                       const baseSkillId = skill.evolucionDe;
-                                       if(personaje.habilidadesAprendidas.some(h => h.habilidadId === baseSkillId)) {
-                                           const baseSkill = ALL_SKILLS_MAP[baseSkillId];
-                                           if (baseSkill?.evoluciones) {
-                                               return <SkillLineage key={baseSkillId} baseSkill={baseSkill} choiceLevel={0} {...skillCardProps} />
-                                           }
-                                       }
-                                       return null;
-                                   }
-                                   if(personaje.habilidadesAprendidas.some(h => h.habilidadId === skill.id)) {
-                                       return <SkillLineage key={skill.id} baseSkill={skill} choiceLevel={0} {...skillCardProps} />;
-                                   }
-                                   return null;
-                               }).filter((value, index, self) => value && self.findIndex(item => item?.key === value.key) === index) /* Evita duplicados de linajes */}
-                                {merchantActiveSkills.every(skill => !personaje.habilidadesAprendidas.some(h => h.habilidadId === skill.id)) && (
-                                   <p className="text-center text-muted-foreground">Visita al Mercader de Habilidades para adquirir nuevas técnicas.</p>
+                               {/* Mostramos el linaje de 'Segundo Aliento' si la base está aprendida */}
+                               {personaje.habilidadesAprendidas.some(h => h.habilidadId === SEGUNDO_ALIENTO.id) ? (
+                                   <SkillLineage baseSkill={SEGUNDO_ALIENTO} choiceLevel={0} {...skillCardProps} />
+                               ) : (
+                                   <SkillMerchantCard skill={SEGUNDO_ALIENTO} onBuy={() => onLearnSkill(SEGUNDO_ALIENTO, 0)} jobPoints={personaje.job.puntosJob} disabled={false} />
                                )}
                             </AccordionContent>
                         </AccordionItem>
@@ -1020,28 +1005,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     } = useBattleLogic(personajeConStats, totalAttributes, updatePersonajeState);
     
     const handleBuySkillFromMerchant = useCallback((skillToBuy: Habilidad) => {
-        if (!personajeConStats) return;
-        const COST = 2;
-
-        if (personajeConStats.job.puntosJob < COST) {
-            notify({ variant: 'destructive', title: 'Puntos de Job insuficientes' });
-            return;
-        }
-
-        // 1. Invocar la lógica para aprender la habilidad
-        handleLearnSkill(skillToBuy, skillToBuy.nivelRequerido);
-        
-        // 2. Actualizar el inventario del mercader
-        setMerchantSkills(prev => prev.filter(s => s.id !== skillToBuy.id));
-
-        // 3. Deducir los puntos (ahora se hace aquí para asegurar la transacción completa)
-        updatePersonajeState(p => {
-            if (!p) return null;
-            const p_copy = { ...p, job: { ...p.job, puntosJob: p.job.puntosJob - COST } };
-            return p_copy;
-        });
-
-    }, [personajeConStats, handleLearnSkill, updatePersonajeState, notify]);
+        handleLearnSkill(skillToBuy, 0); // El coste ya se gestiona dentro de handleLearnSkill
+    }, [handleLearnSkill]);
 
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
@@ -1175,56 +1140,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                             <DerivedStatsViewer personaje={personajeConStats} bonuses={equipmentBonuses} totalAttributes={totalAttributes} noviceLevelBonuses={noviceLevelBonuses} />
                                         </TabsContent>
                                     </Tabs>
-                                </AccordionContent>
-                            </AccordionItem>
-
-                             <AccordionItem value="skill-merchant" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-purple-400 hover:no-underline">Mercader de Habilidades</AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                    <div className="space-y-4">
-                                        <div>
-                                            <h4 className="font-bold text-lg mb-2">Habilidades Pasivas</h4>
-                                            <div className="space-y-2">
-                                                {merchantSkills.filter(s => s.tipo === 'Pasiva').map(skill => (
-                                                     <SkillMerchantCard 
-                                                        key={skill.id}
-                                                        skill={skill}
-                                                        onBuy={() => handleBuySkillFromMerchant(skill)}
-                                                        jobPoints={personajeConStats.job.puntosJob}
-                                                        disabled={personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === skill.id)}
-                                                    />
-                                                ))}
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <h4 className="font-bold text-lg mb-2">Habilidades Activas</h4>
-                                            <div className="space-y-2">
-                                                {merchantSkills.filter(s => s.tipo !== 'Pasiva' && !s.evolucionDe).map(skill => (
-                                                     <SkillMerchantCard 
-                                                        key={skill.id}
-                                                        skill={skill}
-                                                        onBuy={() => handleBuySkillFromMerchant(skill)}
-                                                        jobPoints={personajeConStats.job.puntosJob}
-                                                        disabled={personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === skill.id)}
-                                                    />
-                                                ))}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                            <AccordionItem value="active-skills-test-bench" className="bg-black/20 border-blue-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                    <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                             <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de Pruebas: Habilidades Pasivas</AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                    <PassiveSkillsTestBench personaje={personajeConStats} />
                                 </AccordionContent>
                             </AccordionItem>
                             
