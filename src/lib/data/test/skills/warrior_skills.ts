@@ -1,6 +1,7 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v262.0 - Reordenamiento Táctico).
- * Se mueve Vigor Inagotable al nivel 6 y se elimina la elección del nivel 8.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v263.0 - Purga de Segundo Aliento).
+ * Se purga por completo el linaje de 'Segundo Aliento' del árbol de talentos de prueba,
+ * dejando su definición exclusivamente en la bóveda del Mercader de Habilidades.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -11,7 +12,8 @@ import { FURIA_CONTROLADA, IMPACTO_CONTUNDENTE } from './warrior/passives';
 import { FURIA_CONTROLADA_PRO } from './warrior/passives_pro/controlled_fury_pro';
 import { FURIA_CONTROLADA_MAX } from './warrior/passives_max/controlled_fury_max';
 import { VETERANO_DE_BATALLA } from '@/lib/data/merchant/skills/warrior/pasivas/veteran_of_battle';
-import { SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX } from '@/lib/data/merchant/skills/warrior/activas/second_wind';
+import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
+
 
 // --- Habilidades de Nivel de Job 5 ---
 export const BARRIDO_CICLONICO: Habilidad = {
@@ -78,26 +80,6 @@ export const BARRIDO_CICLONICO_MAX: Habilidad = {
     },
 };
 
-// --- Habilidades de Nivel de Job 6 ---
-export const VIGOR_INAGOTABLE: Habilidad = {
-    id: 'skill-warrior-tireless-vigor',
-    nombre: 'Vigor Inagotable',
-    descripcion: 'Tus reservas de energía son más profundas. Aumenta tu Energía Máxima en un porcentaje.',
-    tipo: 'Pasiva',
-    objetivo: 'Propio',
-    clase: 'Guerrero',
-    nivelRequerido: 6,
-    bono: {
-        tipo: 'aumentoEnergiaPorcentual',
-        valorPorNivel: ['5%', '8%', '11%', '15%', '20%']
-    },
-    maestria: {
-        costeMejora: [2, 3, 3, 4, 4],
-        efectosPorNivel: { valor: ['5%', '8%', '11%', '15%', '20%'] },
-    },
-};
-
-
 export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     ...ALL_WARRIOR_BASE_SPELLS,
     ...ALL_WARRIOR_PLUS_SPELLS,
@@ -110,9 +92,6 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     BARRIDO_CICLONICO_PRO,
     BARRIDO_CICLONICO_MAX,
     VETERANO_DE_BATALLA,
-    SEGUNDO_ALIENTO,
-    SEGUNDO_ALIENTO_PRO,
-    SEGUNDO_ALIENTO_MAX,
     VIGOR_INAGOTABLE,
 ];
 
@@ -122,7 +101,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     3: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-shield-bash')!],
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
-    6: [VIGOR_INAGOTABLE],
+    8: [VIGOR_INAGOTABLE],
     10: [FURIA_CONTROLADA_PRO], // Se desbloquea automáticamente la evolución
     20: [FURIA_CONTROLADA_MAX], // Se desbloquea automáticamente la evolución
 };
