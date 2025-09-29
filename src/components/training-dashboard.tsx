@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v279.0 - La Purga de Niveles).
- * Se eliminan los acordeones de los niveles 11-50 para simplificar la interfaz
- * y centrarse en la progresión inicial.
+ * @fileOverview El Crisol de Pruebas (v281.0 - El Santuario de los Ultimates).
+ * Se añade un acordeón dedicado para las habilidades Ultimate, separándolas
+ * de la progresión de niveles de Job para darles mayor importancia visual.
  */
 'use client';
 
@@ -476,7 +476,7 @@ export function SkillAcademy({
             </CardHeader>
             <CardContent>
                 <ScrollArea className="h-[48rem] pr-4">
-                    <Accordion type="multiple" defaultValue={['1-9']} className="w-full space-y-4">
+                    <Accordion type="multiple" defaultValue={['1-9', 'ultimates']} className="w-full space-y-4">
                         {skillsByBlock.map(({ start, end, choices }) => (
                             <React.Fragment key={`${start}-${end}`}>
                                 <AccordionItem value={`${start}-${end}`} className="bg-black/20 border-white/10 rounded-lg px-4" disabled={choices.length === 0}>
@@ -515,21 +515,18 @@ export function SkillAcademy({
                                         </Accordion>
                                     </AccordionContent>
                                 </AccordionItem>
-
-                                {start === 9 && (
-                                     <AccordionItem value="ultimate-10" className="bg-black/20 border-destructive/50 rounded-lg px-4">
-                                        <AccordionTrigger className="text-xl font-semibold text-destructive hover:no-underline">
-                                            <div className="flex items-center gap-4">
-                                                <Star className="text-destructive" /> Ultimate Lvl 10
-                                            </div>
-                                        </AccordionTrigger>
-                                        <AccordionContent className="pt-4 text-center text-muted-foreground">
-                                            (Santuario en construcción)
-                                        </AccordionContent>
-                                    </AccordionItem>
-                                )}
                             </React.Fragment>
                         ))}
+                         <AccordionItem value="ultimates" className="bg-black/20 border-destructive/50 rounded-lg px-4">
+                            <AccordionTrigger className="text-xl font-semibold text-destructive hover:no-underline">
+                                <div className="flex items-center gap-4">
+                                    <Star className="text-destructive" /> Ultimates
+                                </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="pt-4 text-center text-muted-foreground">
+                                (Santuario en construcción)
+                            </AccordionContent>
+                        </AccordionItem>
                     </Accordion>
                 </ScrollArea>
             </CardContent>
