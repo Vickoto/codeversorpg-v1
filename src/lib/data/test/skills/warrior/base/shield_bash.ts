@@ -1,8 +1,7 @@
 /**
  * @fileoverview Grimorio de Golpe de Escudo (Base).
  * Contiene la definición de la habilidad de control del Guerrero.
- * Refundado para vivir en el universo de simulación.
- * v2.0: Se añade el linaje evolutivo.
+ * v3.0: Se añade el efecto secundario de aturdimiento a la versión base.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -16,6 +15,7 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
     clase: 'Guerrero',
     nivelRequerido: 3,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.8 }],
+    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.15, duracion: 1, valorFijo: '15%' }],
     evoluciones: {
         nivelMaestriaRequerido: 5,
         siguienteHabilidadId: 'skill-warrior-shield-bash-2',
@@ -25,6 +25,7 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
         efectosPorNivel: { 
             valor: [25, 30, 35, 40, 45],
             costeEnergia: [15, 17, 19, 21, 23],
+            valorEfectoSecundario: ['15%', '17%', '19%', '21%', '24%'], // Probabilidad de Aturdimiento
         },
     },
 };
