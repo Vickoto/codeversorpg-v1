@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v255.0 - La Senda Pasiva Unificada).
- * Se refactoriza el renderizado de la SkillAcademy para que las habilidades pasivas
- * con evoluciones también se agrupen en un "Linaje" visual, igual que las activas.
+ * @fileOverview El Crisol de Pruebas (v256.0 - La Verdad del Aturdimiento).
+ * Se refactoriza por completo la lógica de visualización de los debuffs en la
+ * SkillCard para mostrar un desglose claro de la probabilidad total.
  */
 'use client';
 
@@ -158,26 +158,31 @@ const SkillCardComponent = ({
         if (skill.reutilizacionEnTurnos) return `${skill.reutilizacionEnTurnos} Turnos`;
         return 'N/A';
     }, [skill, maestriaLevel]);
-
+    
     const debuffDisplayValue = useMemo(() => {
-        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff');
+        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.efectoId === 'aturdimiento');
         if (!debuffEffect) return null;
 
-        const baseProb = parseFloat(String(debuffEffect.valorFijo).replace('%', ''));
+        const baseProbValue = parseFloat(String(debuffEffect.valorFijo).replace('%', ''));
+        const masteryValues = skill.maestria.efectosPorNivel.valorEfectoSecundario || [];
         
-        const masteryBonusValue = (skill.maestria.efectosPorNivel.valorEfectoSecundario?.[learned ? learned.nivelMaestria - 1 : 0]) || '0%';
-        const masteryBonus = parseFloat(String(masteryBonusValue).replace('%', ''));
-        const totalProb = baseProb + masteryBonus;
+        const currentMasteryValue = parseFloat(String(masteryValues[maestriaLevel > 0 ? maestriaLevel - 1 : 0]).replace('%','')) || baseProbValue;
+        
+        const masteryBonus = currentMasteryValue - baseProbValue;
+        const passiveBonus = personaje.statsDerivadas.probAturdimientoBono || 0;
+        
+        const totalValue = baseProbValue + masteryBonus + passiveBonus;
         
         return {
             id: debuffEffect.efectoId,
-            label: `Prob. ${debuffEffect.efectoId}`,
-            value: `${totalProb}%`,
-            base: `${baseProb}%`,
-            bonus: masteryBonus > 0 ? `+${masteryBonus}%` : null,
+            label: 'Prob. Aturdimiento',
+            total: `${totalValue.toFixed(0)}%`,
+            base: `${baseProbValue.toFixed(0)}%`,
+            masteryBonus: masteryBonus > 0 ? `+${masteryBonus.toFixed(0)}%` : null,
+            passiveBonus: passiveBonus > 0 ? `+${passiveBonus.toFixed(0)}%` : null,
             duration: debuffEffect.duracion,
         };
-    }, [skill, learned]);
+    }, [skill, maestriaLevel, personaje.statsDerivadas.probAturdimientoBono]);
     
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
@@ -268,14 +273,20 @@ const SkillCardComponent = ({
                             </div>
                          ))}
                          {debuffDisplayValue && (
-                             <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
+                             <div className="flex flex-col gap-1 p-2 rounded-md bg-secondary/30 text-xs">
                                 <div className="flex justify-between items-center">
                                     <span className="font-semibold capitalize">{debuffDisplayValue.label}</span>
-                                    <span className="font-mono font-bold text-yellow-300">{debuffDisplayValue.value}</span>
+                                    <span className="font-mono font-bold text-yellow-300">{debuffDisplayValue.total}</span>
                                 </div>
-                                 <div className="flex justify-between items-center text-muted-foreground">
-                                    <span>(Base: {debuffDisplayValue.base} {debuffDisplayValue.bonus && <span className='text-green-400'>{debuffDisplayValue.bonus}</span>})</span>
-                                    <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> {debuffDisplayValue.duration} turnos</span>
+                                <div className="text-muted-foreground">
+                                    <span>(Base: {debuffDisplayValue.base}</span>
+                                    {debuffDisplayValue.masteryBonus && <span className="text-green-400"> {debuffDisplayValue.masteryBonus}</span>}
+                                    {debuffDisplayValue.passiveBonus && <span className="text-cyan-400"> {debuffDisplayValue.passiveBonus}</span>}
+                                    <span>)</span>
+                                </div>
+                                <div className="flex justify-between items-center text-muted-foreground">
+                                    <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> Duración</span>
+                                    <span className="font-mono font-bold">{debuffDisplayValue.duration} turnos</span>
                                 </div>
                              </div>
                          )}
@@ -1128,3 +1139,5 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
+
+    
