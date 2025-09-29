@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v309.0 - La Conexión Restaurada).
- * Se conecta la propiedad `merchantSkills` al componente `SkillAcademy`,
- * restaurando la visibilidad de los talentos del Tutor.
+ * @fileOverview El Crisol de Pruebas (v310.0 - La Purga del Tutor).
+ * Se elimina toda la lógica y las importaciones relacionadas con el Tutor de Talentos
+ * para restaurar la estabilidad de la Forja.
  */
 'use client';
 
@@ -46,7 +46,6 @@ import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
 import { ALL_SKILLS_MAP, ALL_SKILL_CHOICES, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
-import { ALL_MERCHANT_SKILLS } from '@/lib/data/skills/merchant_skills';
 
 
 import { ScrollArea } from './ui/scroll-area';
@@ -347,16 +346,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleEnemyTurn,
     } = useBattleLogic(personajeConStats, totalAttributes, updatePersonajeState);
 
-    const handleBuySkillFromMerchant = useCallback((skillId: string, cost: number) => {
-        handleLearnSkill({ id: skillId } as Habilidad, 0, cost);
-    }, [handleLearnSkill]);
-    
-    const merchantSkills = useMemo(() => {
-        if (!personajeConStats) return [];
-        return ALL_MERCHANT_SKILLS.filter(skill => skill.clase === personajeConStats.clase);
-    }, [personajeConStats?.clase]);
-
-
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
@@ -504,7 +493,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         handleMasteryUpgrade={handleMasteryUpgrade}
                                         handleMasteryDowngrade={handleMasteryDowngrade}
                                         totalAttributes={totalAttributes}
-                                        merchantSkills={merchantSkills}
+                                        merchantSkills={[]}
                                     />
                                 </AccordionContent>
                             </AccordionItem>
@@ -536,25 +525,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     Tutor de Talentos Olvidados
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4 space-y-4">
-                                    <p className="text-sm text-muted-foreground">Aquí puedes aprender habilidades raras a cambio de Puntos de Job.</p>
-                                    
-                                    {merchantSkills.map((skill) => {
-                                        const isLearned = personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === skill.id);
-                                        const COST = 2; // Coste fijo de ejemplo
-                                        const canAfford = personajeConStats.job.puntosJob >= COST;
-
-                                        return (
-                                            <div key={skill.id} className="flex justify-between items-center p-3 bg-background/50 rounded-lg">
-                                                <div>
-                                                    <p className="font-bold">{skill.nombre}</p>
-                                                    <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
-                                                </div>
-                                                <Button onClick={() => handleBuySkillFromMerchant(skill.id, COST)} disabled={isLearned || !canAfford}>
-                                                    {isLearned ? 'Adquirido' : `Comprar (${COST} PJ)`}
-                                                </Button>
-                                            </div>
-                                        )
-                                    })}
+                                    <p className="text-center text-muted-foreground p-4">Esta funcionalidad ha sido desmantelada temporalmente.</p>
                                 </AccordionContent>
                             </AccordionItem>
 
