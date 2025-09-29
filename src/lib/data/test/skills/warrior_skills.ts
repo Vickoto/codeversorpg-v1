@@ -1,6 +1,7 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v275.0 - Purga del Nivel 10).
- * Se ha eliminado por completo la elección de habilidad del Nivel de Job 10.
+ * @fileOverview Grimorio de Prueba del Guerrero (Restaurado v276.0).
+ * Se revierte la purga del Nivel 10. Las habilidades de Segundo Aliento y Vigor Inagotable
+ * vuelven a su lugar legítimo en el árbol de talentos para restaurar la estabilidad.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -13,7 +14,8 @@ import { FURIA_CONTROLADA_MAX } from './warrior/passives_max/controlled_fury_max
 import { GRITO_DESAFIANTE, GRITO_DESAFIANTE_PRO, GRITO_DESAFIANTE_MAX } from './warrior/activas/challenging_shout';
 import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './warrior/passives/iron_skin';
 import { VOLUNTAD_COLOSO, VOLUNTAD_COLOSO_PRO, VOLUNTAD_COLOSO_MAX } from './warrior/passives/colossus_will';
-
+import { SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX } from '@/lib/data/merchant/skills/warrior/activas/second_wind';
+import { VIGOR_INAGOTABLE } from '@/lib/data/merchant/skills/warrior/pasivas/tireless_vigor';
 
 // --- Habilidades de Nivel de Job 5 ---
 export const BARRIDO_CICLONICO: Habilidad = {
@@ -100,6 +102,10 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     VOLUNTAD_COLOSO,
     VOLUNTAD_COLOSO_PRO,
     VOLUNTAD_COLOSO_MAX,
+    SEGUNDO_ALIENTO,
+    SEGUNDO_ALIENTO_PRO,
+    SEGUNDO_ALIENTO_MAX,
+    VIGOR_INAGOTABLE,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -108,7 +114,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     3: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-shield-bash')!],
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
-    7: [GRITO_DESAFIANTE],
+    7: [SEGUNDO_ALIENTO, GRITO_DESAFIANTE],
     8: [PIEL_DE_HIERRO],
     9: [VOLUNTAD_COLOSO],
     12: [], 

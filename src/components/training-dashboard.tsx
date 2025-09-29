@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v310.0 - La Purga del Tutor).
- * Se elimina toda la lógica y las importaciones relacionadas con el Tutor de Talentos
- * para restaurar la estabilidad de la Forja.
+ * @fileOverview El Crisol de Pruebas (v311.0 - La Purga Final).
+ * Se ha eliminado por completo toda la lógica y la interfaz residuales
+ * del Tutor de Talentos Olvidados para restaurar la Forja a un estado estable.
  */
 'use client';
 
@@ -519,16 +519,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
                             
-                             <AccordionItem value="tutor-skills" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline flex items-center gap-4">
-                                    <BookHeart className="text-yellow-400" />
-                                    Tutor de Talentos Olvidados
-                                </AccordionTrigger>
-                                <AccordionContent className="pt-4 space-y-4">
-                                    <p className="text-center text-muted-foreground p-4">Esta funcionalidad ha sido desmantelada temporalmente.</p>
-                                </AccordionContent>
-                            </AccordionItem>
-
                              <AccordionItem value="dialogue-test" className="bg-black/20 border-cyan-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-cyan-400 hover:no-underline">Santuario de Diálogos</AccordionTrigger>
                                 <AccordionContent>

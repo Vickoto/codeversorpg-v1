@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v205.0: Se implementa la Ley de la Excepción para el Tutor de Talentos.
+ * v206.0: Se purga la "Ley de la Excepción". La lógica del Tutor ha sido eliminada.
  */
 
 'use client';
@@ -86,7 +86,7 @@ export function useSkillLogic(
         });
     }, [updatePersonajeState, notify]);
 
-    const handleLearnSkill = useCallback((skill: Habilidad, level: string | number, costOverride?: number) => {
+    const handleLearnSkill = useCallback((skill: Habilidad, level: string | number) => {
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
             const skillDef = ALL_SKILLS_MAP[skill.id];
@@ -104,21 +104,14 @@ export function useSkillLogic(
                 return p_copy;
             }
             
-            let cost: number;
+            let cost = 0; // Coste por defecto para la primera habilidad de un tier
+            const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
+            const tierSkills = classChoices[level as number] || [];
+            const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
 
-            // *** LEY DE LA EXCEPCIÓN DEL TUTOR ***
-            if (costOverride !== undefined) {
-                cost = costOverride;
-            } else {
-                cost = 0; // Coste por defecto para la primera habilidad de un tier
-                const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-                const tierSkills = classChoices[level as number] || [];
-                const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
-
-                if (hasLearnedFromTier) {
-                    if (skillDef.tipo === 'Pasiva') {
-                        cost = 1;
-                    }
+            if (hasLearnedFromTier) {
+                if (skillDef.tipo === 'Pasiva') {
+                    cost = 1;
                 }
             }
             
@@ -317,15 +310,6 @@ export function useSkillLogic(
                     h.nivelMaestria = 1;
                 }
             });
-
-            const tutorSkillIds = ['skill-warrior-tireless-vigor', 'skill-warrior-second-wind', 'skill-warrior-battle-veteran'];
-            const learnedTutorSkills = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => tutorSkillIds.includes(h.habilidadId));
-            
-            learnedTutorSkills.forEach(skill => {
-                 totalRefund += 2;
-            });
-            
-            p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => !tutorSkillIds.includes(h.habilidadId));
             
             Object.values(ALL_SKILL_CHOICES[p.clase as keyof typeof ALL_SKILL_CHOICES] || {}).forEach(tierSkills => {
                 const learnedInTier = tierSkills.filter(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
