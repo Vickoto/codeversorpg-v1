@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v302.0 - La Importación Final).
- * Se añaden las importaciones que faltaban para LearnedSkillsViewer y SkillArmory.
+ * @fileOverview El Crisol de Pruebas (v305.0 - La Conexión del Grimorio).
+ * Se conecta el grimorio del tutor a las habilidades del mercader.
  */
 'use client';
 
@@ -24,7 +24,7 @@ import Link from 'next/link';
 import { AttributeManager } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy, SkillGlossarySearch, LearnedSkillsViewer } from '@/components/skill-academy';
-import { SkillArmory } from '@/components/skill-armory';
+import { SkillArmory } from './skill-armory';
 import { BattleArena } from './battle-arena';
 import { ShopHub } from './shop-hub';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
@@ -285,35 +285,12 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
     );
 };
 
-const SkillMerchantCard = ({ skill, onBuy, jobPoints, disabled }: { skill: Habilidad, onBuy: () => void, jobPoints: number, disabled: boolean }) => {
-    const COST = 2; // Coste fijo para habilidades de tutor
-    const canAfford = jobPoints >= COST;
-    return (
-        <div className="flex justify-between items-center p-3 bg-background/50 rounded-lg">
-            <div>
-                <p className="font-bold">{skill.nombre}</p>
-                <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
-            </div>
-            <Button onClick={onBuy} disabled={disabled || !canAfford}>
-                {disabled ? 'Adquirido' : `Comprar (${COST} PJ)`}
-            </Button>
-        </div>
-    );
-};
-
-
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: { view?: string, activeZone?: any }) {
     const [view, setView] = useState(initialView);
     const [isTestDialogOpen, setIsTestDialogOpen] = useState(false);
     const [testRewards, setTestRewards] = useState<any>(null);
     const { notify } = useNotification();
     
-    const [merchantSkills, setMerchantSkills] = useState([
-        { skill: VETERANO_DE_BATALLA, cost: 1 },
-        { skill: VIGOR_INAGOTABLE, cost: 2 },
-        { skill: SEGUNDO_ALIENTO, cost: 2 },
-    ]);
-
     const {
         personaje: personajeConStats,
         isLoading,
@@ -374,6 +351,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleLearnSkill({ id: skillId } as Habilidad, 0, cost); // Usamos handleLearnSkill con un coste
     }, [handleLearnSkill]);
 
+    const merchantSkills = useMemo(() => [
+        { skill: VETERANO_DE_BATALLA, cost: 1 },
+        { skill: VIGOR_INAGOTABLE, cost: 2 },
+        { skill: SEGUNDO_ALIENTO, cost: 2 },
+    ], []);
+
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
@@ -394,17 +377,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
-    const skillCardProps = {
-        personaje: personajeConStats,
-        onLearn: handleLearnSkill,
-        onUpgrade: handleUpgradeSkill,
-        onDowngrade: handleDowngradeSkill,
-        onForget: handleForgetSkill,
-        handleMasteryUpgrade,
-        handleMasteryDowngrade,
-        totalAttributes,
-    };
-
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
 
@@ -570,16 +542,17 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     {merchantSkills.map(({skill, cost}) => {
                                         const isLearned = personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === skill.id);
                                         return (
-                                            <SkillMerchantCard
-                                                key={skill.id}
-                                                skill={skill}
-                                                onBuy={() => handleBuySkillFromMerchant(skill.id, cost)}
-                                                jobPoints={personajeConStats.job.puntosJob}
-                                                disabled={isLearned}
-                                            />
+                                            <Card key={skill.id} className="flex justify-between items-center p-3 bg-background/50">
+                                                <div>
+                                                    <p className="font-bold">{skill.nombre}</p>
+                                                    <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
+                                                </div>
+                                                <Button onClick={() => handleBuySkillFromMerchant(skill.id, cost)} disabled={isLearned || personajeConStats.job.puntosJob < cost}>
+                                                    {isLearned ? 'Adquirido' : `Comprar (${cost} PJ)`}
+                                                </Button>
+                                            </Card>
                                         )
                                     })}
-                                    {merchantSkills.length === 0 && <p className='text-sm text-center text-muted-foreground'>No hay más talentos que aprender por ahora.</p>}
                                 </AccordionContent>
                             </AccordionItem>
 
