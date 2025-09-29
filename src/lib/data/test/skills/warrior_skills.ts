@@ -10,9 +10,8 @@ import { ALL_WARRIOR_PLUS_PLUS_SPELLS } from './warrior/plus_plus';
 import { FURIA_CONTROLADA, IMPACTO_CONTUNDENTE } from './warrior/passives';
 import { FURIA_CONTROLADA_PRO } from './warrior/passives_pro/controlled_fury_pro';
 import { FURIA_CONTROLADA_MAX } from './warrior/passives_max/controlled_fury_max';
-import { SEGUNDO_ALIENTO_PRO } from './warrior/plus/second_wind_pro';
-import { SEGUNDO_ALIENTO_MAX } from './warrior/plus_plus/second_wind_max';
 import { VETERANO_DE_BATALLA } from '@/lib/data/merchant/skills/warrior/pasivas/veteran_of_battle';
+import { SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX } from '@/lib/data/merchant/skills/warrior/activas/second_wind';
 
 // --- Habilidades de Nivel de Job 5 ---
 export const BARRIDO_CICLONICO: Habilidad = {
@@ -79,29 +78,6 @@ export const BARRIDO_CICLONICO_MAX: Habilidad = {
     },
 };
 
-// --- Habilidades de Nivel de Job 7 ---
-export const SEGUNDO_ALIENTO: Habilidad = {
-    id: 'skill-warrior-second-wind',
-    nombre: 'Segundo Aliento()',
-    descripcion: 'Recupera una pequeña cantidad de HP. Su efectividad aumenta con tu Vitalidad.',
-    tipo: 'Curación',
-    objetivo: 'Propio',
-    clase: 'Guerrero',
-    nivelRequerido: 7,
-    escalaCon: [{ atributo: 'vitalidad', modificador: 2.5 }],
-    evoluciones: {
-        nivelMaestriaRequerido: 5,
-        siguienteHabilidadId: 'skill-warrior-second-wind-2',
-    },
-    maestria: {
-        costeMejora: [],
-        efectosPorNivel: { 
-            valor: [50, 65, 80, 100, 120],
-            costeEnergia: [18, 20, 23, 26, 30]
-        },
-    },
-};
-
 // --- Habilidades de Nivel de Job 6 ---
 export const VIGOR_INAGOTABLE: Habilidad = {
     id: 'skill-warrior-tireless-vigor',
@@ -147,7 +123,6 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
     6: [VIGOR_INAGOTABLE],
-    7: [SEGUNDO_ALIENTO],
     10: [FURIA_CONTROLADA_PRO], // Se desbloquea automáticamente la evolución
     20: [FURIA_CONTROLADA_MAX], // Se desbloquea automáticamente la evolución
 };
