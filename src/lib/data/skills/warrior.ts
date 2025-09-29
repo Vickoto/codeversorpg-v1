@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v245.0 - La Biblioteca Universal).
- * Las habilidades ahora referencian los efectos desde la Biblioteca de Efectos.
+ * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v246.0 - La Verdad Manifiesta).
+ * La probabilidad de aturdimiento de Golpe de Escudo ahora se define como un bono por maestría.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -145,7 +145,7 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
         efectosPorNivel: { 
             valor: [15, 20, 25, 30, 35],
             costeEnergia: [12, 14, 16, 18, 20],
-            valorEfectoSecundario: ['25%', '30%', '35%', '40%', '45%'],
+            valorEfectoSecundario: ['+5%', '+10%', '+15%', '+20%', '+25%'], // Bono a la probabilidad de aturdimiento
         } 
     }
 };
@@ -170,7 +170,7 @@ export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
         efectosPorNivel: { 
             valor: [40, 45, 50, 55, 60],
             costeEnergia: [18, 20, 22, 25, 28],
-            valorEfectoSecundario: ['45%', '50%', '55%', '60%', '65%'],
+            valorEfectoSecundario: ['+5%', '+10%', '+15%', '+20%', '+25%'],
         } 
     }
 };
@@ -194,7 +194,7 @@ export const GOLPE_DE_ESCUDO_MAX: Habilidad = {
         efectosPorNivel: { 
             valor: [65, 70, 75, 80, 90],
             costeEnergia: [24, 27, 30, 34, 38],
-            valorEfectoSecundario: ['65%', '70%', '75%', '80%', '85%'],
+            valorEfectoSecundario: ['+5%', '+10%', '+15%', '+20%', '+25%'],
         } 
     }
 };

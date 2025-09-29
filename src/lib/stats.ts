@@ -1,6 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v246.0: El motor ahora usa el nombre de estadística universal `curacionRegeneracionVitalPorTurno`.
+ * v247.0: El motor ahora calcula correctamente la probabilidad de aturdimiento de Golpe de Escudo,
+ * sumando la base, el bono por maestría de la habilidad y el bono de la pasiva.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -289,9 +290,9 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     if (shieldBash && activeSkillsMap) {
         const skillDef = activeSkillsMap['skill-warrior-shield-bash'];
         if (skillDef) {
-            const masterIndex = shieldBash.nivelMaestria - 1;
-            const baseValue = skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[masterIndex];
-            totalStunChance = parseFloat(String(baseValue) || '0') + (newStatsDerivadas.probAturdimientoBono || 0);
+            const baseProb = parseFloat(String(skillDef.efectosSecundarios?.[0].valorFijo).replace('%', ''));
+            const masteryBonus = parseFloat(String(skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[shieldBash.nivelMaestria - 1]).replace('%', ''));
+            totalStunChance = baseProb + masteryBonus + (newStatsDerivadas.probAturdimientoBono || 0);
         }
     }
     newStatsDerivadas.probTotalAturdimientoGolpeEscudo = totalStunChance;
