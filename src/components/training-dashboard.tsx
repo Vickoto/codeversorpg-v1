@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v258.0 - El Acordeón Universal).
- * Se refactoriza la Academia de Habilidades para que cada elección de nivel,
- * sin importar cuántas opciones tenga, se muestre dentro de su propio acordeón.
+ * @fileOverview El Crisol de Pruebas (v278.0 - El Santuario del Ultimate).
+ * Se refactoriza la Academia de Habilidades para separar el nivel 10 en
+ * su propio acordeón, preparando el terreno para el Santuario de Ultimates.
  */
 'use client';
 
@@ -445,7 +445,7 @@ export function SkillAcademy({
 }) {
     const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
     const levelBlocks = [
-        { start: 1, end: 10 },
+        { start: 1, end: 9 },
         { start: 11, end: 20 },
         { start: 21, end: 30 },
         { start: 31, end: 40 },
@@ -480,44 +480,59 @@ export function SkillAcademy({
             </CardHeader>
             <CardContent>
                 <ScrollArea className="h-[48rem] pr-4">
-                    <Accordion type="multiple" defaultValue={['1-10']} className="w-full space-y-4">
+                    <Accordion type="multiple" defaultValue={['1-9']} className="w-full space-y-4">
                         {skillsByBlock.map(({ start, end, choices }) => (
-                             <AccordionItem key={`${start}-${end}`} value={`${start}-${end}`} className="bg-black/20 border-white/10 rounded-lg px-4" disabled={choices.length === 0}>
-                                 <AccordionTrigger className="text-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
-                                    <div className="flex items-center gap-4">
-                                        <span>Nivel de Job {start}-{end}</span>
-                                        {choices.length === 0 && <Lock className="size-5" />}
-                                    </div>
-                                </AccordionTrigger>
-                                <AccordionContent className="pt-4 space-y-2">
-                                     <Accordion type="multiple" defaultValue={choices.map(c => `level-${c.level}`)} className="w-full space-y-4">
-                                        {choices.map(({ level, skills }) => {
-                                            if (!skills) return null;
-                                            const isUltimateTier = skills.some(s => s.tipo === 'Ultimate');
-                                            
-                                            return (
-                                                <AccordionItem key={level} value={`level-${level}`} className="border-b-0">
-                                                    <AccordionTrigger className="text-lg font-semibold hover:no-underline bg-background/20 px-4 rounded-md">
-                                                        <div className="flex items-center gap-2">
-                                                            Elección de Nivel {level}
-                                                            {isUltimateTier && <Badge variant="destructive">ULTIMATE</Badge>}
-                                                        </div>
-                                                    </AccordionTrigger>
-                                                    <AccordionContent className="pt-4 space-y-4">
-                                                         {skills.map(skill => {
-                                                            if (skill.evolucionDe) return null;
-                                                            if (skill.evoluciones) {
-                                                                return <SkillLineage key={skill.id} baseSkill={skill} choiceLevel={level} {...skillCardProps} />;
-                                                            }
-                                                            return <SkillCardComponent key={skill.id} skill={skill} choiceLevel={level} {...skillCardProps} />;
-                                                        })}
-                                                    </AccordionContent>
-                                                </AccordionItem>
-                                            )
-                                        })}
-                                     </Accordion>
-                                </AccordionContent>
-                             </AccordionItem>
+                            <React.Fragment key={`${start}-${end}`}>
+                                <AccordionItem value={`${start}-${end}`} className="bg-black/20 border-white/10 rounded-lg px-4" disabled={choices.length === 0}>
+                                    <AccordionTrigger className="text-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                                        <div className="flex items-center gap-4">
+                                            <span>Nivel de Job {start}-{end}</span>
+                                            {choices.length === 0 && <Lock className="size-5" />}
+                                        </div>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="pt-4 space-y-2">
+                                        <Accordion type="multiple" defaultValue={choices.map(c => `level-${c.level}`)} className="w-full space-y-4">
+                                            {choices.map(({ level, skills }) => {
+                                                if (!skills) return null;
+                                                const isUltimateTier = skills.some(s => s.tipo === 'Ultimate');
+                                                
+                                                return (
+                                                    <AccordionItem key={level} value={`level-${level}`} className="border-b-0">
+                                                        <AccordionTrigger className="text-lg font-semibold hover:no-underline bg-background/20 px-4 rounded-md">
+                                                            <div className="flex items-center gap-2">
+                                                                Elección de Nivel {level}
+                                                                {isUltimateTier && <Badge variant="destructive">ULTIMATE</Badge>}
+                                                            </div>
+                                                        </AccordionTrigger>
+                                                        <AccordionContent className="pt-4 space-y-4">
+                                                            {skills.map(skill => {
+                                                                if (skill.evolucionDe) return null;
+                                                                if (skill.evoluciones) {
+                                                                    return <SkillLineage key={skill.id} baseSkill={skill} choiceLevel={level} {...skillCardProps} />;
+                                                                }
+                                                                return <SkillCardComponent key={skill.id} skill={skill} choiceLevel={level} {...skillCardProps} />;
+                                                            })}
+                                                        </AccordionContent>
+                                                    </AccordionItem>
+                                                )
+                                            })}
+                                        </Accordion>
+                                    </AccordionContent>
+                                </AccordionItem>
+
+                                {start === 9 && (
+                                     <AccordionItem value="ultimate-10" className="bg-black/20 border-destructive/50 rounded-lg px-4">
+                                        <AccordionTrigger className="text-xl font-semibold text-destructive hover:no-underline">
+                                            <div className="flex items-center gap-4">
+                                                <Star className="text-destructive" /> Ultimate Lvl 10
+                                            </div>
+                                        </AccordionTrigger>
+                                        <AccordionContent className="pt-4 text-center text-muted-foreground">
+                                            (Santuario en construcción)
+                                        </AccordionContent>
+                                    </AccordionItem>
+                                )}
+                            </React.Fragment>
                         ))}
                     </Accordion>
                 </ScrollArea>
@@ -1148,4 +1163,3 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
-
