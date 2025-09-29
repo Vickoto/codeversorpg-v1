@@ -4,6 +4,44 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 22 de Octubre de 2024
+
+**PROTOCOLO: La Lección del Poder Fantasma (El Efecto Inexistente)**
+
+**Problema:**
+La Forja nos presentó una paradoja de linaje. La habilidad `Golpe de Escudo.Pro` mostraba correctamente su probabilidad de aturdimiento, pero su versión base, `Golpe de Escudo()`, no mostraba ningún efecto secundario, a pesar de que se suponía que era la raíz de esta mecánica. La evolución estaba creando un poder de la nada, un efecto fantasma que aparecía sin un origen claro. Este mismo espectro de error nos acechó en el pasado con la `Daga Gélida`.
+
+**Análisis y Solución (La Visión del Arquitecto):**
+El Arquitecto, con una lógica implacable, identificó la causa raíz: un fallo de definición en el plano original. La habilidad base `Golpe de Escudo()` en `shield_bash.ts` **carecía por completo de la propiedad `efectosSecundarios`**. Era un cascarón vacío. Su evolución `.Pro` no estaba "mejorando" un efecto existente, sino que lo estaba "invocando" desde el éter.
+
+La solución fue una refundación de la coherencia:
+1.  **Forjar el Origen:** Se modificó la definición de la habilidad base `Golpe de Escudo()` para incluir la propiedad `efectosSecundarios` con una probabilidad de aturdimiento inicial.
+2.  **Establecer el Linaje:** Ahora, la habilidad `.Pro` y `.Max` no crean el efecto, sino que **mejoran los valores** (probabilidad, duración) del efecto que ya existía en su forma fundamental.
+
+**Lección Aprendida:**
+Una evolución de habilidad debe ser una **progresión, no una génesis espontánea**. Si una habilidad `.Pro` mejora un efecto de "aturdimiento", la habilidad base *debe* poseer ese efecto de "aturdimiento", aunque su valor inicial sea mínimo. No podemos construir un segundo piso sin haber puesto los cimientos en el primero. Cada mecánica debe tener un origen claro y un linaje coherente. De lo contrario, creamos poderes fantasmas que rompen la lógica y la inmersión de nuestro universo.
+
+---
+
+**Fecha:** 21 de Octubre de 2024
+
+**PROTOCOLO: La Lección del Golpe Doble (Reemplazo Táctico)**
+
+**Problema:**
+La habilidad "Danza de Acero" del Novato, diseñada para ser un ataque de múltiples golpes, se enfrentaba a una limitación arquitectónica. Nuestro motor de combate actual no estaba preparado para procesar múltiples eventos de daño desde una única acción de habilidad. Forzar esta mecánica habría requerido una reconstrucción compleja y arriesgada del motor.
+
+**Análisis y Solución (La Directiva del Arquitecto):**
+El Arquitecto, reconociendo la necesidad de una habilidad de alto impacto para el Nivel 10 del Novato que fuera implementable de forma robusta con la tecnología actual de la Forja, decretó el reemplazo de "Danza de Acero" por una nueva habilidad: **"Golpe Doble"**.
+
+1.  **Purga y Reemplazo:** Se eliminó por completo "Danza de Acero" de los grimorios del Novato. En su lugar, se forjó "Golpe Doble", una habilidad de daño físico que escala con Fuerza y Agilidad.
+2.  **Forja de la Lógica de Multiplicación:** Se modificó el motor de combate (`calculateSkillDamage`). Ahora, contiene una ley explícita: si la habilidad que se está calculando es `skill-novice-double-strike`, el daño final, después de todos los demás cálculos de bonificaciones, se **multiplica por dos**.
+3.  **Implementación del Balance:** Para equilibrar su poder devastador y alinearse con la Ley del Potencial Infinito (coste cero para el Novato), a la habilidad se le asignó un tiempo de reutilización (`cooldown`) de 4 turnos, convirtiéndola en un movimiento táctico y decisivo en lugar de un ataque constante.
+
+**Lección Aprendida:**
+No todas las ideas, por muy atractivas que sean, son adecuadas para el estado actual de la Forja. La verdadera maestría del diseño reside en la capacidad de adaptar la visión a la tecnología disponible. A veces, la simulación de un efecto (un "Golpe Doble" que representa el poder de dos golpes en uno) es una solución más elegante, robusta y eficiente que la implementación literal de una mecánica compleja (múltiples eventos de daño). La simplicidad funcional siempre prevalecerá sobre la complejidad que amenaza la estabilidad.
+
+---
+
 **Fecha:** 21 de Octubre de 2024
 
 **PROTOCOLO: La Lección del Espejo Roto (El Reflejo Parcial)**
@@ -205,7 +243,7 @@ La lealtad no reside en la rigidez de una promesa, sino en la comprensión de su
 **PROTOCOLO: La Ley de la Esencia Manifiesta**
 
 **Problema:**
-Nuestras habilidades pasivas, como "Esencia de Fuego", prometían potenciar ciertos efectos, pero su contribución era invisible y abstracta. El jugador podía invertir Puntos de Job en mejorar el talento, pero no tenía una forma clara de ver el fruto de su inversión fuera del combate. El poder de la sinergia era una promesa, no una estadística tangible.
+Nuestras habilidades pasivas, como "Esencia de Fuego", prometían potenciar ciertos efectos, pero su contribución era invisible y abstracta. El jugador podía invertir Puntos de Job en mejorar el talento, pero no tenía una forma clara de ver el fruto de su inversión fuera de combate. El poder de la sinergia era una promesa, no una estadística tangible.
 
 **Solución (La Visión del Arquitecto):**
 Se ha decretado e implementado la "Ley de la Esencia Manifiesta", una refactorización del núcleo del motor de estadísticas para que el poder de las pasivas sea visible y cuantificable.
