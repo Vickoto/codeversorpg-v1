@@ -1,6 +1,7 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v273.0 - Restauración del Nivel 9).
- * Se añade la habilidad "Segundo Aliento" al nivel 9 para completar la progresión.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v274.0 - La Voluntad del Arquitecto).
+ * Se purga Segundo Aliento, se coloca Vigor Inagotable en el nivel 8 y se añade
+ * la nueva pasiva de HP Máx, Voluntad del Coloso, a la elección del nivel 9.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -14,7 +15,6 @@ import { GRITO_DESAFIANTE, GRITO_DESAFIANTE_PRO, GRITO_DESAFIANTE_MAX } from './
 import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './warrior/passives/iron_skin';
 import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
 import { VOLUNTAD_COLOSO, VOLUNTAD_COLOSO_PRO, VOLUNTAD_COLOSO_MAX } from './warrior/passives/colossus_will';
-import { SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX } from '@/lib/data/merchant/skills/warrior/activas/second_wind';
 
 
 // --- Habilidades de Nivel de Job 5 ---
@@ -103,23 +103,19 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     VOLUNTAD_COLOSO,
     VOLUNTAD_COLOSO_PRO,
     VOLUNTAD_COLOSO_MAX,
-    SEGUNDO_ALIENTO,
-    SEGUNDO_ALIENTO_PRO,
-    SEGUNDO_ALIENTO_MAX,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     1: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-power-cleave-1')!],
     2: [FURIA_CONTROLADA],
     3: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-shield-bash')!],
-    4: [IMPACTO_CONTUNDENTE, VOLUNTAD_COLOSO],
+    4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
-    6: [VIGOR_INAGOTABLE],
     7: [GRITO_DESAFIANTE],
-    8: [PIEL_DE_HIERRO],
-    9: [SEGUNDO_ALIENTO],
+    8: [PIEL_DE_HIERRO, VIGOR_INAGOTABLE],
+    9: [VOLUNTAD_COLOSO],
     10: [FURIA_CONTROLADA_PRO], 
-    12: [VOLUNTAD_COLOSO_PRO],
+    12: [], // Placeholder for a Pro passive
     20: [FURIA_CONTROLADA_MAX], 
-    22: [VOLUNTAD_COLOSO_MAX],
+    22: [], // Placeholder for a Max passive
 };
