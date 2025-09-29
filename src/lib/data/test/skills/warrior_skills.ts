@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v244.0 - El Santuario Universal).
- * Ahora refleja la nueva arquitectura que hace referencia a los bonos universales.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v252.0 - Sinergia Manifiesta).
+ * Ahora refleja la nueva arquitectura que desacopla los efectos de las habilidades.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -12,5 +12,3 @@ import {
 
 export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = ALL_WARRIOR_SKILLS_PROD;
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = WARRIOR_SKILL_CHOICES_PROD;
-
-    

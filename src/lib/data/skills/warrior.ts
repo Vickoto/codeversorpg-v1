@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v247.0 - Transparencia Absoluta).
- * El bono de maestría de Golpe de Escudo ahora es un valor de bono explícito.
+ * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v252.0 - Sinergia Manifiesta).
+ * Las habilidades activas ahora son puras, y los efectos son otorgados por talentos pasivos sinérgicos.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -132,20 +132,18 @@ export const SEGUNDO_ALIENTO_MAX: Habilidad = {
 export const GOLPE_DE_ESCUDO: Habilidad = {
     id: 'skill-warrior-shield-bash',
     nombre: 'Golpe de Escudo',
-    descripcion: 'Un ataque rápido con el escudo que inflige poco daño pero tiene una probabilidad de aturdir al enemigo por 1 turno.',
+    descripcion: 'Un ataque rápido con el escudo que inflige daño. Su verdadero potencial se desata al aprender el talento \'Impacto Contundente\'.',
     tipo: 'Daño Físico',
     objetivo: 'Enemigo',
     clase: 'Guerrero',
     nivelRequerido: 3,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.5 }],
-    efectosSecundarios: [{ efectoId: 'aturdimiento', probabilidad: 0.25, duracion: 1, valorFijo: '25%' }],
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-shield-bash-pro' },
     maestria: { 
         costeMejora: [], 
         efectosPorNivel: { 
             valor: [15, 20, 25, 30, 35],
             costeEnergia: [12, 14, 16, 18, 20],
-            valorEfectoSecundario: [5, 5, 5, 5, 5], // BONO de +5% por nivel de maestría
         } 
     }
 };
@@ -153,7 +151,7 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
 export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
     id: 'skill-warrior-shield-bash-pro',
     nombre: 'Golpe de Escudo.Pro',
-    descripcion: 'El impacto es más fuerte, aumentando la probabilidad de aturdimiento y además reduce la defensa del objetivo.',
+    descripcion: 'El impacto es más fuerte. Puede sinergizar con talentos para aplicar efectos devastadores.',
     tipo: 'Daño Físico',
     objetivo: 'Enemigo',
     clase: 'Guerrero',
@@ -161,16 +159,11 @@ export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
     evolucionDe: 'skill-warrior-shield-bash',
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-shield-bash-max' },
     escalaCon: [{ atributo: 'fuerza', modificador: 0.7 }],
-    efectosSecundarios: [
-        { efectoId: 'aturdimiento', probabilidad: 0.45, duracion: 1, valorFijo: '45%' },
-        { efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 2, valorFijo: '-10%' }
-    ],
     maestria: { 
         costeMejora: [], 
         efectosPorNivel: { 
             valor: [40, 45, 50, 55, 60],
             costeEnergia: [18, 20, 22, 25, 28],
-            valorEfectoSecundario: [5, 5, 5, 5, 5],
         } 
     }
 };
@@ -178,23 +171,18 @@ export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
 export const GOLPE_DE_ESCUDO_MAX: Habilidad = {
     id: 'skill-warrior-shield-bash-max',
     nombre: 'Golpe de Escudo.Max',
-    descripcion: 'Un golpe legendario que tiene una alta probabilidad de aturdir, rompe defensas y puede extender la duración del efecto.',
+    descripcion: 'Un golpe legendario que resuena con poder. Las sinergias con tus talentos pasivos pueden alterar el curso de la batalla.',
     tipo: 'Daño Físico',
     objetivo: 'Enemigo',
     clase: 'Guerrero',
     nivelRequerido: 3,
     evolucionDe: 'skill-warrior-shield-bash-pro',
     escalaCon: [{ atributo: 'fuerza', modificador: 0.9 }],
-    efectosSecundarios: [
-        { efectoId: 'aturdimiento', probabilidad: 0.65, duracion: 2, valorFijo: '65%' },
-        { efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 3, valorFijo: '-20%' }
-    ],
     maestria: { 
         costeMejora: [], 
         efectosPorNivel: { 
             valor: [65, 70, 75, 80, 90],
             costeEnergia: [24, 27, 30, 34, 38],
-            valorEfectoSecundario: [5, 5, 5, 5, 5],
         } 
     }
 };
@@ -223,7 +211,7 @@ export const BARRIDO_CICLONICO: Habilidad = {
 export const BARRIDO_CICLONICO_PRO: Habilidad = {
     id: 'skill-warrior-cyclone-sweep-pro',
     nombre: 'Barrido Ciclónico.Pro',
-    descripcion: 'El torbellino de acero es más amplio y tiene una probabilidad de infligir Sangrado.',
+    descripcion: 'El torbellino de acero es más amplio y puede sinergizar con talentos para infligir Sangrado.',
     tipo: 'Daño Físico',
     objetivo: 'Todos los Enemigos',
     clase: 'Guerrero',
@@ -231,7 +219,6 @@ export const BARRIDO_CICLONICO_PRO: Habilidad = {
     evolucionDe: 'skill-warrior-cyclone-sweep',
     evoluciones: { nivelMaestriaRequerido: 5, siguienteHabilidadId: 'skill-warrior-cyclone-sweep-max' },
     escalaCon: [{ atributo: 'fuerza', modificador: 1.1 }],
-    efectosSecundarios: [{ efectoId: 'sangrado', probabilidad: 0.3, duracion: 2 }],
     maestria: { 
         costeMejora: [], 
         efectosPorNivel: { 
@@ -244,14 +231,13 @@ export const BARRIDO_CICLONICO_PRO: Habilidad = {
 export const BARRIDO_CICLONICO_MAX: Habilidad = {
     id: 'skill-warrior-cyclone-sweep-max',
     nombre: 'Barrido Ciclónico.Max',
-    descripcion: 'Te conviertes en un huracán de destrucción. El daño es masivo y la probabilidad de Sangrado aumenta.',
+    descripcion: 'Te conviertes en un huracán de destrucción. El daño es masivo y las sinergias son devastadoras.',
     tipo: 'Daño Físico',
     objetivo: 'Todos los Enemigos',
     clase: 'Guerrero',
     nivelRequerido: 5,
     evolucionDe: 'skill-warrior-cyclone-sweep-pro',
     escalaCon: [{ atributo: 'fuerza', modificador: 1.4 }],
-    efectosSecundarios: [{ efectoId: 'sangrado', probabilidad: 0.6, duracion: 3 }],
     maestria: { 
         costeMejora: [], 
         efectosPorNivel: { 
@@ -293,10 +279,10 @@ export const FURIA_CONTROLADA: Habilidad = {
     },
 };
 
-export const VOLUNTAD_DE_ACERO: Habilidad = {
-    id: 'skill-warrior-will-of-steel',
-    nombre: 'Voluntad de Acero',
-    descripcion: 'Tu determinación es un escudo en sí misma. Aumenta la probabilidad de éxito de tus habilidades de aturdimiento.',
+export const IMPACTO_CONTUNDENTE: Habilidad = {
+    id: 'skill-warrior-concussive-impact',
+    nombre: 'Impacto Contundente',
+    descripcion: 'Tus golpes son tan brutales que pueden aturdir al enemigo. Otorga a tus habilidades una probabilidad de aturdir.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
@@ -363,7 +349,7 @@ export const ALL_WARRIOR_SKILLS: Habilidad[] = [
     SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX,
     SENTENCIA_DE_GUERRA,
     FURIA_CONTROLADA,
-    VOLUNTAD_DE_ACERO,
+    IMPACTO_CONTUNDENTE,
     PIEL_DE_HIERRO,
     VIGOR_INAGOTABLE,
     CORAZON_DE_LEON,
@@ -371,7 +357,7 @@ export const ALL_WARRIOR_SKILLS: Habilidad[] = [
 
 export const WARRIOR_SKILL_CHOICES: Record<number, Habilidad[]> = {
     1: [CORTE_PODEROSO, FURIA_CONTROLADA],
-    3: [GOLPE_DE_ESCUDO, VOLUNTAD_DE_ACERO],
+    3: [GOLPE_DE_ESCUDO, IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO, PIEL_DE_HIERRO],
     7: [SEGUNDO_ALIENTO, VIGOR_INAGOTABLE],
     10: [SENTENCIA_DE_GUERRA, CORAZON_DE_LEON],
