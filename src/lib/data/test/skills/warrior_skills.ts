@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v266.0 - El Grito y la Piel).
- * Se integra el nuevo linaje de "Grito Desafiante" en Nivel 7 y "Piel de Hierro" en Nivel 8.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v269.0 - La Purga de la Piel).
+ * Se elimina el linaje corrupto de "Piel de Hierro" y Vigor Inagotable por orden del Arquitecto.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -10,9 +10,9 @@ import { ALL_WARRIOR_PLUS_PLUS_SPELLS } from './warrior/plus_plus';
 import { FURIA_CONTROLADA, IMPACTO_CONTUNDENTE } from './warrior/passives';
 import { FURIA_CONTROLADA_PRO } from './warrior/passives_pro/controlled_fury_pro';
 import { FURIA_CONTROLADA_MAX } from './warrior/passives_max/controlled_fury_max';
-import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
+import { VETERANO_DE_BATALLA } from '@/lib/data/merchant/skills/warrior/pasivas/veteran_of_battle';
 import { GRITO_DESAFIANTE, GRITO_DESAFIANTE_PRO, GRITO_DESAFIANTE_MAX } from './warrior/activas/challenging_shout';
-import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './warrior/passivas/iron_skin';
+import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './warrior/passives/iron_skin';
 
 
 // --- Habilidades de Nivel de Job 5 ---
@@ -91,7 +91,6 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     BARRIDO_CICLONICO,
     BARRIDO_CICLONICO_PRO,
     BARRIDO_CICLONICO_MAX,
-    VIGOR_INAGOTABLE,
     GRITO_DESAFIANTE,
     GRITO_DESAFIANTE_PRO,
     GRITO_DESAFIANTE_MAX,
@@ -106,11 +105,8 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     3: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-shield-bash')!],
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
-    6: [VIGOR_INAGOTABLE],
     7: [GRITO_DESAFIANTE],
     8: [PIEL_DE_HIERRO],
     10: [FURIA_CONTROLADA_PRO], 
-    15: [PIEL_DE_HIERRO_PRO],
     20: [FURIA_CONTROLADA_MAX], 
-    25: [PIEL_DE_HIERRO_MAX],
 };
