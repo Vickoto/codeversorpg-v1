@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v301.0 - El Botón del Olvido).
- * Se añade el botón para reembolsar todos los Puntos de Job.
+ * @fileOverview El Crisol de Pruebas (v302.0 - La Importación Final).
+ * Se añaden las importaciones que faltaban para LearnedSkillsViewer y SkillArmory.
  */
 'use client';
 
@@ -23,7 +23,7 @@ import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
-import { SkillAcademy, SkillGlossarySearch } from '@/components/skill-academy';
+import { SkillAcademy, SkillGlossarySearch, LearnedSkillsViewer } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
 import { BattleArena } from './battle-arena';
 import { ShopHub } from './shop-hub';
@@ -62,7 +62,6 @@ import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 import { VETERANO_DE_BATALLA } from '@/lib/data/merchant/skills/warrior/pasivas/veteran_of_battle';
 import { SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX } from '@/lib/data/merchant/skills/warrior/activas/second_wind';
 import { VIGOR_INAGOTABLE } from '@/lib/data/merchant/skills/warrior/pasivas/tireless_vigor';
-
 
 
 const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
@@ -286,6 +285,23 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
     );
 };
 
+const SkillMerchantCard = ({ skill, onBuy, jobPoints, disabled }: { skill: Habilidad, onBuy: () => void, jobPoints: number, disabled: boolean }) => {
+    const COST = 2; // Coste fijo para habilidades de tutor
+    const canAfford = jobPoints >= COST;
+    return (
+        <div className="flex justify-between items-center p-3 bg-background/50 rounded-lg">
+            <div>
+                <p className="font-bold">{skill.nombre}</p>
+                <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
+            </div>
+            <Button onClick={onBuy} disabled={disabled || !canAfford}>
+                {disabled ? 'Adquirido' : `Comprar (${COST} PJ)`}
+            </Button>
+        </div>
+    );
+};
+
+
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: { view?: string, activeZone?: any }) {
     const [view, setView] = useState(initialView);
     const [isTestDialogOpen, setIsTestDialogOpen] = useState(false);
@@ -356,7 +372,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
 
     const handleBuySkillFromMerchant = useCallback((skillId: string, cost: number) => {
         handleLearnSkill({ id: skillId } as Habilidad, 0, cost); // Usamos handleLearnSkill con un coste
-        setMerchantSkills(prev => prev.filter(s => s.skill.id !== skillId));
     }, [handleLearnSkill]);
 
 

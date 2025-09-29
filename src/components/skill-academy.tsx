@@ -1,6 +1,6 @@
 /**
- * @fileOverview La Academia de Habilidades (v40.0 - El Grimorio del Tutor).
- * Se añade el nuevo santuario para las habilidades adquiridas a través del Tutor.
+ * @fileOverview La Academia de Habilidades (v41.0 - El Grimorio Exportado).
+ * Se exporta el componente LearnedSkillsViewer para que pueda ser invocado desde otros santuarios.
  */
 'use client';
 
@@ -10,13 +10,17 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
+import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
-import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon, ChevronDown, ChevronRight, Snowflake, Clock, BookHeart, Star } from 'lucide-react';
+import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon, ChevronDown, ChevronRight, Snowflake, Clock, BookHeart, Star, Search, BookOpen } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 import { Progress } from './ui/progress';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { Separator } from './ui/separator';
+import { Input } from './ui/input';
 
 const SkillCardComponent = ({
     skill,
@@ -524,7 +528,7 @@ export function SkillAcademy({
     );
 }
 
-const LearnedSkillsViewer = ({ personaje }: { personaje: Personaje }) => {
+export function LearnedSkillsViewer({ personaje }: { personaje: Personaje }) {
     const activeSkills = personaje.habilidadesAprendidas.filter(h => {
         const def = ALL_SKILLS_MAP[h.habilidadId];
         return def && def.tipo !== 'Pasiva';
@@ -604,7 +608,7 @@ const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
 }
 
 
-const SkillGlossarySearch = () => {
+export const SkillGlossarySearch = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [open, setOpen] = useState(false);
     const isMobile = useIsMobile();
