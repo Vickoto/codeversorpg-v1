@@ -1,5 +1,5 @@
 /**
- * @fileOverview El Crisol de Pruebas (v291.0 - La Restauración de los Santuarios).
+ * @fileOverview El Crisol de Pruebas (v292.0 - La Restauración Definitiva).
  * Se restaura la estructura completa de acordeones que fue borrada por error.
  * La Academia de Habilidades ahora muestra correctamente las habilidades del Mercader
  * en un estado latente, esperando a ser compradas.
@@ -45,7 +45,7 @@ import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY
 
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
-import { ALL_SKILLS_MAP, ALL_SKILLS_TEST, ALL_SKILL_CHOICES } from '@/lib/data/test/skills';
+import { ALL_SKILLS_MAP, ALL_SKILL_CHOICES } from '@/lib/data/test/skills';
 
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
@@ -943,6 +943,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const [testRewards, setTestRewards] = useState<any>(null);
     const { notify } = useNotification();
     
+    // Habilidades disponibles para el mercader
     const [merchantSkills, setMerchantSkills] = useState([
         { skill: VIGOR_INAGOTABLE, cost: 2 },
         { skill: SEGUNDO_ALIENTO, cost: 2 },
@@ -1004,26 +1005,15 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     } = useBattleLogic(personajeConStats, totalAttributes, updatePersonajeState);
     
     const handleBuySkillFromMerchant = useCallback((skillId: string, cost: number) => {
-        updatePersonajeState(p => {
-            if (!p || p.job.puntosJob < cost) {
-                notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes' });
-                return p;
-            }
-            const skillToLearn = ALL_SKILLS_MAP[skillId];
-            if (!skillToLearn) return p;
+        const skillToLearn = ALL_SKILLS_MAP[skillId];
+        if (!skillToLearn) return;
+        
+        handleLearnSkill(skillToLearn, 0); // La lógica de coste ya está en handleLearnSkill
+        
+        // Actualizamos el inventario del mercader
+        setMerchantSkills(prev => prev.filter(s => s.skill.id !== skillId));
 
-            let p_copy = JSON.parse(JSON.stringify(p));
-            p_copy.job.puntosJob -= cost;
-            
-            // Invocamos a la función de aprendizaje de verdad
-            const { updatedPersonaje } = handleLearnSkill(skillToLearn, 0, p_copy);
-            
-            // Actualizamos el inventario del mercader
-            setMerchantSkills(prev => prev.filter(s => s.skill.id !== skillId));
-            
-            return updatedPersonaje;
-        });
-    }, [handleLearnSkill, notify, updatePersonajeState]);
+    }, [handleLearnSkill]);
 
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
