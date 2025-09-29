@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v249.0 - La Verdad Final).
- * Se refactoriza `SkillCardComponent` para mostrar correctamente el desglose de los debuffs.
+ * @fileOverview El Crisol de Pruebas (v251.0 - La Declaración Manifiesta).
+ * Se refactoriza el `SkillCardComponent` para que el bono de maestría de un debuff
+ * sea un valor fijo y predecible, directamente leído de su definición.
  */
 'use client';
 
