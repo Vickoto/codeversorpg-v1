@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v258.0 - El Camino del Torbellino).
- * Se añaden las habilidades de Nivel de Job 5 y 6.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v259.0 - El Linaje del Ciclón).
+ * Se forja el linaje evolutivo completo para Barrido Ciclónico.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -13,18 +13,66 @@ import { FURIA_CONTROLADA_MAX } from './warrior/passives_max/controlled_fury_max
 
 // --- Habilidades de Nivel de Job 5 ---
 export const BARRIDO_CICLONICO: Habilidad = {
-    id: 'skill-warrior-cyclone-sweep',
-    nombre: 'Barrido Ciclónico',
-    descripcion: 'Un ataque giratorio que consume una gran cantidad de energía para golpear a todos los enemigos adyacentes.',
+    id: 'skill-warrior-cyclone-sweep-1',
+    nombre: 'Barrido Ciclónico()',
+    descripcion: 'Un ataque giratorio que consume energía para golpear a todos los enemigos adyacentes. Evoluciona con la maestría.',
     tipo: 'Daño Físico',
     objetivo: 'Todos los Enemigos',
     clase: 'Guerrero',
     nivelRequerido: 5,
-    costeEnergia: 25,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.7 }],
+    evoluciones: {
+        nivelMaestriaRequerido: 5,
+        siguienteHabilidadId: 'skill-warrior-cyclone-sweep-2',
+    },
     maestria: {
-        costeMejora: [2, 3, 3, 4, 5], // Ejemplo de costes de PJ para mejorar
-        efectosPorNivel: { valor: [30, 40, 50, 60, 75, 90] },
+        costeMejora: [],
+        efectosPorNivel: { 
+            valor: [30, 40, 50, 60, 75],
+            costeEnergia: [18, 20, 22, 24, 27],
+        },
+    },
+};
+
+export const BARRIDO_CICLONICO_PRO: Habilidad = {
+    id: 'skill-warrior-cyclone-sweep-2',
+    nombre: 'Barrido Ciclónico.Pro',
+    descripcion: 'El radio y la fuerza de tu ataque aumentan, convirtiéndote en un vórtice de acero. Puede evolucionar a .Max.',
+    tipo: 'Daño Físico',
+    objetivo: 'Todos los Enemigos',
+    clase: 'Guerrero',
+    nivelRequerido: 5,
+    escalaCon: [{ atributo: 'fuerza', modificador: 0.9 }],
+    evolucionDe: 'skill-warrior-cyclone-sweep-1',
+    evoluciones: {
+        nivelMaestriaRequerido: 5,
+        siguienteHabilidadId: 'skill-warrior-cyclone-sweep-3',
+    },
+    maestria: {
+        costeMejora: [],
+        efectosPorNivel: { 
+            valor: [85, 95, 110, 125, 145],
+            costeEnergia: [28, 31, 34, 38, 42],
+        },
+    },
+};
+
+export const BARRIDO_CICLONICO_MAX: Habilidad = {
+    id: 'skill-warrior-cyclone-sweep-3',
+    nombre: 'Barrido Ciclónico.Max',
+    descripcion: 'La manifestación definitiva de la técnica. Creas una tempestad de filos a tu alrededor, devastadora e imparable.',
+    tipo: 'Daño Físico',
+    objetivo: 'Todos los Enemigos',
+    clase: 'Guerrero',
+    nivelRequerido: 5,
+    escalaCon: [{ atributo: 'fuerza', modificador: 1.2 }],
+    evolucionDe: 'skill-warrior-cyclone-sweep-2',
+    maestria: {
+        costeMejora: [],
+        efectosPorNivel: { 
+            valor: [160, 180, 205, 230, 260],
+            costeEnergia: [45, 50, 55, 61, 68],
+        },
     },
 };
 
@@ -57,6 +105,8 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     FURIA_CONTROLADA_MAX,
     IMPACTO_CONTUNDENTE,
     BARRIDO_CICLONICO,
+    BARRIDO_CICLONICO_PRO,
+    BARRIDO_CICLONICO_MAX,
     VETERANO_DE_BATALLA,
 ];
 
