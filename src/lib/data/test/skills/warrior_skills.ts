@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v260.0 - La Senda de la Supervivencia).
- * Se forjan las habilidades de Nivel 7 (Segundo Aliento) y 8 (Vigor Inagotable).
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v261.0 - El Vigor Renovado).
+ * Se forja el linaje evolutivo completo de la habilidad "Segundo Aliento".
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -10,6 +10,8 @@ import { ALL_WARRIOR_PLUS_PLUS_SPELLS } from './warrior/plus_plus';
 import { FURIA_CONTROLADA, IMPACTO_CONTUNDENTE } from './warrior/passives';
 import { FURIA_CONTROLADA_PRO } from './warrior/passives_pro/controlled_fury_pro';
 import { FURIA_CONTROLADA_MAX } from './warrior/passives_max/controlled_fury_max';
+import { SEGUNDO_ALIENTO_PRO } from './warrior/plus/second_wind_pro';
+import { SEGUNDO_ALIENTO_MAX } from './warrior/plus_plus/second_wind_max';
 
 // --- Habilidades de Nivel de Job 5 ---
 export const BARRIDO_CICLONICO: Habilidad = {
@@ -98,14 +100,17 @@ export const VETERANO_DE_BATALLA: Habilidad = {
 // --- Habilidades de Nivel de Job 7 ---
 export const SEGUNDO_ALIENTO: Habilidad = {
     id: 'skill-warrior-second-wind',
-    nombre: 'Segundo Aliento',
+    nombre: 'Segundo Aliento()',
     descripcion: 'Recupera una pequeña cantidad de HP. Su efectividad aumenta con tu Vitalidad.',
     tipo: 'Curación',
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 7,
-    costeEnergia: 18,
     escalaCon: [{ atributo: 'vitalidad', modificador: 2.5 }],
+    evoluciones: {
+        nivelMaestriaRequerido: 5,
+        siguienteHabilidadId: 'skill-warrior-second-wind-2',
+    },
     maestria: {
         costeMejora: [],
         efectosPorNivel: { 
@@ -148,7 +153,8 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     BARRIDO_CICLONICO_MAX,
     VETERANO_DE_BATALLA,
     SEGUNDO_ALIENTO,
-    VIGOR_INAGOTABLE,
+    SEGUNDO_ALIENTO_PRO,
+    SEGUNDO_ALIENTO_MAX,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
