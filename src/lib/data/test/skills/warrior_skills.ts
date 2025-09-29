@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v275.0 - Purga Final).
- * Se elimina Vigor Inagotable del árbol de talentos, reservándolo para el mercader.
- * El nivel 8 ahora solo ofrece Piel de Hierro.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v275.0 - Restauración del Nivel 9).
+ * Se restaura la elección de habilidad para el Nivel de Job 9 y se mantiene el Nivel 10 purgado.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -107,11 +106,11 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     1: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-power-cleave-1')!],
     2: [FURIA_CONTROLADA],
     3: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-shield-bash')!],
-    4: [IMPACTO_CONTUNDENTE, VOLUNTAD_COLOSO],
+    4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
     7: [GRITO_DESAFIANTE],
     8: [PIEL_DE_HIERRO],
-    9: [],
+    9: [VOLUNTAD_COLOSO],
     10: [],
     12: [], 
     20: [FURIA_CONTROLADA_MAX], 
