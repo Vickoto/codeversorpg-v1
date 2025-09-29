@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v259.0 - El Linaje del Ciclón).
- * Se forja el linaje evolutivo completo para Barrido Ciclónico.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v260.0 - La Senda de la Supervivencia).
+ * Se forjan las habilidades de Nivel 7 (Segundo Aliento) y 8 (Vigor Inagotable).
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -95,6 +95,45 @@ export const VETERANO_DE_BATALLA: Habilidad = {
     },
 };
 
+// --- Habilidades de Nivel de Job 7 ---
+export const SEGUNDO_ALIENTO: Habilidad = {
+    id: 'skill-warrior-second-wind',
+    nombre: 'Segundo Aliento',
+    descripcion: 'Recupera una pequeña cantidad de HP. Su efectividad aumenta con tu Vitalidad.',
+    tipo: 'Curación',
+    objetivo: 'Propio',
+    clase: 'Guerrero',
+    nivelRequerido: 7,
+    costeEnergia: 18,
+    escalaCon: [{ atributo: 'vitalidad', modificador: 2.5 }],
+    maestria: {
+        costeMejora: [],
+        efectosPorNivel: { 
+            valor: [50, 65, 80, 100, 120],
+            costeEnergia: [18, 20, 23, 26, 30]
+        },
+    },
+};
+
+// --- Habilidades de Nivel de Job 8 ---
+export const VIGOR_INAGOTABLE: Habilidad = {
+    id: 'skill-warrior-tireless-vigor',
+    nombre: 'Vigor Inagotable',
+    descripcion: 'Tus reservas de energía son más profundas. Aumenta tu Energía Máxima en un porcentaje.',
+    tipo: 'Pasiva',
+    objetivo: 'Propio',
+    clase: 'Guerrero',
+    nivelRequerido: 8,
+    bono: {
+        tipo: 'aumentoEnergiaPorcentual',
+        valorPorNivel: ['5%', '8%', '11%', '15%', '20%']
+    },
+    maestria: {
+        costeMejora: [2, 3, 3, 4, 4],
+        efectosPorNivel: { valor: ['5%', '8%', '11%', '15%', '20%'] },
+    },
+};
+
 
 export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     ...ALL_WARRIOR_BASE_SPELLS,
@@ -108,6 +147,8 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     BARRIDO_CICLONICO_PRO,
     BARRIDO_CICLONICO_MAX,
     VETERANO_DE_BATALLA,
+    SEGUNDO_ALIENTO,
+    VIGOR_INAGOTABLE,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -117,6 +158,8 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
     6: [VETERANO_DE_BATALLA],
+    7: [SEGUNDO_ALIENTO],
+    8: [VIGOR_INAGOTABLE],
     10: [FURIA_CONTROLADA_PRO], // Se desbloquea automáticamente la evolución
     20: [FURIA_CONTROLADA_MAX], // Se desbloquea automáticamente la evolución
 };

@@ -2,7 +2,7 @@
  * @fileOverview El Santuario de los Poderes Universales.
  * Este grimorio contiene los planos para todos los bonos pasivos compartidos.
  * Cada bono define su tipo y su curva de progresión.
- * v3.0: Se añaden los bonos para las evoluciones de Furia Controlada.
+ * v4.0: Se añade el bono de Aumento de Energía Porcentual.
  */
 import type { Habilidad } from "@/lib/types";
 
