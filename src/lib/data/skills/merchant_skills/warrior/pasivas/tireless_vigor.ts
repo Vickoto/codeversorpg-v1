@@ -2,6 +2,7 @@
  * @fileoverview Pergamino de Venta: Vigor Inagotable.
  * Contiene la definición de la habilidad pasiva que aumenta la energía del Guerrero,
  * destinada a ser vendida por el Mercader de Habilidades.
+ * v2.0: Se ajusta el nivel requerido a 1.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -14,7 +15,7 @@ export const VIGOR_INAGOTABLE: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 8,
+    nivelRequerido: 1, // Talento de tutor, no ligado a nivel de Job
     bono: BONO_ENERGIA_PORCENTUAL_PASIVA,
     maestria: {
         costeMejora: [2, 3, 3, 4, 4],

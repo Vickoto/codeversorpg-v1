@@ -2,6 +2,7 @@
  * @fileoverview Pergamino de Venta: Linaje de Segundo Aliento.
  * Contiene la definición de la habilidad de curación del Guerrero y sus evoluciones,
  * destinada a ser vendida por el Mercader de Habilidades.
+ * v2.0: Se ajusta el nivel requerido a 1.
  */
 
 import type { Habilidad } from "@/lib/types";
@@ -14,7 +15,7 @@ export const SEGUNDO_ALIENTO: Habilidad = {
     tipo: 'Curación',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 9,
+    nivelRequerido: 1, // Talento de tutor, no ligado a nivel de Job
     escalaCon: [{ atributo: 'vitalidad', modificador: 2.5 }],
     evoluciones: {
         nivelMaestriaRequerido: 5,
@@ -37,7 +38,7 @@ export const SEGUNDO_ALIENTO_PRO: Habilidad = {
     tipo: 'Curación',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 9, 
+    nivelRequerido: 1, 
     escalaCon: [{ atributo: 'vitalidad', modificador: 3.0 }],
     evolucionDe: 'skill-warrior-second-wind',
     evoluciones: {
@@ -61,7 +62,7 @@ export const SEGUNDO_ALIENTO_MAX: Habilidad = {
     tipo: 'Curación',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 9,
+    nivelRequerido: 1,
     escalaCon: [{ atributo: 'vitalidad', modificador: 3.5 }],
     evolucionDe: 'skill-warrior-second-wind-2',
     maestria: {
