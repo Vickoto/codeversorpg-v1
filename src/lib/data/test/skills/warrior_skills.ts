@@ -8,7 +8,7 @@ import { ALL_WARRIOR_BASE_SPELLS } from './warrior/base';
 import { ALL_WARRIOR_PLUS_SPELLS } from './warrior/plus';
 import { ALL_WARRIOR_PLUS_PLUS_SPELLS } from './warrior/plus_plus';
 import { FURIA_CONTROLADA, IMPACTO_CONTUNDENTE } from './warrior/passives';
-import { GOLPE_DE_ESCUDO } from '@/lib/data/skills/warrior';
+import { GOLPE_DE_ESCUDO } from './warrior/base/shield_bash';
 
 
 export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
@@ -16,7 +16,6 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     ...ALL_WARRIOR_PLUS_SPELLS,
     ...ALL_WARRIOR_PLUS_PLUS_SPELLS,
     FURIA_CONTROLADA,
-    GOLPE_DE_ESCUDO,
     IMPACTO_CONTUNDENTE,
 ];
 
