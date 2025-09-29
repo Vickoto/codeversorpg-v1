@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v246.0 - La Verdad Manifiesta).
- * La probabilidad de aturdimiento de Golpe de Escudo ahora se define como un bono por maestría.
+ * @fileOverview Grimorio de Habilidades del Guerrero (Refundado v247.0 - Transparencia Absoluta).
+ * El bono de maestría de Golpe de Escudo ahora es un valor de bono explícito.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -145,7 +145,7 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
         efectosPorNivel: { 
             valor: [15, 20, 25, 30, 35],
             costeEnergia: [12, 14, 16, 18, 20],
-            valorEfectoSecundario: ['+5%', '+10%', '+15%', '+20%', '+25%'], // Bono a la probabilidad de aturdimiento
+            valorEfectoSecundario: [5, 5, 5, 5, 5], // BONO de +5% por nivel de maestría
         } 
     }
 };
@@ -170,7 +170,7 @@ export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
         efectosPorNivel: { 
             valor: [40, 45, 50, 55, 60],
             costeEnergia: [18, 20, 22, 25, 28],
-            valorEfectoSecundario: ['+5%', '+10%', '+15%', '+20%', '+25%'],
+            valorEfectoSecundario: [5, 5, 5, 5, 5],
         } 
     }
 };
@@ -194,7 +194,7 @@ export const GOLPE_DE_ESCUDO_MAX: Habilidad = {
         efectosPorNivel: { 
             valor: [65, 70, 75, 80, 90],
             costeEnergia: [24, 27, 30, 34, 38],
-            valorEfectoSecundario: ['+5%', '+10%', '+15%', '+20%', '+25%'],
+            valorEfectoSecundario: [5, 5, 5, 5, 5],
         } 
     }
 };
@@ -376,5 +376,3 @@ export const WARRIOR_SKILL_CHOICES: Record<number, Habilidad[]> = {
     7: [SEGUNDO_ALIENTO, VIGOR_INAGOTABLE],
     10: [SENTENCIA_DE_GUERRA, CORAZON_DE_LEON],
 };
-
-    

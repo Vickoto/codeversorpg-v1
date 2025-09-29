@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v247.0: El motor ahora calcula correctamente la probabilidad de aturdimiento de Golpe de Escudo,
- * sumando la base, el bono por maestría de la habilidad y el bono de la pasiva.
+ * v248.0: Se purga la lógica de cálculo incorrecta de la probabilidad de aturdimiento.
+ * El cálculo ahora se basa en la suma simple de la base, el bono por maestría y el bono de pasivas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';

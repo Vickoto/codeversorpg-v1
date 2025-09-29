@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v235.0 - El Espejo Iluminado).
- * Se corrige el Espejo del Alma para que muestre la probabilidad total de aturdimiento del Guerrero.
+ * @fileOverview El Crisol de Pruebas (v248.0 - El Espejo Cristalino).
+ * Se restaura la visualización de efectos con desglose de bonos de maestría.
  */
 'use client';
 
@@ -128,17 +128,23 @@ const SkillCardComponent = ({
     }, [skill, maestriaLevel]);
 
     const debuffDisplayValue = useMemo(() => {
-        const debuffEffect = skill.efectosSecundarios?.find(e => e.efectoId === 'reduccionVelocidadAtaque');
-        if (!debuffEffect || !personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff) return null;
-    
+        const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff');
+        if (!debuffEffect) return null;
+        
+        const baseProb = parseFloat(String(debuffEffect.valorFijo).replace('%', ''));
+        
+        const masteryBonus = (skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel - 1] as number) || 0;
+        
         return {
             id: debuffEffect.efectoId,
-            label: 'Efecto: Ralentización',
-            value: `${personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff}%`,
+            label: `Prob. ${debuffEffect.efectoId}`,
+            value: `${baseProb + masteryBonus}%`,
+            base: `${baseProb}%`,
+            bonus: `+${masteryBonus}%`,
             duration: debuffEffect.duracion,
         };
-    }, [skill, personaje.statsDerivadas.reduccionVelocidadAtaqueDebuff]);
-    
+    }, [skill, maestriaLevel]);
+
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
             <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
@@ -196,22 +202,13 @@ const SkillCardComponent = ({
                 <p className="text-muted-foreground">{skill.descripcion}</p>
                  <div className="grid grid-cols-2 gap-2 text-xs">
                     {renderPowerDisplay()}
-                    {debuffDisplayValue ? (
-                        <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                            <span className="font-bold text-primary">{debuffDisplayValue.label}</span>
-                            <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
-                                {debuffDisplayValue.value}
-                            </span>
-                        </div>
-                    ) : (
-                        <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                            <span className="font-bold text-primary">Coste / Cooldown</span>
-                            <span className="font-mono text-lg">{displayCost}</span>
-                        </div>
-                    )}
+                    <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                        <span className="font-bold text-primary">Coste / Cooldown</span>
+                        <span className="font-mono text-lg">{displayCost}</span>
+                    </div>
                 </div>
 
-                 {(dotHocPowers && dotHocPowers.length > 0) ? (
+                {(dotHocPowers && dotHocPowers.length > 0) || debuffDisplayValue ? (
                      <div className="space-y-2 pt-2">
                          <h4 className="font-bold text-primary text-xs">Efectos Potenciales</h4>
                          {dotHocPowers?.filter(e => e.type === 'DoT').map(dot => (
@@ -220,14 +217,27 @@ const SkillCardComponent = ({
                                 <span className="font-mono font-bold text-red-400">{dot.power} / turno</span>
                             </div>
                          ))}
-                          {dotHocPowers?.filter(e => e.type === 'HoT').map(hot => (
+                         {dotHocPowers?.filter(e => e.type === 'HoT').map(hot => (
                             <div key={hot.id} className="flex justify-between items-center text-xs p-2 rounded-md bg-secondary/30">
                                 <span className="font-semibold">{hot.name} (HoT)</span>
                                 <span className="font-mono font-bold text-green-400">{hot.power} / turno</span>
                             </div>
                          ))}
+                         {debuffDisplayValue && (
+                             <div className="flex flex-col gap-2 p-2 rounded-md bg-secondary/30 text-xs">
+                                <div className="flex justify-between items-center">
+                                    <span className="font-semibold capitalize">{debuffDisplayValue.label}</span>
+                                    <span className="font-mono font-bold text-yellow-300">{debuffDisplayValue.value}</span>
+                                </div>
+                                <div className="flex justify-between items-center text-muted-foreground">
+                                    <span>(Base: {debuffDisplayValue.base} <span className='text-green-400'>{debuffDisplayValue.bonus}</span>)</span>
+                                    <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> {debuffDisplayValue.duration} turnos</span>
+                                </div>
+                             </div>
+                         )}
                     </div>
                 ): null}
+
                  <div>
                     <div className="flex items-center gap-2">
                          <span className="font-bold text-primary text-xs">Atributos y Efectos</span>
@@ -472,7 +482,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         // Debuffs
         { key: 'reduccionDefensaDebuff', label: 'Defensa Reducida', tooltip: 'Disminución temporal a la Defensa.', icon: <TrendingDown className="size-4 text-red-400" />, type: 'debuffs' },
         { key: 'reduccionVelocidadAtaqueDebuff', label: 'Vel. Ataque Reducida', tooltip: 'Reducción a la velocidad de ataque del enemigo.', icon: <WindIcon className="size-4 text-cyan-400" />, type: 'debuffs' },
-        { key: 'probTotalAturdimientoGolpeEscudo', label: 'Prob. Aturdimiento (Golpe Escudo)', tooltip: 'Probabilidad final de aturdir con Golpe de Escudo, incluyendo todos los bonos.', icon: <Zap className="size-4 text-yellow-300" />, type: 'debuffs' },
+        { key: 'probTotalAturdimientoGolpeEscudo', label: 'Prob. Aturdimiento (Total)', tooltip: 'Probabilidad final de aturdir con Golpe de Escudo, incluyendo todos los bonos.', icon: <Zap className="size-4 text-yellow-300" />, type: 'debuffs' },
     ];
     
     const renderEffectList = (type: 'dots' | 'hots' | 'buffs' | 'debuffs') => {
