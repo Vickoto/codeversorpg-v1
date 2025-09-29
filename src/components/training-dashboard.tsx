@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v308.0 - La Transacción Corregida).
- * Se corrige el error en el botón de compra del Tutor de Talentos para que
- * pase los parámetros correctos.
+ * @fileOverview El Crisol de Pruebas (v309.0 - La Conexión Restaurada).
+ * Se conecta la propiedad `merchantSkills` al componente `SkillAcademy`,
+ * restaurando la visibilidad de los talentos del Tutor.
  */
 'use client';
 
