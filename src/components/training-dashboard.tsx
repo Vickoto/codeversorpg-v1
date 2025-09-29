@@ -13,6 +13,7 @@ import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { useSkillLogic } from '@/hooks/useSkillLogic';
 import { useBattleLogic } from '@/hooks/useBattleLogic';
 import { motion } from 'framer-motion';
+import { useNotification } from '@/hooks/useNotification';
 
 import { Button } from '@/components/ui/button';
 import { 
