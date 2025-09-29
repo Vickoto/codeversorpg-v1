@@ -13,6 +13,7 @@ import { FURIA_CONTROLADA_MAX } from './warrior/passives_max/controlled_fury_max
 import { GRITO_DESAFIANTE, GRITO_DESAFIANTE_PRO, GRITO_DESAFIANTE_MAX } from './warrior/activas/challenging_shout';
 import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './warrior/passives/iron_skin';
 import { VOLUNTAD_COLOSO, VOLUNTAD_COLOSO_PRO, VOLUNTAD_COLOSO_MAX } from './warrior/passives/colossus_will';
+import { SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX } from '@/lib/data/merchant/skills/warrior/activas/second_wind';
 
 
 // --- Habilidades de Nivel de Job 5 ---
@@ -100,6 +101,9 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     VOLUNTAD_COLOSO,
     VOLUNTAD_COLOSO_PRO,
     VOLUNTAD_COLOSO_MAX,
+    SEGUNDO_ALIENTO,
+    SEGUNDO_ALIENTO_PRO,
+    SEGUNDO_ALIENTO_MAX,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -110,7 +114,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     5: [BARRIDO_CICLONICO],
     7: [GRITO_DESAFIANTE],
     8: [PIEL_DE_HIERRO],
-    9: [VOLUNTAD_COLOSO],
+    9: [SEGUNDO_ALIENTO],
     10: [],
     12: [], 
     20: [FURIA_CONTROLADA_MAX], 
