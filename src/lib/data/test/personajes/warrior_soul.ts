@@ -1,7 +1,7 @@
 /**
  * @fileOverview Plano del Alma del Guerrero.
  * Define la esencia de un Guerrero de prueba (Nivel 100, Job Lv. 50) para poseer al Maniquí.
- * AHORA CON LA NUEVA LEY DE PROGRESIÓN POR HITOS.
+ * AHORA CON LA NUEVA LEY DE PROGRESIÓN POR HITOS y más Puntos de Job.
  */
 import type { Personaje } from '@/lib/types';
 import { CODEX_GUERRERO_PRUEBA } from '../codex_test';
@@ -11,7 +11,8 @@ const getXpParaSiguienteNivelJob = (nivel: number): number => {
 };
 
 // --- LEY DE PROGRESIÓN DE JOB POR HITOS ---
-const PUNTOS_JOB_CLASE_AVANZADA_LVL_50 = (35 * 2) + (5 * 5) + (5 * 10); // 70 + 25 + 50 = 145
+const PUNTOS_JOB_CLASE_AVANZADA_LVL_50 = 145; // 70 + 25 + 50 = 145
+
 
 export const WARRIOR_SOUL: Partial<Personaje> = {
     clase: 'Guerrero',

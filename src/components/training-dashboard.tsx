@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v295.0 - El Grimorio Viviente).
- * Se ha forjado un nuevo santuario para visualizar todas las habilidades
- * aprendidas, divididas en activas y pasivas.
+ * @fileOverview El Crisol de Pruebas (v300.0 - El Tutor de Talentos).
+ * Se implementa la lógica del Mercader de Habilidades como un Tutor que
+ * vende habilidades a cambio de Puntos de Job. Se añade un nuevo santuario
+ * en la Academia para visualizar estas habilidades adquiridas.
  */
 'use client';
 
@@ -24,7 +25,7 @@ import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
-import { SkillArmory } from '@/components/skill-armory';
+import { SkillAcademy } from '@/components/skill-academy';
 import { BattleArena } from './battle-arena';
 import { ShopHub } from './shop-hub';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
@@ -59,7 +60,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
-import { VIGOR_INAGOTABLE } from '@/lib/data/merchant/skills/warrior/pasivas/tireless_vigor';
+import { VETERANO_DE_BATALLA } from '@/lib/data/merchant/skills/warrior/pasivas/veteran_of_battle';
 import { SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX } from '@/lib/data/merchant/skills/warrior/activas/second_wind';
 
 
@@ -445,305 +446,6 @@ const SkillMerchantCard = ({ skill, onBuy, jobPoints, disabled }: { skill: Habil
     );
 };
 
-export function SkillAcademy({
-    personaje,
-    onLearnSkill,
-    onUpgradeSkill,
-    onDowngradeSkill,
-    onForgetSkill,
-    onMasteryUpgrade,
-    onMasteryDowngrade,
-    totalAttributes,
-}: {
-    personaje: Personaje;
-    onLearnSkill: (skill: Habilidad, level: number | string) => void;
-    onUpgradeSkill: (skillId: string, amount: number) => void;
-    onDowngradeSkill: (skillId: string) => void;
-    onForgetSkill: (skillId: string, level: number | string) => void;
-    onMasteryUpgrade: (skillId: string) => void;
-    onMasteryDowngrade: (skillId: string) => void;
-    totalAttributes: any;
-}) {
-    const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-    const levelBlocks = [
-        { start: 1, end: 9 },
-    ];
-    
-    const skillsByBlock = levelBlocks.map(block => ({
-        ...block,
-        choices: getSkillChoicesForLevelBlock(classChoices, block.start, block.end)
-    }));
-
-    const skillCardProps = {
-        personaje,
-        onLearn: onLearnSkill,
-        onUpgrade: onUpgradeSkill,
-        onDowngrade: onDowngradeSkill,
-        onForget: onForgetSkill,
-        onMasteryUpgrade,
-        onMasteryDowngrade,
-        totalAttributes,
-    };
-
-    const merchantPassiveSkills = [VIGOR_INAGOTABLE];
-    const merchantActiveSkills = [SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX];
-
-    return (
-        <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
-            <CardHeader>
-                <CardTitle className="text-2xl font-bold text-glow-primary flex items-center gap-2">
-                    <GraduationCap /> Academia de Habilidades
-                </CardTitle>
-                <CardDescription className="flex justify-between items-center">
-                    <span>Invierte Puntos de Job (PJ) para aprender y mejorar las habilidades de tu Maniquí.</span>
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <ScrollArea className="h-[48rem] pr-4">
-                    <Accordion type="multiple" defaultValue={['1-9']} className="w-full space-y-4">
-                        {skillsByBlock.map(({ start, end, choices }) => (
-                            <React.Fragment key={`${start}-${end}`}>
-                                <AccordionItem value={`${start}-${end}`} className="bg-black/20 border-white/10 rounded-lg px-4" disabled={choices.length === 0}>
-                                    <AccordionTrigger className="text-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
-                                        <div className="flex items-center gap-4">
-                                            <span>Nivel de Job {start}-{end}</span>
-                                            {choices.length === 0 && <Lock className="size-5" />}
-                                        </div>
-                                    </AccordionTrigger>
-                                    <AccordionContent className="pt-4 space-y-2">
-                                        <Accordion type="multiple" defaultValue={choices.map(c => `level-${c.level}`)} className="w-full space-y-4">
-                                            {choices.map(({ level, skills }) => {
-                                                if (!skills) return null; // Guardián del Vacío
-                                                
-                                                const isUltimateTier = skills.some(s => s.tipo === 'Ultimate');
-                                                
-                                                return (
-                                                    <AccordionItem key={level} value={`level-${level}`} className="border-b-0">
-                                                        <AccordionTrigger className="text-lg font-semibold hover:no-underline bg-background/20 px-4 rounded-md">
-                                                            <div className="flex items-center gap-2">
-                                                                Elección de Nivel {level}
-                                                                {isUltimateTier && <Badge variant="destructive">ULTIMATE</Badge>}
-                                                            </div>
-                                                        </AccordionTrigger>
-                                                        <AccordionContent className="pt-4 space-y-4">
-                                                            {skills.map(skill => {
-                                                                if (skill.evolucionDe) return null;
-                                                                if (skill.evoluciones) {
-                                                                    return <SkillLineage key={skill.id} baseSkill={skill} choiceLevel={level} {...skillCardProps} />;
-                                                                }
-                                                                return <SkillCardComponent key={skill.id} skill={skill} choiceLevel={level} {...skillCardProps} />;
-                                                            })}
-                                                        </AccordionContent>
-                                                    </AccordionItem>
-                                                )
-                                            })}
-                                        </Accordion>
-                                    </AccordionContent>
-                                </AccordionItem>
-                            </React.Fragment>
-                        ))}
-                         <AccordionItem value="ultimates" className="bg-black/20 border-destructive/50 rounded-lg px-4">
-                            <AccordionTrigger className="text-xl font-semibold text-destructive hover:no-underline">
-                                <div className="flex items-center gap-4">
-                                    <Star className="text-destructive" /> Ultimates
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="pt-4 text-center text-muted-foreground">
-                                (Santuario en construcción)
-                            </AccordionContent>
-                        </AccordionItem>
-                         <AccordionItem value="merchant-passives" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                            <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">
-                                Habilidades Pasivas (Mercader)
-                            </AccordionTrigger>
-                            <AccordionContent className="pt-4 space-y-4">
-                                (Santuario en construcción)
-                            </AccordionContent>
-                        </AccordionItem>
-
-                         <AccordionItem value="merchant-actives" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                            <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">
-                                Habilidades Activas (Mercader)
-                            </AccordionTrigger>
-                            <AccordionContent className="pt-4 space-y-4">
-                               (Santuario en construcción)
-                            </AccordionContent>
-                        </AccordionItem>
-                    </Accordion>
-                </ScrollArea>
-            </CardContent>
-        </Card>
-    );
-}
-
-const LearnedSkillsViewer = ({ personaje }: { personaje: Personaje }) => {
-    const activeSkills = personaje.habilidadesAprendidas.filter(h => {
-        const def = ALL_SKILLS_MAP[h.habilidadId];
-        return def && def.tipo !== 'Pasiva';
-    });
-    const passiveSkills = personaje.habilidadesAprendidas.filter(h => {
-        const def = ALL_SKILLS_MAP[h.habilidadId];
-        return def && def.tipo === 'Pasiva';
-    });
-
-    const SkillItem = ({ skill: learnedSkill }: { skill: HabilidadAprendida }) => {
-        const skillDef = ALL_SKILLS_MAP[learnedSkill.habilidadId];
-        if (!skillDef) return null;
-        return (
-            <div className="flex justify-between items-center p-2 bg-background/50 rounded-md">
-                <span className="font-semibold">{skillDef.nombre}</span>
-                <Badge variant="secondary">Nv. {learnedSkill.nivelMaestria}</Badge>
-            </div>
-        );
-    };
-
-    return (
-        <Tabs defaultValue="active" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="active">Activas</TabsTrigger>
-                <TabsTrigger value="passive">Pasivas</TabsTrigger>
-            </TabsList>
-            <TabsContent value="active">
-                <ScrollArea className="h-48 pr-2">
-                    {activeSkills.length > 0 ? (
-                        <div className="space-y-2">
-                            {activeSkills.map(s => <SkillItem key={s.habilidadId} skill={s} />)}
-                        </div>
-                    ) : (
-                        <p className="text-center text-muted-foreground pt-12">Ninguna habilidad activa aprendida.</p>
-                    )}
-                </ScrollArea>
-            </TabsContent>
-            <TabsContent value="passive">
-                 <ScrollArea className="h-48 pr-2">
-                    {passiveSkills.length > 0 ? (
-                        <div className="space-y-2">
-                            {passiveSkills.map(s => <SkillItem key={s.habilidadId} skill={s} />)}
-                        </div>
-                    ) : (
-                        <p className="text-center text-muted-foreground pt-12">Ninguna habilidad pasiva aprendida.</p>
-                    )}
-                </ScrollArea>
-            </TabsContent>
-        </Tabs>
-    );
-};
-
-const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
-    const dotHocDisplayPowers = (skill: Habilidad) => {
-        return skill.efectosSecundarios?.filter(e => e.tipo === 'DoT' || e.tipo === 'HoT');
-    };
-
-    return (
-         <div className="space-y-3 p-4">
-            <h4 className="font-bold text-lg text-primary">{skill.nombre}</h4>
-            <p className="text-sm text-muted-foreground">{skill.descripcion}</p>
-            <Separator />
-            <div className="text-xs space-y-1">
-                {skill.escalaCon && skill.escalaCon.length > 0 && (
-                    <p><strong>Escala con:</strong> {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}</p>
-                )}
-                 {dotHocDisplayPowers(skill)?.map((efecto, index) => (
-                    <p key={index} className="mt-1">
-                        <strong>Efecto:</strong> {efecto.probabilidad * 100}% de aplicar {' '}
-                        <span className='font-bold text-primary'>{efecto.efectoId}</span> por {efecto.duracion} turnos.
-                    </p>
-                ))}
-                <p><strong>Coste:</strong> {skill.costeMana ? `${skill.costeMana} Maná` : skill.costeEnergia ? `${skill.costeEnergia} Energía` : skill.reutilizacionEnTurnos ? `${skill.reutilizacionEnTurnos} Turnos` : 'N/A'}</p>
-            </div>
-        </div>
-    )
-}
-
-
-const SkillGlossarySearch = () => {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [open, setOpen] = useState(false);
-    const isMobile = useIsMobile();
-
-    const filteredSkills = React.useMemo(() => {
-        if (!searchTerm) return [];
-        return ALL_SKILLS_TEST.filter(skill =>
-            skill.nombre.toLowerCase().includes(searchTerm.toLowerCase())
-        );
-    }, [searchTerm]);
-    
-    return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                 <Button variant="outline" size="icon" title="Buscar Habilidad en el Grimorio">
-                    <Search />
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl h-[80vh] flex flex-col">
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-2xl">
-                        <BookOpen />
-                        El Ojo del Sabio: Grimorio Universal
-                    </DialogTitle>
-                </DialogHeader>
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        placeholder="Buscar habilidad por nombre..."
-                        className="pl-10"
-                        value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
-                    />
-                </div>
-                <div className="flex-grow min-h-0">
-                    <ScrollArea className="h-full pr-4">
-                        {searchTerm && filteredSkills.length > 0 ? (
-                            <div className="space-y-2">
-                                {filteredSkills.map(skill => {
-                                    const buttonContent = (
-                                        <div className='w-full'>
-                                            <p className="font-semibold">{skill.nombre}</p>
-                                            <p className="text-xs text-muted-foreground">{skill.tipo} - Nivel {skill.nivelRequerido}</p>
-                                        </div>
-                                    );
-
-                                    if (isMobile) {
-                                        return (
-                                            <Dialog key={skill.id}>
-                                                <DialogTrigger asChild>
-                                                    <Button variant="ghost" className="w-full justify-start text-left h-auto">
-                                                        {buttonContent}
-                                                    </Button>
-                                                </DialogTrigger>
-                                                <DialogContent>
-                                                    <SkillDetailsContent skill={skill} />
-                                                </DialogContent>
-                                            </Dialog>
-                                        )
-                                    }
-
-                                    return (
-                                        <Popover key={skill.id}>
-                                            <PopoverTrigger asChild>
-                                                <Button variant="ghost" className="w-full justify-start text-left h-auto">
-                                                    {buttonContent}
-                                                </Button>
-                                            </PopoverTrigger>
-                                            <PopoverContent side="bottom" align="start" className="w-[--radix-popover-trigger-width]">
-                                                <SkillDetailsContent skill={skill} />
-                                            </PopoverContent>
-                                        </Popover>
-                                    )
-                                })}
-                            </div>
-                        ) : (
-                             <div className="text-center text-muted-foreground pt-16">
-                                <p>Escribe en el buscador para encontrar una habilidad.</p>
-                            </div>
-                        )}
-                    </ScrollArea>
-                </div>
-            </DialogContent>
-        </Dialog>
-    );
-};
-
 const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
      <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col">
         <CardHeader>
@@ -965,10 +667,173 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
     );
 };
 
-type TrainingDashboardProps = {
-    view?: 'builder' | 'arena' | 'world-simulation' | 'shop-test' | 'equipment' | 'inventory' | 'travel' | 'crafting-test';
-    activeZone?: any;
+const LearnedSkillsViewer = ({ personaje }: { personaje: Personaje }) => {
+    const activeSkills = personaje.habilidadesAprendidas.filter(h => {
+        const def = ALL_SKILLS_MAP[h.habilidadId];
+        return def && def.tipo !== 'Pasiva';
+    });
+    const passiveSkills = personaje.habilidadesAprendidas.filter(h => {
+        const def = ALL_SKILLS_MAP[h.habilidadId];
+        return def && def.tipo === 'Pasiva';
+    });
+
+    const SkillItem = ({ skill: learnedSkill }: { skill: HabilidadAprendida }) => {
+        const skillDef = ALL_SKILLS_MAP[learnedSkill.habilidadId];
+        if (!skillDef) return null;
+        return (
+            <div className="flex justify-between items-center p-2 bg-background/50 rounded-md">
+                <span className="font-semibold">{skillDef.nombre}</span>
+                <Badge variant="secondary">Nv. {learnedSkill.nivelMaestria}</Badge>
+            </div>
+        );
+    };
+
+    return (
+        <Tabs defaultValue="active" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="active">Activas</TabsTrigger>
+                <TabsTrigger value="passive">Pasivas</TabsTrigger>
+            </TabsList>
+            <TabsContent value="active">
+                <ScrollArea className="h-48 pr-2">
+                    {activeSkills.length > 0 ? (
+                        <div className="space-y-2">
+                            {activeSkills.map(s => <SkillItem key={s.habilidadId} skill={s} />)}
+                        </div>
+                    ) : (
+                        <p className="text-center text-muted-foreground pt-12">Ninguna habilidad activa aprendida.</p>
+                    )}
+                </ScrollArea>
+            </TabsContent>
+            <TabsContent value="passive">
+                 <ScrollArea className="h-48 pr-2">
+                    {passiveSkills.length > 0 ? (
+                        <div className="space-y-2">
+                            {passiveSkills.map(s => <SkillItem key={s.habilidadId} skill={s} />)}
+                        </div>
+                    ) : (
+                        <p className="text-center text-muted-foreground pt-12">Ninguna habilidad pasiva aprendida.</p>
+                    )}
+                </ScrollArea>
+            </TabsContent>
+        </Tabs>
+    );
+};
+
+const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
+    const dotHocDisplayPowers = (skill: Habilidad) => {
+        return skill.efectosSecundarios?.filter(e => e.tipo === 'DoT' || e.tipo === 'HoT');
+    };
+
+    return (
+         <div className="space-y-3 p-4">
+            <h4 className="font-bold text-lg text-primary">{skill.nombre}</h4>
+            <p className="text-sm text-muted-foreground">{skill.descripcion}</p>
+            <Separator />
+            <div className="text-xs space-y-1">
+                {skill.escalaCon && skill.escalaCon.length > 0 && (
+                    <p><strong>Escala con:</strong> {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}</p>
+                )}
+                 {dotHocDisplayPowers(skill)?.map((efecto, index) => (
+                    <p key={index} className="mt-1">
+                        <strong>Efecto:</strong> {efecto.probabilidad * 100}% de aplicar {' '}
+                        <span className='font-bold text-primary'>{efecto.efectoId}</span> por {efecto.duracion} turnos.
+                    </p>
+                ))}
+                <p><strong>Coste:</strong> {skill.costeMana ? `${skill.costeMana} Maná` : skill.costeEnergia ? `${skill.costeEnergia} Energía` : skill.reutilizacionEnTurnos ? `${skill.reutilizacionEnTurnos} Turnos` : 'N/A'}</p>
+            </div>
+        </div>
+    )
 }
+
+
+const SkillGlossarySearch = () => {
+    const [searchTerm, setSearchTerm] = useState('');
+    const [open, setOpen] = useState(false);
+    const isMobile = useIsMobile();
+
+    const filteredSkills = React.useMemo(() => {
+        if (!searchTerm) return [];
+        return ALL_SKILLS_TEST.filter(skill =>
+            skill.nombre.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [searchTerm]);
+    
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                 <Button variant="outline" size="icon" title="Buscar Habilidad en el Grimorio">
+                    <Search />
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl h-[80vh] flex flex-col">
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2 text-2xl">
+                        <BookOpen />
+                        El Ojo del Sabio: Grimorio Universal
+                    </DialogTitle>
+                </DialogHeader>
+                <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                        placeholder="Buscar habilidad por nombre..."
+                        className="pl-10"
+                        value={searchTerm}
+                        onChange={e => setSearchTerm(e.target.value)}
+                    />
+                </div>
+                <div className="flex-grow min-h-0">
+                    <ScrollArea className="h-full pr-4">
+                        {searchTerm && filteredSkills.length > 0 ? (
+                            <div className="space-y-2">
+                                {filteredSkills.map(skill => {
+                                    const buttonContent = (
+                                        <div className='w-full'>
+                                            <p className="font-semibold">{skill.nombre}</p>
+                                            <p className="text-xs text-muted-foreground">{skill.tipo} - Nivel {skill.nivelRequerido}</p>
+                                        </div>
+                                    );
+
+                                    if (isMobile) {
+                                        return (
+                                            <Dialog key={skill.id}>
+                                                <DialogTrigger asChild>
+                                                    <Button variant="ghost" className="w-full justify-start text-left h-auto">
+                                                        {buttonContent}
+                                                    </Button>
+                                                </DialogTrigger>
+                                                <DialogContent>
+                                                    <SkillDetailsContent skill={skill} />
+                                                </DialogContent>
+                                            </Dialog>
+                                        )
+                                    }
+
+                                    return (
+                                        <Popover key={skill.id}>
+                                            <PopoverTrigger asChild>
+                                                <Button variant="ghost" className="w-full justify-start text-left h-auto">
+                                                    {buttonContent}
+                                                </Button>
+                                            </PopoverTrigger>
+                                            <PopoverContent side="bottom" align="start" className="w-[--radix-popover-trigger-width]">
+                                                <SkillDetailsContent skill={skill} />
+                                            </PopoverContent>
+                                        </Popover>
+                                    )
+                                })}
+                            </div>
+                        ) : (
+                             <div className="text-center text-muted-foreground pt-16">
+                                <p>Escribe en el buscador para encontrar una habilidad.</p>
+                            </div>
+                        )}
+                    </ScrollArea>
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+};
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
     const [view, setView] = useState(initialView);
@@ -978,7 +843,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     
     // Habilidades disponibles para el mercader
     const [merchantSkills, setMerchantSkills] = useState([
-        { skill: VIGOR_INAGOTABLE, cost: 2 },
+        { skill: VETERANO_DE_BATALLA, cost: 2 },
         { skill: SEGUNDO_ALIENTO, cost: 2 },
     ]);
 
@@ -1042,22 +907,23 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         if (!skillToLearn) return;
         
         updatePersonajeState(p => {
-            if (!p) return null;
-            if (p.job.puntosJob < cost) {
+            let p_copy = JSON.parse(JSON.stringify(p));
+            if (p_copy.job.puntosJob < cost) {
                 notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes' });
-                return p;
+                return p_copy;
             }
             
-            let p_copy = JSON.parse(JSON.stringify(p));
             p_copy.job.puntosJob -= cost;
             
-            handleLearnSkill(skillToLearn, 0)(p_copy);
-
+            // Invocar la lógica de aprender habilidad
+            const afterLearnState = handleLearnSkill(skillToLearn, 0, p_copy);
+            
             notify({ title: 'Habilidad Comprada', description: `Has adquirido ${skillToLearn.nombre}.` });
 
-            setMerchantSkills(prev => prev.filter(s => s.skill.id !== skillId));
+             // Eliminar la habilidad del mercader una vez comprada
+            setMerchantSkills(currentSkills => currentSkills.filter(s => s.skill.id !== skillId));
 
-            return p_copy;
+            return afterLearnState;
         });
 
     }, [updatePersonajeState, notify, handleLearnSkill]);
@@ -1211,24 +1077,19 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         onUpgradeSkill={handleUpgradeSkill}
                                         onDowngradeSkill={handleDowngradeSkill}
                                         onForgetSkill={handleForgetSkill}
-                                        onMasteryUpgrade={handleMasteryUpgrade}
-                                        onMasteryDowngrade={handleMasteryDowngrade}
+                                        handleMasteryUpgrade={handleMasteryUpgrade}
+                                        handleMasteryDowngrade={handleMasteryDowngrade}
                                         totalAttributes={totalAttributes}
+                                        merchantSkills={merchantSkills.map(ms => ms.skill)}
                                     />
                                 </AccordionContent>
                             </AccordionItem>
-
-                             <AccordionItem value="learned-skills" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
-                                    <BookCopy/>
-                                    Habilidades Aprendidas
-                                </AccordionTrigger>
+                            <AccordionItem value="learned-skills" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold">Habilidades Aprendidas</AccordionTrigger>
                                 <AccordionContent className="pt-4">
-                                     <LearnedSkillsViewer personaje={personajeConStats} />
+                                    <LearnedSkillsViewer personaje={personajeConStats}/>
                                 </AccordionContent>
                             </AccordionItem>
-
-
                              <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
                                 <AccordionContent className="pt-4">
@@ -1244,22 +1105,23 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                      <SkillArmory personaje={personajeConStats} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
                                 </AccordionContent>
                             </AccordionItem>
-
-                            <AccordionItem value="merchant-passives" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                            
+                            <AccordionItem value="tutor-skills" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline flex items-center gap-4">
-                                    <ShoppingCart />
-                                    Mercader de Habilidades
+                                    <BookHeart className="text-yellow-400" />
+                                    Tutor de Talentos Olvidados
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4 space-y-4">
-                                    {personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === VIGOR_INAGOTABLE.id)
+                                    <p className="text-sm text-muted-foreground">Aquí puedes aprender habilidades raras a cambio de Puntos de Job.</p>
+                                    
+                                     {personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === VIGOR_INAGOTABLE.id)
                                         ? <SkillCardComponent skill={VIGOR_INAGOTABLE} choiceLevel={0} {...skillCardProps} />
                                         : <SkillMerchantCard skill={VIGOR_INAGOTABLE} onBuy={() => handleBuySkillFromMerchant(VIGOR_INAGOTABLE.id, 2)} jobPoints={personajeConStats.job.puntosJob} disabled={false} />
                                     }
-                                    {personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === SEGUNDO_ALIENTO.id) ? (
-                                        <SkillLineage baseSkill={SEGUNDO_ALIENTO} choiceLevel={0} {...skillCardProps} />
-                                    ) : (
-                                        <SkillMerchantCard skill={SEGUNDO_ALIENTO} onBuy={() => handleBuySkillFromMerchant(SEGUNDO_ALIENTO.id, 2)} jobPoints={personajeConStats.job.puntosJob} disabled={false} />
-                                    )}
+                                     {personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === SEGUNDO_ALIENTO.id)
+                                        ? <SkillLineage baseSkill={SEGUNDO_ALIENTO} choiceLevel={0} {...skillCardProps} />
+                                        : <SkillMerchantCard skill={SEGUNDO_ALIENTO} onBuy={() => handleBuySkillFromMerchant(SEGUNDO_ALIENTO.id, 2)} jobPoints={personajeConStats.job.puntosJob} disabled={false} />
+                                    }
                                 </AccordionContent>
                             </AccordionItem>
 
