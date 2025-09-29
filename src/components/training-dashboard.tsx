@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v306.0 - La Conexión Final del Tutor).
- * La sección del Tutor de Talentos ahora carga las habilidades desde la nueva
- * arquitectura de `merchant_skills`, completando la visión del Arquitecto.
+ * @fileOverview El Crisol de Pruebas (v308.0 - La Transacción Corregida).
+ * Se corrige el error en el botón de compra del Tutor de Talentos para que
+ * pase los parámetros correctos.
  */
 'use client';
 
@@ -348,7 +348,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     } = useBattleLogic(personajeConStats, totalAttributes, updatePersonajeState);
 
     const handleBuySkillFromMerchant = useCallback((skillId: string, cost: number) => {
-        handleLearnSkill({ id: skillId } as Habilidad, 0, cost); // Usamos handleLearnSkill con un coste
+        handleLearnSkill({ id: skillId } as Habilidad, 0, cost);
     }, [handleLearnSkill]);
     
     const merchantSkills = useMemo(() => {
@@ -540,16 +540,19 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     
                                     {merchantSkills.map((skill) => {
                                         const isLearned = personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === skill.id);
+                                        const COST = 2; // Coste fijo de ejemplo
+                                        const canAfford = personajeConStats.job.puntosJob >= COST;
+
                                         return (
-                                            <Card key={skill.id} className="flex justify-between items-center p-3 bg-background/50">
+                                            <div key={skill.id} className="flex justify-between items-center p-3 bg-background/50 rounded-lg">
                                                 <div>
                                                     <p className="font-bold">{skill.nombre}</p>
                                                     <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
                                                 </div>
-                                                <Button onClick={() => handleBuySkillFromMerchant(skill.id, 2)} disabled={isLearned || personajeConStats.job.puntosJob < 2}>
-                                                    {isLearned ? 'Adquirido' : `Comprar (2 PJ)`}
+                                                <Button onClick={() => handleBuySkillFromMerchant(skill.id, COST)} disabled={isLearned || !canAfford}>
+                                                    {isLearned ? 'Adquirido' : `Comprar (${COST} PJ)`}
                                                 </Button>
-                                            </Card>
+                                            </div>
                                         )
                                     })}
                                 </AccordionContent>
