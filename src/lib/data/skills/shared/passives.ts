@@ -13,7 +13,7 @@ export const BONO_FUERZA_PASIVA: Habilidad['bono'] = {
 
 export const BONO_PROB_ATURDIMIENTO: Habilidad['bono'] = {
     tipo: 'probAturdimientoBono',
-    valorPorNivel: ['2%', '4%', '6%', '8%', '10%']
+    valorPorNivel: [5, 6, 7, 8, 10, 12, 14, 16, 18, 20]
 };
 
 export const BONO_DEFENSA_FISICA_PASIVA: Habilidad['bono'] = {
