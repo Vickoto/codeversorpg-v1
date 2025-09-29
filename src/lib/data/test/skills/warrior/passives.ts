@@ -30,7 +30,7 @@ export const FURIA_CONTROLADA: Habilidad = {
 export const IMPACTO_CONTUNDENTE: Habilidad = {
     id: 'skill-warrior-passive-stun',
     nombre: 'Impacto Contundente',
-    descripcion: 'Aprendes a golpear en los puntos débiles. Otorga a tus habilidades de impacto una probabilidad de Aturdir al enemigo.',
+    descripcion: 'Aprendes a golpear en los puntos débiles, otorgando a tus habilidades de impacto un bono a la probabilidad de Aturdir al enemigo.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
