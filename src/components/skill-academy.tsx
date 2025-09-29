@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
-import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon, ChevronDown, ChevronRight, Snowflake, Clock, BookHeart } from 'lucide-react';
+import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon, ChevronDown, ChevronRight, Snowflake, Clock, BookHeart, Star } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 import { Progress } from './ui/progress';
