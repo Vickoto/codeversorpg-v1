@@ -52,6 +52,7 @@ export type Habilidad = {
       valorPorNivel: (string | number)[];
     };
     efectosSecundarios?: {
+      tipo: EfectoDeEstado['tipo'],
       efectoId: EfectoDeEstado['id']; // Referencia al efecto universal
       probabilidad: number; // 0 a 1
       duracion: number; // en turnos
@@ -282,7 +283,6 @@ export type Personaje = {
     bonoFuerzaBuff: number;
     reduccionDefensaDebuff: number;
     reduccionVelocidadAtaqueDebuff: number;
-    probTotalAturdimientoGolpeEscudo: number;
   };
   equipo: {
     cabeza: EquipmentItem | null;

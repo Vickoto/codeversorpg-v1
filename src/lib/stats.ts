@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v250.0: Se imbuye al motor con la Sabiduría del Linaje para el cálculo de aturdimiento.
+ * v256.0: La sabiduría del Linaje es ahora ley. El motor ya no suma bonos de evoluciones pasadas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -65,7 +65,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         bonoFuerzaBuff: 0,
         reduccionDefensaDebuff: 0,
         reduccionVelocidadAtaqueDebuff: 0,
-        probTotalAturdimientoGolpeEscudo: 0,
      } as Personaje['statsDerivadas'];
 
     const equipment = Object.values(newPersonaje.equipo).filter(item => item !== null) as EquipmentItem[];
@@ -283,24 +282,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
     newStatsDerivadas.reduccionVelocidadAtaqueDebuff = totalSlowPower;
-
-    // --- LÓGICA DE LA SABIDURÍA DEL LINAJE ---
-    const shieldBashIds = ['skill-warrior-shield-bash-3', 'skill-warrior-shield-bash-2', 'skill-warrior-shield-bash'];
-    const bestShieldBashLearned = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => shieldBashIds.includes(h.habilidadId));
-
-    let stunChance = 0;
-    if (bestShieldBashLearned && activeSkillsMap) {
-        const skillDef = activeSkillsMap[bestShieldBashLearned.habilidadId];
-        const stunEffect = skillDef.efectosSecundarios?.find(e => e.efectoId === 'aturdimiento');
-        if (stunEffect) {
-            const baseProb = parseFloat(String(stunEffect.valorFijo).replace('%', ''));
-            const masteryBonusValue = (skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[bestShieldBashLearned.nivelMaestria - 1]);
-            const masteryBonus = parseFloat(String(masteryBonusValue).replace('%','')) || baseProb;
-            stunChance = masteryBonus;
-        }
-    }
-    newStatsDerivadas.probTotalAturdimientoGolpeEscudo = stunChance + (newStatsDerivadas.probAturdimientoBono || 0);
-    // --- FIN DE LA LÓGICA ---
 
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };

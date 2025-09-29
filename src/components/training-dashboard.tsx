@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v256.0 - La Verdad del Aturdimiento).
- * Se refactoriza por completo la lógica de visualización de los debuffs en la
- * SkillCard para mostrar un desglose claro de la probabilidad total.
+ * @fileOverview El Crisol de Pruebas (v257.0 - El Desglose Iluminado).
+ * Se refina la visualización de la probabilidad de aturdimiento para máxima claridad,
+ * eliminando el total del Espejo del Alma y añadiendo un desglose en el Tooltip de la tarjeta.
  */
 'use client';
 
@@ -162,11 +162,11 @@ const SkillCardComponent = ({
     const debuffDisplayValue = useMemo(() => {
         const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.efectoId === 'aturdimiento');
         if (!debuffEffect) return null;
-
+    
         const baseProbValue = parseFloat(String(debuffEffect.valorFijo).replace('%', ''));
         const masteryValues = skill.maestria.efectosPorNivel.valorEfectoSecundario || [];
         
-        const currentMasteryValue = parseFloat(String(masteryValues[maestriaLevel > 0 ? maestriaLevel - 1 : 0]).replace('%','')) || baseProbValue;
+        const currentMasteryValue = parseFloat(String(masteryValues[maestriaLevel > 0 ? maestriaLevel - 1 : 0] || debuffEffect.valorFijo).replace('%',''));
         
         const masteryBonus = currentMasteryValue - baseProbValue;
         const passiveBonus = personaje.statsDerivadas.probAturdimientoBono || 0;
@@ -275,14 +275,21 @@ const SkillCardComponent = ({
                          {debuffDisplayValue && (
                              <div className="flex flex-col gap-1 p-2 rounded-md bg-secondary/30 text-xs">
                                 <div className="flex justify-between items-center">
-                                    <span className="font-semibold capitalize">{debuffDisplayValue.label}</span>
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <span className="font-semibold capitalize cursor-help flex items-center gap-1">{debuffDisplayValue.label} <HelpCircle className="size-3 text-muted-foreground"/></span>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                <div className="text-xs space-y-1">
+                                                    <p>Base: {debuffDisplayValue.base}</p>
+                                                    {debuffDisplayValue.masteryBonus && <p>Maestría: <span className="text-green-400">{debuffDisplayValue.masteryBonus}</span></p>}
+                                                    {debuffDisplayValue.passiveBonus && <p>Pasivas: <span className="text-cyan-400">{debuffDisplayValue.passiveBonus}</span></p>}
+                                                </div>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
                                     <span className="font-mono font-bold text-yellow-300">{debuffDisplayValue.total}</span>
-                                </div>
-                                <div className="text-muted-foreground">
-                                    <span>(Base: {debuffDisplayValue.base}</span>
-                                    {debuffDisplayValue.masteryBonus && <span className="text-green-400"> {debuffDisplayValue.masteryBonus}</span>}
-                                    {debuffDisplayValue.passiveBonus && <span className="text-cyan-400"> {debuffDisplayValue.passiveBonus}</span>}
-                                    <span>)</span>
                                 </div>
                                 <div className="flex justify-between items-center text-muted-foreground">
                                     <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> Duración</span>
@@ -668,7 +675,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         { key: 'evasion', label: 'Evasión', value: `${personaje.statsDerivadas.evasion}%`, tooltip: 'Probabilidad de esquivar ataques enemigos. Escala con Agilidad.', icon: attributeIcons.agilidad },
         { key: 'probCritico', label: 'Prob. Crítico', value: `${personaje.statsDerivadas.probCritico}%`, tooltip: 'Probabilidad de asestar un golpe crítico. Escala con Destreza y Suerte.', icon: <><Crosshair className="inline-block size-3" /><SparklesIcon className="inline-block size-3" /></> },
         { key: 'dañoCritico', label: 'Daño Crítico', value: `${personaje.statsDerivadas.dañoCritico}%`, tooltip: 'Multiplicador de daño en un golpe crítico. Escala con Destreza.', icon: attributeIcons.destreza },
-        { key: 'probAturdimientoBono', label: 'Prob. Aturdimiento (Bono)', value: `+${personaje.statsDerivadas.probAturdimientoBono || 0}%`, tooltip: 'Bono de pasivas a la probabilidad de aturdir.', icon: <Zap className="size-4 text-yellow-300" /> },
+        { key: 'probAturdimientoBono', label: 'Bono Prob. Aturdimiento', value: `+${personaje.statsDerivadas.probAturdimientoBono || 0}%`, tooltip: 'Bono de pasivas a la probabilidad de aturdir.', icon: <Zap className="size-4 text-yellow-300" /> },
     ];
     
     const effectDefinitions = [
@@ -689,7 +696,6 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         // Debuffs
         { key: 'reduccionDefensaDebuff', label: 'Defensa Reducida', tooltip: 'Disminución temporal a la Defensa.', icon: <TrendingDown className="size-4 text-red-400" />, type: 'debuffs' },
         { key: 'reduccionVelocidadAtaqueDebuff', label: 'Vel. Ataque Reducida', tooltip: 'Reducción a la velocidad de ataque del enemigo.', icon: <WindIcon className="size-4 text-cyan-400" />, type: 'debuffs' },
-        { key: 'probTotalAturdimientoGolpeEscudo', label: 'Prob. Aturdimiento (Total)', tooltip: 'Probabilidad final de aturdir con Golpe de Escudo, incluyendo todos los bonos.', icon: <Zap className="size-4 text-yellow-300" />, type: 'debuffs' },
     ];
     
     const renderEffectList = (type: 'dots' | 'hots' | 'buffs' | 'debuffs') => {
