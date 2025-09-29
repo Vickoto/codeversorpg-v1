@@ -1,8 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v300.0 - El Tutor de Talentos).
- * Se implementa la lógica del Mercader de Habilidades como un Tutor que
- * vende habilidades a cambio de Puntos de Job. Se añade un nuevo santuario
- * en la Academia para visualizar estas habilidades adquiridas.
+ * @fileOverview El Crisol de Pruebas (v301.0 - El Botón del Olvido).
+ * Se añade el botón para reembolsar todos los Puntos de Job.
  */
 'use client';
 
@@ -19,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock, ChevronDown, ChevronRight, GraduationCap, BookHeart, BookCopy
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock, ChevronDown, ChevronRight, GraduationCap, BookHeart, BookCopy, RotateCcw
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -66,21 +64,6 @@ import { SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX } from '@/lib
 import { VIGOR_INAGOTABLE } from '@/lib/data/merchant/skills/warrior/pasivas/tireless_vigor';
 
 
-const SkillMerchantCard = ({ skill, onBuy, jobPoints, disabled }: { skill: Habilidad, onBuy: () => void, jobPoints: number, disabled: boolean }) => {
-    const COST = 2;
-    const canAfford = jobPoints >= COST;
-    return (
-        <div className="flex justify-between items-center p-3 bg-background/50 rounded-lg">
-            <div>
-                <p className="font-bold">{skill.nombre}</p>
-                <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
-            </div>
-            <Button onClick={onBuy} disabled={disabled || !canAfford}>
-                {disabled ? 'Adquirido' : `Comprar (${COST} PJ)`}
-            </Button>
-        </div>
-    );
-};
 
 const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
      <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col">
@@ -303,183 +286,14 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
     );
 };
 
-const LearnedSkillsViewer = ({ personaje }: { personaje: Personaje }) => {
-    const activeSkills = personaje.habilidadesAprendidas.filter(h => {
-        const def = ALL_SKILLS_MAP[h.habilidadId];
-        return def && def.tipo !== 'Pasiva';
-    });
-    const passiveSkills = personaje.habilidadesAprendidas.filter(h => {
-        const def = ALL_SKILLS_MAP[h.habilidadId];
-        return def && def.tipo === 'Pasiva';
-    });
-
-    const SkillItem = ({ skill: learnedSkill }: { skill: HabilidadAprendida }) => {
-        const skillDef = ALL_SKILLS_MAP[learnedSkill.habilidadId];
-        if (!skillDef) return null;
-        return (
-            <div className="flex justify-between items-center p-2 bg-background/50 rounded-md">
-                <span className="font-semibold">{skillDef.nombre}</span>
-                <Badge variant="secondary">Nv. {learnedSkill.nivelMaestria}</Badge>
-            </div>
-        );
-    };
-
-    return (
-        <Tabs defaultValue="active" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="active">Activas</TabsTrigger>
-                <TabsTrigger value="passive">Pasivas</TabsTrigger>
-            </TabsList>
-            <TabsContent value="active">
-                <ScrollArea className="h-48 pr-2">
-                    {activeSkills.length > 0 ? (
-                        <div className="space-y-2">
-                            {activeSkills.map(s => <SkillItem key={s.habilidadId} skill={s} />)}
-                        </div>
-                    ) : (
-                        <p className="text-center text-muted-foreground pt-12">Ninguna habilidad activa aprendida.</p>
-                    )}
-                </ScrollArea>
-            </TabsContent>
-            <TabsContent value="passive">
-                 <ScrollArea className="h-48 pr-2">
-                    {passiveSkills.length > 0 ? (
-                        <div className="space-y-2">
-                            {passiveSkills.map(s => <SkillItem key={s.habilidadId} skill={s} />)}
-                        </div>
-                    ) : (
-                        <p className="text-center text-muted-foreground pt-12">Ninguna habilidad pasiva aprendida.</p>
-                    )}
-                </ScrollArea>
-            </TabsContent>
-        </Tabs>
-    );
-};
-
-const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
-    const dotHocDisplayPowers = (skill: Habilidad) => {
-        return skill.efectosSecundarios?.filter(e => e.tipo === 'DoT' || e.tipo === 'HoT');
-    };
-
-    return (
-         <div className="space-y-3 p-4">
-            <h4 className="font-bold text-lg text-primary">{skill.nombre}</h4>
-            <p className="text-sm text-muted-foreground">{skill.descripcion}</p>
-            <Separator />
-            <div className="text-xs space-y-1">
-                {skill.escalaCon && skill.escalaCon.length > 0 && (
-                    <p><strong>Escala con:</strong> {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}</p>
-                )}
-                 {dotHocDisplayPowers(skill)?.map((efecto, index) => (
-                    <p key={index} className="mt-1">
-                        <strong>Efecto:</strong> {efecto.probabilidad * 100}% de aplicar {' '}
-                        <span className='font-bold text-primary'>{efecto.efectoId}</span> por {efecto.duracion} turnos.
-                    </p>
-                ))}
-                <p><strong>Coste:</strong> {skill.costeMana ? `${skill.costeMana} Maná` : skill.costeEnergia ? `${skill.costeEnergia} Energía` : skill.reutilizacionEnTurnos ? `${skill.reutilizacionEnTurnos} Turnos` : 'N/A'}</p>
-            </div>
-        </div>
-    )
-}
-
-
-const SkillGlossarySearch = () => {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [open, setOpen] = useState(false);
-    const isMobile = useIsMobile();
-
-    const filteredSkills = React.useMemo(() => {
-        if (!searchTerm) return [];
-        return ALL_SKILLS_TEST.filter(skill =>
-            skill.nombre.toLowerCase().includes(searchTerm.toLowerCase())
-        );
-    }, [searchTerm]);
-    
-    return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                 <Button variant="outline" size="icon" title="Buscar Habilidad en el Grimorio">
-                    <Search />
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl h-[80vh] flex flex-col">
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-2xl">
-                        <BookOpen />
-                        El Ojo del Sabio: Grimorio Universal
-                    </DialogTitle>
-                </DialogHeader>
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        placeholder="Buscar habilidad por nombre..."
-                        className="pl-10"
-                        value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
-                    />
-                </div>
-                <div className="flex-grow min-h-0">
-                    <ScrollArea className="h-full pr-4">
-                        {searchTerm && filteredSkills.length > 0 ? (
-                            <div className="space-y-2">
-                                {filteredSkills.map(skill => {
-                                    const buttonContent = (
-                                        <div className='w-full'>
-                                            <p className="font-semibold">{skill.nombre}</p>
-                                            <p className="text-xs text-muted-foreground">{skill.tipo} - Nivel {skill.nivelRequerido}</p>
-                                        </div>
-                                    );
-
-                                    if (isMobile) {
-                                        return (
-                                            <Dialog key={skill.id}>
-                                                <DialogTrigger asChild>
-                                                    <Button variant="ghost" className="w-full justify-start text-left h-auto">
-                                                        {buttonContent}
-                                                    </Button>
-                                                </DialogTrigger>
-                                                <DialogContent>
-                                                    <SkillDetailsContent skill={skill} />
-                                                </DialogContent>
-                                            </Dialog>
-                                        )
-                                    }
-
-                                    return (
-                                        <Popover key={skill.id}>
-                                            <PopoverTrigger asChild>
-                                                <Button variant="ghost" className="w-full justify-start text-left h-auto">
-                                                    {buttonContent}
-                                                </Button>
-                                            </PopoverTrigger>
-                                            <PopoverContent side="bottom" align="start" className="w-[--radix-popover-trigger-width]">
-                                                <SkillDetailsContent skill={skill} />
-                                            </PopoverContent>
-                                        </Popover>
-                                    )
-                                })}
-                            </div>
-                        ) : (
-                             <div className="text-center text-muted-foreground pt-16">
-                                <p>Escribe en el buscador para encontrar una habilidad.</p>
-                            </div>
-                        )}
-                    </ScrollArea>
-                </div>
-            </DialogContent>
-        </Dialog>
-    );
-};
-
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: { view?: string, activeZone?: any }) {
     const [view, setView] = useState(initialView);
     const [isTestDialogOpen, setIsTestDialogOpen] = useState(false);
     const [testRewards, setTestRewards] = useState<any>(null);
     const { notify } = useNotification();
     
-    // Habilidades disponibles para el mercader
     const [merchantSkills, setMerchantSkills] = useState([
-        { skill: VETERANO_DE_BATALLA, cost: 2 },
+        { skill: VIGOR_INAGOTABLE, cost: 2 },
         { skill: SEGUNDO_ALIENTO, cost: 2 },
     ]);
 
@@ -521,6 +335,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleUnequipSkill,
         handleMasteryUpgrade,
         handleMasteryDowngrade,
+        handleRefundAllPj,
     } = useSkillLogic(updatePersonajeState);
     
     const {
@@ -537,38 +352,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleItemExecute,
         handleEnemyTurn,
     } = useBattleLogic(personajeConStats, totalAttributes, updatePersonajeState);
-    
+
     const handleBuySkillFromMerchant = useCallback((skillId: string, cost: number) => {
-        const skillToLearn = ALL_SKILLS_MAP[skillId];
-        if (!skillToLearn) return;
-        
-        updatePersonajeState(p => {
-            let p_copy = JSON.parse(JSON.stringify(p));
-            if (p_copy.job.puntosJob < cost) {
-                notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes' });
-                return p_copy;
-            }
-            
-            p_copy.job.puntosJob -= cost;
-            
-            const newLearnedSkill: HabilidadAprendida = {
-                habilidadId: skillId,
-                nivelMaestria: 1,
-                xpMaestria: 0,
-                xpProximoNivelMaestria: 100,
-            };
-            p_copy.habilidadesAprendidas.push(newLearnedSkill);
-
-            if (skillToLearn.tipo === 'Pasiva' && !p_copy.habilidadesPasivasEquipadas.some((h: HabilidadAprendida) => h.habilidadId === skillId)) {
-                p_copy.habilidadesPasivasEquipadas.push(newLearnedSkill);
-            }
-            
-            notify({ title: 'Habilidad Comprada', description: `Has adquirido ${skillToLearn.nombre}.` });
-
-            return p_copy;
-        });
-
-    }, [updatePersonajeState, notify]);
+        handleLearnSkill({ id: skillId } as Habilidad, 0, cost); // Usamos handleLearnSkill con un coste
+        setMerchantSkills(prev => prev.filter(s => s.skill.id !== skillId));
+    }, [handleLearnSkill]);
 
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
@@ -596,8 +384,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         onUpgrade: handleUpgradeSkill,
         onDowngrade: handleDowngradeSkill,
         onForget: handleForgetSkill,
-        onMasteryUpgrade: handleMasteryUpgrade,
-        onMasteryDowngrade: handleMasteryDowngrade,
+        handleMasteryUpgrade,
+        handleMasteryDowngrade,
         totalAttributes,
     };
 
@@ -708,9 +496,16 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                              <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
                                     <span>Academia de Habilidades (Aprender/Mejorar)</span>
-                                    {personajeConStats.clase !== 'Novato' && (
-                                        <Badge variant="default" className="text-base">PJ: {personajeConStats.job.puntosJob}</Badge>
-                                    )}
+                                    <div className='flex items-center gap-2 ml-auto'>
+                                        {personajeConStats.clase !== 'Novato' && (
+                                            <>
+                                                <Badge variant="default" className="text-base">PJ: {personajeConStats.job.puntosJob}</Badge>
+                                                <TooltipProvider><Tooltip><TooltipTrigger asChild>
+                                                    <Button variant="destructive" size="icon" className="size-6" onClick={(e) => {e.stopPropagation(); handleRefundAllPj();}}><RotateCcw className="size-4"/></Button>
+                                                </TooltipTrigger><TooltipContent><p>Reembolsar todos los PJ</p></TooltipContent></Tooltip></TooltipProvider>
+                                            </>
+                                        )}
+                                    </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                      <SkillAcademy 
@@ -726,10 +521,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     />
                                 </AccordionContent>
                             </AccordionItem>
-                            <AccordionItem value="learned-skills" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                             <AccordionItem value="learned-skills" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Habilidades Aprendidas</AccordionTrigger>
                                 <AccordionContent className="pt-4">
-                                    <LearnedSkillsViewer personaje={personajeConStats}/>
+                                    <LearnedSkillsViewer personaje={personajeConStats} />
                                 </AccordionContent>
                             </AccordionItem>
                              <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
@@ -756,14 +551,19 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionContent className="pt-4 space-y-4">
                                     <p className="text-sm text-muted-foreground">Aquí puedes aprender habilidades raras a cambio de Puntos de Job.</p>
                                     
-                                     {personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === VIGOR_INAGOTABLE.id)
-                                        ? <SkillCardComponent skill={VIGOR_INAGOTABLE} choiceLevel={0} {...skillCardProps} />
-                                        : <SkillMerchantCard skill={VIGOR_INAGOTABLE} onBuy={() => handleBuySkillFromMerchant(VIGOR_INAGOTABLE.id, 2)} jobPoints={personajeConStats.job.puntosJob} disabled={false} />
-                                    }
-                                     {personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === SEGUNDO_ALIENTO.id)
-                                        ? <SkillLineage baseSkill={SEGUNDO_ALIENTO} choiceLevel={0} {...skillCardProps} />
-                                        : <SkillMerchantCard skill={SEGUNDO_ALIENTO} onBuy={() => handleBuySkillFromMerchant(SEGUNDO_ALIENTO.id, 2)} jobPoints={personajeConStats.job.puntosJob} disabled={false} />
-                                    }
+                                    {merchantSkills.map(({skill, cost}) => {
+                                        const isLearned = personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === skill.id);
+                                        return (
+                                            <SkillMerchantCard
+                                                key={skill.id}
+                                                skill={skill}
+                                                onBuy={() => handleBuySkillFromMerchant(skill.id, cost)}
+                                                jobPoints={personajeConStats.job.puntosJob}
+                                                disabled={isLearned}
+                                            />
+                                        )
+                                    })}
+                                    {merchantSkills.length === 0 && <p className='text-sm text-center text-muted-foreground'>No hay más talentos que aprender por ahora.</p>}
                                 </AccordionContent>
                             </AccordionItem>
 
