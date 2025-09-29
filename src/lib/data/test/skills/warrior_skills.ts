@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v261.0 - El Vigor Renovado).
- * Se forja el linaje evolutivo completo de la habilidad "Segundo Aliento".
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v262.0 - Reordenamiento Táctico).
+ * Se mueve Vigor Inagotable al nivel 6 y se elimina la elección del nivel 8.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -102,7 +102,7 @@ export const SEGUNDO_ALIENTO: Habilidad = {
     },
 };
 
-// --- Habilidades de Nivel de Job 8 ---
+// --- Habilidades de Nivel de Job 6 ---
 export const VIGOR_INAGOTABLE: Habilidad = {
     id: 'skill-warrior-tireless-vigor',
     nombre: 'Vigor Inagotable',
@@ -110,7 +110,7 @@ export const VIGOR_INAGOTABLE: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 8,
+    nivelRequerido: 6,
     bono: {
         tipo: 'aumentoEnergiaPorcentual',
         valorPorNivel: ['5%', '8%', '11%', '15%', '20%']
@@ -137,6 +137,7 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     SEGUNDO_ALIENTO,
     SEGUNDO_ALIENTO_PRO,
     SEGUNDO_ALIENTO_MAX,
+    VIGOR_INAGOTABLE,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -145,9 +146,8 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     3: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-shield-bash')!],
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
-    6: [VETERANO_DE_BATALLA],
+    6: [VIGOR_INAGOTABLE],
     7: [SEGUNDO_ALIENTO],
-    8: [VIGOR_INAGOTABLE],
     10: [FURIA_CONTROLADA_PRO], // Se desbloquea automáticamente la evolución
     20: [FURIA_CONTROLADA_MAX], // Se desbloquea automáticamente la evolución
 };
