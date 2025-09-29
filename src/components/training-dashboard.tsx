@@ -1048,16 +1048,16 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 return p;
             }
             
-            const p_copy = JSON.parse(JSON.stringify(p));
+            let p_copy = JSON.parse(JSON.stringify(p));
             p_copy.job.puntosJob -= cost;
-
-            const finalState = handleLearnSkill(skillToLearn, 0)(p_copy);
+            
+            handleLearnSkill(skillToLearn, 0)(p_copy);
 
             notify({ title: 'Habilidad Comprada', description: `Has adquirido ${skillToLearn.nombre}.` });
 
             setMerchantSkills(prev => prev.filter(s => s.skill.id !== skillId));
 
-            return finalState;
+            return p_copy;
         });
 
     }, [updatePersonajeState, notify, handleLearnSkill]);
@@ -1088,8 +1088,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         onUpgrade: handleUpgradeSkill,
         onDowngrade: handleDowngradeSkill,
         onForget: handleForgetSkill,
-        onMasteryUpgrade,
-        onMasteryDowngrade,
+        onMasteryUpgrade: handleMasteryUpgrade,
+        onMasteryDowngrade: handleMasteryDowngrade,
         totalAttributes,
     };
 
