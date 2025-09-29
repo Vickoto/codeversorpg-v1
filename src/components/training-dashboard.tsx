@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v257.0 - El Desglose Iluminado).
- * Se refina la visualización de la probabilidad de aturdimiento para máxima claridad,
- * eliminando el total del Espejo del Alma y añadiendo un desglose en el Tooltip de la tarjeta.
+ * @fileOverview El Crisol de Pruebas (v258.0 - El Acordeón Universal).
+ * Se refactoriza la Academia de Habilidades para que cada elección de nivel,
+ * sin importar cuántas opciones tenga, se muestre dentro de su propio acordeón.
  */
 'use client';
 
@@ -489,30 +489,33 @@ export function SkillAcademy({
                                         {choices.length === 0 && <Lock className="size-5" />}
                                     </div>
                                 </AccordionTrigger>
-                                <AccordionContent className="pt-4 space-y-6">
-                                    {choices.map(({ level, skills }) => {
-                                        if (!skills) return null;
-                                        const isUltimateTier = skills.some(s => s.tipo === 'Ultimate');
-                                        
-                                        return (
-                                             <div key={level}>
-                                                <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
-                                                    Elección de Nivel {level}
-                                                    {isUltimateTier && <Badge variant="destructive">ULTIMATE</Badge>}
-                                                </h3>
-                                                
-                                                <div className="space-y-4">
-                                                     {skills.map(skill => {
-                                                        if (skill.evolucionDe) return null;
-                                                        if (skill.evoluciones) {
-                                                            return <SkillLineage key={skill.id} baseSkill={skill} choiceLevel={level} {...skillCardProps} />;
-                                                        }
-                                                        return <SkillCardComponent key={skill.id} skill={skill} choiceLevel={level} {...skillCardProps} />;
-                                                    })}
-                                                </div>
-                                            </div>
-                                        )
-                                    })}
+                                <AccordionContent className="pt-4 space-y-2">
+                                     <Accordion type="multiple" defaultValue={choices.map(c => `level-${c.level}`)} className="w-full space-y-4">
+                                        {choices.map(({ level, skills }) => {
+                                            if (!skills) return null;
+                                            const isUltimateTier = skills.some(s => s.tipo === 'Ultimate');
+                                            
+                                            return (
+                                                <AccordionItem key={level} value={`level-${level}`} className="border-b-0">
+                                                    <AccordionTrigger className="text-lg font-semibold hover:no-underline bg-background/20 px-4 rounded-md">
+                                                        <div className="flex items-center gap-2">
+                                                            Elección de Nivel {level}
+                                                            {isUltimateTier && <Badge variant="destructive">ULTIMATE</Badge>}
+                                                        </div>
+                                                    </AccordionTrigger>
+                                                    <AccordionContent className="pt-4 space-y-4">
+                                                         {skills.map(skill => {
+                                                            if (skill.evolucionDe) return null;
+                                                            if (skill.evoluciones) {
+                                                                return <SkillLineage key={skill.id} baseSkill={skill} choiceLevel={level} {...skillCardProps} />;
+                                                            }
+                                                            return <SkillCardComponent key={skill.id} skill={skill} choiceLevel={level} {...skillCardProps} />;
+                                                        })}
+                                                    </AccordionContent>
+                                                </AccordionItem>
+                                            )
+                                        })}
+                                     </Accordion>
                                 </AccordionContent>
                              </AccordionItem>
                         ))}
@@ -1146,4 +1149,3 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     );
 }
 
-    
