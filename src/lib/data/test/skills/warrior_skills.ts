@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v269.0 - La Purga de la Piel).
- * Se elimina el linaje corrupto de "Piel de Hierro" y Vigor Inagotable por orden del Arquitecto.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v271.0 - La Muralla Inquebrantable).
+ * Se introduce la nueva habilidad activa 'Grito Desafiante' y la pasiva 'Piel de Hierro'.
  */
 
 import type { Habilidad } from '@/lib/types';
