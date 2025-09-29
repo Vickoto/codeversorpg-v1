@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Papiro de Lógica del Personaje (Simulación).
  * Este hook encapsula toda la lógica de estado del personaje para el Maniquí.
@@ -87,8 +86,11 @@ export function useCharacterLogic(initialData?: Personaje | null) {
         }
     }, [personajeConStats, isLoading, initialData]);
     
-    const updatePersonajeState = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
-        setPersonaje(updater);
+    const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
+        setPersonaje(prev => {
+            if (!prev) return null;
+            return updater(prev);
+        })
     }, []);
 
     // *** LEY DE LA MAESTRÍA INTUITIVA (CENTRALIZADA) ***

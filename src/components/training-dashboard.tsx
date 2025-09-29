@@ -1,8 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v285.0 - La Manifestación del Poder).
- * Se refactoriza la SkillAcademy para que las habilidades del mercader siempre
- * estén visibles, mostrando un estado "comprable" o "adquirido" basado en
- * si el jugador ya las ha aprendido. Esto crea un flujo de poder claro.
+ * @fileOverview El Crisol de Pruebas (v291.0 - La Restauración de los Santuarios).
+ * Se restaura la estructura completa de acordeones que fue borrada por error.
+ * La Academia de Habilidades ahora muestra correctamente las habilidades del Mercader
+ * en un estado latente, esperando a ser compradas.
  */
 'use client';
 
@@ -440,7 +440,7 @@ const SkillMerchantCard = ({ skill, onBuy, jobPoints, disabled }: { skill: Habil
                 <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
             </div>
             <Button onClick={onBuy} disabled={disabled || !canAfford}>
-                {disabled ? 'Comprado' : `Comprar (${COST} PJ)`}
+                {disabled ? 'Adquirido' : `Comprar (${COST} PJ)`}
             </Button>
         </div>
     );
@@ -751,7 +751,7 @@ const DerivedStatsViewer = ({ personaje, bonuses, totalAttributes, noviceLevelBo
         { key: 'dañoSangradoPorTurno', label: 'Sangrado', tooltip: 'Daño Físico que ignora parte de la armadura, infligido por turno.', icon: <Droplets className="size-4 text-red-500" />, type: 'dots' },
         { key: 'dañoCorrupcionArcanaPorTurno', label: 'Corrupción Arcana', tooltip: 'Daño Mágico que aumenta el coste de maná del objetivo, por turno.', icon: <ShieldAlert className="size-4 text-purple-400" />, type: 'dots' },
         { key: 'dañoMaldicionNecroticaPorTurno', label: 'Maldición Necrótica', tooltip: 'Daño de Oscuridad que reduce la curación recibida, por turno.', icon: <Bone className="size-4 text-gray-400" />, type: 'dots' },
-        { key: 'dañoCongelacionProfundaPorTurno', label: 'Congelación', tooltip: 'Daño de Hielo que reduce la agilidad del objetivo, por turno.', icon: <Waves className="size-4 text-blue-300" />, type: 'dots' },
+        { key: 'dañoCongelacionProfundaPorTurno', label: 'Congelación', tooltip: 'Daño de Hielo que reduce la agilidad del objetivo, por turno.', icon: <Waves className="size-4 text-blue-300" />, type: 'hots' },
         // HoTs
         { key: 'curacionRegeneracionVitalPorTurno', label: 'Regeneración Vital', tooltip: 'Curación por tiempo que escala con HP máximo.', icon: <Heart className="size-4 text-green-400" />, type: 'hots' },
         { key: 'restauracionManaPorTurno', label: 'Rest. Maná', tooltip: 'Restaura Maná por turno.', icon: <SparklesIcon className="size-4 text-blue-500" />, type: 'hots' },
@@ -943,10 +943,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const [testRewards, setTestRewards] = useState<any>(null);
     const { notify } = useNotification();
     
-    // Habilidades disponibles para el mercader
     const [merchantSkills, setMerchantSkills] = useState([
-        VIGOR_INAGOTABLE,
-        SEGUNDO_ALIENTO
+        { skill: VIGOR_INAGOTABLE, cost: 2 },
+        { skill: SEGUNDO_ALIENTO, cost: 2 },
     ]);
 
     const {
@@ -1004,9 +1003,27 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleEnemyTurn,
     } = useBattleLogic(personajeConStats, totalAttributes, updatePersonajeState);
     
-    const handleBuySkillFromMerchant = useCallback((skillToBuy: Habilidad) => {
-        handleLearnSkill(skillToBuy, 0); // El coste ya se gestiona dentro de handleLearnSkill
-    }, [handleLearnSkill]);
+    const handleBuySkillFromMerchant = useCallback((skillId: string, cost: number) => {
+        updatePersonajeState(p => {
+            if (!p || p.job.puntosJob < cost) {
+                notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes' });
+                return p;
+            }
+            const skillToLearn = ALL_SKILLS_MAP[skillId];
+            if (!skillToLearn) return p;
+
+            let p_copy = JSON.parse(JSON.stringify(p));
+            p_copy.job.puntosJob -= cost;
+            
+            // Invocamos a la función de aprendizaje de verdad
+            const { updatedPersonaje } = handleLearnSkill(skillToLearn, 0, p_copy);
+            
+            // Actualizamos el inventario del mercader
+            setMerchantSkills(prev => prev.filter(s => s.skill.id !== skillId));
+            
+            return updatedPersonaje;
+        });
+    }, [handleLearnSkill, notify, updatePersonajeState]);
 
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
@@ -1112,16 +1129,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         </div>
                         
                         <Accordion type="multiple" defaultValue={['skill-academy']} className="w-full space-y-4">
-                             <AccordionItem value="dialogue-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">Santuario de Diálogos de Prueba</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4 flex flex-col items-center gap-4">
-                                        <p className="text-center text-muted-foreground">Prueba la ventana de diálogo con datos estáticos predefinidos.</p>
-                                        <Button onClick={handleTestRewards}>Probar Victoria</Button>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-
                             <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
                                 <AccordionContent>
@@ -1142,8 +1149,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     </Tabs>
                                 </AccordionContent>
                             </AccordionItem>
-                            
-                            <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                             <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
                                     <span>Academia de Habilidades (Aprender/Mejorar)</span>
                                     {personajeConStats.clase !== 'Novato' && (
@@ -1163,8 +1169,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     />
                                 </AccordionContent>
                             </AccordionItem>
-                            
-                            <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
+                             <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                     <div className="pt-4">
@@ -1173,10 +1178,38 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
                             
-                            <AccordionItem value="skill-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
+                             <AccordionItem value="skill-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Armería de Ultimates (Equipar)</AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                      <SkillArmory personaje={personajeConStats} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
+                                </AccordionContent>
+                            </AccordionItem>
+
+                            <AccordionItem value="merchant-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">Mercader de Habilidades</AccordionTrigger>
+                                <AccordionContent className="pt-4">
+                                    <p className="text-sm text-center text-muted-foreground mb-4">Usa tus Puntos de Job para adquirir talentos únicos.</p>
+                                    <div className="space-y-4">
+                                        {merchantSkills.map(({ skill, cost }) => (
+                                            <SkillMerchantCard 
+                                                key={skill.id} 
+                                                skill={skill}
+                                                jobPoints={personajeConStats.job.puntosJob}
+                                                onBuy={() => handleBuySkillFromMerchant(skill.id, cost)}
+                                                disabled={personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === skill.id)}
+                                            />
+                                        ))}
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+
+                             <AccordionItem value="dialogue-test" className="bg-black/20 border-cyan-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-cyan-400 hover:no-underline">Santuario de Diálogos</AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="pt-4 flex flex-col items-center gap-4">
+                                        <p className="text-center text-muted-foreground">Prueba la ventana de diálogo de recompensas con datos estáticos.</p>
+                                        <Button onClick={handleTestRewards}>Probar Recompensas de Victoria</Button>
+                                    </div>
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>
