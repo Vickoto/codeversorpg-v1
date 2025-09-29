@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v249.0: Se simplifica y corrige el cálculo de `probTotalAturdimientoGolpeEscudo`.
+ * v250.0: Se imbuye al motor con la Sabiduría del Linaje para el cálculo de aturdimiento.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -284,20 +284,23 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     newStatsDerivadas.reduccionVelocidadAtaqueDebuff = totalSlowPower;
 
-    let totalStunChance = 0;
-    const shieldBash = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === 'skill-warrior-shield-bash');
-    if (shieldBash && activeSkillsMap) {
-        const skillDef = activeSkillsMap['skill-warrior-shield-bash'];
-        if (skillDef && skillDef.efectosSecundarios) {
-            const stunEffect = skillDef.efectosSecundarios.find(e => e.efectoId === 'aturdimiento');
-            if (stunEffect) {
-                const baseProb = parseFloat(String(stunEffect.valorFijo).replace('%', ''));
-                const masteryBonus = (skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[shieldBash.nivelMaestria - 1] as number) || 0;
-                totalStunChance = baseProb + masteryBonus + (newStatsDerivadas.probAturdimientoBono || 0);
-            }
+    // --- LÓGICA DE LA SABIDURÍA DEL LINAJE ---
+    const shieldBashIds = ['skill-warrior-shield-bash-3', 'skill-warrior-shield-bash-2', 'skill-warrior-shield-bash'];
+    const bestShieldBashLearned = newPersonaje.habilidadesAprendidas.find((h: HabilidadAprendida) => shieldBashIds.includes(h.habilidadId));
+
+    let stunChance = 0;
+    if (bestShieldBashLearned && activeSkillsMap) {
+        const skillDef = activeSkillsMap[bestShieldBashLearned.habilidadId];
+        const stunEffect = skillDef.efectosSecundarios?.find(e => e.efectoId === 'aturdimiento');
+        if (stunEffect) {
+            const baseProb = parseFloat(String(stunEffect.valorFijo).replace('%', ''));
+            const masteryBonusValue = (skillDef.maestria.efectosPorNivel.valorEfectoSecundario?.[bestShieldBashLearned.nivelMaestria - 1]);
+            const masteryBonus = parseFloat(String(masteryBonusValue).replace('%','')) || baseProb;
+            stunChance = masteryBonus;
         }
     }
-    newStatsDerivadas.probTotalAturdimientoGolpeEscudo = totalStunChance;
+    newStatsDerivadas.probTotalAturdimientoGolpeEscudo = stunChance + (newStatsDerivadas.probAturdimientoBono || 0);
+    // --- FIN DE LA LÓGICA ---
 
 
     return { stats: newStatsDerivadas, bonuses, totalAttributes, noviceLevelBonuses };
