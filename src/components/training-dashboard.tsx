@@ -368,7 +368,7 @@ const SkillCardComponent = ({
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
                 ) : (
                     <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
-                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${cost} PJ)` : ''}`}
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
                     </Button>
                 )}
             </CardFooter>
@@ -557,10 +557,7 @@ export function SkillAcademy({
                                 Habilidades Pasivas (Mercader)
                             </AccordionTrigger>
                             <AccordionContent className="pt-4 space-y-4">
-                                {personaje.habilidadesAprendidas.some(h => h.habilidadId === VIGOR_INAGOTABLE.id)
-                                    ? <SkillCardComponent skill={VIGOR_INAGOTABLE} choiceLevel={0} {...skillCardProps} />
-                                    : <SkillMerchantCard skill={VIGOR_INAGOTABLE} onBuy={() => {}} jobPoints={personaje.job.puntosJob} disabled={false} />
-                                }
+                                (Santuario en construcción)
                             </AccordionContent>
                         </AccordionItem>
 
@@ -569,11 +566,7 @@ export function SkillAcademy({
                                 Habilidades Activas (Mercader)
                             </AccordionTrigger>
                             <AccordionContent className="pt-4 space-y-4">
-                                {personaje.habilidadesAprendidas.some(h => h.habilidadId === SEGUNDO_ALIENTO.id) ? (
-                                    <SkillLineage baseSkill={SEGUNDO_ALIENTO} choiceLevel={0} {...skillCardProps} />
-                                ) : (
-                                    <SkillMerchantCard skill={SEGUNDO_ALIENTO} onBuy={() => {}} jobPoints={personaje.job.puntosJob} disabled={false} />
-                                )}
+                               (Santuario en construcción)
                             </AccordionContent>
                         </AccordionItem>
                     </Accordion>
@@ -1058,7 +1051,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
             const p_copy = JSON.parse(JSON.stringify(p));
             p_copy.job.puntosJob -= cost;
 
-            // Invocar la lógica de aprendizaje ya existente
             const finalState = handleLearnSkill(skillToLearn, 0)(p_copy);
 
             notify({ title: 'Habilidad Comprada', description: `Has adquirido ${skillToLearn.nombre}.` });
@@ -1090,6 +1082,17 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
+    const skillCardProps = {
+        personaje: personajeConStats,
+        onLearn: handleLearnSkill,
+        onUpgrade: handleUpgradeSkill,
+        onDowngrade: handleDowngradeSkill,
+        onForget: handleForgetSkill,
+        onMasteryUpgrade,
+        onMasteryDowngrade,
+        totalAttributes,
+    };
+
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
 
@@ -1215,7 +1218,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
 
-                            <AccordionItem value="learned-skills" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                             <AccordionItem value="learned-skills" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
                                     <BookCopy/>
                                     Habilidades Aprendidas
@@ -1242,17 +1245,17 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
 
-                            <AccordionItem value="skill-merchant" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                            <AccordionItem value="merchant-passives" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline flex items-center gap-4">
                                     <ShoppingCart />
                                     Mercader de Habilidades
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4 space-y-4">
-                                    {personaje.habilidadesAprendidas.some(h => h.habilidadId === VIGOR_INAGOTABLE.id)
+                                    {personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === VIGOR_INAGOTABLE.id)
                                         ? <SkillCardComponent skill={VIGOR_INAGOTABLE} choiceLevel={0} {...skillCardProps} />
                                         : <SkillMerchantCard skill={VIGOR_INAGOTABLE} onBuy={() => handleBuySkillFromMerchant(VIGOR_INAGOTABLE.id, 2)} jobPoints={personajeConStats.job.puntosJob} disabled={false} />
                                     }
-                                    {personaje.habilidadesAprendidas.some(h => h.habilidadId === SEGUNDO_ALIENTO.id) ? (
+                                    {personajeConStats.habilidadesAprendidas.some(h => h.habilidadId === SEGUNDO_ALIENTO.id) ? (
                                         <SkillLineage baseSkill={SEGUNDO_ALIENTO} choiceLevel={0} {...skillCardProps} />
                                     ) : (
                                         <SkillMerchantCard skill={SEGUNDO_ALIENTO} onBuy={() => handleBuySkillFromMerchant(SEGUNDO_ALIENTO.id, 2)} jobPoints={personajeConStats.job.puntosJob} disabled={false} />
@@ -1290,13 +1293,3 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
-
-const skillCardProps = {
-    onLearn: () => {},
-    onUpgrade: () => {},
-    onDowngrade: () => {},
-    onForget: () => {},
-    onMasteryUpgrade: () => {},
-    onMasteryDowngrade: () => {},
-    totalAttributes: {},
-};
