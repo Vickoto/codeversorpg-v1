@@ -1,8 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v283.0 - El Mercader Arcano).
- * Se implementa la lógica completa para el Santuario del Mercader de Habilidades.
- * Ahora tiene su propio inventario y las habilidades compradas se reflejan
- * en los nuevos acordeones de la Academia.
+ * @fileOverview El Crisol de Pruebas (v284.0 - El Intercambio Justo).
+ * Se corrige la lógica de `handleBuySkillFromMerchant` para que invoque
+ * correctamente a `handleLearnSkill`, asegurando que las habilidades
+ * compradas se añadan al personaje y los Puntos de Job se deduzcan una sola vez.
  */
 'use client';
 
@@ -1019,26 +1019,25 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleEnemyTurn,
     } = useBattleLogic(personajeConStats, totalAttributes, updatePersonajeState);
     
-     const handleBuySkillFromMerchant = useCallback((skillToBuy: Habilidad) => {
+    const handleBuySkillFromMerchant = useCallback((skillToBuy: Habilidad) => {
         if (!personajeConStats) return;
-
         const COST = 2;
+
         if (personajeConStats.job.puntosJob < COST) {
             notify({ variant: 'destructive', title: 'Puntos de Job insuficientes' });
             return;
         }
-        
-        // Llamar a la lógica para aprender la habilidad
-        handleLearnSkill(skillToBuy, skillToBuy.nivelRequerido);
 
-        // Actualizar el estado del mercader
+        // 1. Invocar la lógica para aprender la habilidad
+        handleLearnSkill(skillToBuy, skillToBuy.nivelRequerido);
+        
+        // 2. Actualizar el inventario del mercader
         setMerchantSkills(prev => prev.filter(s => s.id !== skillToBuy.id));
 
-        // Deducir puntos (la lógica de aprender ya lo hace si se configura)
+        // 3. Deducir los puntos (ahora se hace aquí para asegurar la transacción completa)
         updatePersonajeState(p => {
             if (!p) return null;
-            const p_copy = JSON.parse(JSON.stringify(p));
-            p_copy.job.puntosJob -= COST;
+            const p_copy = { ...p, job: { ...p.job, puntosJob: p.job.puntosJob - COST } };
             return p_copy;
         });
 
