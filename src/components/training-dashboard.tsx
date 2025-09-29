@@ -58,6 +58,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
+import { VIGOR_INAGOTABLE } from '@/lib/data/merchant/skills/warrior/pasivas/tireless_vigor';
+import { SEGUNDO_ALIENTO } from '@/lib/data/merchant/skills/warrior/activas/second_wind';
 
 
 const SkillCardComponent = ({
@@ -112,7 +114,7 @@ const SkillCardComponent = ({
         const effectValue = skill.bono.valorPorNivel[masterIndex];
 
         if (effectValue === undefined) return null;
-
+        
         let label = "Efecto";
         const bonoTipo = skill.bono.tipo;
 
@@ -424,6 +426,21 @@ const getSkillChoicesForLevelBlock = (classChoices: Record<string, Habilidad[]>,
     }));
 };
 
+const SkillMerchantCard = ({ skill, onBuy, jobPoints }: { skill: Habilidad, onBuy: () => void, jobPoints: number }) => {
+    const COST = 2;
+    return (
+        <div className="flex justify-between items-center p-3 bg-background/50 rounded-lg">
+            <div>
+                <p className="font-bold">{skill.nombre}</p>
+                <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
+            </div>
+            <Button onClick={onBuy} disabled={jobPoints < COST}>
+                Comprar ({COST} PJ)
+            </Button>
+        </div>
+    );
+};
+
 export function SkillAcademy({
     personaje,
     onLearnSkill,
@@ -464,6 +481,11 @@ export function SkillAcademy({
         totalAttributes,
     };
 
+    const merchantSkills = {
+        pasivas: [VIGOR_INAGOTABLE],
+        activas: [SEGUNDO_ALIENTO],
+    }
+
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
             <CardHeader>
@@ -476,7 +498,7 @@ export function SkillAcademy({
             </CardHeader>
             <CardContent>
                 <ScrollArea className="h-[48rem] pr-4">
-                    <Accordion type="multiple" defaultValue={['1-9', 'ultimates']} className="w-full space-y-4">
+                    <Accordion type="multiple" defaultValue={['1-9']} className="w-full space-y-4">
                         {skillsByBlock.map(({ start, end, choices }) => (
                             <React.Fragment key={`${start}-${end}`}>
                                 <AccordionItem value={`${start}-${end}`} className="bg-black/20 border-white/10 rounded-lg px-4" disabled={choices.length === 0}>
@@ -521,26 +543,6 @@ export function SkillAcademy({
                             <AccordionTrigger className="text-xl font-semibold text-destructive hover:no-underline">
                                 <div className="flex items-center gap-4">
                                     <Star className="text-destructive" /> Ultimates
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="pt-4 text-center text-muted-foreground">
-                                (Santuario en construcción)
-                            </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="merchant-passives" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                            <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">
-                                <div className="flex items-center gap-4">
-                                    <ShoppingCart className="text-yellow-400" /> Habilidades Pasivas (Mercader)
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="pt-4 text-center text-muted-foreground">
-                                (Santuario en construcción)
-                            </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="merchant-actives" className="bg-black/20 border-green-400/50 rounded-lg px-4">
-                            <AccordionTrigger className="text-xl font-semibold text-green-400 hover:no-underline">
-                                <div className="flex items-center gap-4">
-                                    <Handshake className="text-green-400" /> Habilidades Activas (Mercader)
                                 </div>
                             </AccordionTrigger>
                             <AccordionContent className="pt-4 text-center text-muted-foreground">
@@ -1102,6 +1104,26 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionTrigger className="text-xl font-semibold text-green-400">Santuario de la Mercader</AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                     <ShopHub personaje={personajeConStats} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} isTestMode={true} />
+                                </AccordionContent>
+                            </AccordionItem>
+
+                             <AccordionItem value="skill-merchant" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-purple-400 hover:no-underline">Mercader de Habilidades</AccordionTrigger>
+                                <AccordionContent className="pt-4">
+                                    <div className="space-y-4">
+                                        <div>
+                                            <h4 className="font-bold text-lg mb-2">Habilidades Pasivas</h4>
+                                            <div className="space-y-2">
+                                                <SkillMerchantCard skill={VIGOR_INAGOTABLE} onBuy={() => handleLearnSkill(VIGOR_INAGOTABLE, 8)} jobPoints={personajeConStats.job.puntosJob} />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h4 className="font-bold text-lg mb-2">Habilidades Activas</h4>
+                                            <div className="space-y-2">
+                                                 <SkillMerchantCard skill={SEGUNDO_ALIENTO} onBuy={() => handleLearnSkill(SEGUNDO_ALIENTO, 9)} jobPoints={personajeConStats.job.puntosJob} />
+                                            </div>
+                                        </div>
+                                    </div>
                                 </AccordionContent>
                             </AccordionItem>
                             
