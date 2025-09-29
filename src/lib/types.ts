@@ -272,7 +272,7 @@ export type Personaje = {
     dañoPlagaDeLangostasPorTurno: number;
     drenadoTormentoPsiquicoPorTurno: number;
     dañoCuchillaVientoPorTurno: number;
-    dañoFamiliarArcanoPorTurno: number; // NUEVO
+    dañoFamiliarArcanoPorTurno: number;
     curacionRegeneracionVitalPorTurno: number;
     restauracionManaPorTurno: number;
     restauracionEnergiaPorTurno: number;
