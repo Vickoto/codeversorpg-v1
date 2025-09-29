@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v281.0 - El Santuario de los Ultimates).
- * Se añade un acordeón dedicado para las habilidades Ultimate, separándolas
- * de la progresión de niveles de Job para darles mayor importancia visual.
+ * @fileOverview El Crisol de Pruebas (v282.0 - Los Santuarios del Mercader).
+ * Se añaden los acordeones para las futuras habilidades pasivas y activas
+ * que se comprarán en las tiendas.
  */
 'use client';
 
@@ -521,6 +521,26 @@ export function SkillAcademy({
                             <AccordionTrigger className="text-xl font-semibold text-destructive hover:no-underline">
                                 <div className="flex items-center gap-4">
                                     <Star className="text-destructive" /> Ultimates
+                                </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="pt-4 text-center text-muted-foreground">
+                                (Santuario en construcción)
+                            </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="merchant-passives" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                            <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">
+                                <div className="flex items-center gap-4">
+                                    <ShoppingCart className="text-yellow-400" /> Habilidades Pasivas (Mercader)
+                                </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="pt-4 text-center text-muted-foreground">
+                                (Santuario en construcción)
+                            </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="merchant-actives" className="bg-black/20 border-green-400/50 rounded-lg px-4">
+                            <AccordionTrigger className="text-xl font-semibold text-green-400 hover:no-underline">
+                                <div className="flex items-center gap-4">
+                                    <Handshake className="text-green-400" /> Habilidades Activas (Mercader)
                                 </div>
                             </AccordionTrigger>
                             <AccordionContent className="pt-4 text-center text-muted-foreground">
