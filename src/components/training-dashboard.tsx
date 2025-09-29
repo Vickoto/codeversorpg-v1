@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v251.0 - La Declaración Manifiesta).
- * Se refactoriza el `SkillCardComponent` para que el bono de maestría de un debuff
- * sea un valor fijo y predecible, directamente leído de su definición.
+ * @fileOverview El Crisol de Pruebas (v253.0 - El Símbolo Manifiesto).
+ * Se corrige la visualización del bono de probabilidad de aturdimiento en
+ * el "Espejo del Alma" para que muestre el símbolo de porcentaje (%).
  */
 'use client';
 
@@ -133,7 +133,8 @@ const SkillCardComponent = ({
         if (!debuffEffect) return null;
 
         const baseProb = parseFloat(String(debuffEffect.valorFijo).replace('%', ''));
-        const masteryBonus = (skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0] as number) || 0;
+        const masteryBonusValue = (skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0]) || '0%';
+        const masteryBonus = parseFloat(String(masteryBonusValue).replace('%', ''));
         const totalProb = baseProb + masteryBonus;
         
         return {
@@ -141,7 +142,7 @@ const SkillCardComponent = ({
             label: `Prob. ${debuffEffect.efectoId}`,
             value: `${totalProb}%`,
             base: `${baseProb}%`,
-            bonus: `+${masteryBonus}%`,
+            bonus: masteryBonus > 0 ? `+${masteryBonus}%` : null,
             duration: debuffEffect.duracion,
         };
     }, [skill, maestriaLevel]);
@@ -230,8 +231,8 @@ const SkillCardComponent = ({
                                     <span className="font-semibold capitalize">{debuffDisplayValue.label}</span>
                                     <span className="font-mono font-bold text-yellow-300">{debuffDisplayValue.value}</span>
                                 </div>
-                                <div className="flex justify-between items-center text-muted-foreground">
-                                    <span>(Base: {debuffDisplayValue.base} <span className='text-green-400'>{debuffDisplayValue.bonus}</span>)</span>
+                                 <div className="flex justify-between items-center text-muted-foreground">
+                                    <span>(Base: {debuffDisplayValue.base} {debuffDisplayValue.bonus && <span className='text-green-400'>{debuffDisplayValue.bonus}</span>})</span>
                                     <span className="font-semibold flex items-center gap-1"><Clock className="size-3"/> {debuffDisplayValue.duration} turnos</span>
                                 </div>
                              </div>
