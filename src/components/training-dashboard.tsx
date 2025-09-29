@@ -23,7 +23,7 @@ import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
-import { SkillAcademy } from '@/components/skill-academy';
+import { SkillAcademy, SkillGlossarySearch } from '@/components/skill-academy';
 import { SkillArmory } from '@/components/skill-armory';
 import { BattleArena } from './battle-arena';
 import { ShopHub } from './shop-hub';
@@ -293,6 +293,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const { notify } = useNotification();
     
     const [merchantSkills, setMerchantSkills] = useState([
+        { skill: VETERANO_DE_BATALLA, cost: 1 },
         { skill: VIGOR_INAGOTABLE, cost: 2 },
         { skill: SEGUNDO_ALIENTO, cost: 2 },
     ]);
