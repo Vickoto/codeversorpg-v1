@@ -13,6 +13,7 @@ import { FURIA_CONTROLADA_MAX } from './warrior/passives_max/controlled_fury_max
 import { VETERANO_DE_BATALLA } from '@/lib/data/merchant/skills/warrior/pasivas/veteran_of_battle';
 import { GRITO_DESAFIANTE, GRITO_DESAFIANTE_PRO, GRITO_DESAFIANTE_MAX } from './warrior/activas/challenging_shout';
 import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './warrior/passives/iron_skin';
+import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
 
 
 // --- Habilidades de Nivel de Job 5 ---
@@ -88,6 +89,7 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     FURIA_CONTROLADA_PRO,
     FURIA_CONTROLADA_MAX,
     IMPACTO_CONTUNDENTE,
+    VIGOR_INAGOTABLE,
     BARRIDO_CICLONICO,
     BARRIDO_CICLONICO_PRO,
     BARRIDO_CICLONICO_MAX,
@@ -105,6 +107,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     3: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-shield-bash')!],
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
+    6: [VIGOR_INAGOTABLE],
     7: [GRITO_DESAFIANTE],
     8: [PIEL_DE_HIERRO],
     10: [FURIA_CONTROLADA_PRO], 
