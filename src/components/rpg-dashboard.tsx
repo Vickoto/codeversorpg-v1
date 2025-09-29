@@ -2,6 +2,7 @@
 /**
  * @fileOverview Este es el Orquestador del Mundo Real.
  * Gestiona el estado persistente del personaje que se guarda en Firestore.
+ * v3.0: Se corrige el TypeError al llamar a setPersonaje.
  */
 
 'use client';
@@ -26,7 +27,6 @@ import { GameIntroduction } from './game-introduction';
 import { WelcomeGuide } from './welcome-guide';
 import { DialogueSystem } from './dialogue-system';
 import { TravelSystem } from './travel-system';
-import { BattleArena } from './battle-arena';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
 
 type RpgDashboardProps = {
@@ -45,11 +45,11 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   
   const {
     personaje,
-    setPersonaje,
     equipmentBonuses,
     handleAttributeIncrease,
     handleSaveBuild,
     handleLoadBuild,
+    updatePersonajeState: setPersonaje, // Renombramos para usarlo internamente
   } = useCharacterLogic(initialData);
 
   const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
@@ -75,13 +75,11 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
             if (data && !data.haVistoIntro) {
                 setShowIntro(true);
             }
-            // Mover la lógica de la guía aquí
             if (initialView === 'hub' && data && !data.haVistoGuiaHub) {
                 setShowWelcomeGuide(true);
             }
             setIsInitialLoading(false);
         }, () => {
-            // This is called if the document does not exist.
             const cleanPersonaje = getCleanInitialPersonaje(user.uid, user.displayName);
             setInitialData(cleanPersonaje);
             setShowIntro(true);
@@ -106,7 +104,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
         const updatedPersonaje = { ...initialData, haVistoIntro: true };
         await updatePlayerData(user.uid, updatedPersonaje);
         setInitialData(updatedPersonaje);
-        setPersonaje(updatedPersonaje);
+        setPersonaje(() => updatedPersonaje);
         setShowIntro(false);
         if (initialView === 'hub' && !updatedPersonaje.haVistoGuiaHub) {
             setShowWelcomeGuide(true);
@@ -138,7 +136,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   const renderView = (currentView: RpgDashboardProps['view']) => {
       switch(currentView) {
           case 'character':
-              return <CharacterSheet personaje={personaje} equipmentBonuses={equipmentBonuses} onAttributeIncrease={handleAttributeIncrease} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />;
+              return <CharacterSheet personaje={personaje} equipmentBonuses={equipmentBonuses} onAttributeIncrease={(attr) => handleAttributeIncrease(attr, 1)} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />;
           case 'equipment':
               return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
           case 'inventory':

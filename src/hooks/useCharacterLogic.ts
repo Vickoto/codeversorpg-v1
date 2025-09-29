@@ -1,8 +1,8 @@
+
 /**
  * @fileOverview Papiro de Lógica del Personaje (Simulación).
  * Este hook encapsula toda la lógica de estado del personaje para el Maniquí.
- * AHORA IMPLEMENTA LA LEY DEL ALMA ÚNICA para la transición del Novato.
- * v203.0: Se centraliza aquí la Ley de la Maestría Intuitiva del Novato para garantizar la reactividad.
+ * v204.0: Se elimina la exportación de `setPersonaje` para prevenir inconsistencias.
  */
 
 'use client';
@@ -17,13 +17,20 @@ import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
 import { recalculateStats } from '@/lib/stats';
 import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 
-export function useCharacterLogic() {
+export function useCharacterLogic(initialData?: Personaje | null) {
     const { notify } = useNotification();
-    const [personaje, setPersonaje] = useState<Personaje | null>(null);
+    const [personaje, setPersonaje] = useState<Personaje | null>(initialData || null);
     const [isLoading, setIsLoading] = useState(true);
 
     const [charLevelInput, setCharLevelInput] = useState('100');
     const [jobLevelInput, setJobLevelInput] = useState('50');
+
+    useEffect(() => {
+        if(initialData) {
+            setPersonaje(initialData);
+            setIsLoading(false);
+        }
+    }, [initialData]);
 
     const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes, noviceLevelBonuses } = useMemo(() => {
         if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos, noviceLevelBonuses: {} };
@@ -41,7 +48,7 @@ export function useCharacterLogic() {
 
 
     const initializeMannequin = useCallback(() => {
-        if (typeof window === 'undefined') return;
+        if (typeof window === 'undefined' || initialData) return;
         try {
             const savedState = sessionStorage.getItem('trainingMannequin');
             if (savedState) {
@@ -63,26 +70,25 @@ export function useCharacterLogic() {
         } finally {
             setIsLoading(false);
         }
-    }, []);
+    }, [initialData]);
 
     useEffect(() => {
-        initializeMannequin();
-    }, [initializeMannequin]);
+        if (!initialData) {
+            initializeMannequin();
+        }
+    }, [initializeMannequin, initialData]);
 
     useEffect(() => {
-        if (personajeConStats && !isLoading) {
+        if (personajeConStats && !isLoading && !initialData) { // Solo guarda en sessionStorage si no es el mundo real
              const currentSessionData = sessionStorage.getItem('trainingMannequin');
              if(JSON.stringify(personajeConStats) !== currentSessionData) {
                 sessionStorage.setItem('trainingMannequin', JSON.stringify(personajeConStats));
              }
         }
-    }, [personajeConStats, isLoading]);
+    }, [personajeConStats, isLoading, initialData]);
     
-    const updatePersonajeState = useCallback((updater: (p: Personaje) => Personaje) => {
-        setPersonaje(prev => {
-            if (!prev) return null;
-            return updater(prev);
-        })
+    const updatePersonajeState = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
+        setPersonaje(updater);
     }, []);
 
     // *** LEY DE LA MAESTRÍA INTUITIVA (CENTRALIZADA) ***
@@ -98,6 +104,7 @@ export function useCharacterLogic() {
 
             if (needsUpdate) {
                 updatePersonajeState(p => {
+                    if (!p) return null;
                     const p_copy = JSON.parse(JSON.stringify(p));
                     p_copy.habilidadesAprendidas.forEach((h: HabilidadAprendida) => {
                         const skillDef = ALL_SKILLS_MAP[h.habilidadId];
@@ -121,6 +128,7 @@ export function useCharacterLogic() {
         }
 
         updatePersonajeState(p => {
+            if (!p) return null;
             let p_copy = { ...p };
 
             const baseAttributes = SOULS[p_copy.equipo.codex?.id || 'codex-novice-test']?.atributos || MANNEQUIN_BLUEPRINT.atributos;
@@ -164,6 +172,7 @@ export function useCharacterLogic() {
 
     const handleClassChange = useCallback((codex: EquipmentItem) => {
         updatePersonajeState(p => {
+            if (!p) return null;
             const soulToPossess = SOULS[codex.id];
             if (!soulToPossess) return p;
             
@@ -196,6 +205,7 @@ export function useCharacterLogic() {
     
     const handleAttributeIncrease = useCallback((attr: keyof Personaje['atributos'], amount: number) => {
         updatePersonajeState(p => {
+            if (!p) return null;
             if (p.puntosDisponibles < amount) {
                 notify({ variant: 'destructive', title: 'Puntos Insuficientes' });
                 return p;
@@ -207,6 +217,7 @@ export function useCharacterLogic() {
 
     const handleResetAttributes = useCallback(() => {
         updatePersonajeState(p => {
+            if (!p) return null;
             const soul = SOULS[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL;
             const baseAttributes = soul.atributos!;
             const currentPoints = Object.values(p.atributos).reduce((sum, val) => sum + val, 0) - Object.values(baseAttributes).reduce((sum, val) => sum + val, 0);
@@ -219,6 +230,7 @@ export function useCharacterLogic() {
     
     const handleSaveBuild = useCallback(() => {
          updatePersonajeState(p => {
+            if (!p) return null;
             const currentBuild: AttributeBuildPreset = { nombre: `${p.clase} - Build`, puntos: p.atributos };
             notify({ title: "Build Guardada (Sim)", description: `Tu distribución para ${p.clase} ha sido memorizada.` });
             return { ...p, buildsGuardadas: { ...p.buildsGuardadas, [p.clase]: currentBuild } };
@@ -227,7 +239,7 @@ export function useCharacterLogic() {
 
     const handleLoadBuild = useCallback(() => {
        updatePersonajeState(p => {
-            if (!p.buildsGuardadas) return p;
+            if (!p || !p.buildsGuardadas) return p;
             const savedBuild = p.buildsGuardadas[p.clase];
             if (!savedBuild) {
                 notify({ variant: 'destructive', title: "Sin Build Guardada", description: `No tienes una build para la clase ${p.clase}.` });
