@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v204.0: Se añade la función de reembolso de todos los Puntos de Job.
+ * v205.0: Se implementa la Ley de la Excepción para el Tutor de Talentos.
  */
 
 'use client';
@@ -104,8 +104,13 @@ export function useSkillLogic(
                 return p_copy;
             }
             
-            let cost = costOverride ?? 0;
-            if (costOverride === undefined) {
+            let cost: number;
+
+            // *** LEY DE LA EXCEPCIÓN DEL TUTOR ***
+            if (costOverride !== undefined) {
+                cost = costOverride;
+            } else {
+                cost = 0; // Coste por defecto para la primera habilidad de un tier
                 const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
                 const tierSkills = classChoices[level as number] || [];
                 const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
@@ -133,7 +138,6 @@ export function useSkillLogic(
             
             p_copy.habilidadesAprendidas.push(newLearnedSkill);
 
-            // *** LEY DE EQUIPAMIENTO PASIVO AUTOMÁTICO ***
             if (skillDef.tipo === 'Pasiva' && !p_copy.habilidadesPasivasEquipadas.some((h: HabilidadAprendida) => h.habilidadId === skill.id)) {
                 p_copy.habilidadesPasivasEquipadas.push(newLearnedSkill);
             }
@@ -249,7 +253,6 @@ export function useSkillLogic(
 
             p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => !skillsToForget.has(h.habilidadId));
             
-            // *** PURGA DE PASIVAS ***
             p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter((h: HabilidadAprendida) => !skillsToForget.has(h.habilidadId));
 
             if (p_copy.ultimateActivaEquipada && skillsToForget.has(p_copy.ultimateActivaEquipada.habilidadId)) {
@@ -305,10 +308,9 @@ export function useSkillLogic(
             let p_copy = JSON.parse(JSON.stringify(p));
             let totalRefund = 0;
 
-            // Reembolso por mejora de pasivas
             p_copy.habilidadesAprendidas.forEach((h: HabilidadAprendida) => {
                 const skillDef = ALL_SKILLS_MAP[h.habilidadId];
-                if (skillDef && skillDef.tipo === 'Pasiva' && h.nivelMaestria > 1) {
+                if (skillDef && h.nivelMaestria > 1) {
                     for(let i = 0; i < h.nivelMaestria - 1; i++) {
                         totalRefund += skillDef.maestria.costeMejora[i] || 0;
                     }
@@ -316,25 +318,19 @@ export function useSkillLogic(
                 }
             });
 
-             // Reembolso por compra de habilidades de tutor (coste fijo)
-            const tutorSkillIds = ['skill-warrior-tireless-vigor', 'skill-warrior-second-wind'];
-            tutorSkillIds.forEach(skillId => {
-                if (p_copy.habilidadesAprendidas.some((h: HabilidadAprendida) => h.habilidadId === skillId)) {
-                    totalRefund += 2; // Coste fijo de 2 PJ
-                }
+            const tutorSkillIds = ['skill-warrior-tireless-vigor', 'skill-warrior-second-wind', 'skill-warrior-battle-veteran'];
+            const learnedTutorSkills = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => tutorSkillIds.includes(h.habilidadId));
+            
+            learnedTutorSkills.forEach(skill => {
+                 totalRefund += 2;
             });
+            
             p_copy.habilidadesAprendidas = p_copy.habilidadesAprendidas.filter((h: HabilidadAprendida) => !tutorSkillIds.includes(h.habilidadId));
-
-
-            // Reembolso por aprender segundas opciones
-             Object.values(ALL_SKILL_CHOICES[p.clase as keyof typeof ALL_SKILL_CHOICES] || {}).forEach(tierSkills => {
+            
+            Object.values(ALL_SKILL_CHOICES[p.clase as keyof typeof ALL_SKILL_CHOICES] || {}).forEach(tierSkills => {
                 const learnedInTier = tierSkills.filter(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
                 if (learnedInTier.length > 1) {
-                    const secondSkill = learnedInTier.find(s => s.tipo === 'Pasiva');
-                    if (secondSkill) {
-                         totalRefund += 1;
-                         // No eliminamos la habilidad, solo devolvemos el punto.
-                    }
+                    totalRefund += 1;
                 }
             });
 
@@ -344,7 +340,9 @@ export function useSkillLogic(
              p_copy.habilidadesPasivasEquipadas.forEach((h: HabilidadAprendida) => {
                 const passiveInState = p_copy.habilidadesAprendidas.find((learned: HabilidadAprendida) => learned.habilidadId === h.habilidadId);
                 if(passiveInState) h.nivelMaestria = passiveInState.nivelMaestria;
-            });
+             });
+             p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter(h => p_copy.habilidadesAprendidas.some(learned => learned.habilidadId === h.habilidadId));
+
 
             notify({ title: 'Amnesia de Talentos', description: `Has recuperado ${totalRefund} Puntos de Job.` });
             return p_copy;
