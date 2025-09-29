@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v253.0 - El Símbolo Manifiesto).
- * Se corrige la visualización del bono de probabilidad de aturdimiento en
- * el "Espejo del Alma" para que muestre el símbolo de porcentaje (%).
+ * @fileOverview El Crisol de Pruebas (v254.0 - El Veredicto Final).
+ * Se refactoriza la lógica de `passiveEffect` en `SkillCardComponent`
+ * para que lea el tipo de bono y muestre una etiqueta descriptiva y el
+ * símbolo de porcentaje (%) cuando corresponda.
  */
 'use client';
 
@@ -99,6 +100,38 @@ const SkillCardComponent = ({
         return calculateSkillDamage(personaje, skill, learned, totalAttributes);
     }, [personaje, skill, learned, totalAttributes]);
     
+    const passiveEffect = useMemo(() => {
+        if (skill.tipo !== 'Pasiva' || !skill.bono) return null;
+        
+        if (skill.id === 'skill-mage-fire-passive-1') {
+            return {
+                label: 'Daño por Quemadura',
+                value: personaje.statsDerivadas.dañoQuemaduraPorTurno
+            };
+        }
+
+        const masterIndex = (learned?.nivelMaestria || 1) - 1;
+        const effectValue = skill.bono.valorPorNivel[masterIndex];
+
+        if (effectValue === undefined) return null;
+
+        let label = "Efecto";
+        const bonoTipo = skill.bono.tipo;
+
+        if (bonoTipo.toLowerCase().includes('porcentual') || bonoTipo.toLowerCase().includes('prob')) {
+            label = bonoTipo.replace(/([A-Z])/g, ' $1').replace('Bono', 'Bono ').replace('Porcentual','').replace('Prob','Prob.').trim();
+            label = label.charAt(0).toUpperCase() + label.slice(1);
+        } else if (bonoTipo in attributeIcons) {
+            label = `Bono ${bonoTipo.charAt(0).toUpperCase() + bonoTipo.slice(1)}`;
+        }
+
+        const isPercentage = typeof effectValue === 'string' && effectValue.includes('%');
+        let displayValue = `${typeof effectValue === 'number' && effectValue > 0 ? '+' : ''}${effectValue}${isPercentage ? '' : (bonoTipo.includes('Porcentual') || bonoTipo.includes('prob')) ? '%' : ''}`;
+
+        return { label, value: displayValue };
+    }, [skill, learned, personaje.statsDerivadas]);
+
+    
     const learnCost = useMemo(() => {
         if (personaje.clase === 'Novato') return 0;
         
@@ -133,7 +166,8 @@ const SkillCardComponent = ({
         if (!debuffEffect) return null;
 
         const baseProb = parseFloat(String(debuffEffect.valorFijo).replace('%', ''));
-        const masteryBonusValue = (skill.maestria.efectosPorNivel.valorEfectoSecundario?.[maestriaLevel > 0 ? maestriaLevel - 1 : 0]) || '0%';
+        
+        const masteryBonusValue = (skill.maestria.efectosPorNivel.valorEfectoSecundario?.[learned ? learned.nivelMaestria - 1 : 0]) || '0%';
         const masteryBonus = parseFloat(String(masteryBonusValue).replace('%', ''));
         const totalProb = baseProb + masteryBonus;
         
@@ -145,7 +179,7 @@ const SkillCardComponent = ({
             bonus: masteryBonus > 0 ? `+${masteryBonus}%` : null,
             duration: debuffEffect.duracion,
         };
-    }, [skill, maestriaLevel]);
+    }, [skill, learned]);
     
     const renderPowerDisplay = () => {
         const powerDisplay = power !== null && (
@@ -156,8 +190,18 @@ const SkillCardComponent = ({
                 </span>
             </div>
         );
+
+        const passiveDisplay = passiveEffect && (
+            <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                <span className="font-bold text-primary">{passiveEffect.label}</span>
+                <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
+                    {passiveEffect.value}
+                </span>
+            </div>
+        );
         
         if (powerDisplay) return powerDisplay;
+        if (passiveDisplay) return passiveDisplay;
 
         return null;
     };
