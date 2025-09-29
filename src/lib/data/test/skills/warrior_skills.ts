@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v264.0 - Sendas Corregidas).
- * Se corrige la ruta de importación de Vigor Inagotable.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v265.0 - La Senda Restaurada).
+ * Se corrige la posición de Vigor Inagotable, devolviéndola al Nivel 6.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -100,7 +100,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     3: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-shield-bash')!],
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
-    8: [VIGOR_INAGOTABLE],
-    10: [FURIA_CONTROLADA_PRO], // Se desbloquea automáticamente la evolución
-    20: [FURIA_CONTROLADA_MAX], // Se desbloquea automáticamente la evolución
+    6: [VIGOR_INAGOTABLE],
+    10: [FURIA_CONTROLADA_PRO], 
+    20: [FURIA_CONTROLADA_MAX], 
 };
