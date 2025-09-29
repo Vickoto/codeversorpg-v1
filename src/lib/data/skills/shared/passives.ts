@@ -2,7 +2,7 @@
  * @fileOverview El Santuario de los Poderes Universales.
  * Este grimorio contiene los planos para todos los bonos pasivos compartidos.
  * Cada bono define su tipo y su curva de progresión.
- * v5.0: Se añade el bono de Defensa Física.
+ * v6.0: Se añaden los bonos de Constitución.
  */
 import type { Habilidad } from "@/lib/types";
 
@@ -73,6 +73,22 @@ export const BONO_AUMENTO_MANA_PORCENTUAL_PASIVA: Habilidad['bono'] = {
 export const BONO_ESCUDO_PASIVO: Habilidad['bono'] = {
     tipo: 'escudo',
     valorPorNivel: [50, 75, 105, 140, 180, 225]
+};
+
+// --- BONOS DE CONSTITUCIÓN ---
+export const BONO_CONSTITUCION_PASIVA: Habilidad['bono'] = {
+    tipo: 'constitucion',
+    valorPorNivel: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+};
+
+export const BONO_CONSTITUCION_PASIVA_PRO: Habilidad['bono'] = {
+    tipo: 'constitucion',
+    valorPorNivel: [12, 14, 16, 18, 21]
+};
+
+export const BONO_CONSTITUCION_PASIVA_MAX: Habilidad['bono'] = {
+    tipo: 'constitucion',
+    valorPorNivel: [25, 29, 33, 38, 45]
 };
 
 
