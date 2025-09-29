@@ -27,13 +27,13 @@ export const ASSASSIN_SOUL: Partial<Personaje> = {
         puntosJob: PUNTOS_JOB_CLASE_AVANZADA_LVL_50,
     },
     atributos: {
-        fuerza: 18,
-        agilidad: 22,
-        destreza: 16,
+        fuerza: 15,
+        agilidad: 25,
+        destreza: 18,
         inteligencia: 5,
         vitalidad: 10,
-        constitucion: 7,
-        suerte: 12,
+        constitucion: 8,
+        suerte: 9,
     },
     statsDerivadas: {
       hpActual: 1, hpMax: 1, ppActual: 0, ppMax: 0, energiaActual: 1, energiaMax: 1,

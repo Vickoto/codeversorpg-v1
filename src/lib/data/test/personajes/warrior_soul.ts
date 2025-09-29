@@ -26,13 +26,13 @@ export const WARRIOR_SOUL: Partial<Personaje> = {
         puntosJob: PUNTOS_JOB_CLASE_AVANZADA_LVL_50,
     },
     atributos: {
-        fuerza: 22,
+        fuerza: 25,
         agilidad: 10,
         destreza: 12,
         inteligencia: 5,
         vitalidad: 18,
         constitucion: 15,
-        suerte: 8,
+        suerte: 5,
     },
     statsDerivadas: {
       hpActual: 1, hpMax: 1, ppActual: 0, ppMax: 0, energiaActual: 1, energiaMax: 1,

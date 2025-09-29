@@ -28,12 +28,12 @@ export const MAGE_SOUL: Partial<Personaje> = {
     },
     atributos: {
         fuerza: 5,
-        agilidad: 10,
-        destreza: 12,
-        inteligencia: 22,
-        vitalidad: 9,
+        agilidad: 12,
+        destreza: 10,
+        inteligencia: 25,
+        vitalidad: 10,
         constitucion: 8,
-        suerte: 14,
+        suerte: 10,
     },
     statsDerivadas: {
       hpActual: 1, hpMax: 1, ppActual: 0, ppMax: 0, energiaActual: 1, energiaMax: 1,

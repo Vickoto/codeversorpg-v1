@@ -28,12 +28,12 @@ export const RANGER_SOUL: Partial<Personaje> = {
     },
     atributos: {
         fuerza: 12,
-        agilidad: 22,
-        destreza: 18,
+        agilidad: 25,
+        destreza: 20,
         inteligencia: 6,
-        vitalidad: 12,
+        vitalidad: 10,
         constitucion: 10,
-        suerte: 10,
+        suerte: 7,
     },
     statsDerivadas: {
       hpActual: 1, hpMax: 1, ppActual: 0, ppMax: 0, energiaActual: 1, energiaMax: 1,

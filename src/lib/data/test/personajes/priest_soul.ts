@@ -27,13 +27,13 @@ export const PRIEST_SOUL: Partial<Personaje> = {
         puntosJob: PUNTOS_JOB_CLASE_AVANZADA_LVL_50,
     },
     atributos: {
-        fuerza: 7,
+        fuerza: 8,
         agilidad: 8,
         destreza: 10,
-        inteligencia: 20,
+        inteligencia: 22,
         vitalidad: 18,
         constitucion: 12,
-        suerte: 15,
+        suerte: 12,
     },
     statsDerivadas: {
       hpActual: 1, hpMax: 1, ppActual: 0, ppMax: 0, energiaActual: 1, energiaMax: 1,

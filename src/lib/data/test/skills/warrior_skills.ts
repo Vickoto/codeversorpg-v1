@@ -10,7 +10,6 @@ import { ALL_WARRIOR_PLUS_PLUS_SPELLS } from './warrior/plus_plus';
 import { FURIA_CONTROLADA, IMPACTO_CONTUNDENTE } from './warrior/passives';
 import { FURIA_CONTROLADA_PRO } from './warrior/passives_pro/controlled_fury_pro';
 import { FURIA_CONTROLADA_MAX } from './warrior/passives_max/controlled_fury_max';
-import { VETERANO_DE_BATALLA } from '@/lib/data/merchant/skills/warrior/pasivas/veteran_of_battle';
 import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
 import { GRITO_DESAFIANTE, GRITO_DESAFIANTE_PRO, GRITO_DESAFIANTE_MAX } from './warrior/activas/challenging_shout';
 import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './warrior/passivas/iron_skin';
@@ -92,7 +91,6 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     BARRIDO_CICLONICO,
     BARRIDO_CICLONICO_PRO,
     BARRIDO_CICLONICO_MAX,
-    VETERANO_DE_BATALLA,
     VIGOR_INAGOTABLE,
     GRITO_DESAFIANTE,
     GRITO_DESAFIANTE_PRO,
