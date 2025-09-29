@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Refundado v253.0 - Linaje Completo).
- * Ahora ensambla el linaje completo de Corte Poderoso y las pasivas.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v253.0 - La Senda Correcta).
+ * Se corrige el árbol de habilidades para que Furia Controlada aparezca en el nivel 2.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -20,6 +20,7 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
-    1: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-power-cleave-1')!, FURIA_CONTROLADA],
+    1: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-power-cleave-1')!],
+    2: [FURIA_CONTROLADA],
     3: [GOLPE_DE_ESCUDO, IMPACTO_CONTUNDENTE],
 };
