@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Guerra (Simulación).
  * Este hook encapsula toda la lógica para una sesión de combate.
- * AHORA implementa la Ley del Potencial Infinito y la Inmortalidad del Aprendiz.
+ * v2.0: Se purga la lógica de ganancia de maestría por uso.
  */
 
 'use client';
@@ -26,7 +26,6 @@ export function useBattleLogic(
     const [battleLayouts, setBattleLayouts] = useState<Record<string, any>>({});
     const [isFamiliarActive, setIsFamiliarActive] = useState(false);
     const [familiarAttackCounter, setFamiliarAttackCounter] = useState(0);
-    const [usedSkills, setUsedSkills] = useState<string[]>([]);
     
     // La lógica de resultados y visibilidad del diálogo de recompensas
     // se ha movido al componente TrainingDashboard para un mejor aislamiento.
@@ -39,7 +38,6 @@ export function useBattleLogic(
         }
         setIsFamiliarActive(false);
         setFamiliarAttackCounter(0);
-        setUsedSkills([]); // Limpiar habilidades usadas al inicio
         setIsBattleArenaOpen(true);
     }, [personaje, enemy, notify]);
 
@@ -54,66 +52,7 @@ export function useBattleLogic(
         const oldState = JSON.parse(JSON.stringify(personaje));
         let newState = JSON.parse(JSON.stringify(personaje));
 
-        const masteryUpdates: BattleResult['masteryUpdates'] = [];
-
         if (resultType === 'win' && rewards) {
-            const skillsToUpdate = [...new Set([...usedSkills, ...(rewards.masteryXpGains?.map(g => g.skillId) || [])])];
-            
-            skillsToUpdate.forEach(skillId => {
-                const skillDef = ALL_SKILLS_MAP[skillId];
-                if (!skillDef || skillDef.tipo === 'Pasiva') return;
-
-                const xpFromUse = usedSkills.includes(skillId) ? 10 : 0;
-                const masteryGain = rewards.masteryXpGains?.find((g: { skillId: string; }) => g.skillId === skillId)?.xp || 0;
-                let totalXpGained = xpFromUse + masteryGain;
-
-                if (totalXpGained === 0) return;
-                
-                const processXpCascade = (currentSkillId: string, xp: number) => {
-                    const currentSkillDef = ALL_SKILLS_MAP[currentSkillId];
-                    if (!currentSkillDef) return;
-
-                    const learnedSkill = newState.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === currentSkillId);
-                    if (!learnedSkill) return;
-                    
-                    const oldLevel = learnedSkill.nivelMaestria;
-                    const oldXp = learnedSkill.xpMaestria;
-                    
-                    learnedSkill.xpMaestria += xp;
-                    let newLevel = oldLevel;
-
-                    while (learnedSkill.xpMaestria >= learnedSkill.xpProximoNivelMaestria) {
-                        newLevel += 1;
-                        learnedSkill.xpMaestria -= learnedSkill.xpProximoNivelMaestria;
-                        const xpNextLevelMapping: Record<number, number> = { 2: 150, 3: 250, 4: 400 };
-                        learnedSkill.xpProximoNivelMaestria = xpNextLevelMapping[newLevel] || learnedSkill.xpProximoNivelMaestria;
-                    }
-                    learnedSkill.nivelMaestria = newLevel;
-
-                    const evolutionResult = checkForEvolution(currentSkillDef, learnedSkill, newState);
-                    newState = evolutionResult.newState;
-                    
-                    masteryUpdates.push({
-                        skillName: currentSkillDef.nombre,
-                        oldLevel,
-                        newLevel: evolutionResult.evolved ? evolutionResult.newSkillLevel : learnedSkill.nivelMaestria,
-                        oldXp,
-                        newXp: evolutionResult.evolved ? 0 : learnedSkill.xpMaestria,
-                        xpToNextLevel: evolutionResult.evolved ? 100 : learnedSkill.xpProximoNivelMaestria,
-                        evolution: evolutionResult.evolution,
-                    });
-
-                    if (currentSkillDef.evoluciones) {
-                        const nextSkillId = currentSkillDef.evoluciones.siguienteHabilidadId;
-                        const nextSkillLearned = newState.habilidadesAprendidas.some((h: HabilidadAprendida) => h.habilidadId === nextSkillId);
-                        if (nextSkillLearned) {
-                            processXpCascade(nextSkillId, Math.floor(xp / 2));
-                        }
-                    }
-                };
-                processXpCascade(skillId, totalXpGained);
-            });
-            
             newState.xp += rewards.xpGained;
             newState.job.xpJob += rewards.xpJobGained;
             newState.codex += rewards.codexGained;
@@ -155,9 +94,10 @@ export function useBattleLogic(
         
         updatePersonajeState(() => newState);
         setIsBattleArenaOpen(false);
-        return { result: resultType, rewards: rewards || { xpGained: 0, xpJobGained: 0, codexGained: 0, loot: [] }, masteryUpdates, oldState, newState };
+        // Se devuelve un masteryUpdates vacío ya que la lógica se moverá
+        return { result: resultType, rewards: rewards || { xpGained: 0, xpJobGained: 0, codexGained: 0, loot: [] }, masteryUpdates: [], oldState, newState };
 
-    }, [personaje, updatePersonajeState, notify, usedSkills, enemy, checkForEvolution]);
+    }, [personaje, updatePersonajeState, notify]);
 
 
     const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
@@ -204,10 +144,6 @@ export function useBattleLogic(
             if (!canAfford) return { damageEvents: [], battleLog: [], isBattleOver: false };
         }
         
-        if (skillDef.tipo !== 'Pasiva') {
-            setUsedSkills(prev => [...new Set([...prev, skillId])]);
-        }
-
         const resourceGain = getResourceGain(personaje, skillDef);
         if (resourceGain) {
             updatePersonajeState(p => {
