@@ -1,6 +1,7 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Restaurado v278.0).
- * Se realizan ajustes finales para asegurar la consistencia.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v300.0 - Senda de la Refinación).
+ * Se limpian las definiciones locales y ahora se importa desde los papiros de linaje.
+ * Las habilidades .Pro se asignan a los niveles 11-19.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -39,7 +40,7 @@ const VIGOR_INAGOTABLE: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 7, // Cambiado de 8 a 7 para parearlo con Grito Desafiante
+    nivelRequerido: 7,
     bono: {
         tipo: 'aumentoEnergiaPorcentual',
         valorPorNivel: ['5%', '8%', '11%', '15%', '20%']
@@ -60,7 +61,7 @@ const BARRIDO_CICLONICO: Habilidad = {
     nivelRequerido: 5,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.7 }],
     maestria: {
-        costeMejora: [2, 3, 3, 4],
+        costeMejora: [2, 3, 3, 4, 5],
         efectosPorNivel: { 
             valor: [30, 40, 50, 60, 75],
             costeEnergia: [18, 20, 22, 24, 27],
@@ -131,8 +132,22 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO, PIEL_DE_HIERRO],
     7: [SEGUNDO_ALIENTO, GRITO_DESAFIANTE],
-    8: [VIGOR_INAGOTABLE], // Nivel movido
+    8: [VIGOR_INAGOTABLE],
     9: [VOLUNTAD_COLOSO],
     10: [BARRIDO_CICLONICO_ULTIMATE, INQUEBRANTABLE], 
+    // --- Senda de la Refinación (.Pro) ---
+    11: [ALL_WARRIOR_PLUS_SPELLS.find(s => s.id === 'skill-warrior-power-cleave-2')!], // Corte Poderoso.Pro
+    12: [FURIA_CONTROLADA_PRO],
+    13: [ALL_WARRIOR_PLUS_SPELLS.find(s => s.id === 'skill-warrior-shield-bash-2')!], // Golpe de Escudo.Pro
+    15: [GRITO_DESAFIANTE_PRO], // Grito Desafiante.Pro
+    16: [PIEL_DE_HIERRO_PRO], // Piel de Hierro.Pro
+    18: [VOLUNTAD_COLOSO_PRO], // Voluntad del Coloso.Pro
     20: [], 
+    21: [ALL_WARRIOR_PLUS_PLUS_SPELLS.find(s => s.id === 'skill-warrior-power-cleave-3')!], // Corte Poderoso.Max
+    22: [FURIA_CONTROLADA_MAX],
+    23: [ALL_WARRIOR_PLUS_PLUS_SPELLS.find(s => s.id === 'skill-warrior-shield-bash-3')!], // Golpe de Escudo.Max
+    25: [GRITO_DESAFIANTE_MAX], // Grito Desafiante.Max
+    26: [PIEL_DE_HIERRO_MAX], // Piel de Hierro.Max
+    28: [VOLUNTAD_COLOSO_MAX], // Voluntad del Coloso.Max
+    30: [],
 };

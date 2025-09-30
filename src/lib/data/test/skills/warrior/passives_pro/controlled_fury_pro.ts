@@ -13,7 +13,7 @@ export const FURIA_CONTROLADA_PRO: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 10,
+    nivelRequerido: 12,
     bono: BONO_FUERZA_PASIVA_PRO,
     evolucionDe: 'skill-warrior-passive-fury-1',
     evoluciones: {

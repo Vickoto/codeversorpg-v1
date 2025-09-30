@@ -14,7 +14,7 @@ export const CORTE_PODEROSO_MAX: Habilidad = {
     clase: 'Guerrero',
     nivelRequerido: 1, // Se desbloquea por evolución
     escalaCon: [{ atributo: 'fuerza', modificador: 2.2 }],
-    efectosSecundarios: [{ efectoId: 'reduccionDefensa', probabilidad: 0.5, duracion: 3, valorFijo: '-25%' }],
+    efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'reduccionDefensa', probabilidad: 0.5, duracion: 3, valorFijo: '-25%' }],
     evolucionDe: 'skill-warrior-power-cleave-2',
     maestria: {
         costeMejora: [4, 5, 6, 7, 8],
