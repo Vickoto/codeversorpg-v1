@@ -2,6 +2,7 @@
  * @fileoverview Pergamino de Voluntad del Coloso.
  * Contiene la definición de la nueva habilidad pasiva del Guerrero que aumenta
  * su HP máximo, y su linaje evolutivo.
+ * v2.0: Se ajusta la curva de maestría a 10 niveles.
  */
 
 import type { Habilidad } from "@/lib/types";
@@ -17,11 +18,11 @@ export const VOLUNTAD_COLOSO: Habilidad = {
     nivelRequerido: 9,
     bono: BONO_HP_MAX_PORCENTUAL_PASIVA,
     evoluciones: {
-        nivelMaestriaRequerido: 5,
+        nivelMaestriaRequerido: 10,
         siguienteHabilidadId: 'skill-warrior-passive-colossus-will-2',
     },
     maestria: {
-        costeMejora: [1, 2, 2, 3, 3],
+        costeMejora: [1, 2, 2, 3, 3, 4, 4, 5, 5],
         efectosPorNivel: { valor: BONO_HP_MAX_PORCENTUAL_PASIVA.valorPorNivel },
     },
 };
@@ -41,7 +42,7 @@ export const VOLUNTAD_COLOSO_PRO: Habilidad = {
         siguienteHabilidadId: 'skill-warrior-passive-colossus-will-3',
     },
     maestria: {
-        costeMejora: [3, 4, 4, 5, 5],
+        costeMejora: [3, 4, 4, 5],
         efectosPorNivel: { valor: BONO_HP_MAX_PORCENTUAL_PASIVA_PRO.valorPorNivel },
     },
 };
@@ -57,7 +58,7 @@ export const VOLUNTAD_COLOSO_MAX: Habilidad = {
     bono: BONO_HP_MAX_PORCENTUAL_PASIVA_MAX,
     evolucionDe: 'skill-warrior-passive-colossus-will-2',
     maestria: {
-        costeMejora: [5, 6, 7, 8, 10],
+        costeMejora: [5, 6, 7, 8],
         efectosPorNivel: { valor: BONO_HP_MAX_PORCENTUAL_PASIVA_MAX.valorPorNivel },
     },
 };

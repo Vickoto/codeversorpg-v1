@@ -12,6 +12,7 @@ import { FURIA_CONTROLADA_PRO } from './passives_pro/controlled_fury_pro';
 import { FURIA_CONTROLADA_MAX } from './passives_max/controlled_fury_max';
 import { GRITO_DESAFIANTE, GRITO_DESAFIANTE_PRO, GRITO_DESAFIANTE_MAX } from './activas/challenging_shout';
 import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './passives/iron_skin';
+import { VOLUNTAD_COLOSO, VOLUNTAD_COLOSO_PRO, VOLUNTAD_COLOSO_MAX } from './passives/colossus_will';
 
 const SEGUNDO_ALIENTO: Habilidad = {
     id: 'skill-warrior-second-wind',
@@ -78,7 +79,7 @@ const BARRIDO_CICLONICO_ULTIMATE: Habilidad = {
     reutilizacionEnTurnos: 5,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.2 }],
     maestria: {
-        costeMejora: [3, 4, 5, 6],
+        costeMejora: [3, 4, 5, 6, 7],
         efectosPorNivel: { valor: [80, 100, 125, 150, 180] },
     },
 };
@@ -114,6 +115,9 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     PIEL_DE_HIERRO,
     PIEL_DE_HIERRO_PRO,
     PIEL_DE_HIERRO_MAX,
+    VOLUNTAD_COLOSO,
+    VOLUNTAD_COLOSO_PRO,
+    VOLUNTAD_COLOSO_MAX,
     SEGUNDO_ALIENTO,
     VIGOR_INAGOTABLE,
     BARRIDO_CICLONICO_ULTIMATE,
@@ -127,6 +131,8 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO, PIEL_DE_HIERRO],
     7: [SEGUNDO_ALIENTO, GRITO_DESAFIANTE],
+    8: [VIGOR_INAGOTABLE], // Nivel movido
+    9: [VOLUNTAD_COLOSO],
     10: [BARRIDO_CICLONICO_ULTIMATE, INQUEBRANTABLE], 
     20: [], 
 };
