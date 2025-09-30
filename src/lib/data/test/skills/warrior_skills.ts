@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v321.0 - La Senda del Verdugo).
- * Se reemplaza la Ultimate de Nivel 10 por 'Sentencia del Acero'.
+ * @fileOverview Grimorio de Prueba del Guerrero (v322.0 - El Cénit del Poder).
+ * Se añaden las habilidades Ultimate de Nivel 20: Carga del Tirano y Baluarte Arcano.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -20,6 +20,8 @@ import { VOLUNTAD_COLOSO_PRO } from './warrior/passives/colossus_will_pro';
 import { SEGUNDO_ALIENTO_PRO } from './warrior/plus/second_wind_pro';
 import { BARRIDO_CICLONICO_PRO } from './warrior/plus/cyclone_sweep_pro';
 import { SENTENCIA_DEL_ACERO } from './warrior/ultimates/steels_sentence';
+import { CARGA_DEL_TIRANO } from './warrior/ultimates/tyrant_charge';
+import { BALUARTE_ARCANO } from './warrior/ultimates/bulwark';
 
 const INQUEBRANTABLE: Habilidad = {
     id: 'skill-warrior-unbreakable',
@@ -60,6 +62,9 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     VOLUNTAD_COLOSO_PRO,
     SEGUNDO_ALIENTO_PRO,
     BARRIDO_CICLONICO_PRO,
+    // Ultimates Lvl 20
+    CARGA_DEL_TIRANO,
+    BALUARTE_ARCANO,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -83,6 +88,6 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     17: [SEGUNDO_ALIENTO_PRO],
     18: [VETERANO_DE_BATALLA_PRO],
     19: [VOLUNTAD_COLOSO_PRO],
-    20: [],
+    20: [CARGA_DEL_TIRANO, BALUARTE_ARCANO],
     30: [],
 };
