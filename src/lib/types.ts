@@ -251,6 +251,7 @@ export type Personaje = {
     aumentoHpPorcentual: number;
     aumentoManaPorcentual: number;
     aumentoEnergiaPorcentual: number;
+    aumentoDefensaFisicaPorcentual: number; // NUEVA PROPIEDAD
     probAturdimientoBono: number; 
     reduccionDañoFisicoPorcentual: number;
     // --- Poder de Efectos Sobre el Tiempo (DoTs y HoTs) ---

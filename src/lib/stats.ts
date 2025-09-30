@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v269.0: La Defensa Mágica para clases físicas ahora escala con Energía Máxima, por orden del Arquitecto.
+ * v270.0: La Defensa Física ahora puede ser aumentada por un bono porcentual de pasivas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -44,6 +44,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         aumentoHpPorcentual: 0,
         aumentoManaPorcentual: 0,
         aumentoEnergiaPorcentual: 0,
+        aumentoDefensaFisicaPorcentual: 0,
         reduccionDañoFisicoPorcentual: 0,
         dañoQuemaduraPorTurno: 0,
         dañoVenenoPorTurno: 0,
@@ -205,7 +206,9 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.ataqueMagicoMin = 5 + baseDamageFromInt + bonuses.dañoMin;
     newStatsDerivadas.ataqueMagicoMax = 8 + baseDamageFromInt + bonuses.dañoMax;
     
-    newStatsDerivadas.defensaFisica = Math.floor(totalAttributes.constitucion * 0.5) + bonuses.defensaFisica + levelBonusDefensaFisica;
+    let baseDefensaFisica = Math.floor(totalAttributes.constitucion * 0.5) + bonuses.defensaFisica + levelBonusDefensaFisica;
+    newStatsDerivadas.defensaFisica = Math.floor(baseDefensaFisica * (1 + (newStatsDerivadas.aumentoDefensaFisicaPorcentual || 0) / 100));
+
 
     newStatsDerivadas.precision = 90 + Math.floor(totalAttributes.destreza * 0.5) + levelBonusPrecision;
     newStatsDerivadas.evasion = 5 + Math.floor(totalAttributes.agilidad * 0.25) + levelBonusEvasion;

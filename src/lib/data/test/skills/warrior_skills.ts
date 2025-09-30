@@ -1,6 +1,7 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v323.0 - La Ley del Porcentaje).
- * Se actualiza la habilidad 'Inquebrantable' para usar el nuevo bono de reducción de daño físico.
+ * @fileOverview Grimorio de Prueba del Guerrero (v324.0 - La Muralla Visible).
+ * Se refactoriza la habilidad 'Inquebrantable' para que otorgue un bono porcentual
+ * directo a la Defensa Física, haciendo su poder visible en el Espejo del Alma.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -26,19 +27,19 @@ import { BALUARTE_ARCANO } from './warrior/ultimates/bulwark';
 const INQUEBRANTABLE: Habilidad = {
     id: 'skill-warrior-unbreakable',
     nombre: 'Inquebrantable',
-    descripcion: 'Reduce pasivamente todo el daño físico recibido.',
+    descripcion: 'Tu determinación te convierte en una fortaleza. Aumenta permanentemente tu Defensa Física en un gran porcentaje.',
     tipo: 'Pasiva',
     esUltimate: true,
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 10,
     bono: {
-        tipo: 'reduccionDañoFisicoPorcentual',
-        valorPorNivel: [3, 4, 5, 6, 7, 8, 9, 10, 12, 15],
+        tipo: 'aumentoDefensaFisicaPorcentual',
+        valorPorNivel: [10, 15, 20, 25, 30, 35, 40, 45, 50, 60],
     },
     maestria: {
         costeMejora: [2, 3, 4, 4, 5, 5, 6, 7, 8],
-        efectosPorNivel: { valor: ['3%', '4%', '5%', '6%', '7%', '8%', '9%', '10%', '12%', '15%'] },
+        efectosPorNivel: { valor: ['10%', '15%', '20%', '25%', '30%', '35%', '40%', '45%', '50%', '60%'] },
     },
 };
 
@@ -72,8 +73,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     2: [FURIA_CONTROLADA],
     3: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-shield-bash-1')!],
     4: [IMPACTO_CONTUNDENTE],
-    5: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-cyclone-sweep-1')!],
-    6: [PIEL_DE_HIERRO],
+    5: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-cyclone-sweep-1')!, PIEL_DE_HIERRO],
     7: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-second-wind')!],
     8: [VIGOR_INAGOTABLE],
     9: [VOLUNTAD_COLOSO],
