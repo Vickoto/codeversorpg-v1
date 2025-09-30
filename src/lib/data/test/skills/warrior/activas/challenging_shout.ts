@@ -1,6 +1,7 @@
 /**
  * @fileoverview Pergamino de Grito Desafiante.
  * Contiene la definición de la nueva habilidad de provocación (Taunt) del Guerrero y su linaje evolutivo.
+ * v2.0: Se ajusta el tipo de habilidad a 'Debuff' para mayor coherencia.
  */
 
 import type { Habilidad } from "@/lib/types";
@@ -9,8 +10,8 @@ import type { Habilidad } from "@/lib/types";
 export const GRITO_DESAFIANTE: Habilidad = {
     id: 'skill-warrior-challenging-shout',
     nombre: 'Grito Desafiante()',
-    descripcion: 'Lanzas un grito de guerra que obliga a un enemigo a atacarte. Al hacerlo, tu piel se endurece, aumentando tu Defensa Física y Mágica por 2 turnos.',
-    tipo: 'Buff',
+    descripcion: 'Lanzas un grito de guerra que provoca a un enemigo, forzándolo a atacarte. El torrente de adrenalina aumenta tu Defensa Física y Mágica por 2 turnos.',
+    tipo: 'Debuff', // La acción principal es sobre el enemigo
     objetivo: 'Enemigo',
     clase: 'Guerrero',
     nivelRequerido: 7,
@@ -38,7 +39,7 @@ export const GRITO_DESAFIANTE_PRO: Habilidad = {
     id: 'skill-warrior-challenging-shout-pro',
     nombre: 'Grito Desafiante.Pro',
     descripcion: 'Tu grito resuena con más poder, obligando a un enemigo a centrarse en ti mientras tus defensas aumentan considerablemente. Puede evolucionar a .Max.',
-    tipo: 'Buff',
+    tipo: 'Debuff',
     objetivo: 'Enemigo',
     clase: 'Guerrero',
     nivelRequerido: 7, 
@@ -67,7 +68,7 @@ export const GRITO_DESAFIANTE_MAX: Habilidad = {
     id: 'skill-warrior-challenging-shout-max',
     nombre: 'Grito Desafiante.Max',
     descripcion: 'Tu voz es la de un coloso. Desafías a todos los enemigos en el campo de batalla, forzándolos a enfrentarse a tu poder mientras te conviertes en una fortaleza inexpugnable.',
-    tipo: 'Buff',
+    tipo: 'Debuff',
     objetivo: 'Todos los Enemigos', // ¡Ahora es AoE!
     clase: 'Guerrero',
     nivelRequerido: 7,
