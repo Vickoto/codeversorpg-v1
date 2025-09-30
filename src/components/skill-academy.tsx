@@ -1,7 +1,6 @@
 /**
- * @fileOverview La Academia de Habilidades (v209.0 - La Senda Lógica).
- * Se reordenan los acordeones para que las Definitivas aparezcan
- * después de su bloque de nivel correspondiente (1-9 -> Def. 10 -> 11-19 -> Def. 20).
+ * @fileOverview La Academia de Habilidades (v210.0 - La Senda Extendida).
+ * Se añaden los acordeones para los niveles 21-29 y las definitivas del nivel 30.
  */
 'use client';
 
@@ -43,7 +42,7 @@ const SkillCardComponent = ({
 }) => {
     const learned = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
     const maestriaLevel = learned ? learned.nivelMaestria : 1;
-    const maxMasteryLevel = skill.maestria.costeMejora.length + 1;
+    const maxMasteryLevel = (skill.tipo === 'Pasiva') ? 10 : 5;
     const isUltimate = skill.tipo === 'Ultimate';
     const isPassive = skill.tipo === 'Pasiva';
 
@@ -390,8 +389,11 @@ export function SkillAcademy({
     const ultimate10 = { start: 10, end: 10, name: `Definitivas Nivel 10`, choices: getSkillChoicesForLevelBlock(classChoices, 10, 10) };
     const block11to19 = { start: 11, end: 19, name: `Nivel de Job 11-19`, choices: getSkillChoicesForLevelBlock(classChoices, 11, 19) };
     const ultimate20 = { start: 20, end: 20, name: `Definitivas Nivel 20`, choices: getSkillChoicesForLevelBlock(classChoices, 20, 20) };
+    const block21to29 = { start: 21, end: 29, name: `Nivel de Job 21-29`, choices: getSkillChoicesForLevelBlock(classChoices, 21, 29) };
+    const ultimate30 = { start: 30, end: 30, name: `Definitivas Nivel 30`, choices: getSkillChoicesForLevelBlock(classChoices, 30, 30) };
 
-    const orderedBlocks = [block1to9, ultimate10, block11to19, ultimate20];
+
+    const orderedBlocks = [block1to9, ultimate10, block11to19, ultimate20, block21to29, ultimate30];
 
     const skillCardProps = {
         personaje,
