@@ -1,7 +1,8 @@
 /**
- * @fileOverview La Academia de Habilidades (v210.0 - La Senda Extendida).
- * Se añaden los acordeones para los niveles 21-29 y las definitivas del nivel 30.
- * Se corrige la lógica de los bloques de nivel para mostrar correctamente las habilidades .Pro.
+ * @fileOverview La Academia de Habilidades (v211.0 - La Ley del Linaje Manifiesto).
+ * Se corrige un error lógico fundamental que impedía renderizar las habilidades
+ * evolucionadas (.Pro, .Max). Ahora, una habilidad evolucionada se muestra como
+ * "Bloqueada" si su pre-evolución no ha sido aprendida, en lugar de ocultarse.
  */
 'use client';
 
@@ -310,53 +311,13 @@ const SkillCardComponent = ({
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
                 ) : (
                     <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
-                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${cost} PJ)` : ''}`}
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
                     </Button>
                 )}
             </CardFooter>
         </Card>
     );
 };
-
-const SkillLineage = (props: React.ComponentProps<typeof SkillCardComponent> & { baseSkill: Habilidad }) => {
-    const { baseSkill, ...rest } = props;
-    const [isOpen, setIsOpen] = useState(false);
-
-    const lineage: Habilidad[] = useMemo(() => {
-        const result: Habilidad[] = [];
-        let currentSkill: Habilidad | undefined = baseSkill;
-        while (currentSkill) {
-            result.push(currentSkill);
-            const nextId = currentSkill.evoluciones?.siguienteHabilidadId;
-            currentSkill = nextId ? ALL_SKILLS_MAP[nextId] : undefined;
-        }
-        return result;
-    }, [baseSkill]);
-
-    const baseLearned = props.personaje.habilidadesAprendidas.some(h => h.habilidadId === baseSkill.id);
-
-    if (!baseLearned && baseSkill.evolucionDe) return null;
-
-    return (
-        <Card className="bg-black/20 p-4 border-white/10">
-            <button className="w-full flex justify-between items-center text-left" onClick={() => setIsOpen(!isOpen)}>
-                <h4 className="text-lg font-semibold">{baseSkill.nombre} Linaje</h4>
-                {isOpen ? <ChevronDown /> : <ChevronRight />}
-            </button>
-            {isOpen && (
-                <div className="mt-4 space-y-4">
-                    {lineage.map(skill => (
-                         <SkillCardComponent
-                            key={skill.id}
-                            skill={skill}
-                            {...rest}
-                         />
-                    ))}
-                </div>
-            )}
-        </Card>
-    )
-}
 
 const getSkillChoicesForLevelBlock = (classChoices: Record<string, Habilidad[]>, startLevel: number, endLevel: number) => {
     const relevantLevels = Object.keys(classChoices)
@@ -425,14 +386,10 @@ export function SkillAcademy({
                             <AccordionTrigger className="text-lg font-semibold hover:no-underline bg-background/20 px-4 rounded-md">
                                 <div className="flex items-center gap-2">Elección de Nivel {level}</div>
                             </AccordionTrigger>
-                            <AccordionContent className="pt-4 space-y-4">
-                                {skills.map(skill => {
-                                    if (skill.evolucionDe) return null;
-                                    if (skill.evoluciones) {
-                                        return <SkillLineage key={skill.id} baseSkill={skill} choiceLevel={level} {...skillCardProps} />;
-                                    }
-                                    return <SkillCardComponent key={skill.id} skill={skill} choiceLevel={level} {...skillCardProps} />;
-                                })}
+                            <AccordionContent className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {skills.map(skill => (
+                                    <SkillCardComponent key={skill.id} skill={skill} choiceLevel={level} {...skillCardProps} />
+                                ))}
                             </AccordionContent>
                         </AccordionItem>
                     )

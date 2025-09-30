@@ -112,6 +112,12 @@ export function useSkillLogic(
             let p_copy = JSON.parse(JSON.stringify(p));
             const skillDef = ALL_SKILLS_MAP[skill.id];
             if (!skillDef) return p_copy;
+            
+            // Si es una habilidad evolucionada, asegúrate de que la base está aprendida
+            if (skillDef.evolucionDe && !p_copy.habilidadesAprendidas.some((h: HabilidadAprendida) => h.habilidadId === skillDef.evolucionDe)) {
+                 notify({ variant: 'destructive', title: 'Requisito no cumplido', description: 'Debes aprender la versión base de esta habilidad primero.' });
+                return p_copy;
+            }
 
             if (p.clase === 'Novato') {
                  const newLearnedSkill: HabilidadAprendida = {
