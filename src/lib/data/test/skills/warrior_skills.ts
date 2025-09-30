@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v316.0 - La Senda Equilibrada).
- * Se introduce Voluntad del Coloso, se reubica Veterano de Batalla y se
- * reajusta el árbol de talentos para una progresión más lógica.
+ * @fileOverview Grimorio de Prueba del Guerrero (v317.0 - La Senda Calibrada).
+ * Se mueve Veterano de Batalla.Pro al nivel 14 por orden del Arquitecto.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -90,11 +89,11 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     11: [CORTE_PODEROSO_PRO],
     12: [FURIA_CONTROLADA_PRO],
     13: [GOLPE_DE_ESCUDO_PRO],
-    14: [],
+    14: [VETERANO_DE_BATALLA_PRO],
     15: [], // Barrido Ciclónico.Pro irá aquí
     16: [PIEL_DE_HIERRO_PRO],
     17: [], // Segundo Aliento.Pro irá aquí
-    18: [VETERANO_DE_BATALLA_PRO], // Vigor Inagotable.Pro podría ir aquí
+    18: [], // Vigor Inagotable.Pro podría ir aquí
     19: [VOLUNTAD_COLOSO_PRO],
     20: [],
     30: [],

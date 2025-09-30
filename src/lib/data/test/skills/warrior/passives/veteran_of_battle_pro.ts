@@ -1,6 +1,7 @@
 /**
  * @fileoverview Pergamino Forjado: Veterano de Batalla.Pro.
  * Evolución de la pasiva de Constitución.
+ * v2.0: Nivel requerido ajustado a 14 por orden del Arquitecto.
  */
 
 import type { Habilidad } from "@/lib/types";
@@ -13,7 +14,7 @@ export const VETERANO_DE_BATALLA_PRO: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 18, 
+    nivelRequerido: 14, 
     bono: BONO_CONSTITUCION_PASIVA_PRO,
     evolucionDe: 'skill-warrior-battle-veteran',
     evoluciones: {
