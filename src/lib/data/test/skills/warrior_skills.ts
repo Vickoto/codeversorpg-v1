@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Restaurado v278.0).
- * Se realizan ajustes finales para asegurar la consistencia.
+ * @fileOverview Grimorio de Prueba del Guerrero (Refundado v300.0 - Senda de la Refinación).
+ * Se mueven las habilidades .Pro al rango de nivel 11-19.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -24,7 +24,7 @@ const SEGUNDO_ALIENTO: Habilidad = {
     nivelRequerido: 7,
     escalaCon: [{ atributo: 'vitalidad', modificador: 2.5 }],
     maestria: {
-        costeMejora: [2, 2, 3, 4, 4],
+        costeMejora: [2, 2, 3, 4],
         efectosPorNivel: {
             valor: [50, 65, 80, 100, 120],
             costeEnergia: [18, 20, 23, 26, 30]
@@ -39,7 +39,7 @@ const VIGOR_INAGOTABLE: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 7, // Cambiado de 8 a 7 para parearlo con Grito Desafiante
+    nivelRequerido: 7,
     bono: {
         tipo: 'aumentoEnergiaPorcentual',
         valorPorNivel: ['5%', '8%', '11%', '15%', '20%']
@@ -94,8 +94,8 @@ const INQUEBRANTABLE: Habilidad = {
     clase: 'Guerrero',
     nivelRequerido: 10,
     maestria: {
-        costeMejora: [2, 3, 4, 4, 5],
-        efectosPorNivel: { valor: ['3%', '4%', '5%', '6%', '8%'] },
+        costeMejora: [2, 3, 4, 4, 5, 5, 6, 7, 8, 10], // 9 mejoras para nivel 10
+        efectosPorNivel: { valor: ['3%', '4%', '5%', '6%', '7%', '8%', '9%', '10%', '12%', '15%'] },
     },
 };
 
@@ -131,8 +131,15 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO, PIEL_DE_HIERRO],
     7: [SEGUNDO_ALIENTO, GRITO_DESAFIANTE],
-    8: [VIGOR_INAGOTABLE], // Nivel movido
+    8: [VIGOR_INAGOTABLE],
     9: [VOLUNTAD_COLOSO],
     10: [BARRIDO_CICLONICO_ULTIMATE, INQUEBRANTABLE], 
+    11: [ALL_WARRIOR_PLUS_SPELLS.find(s => s.id === 'skill-warrior-power-cleave-2')!], // Corte Poderoso.Pro
+    12: [FURIA_CONTROLADA_PRO],
+    13: [ALL_WARRIOR_PLUS_SPELLS.find(s => s.id === 'skill-warrior-shield-bash-2')!], // Golpe de Escudo.Pro
+    15: [GRITO_DESAFIANTE_PRO], // Grito Desafiante.Pro
+    16: [PIEL_DE_HIERRO_PRO], // Piel de Hierro.Pro
+    18: [VOLUNTAD_COLOSO_PRO], // Voluntad del Coloso.Pro
     20: [], 
+    30: [],
 };
