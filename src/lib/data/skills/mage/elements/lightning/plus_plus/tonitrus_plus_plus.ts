@@ -17,7 +17,7 @@ export const TONITRUS_MAX: Habilidad = {
     efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.45, duracion: 1 }],
     evolucionDe: 'skill-mage-lightning-2',
     maestria: {
-        costeMejora: [],
+        costeMejora: [3, 4, 5, 6, 7],
         efectosPorNivel: { 
             valor: [180, 200, 225, 250, 280],
             costeMana: [48, 55, 63, 72, 82],

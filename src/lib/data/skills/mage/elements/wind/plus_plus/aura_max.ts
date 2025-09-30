@@ -17,7 +17,7 @@ export const AURA_MAX: Habilidad = {
     efectosSecundarios: [{ tipo: 'DoT', efectoId: 'cuchillaViento', probabilidad: 0.8, duracion: 4 }],
     evolucionDe: 'skill-mage-wind-2',
     maestria: {
-        costeMejora: [],
+        costeMejora: [4, 5, 5, 6, 7],
         efectosPorNivel: { 
             valor: [160, 185, 215, 250, 290],
             costeMana: [60, 70, 82, 95, 110],

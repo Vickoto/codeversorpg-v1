@@ -16,12 +16,8 @@ export const AURA_PRO: Habilidad = {
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.3 }],
     efectosSecundarios: [{ tipo: 'DoT', efectoId: 'cuchillaViento', probabilidad: 1.0, duracion: 3 }],
     evolucionDe: 'skill-mage-wind-1',
-    evoluciones: {
-        nivelMaestriaRequerido: 5,
-        siguienteHabilidadId: 'skill-mage-wind-3',
-    },
     maestria: {
-        costeMejora: [],
+        costeMejora: [2, 3, 3, 4, 5],
         efectosPorNivel: { 
             valor: [80, 95, 110, 130, 155],
             costeMana: [35, 41, 48, 56, 65],

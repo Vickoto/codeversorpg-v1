@@ -18,7 +18,7 @@ export const GLACIES_MAX: Habilidad = {
     efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'congelacionProfunda', probabilidad: 1.0, duracion: 3, valorFijo: '-45%' }],
     evolucionDe: 'skill-mage-ice-2',
     maestria: {
-        costeMejora: [],
+        costeMejora: [3, 4, 5, 6, 7],
         efectosPorNivel: { 
             valor: [140, 160, 185, 210, 240],
             costeMana: [45, 52, 60, 68, 78],

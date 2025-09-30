@@ -17,12 +17,8 @@ export const GLACIES_PRO: Habilidad = {
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.1 }],
     efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'congelacionProfunda', probabilidad: 1.0, duracion: 2, valorFijo: '-30%' }],
     evolucionDe: 'skill-mage-ice-1',
-    evoluciones: {
-        nivelMaestriaRequerido: 5,
-        siguienteHabilidadId: 'skill-mage-ice-3',
-    },
     maestria: {
-        costeMejora: [],
+        costeMejora: [2, 2, 3, 3, 4],
         efectosPorNivel: { 
             valor: [75, 88, 102, 118, 135],
             costeMana: [25, 29, 34, 40, 46],

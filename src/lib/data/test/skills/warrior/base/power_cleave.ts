@@ -14,12 +14,8 @@ export const CORTE_PODEROSO: Habilidad = {
     clase: 'Guerrero',
     nivelRequerido: 1,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.5 }],
-    evoluciones: {
-        nivelMaestriaRequerido: 5,
-        siguienteHabilidadId: 'skill-warrior-power-cleave-2',
-    },
     maestria: {
-        costeMejora: [], // No se mejora con PJ
+        costeMejora: [1, 1, 2, 2, 3],
         efectosPorNivel: { 
             valor: [40, 50, 65, 80, 100],
             costeEnergia: [20, 22, 24, 27, 30],

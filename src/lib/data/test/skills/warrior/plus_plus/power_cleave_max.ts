@@ -17,7 +17,7 @@ export const CORTE_PODEROSO_MAX: Habilidad = {
     efectosSecundarios: [{ efectoId: 'reduccionDefensa', probabilidad: 0.5, duracion: 3, valorFijo: '-25%' }],
     evolucionDe: 'skill-warrior-power-cleave-2',
     maestria: {
-        costeMejora: [],
+        costeMejora: [4, 5, 6, 7, 8],
         efectosPorNivel: { 
             valor: [250, 280, 310, 345, 380],
             costeEnergia: [45, 49, 54, 60, 66],
