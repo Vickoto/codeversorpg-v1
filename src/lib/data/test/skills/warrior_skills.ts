@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v314.0 - El Poder Manifiesto).
- * Se añade la propiedad `bono` a la habilidad `Inquebrantable`.
+ * @fileOverview Grimorio de Prueba del Guerrero (v315.0 - La Senda .Pro).
+ * Se añaden las evoluciones .Pro de las habilidades en sus respectivos niveles.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -9,6 +9,17 @@ import { FURIA_CONTROLADA, IMPACTO_CONTUNDENTE } from './warrior/passivas';
 import { PIEL_DE_HIERRO } from './warrior/pasivas/iron_skin';
 import { VOLUNTAD_COLOSO } from './warrior/pasivas/colossus_will';
 import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
+
+import { CORTE_PODEROSO_PRO } from './warrior/plus/power_cleave_pro';
+import { FURIA_CONTROLADA_PRO } from './warrior/passives/fury_pro';
+import { GOLPE_DE_ESCUDO_PRO } from './warrior/plus/shield_bash_pro';
+// Faltan las importaciones de las demás .Pro, se añadirán a medida que se creen los archivos
+// import { BARRIDO_CICLONICO_PRO } from './warrior/plus/cyclone_sweep_pro';
+// import { PIEL_DE_HIERRO_PRO } from './warrior/passives/iron_skin_pro'; 
+// import { SEGUNDO_ALIENTO_PRO } from './warrior/plus/second_wind_pro';
+// import { VIGOR_INAGOTABLE_PRO } from './warrior/passives/tireless_vigor_pro';
+// import { VOLUNTAD_COLOSO_PRO } from './warrior/passives/colossus_will_pro';
+
 
 const BARRIDO_CICLONICO_ULTIMATE: Habilidad = {
     id: 'skill-warrior-cyclone-sweep-ultimate',
@@ -55,6 +66,10 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     VOLUNTAD_COLOSO,
     BARRIDO_CICLONICO_ULTIMATE,
     INQUEBRANTABLE,
+    // Skills .Pro
+    CORTE_PODEROSO_PRO,
+    FURIA_CONTROLADA_PRO,
+    GOLPE_DE_ESCUDO_PRO,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -68,6 +83,16 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     8: [VIGOR_INAGOTABLE],
     9: [VOLUNTAD_COLOSO],
     10: [BARRIDO_CICLONICO_ULTIMATE, INQUEBRANTABLE], 
+    // Niveles .Pro
+    11: [CORTE_PODEROSO_PRO],
+    12: [FURIA_CONTROLADA_PRO],
+    13: [GOLPE_DE_ESCUDO_PRO],
+    14: [],
+    15: [],
+    16: [],
+    17: [],
+    18: [],
+    19: [],
     20: [],
     30: [],
 };
