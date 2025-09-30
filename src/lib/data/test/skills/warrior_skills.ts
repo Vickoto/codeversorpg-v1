@@ -13,12 +13,9 @@ import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
 import { CORTE_PODEROSO_PRO } from './warrior/plus/power_cleave_pro';
 import { FURIA_CONTROLADA_PRO } from './warrior/passives/fury_pro';
 import { GOLPE_DE_ESCUDO_PRO } from './warrior/plus/shield_bash_pro';
-// Faltan las importaciones de las demás .Pro, se añadirán a medida que se creen los archivos
-// import { BARRIDO_CICLONICO_PRO } from './warrior/plus/cyclone_sweep_pro';
-// import { PIEL_DE_HIERRO_PRO } from './warrior/passives/iron_skin_pro'; 
-// import { SEGUNDO_ALIENTO_PRO } from './warrior/plus/second_wind_pro';
-// import { VIGOR_INAGOTABLE_PRO } from './warrior/passives/tireless_vigor_pro';
-// import { VOLUNTAD_COLOSO_PRO } from './warrior/passives/colossus_will_pro';
+import { PIEL_DE_HIERRO_PRO } from './warrior/passives/iron_skin_pro';
+import { VETERANO_DE_BATALLA_PRO } from './warrior/passives/veteran_of_battle_pro';
+import { VOLUNTAD_COLOSO_PRO } from './warrior/passives/colossus_will_pro';
 
 
 const BARRIDO_CICLONICO_ULTIMATE: Habilidad = {
@@ -70,6 +67,9 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     CORTE_PODEROSO_PRO,
     FURIA_CONTROLADA_PRO,
     GOLPE_DE_ESCUDO_PRO,
+    PIEL_DE_HIERRO_PRO,
+    VETERANO_DE_BATALLA_PRO,
+    VOLUNTAD_COLOSO_PRO,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -88,11 +88,11 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     12: [FURIA_CONTROLADA_PRO],
     13: [GOLPE_DE_ESCUDO_PRO],
     14: [],
-    15: [],
-    16: [],
-    17: [],
-    18: [],
-    19: [],
+    15: [], // Barrido Ciclónico.Pro irá aquí
+    16: [PIEL_DE_HIERRO_PRO, VETERANO_DE_BATALLA_PRO], // Elección doble
+    17: [], // Segundo Aliento.Pro irá aquí
+    18: [], // Vigor Inagotable.Pro irá aquí
+    19: [VOLUNTAD_COLOSO_PRO],
     20: [],
     30: [],
 };
