@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v313.0 - La Senda Solitaria).
- * Se elimina 'Grito Desafiante' de la elección de nivel 7, dejando solo 'Segundo Aliento'.
+ * @fileOverview Grimorio de Prueba del Guerrero (v314.0 - El Poder Manifiesto).
+ * Se añade la propiedad `bono` a la habilidad `Inquebrantable`.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -35,6 +35,10 @@ const INQUEBRANTABLE: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 10,
+    bono: {
+        tipo: 'reduccionDañoFisicoPorcentual',
+        valorPorNivel: [3, 4, 5, 6, 7, 8, 9, 10, 12, 15],
+    },
     maestria: {
         costeMejora: [2, 3, 4, 4, 5, 5, 6, 7, 8],
         efectosPorNivel: { valor: ['3%', '4%', '5%', '6%', '7%', '8%', '9%', '10%', '12%', '15%'] },

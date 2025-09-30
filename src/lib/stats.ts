@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v267.0: La Ley del Poder Acumulado ha sido forjada en el corazón del motor.
- * El motor ahora itera sobre las pasivas equipadas y suma sus bonos universales.
+ * v268.0: El motor ahora conoce la estadística `reduccionDañoFisicoPorcentual`.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -45,6 +44,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         aumentoHpPorcentual: 0,
         aumentoManaPorcentual: 0,
         aumentoEnergiaPorcentual: 0,
+        reduccionDañoFisicoPorcentual: 0,
         dañoQuemaduraPorTurno: 0,
         dañoVenenoPorTurno: 0,
         dañoSangradoPorTurno: 0,
