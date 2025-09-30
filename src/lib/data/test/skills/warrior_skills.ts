@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v317.0 - La Senda Calibrada).
- * Se mueve Veterano de Batalla.Pro al nivel 14 por orden del Arquitecto.
+ * @fileOverview Grimorio de Prueba del Guerrero (v318.0 - La Voluntad de Acero).
+ * Se reajusta la cronología de las habilidades de Constitución por orden del Arquitecto.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -82,18 +82,18 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     5: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-cyclone-sweep-1')!],
     6: [PIEL_DE_HIERRO],
     7: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-second-wind')!],
-    8: [VETERANO_DE_BATALLA, VIGOR_INAGOTABLE],
+    8: [VIGOR_INAGOTABLE],
     9: [VOLUNTAD_COLOSO],
     10: [BARRIDO_CICLONICO_ULTIMATE, INQUEBRANTABLE], 
     // Niveles .Pro
     11: [CORTE_PODEROSO_PRO],
     12: [FURIA_CONTROLADA_PRO],
     13: [GOLPE_DE_ESCUDO_PRO],
-    14: [VETERANO_DE_BATALLA_PRO],
+    14: [VETERANO_DE_BATALLA], // <-- Origen de la Constitución
     15: [], // Barrido Ciclónico.Pro irá aquí
     16: [PIEL_DE_HIERRO_PRO],
     17: [], // Segundo Aliento.Pro irá aquí
-    18: [], // Vigor Inagotable.Pro podría ir aquí
+    18: [VETERANO_DE_BATALLA_PRO], // <-- Evolución de la Constitución
     19: [VOLUNTAD_COLOSO_PRO],
     20: [],
     30: [],

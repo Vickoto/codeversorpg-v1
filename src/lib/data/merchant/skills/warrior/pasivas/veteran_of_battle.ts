@@ -2,7 +2,7 @@
  * @fileoverview Pergamino de Venta: Veterano de Batalla.
  * Contiene la definición de la habilidad pasiva de Constitución del Guerrero,
  * destinada a ser vendida por el Mercader de Habilidades.
- * v2.0: Se cambia el nivel requerido a 8.
+ * v3.0: Nivel requerido ajustado a 14 por orden del Arquitecto.
  */
 
 import type { Habilidad } from "@/lib/types";
@@ -15,7 +15,7 @@ export const VETERANO_DE_BATALLA: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 8,
+    nivelRequerido: 14,
     bono: BONO_CONSTITUCION_PASIVA,
     evoluciones: {
         nivelMaestriaRequerido: 10,
