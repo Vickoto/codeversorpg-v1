@@ -181,7 +181,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.energiaMax = Math.floor(baseEnergia * (1 + newStatsDerivadas.aumentoEnergiaPorcentual / 100));
 
     if (magicClasses.includes(newPersonaje.clase) || newPersonaje.clase === 'Novato') {
-        newStatsDerivadas.defensaMagica = Math.floor(totalAttributes.inteligencia * 0.5) + levelBonusDefensaMagica;
+        newStatsDerivadas.defensaMagica = Math.floor(newStatsDerivadas.manaMax * 0.25) + levelBonusDefensaMagica;
     } else if (physicalClasses.includes(newPersonaje.clase)) {
         newStatsDerivadas.defensaMagica = Math.floor(newStatsDerivadas.energiaMax * 0.25) + levelBonusDefensaMagica;
     }
