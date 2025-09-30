@@ -13,7 +13,7 @@ export const VETERANO_DE_BATALLA_PRO: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 16, // Asumiendo que es la evolución de Piel de Hierro
+    nivelRequerido: 18, 
     bono: BONO_CONSTITUCION_PASIVA_PRO,
     evolucionDe: 'skill-warrior-battle-veteran',
     evoluciones: {

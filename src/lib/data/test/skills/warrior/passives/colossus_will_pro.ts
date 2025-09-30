@@ -8,7 +8,7 @@ import { BONO_HP_MAX_PORCENTUAL_PASIVA_PRO } from '@/lib/data/skills/shared/pass
 export const VOLUNTAD_COLOSO_PRO: Habilidad = {
     id: 'skill-warrior-colossus-will-pro',
     nombre: 'Voluntad del Coloso.Pro',
-    descripcion: 'Tu vitalidad es legendaria, aumentando aún más tus Puntos de Vida máximos.',
+    descripcion: 'Tu vitalidad es legendaria, aumentando aún más tus Puntos de Vida máximos en un gran porcentaje.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',

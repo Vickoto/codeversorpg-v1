@@ -2,7 +2,7 @@
  * @fileOverview El Santuario de los Poderes Universales.
  * Este grimorio contiene los planos para todos los bonos pasivos compartidos.
  * Cada bono define su tipo y su curva de progresión.
- * v7.0: Se añade el bono de Aumento de HP Máximo Porcentual.
+ * v8.0: Se añade el bono de HP máximo Pro y Max.
  */
 import type { Habilidad } from "@/lib/types";
 

@@ -1,21 +1,23 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v315.0 - La Senda .Pro).
- * Se añaden las evoluciones .Pro de las habilidades en sus respectivos niveles.
+ * @fileOverview Grimorio de Prueba del Guerrero (v316.0 - La Senda Equilibrada).
+ * Se introduce Voluntad del Coloso, se reubica Veterano de Batalla y se
+ * reajusta el árbol de talentos para una progresión más lógica.
  */
 
 import type { Habilidad } from '@/lib/types';
 import { ALL_WARRIOR_BASE_SPELLS } from './warrior/base';
 import { FURIA_CONTROLADA, IMPACTO_CONTUNDENTE } from './warrior/passivas';
 import { PIEL_DE_HIERRO } from './warrior/pasivas/iron_skin';
-import { VOLUNTAD_COLOSO } from './warrior/pasivas/colossus_will';
 import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
+import { VETERANO_DE_BATALLA } from '@/lib/data/merchant/skills/warrior/pasivas/veteran_of_battle';
+import { VOLUNTAD_COLOSO } from './warrior/passives/colossus_will';
 
 import { CORTE_PODEROSO_PRO } from './warrior/plus/power_cleave_pro';
 import { FURIA_CONTROLADA_PRO } from './warrior/passives/fury_pro';
 import { GOLPE_DE_ESCUDO_PRO } from './warrior/plus/shield_bash_pro';
 import { PIEL_DE_HIERRO_PRO } from './warrior/passives/iron_skin_pro';
-import { VETERANO_DE_BATALLA_PRO } from './warrior/passives/veteran_of_battle_pro';
 import { VOLUNTAD_COLOSO_PRO } from './warrior/passives/colossus_will_pro';
+import { VETERANO_DE_BATALLA_PRO } from './warrior/passives/veteran_of_battle_pro';
 
 
 const BARRIDO_CICLONICO_ULTIMATE: Habilidad = {
@@ -60,6 +62,7 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     IMPACTO_CONTUNDENTE,
     PIEL_DE_HIERRO,
     VIGOR_INAGOTABLE,
+    VETERANO_DE_BATALLA,
     VOLUNTAD_COLOSO,
     BARRIDO_CICLONICO_ULTIMATE,
     INQUEBRANTABLE,
@@ -80,7 +83,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     5: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-cyclone-sweep-1')!],
     6: [PIEL_DE_HIERRO],
     7: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-second-wind')!],
-    8: [VIGOR_INAGOTABLE],
+    8: [VETERANO_DE_BATALLA, VIGOR_INAGOTABLE],
     9: [VOLUNTAD_COLOSO],
     10: [BARRIDO_CICLONICO_ULTIMATE, INQUEBRANTABLE], 
     // Niveles .Pro
@@ -89,9 +92,9 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     13: [GOLPE_DE_ESCUDO_PRO],
     14: [],
     15: [], // Barrido Ciclónico.Pro irá aquí
-    16: [PIEL_DE_HIERRO_PRO, VETERANO_DE_BATALLA_PRO], // Elección doble
+    16: [PIEL_DE_HIERRO_PRO],
     17: [], // Segundo Aliento.Pro irá aquí
-    18: [], // Vigor Inagotable.Pro irá aquí
+    18: [VETERANO_DE_BATALLA_PRO], // Vigor Inagotable.Pro podría ir aquí
     19: [VOLUNTAD_COLOSO_PRO],
     20: [],
     30: [],
