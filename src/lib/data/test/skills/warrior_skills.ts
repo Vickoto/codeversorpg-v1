@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v319.0 - Linaje de Supervivencia).
- * Se añade la evolución Segundo Aliento.Pro al nivel 17.
+ * @fileOverview Grimorio de Prueba del Guerrero (v320.0 - El Ciclón Ascendente).
+ * Se añade la habilidad 'Barrido Ciclónico.Pro' al Nivel 15.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -18,6 +18,7 @@ import { PIEL_DE_HIERRO_PRO } from './warrior/passives/iron_skin_pro';
 import { VOLUNTAD_COLOSO_PRO } from './warrior/passives/colossus_will_pro';
 import { VETERANO_DE_BATALLA_PRO } from './warrior/passives/veteran_of_battle_pro';
 import { SEGUNDO_ALIENTO_PRO } from './warrior/plus/second_wind_pro';
+import { BARRIDO_CICLONICO_PRO } from './warrior/plus/cyclone_sweep_pro';
 
 
 const BARRIDO_CICLONICO_ULTIMATE: Habilidad = {
@@ -74,6 +75,7 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     VETERANO_DE_BATALLA_PRO,
     VOLUNTAD_COLOSO_PRO,
     SEGUNDO_ALIENTO_PRO,
+    BARRIDO_CICLONICO_PRO,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -92,7 +94,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     12: [FURIA_CONTROLADA_PRO],
     13: [GOLPE_DE_ESCUDO_PRO],
     14: [VETERANO_DE_BATALLA],
-    15: [], // Barrido Ciclónico.Pro irá aquí
+    15: [BARRIDO_CICLONICO_PRO], 
     16: [PIEL_DE_HIERRO_PRO],
     17: [SEGUNDO_ALIENTO_PRO],
     18: [VETERANO_DE_BATALLA_PRO],
