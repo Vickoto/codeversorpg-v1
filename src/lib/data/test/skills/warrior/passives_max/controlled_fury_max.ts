@@ -17,7 +17,7 @@ export const FURIA_CONTROLADA_MAX: Habilidad = {
     bono: BONO_FUERZA_PASIVA_MAX,
     evolucionDe: 'skill-warrior-passive-fury-2',
     maestria: {
-        costeMejora: [4, 4, 5, 5, 6],
+        costeMejora: [4, 4, 5, 5],
         efectosPorNivel: { valor: BONO_FUERZA_PASIVA_MAX.valorPorNivel },
     },
 };

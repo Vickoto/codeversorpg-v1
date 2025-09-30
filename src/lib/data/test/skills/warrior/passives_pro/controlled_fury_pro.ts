@@ -21,7 +21,7 @@ export const FURIA_CONTROLADA_PRO: Habilidad = {
         siguienteHabilidadId: 'skill-warrior-passive-fury-3',
     },
     maestria: {
-        costeMejora: [3, 3, 4, 4, 5],
+        costeMejora: [3, 3, 4, 4],
         efectosPorNivel: { valor: BONO_FUERZA_PASIVA_PRO.valorPorNivel },
     },
 };

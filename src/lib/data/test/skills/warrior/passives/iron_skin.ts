@@ -22,7 +22,7 @@ export const PIEL_DE_HIERRO: Habilidad = {
         siguienteHabilidadId: 'skill-warrior-passive-iron-skin-2',
     },
     maestria: {
-        costeMejora: [1, 1, 1, 1, 2, 2, 2, 2, 3, 3],
+        costeMejora: [1, 1, 1, 1, 2, 2, 2, 2, 3], // 9 mejoras para llegar a nivel 10
         efectosPorNivel: { valor: BONO_CONSTITUCION_PASIVA.valorPorNivel },
     },
 };
@@ -42,7 +42,7 @@ export const PIEL_DE_HIERRO_PRO: Habilidad = {
         siguienteHabilidadId: 'skill-warrior-passive-iron-skin-3',
     },
     maestria: {
-        costeMejora: [3, 3, 4, 4, 5],
+        costeMejora: [3, 3, 4, 4],
         efectosPorNivel: { valor: BONO_CONSTITUCION_PASIVA_PRO.valorPorNivel },
     },
 };
@@ -58,7 +58,7 @@ export const PIEL_DE_HIERRO_MAX: Habilidad = {
     bono: BONO_CONSTITUCION_PASIVA_MAX,
     evolucionDe: 'skill-warrior-passive-iron-skin-2',
     maestria: {
-        costeMejora: [4, 4, 5, 5, 6],
+        costeMejora: [4, 4, 5, 5],
         efectosPorNivel: { valor: BONO_CONSTITUCION_PASIVA_MAX.valorPorNivel },
     },
 };

@@ -21,7 +21,7 @@ export const GOLPE_DE_ESCUDO: Habilidad = {
         siguienteHabilidadId: 'skill-warrior-shield-bash-2',
     },
     maestria: { 
-        costeMejora: [1, 2, 2, 3],
+        costeMejora: [1, 2, 2, 3], // 4 mejoras para llegar a nivel 5
         efectosPorNivel: { 
             valor: [25, 30, 35, 40, 45],
             costeEnergia: [15, 17, 19, 21, 23],
