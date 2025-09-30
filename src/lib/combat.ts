@@ -1,8 +1,8 @@
 /**
  * @fileOverview Grimorio de Lógica de Combate.
  * Contiene las fórmulas y funciones puras para los cálculos de batalla.
- * v233.0: Se imbuye al motor con el conocimiento del "Golpe Doble" y "Sentencia de Guerra".
- * Y ahora también, "Golpe Resonante".
+ * v234.0: Se purga la lógica específica de habilidades como "Golpe Doble".
+ * El motor ahora es agnóstico y se centra únicamente en el cálculo de poder base.
  */
 
 import type { Personaje, Habilidad, HabilidadAprendida } from './types';
@@ -90,17 +90,6 @@ export const calculateSkillDamage = (
       finalDamage *= (1 + bonoCuracion / 100);
     }
 
-    // Ley del Golpe Doble y Sentencia de Guerra
-    if (habilidad.id === 'skill-novice-double-strike') {
-        finalDamage *= 2;
-    } else if (habilidad.id === 'skill-warrior-war-sentence') {
-        if (Math.random() < 0.5) {
-            finalDamage *= 3; // 50% de probabilidad
-        } else {
-            finalDamage *= 2; // 100% de probabilidad si falla lo anterior
-        }
-    }
-
     return Math.floor(finalDamage);
 };
 
@@ -133,7 +122,7 @@ export const calculateDotHocPower = (
             'corrupcionArcana': 'dañoCorrupcionArcanaPorTurno',
             'veneno': 'dañoVenenoPorTurno',
             'sangrado': 'dañoSangradoPorTurno',
-            'regeneracionNovato': 'curacionRegeneracionNovatoPorTurno',
+            'regeneracionVital': 'curacionRegeneracionVitalPorTurno',
         };
 
         const statKey = keyMapping[effectId];

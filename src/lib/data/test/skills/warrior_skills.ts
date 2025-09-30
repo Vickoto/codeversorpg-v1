@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Restaurado v277.0).
- * Se adapta el grimorio completo a la nueva "Senda del Erudito",
- * eliminando `evoluciones` y estableciendo el `costeMejora` en PJ.
+ * @fileOverview Grimorio de Prueba del Guerrero (Restaurado v278.0).
+ * Se realizan ajustes finales para asegurar la consistencia.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -40,7 +39,7 @@ const VIGOR_INAGOTABLE: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 7,
+    nivelRequerido: 7, // Cambiado de 8 a 7 para parearlo con Grito Desafiante
     bono: {
         tipo: 'aumentoEnergiaPorcentual',
         valorPorNivel: ['5%', '8%', '11%', '15%', '20%']
@@ -130,9 +129,9 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     2: [FURIA_CONTROLADA],
     3: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-shield-bash')!],
     4: [IMPACTO_CONTUNDENTE],
-    5: [BARRIDO_CICLONICO],
+    5: [BARRIDO_CICLONICO, PIEL_DE_HIERRO],
     7: [SEGUNDO_ALIENTO, GRITO_DESAFIANTE],
-    8: [PIEL_DE_HIERRO],
+    8: [VIGOR_INAGOTABLE], // Nivel movido
     9: [VOLUNTAD_COLOSO],
     10: [BARRIDO_CICLONICO_ULTIMATE, INQUEBRANTABLE], 
     20: [], 

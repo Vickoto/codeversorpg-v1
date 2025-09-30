@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Guerra (Simulación).
  * Este hook encapsula toda la lógica para una sesión de combate.
- * v2.0: Se purga la lógica de ganancia de maestría por uso.
+ * v3.0: Se mueve la lógica de 'Golpe Doble' aquí para mantener el motor agnóstico.
  */
 
 'use client';
@@ -27,10 +27,6 @@ export function useBattleLogic(
     const [isFamiliarActive, setIsFamiliarActive] = useState(false);
     const [familiarAttackCounter, setFamiliarAttackCounter] = useState(0);
     
-    // La lógica de resultados y visibilidad del diálogo de recompensas
-    // se ha movido al componente TrainingDashboard para un mejor aislamiento.
-
-
     const handleStartBattle = useCallback(() => {
         if (!personaje || !enemy) {
             notify({ variant: 'destructive', title: 'Faltan Combatientes', description: 'Asegúrate de que tanto el héroe como el adversario estén listos.' });
@@ -94,8 +90,7 @@ export function useBattleLogic(
         
         updatePersonajeState(() => newState);
         setIsBattleArenaOpen(false);
-        // Se devuelve un masteryUpdates vacío ya que la lógica se moverá
-        return { result: resultType, rewards: rewards || { xpGained: 0, xpJobGained: 0, codexGained: 0, loot: [] }, masteryUpdates: [], oldState, newState };
+        return { result: resultType, rewards: rewards || { xpGained: 0, xpJobGained: 0, codexGained: 0, loot: [] }, oldState, newState };
 
     }, [personaje, updatePersonajeState, notify]);
 
@@ -165,7 +160,13 @@ export function useBattleLogic(
             case 'Daño Mágico':
             case 'Ultimate':
                 if (!skillDef.escalaCon) break;
-                const damage = calculateSkillDamage(personaje, skillDef, learnedSkill, totalAttributes);
+                let damage = calculateSkillDamage(personaje, skillDef, learnedSkill, totalAttributes);
+                
+                // Ley del Golpe Doble (lógica movida aquí)
+                if (skillDef.id === 'skill-novice-double-strike') {
+                    damage *= 2;
+                }
+
                 targets.forEach(target => {
                     const isPlayer = 'userId' in target;
                     damageEvents.push({ id: crypto.randomUUID(), amount: damage, type: 'damage-max', isPlayerTarget: isPlayer });

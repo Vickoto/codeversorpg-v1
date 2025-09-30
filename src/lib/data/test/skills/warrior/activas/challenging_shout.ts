@@ -16,15 +16,15 @@ export const GRITO_DESAFIANTE: Habilidad = {
     nivelRequerido: 7,
     costeEnergia: 15,
     efectosSecundarios: [
-        { efectoId: 'provocacion', probabilidad: 1.0, duracion: 2 },
-        { efectoId: 'mejoraDefensas', probabilidad: 1.0, duracion: 2, valorFijo: '+15%' }
+        { tipo: 'Debuff', efectoId: 'provocacion', probabilidad: 1.0, duracion: 2 },
+        { tipo: 'Buff', efectoId: 'mejoraDefensas', probabilidad: 1.0, duracion: 2, valorFijo: '+15%' }
     ],
     evoluciones: {
         nivelMaestriaRequerido: 5,
         siguienteHabilidadId: 'skill-warrior-challenging-shout-pro',
     },
     maestria: {
-        costeMejora: [],
+        costeMejora: [1, 1, 2, 2],
         efectosPorNivel: { 
             valor: [], // El efecto es el buff
             costeEnergia: [15, 14, 13, 12, 10],
@@ -44,8 +44,8 @@ export const GRITO_DESAFIANTE_PRO: Habilidad = {
     nivelRequerido: 7, 
     costeEnergia: 20,
     efectosSecundarios: [
-        { efectoId: 'provocacion', probabilidad: 1.0, duracion: 2 },
-        { efectoId: 'mejoraDefensas', probabilidad: 1.0, duracion: 2, valorFijo: '+30%' }
+        { tipo: 'Debuff', efectoId: 'provocacion', probabilidad: 1.0, duracion: 2 },
+        { tipo: 'Buff', efectoId: 'mejoraDefensas', probabilidad: 1.0, duracion: 2, valorFijo: '+30%' }
     ],
     evolucionDe: 'skill-warrior-challenging-shout',
     evoluciones: {
@@ -53,7 +53,7 @@ export const GRITO_DESAFIANTE_PRO: Habilidad = {
         siguienteHabilidadId: 'skill-warrior-challenging-shout-max',
     },
     maestria: {
-        costeMejora: [],
+        costeMejora: [2, 2, 3, 3],
         efectosPorNivel: { 
              valor: [],
             costeEnergia: [20, 18, 16, 14, 12],
@@ -73,12 +73,12 @@ export const GRITO_DESAFIANTE_MAX: Habilidad = {
     nivelRequerido: 7,
     costeEnergia: 30,
     efectosSecundarios: [
-        { efectoId: 'provocacion', probabilidad: 1.0, duracion: 2 },
-        { efectoId: 'mejoraDefensas', probabilidad: 1.0, duracion: 3, valorFijo: '+50%' } // Dura un turno más
+        { tipo: 'Debuff', efectoId: 'provocacion', probabilidad: 1.0, duracion: 2 },
+        { tipo: 'Buff', efectoId: 'mejoraDefensas', probabilidad: 1.0, duracion: 3, valorFijo: '+50%' } // Dura un turno más
     ],
     evolucionDe: 'skill-warrior-challenging-shout-pro',
     maestria: {
-        costeMejora: [],
+        costeMejora: [3, 4, 5, 6, 7],
         efectosPorNivel: { 
             valor: [],
             costeEnergia: [30, 28, 25, 22, 20],

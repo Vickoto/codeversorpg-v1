@@ -18,7 +18,7 @@ export const ESENCIA_DE_FUEGO: Habilidad = {
     bono: BONO_DAÑO_QUEMADURA_PASIVA,
     maestria: {
         costeMejora: [1, 2, 2, 3, 4],
-        efectosPorNivel: { valor: BONO_DAÑO_QUEMADURA_PASIVA.valorPorNivel }, // Para visualización
+        efectosPorNivel: { valor: BONO_DAÑO_QUEMADURA_PASIVA.valorPorNivel },
     },
 };
 
