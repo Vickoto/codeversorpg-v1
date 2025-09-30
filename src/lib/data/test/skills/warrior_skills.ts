@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v320.0 - El Ciclón Ascendente).
- * Se añade la habilidad 'Barrido Ciclónico.Pro' al Nivel 15.
+ * @fileOverview Grimorio de Prueba del Guerrero (v321.0 - La Senda del Verdugo).
+ * Se reemplaza la Ultimate de Nivel 10 por 'Sentencia del Acero'.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -15,27 +15,11 @@ import { CORTE_PODEROSO_PRO } from './warrior/plus/power_cleave_pro';
 import { FURIA_CONTROLADA_PRO } from './warrior/passives/fury_pro';
 import { GOLPE_DE_ESCUDO_PRO } from './warrior/plus/shield_bash_pro';
 import { PIEL_DE_HIERRO_PRO } from './warrior/passives/iron_skin_pro';
-import { VOLUNTAD_COLOSO_PRO } from './warrior/passives/colossus_will_pro';
 import { VETERANO_DE_BATALLA_PRO } from './warrior/passives/veteran_of_battle_pro';
+import { VOLUNTAD_COLOSO_PRO } from './warrior/passives/colossus_will_pro';
 import { SEGUNDO_ALIENTO_PRO } from './warrior/plus/second_wind_pro';
 import { BARRIDO_CICLONICO_PRO } from './warrior/plus/cyclone_sweep_pro';
-
-
-const BARRIDO_CICLONICO_ULTIMATE: Habilidad = {
-    id: 'skill-warrior-cyclone-sweep-ultimate',
-    nombre: 'Barrido Ciclónico (Ultimate)',
-    descripcion: 'Un devastador ataque giratorio que golpea a todos los enemigos.',
-    tipo: 'Ultimate',
-    objetivo: 'Todos los Enemigos',
-    clase: 'Guerrero',
-    nivelRequerido: 10,
-    reutilizacionEnTurnos: 5,
-    escalaCon: [{ atributo: 'fuerza', modificador: 1.2 }],
-    maestria: {
-        costeMejora: [3, 4, 5, 6, 7],
-        efectosPorNivel: { valor: [80, 100, 125, 150, 180] },
-    },
-};
+import { SENTENCIA_DEL_ACERO } from './warrior/ultimates/steels_sentence';
 
 const INQUEBRANTABLE: Habilidad = {
     id: 'skill-warrior-unbreakable',
@@ -65,7 +49,7 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     VIGOR_INAGOTABLE,
     VETERANO_DE_BATALLA,
     VOLUNTAD_COLOSO,
-    BARRIDO_CICLONICO_ULTIMATE,
+    SENTENCIA_DEL_ACERO,
     INQUEBRANTABLE,
     // Skills .Pro
     CORTE_PODEROSO_PRO,
@@ -88,7 +72,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     7: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-second-wind')!],
     8: [VIGOR_INAGOTABLE],
     9: [VOLUNTAD_COLOSO],
-    10: [BARRIDO_CICLONICO_ULTIMATE, INQUEBRANTABLE], 
+    10: [SENTENCIA_DEL_ACERO, INQUEBRANTABLE], 
     // Niveles .Pro
     11: [CORTE_PODEROSO_PRO],
     12: [FURIA_CONTROLADA_PRO],
