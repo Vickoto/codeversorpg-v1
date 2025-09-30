@@ -1,12 +1,12 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v206.0: Se purga la "Ley de la Excepción". La lógica del Tutor ha sido eliminada.
+ * v207.0: Se implementa la "Senda del Erudito". La maestría ahora se compra con Puntos de Job.
  */
 
 'use client';
 
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import type { Personaje, Habilidad, HabilidadAprendida } from '@/lib/types';
 import { useNotification } from '@/hooks/useNotification';
 import { ALL_SKILLS_MAP, ALL_SKILL_CHOICES } from '@/lib/data/test/skills';
@@ -16,20 +16,19 @@ export function useSkillLogic(
 ) {
     const { notify } = useNotification();
     
-    const checkForEvolution = useCallback((skillDef: Habilidad, learnedSkill: HabilidadAprendida, currentState: Personaje) => {
-        let evolved = false;
-        let evolution: string | null = null;
-        let newState = currentState;
-        let newSkillLevel = learnedSkill.nivelMaestria;
+    const checkForEvolution = useCallback((skillId: string, newState: Personaje) => {
+        const learnedSkill = newState.habilidadesAprendidas.find(h => h.habilidadId === skillId);
+        const skillDef = ALL_SKILLS_MAP[skillId];
 
-        if (skillDef.evoluciones && learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
+        if (!learnedSkill || !skillDef || !skillDef.evoluciones) return newState;
+
+        if (learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
             const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
             const nextSkillDef = ALL_SKILLS_MAP[nextSkillId];
             
-            const alreadyHasEvolution = currentState.habilidadesAprendidas.some(h => h.habilidadId === nextSkillId);
+            const alreadyHasEvolution = newState.habilidadesAprendidas.some(h => h.habilidadId === nextSkillId);
 
             if (nextSkillDef && !alreadyHasEvolution) {
-                newState = JSON.parse(JSON.stringify(newState)); // Deep copy
                 newState.habilidadesAprendidas.push({
                     habilidadId: nextSkillId,
                     nivelMaestria: 1,
@@ -37,54 +36,76 @@ export function useSkillLogic(
                     xpProximoNivelMaestria: 100,
                 });
                 
-                evolution = nextSkillDef.nombre;
-                evolved = true;
                 notify({ title: "¡Evolución Desbloqueada!", description: `${skillDef.nombre} ha abierto el camino a ${nextSkillDef.nombre}.` });
             }
         }
-        return { evolved, evolution, newState, newSkillLevel };
+        return newState;
     }, [notify]);
 
 
-    const handleMasteryUpgrade = useCallback((skillId: string) => {
+    const handleUpgradeSkill = useCallback((skillId: string) => {
         updatePersonajeState(p => {
+             if (p.clase === 'Novato') {
+                notify({ variant: 'destructive', title: 'Maestría Intuitiva', description: 'Las habilidades de Novato mejoran con tu Nivel de Job, no con Puntos de Job.' });
+                return p;
+            }
+
             let p_copy = JSON.parse(JSON.stringify(p));
             const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
             const skillDef = ALL_SKILLS_MAP[skillId];
 
             if (!learnedSkill || !skillDef) return p_copy;
             
-            const maxLevel = skillDef.evoluciones?.nivelMaestriaRequerido || (skillDef.maestria.efectosPorNivel.valor?.length || 1);
-            
-            if (learnedSkill.nivelMaestria < maxLevel) {
-                learnedSkill.nivelMaestria++;
-                notify({ title: "Maestría Aumentada (Prueba)", description: `${skillDef.nombre} ahora es Nivel ${learnedSkill.nivelMaestria}` });
+            const maxLevel = skillDef.maestria.costeMejora.length + 1;
+            if (learnedSkill.nivelMaestria >= maxLevel) {
+                 notify({ variant: 'destructive', title: 'Nivel Máximo', description: `${skillDef.nombre} ya ha alcanzado su máximo potencial.` });
+                 return p_copy;
+            };
 
-                // Comprobar evolución
-                const { evolved, newState } = checkForEvolution(skillDef, learnedSkill, p_copy);
-                if (evolved) {
-                    return newState;
-                }
-            } else {
-                 notify({ variant: 'destructive', title: 'Nivel Máximo', description: 'Ya has alcanzado el máximo nivel de maestría para esta forma.' });
+            const cost = skillDef.maestria.costeMejora[learnedSkill.nivelMaestria - 1];
+
+            if (p_copy.job.puntosJob < cost) {
+                notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes', description: `Necesitas ${cost} PJ.` });
+                return p_copy;
             }
+            
+            p_copy.job.puntosJob -= cost;
+            learnedSkill.nivelMaestria++;
 
+            notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es Nivel ${learnedSkill.nivelMaestria}.` });
+
+            // Comprobar evolución
+            p_copy = checkForEvolution(skillId, p_copy);
+            
             return p_copy;
         });
     }, [updatePersonajeState, notify, checkForEvolution]);
 
-    const handleMasteryDowngrade = useCallback((skillId: string) => {
+
+    const handleDowngradeSkill = useCallback((skillId: string) => {
         updatePersonajeState(p => {
+             if (p.clase === 'Novato') {
+                notify({ variant: 'destructive', title: 'Maestría Intuitiva', description: 'Las habilidades de Novato no se pueden degradar.' });
+                return p;
+            }
+
             const p_copy = JSON.parse(JSON.stringify(p));
             const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
             const skillDef = ALL_SKILLS_MAP[skillId];
             if (!learnedSkill || !skillDef || learnedSkill.nivelMaestria <= 1) return p_copy;
+
+            const refundCost = skillDef.maestria.costeMejora[learnedSkill.nivelMaestria - 2];
             
             learnedSkill.nivelMaestria--;
-            notify({ title: "Maestría Reducida (Prueba)", description: `${skillDef.nombre} ahora es Nivel ${learnedSkill.nivelMaestria}` });
+            p_copy.job.puntosJob += refundCost;
+            
+            notify({ title: "Habilidad Degradada", description: `Has recuperado ${refundCost} PJ de ${skillDef.nombre}.` });
             return p_copy;
         });
-    }, [updatePersonajeState, notify]);
+    }, [notify, updatePersonajeState]);
+
+    const handleMasteryUpgrade = useCallback((skillId: string) => {}, []);
+    const handleMasteryDowngrade = useCallback((skillId: string) => {}, []);
 
     const handleLearnSkill = useCallback((skill: Habilidad, level: string | number) => {
         updatePersonajeState(p => {
@@ -95,7 +116,7 @@ export function useSkillLogic(
             if (p.clase === 'Novato') {
                  const newLearnedSkill: HabilidadAprendida = {
                     habilidadId: skill.id,
-                    nivelMaestria: Math.min(p_copy.job.nivelJob, 5), // Asigna el nivel de maestría correcto
+                    nivelMaestria: Math.min(p_copy.job.nivelJob, 5),
                     xpMaestria: 0,
                     xpProximoNivelMaestria: 100,
                 };
@@ -104,7 +125,7 @@ export function useSkillLogic(
                 return p_copy;
             }
             
-            let cost = 0; // Coste por defecto para la primera habilidad de un tier
+            let cost = 0;
             const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
             const tierSkills = classChoices[level as number] || [];
             const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
@@ -145,76 +166,6 @@ export function useSkillLogic(
         });
     }, [notify, updatePersonajeState]);
     
-    const handleUpgradeSkill = useCallback((skillId: string, amount: number) => {
-        updatePersonajeState(p => {
-             if (p.clase === 'Novato') {
-                notify({ variant: 'destructive', title: 'Maestría Intuitiva', description: 'Las habilidades de Novato mejoran con tu Nivel de Job, no con Puntos de Job.' });
-                return p;
-            }
-
-            const p_copy = JSON.parse(JSON.stringify(p));
-            const learnedSkill = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
-            const skillDef = ALL_SKILLS_MAP[skillId];
-
-            if (!learnedSkill || !skillDef) return p_copy;
-            
-            const maxLevel = skillDef.maestria.efectosPorNivel.valor?.length || 1;
-            
-            for (let i = 0; i < amount; i++) {
-                const currentLevelIndex = learnedSkill.nivelMaestria - 1;
-                if (learnedSkill.nivelMaestria >= maxLevel) {
-                     notify({ variant: 'destructive', title: 'Mejora Fallida', description: 'La habilidad ya está al máximo nivel.' });
-                     break;
-                };
-
-                const costForThisLevel = skillDef.maestria.costeMejora[currentLevelIndex];
-                if (costForThisLevel === undefined) break;
-
-                if (p_copy.job.puntosJob >= costForThisLevel) {
-                    learnedSkill.nivelMaestria++;
-                     p_copy.job.puntosJob -= costForThisLevel;
-                } else {
-                     notify({ variant: 'destructive', title: 'Mejora Fallida', description: 'No tienes suficientes Puntos de Job.' });
-                    break;
-                }
-            }
-
-            if (skillDef.tipo === 'Pasiva') {
-                const passiveInState = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
-                if(passiveInState) passiveInState.nivelMaestria = learnedSkill.nivelMaestria;
-            }
-
-            return p_copy;
-        });
-    }, [notify, updatePersonajeState]);
-
-    const handleDowngradeSkill = useCallback((skillId: string) => {
-         updatePersonajeState(p => {
-             if (p.clase === 'Novato') {
-                notify({ variant: 'destructive', title: 'Maestría Intuitiva', description: 'Las habilidades de Novato no se pueden degradar.' });
-                return p;
-            }
-
-            const learnedSkill = p.habilidadesAprendidas.find(h => h.habilidadId === skillId);
-            const skillDef = ALL_SKILLS_MAP[skillId];
-            if (!learnedSkill || !skillDef || learnedSkill.nivelMaestria <= 1) return p;
-
-            const refundCost = skillDef.maestria.costeMejora[learnedSkill.nivelMaestria - 2];
-            
-            const p_copy = JSON.parse(JSON.stringify(p));
-            const skillInState = p_copy.habilidadesAprendidas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
-            skillInState.nivelMaestria--;
-            p_copy.job.puntosJob += refundCost;
-            
-            if (skillDef.tipo === 'Pasiva') {
-                const passiveInState = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
-                if(passiveInState) passiveInState.nivelMaestria = skillInState.nivelMaestria;
-            }
-
-            notify({ title: "Habilidad Degradada", description: `Has recuperado ${refundCost} PJ de ${skillDef.nombre}.` });
-            return p_copy;
-        });
-    }, [notify, updatePersonajeState]);
     
     const handleForgetSkill = useCallback((skillId: string, choiceLevel: string | number) => {
         updatePersonajeState(p => {
@@ -222,7 +173,6 @@ export function useSkillLogic(
             const skillDef = ALL_SKILLS_MAP[skillId];
             if (!skillDef) return p_copy;
 
-            // Lógica de Olvido en Cascada
             const skillsToForget = new Set<string>();
             let currentId: string | undefined = skillId;
             while(currentId) {
