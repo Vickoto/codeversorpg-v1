@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v310.0 - Renacimiento Modular).
- * Las habilidades de Nivel 1-9 han sido reconstruidas desde archivos aislados.
- * El grimorio ahora está listo para recibir las evoluciones .Pro y .Max.
+ * @fileOverview Grimorio de Prueba del Guerrero (v312.0 - La Senda del Acero Refinada).
+ * La habilidad 'Piel de Hierro' ha sido movida al Nivel 6 para un mejor balance.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -59,7 +58,8 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     2: [FURIA_CONTROLADA],
     3: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-shield-bash-1')!],
     4: [IMPACTO_CONTUNDENTE],
-    5: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-cyclone-sweep-1')!, PIEL_DE_HIERRO],
+    5: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-cyclone-sweep-1')!],
+    6: [PIEL_DE_HIERRO],
     7: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-second-wind')!, ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-challenging-shout')!],
     8: [VIGOR_INAGOTABLE],
     9: [VOLUNTAD_COLOSO],

@@ -1,6 +1,7 @@
 /**
  * @fileoverview Grimorio Forjado: Piel de Hierro.
  * Define la habilidad pasiva de defensa del Guerrero.
+ * v2.0: Nivel ajustado a 6 por orden del Arquitecto.
  */
 import type { Habilidad } from '@/lib/types';
 import { BONO_DEFENSA_FISICA_PASIVA } from '@/lib/data/skills/shared/passives';
@@ -12,7 +13,7 @@ export const PIEL_DE_HIERRO: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 5,
+    nivelRequerido: 6,
     bono: BONO_DEFENSA_FISICA_PASIVA,
     maestria: {
         costeMejora: [1, 2, 2, 3, 3, 4, 4, 5, 5],
