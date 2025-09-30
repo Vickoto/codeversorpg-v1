@@ -35,10 +35,6 @@ export type Habilidad = {
     nombre: string;
     descripcion: string;
     evolucionDe?: string; // ID de la habilidad de la que evoluciona
-    evoluciones?: { // ID de la habilidad a la que evoluciona
-        nivelMaestriaRequerido: number;
-        siguienteHabilidadId: string;
-    };
     costeEnergia?: number; 
     costeMana?: number;
     tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff' | 'Ultimate' | 'Pasiva';
@@ -76,8 +72,6 @@ export type Habilidad = {
 export type HabilidadAprendida = {
   habilidadId: string;
   nivelMaestria: number;
-  xpMaestria: number;
-  xpProximoNivelMaestria: number;
 };
 
 
@@ -86,7 +80,6 @@ export type BattleRewards = {
     xpJobGained: number;
     codexGained: number;
     loot: (InventoryItem | EquipmentItem)[];
-    masteryXpGains?: { skillId: string, xp: number }[];
 };
 
 export interface Enemy {
@@ -166,15 +159,6 @@ export type InventoryItem = {
 export type BattleResult = {
     result: 'win' | 'lose';
     rewards: BattleRewards;
-    masteryUpdates: {
-        skillName: string;
-        oldLevel: number;
-        newLevel: number;
-        oldXp: number;
-        newXp: number;
-        xpToNextLevel: number;
-        evolution: string | null;
-    }[];
     oldState: Personaje;
     newState: Personaje;
 };

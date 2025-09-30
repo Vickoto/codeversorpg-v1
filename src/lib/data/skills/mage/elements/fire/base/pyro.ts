@@ -15,8 +15,12 @@ export const IGNIS: Habilidad = {
     nivelRequerido: 1,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.1 }],
     efectosSecundarios: [{ tipo: 'DoT', efectoId: 'quemadura', probabilidad: 0.3, duracion: 3 }],
+    evoluciones: {
+        nivelMaestriaRequerido: 5,
+        siguienteHabilidadId: 'skill-mage-fire-2',
+    },
     maestria: {
-        costeMejora: [1, 1, 2, 2, 3], 
+        costeMejora: [1, 1, 2, 2], 
         efectosPorNivel: { 
             valor: [30, 38, 47, 58, 70],
             costeMana: [10, 12, 14, 17, 20],

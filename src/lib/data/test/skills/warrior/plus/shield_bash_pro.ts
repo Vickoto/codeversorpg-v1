@@ -16,8 +16,12 @@ export const GOLPE_DE_ESCUDO_PRO: Habilidad = {
     escalaCon: [{ atributo: 'fuerza', modificador: 1.0 }],
     efectosSecundarios: [{ tipo: 'Debuff', efectoId: 'aturdimiento', probabilidad: 0.20, duracion: 1, valorFijo: '20%' }],
     evolucionDe: 'skill-warrior-shield-bash',
+    evoluciones: {
+        nivelMaestriaRequerido: 5,
+        siguienteHabilidadId: 'skill-warrior-shield-bash-3',
+    },
     maestria: {
-        costeMejora: [2, 2, 3, 3, 4],
+        costeMejora: [2, 2, 3, 3],
         efectosPorNivel: { 
             valor: [50, 60, 72, 85, 100],
             costeEnergia: [20, 22, 25, 28, 32],

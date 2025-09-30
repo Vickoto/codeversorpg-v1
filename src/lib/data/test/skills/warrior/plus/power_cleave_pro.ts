@@ -16,8 +16,12 @@ export const CORTE_PODEROSO_PRO: Habilidad = {
     escalaCon: [{ atributo: 'fuerza', modificador: 1.8 }],
     efectosSecundarios: [{ efectoId: 'reduccionDefensa', probabilidad: 0.3, duracion: 2, valorFijo: '-15%' }],
     evolucionDe: 'skill-warrior-power-cleave-1',
+    evoluciones: {
+        nivelMaestriaRequerido: 5,
+        siguienteHabilidadId: 'skill-warrior-power-cleave-3',
+    },
     maestria: {
-        costeMejora: [2, 3, 3, 4, 4],
+        costeMejora: [2, 3, 3, 4],
         efectosPorNivel: { 
             valor: [125, 140, 160, 185, 210],
             costeEnergia: [32, 35, 38, 42, 46],

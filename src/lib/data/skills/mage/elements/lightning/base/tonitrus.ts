@@ -16,8 +16,12 @@ export const TONITRUS: Habilidad = {
     nivelRequerido: 5,
     escalaCon: [{ atributo: 'inteligencia', modificador: 1.0 }],
     efectosSecundarios: [{ efectoId: 'aturdimiento', probabilidad: 0.15, duracion: 1 }],
+    evoluciones: {
+        nivelMaestriaRequerido: 5,
+        siguienteHabilidadId: 'skill-mage-lightning-2',
+    },
     maestria: {
-        costeMejora: [1, 2, 2, 3, 3],
+        costeMejora: [1, 2, 2, 3],
         efectosPorNivel: { 
             valor: [40, 50, 60, 72, 85], // Daño
             costeMana: [15, 18, 21, 25, 29],

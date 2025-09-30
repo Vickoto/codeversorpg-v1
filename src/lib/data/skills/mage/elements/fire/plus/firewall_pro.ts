@@ -21,7 +21,7 @@ export const MURO_DE_FUEGO_PRO: Habilidad = {
         siguienteHabilidadId: 'skill-mage-fire-aoe-3',
     },
     maestria: {
-        costeMejora: [],
+        costeMejora: [3, 4, 4, 5],
         efectosPorNivel: { 
             valor: [60, 70, 82, 95, 110],
             costeMana: [40, 46, 53, 61, 70],
