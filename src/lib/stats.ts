@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v268.0: El motor ahora conoce la estadística `reduccionDañoFisicoPorcentual`.
+ * v269.0: La Defensa Mágica para clases físicas ahora escala con Energía Máxima, por orden del Arquitecto.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -180,6 +180,12 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     let baseEnergia = 90 + (totalAttributes.constitucion * 10) + levelBonusEnergia;
     newStatsDerivadas.energiaMax = Math.floor(baseEnergia * (1 + newStatsDerivadas.aumentoEnergiaPorcentual / 100));
 
+    if (magicClasses.includes(newPersonaje.clase) || newPersonaje.clase === 'Novato') {
+        newStatsDerivadas.defensaMagica = Math.floor(totalAttributes.inteligencia * 0.5) + levelBonusDefensaMagica;
+    } else if (physicalClasses.includes(newPersonaje.clase)) {
+        newStatsDerivadas.defensaMagica = Math.floor(newStatsDerivadas.energiaMax * 0.25) + levelBonusDefensaMagica;
+    }
+
 
     if (!newPersonaje.statsDerivadas?.hpActual || newPersonaje.statsDerivadas.hpActual > newStatsDerivadas.hpMax) {
         newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;
@@ -200,7 +206,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.ataqueMagicoMax = 8 + baseDamageFromInt + bonuses.dañoMax;
     
     newStatsDerivadas.defensaFisica = Math.floor(totalAttributes.constitucion * 0.5) + bonuses.defensaFisica + levelBonusDefensaFisica;
-    newStatsDerivadas.defensaMagica = Math.floor(totalAttributes.inteligencia * 0.5) + levelBonusDefensaMagica;
 
     newStatsDerivadas.precision = 90 + Math.floor(totalAttributes.destreza * 0.5) + levelBonusPrecision;
     newStatsDerivadas.evasion = 5 + Math.floor(totalAttributes.agilidad * 0.25) + levelBonusEvasion;
