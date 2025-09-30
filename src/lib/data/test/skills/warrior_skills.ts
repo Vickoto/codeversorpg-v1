@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v312.0 - La Senda del Acero Refinada).
- * La habilidad 'Piel de Hierro' ha sido movida al Nivel 6 para un mejor balance.
+ * @fileOverview Grimorio de Prueba del Guerrero (v313.0 - La Senda Solitaria).
+ * Se elimina 'Grito Desafiante' de la elección de nivel 7, dejando solo 'Segundo Aliento'.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -60,7 +60,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     4: [IMPACTO_CONTUNDENTE],
     5: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-cyclone-sweep-1')!],
     6: [PIEL_DE_HIERRO],
-    7: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-second-wind')!, ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-challenging-shout')!],
+    7: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-second-wind')!],
     8: [VIGOR_INAGOTABLE],
     9: [VOLUNTAD_COLOSO],
     10: [BARRIDO_CICLONICO_ULTIMATE, INQUEBRANTABLE], 
