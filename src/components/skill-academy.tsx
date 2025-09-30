@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v207.0 - La Senda del Erudito).
- * La interfaz ha sido refundada para reflejar el sistema de mejora por Puntos de Job.
- * Se ha eliminado la barra de XP de maestría.
+ * @fileOverview La Academia de Habilidades (v208.0 - La Senda del Erudito II).
+ * La interfaz se reestructura para separar las habilidades definitivas en
+ * sus propios acordeones y añadir el tramo de nivel 11-19.
  */
 'use client';
 
@@ -309,7 +309,7 @@ const SkillCardComponent = ({
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
                 ) : (
                     <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
-                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${cost} PJ)` : ''}`}
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
                     </Button>
                 )}
             </CardFooter>
@@ -317,7 +317,6 @@ const SkillCardComponent = ({
     );
 };
 
-// --- Componente de Linaje de Habilidad con estado interno ---
 const SkillLineage = (props: React.ComponentProps<typeof SkillCardComponent> & { baseSkill: Habilidad }) => {
     const { baseSkill, ...rest } = props;
     const [isOpen, setIsOpen] = useState(false);
@@ -377,7 +376,6 @@ export function SkillAcademy({
     onDowngradeSkill,
     onForgetSkill,
     totalAttributes,
-    merchantSkills,
 }: {
     personaje: Personaje;
     onLearnSkill: (skill: Habilidad, level: number | string) => void;
@@ -385,13 +383,16 @@ export function SkillAcademy({
     onDowngradeSkill: (skillId: string) => void;
     onForgetSkill: (skillId: string, level: number | string) => void;
     totalAttributes: any;
-    merchantSkills: Habilidad[];
 }) {
     const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
     const levelBlocks = [
-        { start: 1, end: 9 },
+        { start: 1, end: 9, name: `Nivel de Job 1-9` },
+        { start: 11, end: 19, name: `Nivel de Job 11-19` }
     ];
     
+    const ultimates10 = getSkillChoicesForLevelBlock(classChoices, 10, 10);
+    const ultimates20 = getSkillChoicesForLevelBlock(classChoices, 20, 20);
+
     const skillsByBlock = levelBlocks.map(block => ({
         ...block,
         choices: getSkillChoicesForLevelBlock(classChoices, block.start, block.end)
@@ -406,9 +407,36 @@ export function SkillAcademy({
         totalAttributes,
     };
 
-    const learnedMerchantSkills = personaje.habilidadesAprendidas.filter(h => 
-        merchantSkills.some(ms => ms.id === h.habilidadId)
-    );
+    const renderChoiceBlock = (choices: {level: number, skills: Habilidad[]}[]) => {
+        if (!choices || choices.length === 0) {
+            return (
+                <p className="text-center text-muted-foreground p-4">No hay habilidades en este rango de nivel.</p>
+            );
+        }
+        return (
+             <Accordion type="multiple" defaultValue={choices.map(c => `level-${c.level}`)} className="w-full space-y-4">
+                {choices.map(({ level, skills }) => {
+                    if (!skills) return null;
+                    return (
+                        <AccordionItem key={level} value={`level-${level}`} className="border-b-0">
+                            <AccordionTrigger className="text-lg font-semibold hover:no-underline bg-background/20 px-4 rounded-md">
+                                <div className="flex items-center gap-2">Elección de Nivel {level}</div>
+                            </AccordionTrigger>
+                            <AccordionContent className="pt-4 space-y-4">
+                                {skills.map(skill => {
+                                    if (skill.evolucionDe) return null;
+                                    if (skill.evoluciones) {
+                                        return <SkillLineage key={skill.id} baseSkill={skill} choiceLevel={level} {...skillCardProps} />;
+                                    }
+                                    return <SkillCardComponent key={skill.id} skill={skill} choiceLevel={level} {...skillCardProps} />;
+                                })}
+                            </AccordionContent>
+                        </AccordionItem>
+                    )
+                })}
+            </Accordion>
+        )
+    }
 
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
@@ -423,80 +451,43 @@ export function SkillAcademy({
             <CardContent>
                 <ScrollArea className="h-[48rem] pr-4">
                     <Accordion type="multiple" defaultValue={['1-9']} className="w-full space-y-4">
-                        {skillsByBlock.map(({ start, end, choices }) => (
-                            <React.Fragment key={`${start}-${end}`}>
-                                <AccordionItem value={`${start}-${end}`} className="bg-black/20 border-white/10 rounded-lg px-4" disabled={choices.length === 0}>
-                                    <AccordionTrigger className="text-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
-                                        <div className="flex items-center gap-4">
-                                            <span>Nivel de Job {start}-{end}</span>
-                                            {choices.length === 0 && <Lock className="size-5" />}
-                                        </div>
-                                    </AccordionTrigger>
-                                    <AccordionContent className="pt-4 space-y-2">
-                                        <Accordion type="multiple" defaultValue={choices.map(c => `level-${c.level}`)} className="w-full space-y-4">
-                                            {choices.map(({ level, skills }) => {
-                                                if (!skills) return null; // Guardián del Vacío
-                                                
-                                                const isUltimateTier = skills.some(s => s.tipo === 'Ultimate');
-                                                
-                                                return (
-                                                    <AccordionItem key={level} value={`level-${level}`} className="border-b-0">
-                                                        <AccordionTrigger className="text-lg font-semibold hover:no-underline bg-background/20 px-4 rounded-md">
-                                                            <div className="flex items-center gap-2">
-                                                                Elección de Nivel {level}
-                                                                {isUltimateTier && <Badge variant="destructive">ULTIMATE</Badge>}
-                                                            </div>
-                                                        </AccordionTrigger>
-                                                        <AccordionContent className="pt-4 space-y-4">
-                                                            {skills.map(skill => {
-                                                                if (skill.evolucionDe) return null;
-                                                                if (skill.evoluciones) {
-                                                                    return <SkillLineage key={skill.id} baseSkill={skill} choiceLevel={level} {...skillCardProps} />;
-                                                                }
-                                                                return <SkillCardComponent key={skill.id} skill={skill} choiceLevel={level} {...skillCardProps} />;
-                                                            })}
-                                                        </AccordionContent>
-                                                    </AccordionItem>
-                                                )
-                                            })}
-                                        </Accordion>
-                                    </AccordionContent>
-                                </AccordionItem>
-                            </React.Fragment>
+                        {skillsByBlock.map(({ start, end, name, choices }) => (
+                            <AccordionItem key={`${start}-${end}`} value={`${start}-${end}`} className="bg-black/20 border-white/10 rounded-lg px-4" disabled={choices.length === 0}>
+                                <AccordionTrigger className="text-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <div className="flex items-center gap-4">
+                                        <span>{name}</span>
+                                        {choices.length === 0 && <Lock className="size-5" />}
+                                    </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="pt-4 space-y-2">
+                                    {renderChoiceBlock(choices)}
+                                </AccordionContent>
+                            </AccordionItem>
                         ))}
-                         <AccordionItem value="ultimates" className="bg-black/20 border-destructive/50 rounded-lg px-4">
+                         <AccordionItem value="ultimates-10" className="bg-black/20 border-destructive/50 rounded-lg px-4" disabled={ultimates10.length === 0}>
                             <AccordionTrigger className="text-xl font-semibold text-destructive hover:no-underline">
                                 <div className="flex items-center gap-4">
-                                    <Star className="text-destructive" /> Ultimates
+                                    <Star className="text-destructive" /> Definitivas Nivel 10
+                                    {ultimates10.length === 0 && <Lock className="size-5" />}
                                 </div>
                             </AccordionTrigger>
                             <AccordionContent className="pt-4 text-center text-muted-foreground">
-                                (Santuario en construcción)
+                                {renderChoiceBlock(ultimates10)}
+                            </AccordionContent>
+                        </AccordionItem>
+
+                         <AccordionItem value="ultimates-20" className="bg-black/20 border-destructive/50 rounded-lg px-4" disabled={ultimates20.length === 0}>
+                            <AccordionTrigger className="text-xl font-semibold text-destructive hover:no-underline">
+                                <div className="flex items-center gap-4">
+                                    <Star className="text-destructive" /> Definitivas Nivel 20
+                                    {ultimates20.length === 0 && <Lock className="size-5" />}
+                                </div>
+                            </AccordionTrigger>
+                             <AccordionContent className="pt-4 text-center text-muted-foreground">
+                                {renderChoiceBlock(ultimates20)}
                             </AccordionContent>
                         </AccordionItem>
                         
-                         <AccordionItem value="acquired-skills" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                            <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">
-                                Grimorio del Tutor
-                            </AccordionTrigger>
-                            <AccordionContent className="pt-4 space-y-4">
-                                {learnedMerchantSkills.length > 0 ? (
-                                    learnedMerchantSkills.map(learned => {
-                                        const skillDef = ALL_SKILLS_MAP[learned.habilidadId];
-                                        if (!skillDef) return null;
-                                        if (skillDef.evoluciones && !skillDef.evolucionDe) {
-                                             return <SkillLineage key={skillDef.id} baseSkill={skillDef} choiceLevel={0} {...skillCardProps} />;
-                                        }
-                                        if (!skillDef.evolucionDe) {
-                                            return <SkillCardComponent key={skillDef.id} skill={skillDef} choiceLevel={0} {...skillCardProps} />;
-                                        }
-                                        return null;
-                                    })
-                                ) : (
-                                    <p className="text-center text-muted-foreground p-4">No has aprendido ninguna habilidad de un Tutor.</p>
-                                )}
-                            </AccordionContent>
-                        </AccordionItem>
                     </Accordion>
                 </ScrollArea>
             </CardContent>
@@ -671,5 +662,3 @@ export const SkillGlossarySearch = () => {
         </Dialog>
     );
 };
-
-    
