@@ -1,6 +1,7 @@
 /**
  * @fileOverview La Academia de Habilidades (v210.0 - La Senda Extendida).
  * Se añaden los acordeones para los niveles 21-29 y las definitivas del nivel 30.
+ * Se corrige la lógica de los bloques de nivel para mostrar correctamente las habilidades .Pro.
  */
 'use client';
 
@@ -309,7 +310,7 @@ const SkillCardComponent = ({
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
                 ) : (
                     <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
-                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${cost} PJ)` : ''}`}
                     </Button>
                 )}
             </CardFooter>
@@ -386,15 +387,19 @@ export function SkillAcademy({
 }) {
     const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
     
-    const block1to9 = { start: 1, end: 9, name: `Nivel de Job 1-9`, choices: getSkillChoicesForLevelBlock(classChoices, 1, 9) };
-    const ultimate10 = { start: 10, end: 10, name: `Definitivas Nivel 10`, choices: getSkillChoicesForLevelBlock(classChoices, 10, 10) };
-    const block11to19 = { start: 11, end: 19, name: `Nivel de Job 11-19`, choices: getSkillChoicesForLevelBlock(classChoices, 11, 19) };
-    const ultimate20 = { start: 20, end: 20, name: `Definitivas Nivel 20`, choices: getSkillChoicesForLevelBlock(classChoices, 20, 20) };
-    const block21to29 = { start: 21, end: 29, name: `Nivel de Job 21-29`, choices: getSkillChoicesForLevelBlock(classChoices, 21, 29) };
-    const ultimate30 = { start: 30, end: 30, name: `Definitivas Nivel 30`, choices: getSkillChoicesForLevelBlock(classChoices, 30, 30) };
-
-
-    const orderedBlocks = [block1to9, ultimate10, block11to19, ultimate20, block21to29, ultimate30];
+    const levelBlocks = [
+        { start: 1, end: 9, name: `Nivel de Job 1-9` },
+        { start: 10, end: 10, name: `Definitivas Nivel 10` },
+        { start: 11, end: 19, name: `Nivel de Job 11-19` },
+        { start: 20, end: 20, name: `Definitivas Nivel 20` },
+        { start: 21, end: 29, name: `Nivel de Job 21-29` },
+        { start: 30, end: 30, name: `Definitivas Nivel 30` },
+    ];
+    
+    const skillsByBlock = levelBlocks.map(block => ({
+        ...block,
+        choices: getSkillChoicesForLevelBlock(classChoices, block.start, block.end)
+    }));
 
     const skillCardProps = {
         personaje,
@@ -449,7 +454,7 @@ export function SkillAcademy({
             <CardContent>
                 <ScrollArea className="h-[48rem] pr-4">
                     <Accordion type="multiple" defaultValue={['1-9']} className="w-full space-y-4">
-                        {orderedBlocks.map(({ start, end, name, choices }) => {
+                        {skillsByBlock.map(({ start, end, name, choices }) => {
                              const isUltimateBlock = name.includes('Definitivas');
                              const accordionValue = isUltimateBlock ? `ultimates-${start}` : `${start}-${end}`;
                              
