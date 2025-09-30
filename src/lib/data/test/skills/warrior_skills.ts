@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v318.0 - La Voluntad de Acero).
- * Se reajusta la cronología de las habilidades de Constitución por orden del Arquitecto.
+ * @fileOverview Grimorio de Prueba del Guerrero (v319.0 - Linaje de Supervivencia).
+ * Se añade la evolución Segundo Aliento.Pro al nivel 17.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -17,6 +17,7 @@ import { GOLPE_DE_ESCUDO_PRO } from './warrior/plus/shield_bash_pro';
 import { PIEL_DE_HIERRO_PRO } from './warrior/passives/iron_skin_pro';
 import { VOLUNTAD_COLOSO_PRO } from './warrior/passives/colossus_will_pro';
 import { VETERANO_DE_BATALLA_PRO } from './warrior/passives/veteran_of_battle_pro';
+import { SEGUNDO_ALIENTO_PRO } from './warrior/plus/second_wind_pro';
 
 
 const BARRIDO_CICLONICO_ULTIMATE: Habilidad = {
@@ -72,6 +73,7 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     PIEL_DE_HIERRO_PRO,
     VETERANO_DE_BATALLA_PRO,
     VOLUNTAD_COLOSO_PRO,
+    SEGUNDO_ALIENTO_PRO,
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
@@ -89,11 +91,11 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     11: [CORTE_PODEROSO_PRO],
     12: [FURIA_CONTROLADA_PRO],
     13: [GOLPE_DE_ESCUDO_PRO],
-    14: [VETERANO_DE_BATALLA], // <-- Origen de la Constitución
+    14: [VETERANO_DE_BATALLA],
     15: [], // Barrido Ciclónico.Pro irá aquí
     16: [PIEL_DE_HIERRO_PRO],
-    17: [], // Segundo Aliento.Pro irá aquí
-    18: [VETERANO_DE_BATALLA_PRO], // <-- Evolución de la Constitución
+    17: [SEGUNDO_ALIENTO_PRO],
+    18: [VETERANO_DE_BATALLA_PRO],
     19: [VOLUNTAD_COLOSO_PRO],
     20: [],
     30: [],
