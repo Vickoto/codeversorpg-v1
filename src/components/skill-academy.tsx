@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v208.0 - La Senda del Erudito II).
- * La interfaz se reestructura para separar las habilidades definitivas en
- * sus propios acordeones y añadir el tramo de nivel 11-19.
+ * @fileOverview La Academia de Habilidades (v209.0 - La Senda Lógica).
+ * Se reordenan los acordeones para que las Definitivas aparezcan
+ * después de su bloque de nivel correspondiente (1-9 -> Def. 10 -> 11-19 -> Def. 20).
  */
 'use client';
 
@@ -385,18 +385,13 @@ export function SkillAcademy({
     totalAttributes: any;
 }) {
     const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-    const levelBlocks = [
-        { start: 1, end: 9, name: `Nivel de Job 1-9` },
-        { start: 11, end: 19, name: `Nivel de Job 11-19` }
-    ];
     
-    const ultimates10 = getSkillChoicesForLevelBlock(classChoices, 10, 10);
-    const ultimates20 = getSkillChoicesForLevelBlock(classChoices, 20, 20);
+    const block1to9 = { start: 1, end: 9, name: `Nivel de Job 1-9`, choices: getSkillChoicesForLevelBlock(classChoices, 1, 9) };
+    const ultimate10 = { start: 10, end: 10, name: `Definitivas Nivel 10`, choices: getSkillChoicesForLevelBlock(classChoices, 10, 10) };
+    const block11to19 = { start: 11, end: 19, name: `Nivel de Job 11-19`, choices: getSkillChoicesForLevelBlock(classChoices, 11, 19) };
+    const ultimate20 = { start: 20, end: 20, name: `Definitivas Nivel 20`, choices: getSkillChoicesForLevelBlock(classChoices, 20, 20) };
 
-    const skillsByBlock = levelBlocks.map(block => ({
-        ...block,
-        choices: getSkillChoicesForLevelBlock(classChoices, block.start, block.end)
-    }));
+    const orderedBlocks = [block1to9, ultimate10, block11to19, ultimate20];
 
     const skillCardProps = {
         personaje,
@@ -451,43 +446,25 @@ export function SkillAcademy({
             <CardContent>
                 <ScrollArea className="h-[48rem] pr-4">
                     <Accordion type="multiple" defaultValue={['1-9']} className="w-full space-y-4">
-                        {skillsByBlock.map(({ start, end, name, choices }) => (
-                            <AccordionItem key={`${start}-${end}`} value={`${start}-${end}`} className="bg-black/20 border-white/10 rounded-lg px-4" disabled={choices.length === 0}>
-                                <AccordionTrigger className="text-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
-                                    <div className="flex items-center gap-4">
-                                        <span>{name}</span>
-                                        {choices.length === 0 && <Lock className="size-5" />}
-                                    </div>
-                                </AccordionTrigger>
-                                <AccordionContent className="pt-4 space-y-2">
-                                    {renderChoiceBlock(choices)}
-                                </AccordionContent>
-                            </AccordionItem>
-                        ))}
-                         <AccordionItem value="ultimates-10" className="bg-black/20 border-destructive/50 rounded-lg px-4" disabled={ultimates10.length === 0}>
-                            <AccordionTrigger className="text-xl font-semibold text-destructive hover:no-underline">
-                                <div className="flex items-center gap-4">
-                                    <Star className="text-destructive" /> Definitivas Nivel 10
-                                    {ultimates10.length === 0 && <Lock className="size-5" />}
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="pt-4 text-center text-muted-foreground">
-                                {renderChoiceBlock(ultimates10)}
-                            </AccordionContent>
-                        </AccordionItem>
-
-                         <AccordionItem value="ultimates-20" className="bg-black/20 border-destructive/50 rounded-lg px-4" disabled={ultimates20.length === 0}>
-                            <AccordionTrigger className="text-xl font-semibold text-destructive hover:no-underline">
-                                <div className="flex items-center gap-4">
-                                    <Star className="text-destructive" /> Definitivas Nivel 20
-                                    {ultimates20.length === 0 && <Lock className="size-5" />}
-                                </div>
-                            </AccordionTrigger>
-                             <AccordionContent className="pt-4 text-center text-muted-foreground">
-                                {renderChoiceBlock(ultimates20)}
-                            </AccordionContent>
-                        </AccordionItem>
-                        
+                        {orderedBlocks.map(({ start, end, name, choices }) => {
+                             const isUltimateBlock = name.includes('Definitivas');
+                             const accordionValue = isUltimateBlock ? `ultimates-${start}` : `${start}-${end}`;
+                             
+                             return (
+                                <AccordionItem key={accordionValue} value={accordionValue} className={`bg-black/20 ${isUltimateBlock ? 'border-destructive/50' : 'border-white/10'} rounded-lg px-4`} disabled={choices.length === 0}>
+                                    <AccordionTrigger className={`text-xl font-semibold hover:no-underline ${isUltimateBlock ? 'text-destructive' : ''}`}>
+                                        <div className="flex items-center gap-4">
+                                            {isUltimateBlock && <Star className="text-destructive" />}
+                                            <span>{name}</span>
+                                            {choices.length === 0 && <Lock className="size-5" />}
+                                        </div>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="pt-4 text-center text-muted-foreground">
+                                        {renderChoiceBlock(choices)}
+                                    </AccordionContent>
+                                </AccordionItem>
+                            );
+                        })}
                     </Accordion>
                 </ScrollArea>
             </CardContent>
