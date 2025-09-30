@@ -309,7 +309,7 @@ const SkillCardComponent = ({
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
                 ) : (
                     <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
-                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
+                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${cost} PJ)` : ''}`}
                     </Button>
                 )}
             </CardFooter>
@@ -514,7 +514,7 @@ export function LearnedSkillsViewer({ personaje }: { personaje: Personaje }) {
         return def && def.tipo === 'Pasiva';
     });
 
-    const SkillItem = ({ skill: HabilidadAprendida }) => {
+    const SkillItem = ({ skill }: { skill: HabilidadAprendida }) => {
         const skillDef = ALL_SKILLS_MAP[skill.habilidadId];
         if (!skillDef) return null;
         return (
@@ -671,4 +671,5 @@ export const SkillGlossarySearch = () => {
         </Dialog>
     );
 };
+
     
