@@ -1,6 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v41.0 - El Grimorio Exportado).
- * Se exporta el componente LearnedSkillsViewer para que pueda ser invocado desde otros santuarios.
+ * @fileOverview La Academia de Habilidades (v207.0 - La Senda del Erudito).
+ * La interfaz ha sido refundada para reflejar el sistema de mejora por Puntos de Job.
+ * Se ha eliminado la barra de XP de maestría.
  */
 'use client';
 
@@ -16,7 +17,6 @@ import { Badge } from './ui/badge';
 import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon, ChevronDown, ChevronRight, Snowflake, Clock, BookHeart, Star, Search, BookOpen } from 'lucide-react';
 import { attributeIcons } from '@/lib/icons';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
-import { Progress } from './ui/progress';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Separator } from './ui/separator';
@@ -30,24 +30,20 @@ const SkillCardComponent = ({
     onUpgrade,
     onDowngrade,
     onForget,
-    handleMasteryUpgrade,
-    handleMasteryDowngrade,
     totalAttributes,
 }: {
     skill: Habilidad;
     personaje: Personaje;
     choiceLevel: number | string;
     onLearn: (skill: Habilidad, level: number | string) => void;
-    onUpgrade: (skillId: string, amount: number) => void;
+    onUpgrade: (skillId: string) => void;
     onDowngrade: (skillId: string) => void;
     onForget: (skillId: string, level: number | string) => void;
-    handleMasteryUpgrade: (skillId: string) => void;
-    handleMasteryDowngrade: (skillId: string) => void;
     totalAttributes: any;
 }) => {
     const learned = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
     const maestriaLevel = learned ? learned.nivelMaestria : 1;
-    const maxMasteryLevel = skill.maestria.efectosPorNivel.valor?.length || 1;
+    const maxMasteryLevel = skill.maestria.costeMejora.length + 1;
     const isUltimate = skill.tipo === 'Ultimate';
     const isPassive = skill.tipo === 'Pasiva';
 
@@ -181,30 +177,16 @@ const SkillCardComponent = ({
                         <CardTitle className="text-lg">{skill.nombre}</CardTitle>
                         <CardDescription className="text-xs">{isUltimate ? `Ultimate (${skill.tipo})` : skill.tipo}</CardDescription>
                     </div>
-                    {learned && isPassive && (
+                    {learned && (
                          <div className="flex flex-col items-start md:items-end gap-1">
                             <div className="flex items-center gap-2">
                                 <Button size="icon" variant="outline" className="size-6" onClick={() => onDowngrade(skill.id)} disabled={maestriaLevel <= 1}><Minus className="size-4"/></Button>
                                 <Badge variant="secondary">Nivel {maestriaLevel}/{maxMasteryLevel}</Badge>
-                                <Button size="icon" variant="outline" className="size-6" onClick={() => onUpgrade(skill.id, 1)} disabled={maestriaLevel >= maxMasteryLevel}><Plus className="size-4"/></Button>
+                                <Button size="icon" variant="outline" className="size-6" onClick={() => onUpgrade(skill.id)} disabled={maestriaLevel >= maxMasteryLevel}><Plus className="size-4"/></Button>
                             </div>
                              {nextUpgradeCost !== null && (
                                 <span className="text-xs text-muted-foreground">(Próximo: {nextUpgradeCost} PJ)</span>
                             )}
-                        </div>
-                    )}
-                    {learned && !isPassive && (
-                        <div className="flex flex-col items-start md:items-end gap-1 w-full md:w-auto md:max-w-xs">
-                           <div className="w-full flex items-center gap-2">
-                             <div className="text-xs font-bold text-primary flex items-center gap-2">
-                                <Button variant="destructive" size="icon" className="size-5" onClick={() => handleMasteryDowngrade(skill.id)}><Minus className="size-3"/></Button>
-                                Maestría
-                                <Button variant="secondary" size="icon" className="size-5" onClick={() => handleMasteryUpgrade(skill.id)}><Plus className="size-3"/></Button>
-                             </div>
-                             <Badge variant="secondary" className='ml-auto'>Nv. {learned.nivelMaestria}</Badge>
-                           </div>
-                           <Progress value={(learned.xpMaestria / learned.xpProximoNivelMaestria) * 100} className="h-2 w-full"/>
-                           <span className="text-xs text-muted-foreground self-end">{learned.xpMaestria}/{learned.xpProximoNivelMaestria} XP</span>
                         </div>
                     )}
                 </div>
@@ -394,18 +376,14 @@ export function SkillAcademy({
     onUpgradeSkill,
     onDowngradeSkill,
     onForgetSkill,
-    handleMasteryUpgrade,
-    handleMasteryDowngrade,
     totalAttributes,
     merchantSkills,
 }: {
     personaje: Personaje;
     onLearnSkill: (skill: Habilidad, level: number | string) => void;
-    onUpgradeSkill: (skillId: string, amount: number) => void;
+    onUpgradeSkill: (skillId: string) => void;
     onDowngradeSkill: (skillId: string) => void;
     onForgetSkill: (skillId: string, level: number | string) => void;
-    handleMasteryUpgrade: (skillId: string) => void;
-    handleMasteryDowngrade: (skillId: string) => void;
     totalAttributes: any;
     merchantSkills: Habilidad[];
 }) {
@@ -425,8 +403,6 @@ export function SkillAcademy({
         onUpgrade: onUpgradeSkill,
         onDowngrade: onDowngradeSkill,
         onForget: onForgetSkill,
-        handleMasteryUpgrade,
-        handleMasteryDowngrade,
         totalAttributes,
     };
 
@@ -538,13 +514,13 @@ export function LearnedSkillsViewer({ personaje }: { personaje: Personaje }) {
         return def && def.tipo === 'Pasiva';
     });
 
-    const SkillItem = ({ skill: learnedSkill }: { skill: HabilidadAprendida }) => {
-        const skillDef = ALL_SKILLS_MAP[learnedSkill.habilidadId];
+    const SkillItem = ({ skill: HabilidadAprendida }) => {
+        const skillDef = ALL_SKILLS_MAP[skill.habilidadId];
         if (!skillDef) return null;
         return (
             <div className="flex justify-between items-center p-2 bg-background/50 rounded-md">
                 <span className="font-semibold">{skillDef.nombre}</span>
-                <Badge variant="secondary">Nv. {learnedSkill.nivelMaestria}</Badge>
+                <Badge variant="secondary">Nv. {skill.nivelMaestria}</Badge>
             </div>
         );
     };
@@ -695,3 +671,4 @@ export const SkillGlossarySearch = () => {
         </Dialog>
     );
 };
+    
