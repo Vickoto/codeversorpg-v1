@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v322.0 - El Cénit del Poder).
- * Se añaden las habilidades Ultimate de Nivel 20: Carga del Tirano y Baluarte Arcano.
+ * @fileOverview Grimorio de Prueba del Guerrero (v323.0 - La Ley del Porcentaje).
+ * Se actualiza la habilidad 'Inquebrantable' para usar el nuevo bono de reducción de daño físico.
  */
 
 import type { Habilidad } from '@/lib/types';
