@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v271.0: Se refactoriza por completo el cálculo de las defensas para seguir la ley de simetría del Arquitecto.
+ * v272.0: Se aplica el bono porcentual a la Defensa Mágica.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -45,6 +45,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         aumentoManaPorcentual: 0,
         aumentoEnergiaPorcentual: 0,
         aumentoDefensaFisicaPorcentual: 0,
+        aumentoDefensaMagicaPorcentual: 0,
         reduccionDañoFisicoPorcentual: 0,
         probAturdimientoBono: 0,
         dañoQuemaduraPorTurno: 0,
@@ -169,22 +170,18 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
     // *** NUEVA LEY DE DEFENSA DUAL ***
     if (magicClasses.includes(newPersonaje.clase)) {
-        // Defensa Primaria Mágica
         newStatsDerivadas.defensaMagica = Math.floor(totalAttributes.inteligencia * 0.5) + bonuses.defensaMagica;
-        // Defensa Secundaria Física
         newStatsDerivadas.defensaFisica = Math.floor(newStatsDerivadas.manaMax * 0.25) + bonuses.defensaFisica;
     } else if (physicalClasses.includes(newPersonaje.clase)) {
-        // Defensa Primaria Física
         newStatsDerivadas.defensaFisica = Math.floor(totalAttributes.constitucion * 0.5) + bonuses.defensaFisica;
-        // Defensa Secundaria Mágica
         newStatsDerivadas.defensaMagica = Math.floor(newStatsDerivadas.energiaMax * 0.25) + bonuses.defensaMagica;
     } else { // Novato (Equilibrado)
         newStatsDerivadas.defensaFisica = Math.floor(totalAttributes.constitucion * 0.4) + bonuses.defensaFisica;
         newStatsDerivadas.defensaMagica = Math.floor(totalAttributes.inteligencia * 0.4) + bonuses.defensaMagica;
     }
     
-    // Aplicar bonos porcentuales a la defensa física después del cálculo base
     newStatsDerivadas.defensaFisica = Math.floor(newStatsDerivadas.defensaFisica * (1 + newStatsDerivadas.aumentoDefensaFisicaPorcentual / 100));
+    newStatsDerivadas.defensaMagica = Math.floor(newStatsDerivadas.defensaMagica * (1 + newStatsDerivadas.aumentoDefensaMagicaPorcentual / 100));
 
 
     // Saneamiento de HP/Maná/Energía actuales
