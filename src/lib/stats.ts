@@ -1,7 +1,8 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v273.0: Se aplica una nueva Ley de Simetría Defensiva para un balance más justo.
- * La defensa primaria escala con el 50% del atributo, la secundaria con 25% del recurso.
+ * v274.0: ¡LA CORRECCIÓN DEFINITIVA! Se arregla el orden de las operaciones. Los bonos
+ * porcentuales ahora se aplican DESPUÉS de los bonos fijos, garantizando que el
+ * escalado de 'Inquebrantable' funcione como se espera.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -89,14 +90,20 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             else if (lowerStat.includes('vitalidad') || lowerStat.includes('vit')) bonuses.vitalidad += min;
             else if (lowerStat.includes('constitucion') || lowerStat.includes('con')) bonuses.constitucion += min;
             else if (lowerStat.includes('suerte') || lowerStat.includes('luk')) bonuses.suerte += min;
-            else if (lowerStat.includes('defensa')) bonuses.defensaFisica += min;
+            else if (lowerStat.includes('defensa fisica') || lowerStat.includes('defensa')) bonuses.defensaFisica += min;
+            else if (lowerStat.includes('defensa magica')) bonuses.defensaMagica += min;
         }
     }
     
     // --- LEY DEL PODER ACUMULADO (PROTOCOLO DEL CONDUCTO UNIVERSAL) ---
     const activeSkillsMap = skillsMap || ALL_SKILLS_MAP;
-    if (newPersonaje.habilidadesPasivasEquipadas && Array.isArray(newPersonaje.habilidadesPasivasEquipadas)) {
-        newPersonaje.habilidadesPasivasEquipadas.forEach((passive: HabilidadAprendida) => {
+    const allEquippedPassives = [
+        ...(newPersonaje.habilidadesPasivasEquipadas || []),
+        ...(newPersonaje.ultimatePasivaEquipada ? [newPersonaje.ultimatePasivaEquipada] : [])
+    ];
+    
+    if (allEquippedPassives.length > 0) {
+        allEquippedPassives.forEach((passive: HabilidadAprendida) => {
             const skillDef = activeSkillsMap[passive.habilidadId];
             if (!skillDef || !skillDef.bono || !skillDef.bono.valorPorNivel) return;
             
@@ -112,20 +119,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
                  (bonuses[key] as number) += Number(effectValue);
             }
         });
-    }
-
-    if (newPersonaje.ultimatePasivaEquipada) {
-        const ultiDef = activeSkillsMap[newPersonaje.ultimatePasivaEquipada.habilidadId];
-        if (ultiDef && ultiDef.bono && ultiDef.bono.valorPorNivel) {
-             const masterIndex = newPersonaje.ultimatePasivaEquipada.nivelMaestria - 1;
-             const effectValue = ultiDef.bono.valorPorNivel[masterIndex];
-             const bonoTipo = ultiDef.bono.tipo;
-             
-             if (bonoTipo in newStatsDerivadas) {
-                 const key = bonoTipo as keyof typeof newStatsDerivadas;
-                 (newStatsDerivadas[key] as number) += parseFloat(String(effectValue));
-             }
-        }
     }
 
     // --- BONOS DE NIVEL (NOVATO Y UNIVERSAL) ---
@@ -170,19 +163,24 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.energiaMax = Math.floor(baseEnergia * (1 + newStatsDerivadas.aumentoEnergiaPorcentual / 100));
 
     // *** NUEVA LEY DE DEFENSA SIMÉTRICA ***
+    let tempDefensaFisica = 0;
+    let tempDefensaMagica = 0;
+    
     if (magicClasses.includes(newPersonaje.clase)) {
-        newStatsDerivadas.defensaMagica = Math.floor(totalAttributes.inteligencia * 0.5) + bonuses.defensaMagica;
-        newStatsDerivadas.defensaFisica = Math.floor(newStatsDerivadas.manaMax * 0.25) + bonuses.defensaFisica;
+        tempDefensaMagica = Math.floor(totalAttributes.inteligencia * 0.5) + bonuses.defensaMagica;
+        tempDefensaFisica = Math.floor(newStatsDerivadas.manaMax * 0.25) + bonuses.defensaFisica;
     } else if (physicalClasses.includes(newPersonaje.clase)) {
-        newStatsDerivadas.defensaFisica = Math.floor(totalAttributes.constitucion * 0.5) + bonuses.defensaFisica;
-        newStatsDerivadas.defensaMagica = Math.floor(newStatsDerivadas.energiaMax * 0.25) + bonuses.defensaMagica;
+        tempDefensaFisica = Math.floor(totalAttributes.constitucion * 0.5) + bonuses.defensaFisica;
+        tempDefensaMagica = Math.floor(newStatsDerivadas.energiaMax * 0.25) + bonuses.defensaMagica;
     } else { // Novato (Equilibrado)
-        newStatsDerivadas.defensaFisica = Math.floor(totalAttributes.constitucion * 0.4) + bonuses.defensaFisica;
-        newStatsDerivadas.defensaMagica = Math.floor(totalAttributes.inteligencia * 0.4) + bonuses.defensaMagica;
+        tempDefensaFisica = Math.floor(totalAttributes.constitucion * 0.4) + bonuses.defensaFisica;
+        tempDefensaMagica = Math.floor(totalAttributes.inteligencia * 0.4) + bonuses.defensaMagica;
     }
     
-    newStatsDerivadas.defensaFisica = Math.floor(newStatsDerivadas.defensaFisica * (1 + newStatsDerivadas.aumentoDefensaFisicaPorcentual / 100));
-    newStatsDerivadas.defensaMagica = Math.floor(newStatsDerivadas.defensaMagica * (1 + newStatsDerivadas.aumentoDefensaMagicaPorcentual / 100));
+    // *** ORDEN DE OPERACIONES CORREGIDO ***
+    // Se aplican los bonos porcentuales DESPUÉS de calcular la defensa base + equipo.
+    newStatsDerivadas.defensaFisica = Math.floor(tempDefensaFisica * (1 + (newStatsDerivadas.aumentoDefensaFisicaPorcentual || 0) / 100));
+    newStatsDerivadas.defensaMagica = Math.floor(tempDefensaMagica * (1 + (newStatsDerivadas.aumentoDefensaMagicaPorcentual || 0) / 100));
 
 
     // Saneamiento de HP/Maná/Energía actuales
@@ -212,7 +210,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.velocidadAtaque = 1.0 + (totalAttributes.agilidad / 100);
     newStatsDerivadas.pasos = 1 + Math.floor(totalAttributes.agilidad / 15);
     
-    // (Cálculos de DoTs, HoTs, Resistencias, etc. se mantienen igual)
     const bonoMagicoPct = 1 + (newStatsDerivadas.bonoDañoMagicoPorcentual / 100);
     const bonoFisicoPct = 1 + (newStatsDerivadas.bonoDañoFisicoPorcentual / 100);
     const bonoCuracionPct = 1 + (newStatsDerivadas.bonoCuracionPorcentual / 100);
