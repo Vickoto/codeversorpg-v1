@@ -1,8 +1,8 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v274.0: ¡LA CORRECCIÓN DEFINITIVA! Se arregla el orden de las operaciones. Los bonos
- * porcentuales ahora se aplican DESPUÉS de los bonos fijos, garantizando que el
- * escalado de 'Inquebrantable' funcione como se espera.
+ * v275.0: Se implementa la Ley de Simetría Defensiva del Arquitecto. La defensa
+ * física de las clases mágicas ahora escala con Maná, y la defensa mágica de
+ * las clases físicas escala con Energía.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -162,23 +162,26 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     let baseEnergia = 90 + (totalAttributes.constitucion * 10) + levelBonusEnergia;
     newStatsDerivadas.energiaMax = Math.floor(baseEnergia * (1 + newStatsDerivadas.aumentoEnergiaPorcentual / 100));
 
-    // *** NUEVA LEY DE DEFENSA SIMÉTRICA ***
+    // *** NUEVA LEY DE DEFENSA SIMÉTRICA (v2) ***
     let tempDefensaFisica = 0;
     let tempDefensaMagica = 0;
     
     if (magicClasses.includes(newPersonaje.clase)) {
-        tempDefensaMagica = Math.floor(totalAttributes.inteligencia * 0.5) + bonuses.defensaMagica;
-        tempDefensaFisica = Math.floor(newStatsDerivadas.manaMax * 0.25) + bonuses.defensaFisica;
+        tempDefensaMagica = Math.floor(totalAttributes.inteligencia * 0.5); // Primaria
+        tempDefensaFisica = Math.floor(newStatsDerivadas.manaMax * 0.25);  // Secundaria
     } else if (physicalClasses.includes(newPersonaje.clase)) {
-        tempDefensaFisica = Math.floor(totalAttributes.constitucion * 0.5) + bonuses.defensaFisica;
-        tempDefensaMagica = Math.floor(newStatsDerivadas.energiaMax * 0.25) + bonuses.defensaMagica;
+        tempDefensaFisica = Math.floor(totalAttributes.constitucion * 0.5); // Primaria
+        tempDefensaMagica = Math.floor(newStatsDerivadas.energiaMax * 0.25);   // Secundaria
     } else { // Novato (Equilibrado)
-        tempDefensaFisica = Math.floor(totalAttributes.constitucion * 0.4) + bonuses.defensaFisica;
-        tempDefensaMagica = Math.floor(totalAttributes.inteligencia * 0.4) + bonuses.defensaMagica;
+        tempDefensaFisica = Math.floor(totalAttributes.constitucion * 0.4);
+        tempDefensaMagica = Math.floor(totalAttributes.inteligencia * 0.4);
     }
     
-    // *** ORDEN DE OPERACIONES CORREGIDO ***
-    // Se aplican los bonos porcentuales DESPUÉS de calcular la defensa base + equipo.
+    // Se suman los bonos fijos del equipo PRIMERO
+    tempDefensaFisica += bonuses.defensaFisica;
+    tempDefensaMagica += bonuses.defensaMagica;
+    
+    // Y LUEGO se aplican los bonos porcentuales de pasivas como Inquebrantable
     newStatsDerivadas.defensaFisica = Math.floor(tempDefensaFisica * (1 + (newStatsDerivadas.aumentoDefensaFisicaPorcentual || 0) / 100));
     newStatsDerivadas.defensaMagica = Math.floor(tempDefensaMagica * (1 + (newStatsDerivadas.aumentoDefensaMagicaPorcentual || 0) / 100));
 
