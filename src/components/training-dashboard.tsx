@@ -98,6 +98,19 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
         ? (personaje.statsDerivadas.escudo / personaje.statsDerivadas.hpMax) * 100 
         : 0;
 
+    const combatStats = [
+        { label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño de ataques físicos. Escala con Fuerza.' },
+        { label: 'Ataque Mágico', value: `${personaje.statsDerivadas.ataqueMagicoMin}-${personaje.statsDerivadas.ataqueMagicoMax}`, tooltip: 'Daño de hechizos. Escala con Inteligencia.' },
+        { label: 'Defensa Física', value: personaje.statsDerivadas.defensaFisica, tooltip: 'Reduce el daño físico recibido. Escala con Constitución.' },
+        { label: 'Defensa Mágica', value: personaje.statsDerivadas.defensaMagica, tooltip: 'Reduce el daño mágico recibido. Escala con Inteligencia.' },
+        { label: 'Precisión', value: `${personaje.statsDerivadas.precision}%`, tooltip: 'Probabilidad de acertar. Escala con Destreza.' },
+        { label: 'Evasión', value: `${personaje.statsDerivadas.evasion}%`, tooltip: 'Probabilidad de esquivar. Escala con Agilidad.' },
+        { label: 'Prob. Crítico', value: `${personaje.statsDerivadas.probCritico}%`, tooltip: 'Probabilidad de golpe crítico. Escala con Destreza y Suerte.' },
+        { label: 'Daño Crítico', value: `${personaje.statsDerivadas.dañoCritico}%`, tooltip: 'Multiplicador de daño en golpe crítico. Escala con Destreza.' },
+        { label: 'Vel. Ataque', value: personaje.statsDerivadas.velocidadAtaque.toFixed(2), tooltip: 'Frecuencia de ataques. Escala con Agilidad.' },
+        { label: 'Pasos', value: personaje.statsDerivadas.pasos, tooltip: 'Movimiento en el mapa. Escala con Constitución.' },
+    ];
+
     return (
         <ScrollArea className="h-auto pr-2">
             <TooltipProvider>
@@ -135,7 +148,7 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                         </div>
                     </div>
 
-                    <Accordion type="multiple" defaultValue={[]}>
+                    <Accordion type="multiple" defaultValue={['total-attributes']}>
                         <AccordionItem value="total-attributes" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Atributos Totales</AccordionTrigger>
                             <AccordionContent className="pt-2">
@@ -143,7 +156,7 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                                     {Object.keys(personaje.atributos).map(key => {
                                         const attrKey = key as keyof Personaje['atributos'];
                                         const breakdownInfo = breakdown[attrKey];
-                                        if (!breakdownInfo) return null; // Safety check
+                                        if (!breakdownInfo) return null;
                                         return (
                                             <div key={attrKey} className="flex justify-between items-center text-sm p-1">
                                                 <span className="font-semibold capitalize flex items-center gap-2">
@@ -174,7 +187,21 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                         <AccordionItem value="combat-stats" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Estadísticas de Combate</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                               <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrará el desglose de las estadísticas de combate.</p>
+                               <div className="space-y-1">
+                                    {combatStats.map(stat => (
+                                         <div key={stat.label} className="flex justify-between items-center text-sm p-1">
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <span className="font-semibold capitalize flex items-center gap-2 cursor-help">
+                                                        {stat.label} <HelpCircle className="size-3 text-muted-foreground"/>
+                                                    </span>
+                                                </TooltipTrigger>
+                                                <TooltipContent><p>{stat.tooltip}</p></TooltipContent>
+                                            </Tooltip>
+                                            <span className="font-mono font-bold text-base text-foreground">{stat.value}</span>
+                                         </div>
+                                    ))}
+                               </div>
                             </AccordionContent>
                         </AccordionItem>
                          <AccordionItem value="effects" className="border-none">
@@ -381,13 +408,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
                             
-                            <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">Atributos y Builds</AccordionTrigger>
-                                <AccordionContent className="pt-4 flex flex-col gap-4">
-                                    <AttributeManager personaje={personajeConStats} onAttributeIncrease={(attr, amt) => handleAttributeIncrease(attr, amt)} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
-                                    <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
-                                </AccordionContent>
-                            </AccordionItem>
                              <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
                                     <span>Academia de Habilidades (Aprender/Mejorar)</span>
