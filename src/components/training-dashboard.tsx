@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v329.0 - La Expansión del Santuario).
- * Se corrige un error de layout añadiendo una ScrollArea al acordeón de Bonificaciones.
+ * @fileOverview El Crisol de Pruebas (v331.0 - El Santuario Vacío).
+ * Se purga el contenido del acordeón de Bonificaciones a petición del Arquitecto.
  */
 'use client';
 
@@ -130,7 +130,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
             const maxBreakdown = breakdown[maxKey];
             displayValue = `${breakdownInfo.total} - ${maxBreakdown?.total || breakdownInfo.total}`;
         } else if (label.includes('%') || label.includes('Prob.')) {
-            displayValue = `${breakdownInfo.total}%`;
+            displayValue = `${breakdownInfo.total.toFixed(0)}%`;
         } else {
             displayValue = breakdownInfo.total;
         }
@@ -138,11 +138,11 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         return (
             <div className="flex justify-between items-center text-sm p-1">
                 <span className='font-semibold flex items-center gap-1'>{label}</span>
-                <Tooltip>
+                 <Tooltip>
                     <TooltipTrigger asChild>
                         <span className="font-mono text-right cursor-help">
                             {displayValue}
-                             <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
+                            <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
                         </span>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -196,6 +196,8 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                     {Object.keys(personaje.atributos).map(key => {
                                         const attrKey = key as keyof Personaje['atributos'];
                                         const breakdownInfo = breakdown[attrKey];
+                                        if(!breakdownInfo) return null;
+                                        const bonoTotal = breakdownInfo.equipo + breakdownInfo.pasivas + breakdownInfo.bonoNivel;
                                         return (
                                             <div key={attrKey} className="flex justify-between items-center text-sm p-1">
                                                 <span className="font-semibold capitalize flex items-center gap-2">
@@ -205,7 +207,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                     <TooltipTrigger asChild>
                                                         <span className="font-mono text-right cursor-help">
                                                             {breakdownInfo.base} 
-                                                            <span className="text-green-400"> (+{breakdownInfo.equipo + breakdownInfo.pasivas + breakdownInfo.bonoNivel})</span> 
+                                                            <span className="text-green-400"> (+{bonoTotal})</span> 
                                                             {' = '}
                                                             <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
                                                         </span>
@@ -247,15 +249,9 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                          <AccordionItem value="bonuses" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                <ScrollArea className="h-48">
-                                    <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                        {bonusStatsList.map(stat => {
-                                            const totalBonus = breakdown[stat.key as keyof typeof breakdown]?.total || 0;
-                                            if (totalBonus === 0 && !relevantStats.buffs.includes(stat.key)) return null;
-                                            return <StatItem key={stat.key} statKey={stat.key as keyof RecalculatedStats['breakdown']} label={stat.label} />;
-                                        })}
-                                    </div>
-                                </ScrollArea>
+                                <p className="text-center text-muted-foreground p-8 border-2 border-dashed border-secondary rounded-lg">
+                                    Aquí se mostrarán las bonificaciones porcentuales de daño, curación y las probabilidades de efectos de estado.
+                                </p>
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="effects" className="border-none">
