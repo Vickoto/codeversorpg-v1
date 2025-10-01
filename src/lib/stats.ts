@@ -1,6 +1,8 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v307.0: La función `recalculateStats` ahora devuelve el objeto `breakdown` completo.
+ * v308.0: Se corrige la fórmula de cálculo de defensas para incluir los bonos
+ * del equipo y usar el atributo correcto (Constitución) para la defensa mágica
+ * de las clases físicas, previniendo errores de `NaN`.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -76,11 +78,12 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     
     // --- LÓGICA DE BONOS POR NIVEL ---
     const level = p_copy.nivel > 1 ? p_copy.nivel - 1 : 0;
+    const noviceLevelBonuses: Record<string, number> = {};
     if (p_copy.clase === 'Novato') {
         const noviceBonus = 5 * level;
         Object.keys(p_copy.atributos).forEach(attr => {
             const attrKey = attr as keyof Personaje['atributos'];
-            breakdown[attrKey].bonoNivel = noviceBonus;
+            noviceLevelBonuses[attrKey] = noviceBonus;
             totalAttributes[attrKey] += noviceBonus;
         });
     }
@@ -95,8 +98,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     breakdown.hpMax.total = Math.floor( (breakdown.hpMax.base + breakdown.hpMax.bonoNivel) * (1 + (pasivasBonuses['aumentoHpPorcentual'] || 0) / 100) );
     stats.hpMax = breakdown.hpMax.total;
 
-    // Y así sucesivamente para mana, energía, etc... (código omitido por brevedad, pero la lógica es la misma)
-
     // DEFENSAS (Ley del Refuerzo Asimétrico)
     const magicClasses = ['Mago', 'Sacerdote'];
     const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
@@ -109,14 +110,14 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         baseDefFisica = Math.floor(stats.manaMax * 0.25);
     } else if (physicalClasses.includes(p_copy.clase)) {
         baseDefFisica = Math.floor(totalAttributes.constitucion * 0.5);
-        baseDefMagica = Math.floor(stats.energiaMax * 0.25);
+        baseDefMagica = Math.floor(totalAttributes.constitucion * 0.25);
     } else {
         baseDefFisica = Math.floor(totalAttributes.constitucion * 0.4);
         baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.4);
     }
 
     breakdown.defensaFisica.base = baseDefFisica;
-    breakdown.defensaFisica.equipo = equipoBonuses['defensa'] || equipoBonuses['defensa fisica'] || 0;
+    breakdown.defensaFisica.equipo = (equipoBonuses['defensa'] || 0) + (equipoBonuses['defensa fisica'] || 0);
     breakdown.defensaFisica.pasivas = pasivasBonuses['defensaFisica'] || 0;
     const bonoDefFisicaPct = (pasivasBonuses['aumentoDefensaFisicaPorcentual'] || 0) / 100;
     
@@ -124,7 +125,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     breakdown.defensaFisica.total = Math.floor(defFisicaTotal);
     stats.defensaFisica = breakdown.defensaFisica.total;
 
-    // Simetría para Defensa Mágica... (código omitido por brevedad)
     breakdown.defensaMagica.base = baseDefMagica;
     breakdown.defensaMagica.equipo = equipoBonuses['defensa magica'] || 0;
     breakdown.defensaMagica.pasivas = pasivasBonuses['defensaMagica'] || 0;
