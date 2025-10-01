@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v315.0 - El Santuario de Almas).
- * Se mueve la selección de clase a su propio panel de acordeón.
+ * @fileOverview El Crisol de Pruebas (v317.0 - El Santuario del Espejo).
+ * El Espejo del Alma ahora reside en su propio acordeón.
  */
 'use client';
 
@@ -106,9 +106,7 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes }: { persona
     return (
         <Card className='bg-secondary/30 h-full flex flex-col'>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><BarChart3 />Espejo del Alma</CardTitle>
-                <CardDescription>El poder real de tu Maniquí, con todo su desglose.</CardDescription>
-                <div className="space-y-2 pt-2">
+                 <div className="space-y-2 pt-2">
                      <TooltipProvider>
                         <div className="grid gap-2">
                              <div className="relative w-full">
@@ -144,7 +142,7 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes }: { persona
                 </div>
             </CardHeader>
             <CardContent className='flex-grow min-h-0'>
-                <ScrollArea className="h-full pr-2">
+                <ScrollArea className="h-full max-h-[32rem] pr-2">
                     <TooltipProvider>
                         <div className="space-y-4">
                              <div>
@@ -369,15 +367,20 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
                             <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-                                        <div className="flex flex-col gap-4">
-                                            <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
-                                            <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
-                                        </div>
-                                        <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} totalAttributes={totalAttributes} />
+                                <AccordionTrigger className="text-xl font-semibold">Atributos y Builds</AccordionTrigger>
+                                <AccordionContent className="pt-4 flex flex-col gap-4">
+                                    <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                                    <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
+                                </AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="mirror" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold">
+                                    <div className="flex items-center gap-4">
+                                        <BarChart3 /> Espejo del Alma
                                     </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="pt-4">
+                                     <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} totalAttributes={totalAttributes} />
                                 </AccordionContent>
                             </AccordionItem>
                              <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
