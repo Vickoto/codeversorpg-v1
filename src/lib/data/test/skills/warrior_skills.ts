@@ -1,6 +1,7 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v311.0 - Inquebrantable Renacido).
- * La habilidad Inquebrantable ha sido re-forjada con las leyes correctas.
+ * @fileOverview Grimorio de Prueba del Guerrero (v312.0 - La Ley de los Diez Niveles).
+ * La habilidad Inquebrantable ahora tiene su progresión de maestría y costes correctamente
+ * definidos hasta el nivel 10, corrigiendo el bug de mejora.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -48,11 +49,11 @@ const INQUEBRANTABLE: Habilidad = {
     nivelRequerido: 10,
     bono: {
         tipo: 'aumentoDefensaFisicaPorcentual',
-        valorPorNivel: [10, 15, 20, 25, 30],
+        valorPorNivel: [10, 15, 20, 25, 30, 35, 40, 45, 50, 55],
     },
     maestria: {
-        costeMejora: [2, 3, 4, 4, 5],
-        efectosPorNivel: { valor: [10, 15, 20, 25, 30] },
+        costeMejora: [2, 3, 3, 4, 4, 5, 5, 6, 7], // 9 valores para 10 niveles
+        efectosPorNivel: { valor: [10, 15, 20, 25, 30, 35, 40, 45, 50, 55] }, // 10 valores
     },
 };
 

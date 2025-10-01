@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v207.0: Se implementa la "Senda del Erudito". La maestría ahora se compra con Puntos de Job.
+ * v208.0: El motor de mejora ahora calcula el nivel máximo de forma más robusta.
  */
 
 'use client';
@@ -56,7 +56,8 @@ export function useSkillLogic(
 
             if (!learnedSkill || !skillDef) return p_copy;
             
-            const maxLevel = skillDef.maestria.costeMejora.length + 1;
+            const maxLevel = (skillDef.maestria.costeMejora?.length || 0) + 1;
+            
             if (learnedSkill.nivelMaestria >= maxLevel) {
                  notify({ variant: 'destructive', title: 'Nivel Máximo', description: `${skillDef.nombre} ya ha alcanzado su máximo potencial.` });
                  return p_copy;
