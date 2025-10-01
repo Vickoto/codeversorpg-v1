@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v344.0 - El Reflejo Verdadero).
- * El Espejo del Alma ahora muestra correctamente las bonificaciones porcentuales.
+ * @fileOverview El Crisol de Pruebas (v345.0 - El Espejo Completo).
+ * El Espejo del Alma ahora muestra las Resistencias, DoTs y HoTs relevantes para la clase.
  */
 'use client';
 
@@ -79,6 +79,35 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
+const statDescriptions: Record<string, { title: string, description: string, icon: React.ReactNode }> = {
+    resistenciaVeneno: { title: "Res. Veneno", description: "Reduce la probabilidad y el daño del veneno.", icon: <Leaf/> },
+    resistenciaParalisis: { title: "Res. Parálisis", description: "Reduce la probabilidad de ser aturdido o paralizado.", icon: <Zap/> },
+    resistenciaPetrificacion: { title: "Res. Petrificación", description: "Reduce la probabilidad de ser petrificado.", icon: <Shield/> },
+    resistenciaSangrado: { title: "Res. Sangrado", description: "Reduce el daño por sangrado.", icon: <Droplets/> },
+    resistenciaQuemadura: { title: "Res. Quemadura", description: "Reduce el daño de quemaduras.", icon: <Flame/> },
+    resistenciaSilencio: { title: "Res. Silencio", description: "Reduce la probabilidad de ser silenciado.", icon: <MessageSquare/> },
+    resistenciaCeguera: { title: "Res. Ceguera", description: "Reduce la probabilidad de ser cegado.", icon: <Eye/> },
+    resistenciaConfusion: { title: "Res. Confusión", description: "Reduce la probabilidad de ser confundido.", icon: <HelpCircle/> },
+    resistenciaSueño: { title: "Res. Sueño", description: "Reduce la probabilidad de ser dormido.", icon: <Clock/> },
+    resistenciaMaldicion: { title: "Res. Maldición", description: "Reduce el efecto de las maldiciones.", icon: <Bone/> },
+    resistenciaAturdimiento: { title: "Res. Aturdimiento", description: "Reduce la probabilidad de ser aturdido.", icon: <Zap/> },
+
+    dañoQuemaduraPorTurno: { title: "Daño Quemadura", description: "Daño de fuego infligido cada turno.", icon: <Flame/> },
+    dañoVenenoPorTurno: { title: "Daño Veneno", description: "Daño de veneno infligido cada turno.", icon: <Leaf/> },
+    dañoSangradoPorTurno: { title: "Daño Sangrado", description: "Daño físico infligido cada turno.", icon: <Droplets/> },
+    dañoCorrupcionArcanaPorTurno: { title: "Corrupción Arcana", description: "Daño arcano que drena recursos.", icon: <ShieldAlert/> },
+    dañoMaldicionNecroticaPorTurno: { title: "Maldición Necrótica", description: "Daño de sombra que reduce la curación.", icon: <Bone/> },
+    dañoCongelacionProfundaPorTurno: { title: "Congelación Profunda", description: "Daño de hielo que ralentiza.", icon: <Snowflake/> },
+    dañoElectrocuciónPorTurno: { title: "Electrocución", description: "Daño eléctrico que puede paralizar.", icon: <SparklesIcon/> },
+    dañoCuchillaVientoPorTurno: { title: "Cuchilla de Viento", description: "Daño de viento continuo.", icon: <WindIcon/> },
+    
+    curacionRegeneracionVitalPorTurno: { title: "Regeneración Vital", description: "Curación de vida por turno.", icon: <Heart/> },
+    restauracionManaPorTurno: { title: "Meditación Arcana", description: "Recuperación de maná por turno.", icon: <SparklesIcon/> },
+    restauracionEnergiaPorTurno: { title: "Recuperación Física", description: "Recuperación de energía por turno.", icon: <Hammer/> },
+    escudoDeLuzPorTurno: { title: "Escudo de Luz", description: "Un escudo que absorbe daño y se regenera.", icon: <Shield/> },
+};
+
+
 const DerivedStatsViewer = ({ personaje, breakdown }: { 
     personaje: Personaje, 
     breakdown: RecalculatedStats['breakdown'], 
@@ -139,6 +168,36 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         );
     };
 
+    const EffectsList = ({ title, keys, colorClass }: { title: string, keys: string[], colorClass: string }) => (
+        keys.length > 0 && (
+            <div>
+                <h4 className='font-bold text-sm mb-1 text-primary'>{title}</h4>
+                {keys.map(key => {
+                    const value = personaje.statsDerivadas[key as keyof Personaje['statsDerivadas']] as number || 0;
+                    if (value === 0) return null;
+                    const info = statDescriptions[key];
+                    return (
+                        <div key={key} className="flex justify-between items-center text-sm p-1">
+                             <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <span className='font-semibold flex items-center gap-2 cursor-help'>
+                                        {info?.icon || <Star className="size-3"/>}
+                                        {info?.title || key}
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent><p>{info?.description || 'Sin descripción.'}</p></TooltipContent>
+                             </Tooltip>
+                            <span className={`font-mono font-bold ${colorClass}`}>
+                                {key.includes('Curacion') || key.includes('Restauracion') ? '+' : ''}
+                                {value.toFixed(0)} / turno
+                            </span>
+                        </div>
+                    )
+                })}
+            </div>
+        )
+    );
+
     return (
         <ScrollArea className="h-auto pr-2">
             <TooltipProvider>
@@ -171,7 +230,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                             </div>
                         )}
                     </div>
-                    <Accordion type="multiple" defaultValue={['total-attributes', 'combat-stats', 'bonuses']} className="w-full space-y-2">
+                    <Accordion type="multiple" defaultValue={['total-attributes', 'combat-stats', 'bonuses', 'effects', 'resistances']} className="w-full space-y-2">
                          <AccordionItem value="total-attributes" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Atributos Totales</AccordionTrigger>
                             <AccordionContent className="pt-2">
@@ -265,14 +324,39 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                         </AccordionItem>
                         <AccordionItem value="effects" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Efectos Relevantes (DoTs/HoTs)</AccordionTrigger>
-                            <AccordionContent className="pt-2">
-                                <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán los DoTs, HoTs y otros efectos relevantes para {personaje.clase}.</p>
+                             <AccordionContent className="pt-2">
+                                <div className="space-y-3 bg-black/20 p-2 rounded-md">
+                                    <EffectsList title="Daño por Turno (DoTs)" keys={relevantStats.dots} colorClass="text-red-400"/>
+                                    <EffectsList title="Curación por Turno (HoTs)" keys={relevantStats.hots} colorClass="text-green-400"/>
+                                </div>
                             </AccordionContent>
                         </AccordionItem>
                          <AccordionItem value="resistances" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Resistencias</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán las resistencias a estados alterados.</p>
+                                 <div className="space-y-1 bg-black/20 p-2 rounded-md">
+                                    {relevantStats.resistances.map((key: keyof Personaje['statsDerivadas']) => {
+                                        const value = personaje.statsDerivadas[key] as number || 0;
+                                        if (value === 0) return null;
+                                        const info = statDescriptions[key as string];
+                                        return (
+                                            <div key={key} className="flex justify-between items-center text-sm p-1">
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <span className='font-semibold flex items-center gap-2 cursor-help'>
+                                                            {info?.icon || <Shield/>} {info?.title || key}
+                                                        </span>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent><p>{info?.description || 'Sin descripción.'}</p></TooltipContent>
+                                                </Tooltip>
+                                                <span className="font-mono font-bold">{value}%</span>
+                                            </div>
+                                        )
+                                    })}
+                                    {relevantStats.resistances.length === 0 && (
+                                        <p className="text-sm text-center text-muted-foreground p-4">Esta clase no se especializa en resistencias.</p>
+                                    )}
+                                </div>
                             </AccordionContent>
                         </AccordionItem>
                     </Accordion>
