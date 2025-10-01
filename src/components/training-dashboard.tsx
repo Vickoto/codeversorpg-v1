@@ -106,6 +106,55 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         { key: 'probCritico', label: 'Prob. Crítico' },
         { key: 'dañoCritico', label: 'Daño Crítico' },
     ];
+    
+    const bonusStatsList = [
+        { key: 'bonoDañoFisicoPorcentual', label: 'Bono Daño Físico (%)' },
+        { key: 'bonoDañoMagicoPorcentual', label: 'Bono Daño Mágico (%)' },
+        { key: 'bonoCuracionPorcentual', label: 'Bono Curación (%)' },
+        { key: 'bonoEscudoPorcentual', label: 'Bono Escudo (%)' },
+        { key: 'aumentoHpPorcentual', label: 'Aumento HP (%)' },
+        { key: 'aumentoManaPorcentual', label: 'Aumento Maná (%)' },
+        { key: 'aumentoEnergiaPorcentual', label: 'Aumento Energía (%)' },
+        { key: 'probAturdimientoBono', label: 'Bono Prob. Aturdimiento (%)' },
+    ];
+
+    const StatItem = ({ statKey, label }: { statKey: keyof RecalculatedStats['breakdown'], label: string }) => {
+        const breakdownInfo = breakdown[statKey];
+        if (!breakdownInfo) return null;
+        
+        const bonoTotal = breakdownInfo.equipo + breakdownInfo.pasivas + breakdownInfo.bonoNivel;
+        
+        let displayValue: string | number;
+        if (label.includes('Ataque')) {
+            const maxKey = statKey.replace('Min', 'Max') as keyof RecalculatedStats['breakdown'];
+            const maxBreakdown = breakdown[maxKey];
+            displayValue = `${breakdownInfo.total} - ${maxBreakdown.total}`;
+        } else if (label.includes('%') || label.includes('Prob.')) {
+            displayValue = `${breakdownInfo.total}%`;
+        } else {
+            displayValue = breakdownInfo.total;
+        }
+
+        return (
+            <div className="flex justify-between items-center text-sm p-1">
+                <span className='font-semibold flex items-center gap-1'>{label}</span>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <span className="font-mono text-right cursor-help">
+                            {displayValue}
+                            <span className="text-green-400"> (+{bonoTotal})</span>
+                        </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Base: {breakdownInfo.base}</p>
+                        <p>Equipo: {breakdownInfo.equipo}</p>
+                        <p>Pasivas: {breakdownInfo.pasivas}</p>
+                        <p>Nivel: {breakdownInfo.bonoNivel}</p>
+                    </TooltipContent>
+                </Tooltip>
+            </div>
+        );
+    }
 
     return (
         <ScrollArea className="h-auto pr-2">
@@ -178,14 +227,10 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Recursos y Vitalidad</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                    <div className="flex justify-between items-center text-sm p-1"><span>HP Máximo</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.hpMax}</span></div>
-                                    {isMagicClass && (
-                                        <div className="flex justify-between items-center text-sm p-1"><span>Maná Máximo</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.manaMax}</span></div>
-                                    )}
-                                    {isPhysicalClass && (
-                                        <div className="flex justify-between items-center text-sm p-1"><span>Energía Máxima</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.energiaMax}</span></div>
-                                    )}
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Escudo</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.escudo}</span></div>
+                                    <StatItem statKey="hpMax" label="HP Máximo"/>
+                                    {isMagicClass && <StatItem statKey="manaMax" label="Maná Máximo"/>}
+                                    {isPhysicalClass && <StatItem statKey="energiaMax" label="Energía Máxima"/>}
+                                    <StatItem statKey="escudo" label="Escudo"/>
                                 </div>
                             </AccordionContent>
                         </AccordionItem>
@@ -193,50 +238,22 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Estadísticas de Combate</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                    {combatStatsList.map(stat => {
-                                        const statKey = stat.key as keyof Personaje['statsDerivadas'];
-                                        const breakdownInfo = breakdown[statKey];
-                                        const bonoTotal = breakdownInfo.equipo + breakdownInfo.pasivas + breakdownInfo.bonoNivel;
-                                        
-                                        let displayValue;
-                                        if (stat.key.includes('Min')) {
-                                            const maxKey = stat.key.replace('Min', 'Max') as keyof Personaje['statsDerivadas'];
-                                            displayValue = `${breakdown[statKey].total} - ${breakdown[maxKey].total}`;
-                                        } else if (stat.key.includes('Max')) {
-                                            return null; // Skip max values as they are handled with min
-                                        } else if (stat.key.includes('prob') || stat.key.includes('Prob') || stat.key.includes('evasion')) {
-                                            displayValue = `${breakdownInfo.total}%`;
-                                        } else {
-                                            displayValue = breakdownInfo.total;
-                                        }
-
-                                        return (
-                                            <div key={statKey} className="flex justify-between items-center text-sm p-1">
-                                                <span className='font-semibold flex items-center gap-1'>{stat.label}</span>
-                                                <Tooltip>
-                                                     <TooltipTrigger asChild>
-                                                        <span className="font-mono text-right cursor-help">
-                                                            {displayValue}
-                                                            <span className="text-green-400"> (+{bonoTotal})</span>
-                                                        </span>
-                                                     </TooltipTrigger>
-                                                     <TooltipContent>
-                                                        <p>Base: {breakdownInfo.base}</p>
-                                                        <p>Equipo: {breakdownInfo.equipo}</p>
-                                                        <p>Pasivas: {breakdownInfo.pasivas}</p>
-                                                        <p>Nivel: {breakdownInfo.bonoNivel}</p>
-                                                     </TooltipContent>
-                                                </Tooltip>
-                                            </div>
-                                        );
-                                    })}
+                                    {combatStatsList.filter(stat => !stat.key.includes('Max')).map(stat => (
+                                        <StatItem key={stat.key} statKey={stat.key as keyof RecalculatedStats['breakdown']} label={stat.label} />
+                                    ))}
                                </div>
                             </AccordionContent>
                         </AccordionItem>
                          <AccordionItem value="bonuses" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                <p className="text-center text-muted-foreground p-4 border-2 border-dashed border-secondary rounded-lg">Aquí se mostrará el desglose de las bonificaciones porcentuales y efectos especiales.</p>
+                                 <div className="space-y-1 bg-black/20 p-2 rounded-md">
+                                    {bonusStatsList.map(stat => {
+                                        const totalBonus = breakdown[stat.key as keyof typeof breakdown].total;
+                                        if (totalBonus === 0) return null;
+                                        return <StatItem key={stat.key} statKey={stat.key as keyof RecalculatedStats['breakdown']} label={stat.label} />;
+                                    })}
+                                 </div>
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="effects" className="border-none">
@@ -519,3 +536,4 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         </div>
     );
 }
+    
