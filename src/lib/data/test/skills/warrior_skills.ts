@@ -1,21 +1,19 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Re-Forjado v400.0).
- * Reconstruido desde cero para eliminar dependencias circulares y usar la
- * arquitectura modular de habilidades.
+ * @fileOverview Grimorio de Prueba del Guerrero (Re-Forjado v501.0 - Unificación Absoluta).
+ * Se reconstruye por completo para eliminar todas las dependencias rotas y unificar la estructura.
  */
 
 import type { Habilidad } from '@/lib/types';
 
-// Importaciones directas desde los pergaminos de habilidad
+// Importaciones directas desde los pergaminos de habilidad en su nueva estructura canónica
 import { CORTE_PODEROSO_BASE } from './warrior/base/power_cleave';
 import { GOLPE_DE_ESCUDO_BASE } from './warrior/base/shield_bash';
 import { BARRIDO_CICLONICO } from './warrior/activas/cyclone_sweep';
 import { SEGUNDO_ALIENTO } from './warrior/activas/second_wind';
 import { GRITO_DESAFIANTE } from './warrior/activas/challenging_shout';
 
-import { FURIA_CONTROLADA, IMPACTO_CONTUNDENTE } from './warrior/passivas';
+import { FURIA_CONTROLADA, IMPACTO_CONTUNDENTE, VETERANO_DE_BATALLA } from './warrior/passives';
 import { PIEL_DE_HIERRO } from './warrior/passives/iron_skin';
-import { VETERANO_DE_BATALLA } from './warrior/passives/veteran_of_battle';
 import { VOLUNTAD_COLOSO } from './warrior/passives/colossus_will';
 
 import { SENTENCIA_DEL_ACERO } from './warrior/ultimates/steels_sentence';
@@ -54,7 +52,8 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
 ];
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
-    1: [CORTE_PODEROSO_BASE, FURIA_CONTROLADA],
+    1: [CORTE_PODEROSO_BASE],
+    2: [FURIA_CONTROLADA],
     3: [GOLPE_DE_ESCUDO_BASE, IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO, PIEL_DE_HIERRO],
     7: [SEGUNDO_ALIENTO, GRITO_DESAFIANTE],
