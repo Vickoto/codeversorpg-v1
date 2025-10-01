@@ -143,7 +143,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, br
                         </div>
                     </div>
 
-                    <Accordion type="multiple" defaultValue={['attributes', 'combat-stats']}>
+                    <Accordion type="multiple" defaultValue={['attributes']}>
                         <AccordionItem value="attributes" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Atributos Totales</AccordionTrigger>
                             <AccordionContent className="pt-2">
@@ -187,30 +187,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, br
                         <AccordionItem value="combat-stats" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Estadísticas de Combate</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                <div className="space-y-1">
-                                    {statItems.map(stat => {
-                                        const bd = breakdown[stat.key as keyof typeof breakdown];
-                                        if(!bd) return null;
-
-                                        let displayValue;
-                                        if(stat.isRange) {
-                                            const minStat = breakdown[stat.key as keyof typeof breakdown];
-                                            const maxStat = breakdown[stat.key.replace('Min', 'Max') as keyof typeof breakdown];
-                                            displayValue = `${minStat.total}-${maxStat.total}`;
-                                        } else {
-                                            displayValue = String(bd.total);
-                                        }
-                                        
-                                        return (
-                                            <div key={stat.key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                                <span className="font-semibold capitalize flex items-center gap-2">
-                                                    {stat.icon} {stat.label}
-                                                </span>
-                                                <span className="font-mono font-bold text-primary">{displayValue}</span>
-                                            </div>
-                                        )
-                                    })}
-                                </div>
+                               <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrará el desglose de las estadísticas de combate.</p>
                             </AccordionContent>
                         </AccordionItem>
                          <AccordionItem value="effects" className="border-none">
