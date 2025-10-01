@@ -1,8 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v211.0 - La Ley del Linaje Manifiesto).
- * Se corrige un error lógico fundamental que impedía renderizar las habilidades
- * evolucionadas (.Pro, .Max). Ahora, una habilidad evolucionada se muestra como
- * "Bloqueada" si su pre-evolución no ha sido aprendida, en lugar de ocultarse.
+ * @fileOverview La Academia de Habilidades (v212.0 - La Claridad Pasiva).
+ * Las habilidades pasivas ahora muestran "Pasiva" en la sección de coste,
+ * eliminando la ambigüedad del "N/A".
  */
 'use client';
 
@@ -46,7 +45,7 @@ const SkillCardComponent = ({
     const learned = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
     const maestriaLevel = learned ? learned.nivelMaestria : 1;
     const maxMasteryLevel = (skill.tipo === 'Pasiva') ? 10 : 5;
-    const isUltimate = skill.tipo === 'Ultimate';
+    const isUltimate = skill.tipo === 'Ultimate' || skill.esUltimate;
     const isPassive = skill.tipo === 'Pasiva';
 
     const dotHocPowers = useMemo(() => {
@@ -109,6 +108,7 @@ const SkillCardComponent = ({
     }, [learned, maestriaLevel, maxMasteryLevel, skill.maestria.costeMejora]);
 
     const displayCost = useMemo(() => {
+        if (isPassive) return 'Pasiva';
         const levelIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
         let manaCost = skill.maestria.efectosPorNivel.costeMana?.[levelIndex];
         let energyCost = skill.maestria.efectosPorNivel.costeEnergia?.[levelIndex];
@@ -117,7 +117,7 @@ const SkillCardComponent = ({
         if (energyCost) return `${energyCost} Energía`;
         if (skill.reutilizacionEnTurnos) return `${skill.reutilizacionEnTurnos} Turnos`;
         return 'N/A';
-    }, [skill, maestriaLevel]);
+    }, [skill, maestriaLevel, isPassive]);
     
     const debuffDisplayValue = useMemo(() => {
         const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.efectoId === 'aturdimiento');
