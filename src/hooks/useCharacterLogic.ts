@@ -1,13 +1,13 @@
 /**
  * @fileOverview Papiro de Lógica del Personaje (Simulación).
  * Este hook encapsula toda la lógica de estado del personaje para el Maniquí.
- * v204.0: Se elimina la exportación de `setPersonaje` para prevenir inconsistencias.
+ * v205.0: El hook ahora captura y exporta el desglose ('breakdown') de estadísticas.
  */
 
 'use client';
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, HabilidadAprendida, EquipmentBonuses, Enemy, BattleLogEntry, InventoryItem, DamageType } from '@/lib/types';
+import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, HabilidadAprendida, EquipmentBonuses, Enemy, BattleLogEntry, InventoryItem, DamageType, RecalculatedStats } from '@/lib/types';
 import { useNotification } from '@/hooks/useNotification';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
@@ -31,8 +31,11 @@ export function useCharacterLogic(initialData?: Personaje | null) {
         }
     }, [initialData]);
 
-    const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes, noviceLevelBonuses } = useMemo(() => {
-        if (!personaje) return { stats: MANNEQUIN_BLUEPRINT.statsDerivadas, bonuses: {}, totalAttributes: MANNEQUIN_BLUEPRINT.atributos, noviceLevelBonuses: {} };
+    const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes, breakdown } = useMemo((): RecalculatedStats & { bonuses: any, noviceLevelBonuses: any } => {
+        if (!personaje) {
+            const initialRecalc = recalculateStats(MANNEQUIN_BLUEPRINT, ALL_SKILLS_MAP);
+            return { ...initialRecalc, bonuses: {}, noviceLevelBonuses: {} };
+        }
         return recalculateStats(personaje, ALL_SKILLS_MAP);
     }, [personaje]);
 
@@ -256,6 +259,7 @@ export function useCharacterLogic(initialData?: Personaje | null) {
     return {
         personaje: personajeConStats,
         isLoading,
+        breakdown,
         equipmentBonuses,
         noviceLevelBonuses,
         totalAttributes,

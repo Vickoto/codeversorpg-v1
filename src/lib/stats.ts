@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v306.0: Se corrige un error de puntero nulo al inicializar la variable `stats`.
+ * v307.0: La función `recalculateStats` ahora devuelve el objeto `breakdown` completo.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -137,5 +137,5 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     // --- Saneamiento final ---
     stats.hpActual = Math.min(p_copy.statsDerivadas.hpActual, stats.hpMax);
 
-    return { stats, breakdown, totalAttributes };
+    return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses: {} };
 };
