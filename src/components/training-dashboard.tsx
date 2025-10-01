@@ -146,12 +146,11 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                     <Accordion type="multiple" defaultValue={[]} className="w-full space-y-2">
                          <AccordionItem value="total-attributes" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Atributos Totales</AccordionTrigger>
-                             <AccordionContent className="pt-2">
+                            <AccordionContent className="pt-2">
                                 <div className="space-y-1 bg-black/20 p-2 rounded-md">
                                     {Object.keys(personaje.atributos).map(key => {
                                         const attrKey = key as keyof Personaje['atributos'];
                                         const breakdownInfo = breakdown[attrKey];
-                                        if (!breakdownInfo) return null;
                                         return (
                                             <div key={attrKey} className="flex justify-between items-center text-sm p-1">
                                                 <span className="font-semibold capitalize flex items-center gap-2">
@@ -180,26 +179,14 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="resources" className="border-none">
-                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Recursos y Vitalidad</AccordionTrigger>
-                             <AccordionContent className="pt-2">
-                                 <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                     <div className="flex justify-between items-center text-sm p-1">
-                                        <span>HP Máximo</span>
-                                        <span className="font-mono font-bold text-base">{personaje.statsDerivadas.hpMax}</span>
-                                    </div>
-                                    <div className="flex justify-between items-center text-sm p-1">
-                                        <span>Maná Máximo</span>
-                                        <span className="font-mono font-bold text-base">{personaje.statsDerivadas.manaMax}</span>
-                                    </div>
-                                     <div className="flex justify-between items-center text-sm p-1">
-                                        <span>Energía Máxima</span>
-                                        <span className="font-mono font-bold text-base">{personaje.statsDerivadas.energiaMax}</span>
-                                    </div>
-                                     <div className="flex justify-between items-center text-sm p-1">
-                                        <span>Escudo</span>
-                                        <span className="font-mono font-bold text-base">{personaje.statsDerivadas.escudo}</span>
-                                    </div>
-                                 </div>
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Recursos y Vitalidad</AccordionTrigger>
+                            <AccordionContent className="pt-2">
+                                <div className="space-y-1 bg-black/20 p-2 rounded-md">
+                                    <div className="flex justify-between items-center text-sm p-1"><span>HP Máximo</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.hpMax}</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Maná Máximo</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.manaMax}</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Energía Máxima</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.energiaMax}</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Escudo</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.escudo}</span></div>
+                                </div>
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="combat-stats" className="border-none">
