@@ -183,8 +183,12 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                             <AccordionContent className="pt-2">
                                 <div className="space-y-1 bg-black/20 p-2 rounded-md">
                                     <div className="flex justify-between items-center text-sm p-1"><span>HP Máximo</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.hpMax}</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Maná Máximo</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.manaMax}</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Energía Máxima</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.energiaMax}</span></div>
+                                    {isMagicClass && (
+                                        <div className="flex justify-between items-center text-sm p-1"><span>Maná Máximo</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.manaMax}</span></div>
+                                    )}
+                                    {isPhysicalClass && (
+                                        <div className="flex justify-between items-center text-sm p-1"><span>Energía Máxima</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.energiaMax}</span></div>
+                                    )}
                                     <div className="flex justify-between items-center text-sm p-1"><span>Escudo</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.escudo}</span></div>
                                 </div>
                             </AccordionContent>
@@ -212,7 +216,7 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                          <AccordionItem value="bonuses" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                <p className="text-center text-muted-foreground p-4 border-2 border-dashed border-secondary rounded-lg">Aquí se mostrarán las bonificaciones porcentuales y efectos especiales.</p>
+                                <p className="text-center text-muted-foreground p-4 border-2 border-dashed border-secondary rounded-lg">Aquí se mostrará el desglose de las bonificaciones porcentuales y efectos especiales.</p>
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="effects" className="border-none">
