@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v327.0 - La Transparencia Absoluta II).
- * Se implementa la visualización del desglose para las estadísticas de combate.
+ * @fileOverview El Crisol de Pruebas (v329.0 - La Expansión del Santuario).
+ * Se corrige un error de layout añadiendo una ScrollArea al acordeón de Bonificaciones.
  */
 'use client';
 
@@ -101,10 +101,10 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         { key: 'ataqueMagicoMin', label: 'Ataque Mágico' },
         { key: 'defensaFisica', label: 'Defensa Física' },
         { key: 'defensaMagica', label: 'Defensa Mágica' },
-        { key: 'precision', label: 'Precisión' },
-        { key: 'evasion', label: 'Evasión' },
-        { key: 'probCritico', label: 'Prob. Crítico' },
-        { key: 'dañoCritico', label: 'Daño Crítico' },
+        { key: 'precision', label: 'Precisión (%)' },
+        { key: 'evasion', label: 'Evasión (%)' },
+        { key: 'probCritico', label: 'Prob. Crítico (%)' },
+        { key: 'dañoCritico', label: 'Daño Crítico (%)' },
     ];
     
     const bonusStatsList = [
@@ -128,7 +128,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         if (label.includes('Ataque')) {
             const maxKey = statKey.replace('Min', 'Max') as keyof RecalculatedStats['breakdown'];
             const maxBreakdown = breakdown[maxKey];
-            displayValue = `${breakdownInfo.total} - ${maxBreakdown.total}`;
+            displayValue = `${breakdownInfo.total} - ${maxBreakdown?.total || breakdownInfo.total}`;
         } else if (label.includes('%') || label.includes('Prob.')) {
             displayValue = `${breakdownInfo.total}%`;
         } else {
@@ -142,14 +142,14 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                     <TooltipTrigger asChild>
                         <span className="font-mono text-right cursor-help">
                             {displayValue}
-                            <span className="text-green-400"> (+{bonoTotal})</span>
+                             <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
                         </span>
                     </TooltipTrigger>
                     <TooltipContent>
-                        <p>Base: {breakdownInfo.base}</p>
-                        <p>Equipo: {breakdownInfo.equipo}</p>
-                        <p>Pasivas: {breakdownInfo.pasivas}</p>
-                        <p>Nivel: {breakdownInfo.bonoNivel}</p>
+                        <p>Base: {breakdownInfo.base.toFixed(0)}</p>
+                        <p>Equipo: {breakdownInfo.equipo.toFixed(0)}</p>
+                        <p>Pasivas: {breakdownInfo.pasivas.toFixed(0)}</p>
+                        <p>Nivel: {breakdownInfo.bonoNivel.toFixed(0)}</p>
                     </TooltipContent>
                 </Tooltip>
             </div>
@@ -238,7 +238,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Estadísticas de Combate</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                    {combatStatsList.filter(stat => !stat.key.includes('Max')).map(stat => (
+                                    {combatStatsList.map(stat => (
                                         <StatItem key={stat.key} statKey={stat.key as keyof RecalculatedStats['breakdown']} label={stat.label} />
                                     ))}
                                </div>
@@ -247,19 +247,21 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                          <AccordionItem value="bonuses" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                 <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                    {bonusStatsList.map(stat => {
-                                        const totalBonus = breakdown[stat.key as keyof typeof breakdown].total;
-                                        if (totalBonus === 0) return null;
-                                        return <StatItem key={stat.key} statKey={stat.key as keyof RecalculatedStats['breakdown']} label={stat.label} />;
-                                    })}
-                                 </div>
+                                <ScrollArea className="h-48">
+                                    <div className="space-y-1 bg-black/20 p-2 rounded-md">
+                                        {bonusStatsList.map(stat => {
+                                            const totalBonus = breakdown[stat.key as keyof typeof breakdown]?.total || 0;
+                                            if (totalBonus === 0 && !relevantStats.buffs.includes(stat.key)) return null;
+                                            return <StatItem key={stat.key} statKey={stat.key as keyof RecalculatedStats['breakdown']} label={stat.label} />;
+                                        })}
+                                    </div>
+                                </ScrollArea>
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="effects" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Efectos Relevantes (DoTs/HoTs)</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                               <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán los DoTs, HoTs y otros efectos relevantes para {personaje.clase}.</p>
+                                <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán los DoTs, HoTs y otros efectos relevantes para {personaje.clase}.</p>
                             </AccordionContent>
                         </AccordionItem>
                          <AccordionItem value="resistances" className="border-none">
