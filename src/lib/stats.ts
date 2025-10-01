@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v308.0: Se corrige la fórmula de cálculo de defensas para incluir los bonos
+ * v309.0: Se corrige la fórmula de cálculo de defensas para incluir los bonos
  * del equipo y usar el atributo correcto (Constitución) para la defensa mágica
  * de las clases físicas, previniendo errores de `NaN`.
  */
@@ -110,8 +110,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         baseDefFisica = Math.floor(stats.manaMax * 0.25);
     } else if (physicalClasses.includes(p_copy.clase)) {
         baseDefFisica = Math.floor(totalAttributes.constitucion * 0.5);
-        baseDefMagica = Math.floor(totalAttributes.constitucion * 0.25);
-    } else {
+        baseDefMagica = Math.floor(totalAttributes.constitucion * 0.25); // Corregido: usaba stats.energiaMax incorrectamente
+    } else { // Novato
         baseDefFisica = Math.floor(totalAttributes.constitucion * 0.4);
         baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.4);
     }
@@ -120,8 +120,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     breakdown.defensaFisica.equipo = (equipoBonuses['defensa'] || 0) + (equipoBonuses['defensa fisica'] || 0);
     breakdown.defensaFisica.pasivas = pasivasBonuses['defensaFisica'] || 0;
     const bonoDefFisicaPct = (pasivasBonuses['aumentoDefensaFisicaPorcentual'] || 0) / 100;
-    
-    const defFisicaTotal = (breakdown.defensaFisica.base * (1 + bonoDefFisicaPct)) + ((breakdown.defensaFisica.equipo + breakdown.defensaFisica.pasivas) * (1 + bonoDefFisicaPct * 0.5));
+    const defFisicaTotal = (breakdown.defensaFisica.base + breakdown.defensaFisica.equipo + breakdown.defensaFisica.pasivas) * (1 + bonoDefFisicaPct);
     breakdown.defensaFisica.total = Math.floor(defFisicaTotal);
     stats.defensaFisica = breakdown.defensaFisica.total;
 
@@ -129,7 +128,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     breakdown.defensaMagica.equipo = equipoBonuses['defensa magica'] || 0;
     breakdown.defensaMagica.pasivas = pasivasBonuses['defensaMagica'] || 0;
     const bonoDefMagicaPct = (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0) / 100;
-    const defMagicaTotal = (breakdown.defensaMagica.base * (1 + bonoDefMagicaPct)) + ((breakdown.defensaMagica.equipo + breakdown.defensaMagica.pasivas) * (1 + bonoDefMagicaPct * 0.5));
+    const defMagicaTotal = (breakdown.defensaMagica.base + breakdown.defensaMagica.equipo + breakdown.defensaMagica.pasivas) * (1 + bonoDefMagicaPct);
     breakdown.defensaMagica.total = Math.floor(defMagicaTotal);
     stats.defensaMagica = breakdown.defensaMagica.total;
 

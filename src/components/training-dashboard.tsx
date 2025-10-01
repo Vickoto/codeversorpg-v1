@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v312.0 - El Espejo de la Verdad).
- * El `DerivedStatsViewer` ha sido refundado para mostrar el desglose
- * completo de todas las estadísticas de combate, siguiendo la ley de la simetría.
+ * @fileOverview El Crisol de Pruebas (v314.0 - El Orden Restaurado).
+ * Se corrigen las regresiones visuales: se restaura el orden canónico de los
+ * atributos y se vuelven a mostrar las estadísticas de ataque en el Espejo del Alma.
  */
 'use client';
 
@@ -148,8 +148,16 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes }: { persona
                 <ScrollArea className="h-full pr-2">
                     <TooltipProvider>
                         <div className="space-y-4">
-                            <div>
+                             <div>
                                 <h4 className='font-bold text-lg mb-2 text-primary'>Estadísticas de Combate</h4>
+                                 <div className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                    <span className="font-semibold capitalize flex items-center gap-2">{attributeIcons.fuerza} Ataque Físico</span>
+                                    <span className="font-mono font-bold text-primary">{personaje.statsDerivadas.ataqueFisicoMin}-{personaje.statsDerivadas.ataqueFisicoMax}</span>
+                                </div>
+                                <div className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                    <span className="font-semibold capitalize flex items-center gap-2">{attributeIcons.inteligencia} Ataque Mágico</span>
+                                    <span className="font-mono font-bold text-primary">{personaje.statsDerivadas.ataqueMagicoMin}-{personaje.statsDerivadas.ataqueMagicoMax}</span>
+                                </div>
                                 {statItems.map(stat => {
                                     const bd = breakdown[stat.key as keyof typeof breakdown];
                                     if(!bd) return null;
