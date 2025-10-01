@@ -1,8 +1,7 @@
 /**
  * @fileoverview Grimorio Forjado: Baluarte Arcano (Ultimate Pasiva).
  * Contiene la definición de la habilidad pasiva de Defensa Mágica del Guerrero.
- * v3.0: Se refunda para otorgar un bono porcentual a la Defensa Mágica, alineándose
- * con la nueva ley de simetría defensiva.
+ * v4.0: Se expande la maestría a 10 niveles, corrigiendo el bug de progresión.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -18,10 +17,10 @@ export const BALUARTE_ARCANO: Habilidad = {
     nivelRequerido: 20,
     bono: {
         tipo: 'aumentoDefensaMagicaPorcentual',
-        valorPorNivel: [10, 15, 20, 25, 30],
+        valorPorNivel: [8, 12, 16, 20, 24, 28, 32, 37, 42, 50],
     },
     maestria: {
-        costeMejora: [6, 7, 8, 9, 11],
-        efectosPorNivel: { valor: [10, 15, 20, 25, 30] },
+        costeMejora: [5, 6, 6, 7, 7, 8, 8, 9, 10], // 9 valores para 10 niveles
+        efectosPorNivel: { valor: [8, 12, 16, 20, 24, 28, 32, 37, 42, 50] }, // 10 valores
     },
 };
