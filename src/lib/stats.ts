@@ -1,13 +1,15 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v311.0: Se completa el motor para calcular y desglosar HP, Mana y Energía máximos.
+ * v312.0: Se refactoriza completamente el motor para calcular y desglosar correctamente
+ * los atributos primarios, solucionando el TypeError.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
 import { ALL_SKILLS_MAP } from './data/test/skills';
 
-const initializeBreakdown = (): Record<keyof Personaje['statsDerivadas'], StatBreakdown> => {
-    const keys: (keyof Personaje['statsDerivadas'])[] = [
+const initializeBreakdown = (): RecalculatedStats['breakdown'] => {
+    const keys: (keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'])[] = [
+        'fuerza', 'agilidad', 'destreza', 'inteligencia', 'vitalidad', 'constitucion', 'suerte',
         'hpMax', 'escudo', 'energiaMax', 'manaMax', 'ataqueFisicoMin', 'ataqueFisicoMax', 
         'ataqueMagicoMin', 'ataqueMagicoMax', 'defensaFisica', 'defensaMagica', 'precision', 
         'evasion', 'probCritico', 'dañoCritico', 'velocidadAtaque', 'pasos', 'resistenciaVeneno', 
@@ -35,23 +37,23 @@ const initializeBreakdown = (): Record<keyof Personaje['statsDerivadas'], StatBr
 
 export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string, Habilidad>): RecalculatedStats => {
     const p_copy = JSON.parse(JSON.stringify(personaje));
-
     const breakdown = initializeBreakdown();
-
     const equipoBonuses: Record<string, number> = {};
     const pasivasBonuses: Record<string, number> = {};
 
+    // 1. Calcular Bonos de Equipo
     const equipment = Object.values(p_copy.equipo).filter(item => item !== null) as EquipmentItem[];
     for (const item of equipment) {
         if (!item || !item.stats) continue;
         for (const [stat, value] of Object.entries(item.stats)) {
             const lowerStat = stat.toLowerCase();
-            const numValue = parseInt(String(value).replace('+', ''), 10) || 0;
+            const numValue = parseFloat(String(value).replace('%', '')) || 0;
             if (!equipoBonuses[lowerStat]) equipoBonuses[lowerStat] = 0;
             equipoBonuses[lowerStat] += numValue;
         }
     }
 
+    // 2. Calcular Bonos de Pasivas
     const allEquippedPassives = [...(p_copy.habilidadesPasivasEquipadas || []), ...(p_copy.ultimatePasivaEquipada ? [p_copy.ultimatePasivaEquipada] : [])];
     if (allEquippedPassives.length > 0) {
         allEquippedPassives.forEach((passive: HabilidadAprendida) => {
@@ -68,25 +70,31 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         });
     }
 
-    const totalAttributes: any = {};
-    for (const key in p_copy.atributos) {
-        const attrKey = key as keyof Personaje['atributos'];
-        totalAttributes[attrKey] = (p_copy.atributos[attrKey] || 0) + (equipoBonuses[attrKey] || 0) + (pasivasBonuses[attrKey] || 0);
-    }
-    
-    // --- LÓGICA DE BONOS POR NIVEL ---
+    // 3. Calcular Bonos de Nivel (especialmente para el Novato)
     const level = p_copy.nivel > 1 ? p_copy.nivel - 1 : 0;
     const noviceLevelBonuses: Record<string, number> = {};
     if (p_copy.clase === 'Novato') {
         const noviceBonus = 5 * level;
         Object.keys(p_copy.atributos).forEach(attr => {
-            const attrKey = attr as keyof Personaje['atributos'];
-            noviceLevelBonuses[attrKey] = noviceBonus;
-            totalAttributes[attrKey] += noviceBonus;
+            noviceLevelBonuses[attr as keyof Personaje['atributos']] = noviceBonus;
         });
     }
+
+    // 4. Calcular Atributos Totales y llenar su desglose
+    const totalAttributes: any = {};
+    for (const key in p_copy.atributos) {
+        const attrKey = key as keyof Personaje['atributos'];
+        const base = p_copy.atributos[attrKey] || 0;
+        const equipo = equipoBonuses[attrKey] || 0;
+        const pasivas = pasivasBonuses[attrKey] || 0;
+        const bonoNivel = noviceLevelBonuses[attrKey] || 0;
+        const total = base + equipo + pasivas + bonoNivel;
+        
+        totalAttributes[attrKey] = total;
+        breakdown[attrKey] = { base, equipo, pasivas, bonoNivel, total };
+    }
     
-    // --- CÁLCULO DE ESTADÍSTICAS DERIVADAS ---
+    // 5. Calcular Estadísticas Derivadas y llenar su desglose
     const stats = p_copy.statsDerivadas;
     const magicClasses = ['Mago', 'Sacerdote'];
     const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
@@ -126,10 +134,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         stats.energiaMax = breakdown.energiaMax.total;
     }
 
-    // DEFENSAS (Ley del Refuerzo Asimétrico)
-    let baseDefFisica = 0;
-    let baseDefMagica = 0;
-
+    // DEFENSAS
+    let baseDefFisica = 0, baseDefMagica = 0;
     if (magicClasses.includes(p_copy.clase)) {
         baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.5);
         baseDefFisica = Math.floor(stats.manaMax * 0.25);
@@ -145,21 +151,15 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     breakdown.defensaFisica.equipo = (equipoBonuses['defensa'] || 0) + (equipoBonuses['defensa fisica'] || 0);
     breakdown.defensaFisica.pasivas = pasivasBonuses['defensaFisica'] || 0;
     const bonoDefFisicaPct = (pasivasBonuses['aumentoDefensaFisicaPorcentual'] || 0) / 100;
-    const defFisicaTotal = (breakdown.defensaFisica.base + breakdown.defensaFisica.equipo + breakdown.defensaFisica.pasivas) * (1 + bonoDefFisicaPct);
-    breakdown.defensaFisica.total = Math.floor(defFisicaTotal);
-    stats.defensaFisica = breakdown.defensaFisica.total;
-
+    stats.defensaFisica = Math.floor((breakdown.defensaFisica.base + breakdown.defensaFisica.equipo + breakdown.defensaFisica.pasivas) * (1 + bonoDefFisicaPct));
+    
     breakdown.defensaMagica.base = baseDefMagica;
     breakdown.defensaMagica.equipo = equipoBonuses['defensa magica'] || 0;
     breakdown.defensaMagica.pasivas = pasivasBonuses['defensaMagica'] || 0;
     const bonoDefMagicaPct = (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0) / 100;
-    const defMagicaTotal = (breakdown.defensaMagica.base + breakdown.defensaMagica.equipo + breakdown.defensaMagica.pasivas) * (1 + bonoDefMagicaPct);
-    breakdown.defensaMagica.total = Math.floor(defMagicaTotal);
-    stats.defensaMagica = breakdown.defensaMagica.total;
+    stats.defensaMagica = Math.floor((breakdown.defensaMagica.base + breakdown.defensaMagica.equipo + breakdown.defensaMagica.pasivas) * (1 + bonoDefMagicaPct));
 
-
-    // --- Saneamiento final ---
     stats.hpActual = Math.min(p_copy.statsDerivadas.hpActual, stats.hpMax);
 
-    return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses: {} };
+    return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses };
 };

@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v324.0 - El Espejo Purgado).
- * Se elimina el acordeón de "Atributos Totales" por orden del Arquitecto.
+ * @fileOverview El Crisol de Pruebas (v325.0 - El Espejo Restaurado).
+ * Se corrige la lógica de acceso al desglose de atributos en `DerivedStatsViewer`.
  */
 'use client';
 
@@ -143,6 +143,7 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                                     {Object.keys(personaje.atributos).map(key => {
                                         const attrKey = key as keyof Personaje['atributos'];
                                         const breakdownInfo = breakdown[attrKey];
+                                        if (!breakdownInfo) return null; // Safety check
                                         return (
                                             <div key={attrKey} className="flex justify-between items-center text-sm p-1">
                                                 <span className="font-semibold capitalize flex items-center gap-2">
