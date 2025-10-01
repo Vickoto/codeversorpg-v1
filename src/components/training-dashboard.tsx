@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v319.0 - El Espejo Completo Final).
- * Se añaden los recursos (HP, Maná, Energía) a la sección de Estadísticas
- * de Combate del Espejo del Alma, completando su funcionalidad.
+ * @fileOverview El Crisol de Pruebas (v320.0 - El Espejo Restaurado).
+ * El DerivedStatsViewer ha sido completamente reconstruido para mostrar
+ * el desglose de atributos y se ha corregido el bug de expansión del acordeón.
  */
 'use client';
 
@@ -108,10 +108,10 @@ const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, br
         : 0;
 
     return (
-        <Card className='bg-secondary/30 h-full flex flex-col'>
-            <CardHeader>
-                 <div className="space-y-2 pt-2">
-                     <TooltipProvider>
+        <ScrollArea className="h-full max-h-[38rem] pr-2">
+            <TooltipProvider>
+                <div className="space-y-4">
+                    <div className="space-y-2 pt-2">
                         <div className="grid gap-2">
                              <div className="relative w-full">
                                 <Progress value={hpPercentage} className="h-6 [&>div]:bg-red-600" />
@@ -142,64 +142,94 @@ const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, br
                                 </div>
                             )}
                         </div>
-                     </TooltipProvider>
-                </div>
-            </CardHeader>
-            <CardContent className='flex-grow min-h-0'>
-                <ScrollArea className="h-full max-h-[32rem] pr-2">
-                    <TooltipProvider>
-                        <div className="space-y-4">
-                             <div>
-                                <h4 className='font-bold text-lg mb-2 text-primary'>Estadísticas de Combate</h4>
-                                 <div className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                    <span className="font-semibold capitalize flex items-center gap-2">{attributeIcons.fuerza} Ataque Físico</span>
-                                    <span className="font-mono font-bold text-primary">{personaje.statsDerivadas.ataqueFisicoMin}-{personaje.statsDerivadas.ataqueFisicoMax}</span>
-                                </div>
-                                <div className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                    <span className="font-semibold capitalize flex items-center gap-2">{attributeIcons.inteligencia} Ataque Mágico</span>
-                                    <span className="font-mono font-bold text-primary">{personaje.statsDerivadas.ataqueMagicoMin}-{personaje.statsDerivadas.ataqueMagicoMax}</span>
-                                </div>
-                                {statItems.map(stat => {
-                                    const bd = breakdown[stat.key as keyof typeof breakdown];
-                                    if(!bd || !bd.total) {
-                                        if (stat.key === 'manaMax' && !isMagicClass) return null;
-                                        if (stat.key === 'energiaMax' && !isPhysicalClass) return null;
-                                        if (!['hpMax', 'manaMax', 'energiaMax'].includes(stat.key)) return null;
-                                    }
-                                    const totalBonus = bd.equipo + bd.pasivas + bd.bonoNivel;
-                                    return (
-                                        <div key={stat.key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                             <span className="font-semibold capitalize flex items-center gap-2">
-                                                {stat.icon} {stat.label}
+                    </div>
+
+                     <div>
+                        <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
+                        {Object.keys(personaje.atributos).map((key) => {
+                            const attrKey = key as keyof Personaje['atributos'];
+                            const bd = breakdown[attrKey];
+                            if (!bd) return null;
+                            const totalBonus = bd.equipo + bd.pasivas + bd.bonoNivel;
+
+                            return (
+                                <div key={key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                    <span className="font-semibold capitalize flex items-center gap-2">
+                                        {attributeIcons[attrKey]} {key}
+                                    </span>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <span className="font-mono font-bold flex items-center gap-1 cursor-help">
+                                                {bd.base}
+                                                <span className="text-green-400">(+{totalBonus})</span>
+                                                = <span className="text-xl text-primary">{bd.total}</span>
                                             </span>
-                                            <Tooltip>
-                                                <TooltipTrigger asChild>
-                                                    <span className="font-mono font-bold flex items-center gap-1 cursor-help">
-                                                        {bd.base}
-                                                        <span className="text-green-400">(+{totalBonus})</span>
-                                                        = <span className="text-xl text-primary">{bd.total}</span>
-                                                    </span>
-                                                </TooltipTrigger>
-                                                <TooltipContent>
-                                                    <div className='space-y-1 text-xs'>
-                                                        <p>Base (de Atributos): {bd.base}</p>
-                                                        <p>Equipo: {bd.equipo}</p>
-                                                        <p>Pasivas: {bd.pasivas}</p>
-                                                        {bd.bonoNivel > 0 && <p>Bono de Nivel: {bd.bonoNivel}</p>}
-                                                        <Separator/>
-                                                        <p>Total Bono: <span className='font-bold'>{totalBonus}</span></p>
-                                                    </div>
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        </div>
-                                    )
-                                })}
-                            </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <div className='space-y-1 text-xs'>
+                                                <p>Base: {bd.base}</p>
+                                                <p>Equipo: {bd.equipo}</p>
+                                                <p>Pasivas: {bd.pasivas}</p>
+                                                {bd.bonoNivel > 0 && <p>Bono de Nivel: {bd.bonoNivel}</p>}
+                                                <Separator/>
+                                                <p>Total Bono: <span className='font-bold'>{totalBonus}</span></p>
+                                            </div>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </div>
+                            )
+                        })}
+                    </div>
+
+                     <div>
+                        <h4 className='font-bold text-lg mb-2 text-primary'>Estadísticas de Combate</h4>
+                         <div className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                            <span className="font-semibold capitalize flex items-center gap-2">{attributeIcons.fuerza} Ataque Físico</span>
+                            <span className="font-mono font-bold text-primary">{personaje.statsDerivadas.ataqueFisicoMin}-{personaje.statsDerivadas.ataqueFisicoMax}</span>
                         </div>
-                    </TooltipProvider>
-                </ScrollArea>
-            </CardContent>
-        </Card>
+                        <div className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                            <span className="font-semibold capitalize flex items-center gap-2">{attributeIcons.inteligencia} Ataque Mágico</span>
+                            <span className="font-mono font-bold text-primary">{personaje.statsDerivadas.ataqueMagicoMin}-{personaje.statsDerivadas.ataqueMagicoMax}</span>
+                        </div>
+                        {statItems.map(stat => {
+                            const bd = breakdown[stat.key as keyof typeof breakdown];
+                            if(!bd || !bd.total) {
+                                if (stat.key === 'manaMax' && !isMagicClass) return null;
+                                if (stat.key === 'energiaMax' && !isPhysicalClass) return null;
+                                if (!['hpMax', 'manaMax', 'energiaMax'].includes(stat.key)) return null;
+                            }
+                            const totalBonus = bd.equipo + bd.pasivas + bd.bonoNivel;
+                            return (
+                                <div key={stat.key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                     <span className="font-semibold capitalize flex items-center gap-2">
+                                        {stat.icon} {stat.label}
+                                    </span>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <span className="font-mono font-bold flex items-center gap-1 cursor-help">
+                                                {bd.base}
+                                                <span className="text-green-400">(+{totalBonus})</span>
+                                                = <span className="text-xl text-primary">{bd.total}</span>
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <div className='space-y-1 text-xs'>
+                                                <p>Base (de Atributos): {bd.base}</p>
+                                                <p>Equipo: {bd.equipo}</p>
+                                                <p>Pasivas: {bd.pasivas}</p>
+                                                {bd.bonoNivel > 0 && <p>Bono de Nivel: {bd.bonoNivel}</p>}
+                                                <Separator/>
+                                                <p>Total Bono: <span className='font-bold'>{totalBonus}</span></p>
+                                            </div>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </div>
+                            )
+                        })}
+                    </div>
+                </div>
+            </TooltipProvider>
+        </ScrollArea>
     );
 };
 
