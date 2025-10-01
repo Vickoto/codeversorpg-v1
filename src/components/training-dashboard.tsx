@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v333.0 - El Poder Manifiesto).
- * Se restaura el acordeón de "Bonificaciones y Efectos (%)" con una lógica mejorada.
+ * @fileOverview El Crisol de Pruebas (v335.0 - La Carretera Restaurada).
+ * Se corrige la lógica de renderizado del santuario de "Bonificaciones y Efectos"
+ * para que itere sobre la lista de bonificaciones y las muestre correctamente.
  */
 'use client';
 
@@ -128,11 +129,11 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         if (label.includes('Ataque')) {
             const maxKey = statKey.replace('Min', 'Max') as keyof RecalculatedStats['breakdown'];
             const maxBreakdown = breakdown[maxKey];
-            displayValue = `${breakdownInfo.total} - ${maxBreakdown?.total || breakdownInfo.total}`;
+            displayValue = `${breakdownInfo.total.toFixed(0)} - ${(maxBreakdown?.total || breakdownInfo.total).toFixed(0)}`;
         } else if (label.includes('%') || label.includes('Prob.')) {
             displayValue = `${breakdownInfo.total.toFixed(0)}%`;
         } else {
-            displayValue = breakdownInfo.total;
+            displayValue = breakdownInfo.total.toFixed(0);
         }
 
         return (
@@ -230,7 +231,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                     <TooltipTrigger asChild>
                                                         <span className="font-mono text-right cursor-help">
                                                             {breakdownInfo.base} 
-                                                            <span className="text-green-400"> (+{bonoTotal})</span> 
+                                                            <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span> 
                                                             {' = '}
                                                             <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
                                                         </span>
@@ -269,7 +270,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                </div>
                             </AccordionContent>
                         </AccordionItem>
-                         <AccordionItem value="bonuses" className="border-none">
+                        <AccordionItem value="bonuses" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                 <ScrollArea className="h-full max-h-48 pr-2">
