@@ -1,4 +1,5 @@
 /**
- * @fileoverview Este pergamino ha sido movido a la bóveda del Mercader
- * en `src/lib/data/merchant/skills/warrior/activas/second_wind.ts`.
+ * @fileoverview Este pergamino ha sido purgado. Su poder reside ahora en la ruta
+ * canónica de la biblioteca de pruebas del Guerrero para asegurar la estabilidad
+ * de la Forja.
  */
