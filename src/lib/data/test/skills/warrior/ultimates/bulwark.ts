@@ -1,7 +1,7 @@
 /**
  * @fileoverview Grimorio Forjado: Baluarte Arcano (Ultimate Pasiva).
  * Contiene la definición de la habilidad pasiva de Defensa Mágica del Guerrero.
- * v4.0: Se expande la maestría a 10 niveles, corrigiendo el bug de progresión.
+ * v5.0: Se corrige el 'bono.tipo' para que coincida con el motor de estadísticas.
  */
 
 import type { Habilidad } from '@/lib/types';
