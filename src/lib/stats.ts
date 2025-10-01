@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v317.0: Se corrige el motor para que aplique los bonos porcentuales a la defensa física y mágica.
+ * v318.0: Se refuerza el motor para que aplique correctamente las bonificaciones porcentuales a la defensa física y mágica.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -152,11 +152,11 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     else if (physicalClasses.includes(p_copy.clase)) { baseDefFisica = Math.floor(totalAttributes.constitucion * 0.5); baseDefMagica = level; }
     else { baseDefFisica = Math.floor(totalAttributes.constitucion * 0.4); baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.4); }
 
-    const bonoDefFisicaPct = ((equipoBonuses['defensafisica%'] || 0) + (pasivasBonuses['aumentoDefensaFisicaPorcentual'] || 0)) / 100;
+    const bonoDefFisicaPct = (pasivasBonuses['aumentoDefensaFisicaPorcentual'] || 0) / 100;
     const totalPlanoDefFisica = calculateStatBreakdown('defensaFisica', baseDefFisica, [], ['defensa', 'defensafisica']);
     stats.defensaFisica = breakdown.defensaFisica.total = Math.floor(totalPlanoDefFisica * (1 + bonoDefFisicaPct));
 
-    const bonoDefMagicaPct = ((equipoBonuses['defensamagica%'] || 0) + (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0)) / 100;
+    const bonoDefMagicaPct = (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0) / 100;
     const totalPlanoDefMagica = calculateStatBreakdown('defensaMagica', baseDefMagica, [], ['defensamagica']);
     stats.defensaMagica = breakdown.defensaMagica.total = Math.floor(totalPlanoDefMagica * (1 + bonoDefMagicaPct));
     
@@ -178,4 +178,3 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
     return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses };
 };
-
