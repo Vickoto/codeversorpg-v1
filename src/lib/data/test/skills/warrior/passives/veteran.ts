@@ -1,6 +1,7 @@
 /**
  * @fileoverview Pergamino Forjado: El Linaje del Veterano.
  * Contiene la definición completa del linaje de habilidades pasivas de Constitución.
+ * v2.0: Consolidado en un único archivo.
  */
 
 import type { Habilidad } from "@/lib/types";

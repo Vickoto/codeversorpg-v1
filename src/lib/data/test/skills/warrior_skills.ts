@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.0 - Pax Vobiscum).
- * La estructura ha sido completamente purgada y reconstruida múltiples veces.
- * Esta versión final apunta a la estructura de archivos canónica y estable.
+ * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.1 - La Simplicidad Absoluta).
+ * Se purga el índice de pasivas y se importa todo directamente para eliminar la corrupción.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -13,8 +12,14 @@ import { BARRIDO_CICLONICO, BARRIDO_CICLONICO_PRO, BARRIDO_CICLONICO_MAX } from 
 import { SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX } from './warrior/second_wind';
 import { GRITO_DESAFIANTE } from './warrior/challenging_shout';
 
-// --- PASIVAS ---
-import { ALL_WARRIOR_PASSIVES } from './warrior/passives';
+// --- PASIVAS (Importación Directa) ---
+import { FURIA_CONTROLADA, FURIA_CONTROLADA_PRO, FURIA_CONTROLADA_MAX } from './warrior/passives/fury';
+import { VETERANO_DE_BATALLA, VETERANO_DE_BATALLA_PRO, VETERANO_DE_BATALLA_MAX } from './warrior/passives/veteran';
+import { IMPACTO_CONTUNDENTE } from './warrior/passives/stun';
+import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './warrior/passives/iron_skin';
+import { VOLUNTAD_COLOSO, VOLUNTAD_COLOSO_PRO, VOLUNTAD_COLOSO_MAX } from './warrior/passives/colossus_will';
+import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
+
 
 // --- ULTIMATES ---
 import { SENTENCIA_DEL_ACERO } from './warrior/ultimates/steels_sentence';
@@ -30,7 +35,12 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     GRITO_DESAFIANTE,
     
     // Pasivas
-    ...ALL_WARRIOR_PASSIVES,
+    FURIA_CONTROLADA, FURIA_CONTROLADA_PRO, FURIA_CONTROLADA_MAX,
+    VETERANO_DE_BATALLA, VETERANO_DE_BATALLA_PRO, VETERANO_DE_BATALLA_MAX,
+    IMPACTO_CONTUNDENTE,
+    PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX,
+    VOLUNTAD_COLOSO, VOLUNTAD_COLOSO_PRO, VOLUNTAD_COLOSO_MAX,
+    VIGOR_INAGOTABLE,
     
     // Ultimates
     SENTENCIA_DEL_ACERO, CARGA_DEL_TIRANO, BALUARTE_ARCANO,
@@ -38,12 +48,12 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
 
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     1: [CORTE_PODEROSO_BASE],
-    2: [ALL_WARRIOR_PASSIVES.find(s => s.id === 'skill-warrior-passive-fury-1')!],
-    3: [GOLPE_DE_ESCUDO_BASE, ALL_WARRIOR_PASSIVES.find(s => s.id === 'skill-warrior-passive-stun')!],
-    5: [BARRIDO_CICLONICO, ALL_WARRIOR_PASSIVES.find(s => s.id === 'skill-warrior-iron-skin')!],
+    2: [FURIA_CONTROLADA],
+    3: [GOLPE_DE_ESCUDO_BASE, IMPACTO_CONTUNDENTE],
+    5: [BARRIDO_CICLONICO, PIEL_DE_HIERRO],
     7: [SEGUNDO_ALIENTO, GRITO_DESAFIANTE],
-    9: [ALL_WARRIOR_PASSIVES.find(s => s.id === 'skill-warrior-colossus-will')!],
+    9: [VOLUNTAD_COLOSO],
     10: [SENTENCIA_DEL_ACERO],
-    14: [ALL_WARRIOR_PASSIVES.find(s => s.id === 'skill-warrior-battle-veteran')!],
+    14: [VETERANO_DE_BATALLA],
     20: [CARGA_DEL_TIRANO, BALUARTE_ARCANO],
 };
