@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v316.0: El motor ahora suma y procesa todos los bonos porcentuales de las pasivas.
+ * v317.0: Se corrige el motor para que aplique los bonos porcentuales a la defensa física y mágica.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -153,12 +153,12 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     else { baseDefFisica = Math.floor(totalAttributes.constitucion * 0.4); baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.4); }
 
     const bonoDefFisicaPct = ((equipoBonuses['defensafisica%'] || 0) + (pasivasBonuses['aumentoDefensaFisicaPorcentual'] || 0)) / 100;
-    calculateStatBreakdown('defensaFisica', baseDefFisica, [], ['defensa', 'defensafisica']);
-    stats.defensaFisica = breakdown.defensaFisica.total = Math.floor(breakdown.defensaFisica.total * (1 + bonoDefFisicaPct));
+    const totalPlanoDefFisica = calculateStatBreakdown('defensaFisica', baseDefFisica, [], ['defensa', 'defensafisica']);
+    stats.defensaFisica = breakdown.defensaFisica.total = Math.floor(totalPlanoDefFisica * (1 + bonoDefFisicaPct));
 
     const bonoDefMagicaPct = ((equipoBonuses['defensamagica%'] || 0) + (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0)) / 100;
-    calculateStatBreakdown('defensaMagica', baseDefMagica, [], ['defensamagica']);
-    stats.defensaMagica = breakdown.defensaMagica.total = Math.floor(breakdown.defensaMagica.total * (1 + bonoDefMagicaPct));
+    const totalPlanoDefMagica = calculateStatBreakdown('defensaMagica', baseDefMagica, [], ['defensamagica']);
+    stats.defensaMagica = breakdown.defensaMagica.total = Math.floor(totalPlanoDefMagica * (1 + bonoDefMagicaPct));
     
     // --- Bonos Porcentuales (se asignan directamente) ---
     stats.bonoDañoFisicoPorcentual = (pasivasBonuses['bonoDañoFisicoPorcentual'] || 0);
@@ -178,3 +178,4 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
     return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses };
 };
+
