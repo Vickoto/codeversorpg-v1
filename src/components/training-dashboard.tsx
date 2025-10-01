@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v335.0 - La Carretera Restaurada).
- * Se corrige la lógica de renderizado del santuario de "Bonificaciones y Efectos"
- * para que itere sobre la lista de bonificaciones y las muestre correctamente.
+ * @fileOverview El Crisol de Pruebas (v336.0 - La Purga del Santuario).
+ * Se vacía el contenido del acordeón de "Bonificaciones y Efectos" para
+ * iniciar una reconstrucción controlada paso a paso.
  */
 'use client';
 
@@ -102,13 +102,13 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         { key: 'ataqueMagicoMin', label: 'Ataque Mágico' },
         { key: 'defensaFisica', label: 'Defensa Física' },
         { key: 'defensaMagica', label: 'Defensa Mágica' },
-        { key: 'precision', label: 'Precisión (%)' },
-        { key: 'evasion', label: 'Evasión (%)' },
-        { key: 'probCritico', label: 'Prob. Crítico (%)' },
-        { key: 'dañoCritico', label: 'Daño Crítico (%)' },
+        { key: 'precision', label: 'Precisión' },
+        { key: 'evasion', label: 'Evasión' },
+        { key: 'probCritico', label: 'Prob. Crítico' },
+        { key: 'dañoCritico', label: 'Daño Crítico' },
     ];
     
-    const bonusStatsList = [
+    const bonusStatsList: { key: keyof RecalculatedStats['breakdown'], label: string }[] = [
         { key: 'bonoDañoFisicoPorcentual', label: 'Bono Daño Físico (%)' },
         { key: 'bonoDañoMagicoPorcentual', label: 'Bono Daño Mágico (%)' },
         { key: 'bonoCuracionPorcentual', label: 'Bono Curación (%)' },
@@ -130,8 +130,6 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
             const maxKey = statKey.replace('Min', 'Max') as keyof RecalculatedStats['breakdown'];
             const maxBreakdown = breakdown[maxKey];
             displayValue = `${breakdownInfo.total.toFixed(0)} - ${(maxBreakdown?.total || breakdownInfo.total).toFixed(0)}`;
-        } else if (label.includes('%') || label.includes('Prob.')) {
-            displayValue = `${breakdownInfo.total.toFixed(0)}%`;
         } else {
             displayValue = breakdownInfo.total.toFixed(0);
         }
@@ -143,7 +141,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                     <TooltipTrigger asChild>
                         <span className="font-mono text-right cursor-help">
                             {displayValue}
-                            <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
+                             <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
                         </span>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -273,13 +271,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                         <AccordionItem value="bonuses" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                <ScrollArea className="h-full max-h-48 pr-2">
-                                    <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                        {bonusStatsList.map(stat => (
-                                            <BonusStatItem key={stat.key} statKey={stat.key as keyof RecalculatedStats['breakdown']} label={stat.label} />
-                                        ))}
-                                    </div>
-                                </ScrollArea>
+                                {/* PURGED CONTENT */}
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="effects" className="border-none">
