@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v323.0 - El Espejo Liberado).
- * Se elimina la altura máxima del ScrollArea del Espejo del Alma para
- * permitir que su contenido se expanda libremente y no sea cortado.
+ * @fileOverview El Crisol de Pruebas (v324.0 - El Espejo Purgado).
+ * Se elimina el acordeón de "Atributos Totales" por orden del Arquitecto.
  */
 'use client';
 
@@ -84,18 +83,6 @@ const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, br
     
     const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], buffs: [], debuffs: [], resistances: [] };
 
-    const statItems = [
-        { key: 'ataqueFisicoMin', label: 'Ataque Físico', icon: attributeIcons.fuerza, isRange: true },
-        { key: 'ataqueMagicoMin', label: 'Ataque Mágico', icon: attributeIcons.inteligencia, isRange: true },
-        { key: 'defensaFisica', label: 'Defensa Física', icon: attributeIcons.constitucion },
-        { key: 'defensaMagica', label: 'Defensa Mágica', icon: attributeIcons.inteligencia },
-        { key: 'precision', label: 'Precisión', icon: attributeIcons.destreza },
-        { key: 'evasion', label: 'Evasión', icon: attributeIcons.agilidad },
-        { key: 'probCritico', label: 'Prob. Crítico', icon: <><Crosshair className="inline-block size-3" /><SparklesIcon className="inline-block size-3" /></> },
-        { key: 'dañoCritico', label: 'Daño Crítico', icon: attributeIcons.destreza },
-        { key: 'probAturdimientoBono', label: 'Bono Prob. Aturdimiento', icon: <Zap className="size-4 text-yellow-300" /> },
-    ];
-    
     const isMagicClass = ['Mago', 'Sacerdote'].includes(personaje.clase);
     const isPhysicalClass = ['Guerrero', 'Asesino', 'Guardabosques'].includes(personaje.clase);
     
@@ -143,47 +130,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, br
                         </div>
                     </div>
 
-                    <Accordion type="multiple" defaultValue={['attributes']}>
-                        <AccordionItem value="attributes" className="border-none">
-                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Atributos Totales</AccordionTrigger>
-                            <AccordionContent className="pt-2">
-                                <div className="space-y-1">
-                                    {Object.keys(personaje.atributos).map((key) => {
-                                        const attrKey = key as keyof Personaje['atributos'];
-                                        const bd = breakdown[attrKey];
-                                        if (!bd) return null;
-                                        const totalBonus = bd.equipo + bd.pasivas + bd.bonoNivel;
-
-                                        return (
-                                            <div key={key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                                <span className="font-semibold capitalize flex items-center gap-2">
-                                                    {attributeIcons[attrKey]} {key}
-                                                </span>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <span className="font-mono font-bold flex items-center gap-1 cursor-help">
-                                                            {bd.base}
-                                                            <span className="text-green-400">(+{totalBonus})</span>
-                                                            = <span className="text-xl text-primary">{bd.total}</span>
-                                                        </span>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent>
-                                                        <div className='space-y-1 text-xs'>
-                                                            <p>Base: {bd.base}</p>
-                                                            <p>Equipo: {bd.equipo}</p>
-                                                            <p>Pasivas: {bd.pasivas}</p>
-                                                            {bd.bonoNivel > 0 && <p>Bono de Nivel: {bd.bonoNivel}</p>}
-                                                            <Separator/>
-                                                            <p>Total Bono: <span className='font-bold'>{totalBonus}</span></p>
-                                                        </div>
-                                                    </TooltipContent>
-                                                </Tooltip>
-                                            </div>
-                                        )
-                                    })}
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
+                    <Accordion type="multiple" defaultValue={[]}>
                         <AccordionItem value="combat-stats" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Estadísticas de Combate</AccordionTrigger>
                             <AccordionContent className="pt-2">
