@@ -1,6 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v317.0 - El Santuario del Espejo).
- * El Espejo del Alma ahora reside en su propio acordeón.
+ * @fileOverview El Crisol de Pruebas (v318.0 - El Espejo Completo).
+ * Se reconstruye por completo el DerivedStatsViewer para mostrar todos los
+ * datos relevantes del personaje, incluyendo recursos, desglose de estadísticas
+ * y filtrado contextual de efectos.
  */
 'use client';
 
