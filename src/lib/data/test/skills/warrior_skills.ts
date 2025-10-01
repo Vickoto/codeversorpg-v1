@@ -1,8 +1,8 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v324.0 - La Muralla Visible).
- * Se refactoriza la habilidad 'Inquebrantable' para que otorgue un bono porcentual
- * directo a la Defensa Física, haciendo su poder visible en el Espejo del Alma.
- * v325.0: Se corrige el tipo de dato del bono de 'Inquebrantable' a numérico.
+ * @fileOverview Grimorio de Prueba del Guerrero (v326.0 - La Voluntad Manifiesta).
+ * Se corrige la habilidad 'Inquebrantable' añadiendo la propiedad 'bono' que faltaba,
+ * permitiendo que el Motor de Estadísticas aplique correctamente el aumento porcentual
+ * a la Defensa Física. Se refactoriza 'Piel de Hierro' para coherencia.
  */
 
 import type { Habilidad } from '@/lib/types';
