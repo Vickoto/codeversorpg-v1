@@ -220,6 +220,7 @@ export function useSkillLogic(
 
     const handleEquipSkill = useCallback((skill: HabilidadAprendida, type: 'active' | 'passive') => {
         updatePersonajeState(p => {
+            if (!p) return null;
             const p_copy = JSON.parse(JSON.stringify(p));
             const skillDef = ALL_SKILLS_MAP[skill.habilidadId];
             if(!skillDef) return p_copy;
@@ -238,6 +239,7 @@ export function useSkillLogic(
     
     const handleUnequipSkill = useCallback((type: 'active' | 'passive') => {
         updatePersonajeState(p => {
+            if (!p) return null;
             const p_copy = JSON.parse(JSON.stringify(p));
             if (type === 'active') {
                 p_copy.ultimateActivaEquipada = null;

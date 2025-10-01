@@ -12,7 +12,7 @@ export type Player = {
 };
 
 export type EfectoDeEstado = {
-    id: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionVital' | 'maldicion' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'reduccionVelocidadAtaque' | 'restauracionMana' | 'restauracionEnergia';
+    id: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionVital' | 'maldicion' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'reduccionVelocidadAtaque' | 'restauracionMana' | 'restauracionEnergia' | 'provocacion';
     nombre: string;
     descripcion: string;
     tipo: 'DoT' | 'HoT' | 'Buff' | 'Debuff';
@@ -252,8 +252,8 @@ export type Personaje = {
     aumentoManaPorcentual: number;
     aumentoEnergiaPorcentual: number;
     aumentoDefensaFisicaPorcentual: number; // NUEVA PROPIEDAD
-    probAturdimientoBono: number; 
     reduccionDañoFisicoPorcentual: number;
+    probAturdimientoBono: number; 
     // --- Poder de Efectos Sobre el Tiempo (DoTs y HoTs) ---
     dañoQuemaduraPorTurno: number;
     dañoVenenoPorTurno: number;
@@ -302,8 +302,8 @@ export type Personaje = {
     otro: EquipmentItem[];
   };
   habilidadesAprendidas: HabilidadAprendida[]; // Array de todas las habilidades aprendidas
-  ultimateActivaEquipada: HabilidadAprendida | null; // Solo una Ultimate activa
-  ultimatePasivaEquipada: HabilidadAprendida | null; // Solo una Ultimate pasiva
+  ultimateActivaEquipada: HabilidadAprendida | null;
+  ultimatePasivaEquipada: HabilidadAprendida | null;
   habilidadesPasivasEquipadas: HabilidadAprendida[]; // Array de habilidades pasivas normales equipadas
   logros: string[]; // Array de IDs de logros y medallas
   buildsGuardadas: {

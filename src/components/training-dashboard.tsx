@@ -490,10 +490,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         onUpgradeSkill={handleUpgradeSkill}
                                         onDowngradeSkill={handleDowngradeSkill}
                                         onForgetSkill={handleForgetSkill}
-                                        handleMasteryUpgrade={handleMasteryUpgrade}
-                                        handleMasteryDowngrade={handleMasteryDowngrade}
                                         totalAttributes={totalAttributes}
-                                        merchantSkills={[]}
                                     />
                                 </AccordionContent>
                             </AccordionItem>
