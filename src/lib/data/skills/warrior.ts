@@ -1,11 +1,18 @@
 /**
- * @fileOverview Grimorio de Habilidades del Guerrero (PRODUCCIÓN).
- * Este archivo se ha vaciado intencionadamente. La lógica real y las
- * definiciones de habilidades se están construyendo y probando en el
- * universo de simulación (`/lib/data/test/skills/warrior/`).
+ * @fileOverview Grimorio de Habilidades del Guerrero (Producción - Post-Refundación).
+ * Se ensamblan las habilidades desde la nueva Biblioteca Elemental.
  */
 
 import type { Habilidad } from '@/lib/types';
+import { ALL_WARRIOR_SKILLS_TEST, WARRIOR_SKILL_CHOICES_TEST } from '../test/skills/warrior_skills';
 
-export const ALL_WARRIOR_SKILLS: Habilidad[] = [];
-export const WARRIOR_SKILL_CHOICES: Record<number, Habilidad[]> = {};
+
+// A medida que añadamos elementos, los importaremos y uniremos aquí.
+export const ALL_WARRIOR_SKILLS: Habilidad[] = [
+    ...ALL_WARRIOR_SKILLS_TEST,
+];
+
+// Aquí definiremos las elecciones que el jugador tiene en cada nivel de Job.
+export const MAGE_SKILL_CHOICES: Record<number, Habilidad[]> = {
+    ...WARRIOR_SKILL_CHOICES_TEST
+};

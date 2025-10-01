@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v305.0: Implementa la "Simetría Total del Poder", calculando y exponiendo
- * un desglose detallado (base, equipo, pasivas, total) para cada estadística derivada.
+ * v306.0: Se corrige un error de puntero nulo al inicializar la variable `stats`.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
