@@ -142,7 +142,7 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                                 <div className="space-y-1">
                                     {Object.keys(personaje.atributos).map(key => {
                                         const attrKey = key as keyof Personaje['atributos'];
-                                        const breakdownInfo = breakdown.atributos[attrKey];
+                                        const breakdownInfo = breakdown[attrKey];
                                         return (
                                             <div key={attrKey} className="flex justify-between items-center text-sm p-1">
                                                 <span className="font-semibold capitalize flex items-center gap-2">
@@ -370,7 +370,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                             </AccordionItem>
 
                             <AccordionItem value="mirror" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">
+                                <AccordionTrigger className="text-xl font-semibold hover:no-underline">
                                     <div className="flex items-center gap-4">
                                         <BarChart3 /> Espejo del Alma
                                     </div>
