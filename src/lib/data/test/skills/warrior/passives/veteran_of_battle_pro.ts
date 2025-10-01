@@ -14,7 +14,7 @@ export const VETERANO_DE_BATALLA_PRO: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 18, 
+    nivelRequerido: 14, 
     bono: BONO_CONSTITUCION_PASIVA_PRO,
     evolucionDe: 'skill-warrior-battle-veteran',
     evoluciones: {

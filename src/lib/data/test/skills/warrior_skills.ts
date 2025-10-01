@@ -41,11 +41,11 @@ const INQUEBRANTABLE: Habilidad = {
     nivelRequerido: 10,
     bono: {
         tipo: 'aumentoDefensaFisicaPorcentual',
-        valorPorNivel: [5, 7, 9, 12, 15, 18, 22, 26, 30, 35],
+        valorPorNivel: [8, 12, 16, 20, 24, 28, 32, 37, 42, 50],
     },
     maestria: {
         costeMejora: [3, 3, 4, 4, 5, 5, 6, 6, 7],
-        efectosPorNivel: { valor: [5, 7, 9, 12, 15, 18, 22, 26, 30, 35] },
+        efectosPorNivel: { valor: [8, 12, 16, 20, 24, 28, 32, 37, 42, 50] },
     },
 };
 
@@ -94,10 +94,9 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     11: [CORTE_PODEROSO_PRO],
     12: [FURIA_CONTROLADA_PRO],
     13: [GOLPE_DE_ESCUDO_PRO],
-    14: [VETERANO_DE_BATALLA],
+    14: [VETERANO_DE_BATALLA_PRO],
     15: [BARRIDO_CICLONICO_PRO], 
     17: [SEGUNDO_ALIENTO_PRO],
-    18: [VETERANO_DE_BATALLA_PRO],
     19: [VOLUNTAD_COLOSO_PRO],
     20: [CARGA_DEL_TIRANO, BALUARTE_ARCANO],
     // Niveles .Max

@@ -13,7 +13,7 @@ export const VETERANO_DE_BATALLA_MAX: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 28, 
+    nivelRequerido: 24, 
     bono: BONO_CONSTITUCION_PASIVA_MAX,
     evolucionDe: 'skill-warrior-battle-veteran-pro',
     maestria: {
