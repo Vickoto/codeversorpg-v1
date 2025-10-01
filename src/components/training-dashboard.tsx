@@ -115,11 +115,39 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
         <ScrollArea className="h-auto pr-2">
             <TooltipProvider>
                 <div className="space-y-4">
-                    <Accordion type="multiple" defaultValue={['total-attributes', 'resources']}>
+                     <div className="space-y-2">
+                         <div className="relative w-full">
+                            <Progress value={hpPercentage} className="h-6 [&>div]:bg-red-600" />
+                            {personaje.statsDerivadas.escudo > 0 && (
+                                <Progress value={shieldPercentage} className="h-6 absolute inset-0 [&>div]:bg-slate-300 opacity-70" />
+                            )}
+                            <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
+                                HP: {Math.ceil(personaje.statsDerivadas.hpActual)} / {personaje.statsDerivadas.hpMax}
+                                {personaje.statsDerivadas.escudo > 0 && ` (+${personaje.statsDerivadas.escudo})`}
+                            </span>
+                        </div>
+                        {isMagicClass && (
+                            <div className="relative w-full">
+                                <Progress value={manaPercentage} className="h-6 [&>div]:bg-blue-600" />
+                                <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
+                                    Maná: {Math.ceil(personaje.statsDerivadas.manaActual)} / {personaje.statsDerivadas.manaMax}
+                                </span>
+                            </div>
+                        )}
+                        {isPhysicalClass && (
+                             <div className="relative w-full">
+                                <Progress value={energyPercentage} className="h-6 [&>div]:bg-yellow-500" />
+                                <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
+                                    Energía: {Math.ceil(personaje.statsDerivadas.energiaActual)} / {personaje.statsDerivadas.energiaMax}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                    <Accordion type="multiple" defaultValue={[]} className="w-full space-y-2">
                          <AccordionItem value="total-attributes" className="border-none">
-                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Atributos Totales</AccordionTrigger>
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Atributos Totales</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                <div className="space-y-1">
+                                <div className="space-y-1 bg-black/20 p-2 rounded-md">
                                     {Object.keys(personaje.atributos).map(key => {
                                         const attrKey = key as keyof Personaje['atributos'];
                                         const breakdownInfo = breakdown[attrKey];
@@ -152,99 +180,40 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="resources" className="border-none">
-                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Recursos y Vitalidad</AccordionTrigger>
-                            <AccordionContent className="pt-2 space-y-2">
-                                <div className="space-y-2">
-                                    <Tooltip>
-                                        <TooltipTrigger className="w-full">
-                                            <div className="relative w-full">
-                                                <Progress value={hpPercentage} className="h-6 [&>div]:bg-red-600" />
-                                                {personaje.statsDerivadas.escudo > 0 && (
-                                                    <Progress value={shieldPercentage} className="h-6 absolute inset-0 [&>div]:bg-slate-300 opacity-70" />
-                                                )}
-                                                <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                                    HP: {Math.ceil(personaje.statsDerivadas.hpActual)} / {personaje.statsDerivadas.hpMax}
-                                                    {personaje.statsDerivadas.escudo > 0 && ` (+${personaje.statsDerivadas.escudo})`}
-                                                </span>
-                                            </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p>HP Máximo: {breakdown.hpMax.base} (Base) + {breakdown.hpMax.equipo + breakdown.hpMax.pasivas + breakdown.hpMax.bonoNivel} (Bonos) = {breakdown.hpMax.total}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                    {isMagicClass && (
-                                        <Tooltip>
-                                            <TooltipTrigger className="w-full">
-                                                <div className="relative w-full">
-                                                    <Progress value={manaPercentage} className="h-6 [&>div]:bg-blue-600" />
-                                                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                                        Maná: {Math.ceil(personaje.statsDerivadas.manaActual)} / {personaje.statsDerivadas.manaMax}
-                                                    </span>
-                                                </div>
-                                            </TooltipTrigger>
-                                            <TooltipContent>
-                                                <p>Maná Máximo: {breakdown.manaMax.base} (Base) + {breakdown.manaMax.equipo + breakdown.manaMax.pasivas + breakdown.manaMax.bonoNivel} (Bonos) = {breakdown.manaMax.total}</p>
-                                            </TooltipContent>
-                                        </Tooltip>
-                                    )}
-                                    {isPhysicalClass && (
-                                        <Tooltip>
-                                            <TooltipTrigger className="w-full">
-                                                <div className="relative w-full">
-                                                    <Progress value={energyPercentage} className="h-6 [&>div]:bg-yellow-500" />
-                                                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                                        Energía: {Math.ceil(personaje.statsDerivadas.energiaActual)} / {personaje.statsDerivadas.energiaMax}
-                                                    </span>
-                                                </div>
-                                            </TooltipTrigger>
-                                            <TooltipContent>
-                                                <p>Energía Máxima: {breakdown.energiaMax.base} (Base) + {breakdown.energiaMax.equipo + breakdown.energiaMax.pasivas + breakdown.energiaMax.bonoNivel} (Bonos) = {breakdown.energiaMax.total}</p>
-                                            </TooltipContent>
-                                        </Tooltip>
-                                    )}
-                                </div>
+                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Recursos y Vitalidad</AccordionTrigger>
+                             <AccordionContent className="pt-2">
+                                 <p className="text-center text-muted-foreground p-4 border-2 border-dashed border-secondary rounded-lg">
+                                    Aquí se mostrará el desglose de HP, Maná y Energía.
+                                </p>
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="combat-stats" className="border-none">
-                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Estadísticas de Combate</AccordionTrigger>
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Estadísticas de Combate</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                               <div className="space-y-1">
-                                    {combatStats.map(stat => (
-                                         <div key={stat.label} className="flex justify-between items-center text-sm p-1">
-                                            <Tooltip>
-                                                <TooltipTrigger asChild>
-                                                    <span className="font-semibold capitalize flex items-center gap-2 cursor-help">
-                                                        {stat.label} <HelpCircle className="size-3 text-muted-foreground"/>
-                                                    </span>
-                                                </TooltipTrigger>
-                                                <TooltipContent><p>{stat.tooltip}</p></TooltipContent>
-                                            </Tooltip>
-                                            <span className="font-mono font-bold text-base text-foreground">{stat.value}</span>
-                                         </div>
-                                    ))}
-                               </div>
+                               <p className="text-center text-muted-foreground p-4 border-2 border-dashed border-secondary rounded-lg">
+                                    Aquí se mostrará el desglose de ataque, defensa, crítico, etc.
+                                </p>
                             </AccordionContent>
                         </AccordionItem>
                          <AccordionItem value="bonuses" className="border-none">
-                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Bonificaciones y Efectos</AccordionTrigger>
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán las bonificaciones porcentuales y efectos especiales.</p>
+                                <p className="text-center text-muted-foreground p-4 border-2 border-dashed border-secondary rounded-lg">Aquí se mostrarán las bonificaciones porcentuales y efectos especiales.</p>
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="effects" className="border-none">
-                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Efectos Relevantes (DoTs/HoTs)</AccordionTrigger>
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Efectos Relevantes (DoTs/HoTs)</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán los DoTs, HoTs y otros efectos relevantes para {personaje.clase}.</p>
                             </AccordionContent>
                         </AccordionItem>
                          <AccordionItem value="resistances" className="border-none">
-                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Resistencias</AccordionTrigger>
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Resistencias</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                 <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán las resistencias a estados alterados.</p>
                             </AccordionContent>
                         </AccordionItem>
                     </Accordion>
-
                 </div>
             </TooltipProvider>
         </ScrollArea>
