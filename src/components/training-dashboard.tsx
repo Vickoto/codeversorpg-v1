@@ -131,6 +131,12 @@ const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, br
                     </div>
 
                     <Accordion type="multiple" defaultValue={[]}>
+                        <AccordionItem value="total-attributes" className="border-none">
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Atributos Totales</AccordionTrigger>
+                            <AccordionContent className="pt-2">
+                                <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrará el desglose de los atributos totales.</p>
+                            </AccordionContent>
+                        </AccordionItem>
                         <AccordionItem value="combat-stats" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Estadísticas de Combate</AccordionTrigger>
                             <AccordionContent className="pt-2">
