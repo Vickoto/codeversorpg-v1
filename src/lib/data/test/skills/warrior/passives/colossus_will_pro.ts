@@ -12,7 +12,7 @@ export const VOLUNTAD_COLOSO_PRO: Habilidad = {
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
-    nivelRequerido: 19,
+    nivelRequerido: 18,
     bono: BONO_HP_MAX_PORCENTUAL_PASIVA_PRO,
     evolucionDe: 'skill-warrior-colossus-will',
     evoluciones: {

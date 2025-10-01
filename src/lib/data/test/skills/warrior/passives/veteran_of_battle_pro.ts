@@ -1,7 +1,7 @@
 /**
  * @fileoverview Pergamino Forjado: Veterano de Batalla.Pro.
  * Evolución de la pasiva de Constitución.
- * v3.0: Nivel requerido ajustado a 18 por orden del Arquitecto.
+ * v3.0: Nivel requerido ajustado a 14 por orden del Arquitecto.
  */
 
 import type { Habilidad } from "@/lib/types";
