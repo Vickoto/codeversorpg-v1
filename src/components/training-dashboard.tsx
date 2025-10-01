@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v326.0 - La Transparencia Total).
- * El Espejo del Alma ahora muestra el desglose completo para las estadísticas de combate.
+ * @fileOverview El Crisol de Pruebas (v327.0 - La Transparencia Absoluta II).
+ * Se implementa la visualización del desglose para las estadísticas de combate.
  */
 'use client';
 
@@ -79,11 +79,9 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevelBonuses }: { 
+const DerivedStatsViewer = ({ personaje, breakdown }: { 
     personaje: Personaje, 
     breakdown: RecalculatedStats['breakdown'], 
-    totalAttributes: RecalculatedStats['totalAttributes'],
-    noviceLevelBonuses: RecalculatedStats['noviceLevelBonuses']
 }) => {
     
     const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], buffs: [], debuffs: [], resistances: [] };
@@ -184,14 +182,14 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Estadísticas de Combate</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Ataque Físico</span><span className="font-mono font-bold">{breakdown.ataqueFisicoMin.total} - {breakdown.ataqueFisicoMax.total}</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Ataque Mágico</span><span className="font-mono font-bold">{breakdown.ataqueMagicoMin.total} - {breakdown.ataqueMagicoMax.total}</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Defensa Física</span><span className="font-mono font-bold">{breakdown.defensaFisica.total} (+{breakdown.defensaFisica.equipo + breakdown.defensaFisica.pasivas} / {Math.round(breakdown.defensaFisica.total * 100 / (breakdown.defensaFisica.total + 500)) }%)</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Defensa Mágica</span><span className="font-mono font-bold">{breakdown.defensaMagica.total} (+{breakdown.defensaMagica.equipo + breakdown.defensaMagica.pasivas} / {Math.round(breakdown.defensaMagica.total * 100 / (breakdown.defensaMagica.total + 500)) }%)</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Precisión</span><span className="font-mono font-bold">{personaje.statsDerivadas.precision}%</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Evasión</span><span className="font-mono font-bold">{personaje.statsDerivadas.evasion}%</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Prob. Crítico</span><span className="font-mono font-bold">{personaje.statsDerivadas.probCritico}%</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Daño Crítico</span><span className="font-mono font-bold">{personaje.statsDerivadas.dañoCritico}%</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Ataque Físico</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.ataqueFisicoMin} - {personaje.statsDerivadas.ataqueFisicoMax}</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Ataque Mágico</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.ataqueMagicoMin} - {personaje.statsDerivadas.ataqueMagicoMax}</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Defensa Física</span><span className="font-mono font-bold text-base">{breakdown.defensaFisica.total} (+{breakdown.defensaFisica.equipo + breakdown.defensaFisica.pasivas})</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Defensa Mágica</span><span className="font-mono font-bold text-base">{breakdown.defensaMagica.total} (+{breakdown.defensaMagica.equipo + breakdown.defensaMagica.pasivas})</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Precisión</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.precision}%</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Evasión</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.evasion}%</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Prob. Crítico</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.probCritico}%</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Daño Crítico</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.dañoCritico}%</span></div>
                                </div>
                             </AccordionContent>
                         </AccordionItem>
@@ -400,7 +398,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4">
-                                     <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} totalAttributes={totalAttributes} noviceLevelBonuses={noviceLevelBonuses}/>
+                                     <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown}/>
                                 </AccordionContent>
                             </AccordionItem>
                             
