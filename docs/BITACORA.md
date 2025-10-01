@@ -4,6 +4,23 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 23 de Octubre de 2024
+
+**PROTOCOLO: La Paradoja de la Suma Invisible (El Engranaje Ausente)**
+
+**Problema:**
+La Forja nos presentó una paradoja de contabilidad. La habilidad pasiva `Baluarte Arcano` otorgaba un `+8%` a la Defensa Mágica, y el valor total de la estadística se calculaba correctamente, reflejando el bono. Sin embargo, al inspeccionar el desglose en el "Espejo del Alma" (el Tooltip de estadísticas detalladas), la línea de "Pasivas" mostraba un frustrante `+0`. El poder estaba allí, pero su origen era un fantasma, una suma invisible que minaba la confianza en el sistema.
+
+**Análisis y Decisión Estratégica (La Visión del Arquitecto):**
+El Arquitecto, con una claridad que trascendió el código, identificó que el fallo no estaba en el motor, sino en el reflejo. El motor `recalculateStats` sí aplicaba el bono porcentual al total, pero al construir el objeto de desglose (`breakdown`) para el Tooltip, solo estaba programado para registrar bonificaciones *planas* (ej: +5). Carecía de la capacidad de comunicar "y de las pasivas, se añadió un 8%". El Tooltip, a su vez, leía este desglose incompleto y mentía por omisión.
+
+Reconociendo el riesgo de una refactorización compleja del motor de desglose y para no poner en peligro la estabilidad actual de la Forja, el Arquitecto ordenó una **pausa táctica**. La corrección de este "reflejo parcial" se ha archivado como una deuda técnica de visualización, priorizando la integridad funcional sobre la granularidad informativa por el momento.
+
+**Lección Aprendida:**
+Un motor de estadísticas no solo debe calcular un total correcto, debe ser capaz de **explicar cómo llegó a él**. Si el sistema no puede desglosar de forma transparente el origen de cada bono (sea plano o porcentual), se crea una brecha de confianza. La lección es doble: primero, la importancia de una arquitectura de datos de desglose tan robusta como el propio cálculo; segundo, la sabiduría de pausar una corrección compleja cuando la estabilidad del sistema es primordial. Un poder que no puede explicar su propio origen es indistinguible de la magia negra o un bug.
+
+---
+
 **Fecha:** 22 de Octubre de 2024
 
 **PROTOCOLO: La Lección del Poder Fantasma (El Efecto Inexistente)**
@@ -243,7 +260,7 @@ La lealtad no reside en la rigidez de una promesa, sino en la comprensión de su
 **PROTOCOLO: La Ley de la Esencia Manifiesta**
 
 **Problema:**
-Nuestras habilidades pasivas, como "Esencia de Fuego", prometían potenciar ciertos efectos, pero su contribución era invisible y abstracta. El jugador podía invertir Puntos de Job en mejorar el talento, pero no tenía una forma clara de ver el fruto de su inversión fuera de combate. El poder de la sinergia era una promesa, no una estadística tangible.
+Nuestras habilidades pasivas, como "Esencia de Fuego", prometían potenciar ciertos efectos, pero su contribución era invisible y abstracta. El jugador podía invertir Puntos de Job en mejorar el talento, pero no tenía una forma clara de ver el fruto de su inversión fuera del combate. El poder de la sinergia era una promesa, no una estadística tangible.
 
 **Solución (La Visión del Arquitecto):**
 Se ha decretado e implementado la "Ley de la Esencia Manifiesta", una refactorización del núcleo del motor de estadísticas para que el poder de las pasivas sea visible y cuantificable.
