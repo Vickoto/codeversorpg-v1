@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v302.0: Se implementa la "Ley del Refuerzo Asimétrico" para las defensas.
+ * v303.0: Se aplica la "Ley del Refuerzo Asimétrico" a las defensas mágicas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -160,7 +160,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     let baseEnergia = 90 + (totalAttributes.constitucion * 10) + levelBonusEnergia;
     newStatsDerivadas.energiaMax = Math.floor(baseEnergia * (1 + newStatsDerivadas.aumentoEnergiaPorcentual / 100));
 
-    // *** LEY DEL REFUERZO ASIMÉTRICO (v1.0) ***
+    // *** LEY DEL REFUERZO ASIMÉTRICO (v2.0) ***
     let defensaFisicaBase = 0;
     let defensaMagicaBase = 0;
     
@@ -176,15 +176,15 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         defensaMagicaBase = Math.floor(totalAttributes.inteligencia * 0.4);
     }
 
-    // 2. Aplicar bonos porcentuales a las defensas base y de equipo por separado.
+    // 2. Aplicar bonos porcentuales con la fórmula híbrida.
     const bonoDefensaFisicaPct = newStatsDerivadas.aumentoDefensaFisicaPorcentual / 100;
     const bonoDefensaMagicaPct = newStatsDerivadas.aumentoDefensaMagicaPorcentual / 100;
 
-    const defensaFisicaMejorada = (defensaFisicaBase * (1 + bonoDefensaFisicaPct)) + (bonuses.defensaFisica * (1 + bonoDefensaFisicaPct * 0.5));
-    const defensaMagicaMejorada = (defensaMagicaBase * (1 + bonoDefensaMagicaPct)) + (bonuses.defensaMagica * (1 + bonoDefensaMagicaPct * 0.5));
+    const defensaFisicaFinal = (defensaFisicaBase * (1 + bonoDefensaFisicaPct)) + (bonuses.defensaFisica * (1 + bonoDefensaFisicaPct * 0.5));
+    const defensaMagicaFinal = (defensaMagicaBase * (1 + bonoDefensaMagicaPct)) + (bonuses.defensaMagica * (1 + bonoDefensaMagicaPct * 0.5));
 
-    newStatsDerivadas.defensaFisica = Math.floor(defensaFisicaMejorada);
-    newStatsDerivadas.defensaMagica = Math.floor(defensaMagicaMejorada);
+    newStatsDerivadas.defensaFisica = Math.floor(defensaFisicaFinal);
+    newStatsDerivadas.defensaMagica = Math.floor(defensaMagicaFinal);
 
 
     // Saneamiento de HP/Maná/Energía actuales
