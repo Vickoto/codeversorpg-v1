@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v315.0: El motor ahora calcula correctamente la bonificación de probabilidad de aturdimiento de las pasivas.
+ * v316.0: El motor ahora suma y procesa todos los bonos porcentuales de las pasivas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -63,7 +63,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             const effectValue = skillDef.bono.valorPorNivel[masterIndex];
             const bonoTipo = skillDef.bono.tipo;
             
-            const numValue = parseFloat(String(effectValue)) || 0;
+            const numValue = parseFloat(String(effectValue).replace('%','')) || 0;
             if (!pasivasBonuses[bonoTipo]) pasivasBonuses[bonoTipo] = 0;
             pasivasBonuses[bonoTipo] += numValue;
         });
@@ -160,11 +160,17 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     calculateStatBreakdown('defensaMagica', baseDefMagica, [], ['defensamagica']);
     stats.defensaMagica = breakdown.defensaMagica.total = Math.floor(breakdown.defensaMagica.total * (1 + bonoDefMagicaPct));
     
-    // --- Bonos Porcentuales ---
-    stats.bonoDañoMagicoPorcentual = (pasivasBonuses['bonoDañoMagicoPorcentual'] || 0);
+    // --- Bonos Porcentuales (se asignan directamente) ---
     stats.bonoDañoFisicoPorcentual = (pasivasBonuses['bonoDañoFisicoPorcentual'] || 0);
+    stats.bonoDañoMagicoPorcentual = (pasivasBonuses['bonoDañoMagicoPorcentual'] || 0);
     stats.bonoCuracionPorcentual = (pasivasBonuses['bonoCuracionPorcentual'] || 0);
     stats.probAturdimientoBono = (pasivasBonuses['probAturdimientoBono'] || 0);
+    stats.aumentoHpPorcentual = (pasivasBonuses['aumentoHpPorcentual'] || 0);
+    stats.aumentoEnergiaPorcentual = (pasivasBonuses['aumentoEnergiaPorcentual'] || 0);
+    stats.aumentoManaPorcentual = (pasivasBonuses['aumentoManaPorcentual'] || 0);
+    stats.aumentoDefensaFisicaPorcentual = (pasivasBonuses['aumentoDefensaFisicaPorcentual'] || 0);
+    stats.aumentoDefensaMagicaPorcentual = (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0);
+
 
     // --- DoTs / HoTs ---
     stats.dañoQuemaduraPorTurno = (pasivasBonuses['dañoQuemaduraPorTurno'] || 0) + Math.floor(totalAttributes.inteligencia * 0.1);

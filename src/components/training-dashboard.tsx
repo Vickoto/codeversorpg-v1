@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v341.0 - La Reconstrucción del Santuario, Fase 3).
- * Se puebla el acordeón de bonificaciones con una lista estática de los glifos de poder.
+ * @fileOverview El Crisol de Pruebas (v344.0 - El Reflejo Verdadero).
+ * El Espejo del Alma ahora muestra correctamente las bonificaciones porcentuales.
  */
 'use client';
 
@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock, ChevronDown, ChevronRight, GraduationCap, BookHeart, BookCopy, RotateCcw, Percent, Zap as StunIcon, Shield as ShieldIcon, MinusCircle, PlusCircle
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Daga, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock, ChevronDown, ChevronRight, GraduationCap, BookHeart, BookCopy, RotateCcw, Percent, Zap as StunIcon, Shield as ShieldIcon, MinusCircle, PlusCircle
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -107,7 +107,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         { key: 'dañoCritico', label: 'Daño Crítico' },
     ];
     
-     const bonusStatsList: { key: keyof RecalculatedStats['breakdown'], label: string, icon: React.ReactNode }[] = [
+     const bonusStatsList: { key: keyof Personaje['statsDerivadas'], label: string, icon: React.ReactNode }[] = [
         { key: 'bonoDañoFisicoPorcentual', label: 'Bono Daño Físico', icon: <Swords /> },
         { key: 'bonoDañoMagicoPorcentual', label: 'Bono Daño Mágico', icon: <SparklesIcon /> },
         { key: 'bonoCuracionPorcentual', label: 'Bono Curación', icon: <Heart /> },
@@ -142,7 +142,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                     <TooltipTrigger asChild>
                          <span className="font-mono text-right cursor-help">
                             {displayValue}
-                             <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
+                            <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
                         </span>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -156,25 +156,16 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         );
     }
     
-    const BonusStatItem = ({ statKey, label }: { statKey: keyof RecalculatedStats['breakdown'], label: string }) => {
-        const breakdownInfo = breakdown[statKey];
-        if (!breakdownInfo || breakdownInfo.total === 0) return null;
+    const BonusStatItem = ({ statKey, label, icon }: { statKey: keyof Personaje['statsDerivadas'], label: string, icon: React.ReactNode }) => {
+        const value = personaje.statsDerivadas[statKey] || 0;
+        if (typeof value !== 'number' || value === 0) return null;
         
         return (
             <div className="flex justify-between items-center text-sm p-1">
-                <span className='font-semibold flex items-center gap-1'>{label}</span>
-                 <Tooltip>
-                    <TooltipTrigger asChild>
-                        <span className="font-mono text-right cursor-help text-cyan-300">
-                           +{breakdownInfo.total.toFixed(0)}%
-                        </span>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                        <p>Base: {breakdownInfo.base.toFixed(0)}%</p>
-                        <p>Equipo: {breakdownInfo.equipo.toFixed(0)}%</p>
-                        <p>Pasivas: {breakdownInfo.pasivas.toFixed(0)}%</p>
-                    </TooltipContent>
-                </Tooltip>
+                <span className='font-semibold flex items-center gap-2'>{icon} {label}</span>
+                <span className="font-mono font-bold text-cyan-300">
+                   +{value.toFixed(0)}%
+                </span>
             </div>
         );
     };
@@ -211,7 +202,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                             </div>
                         )}
                     </div>
-                    <Accordion type="multiple" defaultValue={['total-attributes']} className="w-full space-y-2">
+                    <Accordion type="multiple" defaultValue={['total-attributes', 'combat-stats', 'bonuses']} className="w-full space-y-2">
                          <AccordionItem value="total-attributes" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Atributos Totales</AccordionTrigger>
                             <AccordionContent className="pt-2">
@@ -248,40 +239,56 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                 </div>
                             </AccordionContent>
                         </AccordionItem>
-                        <AccordionItem value="resources" className="border-none">
-                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Recursos y Vitalidad</AccordionTrigger>
-                            <AccordionContent className="pt-2">
-                               <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                    <StatItem statKey="hpMax" label="HP Máximo"/>
-                                    {isMagicClass && <StatItem statKey="manaMax" label="Maná Máximo"/>}
-                                    {isPhysicalClass && <StatItem statKey="energiaMax" label="Energía Máxima"/>}
-                                    <StatItem statKey="escudo" label="Escudo"/>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
+                        
                         <AccordionItem value="combat-stats" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Estadísticas de Combate</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                    {combatStatsList.map(stat => (
-                                        <StatItem key={stat.key} statKey={stat.key as keyof RecalculatedStats['breakdown']} label={stat.label} />
-                                    ))}
+                                    {combatStatsList.map(stat => {
+                                         const breakdownInfo = breakdown[stat.key as keyof typeof breakdown];
+                                         if (!breakdownInfo) return null;
+                                         const bonoTotal = breakdownInfo.equipo + breakdownInfo.pasivas + breakdownInfo.bonoNivel;
+                                         let displayValue = breakdownInfo.total.toFixed(0);
+                                         
+                                         if (stat.label.includes('Ataque')) {
+                                            const maxKey = stat.key.replace('Min', 'Max') as keyof RecalculatedStats['breakdown'];
+                                            const maxBreakdown = breakdown[maxKey];
+                                            displayValue = `${breakdownInfo.total.toFixed(0)} - ${(maxBreakdown?.total || breakdownInfo.total).toFixed(0)}`;
+                                         } else if (stat.label.includes('%') || stat.label.includes('Prob')) {
+                                             displayValue += '%';
+                                         }
+                                         
+                                         return (
+                                            <div key={stat.key} className="flex justify-between items-center text-sm p-1">
+                                                <span className='font-semibold flex items-center gap-1'>{stat.label}</span>
+                                                 <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                         <span className="font-mono text-right cursor-help">
+                                                            {displayValue}
+                                                            <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
+                                                        </span>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                        <p>Base: {breakdownInfo.base.toFixed(0)}</p>
+                                                        <p>Equipo: {breakdownInfo.equipo.toFixed(0)}</p>
+                                                        <p>Pasivas: {breakdownInfo.pasivas.toFixed(0)}</p>
+                                                        <p>Nivel: {breakdownInfo.bonoNivel.toFixed(0)}</p>
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </div>
+                                         )
+                                    })}
                                </div>
                             </AccordionContent>
                         </AccordionItem>
+
                         <AccordionItem value="bonuses" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
-                            <AccordionContent className="pt-2">
+                             <AccordionContent className="pt-2">
                                 <ScrollArea className="h-48">
                                     <div className="space-y-2 bg-black/20 p-2 rounded-md">
                                         {bonusStatsList.map(stat => (
-                                            <div key={stat.key} className="flex justify-between items-center text-sm p-1">
-                                                <span className='font-semibold flex items-center gap-2'>
-                                                    {stat.icon} {stat.label}
-                                                </span>
-                                                {/* Placeholder for value */}
-                                                <span className="font-mono font-bold text-cyan-300">--%</span>
-                                            </div>
+                                            <BonusStatItem key={stat.key} statKey={stat.key} label={stat.label} icon={stat.icon} />
                                         ))}
                                     </div>
                                 </ScrollArea>
