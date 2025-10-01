@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v322.0 - El Espejo Organizado).
- * El `DerivedStatsViewer` ahora usa un sistema de acordeón para organizar
- * las estadísticas en categorías claras y desplegables.
+ * @fileOverview El Crisol de Pruebas (v323.0 - El Espejo Liberado).
+ * Se elimina la altura máxima del ScrollArea del Espejo del Alma para
+ * permitir que su contenido se expanda libremente y no sea cortado.
  */
 'use client';
 
@@ -107,7 +107,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, br
         : 0;
 
     return (
-        <ScrollArea className="h-full max-h-[38rem] pr-2">
+        <ScrollArea className="h-auto pr-2">
             <TooltipProvider>
                 <div className="space-y-4">
                     <div className="space-y-2 pt-2">
