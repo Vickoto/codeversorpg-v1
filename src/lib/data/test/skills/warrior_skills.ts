@@ -2,6 +2,7 @@
  * @fileOverview Grimorio de Prueba del Guerrero (v324.0 - La Muralla Visible).
  * Se refactoriza la habilidad 'Inquebrantable' para que otorgue un bono porcentual
  * directo a la Defensa Física, haciendo su poder visible en el Espejo del Alma.
+ * v325.0: Se corrige el tipo de dato del bono de 'Inquebrantable' a numérico.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -39,7 +40,7 @@ const INQUEBRANTABLE: Habilidad = {
     },
     maestria: {
         costeMejora: [2, 3, 4, 4, 5, 5, 6, 7, 8],
-        efectosPorNivel: { valor: ['10%', '15%', '20%', '25%', '30%', '35%', '40%', '45%', '50%', '60%'] },
+        efectosPorNivel: { valor: [10, 15, 20, 25, 30, 35, 40, 45, 50, 60] },
     },
 };
 
