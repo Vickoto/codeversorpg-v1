@@ -95,6 +95,17 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
     const shieldPercentage = (personaje.statsDerivadas.hpMax > 0 && personaje.statsDerivadas.escudo > 0) 
         ? (personaje.statsDerivadas.escudo / personaje.statsDerivadas.hpMax) * 100 
         : 0;
+    
+    const combatStatsList = [
+        { key: 'ataqueFisicoMin', label: 'Ataque Físico' },
+        { key: 'ataqueMagicoMin', label: 'Ataque Mágico' },
+        { key: 'defensaFisica', label: 'Defensa Física' },
+        { key: 'defensaMagica', label: 'Defensa Mágica' },
+        { key: 'precision', label: 'Precisión' },
+        { key: 'evasion', label: 'Evasión' },
+        { key: 'probCritico', label: 'Prob. Crítico' },
+        { key: 'dañoCritico', label: 'Daño Crítico' },
+    ];
 
     return (
         <ScrollArea className="h-auto pr-2">
@@ -128,7 +139,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                             </div>
                         )}
                     </div>
-                    <Accordion type="multiple" defaultValue={[]} className="w-full space-y-2">
+                    <Accordion type="multiple" defaultValue={['total-attributes']} className="w-full space-y-2">
                          <AccordionItem value="total-attributes" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Atributos Totales</AccordionTrigger>
                             <AccordionContent className="pt-2">
@@ -182,14 +193,43 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Estadísticas de Combate</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Ataque Físico</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.ataqueFisicoMin} - {personaje.statsDerivadas.ataqueFisicoMax}</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Ataque Mágico</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.ataqueMagicoMin} - {personaje.statsDerivadas.ataqueMagicoMax}</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Defensa Física</span><span className="font-mono font-bold text-base">{breakdown.defensaFisica.total} (+{breakdown.defensaFisica.equipo + breakdown.defensaFisica.pasivas})</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Defensa Mágica</span><span className="font-mono font-bold text-base">{breakdown.defensaMagica.total} (+{breakdown.defensaMagica.equipo + breakdown.defensaMagica.pasivas})</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Precisión</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.precision}%</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Evasión</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.evasion}%</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Prob. Crítico</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.probCritico}%</span></div>
-                                    <div className="flex justify-between items-center text-sm p-1"><span>Daño Crítico</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.dañoCritico}%</span></div>
+                                    {combatStatsList.map(stat => {
+                                        const statKey = stat.key as keyof Personaje['statsDerivadas'];
+                                        const breakdownInfo = breakdown[statKey];
+                                        const bonoTotal = breakdownInfo.equipo + breakdownInfo.pasivas + breakdownInfo.bonoNivel;
+                                        
+                                        let displayValue;
+                                        if (stat.key.includes('Min')) {
+                                            const maxKey = stat.key.replace('Min', 'Max') as keyof Personaje['statsDerivadas'];
+                                            displayValue = `${breakdown[statKey].total} - ${breakdown[maxKey].total}`;
+                                        } else if (stat.key.includes('Max')) {
+                                            return null; // Skip max values as they are handled with min
+                                        } else if (stat.key.includes('prob') || stat.key.includes('Prob') || stat.key.includes('evasion')) {
+                                            displayValue = `${breakdownInfo.total}%`;
+                                        } else {
+                                            displayValue = breakdownInfo.total;
+                                        }
+
+                                        return (
+                                            <div key={statKey} className="flex justify-between items-center text-sm p-1">
+                                                <span className='font-semibold flex items-center gap-1'>{stat.label}</span>
+                                                <Tooltip>
+                                                     <TooltipTrigger asChild>
+                                                        <span className="font-mono text-right cursor-help">
+                                                            {displayValue}
+                                                            {bonoTotal > 0 && <span className="text-green-400"> (+{bonoTotal})</span>}
+                                                        </span>
+                                                     </TooltipTrigger>
+                                                     <TooltipContent>
+                                                        <p>Base: {breakdownInfo.base}</p>
+                                                        <p>Equipo: {breakdownInfo.equipo}</p>
+                                                        <p>Pasivas: {breakdownInfo.pasivas}</p>
+                                                        <p>Nivel: {breakdownInfo.bonoNivel}</p>
+                                                     </TooltipContent>
+                                                </Tooltip>
+                                            </div>
+                                        );
+                                    })}
                                </div>
                             </AccordionContent>
                         </AccordionItem>
