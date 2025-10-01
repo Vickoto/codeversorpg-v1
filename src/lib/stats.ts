@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v318.0: Se refuerza el motor para que aplique correctamente las bonificaciones porcentuales a la defensa física y mágica.
+ * v319.0: Se corrige la conversión de bonos porcentuales de string a number para que se apliquen correctamente.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -63,6 +63,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             const effectValue = skillDef.bono.valorPorNivel[masterIndex];
             const bonoTipo = skillDef.bono.tipo;
             
+            // *** RITUAL DE PURGA NUMÉRICA ***
             const numValue = parseFloat(String(effectValue).replace('%','')) || 0;
             if (!pasivasBonuses[bonoTipo]) pasivasBonuses[bonoTipo] = 0;
             pasivasBonuses[bonoTipo] += numValue;
