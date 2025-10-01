@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v314.0 - El Orden Restaurado).
- * Se corrigen las regresiones visuales: se restaura el orden canónico de los
- * atributos y se vuelven a mostrar las estadísticas de ataque en el Espejo del Alma.
+ * @fileOverview El Crisol de Pruebas (v315.0 - El Santuario de Almas).
+ * Se mueve la selección de clase a su propio panel de acordeón.
  */
 'use client';
 
@@ -332,41 +331,48 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                      <div className='space-y-4'>
                         <div className='flex flex-wrap justify-between items-center bg-black/30 backdrop-blur-sm border-white/10 p-2 rounded-lg gap-4'>
                             <h2 className="text-2xl font-bold text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
-                            <div className="flex items-center gap-2 flex-wrap">
-                                 <div className="flex items-center gap-2">
-                                    <Label htmlFor="char-level">Nivel:</Label>
-                                    <Input id="char-level" type="number" value={charLevelInput} onChange={e => setCharLevelInput(e.target.value)} className="w-20 h-8" />
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <Label htmlFor="job-level">Job:</Label>
-                                    <Input id="job-level" type="number" value={jobLevelInput} onChange={e => setJobLevelInput(e.target.value)} className="w-20 h-8" />
-                                </div>
-                                <Button size="sm" onClick={handleLevelChange}><ChevronsUpDown className="mr-2"/> Ajustar Niveles</Button>
-
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="outline" size="sm">
-                                            <BookOpen className="mr-2"/>
-                                            {personajeConStats.clase}
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
-                                        {Array.from(new Map([...(personajeConStats.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personajeConStats.equipo.codex ? [personajeConStats.equipo.codex] : [])].map((item: any) => [item.id, item])).values()).map((codex: EquipmentItem) => (
-                                            <DropdownMenuItem key={codex.id} onClick={() => handleClassChange(codex)}>
-                                                {codex.nombre.replace('(Prueba)', '').trim()}
-                                            </DropdownMenuItem>
-                                        ))}
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            </div>
                         </div>
                         
-                        <Accordion type="multiple" defaultValue={['skill-academy']} className="w-full space-y-4">
+                        <Accordion type="multiple" defaultValue={['souls']} className="w-full space-y-4">
+                            <AccordionItem value="souls" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold">
+                                    <div className="flex items-center gap-4">
+                                        <BookHeart /> Santuario de Almas (Clase)
+                                    </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="pt-4">
+                                    <div className="flex flex-col sm:flex-row gap-4 items-center">
+                                        <p>El Maniquí está poseído por el alma de:</p>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="outline" className="w-full sm:w-auto">
+                                                    {personajeConStats.clase}
+                                                    <ChevronDown className="ml-2"/>
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent>
+                                                {Array.from(new Map([...(personajeConStats.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personajeConStats.equipo.codex ? [personajeConStats.equipo.codex] : [])].map((item: any) => [item.id, item])).values()).map((codex: EquipmentItem) => (
+                                                    <DropdownMenuItem key={codex.id} onClick={() => handleClassChange(codex)}>
+                                                        {codex.nombre.replace('(Prueba)', '').trim()}
+                                                    </DropdownMenuItem>
+                                                ))}
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
                             <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                                         <div className="flex flex-col gap-4">
+                                            <div className="flex flex-col sm:flex-row items-center gap-2">
+                                                <Label htmlFor="char-level" className="whitespace-nowrap">Nivel Personaje:</Label>
+                                                <Input id="char-level" type="number" value={charLevelInput} onChange={e => setCharLevelInput(e.target.value)} className="w-20 h-8" />
+                                                <Label htmlFor="job-level" className="whitespace-nowrap">Nivel Job:</Label>
+                                                <Input id="job-level" type="number" value={jobLevelInput} onChange={e => setJobLevelInput(e.target.value)} className="w-20 h-8" />
+                                                <Button size="sm" onClick={handleLevelChange}><ChevronsUpDown /></Button>
+                                            </div>
                                             <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
                                             <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
                                         </div>
