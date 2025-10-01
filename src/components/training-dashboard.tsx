@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v318.0 - El Espejo Completo).
- * Se reconstruye por completo el DerivedStatsViewer para mostrar todos los
- * datos relevantes del personaje, incluyendo recursos, desglose de estadísticas
- * y filtrado contextual de efectos.
+ * @fileOverview El Crisol de Pruebas (v319.0 - El Espejo Completo Final).
+ * Se añaden los recursos (HP, Maná, Energía) a la sección de Estadísticas
+ * de Combate del Espejo del Alma, completando su funcionalidad.
  */
 'use client';
 
@@ -81,11 +80,14 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes }: { personaje: Personaje, breakdown: RecalculatedStats['breakdown'], totalAttributes: any }) => {
+const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, breakdown: RecalculatedStats['breakdown'] }) => {
     
     const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], buffs: [], debuffs: [], resistances: [] };
 
     const statItems = [
+        { key: 'hpMax', label: 'HP Máximo', icon: <Heart className="size-4 text-red-400" /> },
+        { key: 'manaMax', label: 'Maná Máximo', icon: <SparklesIcon className="size-4 text-blue-400" /> },
+        { key: 'energiaMax', label: 'Energía Máxima', icon: <Hammer className="size-4 text-yellow-400" /> },
         { key: 'defensaFisica', label: 'Defensa Física', icon: attributeIcons.constitucion },
         { key: 'defensaMagica', label: 'Defensa Mágica', icon: attributeIcons.inteligencia },
         { key: 'precision', label: 'Precisión', icon: attributeIcons.destreza },
@@ -96,7 +98,7 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes }: { persona
     ];
     
     const isMagicClass = ['Mago', 'Sacerdote'].includes(personaje.clase);
-    const isPhysicalClass = ['Guerrero', 'Guardabosques', 'Asesino'].includes(personaje.clase);
+    const isPhysicalClass = ['Guerrero', 'Asesino', 'Guardabosques'].includes(personaje.clase);
     
     const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
     const manaPercentage = (personaje.statsDerivadas.manaMax > 0) ? (personaje.statsDerivadas.manaActual / personaje.statsDerivadas.manaMax) * 100 : 0;
@@ -159,7 +161,11 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes }: { persona
                                 </div>
                                 {statItems.map(stat => {
                                     const bd = breakdown[stat.key as keyof typeof breakdown];
-                                    if(!bd) return null;
+                                    if(!bd || !bd.total) {
+                                        if (stat.key === 'manaMax' && !isMagicClass) return null;
+                                        if (stat.key === 'energiaMax' && !isPhysicalClass) return null;
+                                        if (!['hpMax', 'manaMax', 'energiaMax'].includes(stat.key)) return null;
+                                    }
                                     const totalBonus = bd.equipo + bd.pasivas + bd.bonoNivel;
                                     return (
                                         <div key={stat.key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
@@ -368,13 +374,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
-                            <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">Atributos y Builds</AccordionTrigger>
-                                <AccordionContent className="pt-4 flex flex-col gap-4">
-                                    <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
-                                    <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
-                                </AccordionContent>
-                            </AccordionItem>
                              <AccordionItem value="mirror" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">
                                     <div className="flex items-center gap-4">
@@ -382,7 +381,14 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4">
-                                     <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} totalAttributes={totalAttributes} />
+                                     <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} />
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold">Atributos y Builds</AccordionTrigger>
+                                <AccordionContent className="pt-4 flex flex-col gap-4">
+                                    <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                                    <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
                                 </AccordionContent>
                             </AccordionItem>
                              <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">

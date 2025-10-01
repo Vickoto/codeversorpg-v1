@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v310.0: Se corrige la fórmula de cálculo de defensas para incluir los bonos
- * del equipo y pasivas, asegurando que se apliquen correctamente.
+ * v311.0: Se completa el motor para calcular y desglosar HP, Mana y Energía máximos.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -89,24 +88,51 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     
     // --- CÁLCULO DE ESTADÍSTICAS DERIVADAS ---
     const stats = p_copy.statsDerivadas;
+    const magicClasses = ['Mago', 'Sacerdote'];
+    const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
 
     // HP, MANA, ENERGÍA
     const levelBonusHp = (p_copy.clase === 'Novato') ? level * 20 : level * 10;
     breakdown.hpMax.base = 80 + totalAttributes.vitalidad * 10;
     breakdown.hpMax.bonoNivel = levelBonusHp;
-    breakdown.hpMax.total = Math.floor( (breakdown.hpMax.base + breakdown.hpMax.bonoNivel) * (1 + (pasivasBonuses['aumentoHpPorcentual'] || 0) / 100) );
+    breakdown.hpMax.equipo = equipoBonuses['hpmax'] || 0;
+    breakdown.hpMax.pasivas = pasivasBonuses['hpMax'] || 0;
+    const bonoHpPct = (pasivasBonuses['aumentoHpPorcentual'] || 0) / 100;
+    const totalHp = (breakdown.hpMax.base + breakdown.hpMax.bonoNivel + breakdown.hpMax.equipo + breakdown.hpMax.pasivas) * (1 + bonoHpPct);
+    breakdown.hpMax.total = Math.floor(totalHp);
     stats.hpMax = breakdown.hpMax.total;
 
+    if (magicClasses.includes(p_copy.clase)) {
+        const levelBonusMana = level * 5;
+        breakdown.manaMax.base = 40 + totalAttributes.inteligencia * 5;
+        breakdown.manaMax.bonoNivel = levelBonusMana;
+        breakdown.manaMax.equipo = equipoBonuses['manamax'] || 0;
+        breakdown.manaMax.pasivas = pasivasBonuses['manaMax'] || 0;
+        const bonoManaPct = (pasivasBonuses['aumentoManaPorcentual'] || 0) / 100;
+        const totalMana = (breakdown.manaMax.base + breakdown.manaMax.bonoNivel + breakdown.manaMax.equipo + breakdown.manaMax.pasivas) * (1 + bonoManaPct);
+        breakdown.manaMax.total = Math.floor(totalMana);
+        stats.manaMax = breakdown.manaMax.total;
+    }
+
+    if (physicalClasses.includes(p_copy.clase)) {
+        const levelBonusEnergia = level * 7;
+        breakdown.energiaMax.base = 90 + totalAttributes.constitucion * 10;
+        breakdown.energiaMax.bonoNivel = levelBonusEnergia;
+        breakdown.energiaMax.equipo = equipoBonuses['energiamax'] || 0;
+        breakdown.energiaMax.pasivas = pasivasBonuses['energiaMax'] || 0;
+        const bonoEnergiaPct = (pasivasBonuses['aumentoEnergiaPorcentual'] || 0) / 100;
+        const totalEnergia = (breakdown.energiaMax.base + breakdown.energiaMax.bonoNivel + breakdown.energiaMax.equipo + breakdown.energiaMax.pasivas) * (1 + bonoEnergiaPct);
+        breakdown.energiaMax.total = Math.floor(totalEnergia);
+        stats.energiaMax = breakdown.energiaMax.total;
+    }
+
     // DEFENSAS (Ley del Refuerzo Asimétrico)
-    const magicClasses = ['Mago', 'Sacerdote'];
-    const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
-    
     let baseDefFisica = 0;
     let baseDefMagica = 0;
 
     if (magicClasses.includes(p_copy.clase)) {
         baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.5);
-        baseDefFisica = Math.floor((stats.manaMax || 0) * 0.25);
+        baseDefFisica = Math.floor(stats.manaMax * 0.25);
     } else if (physicalClasses.includes(p_copy.clase)) {
         baseDefFisica = Math.floor(totalAttributes.constitucion * 0.5);
         baseDefMagica = Math.floor(totalAttributes.constitucion * 0.25);
