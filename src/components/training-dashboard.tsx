@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v320.0 - El Espejo Restaurado).
- * El DerivedStatsViewer ha sido completamente reconstruido para mostrar
- * el desglose de atributos y se ha corregido el bug de expansión del acordeón.
+ * @fileOverview El Crisol de Pruebas (v322.0 - El Espejo Organizado).
+ * El `DerivedStatsViewer` ahora usa un sistema de acordeón para organizar
+ * las estadísticas en categorías claras y desplegables.
  */
 'use client';
 
@@ -85,9 +85,8 @@ const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, br
     const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], buffs: [], debuffs: [], resistances: [] };
 
     const statItems = [
-        { key: 'hpMax', label: 'HP Máximo', icon: <Heart className="size-4 text-red-400" /> },
-        { key: 'manaMax', label: 'Maná Máximo', icon: <SparklesIcon className="size-4 text-blue-400" /> },
-        { key: 'energiaMax', label: 'Energía Máxima', icon: <Hammer className="size-4 text-yellow-400" /> },
+        { key: 'ataqueFisicoMin', label: 'Ataque Físico', icon: attributeIcons.fuerza, isRange: true },
+        { key: 'ataqueMagicoMin', label: 'Ataque Mágico', icon: attributeIcons.inteligencia, isRange: true },
         { key: 'defensaFisica', label: 'Defensa Física', icon: attributeIcons.constitucion },
         { key: 'defensaMagica', label: 'Defensa Mágica', icon: attributeIcons.inteligencia },
         { key: 'precision', label: 'Precisión', icon: attributeIcons.destreza },
@@ -144,89 +143,90 @@ const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, br
                         </div>
                     </div>
 
-                     <div>
-                        <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
-                        {Object.keys(personaje.atributos).map((key) => {
-                            const attrKey = key as keyof Personaje['atributos'];
-                            const bd = breakdown[attrKey];
-                            if (!bd) return null;
-                            const totalBonus = bd.equipo + bd.pasivas + bd.bonoNivel;
+                    <Accordion type="multiple" defaultValue={['attributes', 'combat-stats']}>
+                        <AccordionItem value="attributes" className="border-none">
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Atributos Totales</AccordionTrigger>
+                            <AccordionContent className="pt-2">
+                                <div className="space-y-1">
+                                {Object.keys(personaje.atributos).map((key) => {
+                                    const attrKey = key as keyof Personaje['atributos'];
+                                    const bd = breakdown[attrKey];
+                                    if (!bd) return null;
+                                    const totalBonus = bd.equipo + bd.pasivas + bd.bonoNivel;
 
-                            return (
-                                <div key={key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                    <span className="font-semibold capitalize flex items-center gap-2">
-                                        {attributeIcons[attrKey]} {key}
-                                    </span>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <span className="font-mono font-bold flex items-center gap-1 cursor-help">
-                                                {bd.base}
-                                                <span className="text-green-400">(+{totalBonus})</span>
-                                                = <span className="text-xl text-primary">{bd.total}</span>
+                                    return (
+                                        <div key={key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                            <span className="font-semibold capitalize flex items-center gap-2">
+                                                {attributeIcons[attrKey]} {key}
                                             </span>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <div className='space-y-1 text-xs'>
-                                                <p>Base: {bd.base}</p>
-                                                <p>Equipo: {bd.equipo}</p>
-                                                <p>Pasivas: {bd.pasivas}</p>
-                                                {bd.bonoNivel > 0 && <p>Bono de Nivel: {bd.bonoNivel}</p>}
-                                                <Separator/>
-                                                <p>Total Bono: <span className='font-bold'>{totalBonus}</span></p>
-                                            </div>
-                                        </TooltipContent>
-                                    </Tooltip>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <span className="font-mono font-bold flex items-center gap-1 cursor-help">
+                                                        {bd.base}
+                                                        <span className="text-green-400">(+{totalBonus})</span>
+                                                        = <span className="text-xl text-primary">{bd.total}</span>
+                                                    </span>
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    <div className='space-y-1 text-xs'>
+                                                        <p>Base: {bd.base}</p>
+                                                        <p>Equipo: {bd.equipo}</p>
+                                                        <p>Pasivas: {bd.pasivas}</p>
+                                                        {bd.bonoNivel > 0 && <p>Bono de Nivel: {bd.bonoNivel}</p>}
+                                                        <Separator/>
+                                                        <p>Total Bono: <span className='font-bold'>{totalBonus}</span></p>
+                                                    </div>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </div>
+                                    )
+                                })}
                                 </div>
-                            )
-                        })}
-                    </div>
+                            </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="combat-stats" className="border-none">
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Estadísticas de Combate</AccordionTrigger>
+                            <AccordionContent className="pt-2">
+                                <div className="space-y-1">
+                                    {statItems.map(stat => {
+                                        const bd = breakdown[stat.key as keyof typeof breakdown];
+                                        if(!bd) return null;
 
-                     <div>
-                        <h4 className='font-bold text-lg mb-2 text-primary'>Estadísticas de Combate</h4>
-                         <div className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                            <span className="font-semibold capitalize flex items-center gap-2">{attributeIcons.fuerza} Ataque Físico</span>
-                            <span className="font-mono font-bold text-primary">{personaje.statsDerivadas.ataqueFisicoMin}-{personaje.statsDerivadas.ataqueFisicoMax}</span>
-                        </div>
-                        <div className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                            <span className="font-semibold capitalize flex items-center gap-2">{attributeIcons.inteligencia} Ataque Mágico</span>
-                            <span className="font-mono font-bold text-primary">{personaje.statsDerivadas.ataqueMagicoMin}-{personaje.statsDerivadas.ataqueMagicoMax}</span>
-                        </div>
-                        {statItems.map(stat => {
-                            const bd = breakdown[stat.key as keyof typeof breakdown];
-                            if(!bd || !bd.total) {
-                                if (stat.key === 'manaMax' && !isMagicClass) return null;
-                                if (stat.key === 'energiaMax' && !isPhysicalClass) return null;
-                                if (!['hpMax', 'manaMax', 'energiaMax'].includes(stat.key)) return null;
-                            }
-                            const totalBonus = bd.equipo + bd.pasivas + bd.bonoNivel;
-                            return (
-                                <div key={stat.key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                     <span className="font-semibold capitalize flex items-center gap-2">
-                                        {stat.icon} {stat.label}
-                                    </span>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <span className="font-mono font-bold flex items-center gap-1 cursor-help">
-                                                {bd.base}
-                                                <span className="text-green-400">(+{totalBonus})</span>
-                                                = <span className="text-xl text-primary">{bd.total}</span>
-                                            </span>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <div className='space-y-1 text-xs'>
-                                                <p>Base (de Atributos): {bd.base}</p>
-                                                <p>Equipo: {bd.equipo}</p>
-                                                <p>Pasivas: {bd.pasivas}</p>
-                                                {bd.bonoNivel > 0 && <p>Bono de Nivel: {bd.bonoNivel}</p>}
-                                                <Separator/>
-                                                <p>Total Bono: <span className='font-bold'>{totalBonus}</span></p>
+                                        let displayValue;
+                                        if(stat.isRange) {
+                                            const minStat = breakdown[stat.key as keyof typeof breakdown];
+                                            const maxStat = breakdown[stat.key.replace('Min', 'Max') as keyof typeof breakdown];
+                                            displayValue = `${minStat.total}-${maxStat.total}`;
+                                        } else {
+                                            displayValue = String(bd.total);
+                                        }
+                                        
+                                        return (
+                                            <div key={stat.key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                                <span className="font-semibold capitalize flex items-center gap-2">
+                                                    {stat.icon} {stat.label}
+                                                </span>
+                                                <span className="font-mono font-bold text-primary">{displayValue}</span>
                                             </div>
-                                        </TooltipContent>
-                                    </Tooltip>
+                                        )
+                                    })}
                                 </div>
-                            )
-                        })}
-                    </div>
+                            </AccordionContent>
+                        </AccordionItem>
+                         <AccordionItem value="effects" className="border-none">
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Efectos Relevantes</AccordionTrigger>
+                            <AccordionContent className="pt-2">
+                               <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán los DoTs, HoTs y otros efectos relevantes para {personaje.clase}.</p>
+                            </AccordionContent>
+                        </AccordionItem>
+                         <AccordionItem value="resistances" className="border-none">
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Resistencias</AccordionTrigger>
+                            <AccordionContent className="pt-2">
+                                <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán las resistencias a estados alterados.</p>
+                            </AccordionContent>
+                        </AccordionItem>
+                    </Accordion>
+
                 </div>
             </TooltipProvider>
         </ScrollArea>
