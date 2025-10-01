@@ -1,7 +1,7 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v328.0 - La Purga Final).
- * Se ha eliminado por completo la habilidad 'Piel de Hierro' y su linaje para
- * erradicar un error de importación persistente.
+ * @fileOverview Grimorio de Prueba del Guerrero (v330.0 - La Purga Final).
+ * Se ha purgado la habilidad 'Inquebrantable' y su importación para limpiar
+ * la Forja de cualquier rastro de corrupción.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -22,22 +22,19 @@ import { SENTENCIA_DEL_ACERO } from './warrior/ultimates/steels_sentence';
 import { CARGA_DEL_TIRANO } from './warrior/ultimates/tyrant_charge';
 import { BALUARTE_ARCANO } from './warrior/ultimates/bulwark';
 
-const INQUEBRANTABLE: Habilidad = {
-    id: 'skill-warrior-unbreakable',
-    nombre: 'Inquebrantable',
-    descripcion: 'Tu determinación te convierte en una fortaleza. Aumenta permanentemente tu Defensa Física en un gran porcentaje.',
-    tipo: 'Pasiva',
-    esUltimate: true,
-    objetivo: 'Propio',
+const BARRIDO_CICLONICO_ULTIMATE: Habilidad = {
+    id: 'skill-warrior-cyclone-sweep-ultimate',
+    nombre: 'Barrido Ciclónico (Ultimate)',
+    descripcion: 'Un devastador ataque giratorio que golpea a todos los enemigos.',
+    tipo: 'Ultimate',
+    objetivo: 'Todos los Enemigos',
     clase: 'Guerrero',
     nivelRequerido: 10,
-    bono: {
-        tipo: 'aumentoDefensaFisicaPorcentual',
-        valorPorNivel: [10, 15, 20, 25, 30, 35, 40, 45, 50, 60],
-    },
+    reutilizacionEnTurnos: 5,
+    escalaCon: [{ atributo: 'fuerza', modificador: 1.2 }],
     maestria: {
-        costeMejora: [2, 3, 4, 4, 5, 5, 6, 7, 8],
-        efectosPorNivel: { valor: [10, 15, 20, 25, 30, 35, 40, 45, 50, 60] },
+        costeMejora: [3, 4, 5, 6, 7],
+        efectosPorNivel: { valor: [80, 100, 125, 150, 180] },
     },
 };
 
@@ -50,7 +47,6 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     VETERANO_DE_BATALLA,
     VOLUNTAD_COLOSO,
     SENTENCIA_DEL_ACERO,
-    INQUEBRANTABLE,
     // Skills .Pro
     CORTE_PODEROSO_PRO,
     FURIA_CONTROLADA_PRO,
@@ -73,7 +69,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     7: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-second-wind')!],
     8: [VIGOR_INAGOTABLE],
     9: [VOLUNTAD_COLOSO],
-    10: [SENTENCIA_DEL_ACERO, INQUEBRANTABLE], 
+    10: [SENTENCIA_DEL_ACERO], // Inquebrantable ha sido purgado
     // Niveles .Pro
     11: [CORTE_PODEROSO_PRO],
     12: [FURIA_CONTROLADA_PRO],

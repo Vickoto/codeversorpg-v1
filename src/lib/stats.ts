@@ -1,8 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v275.0: Se implementa la Ley de Simetría Defensiva del Arquitecto. La defensa
- * física de las clases mágicas ahora escala con Maná, y la defensa mágica de
- * las clases físicas escala con Energía.
+ * v300.0: Se revierte la lógica de 'aumentoDefensaFisicaPorcentual' tras la purga de 'Inquebrantable'.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -46,7 +44,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         aumentoHpPorcentual: 0,
         aumentoManaPorcentual: 0,
         aumentoEnergiaPorcentual: 0,
-        aumentoDefensaFisicaPorcentual: 0,
         aumentoDefensaMagicaPorcentual: 0,
         reduccionDañoFisicoPorcentual: 0,
         probAturdimientoBono: 0,
@@ -162,12 +159,12 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     let baseEnergia = 90 + (totalAttributes.constitucion * 10) + levelBonusEnergia;
     newStatsDerivadas.energiaMax = Math.floor(baseEnergia * (1 + newStatsDerivadas.aumentoEnergiaPorcentual / 100));
 
-    // *** NUEVA LEY DE DEFENSA SIMÉTRICA (v2) ***
+    // *** LEY DE DEFENSA SIMÉTRICA (v2) ***
     let tempDefensaFisica = 0;
     let tempDefensaMagica = 0;
     
     if (magicClasses.includes(newPersonaje.clase)) {
-        tempDefensaMagica = Math.floor(totalAttributes.inteligencia * 0.5); // Primaria
+        tempDefensaMagica = Math.floor(totalAttributes.inteligencia * 0.5);  // Primaria
         tempDefensaFisica = Math.floor(newStatsDerivadas.manaMax * 0.25);  // Secundaria
     } else if (physicalClasses.includes(newPersonaje.clase)) {
         tempDefensaFisica = Math.floor(totalAttributes.constitucion * 0.5); // Primaria
@@ -181,9 +178,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     tempDefensaFisica += bonuses.defensaFisica;
     tempDefensaMagica += bonuses.defensaMagica;
     
-    // Y LUEGO se aplican los bonos porcentuales de pasivas como Inquebrantable
-    newStatsDerivadas.defensaFisica = Math.floor(tempDefensaFisica * (1 + (newStatsDerivadas.aumentoDefensaFisicaPorcentual || 0) / 100));
-    newStatsDerivadas.defensaMagica = Math.floor(tempDefensaMagica * (1 + (newStatsDerivadas.aumentoDefensaMagicaPorcentual || 0) / 100));
+    newStatsDerivadas.defensaFisica = tempDefensaFisica;
+    newStatsDerivadas.defensaMagica = tempDefensaMagica;
 
 
     // Saneamiento de HP/Maná/Energía actuales

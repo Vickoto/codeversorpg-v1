@@ -12,7 +12,7 @@ export type Player = {
 };
 
 export type EfectoDeEstado = {
-    id: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionVital' | 'maldicion' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'reduccionVelocidadAtaque' | 'restauracionMana' | 'restauracionEnergia' | 'provocacion';
+    id: 'quemadura' | 'veneno' | 'sangrado' | 'regeneracion' | 'regeneracionVital' | 'maldicion' | 'aturdimiento' | 'congelacionProfunda' | 'electrocucion' | 'cuchillaViento' | 'corrupcionArcana' | 'bonoFuerza' | 'reduccionDefensa' | 'reduccionVelocidadAtaque' | 'restauracionMana' | 'restauracionEnergia' | 'provocacion' | 'vulnerable' | 'bonoDefensa';
     nombre: string;
     descripcion: string;
     tipo: 'DoT' | 'HoT' | 'Buff' | 'Debuff';
@@ -52,7 +52,7 @@ export type Habilidad = {
       valorPorNivel: (string | number)[];
     };
     efectosSecundarios?: {
-      tipo: EfectoDeEstado['tipo'],
+      tipo?: EfectoDeEstado['tipo'],
       efectoId: EfectoDeEstado['id']; // Referencia al efecto universal
       probabilidad: number; // 0 a 1
       duracion: number; // en turnos
@@ -251,7 +251,6 @@ export type Personaje = {
     aumentoHpPorcentual: number;
     aumentoManaPorcentual: number;
     aumentoEnergiaPorcentual: number;
-    aumentoDefensaFisicaPorcentual: number;
     aumentoDefensaMagicaPorcentual: number;
     reduccionDañoFisicoPorcentual: number;
     probAturdimientoBono: number; 
