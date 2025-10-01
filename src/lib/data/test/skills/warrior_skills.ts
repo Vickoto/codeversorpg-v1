@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v313.0 - La Senda del Maestro).
- * Se añaden las evoluciones .Max y se completa el árbol de habilidades del Guerrero
- * hasta el nivel 29, creando una progresión completa.
+ * @fileOverview Grimorio de Prueba del Guerrero (v315.0 - La Purga Definitiva).
+ * Se elimina la importación rota de 'Inquebrantable' para corregir el error de compilación.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -29,8 +28,26 @@ import { SEGUNDO_ALIENTO_MAX } from '@/lib/data/merchant/skills/warrior/activas/
 
 import { SENTENCIA_DEL_ACERO } from './warrior/ultimates/steels_sentence';
 import { CARGA_DEL_TIRANO } from './warrior/ultimates/tyrant_charge';
-import { INQUEBRANTABLE } from './warrior/ultimates/unbreakable';
 import { BALUARTE_ARCANO } from './warrior/ultimates/bulwark';
+
+const INQUEBRANTABLE: Habilidad = {
+    id: 'skill-warrior-unbreakable',
+    nombre: 'Inquebrantable',
+    descripcion: 'Reduce pasivamente todo el daño físico recibido.',
+    tipo: 'Pasiva',
+    esUltimate: true,
+    objetivo: 'Propio',
+    clase: 'Guerrero',
+    nivelRequerido: 10,
+    bono: {
+        tipo: 'aumentoDefensaFisicaPorcentual',
+        valorPorNivel: [5, 7, 9, 12, 15, 18, 22, 26, 30, 35],
+    },
+    maestria: {
+        costeMejora: [3, 3, 4, 4, 5, 5, 6, 6, 7],
+        efectosPorNivel: { valor: [5, 7, 9, 12, 15, 18, 22, 26, 30, 35] },
+    },
+};
 
 
 export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
