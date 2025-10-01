@@ -1,6 +1,7 @@
 /**
  * @fileOverview Plano del Maniquí del Héroe.
  * Una entidad base sin clase, sin alma, lista para ser poseída.
+ * v2.0: Se inicializa statsDerivadas con todas sus propiedades para prevenir el error TypeError.
  */
 import type { Personaje } from '@/lib/types';
 import { INVENTARIO_PRUEBA_INICIAL } from '../inventario_test';
@@ -11,6 +12,28 @@ const baseAttributes = {
     fuerza: 1, agilidad: 1, destreza: 1, inteligencia: 1,
     vitalidad: 1, constitucion: 1, suerte: 1,
 };
+
+const initialStatsDerivadas: Personaje['statsDerivadas'] = {
+    hpActual: 1, hpMax: 1, escudo: 0, ppActual: 0, ppMax: 0, energiaActual: 1, energiaMax: 1,
+    manaActual: 1, manaMax: 1, ataqueFisicoMin: 0, ataqueFisicoMax: 0,
+    ataqueMagicoMin: 0, ataqueMagicoMax: 0, defensaFisica: 0, defensaMagica: 0,
+    precision: 0, evasion: 0, velocidadAtaque: 1, probCritico: 0, dañoCritico: 150,
+    pasos: 1, resistenciaVeneno: 0, resistenciaParalisis: 0, resistenciaPetrificacion: 0,
+    resistenciaSangrado: 0, resistenciaQuemadura: 0, resistenciaSilencio: 0, resistenciaCeguera: 0,
+    resistenciaConfusion: 0, resistenciaSueño: 0, resistenciaMaldicion: 0, resistenciaAturdimiento: 0,
+    bonoDañoFisicoPorcentual: 0, bonoDañoMagicoPorcentual: 0, bonoCuracionPorcentual: 0, bonoEscudoPorcentual: 0,
+    reduccionCostoManaPorcentual: 0, reduccionCostoEnergiaPorcentual: 0, aumentoHpPorcentual: 0,
+    aumentoManaPorcentual: 0, aumentoEnergiaPorcentual: 0, aumentoDefensaFisicaPorcentual: 0, aumentoDefensaMagicaPorcentual: 0,
+    reduccionDañoFisicoPorcentual: 0, probAturdimientoBono: 0,
+    dañoQuemaduraPorTurno: 0, dañoVenenoPorTurno: 0, dañoSangradoPorTurno: 0,
+    dañoCorrupcionArcanaPorTurno: 0, dañoMaldicionNecroticaPorTurno: 0, dañoCongelacionProfundaPorTurno: 0,
+    dañoElectrocuciónPorTurno: 0, dañoDescomposicionAcidaPorTurno: 0, dañoPlagaDeLangostasPorTurno: 0,
+    drenadoTormentoPsiquicoPorTurno: 0, dañoCuchillaVientoPorTurno: 0, dañoFamiliarArcanoPorTurno: 0,
+    curacionRegeneracionVitalPorTurno: 0, restauracionManaPorTurno: 0, restauracionEnergiaPorTurno: 0,
+    escudoDeLuzPorTurno: 0, bonoFuerzaBuff: 0, reduccionDefensaDebuff: 0, reduccionVelocidadAtaqueDebuff: 0,
+    probTotalAturdimientoGolpeEscudo: 0,
+};
+
 
 const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     userId: 'test-user',
@@ -47,9 +70,7 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     haVistoGuiaHub: true,
 };
 
-const { stats } = recalculateStats(basePersonaje as Personaje);
-
 export const MANNEQUIN_BLUEPRINT: Personaje = {
     ...basePersonaje,
-    statsDerivadas: stats,
+    statsDerivadas: initialStatsDerivadas,
 };
