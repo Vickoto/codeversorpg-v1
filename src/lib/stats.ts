@@ -1,6 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v272.0: Se aplica el bono porcentual a la Defensa Mágica.
+ * v273.0: Se aplica una nueva Ley de Simetría Defensiva para un balance más justo.
+ * La defensa primaria escala con el 50% del atributo, la secundaria con 25% del recurso.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -168,7 +169,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     let baseEnergia = 90 + (totalAttributes.constitucion * 10) + levelBonusEnergia;
     newStatsDerivadas.energiaMax = Math.floor(baseEnergia * (1 + newStatsDerivadas.aumentoEnergiaPorcentual / 100));
 
-    // *** NUEVA LEY DE DEFENSA DUAL ***
+    // *** NUEVA LEY DE DEFENSA SIMÉTRICA ***
     if (magicClasses.includes(newPersonaje.clase)) {
         newStatsDerivadas.defensaMagica = Math.floor(totalAttributes.inteligencia * 0.5) + bonuses.defensaMagica;
         newStatsDerivadas.defensaFisica = Math.floor(newStatsDerivadas.manaMax * 0.25) + bonuses.defensaFisica;
