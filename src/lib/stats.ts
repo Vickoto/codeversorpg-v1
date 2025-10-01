@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v270.0: La Defensa Física ahora puede ser aumentada por un bono porcentual de pasivas.
+ * v271.0: Se refactoriza por completo el cálculo de las defensas para seguir la ley de simetría del Arquitecto.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -46,6 +46,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         aumentoEnergiaPorcentual: 0,
         aumentoDefensaFisicaPorcentual: 0,
         reduccionDañoFisicoPorcentual: 0,
+        probAturdimientoBono: 0,
         dañoQuemaduraPorTurno: 0,
         dañoVenenoPorTurno: 0,
         dañoSangradoPorTurno: 0,
@@ -63,7 +64,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         restauracionEnergiaPorTurno: 0,
         escudoDeLuzPorTurno: 0,
         resistenciaAturdimiento: 0,
-        probAturdimientoBono: 0,
         bonoFuerzaBuff: 0,
         reduccionDefensaDebuff: 0,
         reduccionVelocidadAtaqueDebuff: 0,
@@ -112,6 +112,20 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         });
     }
 
+    if (newPersonaje.ultimatePasivaEquipada) {
+        const ultiDef = activeSkillsMap[newPersonaje.ultimatePasivaEquipada.habilidadId];
+        if (ultiDef && ultiDef.bono && ultiDef.bono.valorPorNivel) {
+             const masterIndex = newPersonaje.ultimatePasivaEquipada.nivelMaestria - 1;
+             const effectValue = ultiDef.bono.valorPorNivel[masterIndex];
+             const bonoTipo = ultiDef.bono.tipo;
+             
+             if (bonoTipo in newStatsDerivadas) {
+                 const key = bonoTipo as keyof typeof newStatsDerivadas;
+                 (newStatsDerivadas[key] as number) += parseFloat(String(effectValue));
+             }
+        }
+    }
+
     // --- BONOS DE NIVEL (NOVATO Y UNIVERSAL) ---
     const level = newPersonaje.nivel > 1 ? newPersonaje.nivel - 1 : 0;
     if (newPersonaje.clase === 'Novato') {
@@ -123,8 +137,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             }
         }
     }
-    // (Resto de la lógica de bonos de nivel...)
-
+    
     const totalAttributes: { [key: string]: number } = {};
     for (const key in newPersonaje.atributos) {
         const attrKey = key as keyof Personaje['atributos'];
@@ -132,44 +145,17 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     }
     
     // --- CÁLCULO DE ESTADÍSTICAS DERIVADAS FINALES ---
-    // (Se omite por brevedad, el resto de la función no cambia)
-
     let levelBonusHp = (newPersonaje.clase === 'Novato') ? level * 20 : level * 10;
     let levelBonusMana = 0;
     let levelBonusEnergia = 0;
     
-    let levelBonusDefensaFisica = Math.floor(level * 0.2);
-    let levelBonusDefensaMagica = Math.floor(level * 0.2);
-
-    let levelBonusPrecision = Math.floor(level * 0.05);
-    let levelBonusEvasion = Math.floor(level * 0.05);
-    let levelBonusProbCritico = Math.floor(level * 0.02);
-
-
     const magicClasses = ['Mago', 'Sacerdote'];
     const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
 
     if (magicClasses.includes(newPersonaje.clase)) {
         levelBonusMana = level * 5;
-        levelBonusDefensaFisica += Math.floor(level * 0.8);
-        levelBonusPrecision += Math.floor(level * 0.15);
     } else if (physicalClasses.includes(newPersonaje.clase)) {
         levelBonusEnergia = level * 7;
-        levelBonusDefensaMagica += Math.floor(level * 0.8);
-        
-        if(newPersonaje.clase === 'Guerrero') {
-            levelBonusEvasion += Math.floor(level * 0.15);
-        }
-        if (newPersonaje.clase === 'Asesino' || newPersonaje.clase === 'Guardabosques') {
-             levelBonusProbCritico += Math.floor(level * 0.05);
-        }
-
-    } else if (newPersonaje.clase === 'Novato') {
-        levelBonusDefensaFisica += Math.floor(level * 0.5);
-        levelBonusDefensaMagica += Math.floor(level * 0.5);
-        levelBonusPrecision += Math.floor(level * 0.1);
-        levelBonusEvasion += Math.floor(level * 0.1);
-        levelBonusProbCritico += Math.floor(level * 0.05);
     }
     
     let baseHp = 80 + (totalAttributes.vitalidad * 10) + levelBonusHp;
@@ -181,13 +167,27 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     let baseEnergia = 90 + (totalAttributes.constitucion * 10) + levelBonusEnergia;
     newStatsDerivadas.energiaMax = Math.floor(baseEnergia * (1 + newStatsDerivadas.aumentoEnergiaPorcentual / 100));
 
-    if (magicClasses.includes(newPersonaje.clase) || newPersonaje.clase === 'Novato') {
-        newStatsDerivadas.defensaMagica = Math.floor(newStatsDerivadas.manaMax * 0.25) + levelBonusDefensaMagica;
+    // *** NUEVA LEY DE DEFENSA DUAL ***
+    if (magicClasses.includes(newPersonaje.clase)) {
+        // Defensa Primaria Mágica
+        newStatsDerivadas.defensaMagica = Math.floor(totalAttributes.inteligencia * 0.5) + bonuses.defensaMagica;
+        // Defensa Secundaria Física
+        newStatsDerivadas.defensaFisica = Math.floor(newStatsDerivadas.manaMax * 0.25) + bonuses.defensaFisica;
     } else if (physicalClasses.includes(newPersonaje.clase)) {
-        newStatsDerivadas.defensaMagica = Math.floor(newStatsDerivadas.energiaMax * 0.25) + levelBonusDefensaMagica;
+        // Defensa Primaria Física
+        newStatsDerivadas.defensaFisica = Math.floor(totalAttributes.constitucion * 0.5) + bonuses.defensaFisica;
+        // Defensa Secundaria Mágica
+        newStatsDerivadas.defensaMagica = Math.floor(newStatsDerivadas.energiaMax * 0.25) + bonuses.defensaMagica;
+    } else { // Novato (Equilibrado)
+        newStatsDerivadas.defensaFisica = Math.floor(totalAttributes.constitucion * 0.4) + bonuses.defensaFisica;
+        newStatsDerivadas.defensaMagica = Math.floor(totalAttributes.inteligencia * 0.4) + bonuses.defensaMagica;
     }
+    
+    // Aplicar bonos porcentuales a la defensa física después del cálculo base
+    newStatsDerivadas.defensaFisica = Math.floor(newStatsDerivadas.defensaFisica * (1 + newStatsDerivadas.aumentoDefensaFisicaPorcentual / 100));
 
 
+    // Saneamiento de HP/Maná/Energía actuales
     if (!newPersonaje.statsDerivadas?.hpActual || newPersonaje.statsDerivadas.hpActual > newStatsDerivadas.hpMax) {
         newStatsDerivadas.hpActual = newStatsDerivadas.hpMax;
     }
@@ -197,7 +197,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
      if (!newPersonaje.statsDerivadas?.energiaActual || newPersonaje.statsDerivadas.energiaActual > newStatsDerivadas.energiaMax) {
         newStatsDerivadas.energiaActual = newStatsDerivadas.energiaMax;
     }
-
+    
+    // --- RESTO DE ESTADÍSTICAS ---
     const baseDamageFromStr = Math.floor(totalAttributes.fuerza * 1.5);
     const baseDamageFromInt = Math.floor(totalAttributes.inteligencia * 1.5);
 
@@ -206,18 +207,14 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     newStatsDerivadas.ataqueMagicoMin = 5 + baseDamageFromInt + bonuses.dañoMin;
     newStatsDerivadas.ataqueMagicoMax = 8 + baseDamageFromInt + bonuses.dañoMax;
     
-    let baseDefensaFisica = Math.floor(totalAttributes.constitucion * 0.5) + bonuses.defensaFisica + levelBonusDefensaFisica;
-    newStatsDerivadas.defensaFisica = Math.floor(baseDefensaFisica * (1 + (newStatsDerivadas.aumentoDefensaFisicaPorcentual || 0) / 100));
-
-
-    newStatsDerivadas.precision = 90 + Math.floor(totalAttributes.destreza * 0.5) + levelBonusPrecision;
-    newStatsDerivadas.evasion = 5 + Math.floor(totalAttributes.agilidad * 0.25) + levelBonusEvasion;
-    newStatsDerivadas.probCritico = 5 + Math.floor(totalAttributes.destreza * 0.3) + Math.floor(totalAttributes.suerte * 0.1) + levelBonusProbCritico;
+    newStatsDerivadas.precision = 90 + Math.floor(totalAttributes.destreza * 0.5);
+    newStatsDerivadas.evasion = 5 + Math.floor(totalAttributes.agilidad * 0.25);
+    newStatsDerivadas.probCritico = 5 + Math.floor(totalAttributes.destreza * 0.3) + Math.floor(totalAttributes.suerte * 0.1);
     newStatsDerivadas.dañoCritico = 150 + Math.floor(totalAttributes.destreza * 0.5);
-
     newStatsDerivadas.velocidadAtaque = 1.0 + (totalAttributes.agilidad / 100);
     newStatsDerivadas.pasos = 1 + Math.floor(totalAttributes.agilidad / 15);
-
+    
+    // (Cálculos de DoTs, HoTs, Resistencias, etc. se mantienen igual)
     const bonoMagicoPct = 1 + (newStatsDerivadas.bonoDañoMagicoPorcentual / 100);
     const bonoFisicoPct = 1 + (newStatsDerivadas.bonoDañoFisicoPorcentual / 100);
     const bonoCuracionPct = 1 + (newStatsDerivadas.bonoCuracionPorcentual / 100);
