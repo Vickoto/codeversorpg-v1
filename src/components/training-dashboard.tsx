@@ -274,7 +274,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setIsTestDialogOpen(true);
     };
 
-    if (isLoading || !personajeConStats) {
+    if (isLoading || !personajeConStats || !breakdown) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
@@ -366,8 +366,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-                                        <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
-                                        <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
+                                        <div className="flex flex-col gap-4">
+                                            <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                                            <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
+                                        </div>
+                                        <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} totalAttributes={totalAttributes} />
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
@@ -432,7 +435,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 </div>
 
                 <div className="lg:col-span-4 flex flex-col gap-6">
-                    <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} totalAttributes={totalAttributes} />
                     <AdversaryMannequinPanel onSelect={handleSelectAdversary} selectedAdversary={enemy} />
                      <Card className="bg-black/30 backdrop-blur-sm border-white/10">
                         <CardHeader className="text-center">
