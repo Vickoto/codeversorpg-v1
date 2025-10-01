@@ -1,8 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v309.0: Se corrige la fórmula de cálculo de defensas para incluir los bonos
- * del equipo y usar el atributo correcto (Constitución) para la defensa mágica
- * de las clases físicas, previniendo errores de `NaN`.
+ * v310.0: Se corrige la fórmula de cálculo de defensas para incluir los bonos
+ * del equipo y pasivas, asegurando que se apliquen correctamente.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -107,10 +106,10 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
     if (magicClasses.includes(p_copy.clase)) {
         baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.5);
-        baseDefFisica = Math.floor(stats.manaMax * 0.25);
+        baseDefFisica = Math.floor((stats.manaMax || 0) * 0.25);
     } else if (physicalClasses.includes(p_copy.clase)) {
         baseDefFisica = Math.floor(totalAttributes.constitucion * 0.5);
-        baseDefMagica = Math.floor(totalAttributes.constitucion * 0.25); // Corregido: usaba stats.energiaMax incorrectamente
+        baseDefMagica = Math.floor(totalAttributes.constitucion * 0.25);
     } else { // Novato
         baseDefFisica = Math.floor(totalAttributes.constitucion * 0.4);
         baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.4);
