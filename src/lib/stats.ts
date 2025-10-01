@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v314.0: El motor ahora calcula y desglosa TODAS las estadísticas de combate,
- * incluyendo precisión, evasión, críticos, etc., cumpliendo la Ley de la Transparencia Absoluta.
+ * v315.0: El motor ahora calcula correctamente la bonificación de probabilidad de aturdimiento de las pasivas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -99,6 +98,16 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     const magicClasses = ['Mago', 'Sacerdote'];
     const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
 
+    const calculateStatBreakdown = (statKey: keyof RecalculatedStats['breakdown'], baseValue: number, attributeSources: { attr: keyof typeof totalAttributes, mod: number }[], bonusKeys: string[]) => {
+        breakdown[statKey].base = baseValue + attributeSources.reduce((acc, src) => acc + Math.floor(totalAttributes[src.attr] * src.mod), 0);
+        breakdown[statKey].equipo = bonusKeys.reduce((acc, key) => acc + (equipoBonuses[key] || 0), 0);
+        breakdown[statKey].pasivas = bonusKeys.reduce((acc, key) => acc + (pasivasBonuses[key] || 0), 0);
+        
+        const total = breakdown[statKey].base + breakdown[statKey].equipo + breakdown[statKey].pasivas;
+        stats[statKey] = breakdown[statKey].total = Math.floor(total);
+        return total;
+    };
+    
     // --- Recursos ---
     const levelBonusHp = (p_copy.clase === 'Novato') ? level * 20 : level * 10;
     breakdown.hpMax.base = 80 + totalAttributes.vitalidad * 10;
@@ -126,17 +135,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     breakdown.escudo.pasivas = pasivasBonuses['escudo'] || 0;
     stats.escudo = breakdown.escudo.total = breakdown.escudo.base + breakdown.escudo.equipo + breakdown.escudo.pasivas;
 
-    // --- Ofensivas ---
-    const calculateStatBreakdown = (statKey: keyof RecalculatedStats['breakdown'], baseValue: number, attributeSources: { attr: keyof typeof totalAttributes, mod: number }[], bonusKeys: string[]) => {
-        breakdown[statKey].base = baseValue + attributeSources.reduce((acc, src) => acc + Math.floor(totalAttributes[src.attr] * src.mod), 0);
-        breakdown[statKey].equipo = bonusKeys.reduce((acc, key) => acc + (equipoBonuses[key] || 0), 0);
-        breakdown[statKey].pasivas = bonusKeys.reduce((acc, key) => acc + (pasivasBonuses[key] || 0), 0);
-        
-        const total = breakdown[statKey].base + breakdown[statKey].equipo + breakdown[statKey].pasivas;
-        stats[statKey] = breakdown[statKey].total = Math.floor(total);
-        return total;
-    };
-    
+    // --- Ofensivas y de Combate ---
     calculateStatBreakdown('ataqueFisicoMin', 5, [{attr: 'fuerza', mod: 1.5}], ['dañomin', 'daño']);
     calculateStatBreakdown('ataqueFisicoMax', 8, [{attr: 'fuerza', mod: 1.5}], ['dañomax', 'daño']);
     calculateStatBreakdown('ataqueMagicoMin', 5, [{attr: 'inteligencia', mod: 1.5}], ['dañomágico']);
@@ -160,6 +159,12 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     const bonoDefMagicaPct = ((equipoBonuses['defensamagica%'] || 0) + (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0)) / 100;
     calculateStatBreakdown('defensaMagica', baseDefMagica, [], ['defensamagica']);
     stats.defensaMagica = breakdown.defensaMagica.total = Math.floor(breakdown.defensaMagica.total * (1 + bonoDefMagicaPct));
+    
+    // --- Bonos Porcentuales ---
+    stats.bonoDañoMagicoPorcentual = (pasivasBonuses['bonoDañoMagicoPorcentual'] || 0);
+    stats.bonoDañoFisicoPorcentual = (pasivasBonuses['bonoDañoFisicoPorcentual'] || 0);
+    stats.bonoCuracionPorcentual = (pasivasBonuses['bonoCuracionPorcentual'] || 0);
+    stats.probAturdimientoBono = (pasivasBonuses['probAturdimientoBono'] || 0);
 
     // --- DoTs / HoTs ---
     stats.dañoQuemaduraPorTurno = (pasivasBonuses['dañoQuemaduraPorTurno'] || 0) + Math.floor(totalAttributes.inteligencia * 0.1);
