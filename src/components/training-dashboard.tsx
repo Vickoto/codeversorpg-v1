@@ -156,7 +156,9 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                                     {Object.keys(personaje.atributos).map(key => {
                                         const attrKey = key as keyof Personaje['atributos'];
                                         const breakdownInfo = breakdown[attrKey];
-                                        if (!breakdownInfo) return null;
+                                        if (!breakdownInfo) {
+                                            return <div key={attrKey}>Cargando desglose para {attrKey}...</div>;
+                                        }
                                         return (
                                             <div key={attrKey} className="flex justify-between items-center text-sm p-1">
                                                 <span className="font-semibold capitalize flex items-center gap-2">
@@ -204,8 +206,20 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                                </div>
                             </AccordionContent>
                         </AccordionItem>
-                         <AccordionItem value="effects" className="border-none">
-                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Efectos Relevantes</AccordionTrigger>
+                         <AccordionItem value="resources" className="border-none">
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Recursos y Vitalidad</AccordionTrigger>
+                            <AccordionContent className="pt-2">
+                                <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrará el desglose de HP, Maná, Energía y Escudo.</p>
+                            </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="bonuses" className="border-none">
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Bonificaciones y Efectos</AccordionTrigger>
+                            <AccordionContent className="pt-2">
+                               <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán las bonificaciones porcentuales y efectos especiales.</p>
+                            </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="effects" className="border-none">
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Efectos Relevantes (DoTs/HoTs)</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán los DoTs, HoTs y otros efectos relevantes para {personaje.clase}.</p>
                             </AccordionContent>
