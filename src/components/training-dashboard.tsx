@@ -148,39 +148,39 @@ const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, br
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Atributos Totales</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                 <div className="space-y-1">
-                                {Object.keys(personaje.atributos).map((key) => {
-                                    const attrKey = key as keyof Personaje['atributos'];
-                                    const bd = breakdown[attrKey];
-                                    if (!bd) return null;
-                                    const totalBonus = bd.equipo + bd.pasivas + bd.bonoNivel;
+                                    {Object.keys(personaje.atributos).map((key) => {
+                                        const attrKey = key as keyof Personaje['atributos'];
+                                        const bd = breakdown[attrKey];
+                                        if (!bd) return null;
+                                        const totalBonus = bd.equipo + bd.pasivas + bd.bonoNivel;
 
-                                    return (
-                                        <div key={key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
-                                            <span className="font-semibold capitalize flex items-center gap-2">
-                                                {attributeIcons[attrKey]} {key}
-                                            </span>
-                                            <Tooltip>
-                                                <TooltipTrigger asChild>
-                                                    <span className="font-mono font-bold flex items-center gap-1 cursor-help">
-                                                        {bd.base}
-                                                        <span className="text-green-400">(+{totalBonus})</span>
-                                                        = <span className="text-xl text-primary">{bd.total}</span>
-                                                    </span>
-                                                </TooltipTrigger>
-                                                <TooltipContent>
-                                                    <div className='space-y-1 text-xs'>
-                                                        <p>Base: {bd.base}</p>
-                                                        <p>Equipo: {bd.equipo}</p>
-                                                        <p>Pasivas: {bd.pasivas}</p>
-                                                        {bd.bonoNivel > 0 && <p>Bono de Nivel: {bd.bonoNivel}</p>}
-                                                        <Separator/>
-                                                        <p>Total Bono: <span className='font-bold'>{totalBonus}</span></p>
-                                                    </div>
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        </div>
-                                    )
-                                })}
+                                        return (
+                                            <div key={key} className="flex justify-between items-center text-sm p-2 rounded-md bg-background/30 mb-1">
+                                                <span className="font-semibold capitalize flex items-center gap-2">
+                                                    {attributeIcons[attrKey]} {key}
+                                                </span>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <span className="font-mono font-bold flex items-center gap-1 cursor-help">
+                                                            {bd.base}
+                                                            <span className="text-green-400">(+{totalBonus})</span>
+                                                            = <span className="text-xl text-primary">{bd.total}</span>
+                                                        </span>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                        <div className='space-y-1 text-xs'>
+                                                            <p>Base: {bd.base}</p>
+                                                            <p>Equipo: {bd.equipo}</p>
+                                                            <p>Pasivas: {bd.pasivas}</p>
+                                                            {bd.bonoNivel > 0 && <p>Bono de Nivel: {bd.bonoNivel}</p>}
+                                                            <Separator/>
+                                                            <p>Total Bono: <span className='font-bold'>{totalBonus}</span></p>
+                                                        </div>
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </div>
+                                        )
+                                    })}
                                 </div>
                             </AccordionContent>
                         </AccordionItem>
@@ -347,14 +347,14 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         </div>
                         
                         <Accordion type="multiple" defaultValue={['souls']} className="w-full space-y-4">
-                            <AccordionItem value="souls" className="bg-black/20 border-white/10 rounded-lg px-4">
+                             <AccordionItem value="souls" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">
                                     <div className="flex items-center gap-4">
                                         <BookHeart /> Santuario de Almas (Clase y Nivel)
                                     </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4 space-y-4">
-                                    <div className="flex flex-col sm:flex-row gap-4 items-center">
+                                     <div className="flex flex-col sm:flex-row gap-4 items-center">
                                         <p>El Maniquí está poseído por el alma de:</p>
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
