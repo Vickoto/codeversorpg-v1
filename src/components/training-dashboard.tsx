@@ -337,10 +337,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                             <AccordionItem value="souls" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">
                                     <div className="flex items-center gap-4">
-                                        <BookHeart /> Santuario de Almas (Clase)
+                                        <BookHeart /> Santuario de Almas (Clase y Nivel)
                                     </div>
                                 </AccordionTrigger>
-                                <AccordionContent className="pt-4">
+                                <AccordionContent className="pt-4 space-y-4">
                                     <div className="flex flex-col sm:flex-row gap-4 items-center">
                                         <p>El Maniquí está poseído por el alma de:</p>
                                         <DropdownMenu>
@@ -359,6 +359,13 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </div>
+                                    <div className="flex flex-col sm:flex-row items-center gap-2">
+                                        <Label htmlFor="char-level" className="whitespace-nowrap">Nivel Personaje:</Label>
+                                        <Input id="char-level" type="number" value={charLevelInput} onChange={e => setCharLevelInput(e.target.value)} className="w-20 h-8" />
+                                        <Label htmlFor="job-level" className="whitespace-nowrap">Nivel Job:</Label>
+                                        <Input id="job-level" type="number" value={jobLevelInput} onChange={e => setJobLevelInput(e.target.value)} className="w-20 h-8" />
+                                        <Button size="sm" onClick={handleLevelChange}><ChevronsUpDown /></Button>
+                                    </div>
                                 </AccordionContent>
                             </AccordionItem>
                             <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
@@ -366,13 +373,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionContent>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                                         <div className="flex flex-col gap-4">
-                                            <div className="flex flex-col sm:flex-row items-center gap-2">
-                                                <Label htmlFor="char-level" className="whitespace-nowrap">Nivel Personaje:</Label>
-                                                <Input id="char-level" type="number" value={charLevelInput} onChange={e => setCharLevelInput(e.target.value)} className="w-20 h-8" />
-                                                <Label htmlFor="job-level" className="whitespace-nowrap">Nivel Job:</Label>
-                                                <Input id="job-level" type="number" value={jobLevelInput} onChange={e => setJobLevelInput(e.target.value)} className="w-20 h-8" />
-                                                <Button size="sm" onClick={handleLevelChange}><ChevronsUpDown /></Button>
-                                            </div>
                                             <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
                                             <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
                                         </div>
