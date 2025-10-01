@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v331.0 - El Santuario Vacío).
- * Se purga el contenido del acordeón de Bonificaciones a petición del Arquitecto.
+ * @fileOverview El Crisol de Pruebas (v333.0 - El Poder Manifiesto).
+ * Se restaura el acordeón de "Bonificaciones y Efectos (%)" con una lógica mejorada.
  */
 'use client';
 
@@ -155,6 +155,29 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
             </div>
         );
     }
+    
+    const BonusStatItem = ({ statKey, label }: { statKey: keyof RecalculatedStats['breakdown'], label: string }) => {
+        const breakdownInfo = breakdown[statKey];
+        if (!breakdownInfo || breakdownInfo.total === 0) return null;
+        
+        return (
+            <div className="flex justify-between items-center text-sm p-1">
+                <span className='font-semibold flex items-center gap-1'>{label}</span>
+                 <Tooltip>
+                    <TooltipTrigger asChild>
+                        <span className="font-mono text-right cursor-help text-cyan-300">
+                           +{breakdownInfo.total.toFixed(0)}%
+                        </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Base: {breakdownInfo.base.toFixed(0)}%</p>
+                        <p>Equipo: {breakdownInfo.equipo.toFixed(0)}%</p>
+                        <p>Pasivas: {breakdownInfo.pasivas.toFixed(0)}%</p>
+                    </TooltipContent>
+                </Tooltip>
+            </div>
+        );
+    };
 
     return (
         <ScrollArea className="h-auto pr-2">
@@ -249,9 +272,13 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                          <AccordionItem value="bonuses" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                <p className="text-center text-muted-foreground p-8 border-2 border-dashed border-secondary rounded-lg">
-                                    Aquí se mostrarán las bonificaciones porcentuales de daño, curación y las probabilidades de efectos de estado.
-                                </p>
+                                <ScrollArea className="h-full max-h-48 pr-2">
+                                    <div className="space-y-1 bg-black/20 p-2 rounded-md">
+                                        {bonusStatsList.map(stat => (
+                                            <BonusStatItem key={stat.key} statKey={stat.key as keyof RecalculatedStats['breakdown']} label={stat.label} />
+                                        ))}
+                                    </div>
+                                </ScrollArea>
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="effects" className="border-none">
