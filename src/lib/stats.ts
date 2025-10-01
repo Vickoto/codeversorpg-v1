@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v303.0: Se aplica la "Ley del Refuerzo Asimétrico" a las defensas mágicas.
+ * v304.0: Se corrige el motor para que reconozca bonos pasivos numéricos a stats derivadas como 'defensaFisica'.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
