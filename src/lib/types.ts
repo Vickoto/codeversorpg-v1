@@ -186,6 +186,15 @@ export type AttributeBuildPreset = {
   puntos: Personaje['atributos'];
 };
 
+export type StatBreakdown = {
+  base: number;
+  equipo: number;
+  pasivas: number;
+  bonoNivel: number;
+  total: number;
+};
+
+
 export type Personaje = {
   userId: string;
   nombre: string;
@@ -336,10 +345,10 @@ export type EquipmentBonuses = {
 
 export type RecalculatedStats = {
     stats: Personaje['statsDerivadas'];
-    bonuses: EquipmentBonuses;
-    noviceLevelBonuses: EquipmentBonuses;
+    breakdown: Record<keyof Personaje['statsDerivadas'], StatBreakdown>;
     totalAttributes: Record<keyof Personaje['atributos'], number>;
 };
+
 
 // Se añade el tipo Medalla para la progresión
 export type Medalla = {

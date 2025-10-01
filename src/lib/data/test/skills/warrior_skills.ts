@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v316.0 - El Pináculo del Poder).
- * Se añaden las evoluciones .Max de Piel de Hierro y Voluntad del Coloso.
+ * @fileOverview Grimorio de Prueba del Guerrero (v316.0 - La Aniquilación del Eco).
+ * Se purga de forma definitiva la importación fantasma de 'unbreakable'.
  */
 
 import type { Habilidad } from '@/lib/types';
