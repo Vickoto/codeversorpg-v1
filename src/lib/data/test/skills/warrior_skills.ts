@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v330.0 - La Purga Final).
- * Se ha purgado la habilidad 'Inquebrantable' y su importación para limpiar
- * la Forja de cualquier rastro de corrupción.
+ * @fileOverview Grimorio de Prueba del Guerrero (v311.0 - Inquebrantable Renacido).
+ * La habilidad Inquebrantable ha sido re-forjada con las leyes correctas.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -38,6 +37,25 @@ const BARRIDO_CICLONICO_ULTIMATE: Habilidad = {
     },
 };
 
+const INQUEBRANTABLE: Habilidad = {
+    id: 'skill-warrior-unbreakable',
+    nombre: 'Inquebrantable',
+    descripcion: 'Aumenta pasivamente tu Defensa Física en un porcentaje.',
+    tipo: 'Pasiva',
+    esUltimate: true,
+    objetivo: 'Propio',
+    clase: 'Guerrero',
+    nivelRequerido: 10,
+    bono: {
+        tipo: 'aumentoDefensaFisicaPorcentual',
+        valorPorNivel: [10, 15, 20, 25, 30],
+    },
+    maestria: {
+        costeMejora: [2, 3, 4, 4, 5],
+        efectosPorNivel: { valor: [10, 15, 20, 25, 30] },
+    },
+};
+
 
 export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     ...ALL_WARRIOR_BASE_SPELLS,
@@ -47,6 +65,7 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     VETERANO_DE_BATALLA,
     VOLUNTAD_COLOSO,
     SENTENCIA_DEL_ACERO,
+    INQUEBRANTABLE,
     // Skills .Pro
     CORTE_PODEROSO_PRO,
     FURIA_CONTROLADA_PRO,
@@ -69,7 +88,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     7: [ALL_WARRIOR_BASE_SPELLS.find(s => s.id === 'skill-warrior-second-wind')!],
     8: [VIGOR_INAGOTABLE],
     9: [VOLUNTAD_COLOSO],
-    10: [SENTENCIA_DEL_ACERO], // Inquebrantable ha sido purgado
+    10: [SENTENCIA_DEL_ACERO, INQUEBRANTABLE],
     // Niveles .Pro
     11: [CORTE_PODEROSO_PRO],
     12: [FURIA_CONTROLADA_PRO],

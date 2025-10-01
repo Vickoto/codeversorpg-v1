@@ -251,6 +251,7 @@ export type Personaje = {
     aumentoHpPorcentual: number;
     aumentoManaPorcentual: number;
     aumentoEnergiaPorcentual: number;
+    aumentoDefensaFisicaPorcentual: number;
     aumentoDefensaMagicaPorcentual: number;
     reduccionDañoFisicoPorcentual: number;
     probAturdimientoBono: number; 

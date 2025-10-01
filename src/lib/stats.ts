@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v300.0: Se revierte la lógica de 'aumentoDefensaFisicaPorcentual' tras la purga de 'Inquebrantable'.
+ * v301.0: Se re-implementa el bono de Defensa Física Porcentual.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, EquipmentBonuses, Habilidad, HabilidadAprendida } from './types';
@@ -44,6 +44,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         aumentoHpPorcentual: 0,
         aumentoManaPorcentual: 0,
         aumentoEnergiaPorcentual: 0,
+        aumentoDefensaFisicaPorcentual: 0,
         aumentoDefensaMagicaPorcentual: 0,
         reduccionDañoFisicoPorcentual: 0,
         probAturdimientoBono: 0,
@@ -159,13 +160,13 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     let baseEnergia = 90 + (totalAttributes.constitucion * 10) + levelBonusEnergia;
     newStatsDerivadas.energiaMax = Math.floor(baseEnergia * (1 + newStatsDerivadas.aumentoEnergiaPorcentual / 100));
 
-    // *** LEY DE DEFENSA SIMÉTRICA (v2) ***
+    // *** LEY DE DEFENSA SIMÉTRICA (v3 - CORREGIDA) ***
     let tempDefensaFisica = 0;
     let tempDefensaMagica = 0;
-    
+
     if (magicClasses.includes(newPersonaje.clase)) {
-        tempDefensaMagica = Math.floor(totalAttributes.inteligencia * 0.5);  // Primaria
-        tempDefensaFisica = Math.floor(newStatsDerivadas.manaMax * 0.25);  // Secundaria
+        tempDefensaMagica = Math.floor(totalAttributes.inteligencia * 0.5); // Primaria
+        tempDefensaFisica = Math.floor(newStatsDerivadas.manaMax * 0.25);   // Secundaria
     } else if (physicalClasses.includes(newPersonaje.clase)) {
         tempDefensaFisica = Math.floor(totalAttributes.constitucion * 0.5); // Primaria
         tempDefensaMagica = Math.floor(newStatsDerivadas.energiaMax * 0.25);   // Secundaria
@@ -173,13 +174,17 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         tempDefensaFisica = Math.floor(totalAttributes.constitucion * 0.4);
         tempDefensaMagica = Math.floor(totalAttributes.inteligencia * 0.4);
     }
-    
-    // Se suman los bonos fijos del equipo PRIMERO
+
+    // Se suman los bonos FIJOS del equipo PRIMERO
     tempDefensaFisica += bonuses.defensaFisica;
     tempDefensaMagica += bonuses.defensaMagica;
-    
-    newStatsDerivadas.defensaFisica = tempDefensaFisica;
-    newStatsDerivadas.defensaMagica = tempDefensaMagica;
+
+    // Se aplica el bono PORCENTUAL de pasivas DESPUÉS
+    tempDefensaFisica *= (1 + (newStatsDerivadas.aumentoDefensaFisicaPorcentual / 100));
+    tempDefensaMagica *= (1 + (newStatsDerivadas.aumentoDefensaMagicaPorcentual / 100));
+
+    newStatsDerivadas.defensaFisica = Math.floor(tempDefensaFisica);
+    newStatsDerivadas.defensaMagica = Math.floor(tempDefensaMagica);
 
 
     // Saneamiento de HP/Maná/Energía actuales
