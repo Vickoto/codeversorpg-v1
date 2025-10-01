@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v338.0 - La Reconstrucción del Santuario, Fase 2).
- * Se añade el mensaje de marcador de posición al acordeón de bonificaciones.
+ * @fileOverview El Crisol de Pruebas (v341.0 - La Reconstrucción del Santuario, Fase 3).
+ * Se puebla el acordeón de bonificaciones con una lista estática de los glifos de poder.
  */
 'use client';
 
@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock, ChevronDown, ChevronRight, GraduationCap, BookHeart, BookCopy, RotateCcw
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Dagger, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock, ChevronDown, ChevronRight, GraduationCap, BookHeart, BookCopy, RotateCcw, Percent, Zap as StunIcon, Shield as ShieldIcon, MinusCircle, PlusCircle
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -107,15 +107,17 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         { key: 'dañoCritico', label: 'Daño Crítico' },
     ];
     
-    const bonusStatsList: { key: keyof RecalculatedStats['breakdown'], label: string }[] = [
-        { key: 'bonoDañoFisicoPorcentual', label: 'Bono Daño Físico (%)' },
-        { key: 'bonoDañoMagicoPorcentual', label: 'Bono Daño Mágico (%)' },
-        { key: 'bonoCuracionPorcentual', label: 'Bono Curación (%)' },
-        { key: 'bonoEscudoPorcentual', label: 'Bono Escudo (%)' },
-        { key: 'aumentoHpPorcentual', label: 'Aumento HP (%)' },
-        { key: 'aumentoManaPorcentual', label: 'Aumento Maná (%)' },
-        { key: 'aumentoEnergiaPorcentual', label: 'Aumento Energía (%)' },
-        { key: 'probAturdimientoBono', label: 'Bono Prob. Aturdimiento (%)' },
+     const bonusStatsList: { key: keyof RecalculatedStats['breakdown'], label: string, icon: React.ReactNode }[] = [
+        { key: 'bonoDañoFisicoPorcentual', label: 'Bono Daño Físico', icon: <Swords /> },
+        { key: 'bonoDañoMagicoPorcentual', label: 'Bono Daño Mágico', icon: <SparklesIcon /> },
+        { key: 'bonoCuracionPorcentual', label: 'Bono Curación', icon: <Heart /> },
+        { key: 'bonoEscudoPorcentual', label: 'Bono Escudo', icon: <ShieldIcon /> },
+        { key: 'reduccionCostoManaPorcentual', label: 'Reducción Coste Maná', icon: <MinusCircle /> },
+        { key: 'reduccionCostoEnergiaPorcentual', label: 'Reducción Coste Energía', icon: <MinusCircle /> },
+        { key: 'aumentoHpPorcentual', label: 'Aumento HP', icon: <PlusCircle /> },
+        { key: 'aumentoManaPorcentual', label: 'Aumento Maná', icon: <PlusCircle /> },
+        { key: 'aumentoEnergiaPorcentual', label: 'Aumento Energía', icon: <PlusCircle /> },
+        { key: 'probAturdimientoBono', label: 'Prob. Aturdimiento', icon: <StunIcon /> },
     ];
 
     const StatItem = ({ statKey, label }: { statKey: keyof RecalculatedStats['breakdown'], label: string }) => {
@@ -130,7 +132,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
             const maxBreakdown = breakdown[maxKey];
             displayValue = `${breakdownInfo.total.toFixed(0)} - ${(maxBreakdown?.total || breakdownInfo.total).toFixed(0)}`;
         } else {
-            displayValue = breakdownInfo.total.toFixed(0);
+            displayValue = breakdownInfo.total.toFixed(0) + (label.includes('%') || label.includes('Prob') ? '%' : '');
         }
 
         return (
@@ -140,7 +142,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                     <TooltipTrigger asChild>
                          <span className="font-mono text-right cursor-help">
                             {displayValue}
-                            <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
+                             <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
                         </span>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -270,7 +272,19 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                         <AccordionItem value="bonuses" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                 <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán las bonificaciones porcentuales, como el aumento de daño crítico o la probabilidad de aturdimiento.</p>
+                                <ScrollArea className="h-48">
+                                    <div className="space-y-2 bg-black/20 p-2 rounded-md">
+                                        {bonusStatsList.map(stat => (
+                                            <div key={stat.key} className="flex justify-between items-center text-sm p-1">
+                                                <span className='font-semibold flex items-center gap-2'>
+                                                    {stat.icon} {stat.label}
+                                                </span>
+                                                {/* Placeholder for value */}
+                                                <span className="font-mono font-bold text-cyan-300">--%</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </ScrollArea>
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="effects" className="border-none">
