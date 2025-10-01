@@ -217,7 +217,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                      <TooltipTrigger asChild>
                                                         <span className="font-mono text-right cursor-help">
                                                             {displayValue}
-                                                            {bonoTotal > 0 && <span className="text-green-400"> (+{bonoTotal})</span>}
+                                                            <span className="text-green-400"> (+{bonoTotal})</span>
                                                         </span>
                                                      </TooltipTrigger>
                                                      <TooltipContent>
