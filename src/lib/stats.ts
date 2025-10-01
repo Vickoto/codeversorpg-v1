@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v312.0: Se refactoriza completamente el motor para calcular y desglosar correctamente
- * los atributos primarios, solucionando el TypeError.
+ * v313.0: El motor ahora calcula y desglosa las estadísticas de combate secundarias.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -46,7 +45,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     for (const item of equipment) {
         if (!item || !item.stats) continue;
         for (const [stat, value] of Object.entries(item.stats)) {
-            const lowerStat = stat.toLowerCase();
+            const lowerStat = stat.toLowerCase().replace(' ', '');
             const numValue = parseFloat(String(value).replace('%', '')) || 0;
             if (!equipoBonuses[lowerStat]) equipoBonuses[lowerStat] = 0;
             equipoBonuses[lowerStat] += numValue;
@@ -99,7 +98,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     const magicClasses = ['Mago', 'Sacerdote'];
     const physicalClasses = ['Guerrero', 'Asesino', 'Guardabosques'];
 
-    // HP, MANA, ENERGÍA
+    // Recursos
     const levelBonusHp = (p_copy.clase === 'Novato') ? level * 20 : level * 10;
     breakdown.hpMax.base = 80 + totalAttributes.vitalidad * 10;
     breakdown.hpMax.bonoNivel = levelBonusHp;
@@ -109,6 +108,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     const totalHp = (breakdown.hpMax.base + breakdown.hpMax.bonoNivel + breakdown.hpMax.equipo + breakdown.hpMax.pasivas) * (1 + bonoHpPct);
     breakdown.hpMax.total = Math.floor(totalHp);
     stats.hpMax = breakdown.hpMax.total;
+    stats.hpActual = Math.min(p_copy.statsDerivadas.hpActual, stats.hpMax);
 
     if (magicClasses.includes(p_copy.clase)) {
         const levelBonusMana = level * 5;
@@ -133,33 +133,62 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         breakdown.energiaMax.total = Math.floor(totalEnergia);
         stats.energiaMax = breakdown.energiaMax.total;
     }
+    
+    // Escudo
+    breakdown.escudo.base = 0;
+    breakdown.escudo.equipo = equipoBonuses['escudo'] || 0;
+    breakdown.escudo.pasivas = pasivasBonuses['escudo'] || 0;
+    stats.escudo = breakdown.escudo.total = breakdown.escudo.base + breakdown.escudo.equipo + breakdown.escudo.pasivas;
 
-    // DEFENSAS
+    // Daño
+    breakdown.ataqueFisicoMin.base = 5;
+    breakdown.ataqueFisicoMin.equipo = (equipoBonuses['dañomin'] || 0) + (equipoBonuses['daño'] || 0);
+    breakdown.ataqueFisicoMin.pasivas = Math.floor(totalAttributes.fuerza * 1.5);
+    stats.ataqueFisicoMin = breakdown.ataqueFisicoMin.total = breakdown.ataqueFisicoMin.base + breakdown.ataqueFisicoMin.equipo + breakdown.ataqueFisicoMin.pasivas;
+
+    breakdown.ataqueFisicoMax.base = 8;
+    breakdown.ataqueFisicoMax.equipo = (equipoBonuses['dañomax'] || 0) + (equipoBonuses['daño'] || 0);
+    breakdown.ataqueFisicoMax.pasivas = Math.floor(totalAttributes.fuerza * 1.5);
+    stats.ataqueFisicoMax = breakdown.ataqueFisicoMax.total = breakdown.ataqueFisicoMax.base + breakdown.ataqueFisicoMax.equipo + breakdown.ataqueFisicoMax.pasivas;
+
+    breakdown.ataqueMagicoMin.base = 5;
+    breakdown.ataqueMagicoMin.equipo = equipoBonuses['dañomágico'] || 0;
+    breakdown.ataqueMagicoMin.pasivas = Math.floor(totalAttributes.inteligencia * 1.5);
+    stats.ataqueMagicoMin = breakdown.ataqueMagicoMin.total = breakdown.ataqueMagicoMin.base + breakdown.ataqueMagicoMin.equipo + breakdown.ataqueMagicoMin.pasivas;
+    
+    breakdown.ataqueMagicoMax.base = 8;
+    breakdown.ataqueMagicoMax.equipo = equipoBonuses['dañomágico'] || 0;
+    breakdown.ataqueMagicoMax.pasivas = Math.floor(totalAttributes.inteligencia * 1.5);
+    stats.ataqueMagicoMax = breakdown.ataqueMagicoMax.total = breakdown.ataqueMagicoMax.base + breakdown.ataqueMagicoMax.equipo + breakdown.ataqueMagicoMax.pasivas;
+
+    // Defensas
     let baseDefFisica = 0, baseDefMagica = 0;
-    if (magicClasses.includes(p_copy.clase)) {
-        baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.5);
-        baseDefFisica = Math.floor(stats.manaMax * 0.25);
-    } else if (physicalClasses.includes(p_copy.clase)) {
-        baseDefFisica = Math.floor(totalAttributes.constitucion * 0.5);
-        baseDefMagica = Math.floor(totalAttributes.constitucion * 0.25);
-    } else { // Novato
-        baseDefFisica = Math.floor(totalAttributes.constitucion * 0.4);
-        baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.4);
-    }
+    if (magicClasses.includes(p_copy.clase)) { baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.5); baseDefFisica = level * 1; }
+    else if (physicalClasses.includes(p_copy.clase)) { baseDefFisica = Math.floor(totalAttributes.constitucion * 0.5); baseDefMagica = level * 1; }
+    else { baseDefFisica = Math.floor(totalAttributes.constitucion * 0.4); baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.4); }
 
     breakdown.defensaFisica.base = baseDefFisica;
-    breakdown.defensaFisica.equipo = (equipoBonuses['defensa'] || 0) + (equipoBonuses['defensa fisica'] || 0);
+    breakdown.defensaFisica.equipo = (equipoBonuses['defensa'] || 0) + (equipoBonuses['defensafisica'] || 0);
     breakdown.defensaFisica.pasivas = pasivasBonuses['defensaFisica'] || 0;
-    const bonoDefFisicaPct = (pasivasBonuses['aumentoDefensaFisicaPorcentual'] || 0) / 100;
-    stats.defensaFisica = Math.floor((breakdown.defensaFisica.base + breakdown.defensaFisica.equipo + breakdown.defensaFisica.pasivas) * (1 + bonoDefFisicaPct));
+    const bonoDefFisicaPct = ((equipoBonuses['defensafisica%'] || 0) + (pasivasBonuses['aumentoDefensaFisicaPorcentual'] || 0)) / 100;
+    stats.defensaFisica = breakdown.defensaFisica.total = Math.floor((breakdown.defensaFisica.base + breakdown.defensaFisica.equipo + breakdown.defensaFisica.pasivas) * (1 + bonoDefFisicaPct));
     
     breakdown.defensaMagica.base = baseDefMagica;
-    breakdown.defensaMagica.equipo = equipoBonuses['defensa magica'] || 0;
+    breakdown.defensaMagica.equipo = equipoBonuses['defensamagica'] || 0;
     breakdown.defensaMagica.pasivas = pasivasBonuses['defensaMagica'] || 0;
-    const bonoDefMagicaPct = (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0) / 100;
-    stats.defensaMagica = Math.floor((breakdown.defensaMagica.base + breakdown.defensaMagica.equipo + breakdown.defensaMagica.pasivas) * (1 + bonoDefMagicaPct));
+    const bonoDefMagicaPct = ((equipoBonuses['defensamagica%'] || 0) + (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0)) / 100;
+    stats.defensaMagica = breakdown.defensaMagica.total = Math.floor((breakdown.defensaMagica.base + breakdown.defensaMagica.equipo + breakdown.defensaMagica.pasivas) * (1 + bonoDefMagicaPct));
 
-    stats.hpActual = Math.min(p_copy.statsDerivadas.hpActual, stats.hpMax);
+    // Otras stats
+    stats.precision = 90 + Math.floor(totalAttributes.destreza * 0.5) + (equipoBonuses['precision'] || 0) + (pasivasBonuses['precision'] || 0);
+    stats.evasion = 5 + Math.floor(totalAttributes.agilidad * 0.25) + (equipoBonuses['evasion'] || 0) + (pasivasBonuses['evasion'] || 0);
+    stats.probCritico = 5 + Math.floor(totalAttributes.destreza * 0.3) + (equipoBonuses['prob.crítico'] || 0) + (pasivasBonuses['probCritico'] || 0);
+    stats.dañoCritico = 150 + Math.floor(totalAttributes.destreza * 0.5) + (equipoBonuses['dañocrítico'] || 0) + (pasivasBonuses['dañoCritico'] || 0);
+    stats.pasos = 1 + Math.floor(totalAttributes.constitucion / 15) + (equipoBonuses['movimiento'] || 0);
+    
+    stats.dañoQuemaduraPorTurno = (pasivasBonuses['dañoQuemaduraPorTurno'] || 0) + Math.floor(totalAttributes.inteligencia * 0.1);
+    stats.curacionRegeneracionVitalPorTurno = (pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0) + Math.floor(stats.hpMax * 0.02);
+
 
     return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses };
 };

@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v325.0 - El Espejo Restaurado).
- * Se corrige la lógica de acceso al desglose de atributos en `DerivedStatsViewer`.
+ * @fileOverview El Crisol de Pruebas (v326.0 - La Transparencia Total).
+ * El Espejo del Alma ahora muestra el desglose completo para las estadísticas de combate.
  */
 'use client';
 
@@ -98,19 +98,6 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
         ? (personaje.statsDerivadas.escudo / personaje.statsDerivadas.hpMax) * 100 
         : 0;
 
-    const combatStats = [
-        { label: 'Ataque Físico', value: `${personaje.statsDerivadas.ataqueFisicoMin}-${personaje.statsDerivadas.ataqueFisicoMax}`, tooltip: 'Daño de ataques físicos. Escala con Fuerza.' },
-        { label: 'Ataque Mágico', value: `${personaje.statsDerivadas.ataqueMagicoMin}-${personaje.statsDerivadas.ataqueMagicoMax}`, tooltip: 'Daño de hechizos. Escala con Inteligencia.' },
-        { label: 'Defensa Física', value: personaje.statsDerivadas.defensaFisica, tooltip: 'Reduce el daño físico recibido. Escala con Constitución.' },
-        { label: 'Defensa Mágica', value: personaje.statsDerivadas.defensaMagica, tooltip: 'Reduce el daño mágico recibido. Escala con Inteligencia.' },
-        { label: 'Precisión', value: `${personaje.statsDerivadas.precision}%`, tooltip: 'Probabilidad de acertar. Escala con Destreza.' },
-        { label: 'Evasión', value: `${personaje.statsDerivadas.evasion}%`, tooltip: 'Probabilidad de esquivar. Escala con Agilidad.' },
-        { label: 'Prob. Crítico', value: `${personaje.statsDerivadas.probCritico}%`, tooltip: 'Probabilidad de golpe crítico. Escala con Destreza y Suerte.' },
-        { label: 'Daño Crítico', value: `${personaje.statsDerivadas.dañoCritico}%`, tooltip: 'Multiplicador de daño en golpe crítico. Escala con Destreza.' },
-        { label: 'Vel. Ataque', value: personaje.statsDerivadas.velocidadAtaque.toFixed(2), tooltip: 'Frecuencia de ataques. Escala con Agilidad.' },
-        { label: 'Pasos', value: personaje.statsDerivadas.pasos, tooltip: 'Movimiento en el mapa. Escala con Constitución.' },
-    ];
-
     return (
         <ScrollArea className="h-auto pr-2">
             <TooltipProvider>
@@ -181,7 +168,7 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                         <AccordionItem value="resources" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Recursos y Vitalidad</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                <div className="space-y-1 bg-black/20 p-2 rounded-md">
+                               <div className="space-y-1 bg-black/20 p-2 rounded-md">
                                     <div className="flex justify-between items-center text-sm p-1"><span>HP Máximo</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.hpMax}</span></div>
                                     {isMagicClass && (
                                         <div className="flex justify-between items-center text-sm p-1"><span>Maná Máximo</span><span className="font-mono font-bold text-base">{personaje.statsDerivadas.manaMax}</span></div>
@@ -197,19 +184,14 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevel
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Estadísticas de Combate</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                   {combatStats.map(stat => (
-                                       <div key={stat.label} className="flex justify-between items-center text-sm p-1">
-                                           <Tooltip>
-                                               <TooltipTrigger asChild>
-                                                   <span className="font-semibold flex items-center gap-1 cursor-help">
-                                                       {stat.label} <HelpCircle className="size-3 text-muted-foreground" />
-                                                   </span>
-                                               </TooltipTrigger>
-                                               <TooltipContent><p>{stat.tooltip}</p></TooltipContent>
-                                           </Tooltip>
-                                           <span className="font-mono font-bold">{stat.value}</span>
-                                       </div>
-                                   ))}
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Ataque Físico</span><span className="font-mono font-bold">{breakdown.ataqueFisicoMin.total} - {breakdown.ataqueFisicoMax.total}</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Ataque Mágico</span><span className="font-mono font-bold">{breakdown.ataqueMagicoMin.total} - {breakdown.ataqueMagicoMax.total}</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Defensa Física</span><span className="font-mono font-bold">{breakdown.defensaFisica.total} (+{breakdown.defensaFisica.equipo + breakdown.defensaFisica.pasivas} / {Math.round(breakdown.defensaFisica.total * 100 / (breakdown.defensaFisica.total + 500)) }%)</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Defensa Mágica</span><span className="font-mono font-bold">{breakdown.defensaMagica.total} (+{breakdown.defensaMagica.equipo + breakdown.defensaMagica.pasivas} / {Math.round(breakdown.defensaMagica.total * 100 / (breakdown.defensaMagica.total + 500)) }%)</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Precisión</span><span className="font-mono font-bold">{personaje.statsDerivadas.precision}%</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Evasión</span><span className="font-mono font-bold">{personaje.statsDerivadas.evasion}%</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Prob. Crítico</span><span className="font-mono font-bold">{personaje.statsDerivadas.probCritico}%</span></div>
+                                    <div className="flex justify-between items-center text-sm p-1"><span>Daño Crítico</span><span className="font-mono font-bold">{personaje.statsDerivadas.dañoCritico}%</span></div>
                                </div>
                             </AccordionContent>
                         </AccordionItem>
