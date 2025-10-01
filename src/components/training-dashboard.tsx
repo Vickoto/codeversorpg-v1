@@ -97,6 +97,9 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         : 0;
     
     const combatStatsList = [
+        { key: 'hpMax', label: 'HP Máximo' },
+        ...(isMagicClass ? [{ key: 'manaMax', label: 'Maná Máximo' }] : []),
+        ...(isPhysicalClass ? [{ key: 'energiaMax', label: 'Energía Máxima' }] : []),
         { key: 'ataqueFisicoMin', label: 'Ataque Físico' },
         { key: 'ataqueMagicoMin', label: 'Ataque Mágico' },
         { key: 'defensaFisica', label: 'Defensa Física' },
@@ -117,44 +120,10 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         { key: 'aumentoHpPorcentual', label: 'Aumento HP', icon: <PlusCircle /> },
         { key: 'aumentoManaPorcentual', label: 'Aumento Maná', icon: <PlusCircle /> },
         { key: 'aumentoEnergiaPorcentual', label: 'Aumento Energía', icon: <PlusCircle /> },
+        { key: 'aumentoDefensaFisicaPorcentual', label: 'Aumento Defensa Física', icon: <PlusCircle /> },
+        { key: 'aumentoDefensaMagicaPorcentual', label: 'Aumento Defensa Mágica', icon: <PlusCircle /> },
         { key: 'probAturdimientoBono', label: 'Prob. Aturdimiento', icon: <StunIcon /> },
     ];
-
-    const StatItem = ({ statKey, label }: { statKey: keyof RecalculatedStats['breakdown'], label: string }) => {
-        const breakdownInfo = breakdown[statKey];
-        if (!breakdownInfo) return null;
-        
-        const bonoTotal = breakdownInfo.equipo + breakdownInfo.pasivas + breakdownInfo.bonoNivel;
-        
-        let displayValue: string | number;
-        if (label.includes('Ataque')) {
-            const maxKey = statKey.replace('Min', 'Max') as keyof RecalculatedStats['breakdown'];
-            const maxBreakdown = breakdown[maxKey];
-            displayValue = `${breakdownInfo.total.toFixed(0)} - ${(maxBreakdown?.total || breakdownInfo.total).toFixed(0)}`;
-        } else {
-            displayValue = breakdownInfo.total.toFixed(0) + (label.includes('%') || label.includes('Prob') ? '%' : '');
-        }
-
-        return (
-            <div className="flex justify-between items-center text-sm p-1">
-                <span className='font-semibold flex items-center gap-1'>{label}</span>
-                 <Tooltip>
-                    <TooltipTrigger asChild>
-                         <span className="font-mono text-right cursor-help">
-                            {displayValue}
-                            <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
-                        </span>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                        <p>Base: {breakdownInfo.base.toFixed(0)}</p>
-                        <p>Equipo: {breakdownInfo.equipo.toFixed(0)}</p>
-                        <p>Pasivas: {breakdownInfo.pasivas.toFixed(0)}</p>
-                        <p>Nivel: {breakdownInfo.bonoNivel.toFixed(0)}</p>
-                    </TooltipContent>
-                </Tooltip>
-            </div>
-        );
-    }
     
     const BonusStatItem = ({ statKey, label, icon }: { statKey: keyof Personaje['statsDerivadas'], label: string, icon: React.ReactNode }) => {
         const value = personaje.statsDerivadas[statKey] || 0;
@@ -261,7 +230,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                          return (
                                             <div key={stat.key} className="flex justify-between items-center text-sm p-1">
                                                 <span className='font-semibold flex items-center gap-1'>{stat.label}</span>
-                                                 <Tooltip>
+                                                <Tooltip>
                                                     <TooltipTrigger asChild>
                                                          <span className="font-mono text-right cursor-help">
                                                             {displayValue}
@@ -284,7 +253,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
 
                         <AccordionItem value="bonuses" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
-                             <AccordionContent className="pt-2">
+                            <AccordionContent className="pt-2">
                                 <ScrollArea className="h-48">
                                     <div className="space-y-2 bg-black/20 p-2 rounded-md">
                                         {bonusStatsList.map(stat => (
