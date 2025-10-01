@@ -79,7 +79,12 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, breakdown: RecalculatedStats['breakdown'] }) => {
+const DerivedStatsViewer = ({ personaje, breakdown, totalAttributes, noviceLevelBonuses }: { 
+    personaje: Personaje, 
+    breakdown: RecalculatedStats['breakdown'], 
+    totalAttributes: RecalculatedStats['totalAttributes'],
+    noviceLevelBonuses: RecalculatedStats['noviceLevelBonuses']
+}) => {
     
     const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], buffs: [], debuffs: [], resistances: [] };
 
@@ -134,7 +139,35 @@ const DerivedStatsViewer = ({ personaje, breakdown }: { personaje: Personaje, br
                         <AccordionItem value="total-attributes" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md">Atributos Totales</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrará el desglose de los atributos totales.</p>
+                                <div className="space-y-1">
+                                    {Object.keys(personaje.atributos).map(key => {
+                                        const attrKey = key as keyof Personaje['atributos'];
+                                        const breakdownInfo = breakdown.atributos[attrKey];
+                                        return (
+                                            <div key={attrKey} className="flex justify-between items-center text-sm p-1">
+                                                <span className="font-semibold capitalize flex items-center gap-2">
+                                                    {attributeIcons[attrKey]} {attrKey}
+                                                </span>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <span className="font-mono text-right cursor-help">
+                                                            {breakdownInfo.base} 
+                                                            <span className="text-green-400"> (+{breakdownInfo.equipo + breakdownInfo.pasivas + breakdownInfo.bonoNivel})</span> 
+                                                            {' = '}
+                                                            <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
+                                                        </span>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                        <p>Base: {breakdownInfo.base}</p>
+                                                        <p>Equipo: {breakdownInfo.equipo}</p>
+                                                        <p>Pasivas: {breakdownInfo.pasivas}</p>
+                                                        <p>Nivel: {breakdownInfo.bonoNivel}</p>
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="combat-stats" className="border-none">
@@ -174,6 +207,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         isLoading,
         breakdown,
         totalAttributes,
+        noviceLevelBonuses,
         charLevelInput,
         setCharLevelInput,
         jobLevelInput,
@@ -300,8 +334,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                         </div>
                         
                         <Accordion type="multiple" defaultValue={['souls']} className="w-full space-y-4">
-                             <AccordionItem value="souls" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">
+                            <AccordionItem value="souls" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold hover:no-underline">
                                     <div className="flex items-center gap-4">
                                         <BookHeart /> Santuario de Almas (Clase y Nivel)
                                     </div>
@@ -334,20 +368,22 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
-                             <AccordionItem value="mirror" className="bg-black/20 border-white/10 rounded-lg px-4">
+
+                            <AccordionItem value="mirror" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">
                                     <div className="flex items-center gap-4">
                                         <BarChart3 /> Espejo del Alma
                                     </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4">
-                                     <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} />
+                                     <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} totalAttributes={totalAttributes} noviceLevelBonuses={noviceLevelBonuses}/>
                                 </AccordionContent>
                             </AccordionItem>
+                            
                             <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Atributos y Builds</AccordionTrigger>
                                 <AccordionContent className="pt-4 flex flex-col gap-4">
-                                    <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                                    <AttributeManager personaje={personajeConStats} onAttributeIncrease={(attr, amt) => handleAttributeIncrease(attr, amt)} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
                                     <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
                                 </AccordionContent>
                             </AccordionItem>
