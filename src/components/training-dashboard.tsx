@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v336.0 - La Purga del Santuario).
- * Se vacía el contenido del acordeón de "Bonificaciones y Efectos" para
- * iniciar una reconstrucción controlada paso a paso.
+ * @fileOverview El Crisol de Pruebas (v338.0 - La Reconstrucción del Santuario, Fase 2).
+ * Se añade el mensaje de marcador de posición al acordeón de bonificaciones.
  */
 'use client';
 
@@ -139,9 +138,9 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                 <span className='font-semibold flex items-center gap-1'>{label}</span>
                  <Tooltip>
                     <TooltipTrigger asChild>
-                        <span className="font-mono text-right cursor-help">
+                         <span className="font-mono text-right cursor-help">
                             {displayValue}
-                             <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
+                            <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
                         </span>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -271,7 +270,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                         <AccordionItem value="bonuses" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                {/* PURGED CONTENT */}
+                                 <p className="text-xs text-center text-muted-foreground p-4">Aquí se mostrarán las bonificaciones porcentuales, como el aumento de daño crítico o la probabilidad de aturdimiento.</p>
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="effects" className="border-none">
