@@ -1,7 +1,7 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (v312.0 - La Ley de los Diez Niveles).
- * La habilidad Inquebrantable ahora tiene su progresión de maestría y costes correctamente
- * definidos hasta el nivel 10, corrigiendo el bug de mejora.
+ * @fileOverview Grimorio de Prueba del Guerrero (v313.0 - La Senda del Maestro).
+ * Se añaden las evoluciones .Max y se completa el árbol de habilidades del Guerrero
+ * hasta el nivel 29, creando una progresión completa.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -18,44 +18,19 @@ import { VETERANO_DE_BATALLA_PRO } from './warrior/passives/veteran_of_battle_pr
 import { VOLUNTAD_COLOSO_PRO } from './warrior/passives/colossus_will_pro';
 import { SEGUNDO_ALIENTO_PRO } from './warrior/plus/second_wind_pro';
 import { BARRIDO_CICLONICO_PRO } from './warrior/plus/cyclone_sweep_pro';
+
+import { CORTE_PODEROSO_MAX } from './warrior/plus_plus/power_cleave_max';
+import { FURIA_CONTROLADA_MAX } from './warrior/passives/fury_max';
+import { GOLPE_DE_ESCUDO_MAX } from './warrior/plus_plus/shield_bash_max';
+import { BARRIDO_CICLONICO_MAX } from './warrior/plus_plus/cyclone_sweep_max';
+import { VETERANO_DE_BATALLA_MAX } from './warrior/passives/veteran_of_battle_max';
+import { VOLUNTAD_COLOSO_MAX } from './warrior/passives/colossus_will_max';
+import { SEGUNDO_ALIENTO_MAX } from '@/lib/data/merchant/skills/warrior/activas/second_wind_max';
+
 import { SENTENCIA_DEL_ACERO } from './warrior/ultimates/steels_sentence';
 import { CARGA_DEL_TIRANO } from './warrior/ultimates/tyrant_charge';
+import { INQUEBRANTABLE } from './warrior/ultimates/unbreakable';
 import { BALUARTE_ARCANO } from './warrior/ultimates/bulwark';
-
-const BARRIDO_CICLONICO_ULTIMATE: Habilidad = {
-    id: 'skill-warrior-cyclone-sweep-ultimate',
-    nombre: 'Barrido Ciclónico (Ultimate)',
-    descripcion: 'Un devastador ataque giratorio que golpea a todos los enemigos.',
-    tipo: 'Ultimate',
-    objetivo: 'Todos los Enemigos',
-    clase: 'Guerrero',
-    nivelRequerido: 10,
-    reutilizacionEnTurnos: 5,
-    escalaCon: [{ atributo: 'fuerza', modificador: 1.2 }],
-    maestria: {
-        costeMejora: [3, 4, 5, 6, 7],
-        efectosPorNivel: { valor: [80, 100, 125, 150, 180] },
-    },
-};
-
-const INQUEBRANTABLE: Habilidad = {
-    id: 'skill-warrior-unbreakable',
-    nombre: 'Inquebrantable',
-    descripcion: 'Aumenta pasivamente tu Defensa Física en un porcentaje.',
-    tipo: 'Pasiva',
-    esUltimate: true,
-    objetivo: 'Propio',
-    clase: 'Guerrero',
-    nivelRequerido: 10,
-    bono: {
-        tipo: 'aumentoDefensaFisicaPorcentual',
-        valorPorNivel: [10, 15, 20, 25, 30, 35, 40, 45, 50, 55],
-    },
-    maestria: {
-        costeMejora: [2, 3, 3, 4, 4, 5, 5, 6, 7], // 9 valores para 10 niveles
-        efectosPorNivel: { valor: [10, 15, 20, 25, 30, 35, 40, 45, 50, 55] }, // 10 valores
-    },
-};
 
 
 export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
@@ -75,6 +50,14 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     VOLUNTAD_COLOSO_PRO,
     SEGUNDO_ALIENTO_PRO,
     BARRIDO_CICLONICO_PRO,
+    // Skills .Max
+    CORTE_PODEROSO_MAX,
+    FURIA_CONTROLADA_MAX,
+    GOLPE_DE_ESCUDO_MAX,
+    BARRIDO_CICLONICO_MAX,
+    VETERANO_DE_BATALLA_MAX,
+    VOLUNTAD_COLOSO_MAX,
+    SEGUNDO_ALIENTO_MAX,
     // Ultimates Lvl 20
     CARGA_DEL_TIRANO,
     BALUARTE_ARCANO,
@@ -100,5 +83,13 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     18: [VETERANO_DE_BATALLA_PRO],
     19: [VOLUNTAD_COLOSO_PRO],
     20: [CARGA_DEL_TIRANO, BALUARTE_ARCANO],
+    // Niveles .Max
+    21: [CORTE_PODEROSO_MAX],
+    22: [FURIA_CONTROLADA_MAX],
+    23: [GOLPE_DE_ESCUDO_MAX],
+    24: [VETERANO_DE_BATALLA_MAX],
+    25: [BARRIDO_CICLONICO_MAX],
+    27: [SEGUNDO_ALIENTO_MAX],
+    29: [VOLUNTAD_COLOSO_MAX],
     30: [],
 };
