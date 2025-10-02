@@ -123,12 +123,16 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         breakdown.manaMax.base = 40 + totalAttributes.inteligencia * 5;
         breakdown.manaMax.bonoNivel = level * 5;
         stats.manaMax = breakdown.manaMax.total = breakdown.manaMax.base + breakdown.manaMax.bonoNivel;
+    } else {
+        stats.manaMax = 0;
     }
 
     if (physicalClasses.includes(p_copy.clase)) {
         breakdown.energiaMax.base = 90 + totalAttributes.constitucion * 10;
         breakdown.energiaMax.bonoNivel = level * 7;
         stats.energiaMax = breakdown.energiaMax.total = breakdown.energiaMax.base + breakdown.energiaMax.bonoNivel;
+    } else {
+        stats.energiaMax = 0;
     }
     
     breakdown.escudo.base = 0;
