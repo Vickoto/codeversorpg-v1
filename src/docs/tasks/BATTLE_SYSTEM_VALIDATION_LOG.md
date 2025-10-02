@@ -22,5 +22,9 @@ Arquitecto, este pergamino registrará todas aquellas mecánicas y habilidades c
     -   **Objetivo de la Prueba:** Confirmar que al usar la habilidad, se aplica el efecto `provocacion` al objetivo y el `buff` de defensas sobre el Guerrero, y que ambos efectos se pueden verificar en la UI (cuando los indicadores de estado se implementen).
     -   **Condición de Victoria:** La IA del enemigo (una vez implementada) prioriza atacar al Guerrero. Un icono de buff aparece sobre el Guerrero.
 
+5.  **Habilidad Pasiva: `Voluntad del Coloso`**
+    -   **Objetivo de la Prueba:** Verificar que la curación por turno (`HoT`) otorgada por la habilidad se aplica correctamente al inicio de cada turno del personaje en combate.
+    -   **Condición de Victoria:** Al inicio del turno del Guerrero, un número de curación verde flota desde su sprite, y su barra de vida se incrementa por el valor correspondiente a `curacionRegeneracionVitalPorTurno`.
+
 ---
 *(La bitácora espera nuevas mecánicas para poner a prueba.)*

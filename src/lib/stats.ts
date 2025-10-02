@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v321.0: Se purgan los valores base de DoTs/HoTs innatos para que solo
- * aparezcan si una habilidad o pasiva los otorga explícitamente.
+ * v322.0: El motor ahora calcula correctamente los efectos de valor fijo (como Regeneración)
+ * directamente desde las habilidades pasivas, resolviendo la "Paradoja de la Pasiva Ignorada".
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -53,7 +53,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
 
-    // 2. Calcular Bonos de Pasivas
+    // 2. Calcular Bonos de Pasivas (incluye atributos y efectos fijos)
     const allEquippedPassives = [...(p_copy.habilidadesPasivasEquipadas || []), ...(p_copy.ultimatePasivaEquipada ? [p_copy.ultimatePasivaEquipada] : [])];
     if (allEquippedPassives.length > 0) {
         allEquippedPassives.forEach((passive: HabilidadAprendida) => {
@@ -177,19 +177,19 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     stats.aumentoDefensaMagicaPorcentual = (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0);
 
 
-    // --- DoTs / HoTs (Ahora con base 0 por defecto) ---
+    // --- DoTs / HoTs ---
+    // FASE 1: Valores base y de pasivas de valor fijo
+    stats.curacionRegeneracionVitalPorTurno = pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0;
+
+    // FASE 2: Valores dinámicos que dependen de atributos
     stats.dañoQuemaduraPorTurno = (pasivasBonuses['dañoQuemaduraPorTurno'] || 0) + Math.floor(totalAttributes.inteligencia * 0.1);
-    stats.dañoSangradoPorTurno = (pasivasBonuses['dañoSangradoPorTurno'] || 0);
     
-    // --- Regeneración Pasiva Innata ---
+    // Regeneración Pasiva Innata
     if (magicClasses.includes(p_copy.clase) && stats.manaMax > 0) {
         stats.restauracionManaPorTurno = Math.ceil(stats.manaMax * 0.015);
     } else if (physicalClasses.includes(p_copy.clase) && stats.energiaMax > 0) {
         stats.restauracionEnergiaPorTurno = Math.ceil(stats.energiaMax * 0.02);
     }
-    
-    // La regeneración de vida ahora se maneja por pasivas explícitas, no por defecto de clase.
-    stats.curacionRegeneracionVitalPorTurno = (pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0);
 
     return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses };
 };
