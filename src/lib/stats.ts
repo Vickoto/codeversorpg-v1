@@ -1,7 +1,8 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v325.0: Reconstrucción total del motor. Se restaura la regeneración de Maná/Energía y se
- * implementa correctamente el cálculo de la Regeneración Vital del Guerrero desde su pasiva.
+ * v326.0: Reconstrucción final de la lógica de regeneración. Se elimina el `else`
+ * traicionero por una estructura explícita que asigna la regeneración correcta
+ * a cada arquetipo de clase, solucionando la cascada de errores.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -119,6 +120,11 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     stats.hpMax = breakdown.hpMax.total = Math.floor((breakdown.hpMax.base + breakdown.hpMax.bonoNivel + breakdown.hpMax.equipo + breakdown.hpMax.pasivas) * (1 + bonoHpPct));
     stats.hpActual = Math.min(p_copy.statsDerivadas.hpActual, stats.hpMax);
 
+    // --- Regeneración de Recursos (LÓGICA EXPLÍCITA) ---
+    stats.restauracionManaPorTurno = 0;
+    stats.restauracionEnergiaPorTurno = 0;
+    stats.curacionRegeneracionVitalPorTurno = pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0; // Se lee directamente de pasivas
+
     if (magicClasses.includes(p_copy.clase)) {
         breakdown.manaMax.base = 40 + totalAttributes.inteligencia * 5;
         breakdown.manaMax.bonoNivel = level * 5;
@@ -126,7 +132,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         stats.restauracionManaPorTurno = Math.ceil(stats.manaMax * 0.015) + (pasivasBonuses['restauracionManaPorTurno'] || 0);
     } else {
         stats.manaMax = 0;
-        stats.restauracionManaPorTurno = 0;
     }
 
     if (physicalClasses.includes(p_copy.clase)) {
@@ -136,17 +141,21 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         stats.restauracionEnergiaPorTurno = Math.ceil(stats.energiaMax * 0.02) + (pasivasBonuses['restauracionEnergiaPorTurno'] || 0);
     } else {
         stats.energiaMax = 0;
-        stats.restauracionEnergiaPorTurno = 0;
+    }
+    
+    // El Guerrero es una clase física, pero no tiene regeneración de energía por defecto.
+    if (p_copy.clase === 'Guerrero') {
+        stats.restauracionEnergiaPorTurno = (pasivasBonuses['restauracionEnergiaPorTurno'] || 0);
+    }
+
+    if (p_copy.clase === 'Novato') {
+      stats.curacionRegeneracionVitalPorTurno = Math.ceil(stats.hpMax * 0.01) + (pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0);
     }
     
     breakdown.escudo.base = 0;
     breakdown.escudo.equipo = equipoBonuses['escudo'] || 0;
     breakdown.escudo.pasivas = pasivasBonuses['escudo'] || 0;
     stats.escudo = breakdown.escudo.total = breakdown.escudo.base + breakdown.escudo.equipo + breakdown.escudo.pasivas;
-    
-    // --- Regeneración Vital (exclusiva de pasivas) ---
-    stats.curacionRegeneracionVitalPorTurno = pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0;
-
 
     // --- Ofensivas y de Combate ---
     calculateStatBreakdown('ataqueFisicoMin', 5, [{attr: 'fuerza', mod: 1.5}], ['dañomin', 'daño']);
