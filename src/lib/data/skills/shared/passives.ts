@@ -2,7 +2,7 @@
  * @fileOverview El Santuario de los Poderes Universales.
  * Este grimorio contiene los planos para todos los bonos pasivos compartidos.
  * Cada bono define su tipo y su curva de progresión.
- * v10.0: Se expanden los bonos de Constitución y Regeneración Vital a 10 niveles.
+ * v11.0: Se añade el bono de escudo para el Guerrero.
  */
 import type { Habilidad } from "@/lib/types";
 
@@ -75,6 +75,13 @@ export const BONO_ESCUDO_PASIVO: Habilidad['bono'] = {
     valorPorNivel: [50, 75, 105, 140, 180, 225]
 };
 
+// --- BONO DE ESCUDO PARA GUERRERO ---
+export const BONO_ESCUDO_PASIVO_GUERRERO: Habilidad['bono'] = {
+    tipo: 'escudo',
+    valorPorNivel: [40, 60, 85, 110, 140, 175, 210, 250, 290, 340]
+};
+
+
 // --- BONOS DE CONSTITUCIÓN ---
 export const BONO_CONSTITUCION_PASIVA: Habilidad['bono'] = {
     tipo: 'constitucion',
@@ -91,7 +98,7 @@ export const BONO_CONSTITUCION_PASIVA_MAX: Habilidad['bono'] = {
     valorPorNivel: [25, 29, 33, 38, 45]
 };
 
-// --- BONOS DE REGENERACIÓN VITAL ---
+// --- BONOS DE REGENERACIÓN VITAL (Archivados) ---
 export const BONO_REGENERACION_VITAL_PASIVA: Habilidad['bono'] = {
     tipo: 'curacionRegeneracionVitalPorTurno',
     valorPorNivel: [5, 8, 12, 16, 22, 28, 35, 43, 52, 65]
