@@ -1,7 +1,7 @@
 /**
  * @fileoverview Grimorio Forjado: Voluntad del Coloso.
  * Define la habilidad pasiva que otorga Regeneración Vital al Guerrero.
- * v3.0: Se expande la maestría a 10 niveles.
+ * v3.0: Se expande la maestría a 10 niveles y se vincula al nuevo molde de bono.
  */
 import type { Habilidad } from '@/lib/types';
 import { BONO_REGENERACION_VITAL_PASIVA, BONO_REGENERACION_VITAL_PASIVA_PRO, BONO_REGENERACION_VITAL_PASIVA_MAX } from '@/lib/data/skills/shared/passives';
