@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v323.0: El motor ahora calcula correctamente los efectos de valor fijo (como Regeneración)
- * directamente desde las habilidades pasivas, resolviendo la "Paradoja de la Pasiva Ignorada".
+ * v324.0: Se purga por completo la lógica de "Regeneración Pasiva Innata".
+ * Los HoTs ahora dependen exclusivamente de los bonos de pasivas equipadas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -177,18 +177,12 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     stats.aumentoDefensaMagicaPorcentual = (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0);
 
 
-    // --- DoTs / HoTs (Fase 1: Fijos y de Pasivas) ---
-    stats.curacionRegeneracionVitalPorTurno = pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0;
-
-    // --- DoTs / HoTs (Fase 2: Dinámicos) ---
+    // --- DoTs / HoTs ---
     stats.dañoQuemaduraPorTurno = (pasivasBonuses['dañoQuemaduraPorTurno'] || 0) + Math.floor(totalAttributes.inteligencia * 0.1);
+    stats.curacionRegeneracionVitalPorTurno = (pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0);
+    stats.restauracionManaPorTurno = (pasivasBonuses['restauracionManaPorTurno'] || 0);
+    stats.restauracionEnergiaPorTurno = (pasivasBonuses['restauracionEnergiaPorTurno'] || 0);
     
-    // Regeneración Pasiva Innata
-    if (magicClasses.includes(p_copy.clase) && stats.manaMax > 0) {
-        stats.restauracionManaPorTurno = Math.ceil(stats.manaMax * 0.015);
-    } else if (physicalClasses.includes(p_copy.clase) && stats.energiaMax > 0) {
-        stats.restauracionEnergiaPorTurno = Math.ceil(stats.energiaMax * 0.02);
-    }
-
     return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses };
 };
+
