@@ -1,7 +1,7 @@
 /**
  * @fileoverview Pergamino Forjado: El Linaje del Veterano.
  * Contiene la definición completa del linaje de habilidades pasivas de Constitución.
- * v2.0: Consolidado en un único archivo.
+ * v3.0: Se expande la maestría de la habilidad base a 10 niveles.
  */
 
 import type { Habilidad } from "@/lib/types";
@@ -21,7 +21,7 @@ export const VETERANO_DE_BATALLA: Habilidad = {
         siguienteHabilidadId: 'skill-warrior-battle-veteran-pro',
     },
     maestria: {
-        costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4, 5],
+        costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4],
         efectosPorNivel: { valor: BONO_CONSTITUCION_PASIVA.valorPorNivel },
     },
 };
