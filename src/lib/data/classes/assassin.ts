@@ -1,6 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Asesino.
  * Define qué estadísticas son pertinentes para la clase Asesino.
+ * Ahora incluye la regeneración de energía.
  */
 
 import type { Personaje } from '@/lib/types';

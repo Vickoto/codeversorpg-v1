@@ -1,6 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Guardabosques.
  * Define qué estadísticas son pertinentes para la clase Guardabosques.
+ * Ahora incluye la regeneración de energía.
  */
 
 import type { Personaje } from '@/lib/types';

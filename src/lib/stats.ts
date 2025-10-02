@@ -1,6 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v319.0: Se corrige la conversión de bonos porcentuales de string a number para que se apliquen correctamente.
+ * v320.0: Se implementa la regeneración pasiva de recursos de forma explícita
+ * y adaptativa por arquetipo de clase.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -63,7 +64,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             const effectValue = skillDef.bono.valorPorNivel[masterIndex];
             const bonoTipo = skillDef.bono.tipo;
             
-            // *** RITUAL DE PURGA NUMÉRICA ***
             const numValue = parseFloat(String(effectValue).replace('%','')) || 0;
             if (!pasivasBonuses[bonoTipo]) pasivasBonuses[bonoTipo] = 0;
             pasivasBonuses[bonoTipo] += numValue;
@@ -175,7 +175,15 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
 
     // --- DoTs / HoTs ---
     stats.dañoQuemaduraPorTurno = (pasivasBonuses['dañoQuemaduraPorTurno'] || 0) + Math.floor(totalAttributes.inteligencia * 0.1);
-    stats.curacionRegeneracionVitalPorTurno = (pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0) + Math.floor(stats.hpMax * 0.02);
+    
+    // --- Regeneración Pasiva Innata ---
+    if (magicClasses.includes(p_copy.clase) && stats.manaMax > 0) {
+        stats.restauracionManaPorTurno = Math.ceil(stats.manaMax * 0.015); // 1.5% del Maná máximo
+    } else if (physicalClasses.includes(p_copy.clase) && stats.energiaMax > 0) {
+        stats.restauracionEnergiaPorTurno = Math.ceil(stats.energiaMax * 0.02); // 2% de la Energía máxima
+    } else if (p_copy.clase === 'Novato') {
+        stats.curacionRegeneracionVitalPorTurno = Math.ceil(stats.hpMax * 0.01); // 1% del HP máximo
+    }
 
     return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses };
 };

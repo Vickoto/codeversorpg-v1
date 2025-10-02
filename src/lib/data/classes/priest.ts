@@ -1,6 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Sacerdote.
  * Define qué estadísticas son pertinentes para la clase Sacerdote.
+ * Ahora incluye la regeneración de maná.
  */
 
 import type { Personaje } from '@/lib/types';
