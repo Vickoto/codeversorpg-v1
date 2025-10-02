@@ -1,7 +1,8 @@
 /**
  * @fileOverview Grimorio de Relevancia del Guerrero.
  * Define qué estadísticas son pertinentes para la clase Guerrero.
- * v3.0: Se mueve la regeneración vital a la categoría de 'buffs'.
+ * v4.0: Se mueve la regeneración vital a la categoría de 'buffs' como un poder
+ * inherente de combate, separándolo de los HoTs que se aplican con habilidades.
  */
 
 import type { Personaje } from '@/lib/types';

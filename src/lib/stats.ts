@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v324.0: Se purga por completo la lógica de "Regeneración Pasiva Innata".
- * Los HoTs ahora dependen exclusivamente de los bonos de pasivas equipadas.
+ * v325.0: Reconstrucción total del motor. Se restaura la regeneración de Maná/Energía y se
+ * implementa correctamente el cálculo de la Regeneración Vital del Guerrero desde su pasiva.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -123,22 +123,30 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         breakdown.manaMax.base = 40 + totalAttributes.inteligencia * 5;
         breakdown.manaMax.bonoNivel = level * 5;
         stats.manaMax = breakdown.manaMax.total = breakdown.manaMax.base + breakdown.manaMax.bonoNivel;
+        stats.restauracionManaPorTurno = Math.ceil(stats.manaMax * 0.015) + (pasivasBonuses['restauracionManaPorTurno'] || 0);
     } else {
         stats.manaMax = 0;
+        stats.restauracionManaPorTurno = 0;
     }
 
     if (physicalClasses.includes(p_copy.clase)) {
         breakdown.energiaMax.base = 90 + totalAttributes.constitucion * 10;
         breakdown.energiaMax.bonoNivel = level * 7;
         stats.energiaMax = breakdown.energiaMax.total = breakdown.energiaMax.base + breakdown.energiaMax.bonoNivel;
+        stats.restauracionEnergiaPorTurno = Math.ceil(stats.energiaMax * 0.02) + (pasivasBonuses['restauracionEnergiaPorTurno'] || 0);
     } else {
         stats.energiaMax = 0;
+        stats.restauracionEnergiaPorTurno = 0;
     }
     
     breakdown.escudo.base = 0;
     breakdown.escudo.equipo = equipoBonuses['escudo'] || 0;
     breakdown.escudo.pasivas = pasivasBonuses['escudo'] || 0;
     stats.escudo = breakdown.escudo.total = breakdown.escudo.base + breakdown.escudo.equipo + breakdown.escudo.pasivas;
+    
+    // --- Regeneración Vital (exclusiva de pasivas) ---
+    stats.curacionRegeneracionVitalPorTurno = pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0;
+
 
     // --- Ofensivas y de Combate ---
     calculateStatBreakdown('ataqueFisicoMin', 5, [{attr: 'fuerza', mod: 1.5}], ['dañomin', 'daño']);
@@ -177,12 +185,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     stats.aumentoDefensaMagicaPorcentual = (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0);
 
 
-    // --- DoTs / HoTs ---
+    // --- DoTs ---
     stats.dañoQuemaduraPorTurno = (pasivasBonuses['dañoQuemaduraPorTurno'] || 0) + Math.floor(totalAttributes.inteligencia * 0.1);
-    stats.curacionRegeneracionVitalPorTurno = (pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0);
-    stats.restauracionManaPorTurno = (pasivasBonuses['restauracionManaPorTurno'] || 0);
-    stats.restauracionEnergiaPorTurno = (pasivasBonuses['restauracionEnergiaPorTurno'] || 0);
     
     return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses };
 };
-
