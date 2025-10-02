@@ -1,6 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v322.0: El motor ahora calcula correctamente los efectos de valor fijo (como Regeneración)
+ * v323.0: El motor ahora calcula correctamente los efectos de valor fijo (como Regeneración)
  * directamente desde las habilidades pasivas, resolviendo la "Paradoja de la Pasiva Ignorada".
  */
 
@@ -177,11 +177,10 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     stats.aumentoDefensaMagicaPorcentual = (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0);
 
 
-    // --- DoTs / HoTs ---
-    // FASE 1: Valores base y de pasivas de valor fijo
+    // --- DoTs / HoTs (Fase 1: Fijos y de Pasivas) ---
     stats.curacionRegeneracionVitalPorTurno = pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0;
 
-    // FASE 2: Valores dinámicos que dependen de atributos
+    // --- DoTs / HoTs (Fase 2: Dinámicos) ---
     stats.dañoQuemaduraPorTurno = (pasivasBonuses['dañoQuemaduraPorTurno'] || 0) + Math.floor(totalAttributes.inteligencia * 0.1);
     
     // Regeneración Pasiva Innata
