@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v347.0 - El Espejo Iluminado Definitivo).
- * El Espejo del Alma ahora tiene una sección para "Buffs" o "Efectos Activos",
- * mostrando correctamente la Regeneración Vital del Guerrero y otras pasivas de combate.
+ * @fileOverview El Crisol de Pruebas (v348.0 - La Purga de la Ambigüedad).
+ * Se elimina la sección de "Buffs" del Espejo del Alma para preparar el terreno
+ * para la nueva sección de "Bonificaciones Pasivas (%)".
  */
 'use client';
 
@@ -231,7 +231,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                             </div>
                         )}
                     </div>
-                    <Accordion type="multiple" defaultValue={['total-attributes', 'combat-stats', 'bonuses', 'effects', 'buffs', 'resistances']} className="w-full space-y-2">
+                    <Accordion type="multiple" defaultValue={['total-attributes', 'combat-stats', 'bonuses', 'effects', 'resistances']} className="w-full space-y-2">
                          <AccordionItem value="total-attributes" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Atributos Totales</AccordionTrigger>
                             <AccordionContent className="pt-2">
@@ -312,7 +312,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                         </AccordionItem>
 
                         <AccordionItem value="bonuses" className="border-none">
-                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones y Efectos (%)</AccordionTrigger>
+                            <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones Pasivas (%)</AccordionTrigger>
                             <AccordionContent className="pt-2">
                                 <ScrollArea className="h-48">
                                     <div className="space-y-2 bg-black/20 p-2 rounded-md">
@@ -323,14 +323,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                 </ScrollArea>
                             </AccordionContent>
                         </AccordionItem>
-                        <AccordionItem value="buffs" className="border-none">
-                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Efectos de Combate (Buffs)</AccordionTrigger>
-                             <AccordionContent className="pt-2">
-                                <div className="space-y-3 bg-black/20 p-2 rounded-md">
-                                    <EffectsList title="" keys={relevantStats.buffs} colorClass="text-cyan-300"/>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
+                        
                         <AccordionItem value="effects" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Efectos Relevantes (DoTs/HoTs)</AccordionTrigger>
                              <AccordionContent className="pt-2">
