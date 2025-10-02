@@ -2,7 +2,7 @@
  * @fileOverview El Santuario de los Poderes Universales.
  * Este grimorio contiene los planos para todos los bonos pasivos compartidos.
  * Cada bono define su tipo y su curva de progresión.
- * v8.0: Se añade el bono de HP máximo Pro y Max.
+ * v9.0: Se añade el bono de Regeneración Vital.
  */
 import type { Habilidad } from "@/lib/types";
 
@@ -91,20 +91,20 @@ export const BONO_CONSTITUCION_PASIVA_MAX: Habilidad['bono'] = {
     valorPorNivel: [25, 29, 33, 38, 45]
 };
 
-// --- BONOS DE HP MÁXIMO ---
-export const BONO_HP_MAX_PORCENTUAL_PASIVA: Habilidad['bono'] = {
-    tipo: 'aumentoHpPorcentual',
-    valorPorNivel: [3, 5, 7, 9, 12]
+// --- BONOS DE REGENERACIÓN VITAL ---
+export const BONO_REGENERACION_VITAL_PASIVA: Habilidad['bono'] = {
+    tipo: 'curacionRegeneracionVitalPorTurno',
+    valorPorNivel: [5, 8, 12, 16, 22]
 };
 
-export const BONO_HP_MAX_PORCENTUAL_PASIVA_PRO: Habilidad['bono'] = {
-    tipo: 'aumentoHpPorcentual',
-    valorPorNivel: [15, 18, 22, 26, 30]
+export const BONO_REGENERACION_VITAL_PASIVA_PRO: Habilidad['bono'] = {
+    tipo: 'curacionRegeneracionVitalPorTurno',
+    valorPorNivel: [30, 38, 47, 58, 70]
 };
 
-export const BONO_HP_MAX_PORCENTUAL_PASIVA_MAX: Habilidad['bono'] = {
-    tipo: 'aumentoHpPorcentual',
-    valorPorNivel: [35, 40, 45, 52, 60]
+export const BONO_REGENERACION_VITAL_PASIVA_MAX: Habilidad['bono'] = {
+    tipo: 'curacionRegeneracionVitalPorTurno',
+    valorPorNivel: [85, 100, 115, 135, 160]
 };
 
 

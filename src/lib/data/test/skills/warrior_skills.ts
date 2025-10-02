@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.1 - La Simplicidad Absoluta).
- * Se purga el índice de pasivas y se importa todo directamente para eliminar la corrupción.
+ * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.2).
+ * La habilidad pasiva 'Voluntad del Coloso' ahora otorga Regeneración Vital.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -52,7 +52,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     3: [GOLPE_DE_ESCUDO_BASE, IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO, PIEL_DE_HIERRO],
     7: [SEGUNDO_ALIENTO, GRITO_DESAFIANTE],
-    9: [VOLUNTAD_COLOSO],
+    9: [VOLUNTAD_COLOSO, VIGOR_INAGOTABLE],
     10: [SENTENCIA_DEL_ACERO],
     14: [VETERANO_DE_BATALLA],
     20: [CARGA_DEL_TIRANO, BALUARTE_ARCANO],

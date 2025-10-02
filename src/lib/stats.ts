@@ -1,7 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v320.0: Se implementa la regeneración pasiva de recursos de forma explícita
- * y adaptativa por arquetipo de clase.
+ * v321.0: Se purgan los valores base de DoTs/HoTs innatos para que solo
+ * aparezcan si una habilidad o pasiva los otorga explícitamente.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -177,17 +177,19 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     stats.aumentoDefensaMagicaPorcentual = (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0);
 
 
-    // --- DoTs / HoTs ---
+    // --- DoTs / HoTs (Ahora con base 0 por defecto) ---
     stats.dañoQuemaduraPorTurno = (pasivasBonuses['dañoQuemaduraPorTurno'] || 0) + Math.floor(totalAttributes.inteligencia * 0.1);
+    stats.dañoSangradoPorTurno = (pasivasBonuses['dañoSangradoPorTurno'] || 0);
     
     // --- Regeneración Pasiva Innata ---
     if (magicClasses.includes(p_copy.clase) && stats.manaMax > 0) {
-        stats.restauracionManaPorTurno = Math.ceil(stats.manaMax * 0.015); // 1.5% del Maná máximo
+        stats.restauracionManaPorTurno = Math.ceil(stats.manaMax * 0.015);
     } else if (physicalClasses.includes(p_copy.clase) && stats.energiaMax > 0) {
-        stats.restauracionEnergiaPorTurno = Math.ceil(stats.energiaMax * 0.02); // 2% de la Energía máxima
-    } else if (p_copy.clase === 'Novato') {
-        stats.curacionRegeneracionVitalPorTurno = Math.ceil(stats.hpMax * 0.01); // 1% del HP máximo
+        stats.restauracionEnergiaPorTurno = Math.ceil(stats.energiaMax * 0.02);
     }
+    
+    // La regeneración de vida ahora se maneja por pasivas explícitas, no por defecto de clase.
+    stats.curacionRegeneracionVitalPorTurno = (pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0);
 
     return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses };
 };

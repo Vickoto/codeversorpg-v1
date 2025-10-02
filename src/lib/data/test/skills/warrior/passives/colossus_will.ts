@@ -1,29 +1,62 @@
 /**
  * @fileoverview Grimorio Forjado: Voluntad del Coloso.
- * Define la habilidad pasiva que aumenta el HP del Guerrero.
+ * Define la habilidad pasiva que otorga Regeneración Vital al Guerrero.
+ * v2.0: Se cambia el efecto de bono de HP a Regeneración Vital por Turno.
  */
 import type { Habilidad } from '@/lib/types';
-import { BONO_HP_MAX_PORCENTUAL_PASIVA } from '@/lib/data/skills/shared/passives';
+import { BONO_REGENERACION_VITAL_PASIVA, BONO_REGENERACION_VITAL_PASIVA_PRO, BONO_REGENERACION_VITAL_PASIVA_MAX } from '@/lib/data/skills/shared/passives';
 
 export const VOLUNTAD_COLOSO: Habilidad = {
     id: 'skill-warrior-colossus-will',
     nombre: 'Voluntad del Coloso()',
-    descripcion: 'Tu vitalidad rivaliza con la de los gigantes, aumentando tus Puntos de Vida máximos en un porcentaje.',
+    descripcion: 'Tu vitalidad es inmensa, otorgándote una regeneración de vida constante cada turno en combate.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 9,
-    bono: BONO_HP_MAX_PORCENTUAL_PASIVA,
+    bono: BONO_REGENERACION_VITAL_PASIVA,
     evoluciones: {
         nivelMaestriaRequerido: 5,
         siguienteHabilidadId: 'skill-warrior-colossus-will-pro',
     },
     maestria: {
         costeMejora: [2, 3, 3, 4],
-        efectosPorNivel: { valor: BONO_HP_MAX_PORCENTUAL_PASIVA.valorPorNivel },
+        efectosPorNivel: { valor: BONO_REGENERACION_VITAL_PASIVA.valorPorNivel },
     },
 };
 
 // Placeholders for evolutions
-export const VOLUNTAD_COLOSO_PRO: Habilidad = { id: 'skill-warrior-colossus-will-pro', nombre: 'Voluntad del Coloso.Pro', descripcion: 'Placeholder', tipo: 'Pasiva', objetivo: 'Propio', clase: 'Guerrero', nivelRequerido: 19 };
-export const VOLUNTAD_COLOSO_MAX: Habilidad = { id: 'skill-warrior-colossus-will-max', nombre: 'Voluntad del Coloso.Max', descripcion: 'Placeholder', tipo: 'Pasiva', objetivo: 'Propio', clase: 'Guerrero', nivelRequerido: 29 };
+export const VOLUNTAD_COLOSO_PRO: Habilidad = { 
+    id: 'skill-warrior-colossus-will-pro', 
+    nombre: 'Voluntad del Coloso.Pro', 
+    descripcion: 'Tu fuerza vital es legendaria. Aumenta la regeneración de vida por turno.', 
+    tipo: 'Pasiva', 
+    objetivo: 'Propio', 
+    clase: 'Guerrero', 
+    nivelRequerido: 19,
+    evolucionDe: 'skill-warrior-colossus-will',
+    evoluciones: {
+        nivelMaestriaRequerido: 5,
+        siguienteHabilidadId: 'skill-warrior-colossus-will-max',
+    },
+    bono: BONO_REGENERACION_VITAL_PASIVA_PRO,
+    maestria: {
+        costeMejora: [3, 4, 4, 5],
+        efectosPorNivel: { valor: BONO_REGENERACION_VITAL_PASIVA_PRO.valorPorNivel },
+    }
+};
+export const VOLUNTAD_COLOSO_MAX: Habilidad = { 
+    id: 'skill-warrior-colossus-will-max', 
+    nombre: 'Voluntad del Coloso.Max', 
+    descripcion: 'Tu vitalidad es la de un titán. La regeneración de vida es masiva.', 
+    tipo: 'Pasiva', 
+    objetivo: 'Propio', 
+    clase: 'Guerrero', 
+    nivelRequerido: 29,
+    evolucionDe: 'skill-warrior-colossus-will-pro',
+    bono: BONO_REGENERACION_VITAL_PASIVA_MAX,
+    maestria: {
+        costeMejora: [5, 6, 7, 8],
+        efectosPorNivel: { valor: BONO_REGENERACION_VITAL_PASIVA_MAX.valorPorNivel },
+    }
+};
