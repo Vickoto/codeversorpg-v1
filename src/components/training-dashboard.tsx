@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v345.0 - El Espejo Completo).
- * El Espejo del Alma ahora muestra las Resistencias, DoTs y HoTs relevantes para la clase.
+ * @fileOverview El Crisol de Pruebas (v346.0 - El Espejo Iluminado).
+ * El Espejo del Alma ahora tiene una sección para "Buffs" o "Pasivas Activas",
+ * mostrando correctamente la Regeneración Vital del Guerrero.
  */
 'use client';
 
@@ -188,7 +189,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                 <TooltipContent><p>{info?.description || 'Sin descripción.'}</p></TooltipContent>
                              </Tooltip>
                             <span className={`font-mono font-bold ${colorClass}`}>
-                                {key.includes('Curacion') || key.includes('Restauracion') ? '+' : ''}
+                                {key.includes('Curacion') || key.includes('Restauracion') || key.startsWith('bono') ? '+' : ''}
                                 {value.toFixed(0)} / turno
                             </span>
                         </div>
@@ -230,7 +231,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                             </div>
                         )}
                     </div>
-                    <Accordion type="multiple" defaultValue={['total-attributes', 'combat-stats', 'bonuses', 'effects', 'resistances']} className="w-full space-y-2">
+                    <Accordion type="multiple" defaultValue={['total-attributes', 'combat-stats', 'bonuses', 'effects', 'buffs', 'resistances']} className="w-full space-y-2">
                          <AccordionItem value="total-attributes" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Atributos Totales</AccordionTrigger>
                             <AccordionContent className="pt-2">
@@ -328,6 +329,14 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                 <div className="space-y-3 bg-black/20 p-2 rounded-md">
                                     <EffectsList title="Daño por Turno (DoTs)" keys={relevantStats.dots} colorClass="text-red-400"/>
                                     <EffectsList title="Curación por Turno (HoTs)" keys={relevantStats.hots} colorClass="text-green-400"/>
+                                </div>
+                            </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="buffs" className="border-none">
+                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Efectos Pasivos de Combate</AccordionTrigger>
+                             <AccordionContent className="pt-2">
+                                <div className="space-y-3 bg-black/20 p-2 rounded-md">
+                                    <EffectsList title="Buffs" keys={relevantStats.buffs} colorClass="text-cyan-300"/>
                                 </div>
                             </AccordionContent>
                         </AccordionItem>

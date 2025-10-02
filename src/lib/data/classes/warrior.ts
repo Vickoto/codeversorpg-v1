@@ -1,7 +1,7 @@
 /**
  * @fileOverview Grimorio de Relevancia del Guerrero.
  * Define qué estadísticas son pertinentes para la clase Guerrero.
- * v2.0: Se añade `curacionRegeneracionVitalPorTurno` a la nueva categoría de `buffs`.
+ * v3.0: Se mueve la regeneración vital a la categoría de 'buffs'.
  */
 
 import type { Personaje } from '@/lib/types';
@@ -16,7 +16,7 @@ const relevantHots: (keyof Personaje['statsDerivadas'])[] = [
 
 const relevantBuffs: (keyof Personaje['statsDerivadas'])[] = [
     'bonoFuerzaBuff',
-    'curacionRegeneracionVitalPorTurno', // Movido a buffs como "Pasiva Activa"
+    'curacionRegeneracionVitalPorTurno', 
 ];
 
 const relevantDebuffs: (keyof Personaje['statsDerivadas'])[] = [
