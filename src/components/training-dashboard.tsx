@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v348.0 - La Purga de la Ambigüedad).
- * Se elimina la sección de "Buffs" del Espejo del Alma para preparar el terreno
- * para la nueva sección de "Bonificaciones Pasivas (%)".
+ * @fileOverview El Crisol de Pruebas (v349.0 - El Espejo de la Verdad Inherente).
+ * Se implementa la sección "Bonificaciones Pasivas (%)" para mostrar los
+ * bonos porcentuales permanentes de los talentos, como 'Baluarte Arcano'.
+ * La sección ambigua de "Buffs" ha sido purgada.
  */
 'use client';
 
@@ -314,13 +315,14 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                         <AccordionItem value="bonuses" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones Pasivas (%)</AccordionTrigger>
                             <AccordionContent className="pt-2">
-                                <ScrollArea className="h-48">
-                                    <div className="space-y-2 bg-black/20 p-2 rounded-md">
-                                        {bonusStatsList.map(stat => (
-                                            <BonusStatItem key={stat.key} statKey={stat.key} label={stat.label} icon={stat.icon} />
-                                        ))}
-                                    </div>
-                                </ScrollArea>
+                                <div className="space-y-2 bg-black/20 p-2 rounded-md">
+                                    {bonusStatsList.map(stat => (
+                                        <BonusStatItem key={stat.key} statKey={stat.key} label={stat.label} icon={stat.icon} />
+                                    ))}
+                                    {bonusStatsList.every(stat => (personaje.statsDerivadas[stat.key] || 0) === 0) && (
+                                        <p className="text-sm text-center text-muted-foreground p-4">Ninguna bonificación porcentual activa.</p>
+                                    )}
+                                </div>
                             </AccordionContent>
                         </AccordionItem>
                         
