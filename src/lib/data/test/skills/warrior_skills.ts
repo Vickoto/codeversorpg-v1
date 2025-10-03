@@ -1,19 +1,19 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.4 - Senda Lineal).
- * Se elimina el sistema de elecciones. Las habilidades ahora tienen un 'nivelRequerido' explícito
- * que dicta cuándo se aprenden automáticamente.
+ * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.5 - El Linaje Puro).
+ * Ahora importa las habilidades desde sus pergaminos de linaje individuales,
+ * eliminando toda conexión con los archivos de producción corruptos.
  */
 
 import type { Habilidad } from '@/lib/types';
 
-// --- ACTIVAS ---
+// --- ACTIVAS (Importadas de sus linajes) ---
 import { CORTE_PODEROSO_BASE, CORTE_PODEROSO_PRO, CORTE_PODEROSO_MAX } from './warrior/power_cleave';
 import { GOLPE_DE_ESCUDO_BASE, GOLPE_DE_ESCUDO_PRO, GOLPE_DE_ESCUDO_MAX } from './warrior/shield_bash';
 import { BARRIDO_CICLONICO, BARRIDO_CICLONICO_PRO, BARRIDO_CICLONICO_MAX } from './warrior/cyclone_sweep';
 import { SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX } from './warrior/second_wind';
 import { GRITO_DESAFIANTE } from './warrior/challenging_shout';
 
-// --- PASIVAS (Importación Directa) ---
+// --- PASIVAS (Importadas de sus linajes) ---
 import { FURIA_CONTROLADA, FURIA_CONTROLADA_PRO, FURIA_CONTROLADA_MAX } from './warrior/passives/fury';
 import { VETERANO_DE_BATALLA, VETERANO_DE_BATALLA_PRO, VETERANO_DE_BATALLA_MAX } from './warrior/passives/veteran';
 import { IMPACTO_CONTUNDENTE } from './warrior/passives/stun';
@@ -22,7 +22,7 @@ import { VOLUNTAD_COLOSO, VOLUNTAD_COLOSO_PRO, VOLUNTAD_COLOSO_MAX } from './war
 import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
 
 
-// --- ULTIMATES ---
+// --- ULTIMATES (Importadas de sus linajes) ---
 import { SENTENCIA_DEL_ACERO } from './warrior/ultimates/steels_sentence';
 import { CARGA_DEL_TIRANO } from './warrior/ultimates/tyrant_charge';
 import { BALUARTE_ARCANO } from './warrior/ultimates/bulwark';
@@ -35,7 +35,7 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     SEGUNDO_ALIENTO, SEGUNDO_ALIENTO_PRO, SEGUNDO_ALIENTO_MAX,
     GRITO_DESAFIANTE,
     
-    // Pasivas
+    // Linajes Pasivos
     FURIA_CONTROLADA, FURIA_CONTROLADA_PRO, FURIA_CONTROLADA_MAX,
     VETERANO_DE_BATALLA, VETERANO_DE_BATALLA_PRO, VETERANO_DE_BATALLA_MAX,
     IMPACTO_CONTUNDENTE,
