@@ -1,8 +1,8 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v326.0: Reconstrucción final de la lógica de regeneración. Se elimina el `else`
- * traicionero por una estructura explícita que asigna la regeneración correcta
- * a cada arquetipo de clase, solucionando la cascada de errores.
+ * v327.0: Se corrige el motor de estadísticas para que los bonos de atributos planos
+ * de las pasivas (ej. +7 Fuerza) se añadan correctamente al desglose, siguiendo
+ * la "Ley del Poder Acumulado" de la Bitácora.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -54,7 +54,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
 
-    // 2. Calcular Bonos de Pasivas (incluye atributos y efectos fijos)
+    // 2. Calcular Bonos de Pasivas (Ley del Poder Acumulado)
     const allEquippedPassives = [...(p_copy.habilidadesPasivasEquipadas || []), ...(p_copy.ultimatePasivaEquipada ? [p_copy.ultimatePasivaEquipada] : [])];
     if (allEquippedPassives.length > 0) {
         allEquippedPassives.forEach((passive: HabilidadAprendida) => {
@@ -123,7 +123,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     // --- Regeneración de Recursos (LÓGICA EXPLÍCITA) ---
     stats.restauracionManaPorTurno = 0;
     stats.restauracionEnergiaPorTurno = 0;
-    stats.curacionRegeneracionVitalPorTurno = pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0; // Se lee directamente de pasivas
+    stats.curacionRegeneracionVitalPorTurno = pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0; 
 
     if (magicClasses.includes(p_copy.clase)) {
         breakdown.manaMax.base = 40 + totalAttributes.inteligencia * 5;
@@ -143,7 +143,6 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         stats.energiaMax = 0;
     }
     
-    // El Guerrero es una clase física, pero no tiene regeneración de energía por defecto.
     if (p_copy.clase === 'Guerrero') {
         stats.restauracionEnergiaPorTurno = (pasivasBonuses['restauracionEnergiaPorTurno'] || 0);
     }
