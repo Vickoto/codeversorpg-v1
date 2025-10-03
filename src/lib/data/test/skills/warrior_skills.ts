@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.5 - El Linaje Puro).
- * Ahora importa las habilidades desde sus pergaminos de linaje individuales,
- * eliminando toda conexión con los archivos de producción corruptos.
+ * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.6 - El Engranaje Colocado).
+ * Se inscribe el linaje completo de Furia Controlada, haciéndolo aprendible.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -55,7 +54,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     4: [IMPACTO_CONTUNDENTE],
     5: [BARRIDO_CICLONICO],
     6: [PIEL_DE_HIERRO],
-    7: [SEGUNDO_ALIENTO],
+    7: [SEGUNDO_ALIENTO, GRITO_DESAFIANTE],
     8: [VIGOR_INAGOTABLE],
     9: [VOLUNTAD_COLOSO],
     10: [SENTENCIA_DEL_ACERO],
