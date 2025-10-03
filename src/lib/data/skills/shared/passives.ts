@@ -2,7 +2,7 @@
  * @fileOverview El Santuario de los Poderes Universales.
  * Este grimorio contiene los planos para todos los bonos pasivos compartidos.
  * Cada bono define su tipo y su curva de progresión.
- * v11.0: Se añade el bono de escudo para el Guerrero.
+ * v12.0: Se expanden los valores de los bonos base a 10 niveles para soportar la nueva lógica de progresión.
  */
 import type { Habilidad } from "@/lib/types";
 
@@ -24,7 +24,7 @@ export const BONO_FUERZA_PASIVA_MAX: Habilidad['bono'] = {
 
 export const BONO_PROB_ATURDIMIENTO: Habilidad['bono'] = {
     tipo: 'probAturdimientoBono',
-    valorPorNivel: [5, 6, 7, 8, 10, 12, 14, 16, 18, 20]
+    valorPorNivel: [2, 3, 4, 5, 6, 7, 8, 10, 12, 15]
 };
 
 export const BONO_DEFENSA_FISICA_PASIVA: Habilidad['bono'] = {
@@ -112,6 +112,19 @@ export const BONO_REGENERACION_VITAL_PASIVA_PRO: Habilidad['bono'] = {
 export const BONO_REGENERACION_VITAL_PASIVA_MAX: Habilidad['bono'] = {
     tipo: 'curacionRegeneracionVitalPorTurno',
     valorPorNivel: [170, 190, 215, 240, 270]
+};
+
+export const BONO_HP_MAX_PORCENTUAL_PASIVA: Habilidad['bono'] = {
+    tipo: 'aumentoHpPorcentual',
+    valorPorNivel: [3, 5, 7, 9, 12, 15, 18, 22, 26, 30]
+};
+export const BONO_HP_MAX_PORCENTUAL_PASIVA_PRO: Habilidad['bono'] = {
+    tipo: 'aumentoHpPorcentual',
+    valorPorNivel: [35, 40, 45, 50, 55]
+};
+export const BONO_HP_MAX_PORCENTUAL_PASIVA_MAX: Habilidad['bono'] = {
+    tipo: 'aumentoHpPorcentual',
+    valorPorNivel: [60, 65, 70, 75, 80]
 };
 
 

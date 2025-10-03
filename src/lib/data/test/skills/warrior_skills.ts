@@ -1,6 +1,7 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.2).
- * La habilidad pasiva 'Voluntad del Coloso' ahora otorga Regeneración Vital.
+ * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.3).
+ * La lógica ha sido completamente reestructurada en archivos de linaje para
+ * resolver la paradoja de los bonos pasivos y asegurar la estabilidad.
  */
 
 import type { Habilidad } from '@/lib/types';

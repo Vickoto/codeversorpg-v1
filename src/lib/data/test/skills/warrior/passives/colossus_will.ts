@@ -1,27 +1,27 @@
 /**
  * @fileoverview Grimorio Forjado: Voluntad del Coloso.
  * Define la habilidad pasiva que ahora otorga un Escudo de Batalla al Guerrero.
- * v5.0: Se cambia la regeneración por un bono de escudo de 10 niveles.
+ * v6.0: Se cambia el bono a `aumentoHpPorcentual`.
  */
 import type { Habilidad } from '@/lib/types';
-import { BONO_ESCUDO_PASIVO_GUERRERO } from '@/lib/data/skills/shared/passives';
+import { BONO_HP_MAX_PORCENTUAL_PASIVA } from '@/lib/data/skills/shared/passives';
 
 export const VOLUNTAD_COLOSO: Habilidad = {
     id: 'skill-warrior-colossus-will',
     nombre: 'Voluntad del Coloso()',
-    descripcion: 'Tu voluntad inquebrantable se manifiesta como un escudo de batalla que absorbe daño. El escudo se regenera fuera de combate.',
+    descripcion: 'Tu vitalidad rivaliza con la de los gigantes, aumentando tus Puntos de Vida máximos en un porcentaje.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 9,
-    bono: BONO_ESCUDO_PASIVO_GUERRERO,
+    bono: BONO_HP_MAX_PORCENTUAL_PASIVA,
     evoluciones: {
         nivelMaestriaRequerido: 10,
         siguienteHabilidadId: 'skill-warrior-colossus-will-pro',
     },
     maestria: {
         costeMejora: [2, 2, 3, 3, 3, 4, 4, 4, 5],
-        efectosPorNivel: { valor: BONO_ESCUDO_PASIVO_GUERRERO.valorPorNivel },
+        efectosPorNivel: { valor: BONO_HP_MAX_PORCENTUAL_PASIVA.valorPorNivel },
     },
 };
 

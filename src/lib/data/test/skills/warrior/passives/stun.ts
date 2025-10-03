@@ -1,6 +1,7 @@
 /**
  * @fileoverview Grimorio de Talentos del Guerrero (Pasivos).
  * Forjado bajo la Ley de la Sinergia y el Conducto Universal.
+ * v2.0: Se expande la maestría a 10 niveles.
  */
 
 import type { Habilidad } from '@/lib/types';

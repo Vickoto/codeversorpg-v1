@@ -1,9 +1,9 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v328.0: ¡LA PURGA FINAL! Se corrige el motor de estadísticas para que lea
- * el valor de los bonos pasivos desde la fuente de verdad correcta (`bono.valorPorNivel`)
- * y se universaliza para que aplique bonos a CUALQUIER estadística, sea primaria o derivada.
- * Con esto, se cumple la "Ley del Poder Acumulado" en su totalidad.
+ * v329.0: LA LEY ABSOLUTA. El motor de estadísticas ahora es inmune a errores de
+ * índice. Si una habilidad pasiva tiene un nivel de maestría superior a los valores
+ * definidos en su progresión, el motor tomará el último valor disponible, garantizando
+ * que el bono máximo siempre se aplique y previniendo que la estadística vuelva a cero.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -55,21 +55,26 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
 
-    // 2. Calcular Bonos de Pasivas (Ley del Poder Acumulado - Versión Universal)
+    // 2. Calcular Bonos de Pasivas (Ley del Poder Acumulado - Universal y a Prueba de Errores)
     const allEquippedPassives = [...(p_copy.habilidadesPasivasEquipadas || []), ...(p_copy.ultimatePasivaEquipada ? [p_copy.ultimatePasivaEquipada] : [])];
     if (allEquippedPassives.length > 0) {
         allEquippedPassives.forEach((passive: HabilidadAprendida) => {
             const skillDef = (skillsMap || ALL_SKILLS_MAP)[passive.habilidadId];
             if (!skillDef || !skillDef.bono || !skillDef.bono.valorPorNivel) return;
-            
-            const masterIndex = passive.nivelMaestria - 1;
-            if (masterIndex < 0 || masterIndex >= skillDef.bono.valorPorNivel.length) return;
 
-            const effectValue = skillDef.bono.valorPorNivel[masterIndex]; // LA ÚNICA FUENTE DE VERDAD
+            let masterIndex = passive.nivelMaestria - 1;
+            // *** LA LEY INMUNE A ERRORES ***
+            // Si el nivel de maestría excede los valores definidos, se usa el último valor disponible.
+            if (masterIndex >= skillDef.bono.valorPorNivel.length) {
+                masterIndex = skillDef.bono.valorPorNivel.length - 1;
+            }
+            if (masterIndex < 0) return;
+            // *******************************
+
             const bonoTipo = skillDef.bono.tipo;
+            const effectValue = skillDef.bono.valorPorNivel[masterIndex];
+            const numValue = parseFloat(String(effectValue).replace('%', '')) || 0;
             
-            const numValue = parseFloat(String(effectValue).replace('%','')) || 0;
-
             if (!pasivasBonuses[bonoTipo]) pasivasBonuses[bonoTipo] = 0;
             pasivasBonuses[bonoTipo] += numValue;
         });
