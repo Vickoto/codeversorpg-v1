@@ -1,7 +1,8 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v208.0: El motor de mejora ahora calcula el nivel máximo de forma más robusta.
+ * v300.0: La Ley de la Segunda Oportunidad ha sido derogada. El aprendizaje de habilidades
+ * ahora es lineal y automático, sin coste de PJ. Los PJ solo se usan para la maestría.
  */
 
 'use client';
@@ -108,73 +109,40 @@ export function useSkillLogic(
     const handleMasteryUpgrade = useCallback((skillId: string) => {}, []);
     const handleMasteryDowngrade = useCallback((skillId: string) => {}, []);
 
-    const handleLearnSkill = useCallback((skill: Habilidad, level: string | number) => {
+    const handleLearnSkill = useCallback((skill: Habilidad) => {
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
             const skillDef = ALL_SKILLS_MAP[skill.id];
             if (!skillDef) return p_copy;
             
-            // Si es una habilidad evolucionada, asegúrate de que la base está aprendida
-            if (skillDef.evolucionDe && !p_copy.habilidadesAprendidas.some((h: HabilidadAprendida) => h.habilidadId === skillDef.evolucionDe)) {
-                 notify({ variant: 'destructive', title: 'Requisito no cumplido', description: 'Debes aprender la versión base de esta habilidad primero.' });
-                return p_copy;
-            }
-
-            if (p.clase === 'Novato') {
-                 const newLearnedSkill: HabilidadAprendida = {
-                    habilidadId: skill.id,
-                    nivelMaestria: Math.min(p_copy.job.nivelJob, 5),
-                    xpMaestria: 0,
-                    xpProximoNivelMaestria: 100,
-                };
-                p_copy.habilidadesAprendidas.push(newLearnedSkill);
-                notify({ title: "Habilidad Aprendida", description: `Has aprendido: ${skill.nombre}` });
+            if (p_copy.job.nivelJob < skillDef.nivelRequerido) {
+                notify({ variant: 'destructive', title: 'Nivel de Job Insuficiente', description: `Necesitas ser Nivel de Job ${skillDef.nivelRequerido}.` });
                 return p_copy;
             }
             
-            let cost = 0;
-            const classChoices = ALL_SKILL_CHOICES[p_copy.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-            const tierSkills = classChoices[level as number] || [];
-            const hasLearnedFromTier = tierSkills.some(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
-
-            if (hasLearnedFromTier) {
-                if (skillDef.tipo === 'Pasiva') {
-                    cost = 1;
-                }
-            }
-            
-            if (cost > 0 && p_copy.job.puntosJob < cost) {
-                notify({ variant: 'destructive', title: 'Puntos de Job Insuficientes', description: `Necesitas ${cost} PJ para aprender esta habilidad.` });
-                return p_copy;
-            }
-            
-            p_copy.job.puntosJob -= cost;
-
+            // La habilidad se aprende automáticamente
             const newLearnedSkill: HabilidadAprendida = {
                 habilidadId: skill.id,
-                nivelMaestria: 1,
+                nivelMaestria: p.clase === 'Novato' ? Math.min(p_copy.job.nivelJob, 5) : 1,
                 xpMaestria: 0,
                 xpProximoNivelMaestria: 100,
             };
             
             p_copy.habilidadesAprendidas.push(newLearnedSkill);
 
+            // Las pasivas se equipan automáticamente al aprenderse.
             if (skillDef.tipo === 'Pasiva' && !p_copy.habilidadesPasivasEquipadas.some((h: HabilidadAprendida) => h.habilidadId === skill.id)) {
                 p_copy.habilidadesPasivasEquipadas.push(newLearnedSkill);
             }
             
-            const notificationDescription = cost > 0
-                ? `Has aprendido: ${skill.nombre} (Coste: ${cost} PJ)`
-                : `Has aprendido: ${skill.nombre}`;
-            
-            notify({ title: "Habilidad Aprendida", description: notificationDescription });
+            notify({ title: "Habilidad Aprendida", description: `Has aprendido: ${skill.nombre}` });
             
             return p_copy;
         });
     }, [notify, updatePersonajeState]);
     
     
-    const handleForgetSkill = useCallback((skillId: string, choiceLevel: string | number) => {
+    const handleForgetSkill = useCallback((skillId: string) => {
         updatePersonajeState(p => {
             let p_copy = JSON.parse(JSON.stringify(p));
             const skillDef = ALL_SKILLS_MAP[skillId];
@@ -262,21 +230,13 @@ export function useSkillLogic(
 
             p_copy.habilidadesAprendidas.forEach((h: HabilidadAprendida) => {
                 const skillDef = ALL_SKILLS_MAP[h.habilidadId];
-                if (skillDef && h.nivelMaestria > 1) {
+                if (skillDef && h.nivelMaestria > 1 && skillDef.maestria.costeMejora) {
                     for(let i = 0; i < h.nivelMaestria - 1; i++) {
                         totalRefund += skillDef.maestria.costeMejora[i] || 0;
                     }
                     h.nivelMaestria = 1;
                 }
             });
-            
-            Object.values(ALL_SKILL_CHOICES[p.clase as keyof typeof ALL_SKILL_CHOICES] || {}).forEach(tierSkills => {
-                const learnedInTier = tierSkills.filter(s => p_copy.habilidadesAprendidas.some((learned: HabilidadAprendida) => learned.habilidadId === s.id));
-                if (learnedInTier.length > 1) {
-                    totalRefund += 1;
-                }
-            });
-
 
             p_copy.job.puntosJob += totalRefund;
 
@@ -284,8 +244,6 @@ export function useSkillLogic(
                 const passiveInState = p_copy.habilidadesAprendidas.find((learned: HabilidadAprendida) => learned.habilidadId === h.habilidadId);
                 if(passiveInState) h.nivelMaestria = passiveInState.nivelMaestria;
              });
-             p_copy.habilidadesPasivasEquipadas = p_copy.habilidadesPasivasEquipadas.filter(h => p_copy.habilidadesAprendidas.some(learned => learned.habilidadId === h.habilidadId));
-
 
             notify({ title: 'Amnesia de Talentos', description: `Has recuperado ${totalRefund} Puntos de Job.` });
             return p_copy;

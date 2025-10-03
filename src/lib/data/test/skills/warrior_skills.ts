@@ -1,7 +1,7 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.3).
- * La lógica ha sido completamente reestructurada en archivos de linaje para
- * resolver la paradoja de los bonos pasivos y asegurar la estabilidad.
+ * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.4 - Senda Lineal).
+ * Se elimina el sistema de elecciones. Las habilidades ahora tienen un 'nivelRequerido' explícito
+ * que dicta cuándo se aprenden automáticamente.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -47,13 +47,17 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     SENTENCIA_DEL_ACERO, CARGA_DEL_TIRANO, BALUARTE_ARCANO,
 ].filter(Boolean);
 
+// El sistema de elecciones ha sido purgado. La adquisición ahora se basa en nivelRequerido.
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     1: [CORTE_PODEROSO_BASE],
     2: [FURIA_CONTROLADA],
-    3: [GOLPE_DE_ESCUDO_BASE, IMPACTO_CONTUNDENTE],
-    5: [BARRIDO_CICLONICO, PIEL_DE_HIERRO],
-    7: [SEGUNDO_ALIENTO, GRITO_DESAFIANTE],
-    9: [VOLUNTAD_COLOSO, VIGOR_INAGOTABLE],
+    3: [GOLPE_DE_ESCUDO_BASE],
+    4: [IMPACTO_CONTUNDENTE],
+    5: [BARRIDO_CICLONICO],
+    6: [PIEL_DE_HIERRO],
+    7: [SEGUNDO_ALIENTO],
+    8: [VIGOR_INAGOTABLE],
+    9: [VOLUNTAD_COLOSO],
     10: [SENTENCIA_DEL_ACERO],
     14: [VETERANO_DE_BATALLA],
     20: [CARGA_DEL_TIRANO, BALUARTE_ARCANO],

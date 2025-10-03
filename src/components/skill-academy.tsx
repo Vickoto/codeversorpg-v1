@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v212.0 - La Claridad Pasiva).
- * Las habilidades pasivas ahora muestran "Pasiva" en la sección de coste,
- * eliminando la ambigüedad del "N/A".
+ * @fileOverview La Academia de Habilidades (v300.0 - Senda Lineal).
+ * La interfaz ahora refleja el nuevo sistema de aprendizaje automático por nivel.
+ * Se elimina la lógica de costes y se muestra el nivel requerido para aprender.
  */
 'use client';
 
@@ -26,7 +26,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 const SkillCardComponent = ({
     skill,
     personaje,
-    choiceLevel,
     onLearn,
     onUpgrade,
     onDowngrade,
@@ -35,11 +34,11 @@ const SkillCardComponent = ({
 }: {
     skill: Habilidad;
     personaje: Personaje;
-    choiceLevel: number | string;
-    onLearn: (skill: Habilidad, level: number | string) => void;
+    choiceLevel: number | string; // Ya no representa una elección, sino el nivel de job
+    onLearn: (skill: Habilidad) => void;
     onUpgrade: (skillId: string) => void;
     onDowngrade: (skillId: string) => void;
-    onForget: (skillId: string, level: number | string) => void;
+    onForget: (skillId: string) => void;
     totalAttributes: any;
 }) => {
     const learned = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
@@ -87,19 +86,6 @@ const SkillCardComponent = ({
 
         return { label, value: displayValue };
     }, [skill, learned, personaje.statsDerivadas]);
-
-    
-    const learnCost = useMemo(() => {
-        if (personaje.clase === 'Novato') return 0;
-        
-        const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-        const tierSkills = classChoices[choiceLevel as number] || [];
-        const hasLearnedFromTier = tierSkills.some(s => personaje.habilidadesAprendidas.some(h => h.habilidadId === s.id));
-        
-        if (!hasLearnedFromTier) return 0;
-
-        return isPassive ? 1 : 0;
-    }, [personaje.clase, personaje.habilidadesAprendidas, choiceLevel, isPassive]);
     
     const nextUpgradeCost = useMemo(() => {
         if (!learned || maestriaLevel >= maxMasteryLevel) return null;
@@ -169,7 +155,10 @@ const SkillCardComponent = ({
         return null;
     };
 
-    const isLocked = !learned && skill.evolucionDe && !personaje.habilidadesAprendidas.some(h => h.habilidadId === skill.evolucionDe);
+    const isLocked = !learned && (
+      (skill.evolucionDe && !personaje.habilidadesAprendidas.some(h => h.habilidadId === skill.evolucionDe))
+      || (personaje.job.nivelJob < skill.nivelRequerido)
+    );
 
     return (
         <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''} ${isLocked ? 'opacity-50' : ''}`}>
@@ -308,10 +297,10 @@ const SkillCardComponent = ({
             </CardContent>
             <CardFooter className="p-3">
                  {learned ? (
-                    <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id, choiceLevel)}>Olvidar Linaje</Button>
+                    <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id)}>Olvidar Linaje</Button>
                 ) : (
-                    <Button className="w-full" onClick={() => onLearn(skill, choiceLevel)} disabled={isLocked}>
-                       {isLocked ? <><Lock className="mr-2"/> Bloqueado</> : `Aprender ${learnCost > 0 ? `(Coste: ${learnCost} PJ)` : ''}`}
+                    <Button className="w-full" onClick={() => onLearn(skill)} disabled={isLocked}>
+                       {isLocked ? <><Lock className="mr-2"/> Nivel {skill.nivelRequerido}</> : `Aprender`}
                     </Button>
                 )}
             </CardFooter>
@@ -340,10 +329,10 @@ export function SkillAcademy({
     totalAttributes,
 }: {
     personaje: Personaje;
-    onLearnSkill: (skill: Habilidad, level: number | string) => void;
+    onLearnSkill: (skill: Habilidad) => void;
     onUpgradeSkill: (skillId: string) => void;
     onDowngradeSkill: (skillId: string) => void;
-    onForgetSkill: (skillId: string, level: number | string) => void;
+    onForgetSkill: (skillId: string) => void;
     totalAttributes: any;
 }) {
     const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
@@ -378,23 +367,21 @@ export function SkillAcademy({
             );
         }
         return (
-             <Accordion type="multiple" defaultValue={choices.map(c => `level-${c.level}`)} className="w-full space-y-4">
+             <div className="space-y-4">
                 {choices.map(({ level, skills }) => {
-                    if (!skills) return null;
+                    if (!skills || skills.length === 0) return null;
                     return (
-                        <AccordionItem key={level} value={`level-${level}`} className="border-b-0">
-                            <AccordionTrigger className="text-lg font-semibold hover:no-underline bg-background/20 px-4 rounded-md">
-                                <div className="flex items-center gap-2">Elección de Nivel {level}</div>
-                            </AccordionTrigger>
-                            <AccordionContent className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div key={level}>
+                             <h3 className="font-semibold text-lg text-left text-primary mb-2">Recompensa de Nivel {level}:</h3>
+                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {skills.map(skill => (
                                     <SkillCardComponent key={skill.id} skill={skill} choiceLevel={level} {...skillCardProps} />
                                 ))}
-                            </AccordionContent>
-                        </AccordionItem>
+                            </div>
+                        </div>
                     )
                 })}
-            </Accordion>
+            </div>
         )
     }
 
@@ -405,7 +392,7 @@ export function SkillAcademy({
                     <GraduationCap /> Academia de Habilidades
                 </CardTitle>
                 <CardDescription className="flex justify-between items-center">
-                    <span>Invierte Puntos de Job (PJ) para aprender y mejorar las habilidades de tu Maniquí.</span>
+                    <span>Las habilidades se aprenden automáticamente al alcanzar el Nivel de Job requerido. Usa tus Puntos de Job (PJ) para aumentar su maestría.</span>
                 </CardDescription>
             </CardHeader>
             <CardContent>
