@@ -4,7 +4,7 @@
  * v6.0: Se cambia el bono a `aumentoHpPorcentual`.
  */
 import type { Habilidad } from '@/lib/types';
-import { BONO_HP_MAX_PORCENTUAL_PASIVA } from '@/lib/data/skills/shared/passives';
+import { BONO_HP_MAX_PORCENTUAL_PASIVA, BONO_HP_MAX_PORCENTUAL_PASIVA_PRO, BONO_HP_MAX_PORCENTUAL_PASIVA_MAX } from '@/lib/data/skills/shared/passives';
 
 export const VOLUNTAD_COLOSO: Habilidad = {
     id: 'skill-warrior-colossus-will',
@@ -25,38 +25,37 @@ export const VOLUNTAD_COLOSO: Habilidad = {
     },
 };
 
-// Placeholders for evolutions
 export const VOLUNTAD_COLOSO_PRO: Habilidad = { 
     id: 'skill-warrior-colossus-will-pro', 
     nombre: 'Voluntad del Coloso.Pro', 
-    descripcion: 'Tu voluntad es legendaria, manifestando un escudo aún más resistente.', 
+    descripcion: 'Tu voluntad es legendaria, aumentando aún más tus Puntos de Vida máximos.', 
     tipo: 'Pasiva', 
     objetivo: 'Propio', 
     clase: 'Guerrero', 
     nivelRequerido: 19,
+    bono: BONO_HP_MAX_PORCENTUAL_PASIVA_PRO,
     evolucionDe: 'skill-warrior-colossus-will',
     evoluciones: {
         nivelMaestriaRequerido: 5,
         siguienteHabilidadId: 'skill-warrior-colossus-will-max',
     },
-    // bono: BONO_ESCUDO_PASIVO_GUERRERO_PRO, // Placeholder
     maestria: {
         costeMejora: [3, 4, 4, 5],
-        efectosPorNivel: { valor: [] },
+        efectosPorNivel: { valor: BONO_HP_MAX_PORCENTUAL_PASIVA_PRO.valorPorNivel },
     }
 };
 export const VOLUNTAD_COLOSO_MAX: Habilidad = { 
     id: 'skill-warrior-colossus-will-max', 
     nombre: 'Voluntad del Coloso.Max', 
-    descripcion: 'Tu voluntad es la de un titán. Tu escudo es casi inquebrantable.', 
+    descripcion: 'Tu voluntad es la de un titán. Tu vitalidad es colosal.', 
     tipo: 'Pasiva', 
     objetivo: 'Propio', 
     clase: 'Guerrero', 
     nivelRequerido: 29,
+    bono: BONO_HP_MAX_PORCENTUAL_PASIVA_MAX,
     evolucionDe: 'skill-warrior-colossus-will-pro',
-    // bono: BONO_ESCUDO_PASIVO_GUERRERO_MAX, // Placeholder
     maestria: {
         costeMejora: [5, 6, 7, 8],
-        efectosPorNivel: { valor: [] },
+        efectosPorNivel: { valor: BONO_HP_MAX_PORCENTUAL_PASIVA_MAX.valorPorNivel },
     }
 };
