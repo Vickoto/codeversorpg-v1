@@ -1,10 +1,9 @@
 /**
  * @fileoverview Grimorio Forjado: Voluntad del Coloso.
  * Define la habilidad pasiva que ahora otorga un Escudo de Batalla al Guerrero.
- * v6.0: Se cambia el bono a `aumentoHpPorcentual`.
+ * v7.0: Se incrusta directamente la definición del bono.
  */
 import type { Habilidad } from '@/lib/types';
-import { BONO_HP_MAX_PORCENTUAL_PASIVA, BONO_HP_MAX_PORCENTUAL_PASIVA_PRO, BONO_HP_MAX_PORCENTUAL_PASIVA_MAX } from '@/lib/data/skills/shared/passives';
 
 export const VOLUNTAD_COLOSO: Habilidad = {
     id: 'skill-warrior-colossus-will',
@@ -14,14 +13,17 @@ export const VOLUNTAD_COLOSO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 9,
-    bono: BONO_HP_MAX_PORCENTUAL_PASIVA,
+    bono: {
+        tipo: 'aumentoHpPorcentual',
+        valorPorNivel: [3, 5, 7, 9, 12, 15, 18, 22, 26, 30]
+    },
     evoluciones: {
         nivelMaestriaRequerido: 10,
         siguienteHabilidadId: 'skill-warrior-colossus-will-pro',
     },
     maestria: {
         costeMejora: [2, 2, 3, 3, 3, 4, 4, 4, 5],
-        efectosPorNivel: { valor: BONO_HP_MAX_PORCENTUAL_PASIVA.valorPorNivel },
+        efectosPorNivel: { valor: [3, 5, 7, 9, 12, 15, 18, 22, 26, 30] },
     },
 };
 
@@ -33,7 +35,10 @@ export const VOLUNTAD_COLOSO_PRO: Habilidad = {
     objetivo: 'Propio', 
     clase: 'Guerrero', 
     nivelRequerido: 19,
-    bono: BONO_HP_MAX_PORCENTUAL_PASIVA_PRO,
+    bono: {
+        tipo: 'aumentoHpPorcentual',
+        valorPorNivel: [35, 40, 45, 50, 55]
+    },
     evolucionDe: 'skill-warrior-colossus-will',
     evoluciones: {
         nivelMaestriaRequerido: 5,
@@ -41,7 +46,7 @@ export const VOLUNTAD_COLOSO_PRO: Habilidad = {
     },
     maestria: {
         costeMejora: [3, 4, 4, 5],
-        efectosPorNivel: { valor: BONO_HP_MAX_PORCENTUAL_PASIVA_PRO.valorPorNivel },
+        efectosPorNivel: { valor: [35, 40, 45, 50, 55] },
     }
 };
 export const VOLUNTAD_COLOSO_MAX: Habilidad = { 
@@ -52,10 +57,13 @@ export const VOLUNTAD_COLOSO_MAX: Habilidad = {
     objetivo: 'Propio', 
     clase: 'Guerrero', 
     nivelRequerido: 29,
-    bono: BONO_HP_MAX_PORCENTUAL_PASIVA_MAX,
+    bono: {
+        tipo: 'aumentoHpPorcentual',
+        valorPorNivel: [60, 65, 70, 75, 80]
+    },
     evolucionDe: 'skill-warrior-colossus-will-pro',
     maestria: {
         costeMejora: [5, 6, 7, 8],
-        efectosPorNivel: { valor: BONO_HP_MAX_PORCENTUAL_PASIVA_MAX.valorPorNivel },
+        efectosPorNivel: { valor: [60, 65, 70, 75, 80] },
     }
 };

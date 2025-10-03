@@ -1,10 +1,9 @@
 /**
  * @fileoverview Grimorio Forjado: Piel de Hierro.
  * Define la habilidad pasiva de defensa del Guerrero.
- * v4.0: Se expande la maestría a 10 niveles y se añade evolución a .Pro.
+ * v5.0: Se incrusta directamente la definición del bono.
  */
 import type { Habilidad } from '@/lib/types';
-import { BONO_DEFENSA_FISICA_PASIVA, BONO_DEFENSA_FISICA_PASIVA_PRO, BONO_DEFENSA_FISICA_PASIVA_MAX } from '@/lib/data/skills/shared/passives';
 
 export const PIEL_DE_HIERRO: Habilidad = {
     id: 'skill-warrior-iron-skin',
@@ -14,17 +13,19 @@ export const PIEL_DE_HIERRO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 6,
-    bono: BONO_DEFENSA_FISICA_PASIVA,
+    bono: {
+        tipo: 'defensaFisica',
+        valorPorNivel: [5, 8, 11, 14, 17, 20, 24, 28, 32, 37]
+    },
     evoluciones: {
         nivelMaestriaRequerido: 10,
         siguienteHabilidadId: 'skill-warrior-iron-skin-pro',
     },
     maestria: {
         costeMejora: [1, 2, 2, 3, 3, 4, 4, 5, 5],
-        efectosPorNivel: { valor: BONO_DEFENSA_FISICA_PASIVA.valorPorNivel },
+        efectosPorNivel: { valor: [5, 8, 11, 14, 17, 20, 24, 28, 32, 37] },
     },
 };
-
 
 export const PIEL_DE_HIERRO_PRO: Habilidad = {
     id: 'skill-warrior-iron-skin-pro',
@@ -34,7 +35,10 @@ export const PIEL_DE_HIERRO_PRO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 16,
-    bono: BONO_DEFENSA_FISICA_PASIVA_PRO,
+    bono: {
+        tipo: 'defensaFisica',
+        valorPorNivel: [40, 45, 52, 60, 70]
+    },
     evolucionDe: 'skill-warrior-iron-skin',
     evoluciones: {
         nivelMaestriaRequerido: 5,
@@ -42,7 +46,7 @@ export const PIEL_DE_HIERRO_PRO: Habilidad = {
     },
     maestria: {
         costeMejora: [3, 4, 4, 5],
-        efectosPorNivel: { valor: BONO_DEFENSA_FISICA_PASIVA_PRO.valorPorNivel },
+        efectosPorNivel: { valor: [40, 45, 52, 60, 70] },
     },
 };
 
@@ -54,10 +58,13 @@ export const PIEL_DE_HIERRO_MAX: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 26,
-    bono: BONO_DEFENSA_FISICA_PASIVA_MAX,
+    bono: {
+        tipo: 'defensaFisica',
+        valorPorNivel: [75, 85, 95, 110, 130]
+    },
     evolucionDe: 'skill-warrior-iron-skin-pro',
     maestria: {
         costeMejora: [5, 6, 7, 8],
-        efectosPorNivel: { valor: BONO_DEFENSA_FISICA_PASIVA_MAX.valorPorNivel },
+        efectosPorNivel: { valor: [75, 85, 95, 110, 130] },
     },
 };

@@ -1,11 +1,10 @@
 /**
  * @fileoverview Pergamino Forjado: El Linaje del Veterano.
  * Contiene la definición completa del linaje de habilidades pasivas de Constitución.
- * v3.0: Se expande la maestría de la habilidad base a 10 niveles.
+ * v4.0: Se incrusta directamente la definición del bono.
  */
 
 import type { Habilidad } from "@/lib/types";
-import { BONO_CONSTITUCION_PASIVA, BONO_CONSTITUCION_PASIVA_PRO, BONO_CONSTITUCION_PASIVA_MAX } from '@/lib/data/skills/shared/passives';
 
 export const VETERANO_DE_BATALLA: Habilidad = {
     id: 'skill-warrior-battle-veteran',
@@ -15,14 +14,17 @@ export const VETERANO_DE_BATALLA: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 14,
-    bono: BONO_CONSTITUCION_PASIVA,
+    bono: {
+        tipo: 'constitucion',
+        valorPorNivel: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    },
     evoluciones: {
         nivelMaestriaRequerido: 10,
         siguienteHabilidadId: 'skill-warrior-battle-veteran-pro',
     },
     maestria: {
         costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4],
-        efectosPorNivel: { valor: BONO_CONSTITUCION_PASIVA.valorPorNivel },
+        efectosPorNivel: { valor: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
     },
 };
 
@@ -34,7 +36,10 @@ export const VETERANO_DE_BATALLA_PRO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 14, 
-    bono: BONO_CONSTITUCION_PASIVA_PRO,
+    bono: {
+        tipo: 'constitucion',
+        valorPorNivel: [12, 14, 16, 18, 21]
+    },
     evolucionDe: 'skill-warrior-battle-veteran',
     evoluciones: {
         nivelMaestriaRequerido: 5,
@@ -42,7 +47,7 @@ export const VETERANO_DE_BATALLA_PRO: Habilidad = {
     },
     maestria: {
         costeMejora: [3, 3, 4, 4],
-        efectosPorNivel: { valor: BONO_CONSTITUCION_PASIVA_PRO.valorPorNivel },
+        efectosPorNivel: { valor: [12, 14, 16, 18, 21] },
     },
 };
 
@@ -54,10 +59,13 @@ export const VETERANO_DE_BATALLA_MAX: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 24, 
-    bono: BONO_CONSTITUCION_PASIVA_MAX,
+    bono: {
+        tipo: 'constitucion',
+        valorPorNivel: [25, 29, 33, 38, 45]
+    },
     evolucionDe: 'skill-warrior-battle-veteran-pro',
     maestria: {
         costeMejora: [5, 6, 7, 8],
-        efectosPorNivel: { valor: BONO_CONSTITUCION_PASIVA_MAX.valorPorNivel },
+        efectosPorNivel: { valor: [25, 29, 33, 38, 45] },
     },
 };
