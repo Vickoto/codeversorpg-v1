@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v352.0 - El Espejo de la Verdad).
- * Se purga la lógica de cálculo redundante en `DerivedStatsViewer`. El componente
- * ahora refleja fielmente el desglose (`breakdown`) del motor `recalculateStats`,
- * solucionando el bug de las pasivas.
+ * @fileOverview El Crisol de Pruebas (v354.0 - El Espejo de la Verdad Absoluta).
+ * Se reconstruye `DerivedStatsViewer` para leer y mostrar correctamente el `breakdown`
+ * completo de estadísticas, solucionando la "Paradoja de la Suma Invisible".
  */
 'use client';
 
@@ -185,14 +184,24 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
     ];
     
     const BonusStatItem = ({ statKey, label, icon }: { statKey: keyof Personaje['statsDerivadas'], label: string, icon: React.ReactNode }) => {
-        const value = personaje.statsDerivadas[statKey] || 0;
-        if (typeof value !== 'number' || value === 0) return null;
+        const breakdownInfo = breakdown[statKey];
+        if (!breakdownInfo || breakdownInfo.total === 0) return null;
         
         return (
             <div className="flex justify-between items-center text-sm p-1">
-                <span className='font-semibold flex items-center gap-2'>{icon} {label}</span>
+                <DetailProvider 
+                    title={label}
+                    content={
+                        <div className="space-y-1 text-sm">
+                            <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}%</span></p>
+                            <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}%</span></p>
+                        </div>
+                    }
+                >
+                    <span className='font-semibold flex items-center gap-2 cursor-help'>{icon} {label}</span>
+                </DetailProvider>
                 <span className="font-mono font-bold text-cyan-300">
-                   +{value.toFixed(0)}%
+                   +{breakdownInfo.total.toFixed(0)}%
                 </span>
             </div>
         );
@@ -265,7 +274,6 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                         const attrKey = key as keyof Personaje['atributos'];
                                         const breakdownInfo = breakdown[attrKey];
                                         if(!breakdownInfo) return null;
-                                        const bonoTotal = breakdownInfo.equipo + breakdownInfo.pasivas;
                                         return (
                                             <div key={attrKey} className="flex justify-between items-center text-sm p-1">
                                                 <span className="font-semibold capitalize flex items-center gap-2">
@@ -284,10 +292,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                         </div>
                                                     }
                                                 >
-                                                    <span className="font-mono text-right cursor-help">
-                                                        {breakdownInfo.base + breakdownInfo.bonoNivel} 
-                                                        {bonoTotal > 0 && <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>}
-                                                        {' = '}
+                                                     <span className="font-mono text-right cursor-help">
                                                         <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
                                                     </span>
                                                 </DetailProvider>
@@ -305,7 +310,6 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                     {combatStatsList.map(stat => {
                                          const breakdownInfo = breakdown[stat.key as keyof typeof breakdown];
                                          if (!breakdownInfo) return null;
-                                         const bonoTotal = breakdownInfo.equipo + breakdownInfo.pasivas;
                                          let displayValue = breakdownInfo.total.toFixed(0);
                                          
                                          if (stat.label.includes('Ataque')) {
@@ -330,7 +334,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                         </div>
                                                     }
                                                 >
-                                                     <span className="font-mono text-right cursor-help">
+                                                     <span className="font-mono text-right cursor-help font-bold">
                                                         {displayValue}
                                                     </span>
                                                 </DetailProvider>
@@ -348,7 +352,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                     {bonusStatsList.map(stat => (
                                         <BonusStatItem key={stat.key} statKey={stat.key} label={stat.label} icon={stat.icon} />
                                     ))}
-                                    {bonusStatsList.every(stat => (personaje.statsDerivadas[stat.key] || 0) === 0) && (
+                                    {bonusStatsList.every(stat => (breakdown[stat.key as keyof typeof breakdown]?.total || 0) === 0) && (
                                         <p className="text-sm text-center text-muted-foreground p-4">Ninguna bonificación porcentual activa.</p>
                                     )}
                                 </div>
