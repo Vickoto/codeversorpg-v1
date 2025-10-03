@@ -1,7 +1,6 @@
 /**
  * @fileoverview Pergamino Forjado: El Linaje del Veterano.
- * Contiene la definición completa del linaje de habilidades pasivas de Constitución.
- * v4.0: Se incrusta directamente la definición del bono.
+ * v5.0: Se purga la propiedad 'bono' para unificar la lógica de estadísticas.
  */
 
 import type { Habilidad } from "@/lib/types";
@@ -14,10 +13,6 @@ export const VETERANO_DE_BATALLA: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 14,
-    bono: {
-        tipo: 'constitucion',
-        valorPorNivel: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    },
     evoluciones: {
         nivelMaestriaRequerido: 10,
         siguienteHabilidadId: 'skill-warrior-battle-veteran-pro',
@@ -36,10 +31,6 @@ export const VETERANO_DE_BATALLA_PRO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 14, 
-    bono: {
-        tipo: 'constitucion',
-        valorPorNivel: [12, 14, 16, 18, 21]
-    },
     evolucionDe: 'skill-warrior-battle-veteran',
     evoluciones: {
         nivelMaestriaRequerido: 5,
@@ -59,10 +50,6 @@ export const VETERANO_DE_BATALLA_MAX: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 24, 
-    bono: {
-        tipo: 'constitucion',
-        valorPorNivel: [25, 29, 33, 38, 45]
-    },
     evolucionDe: 'skill-warrior-battle-veteran-pro',
     maestria: {
         costeMejora: [5, 6, 7, 8],

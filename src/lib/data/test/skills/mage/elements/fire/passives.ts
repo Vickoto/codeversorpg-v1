@@ -1,7 +1,6 @@
 /**
  * @fileoverview Grimorio de Talentos de Fuego (Pasivos).
- * Forjado bajo la Ley de la Sinergia Pasiva.
- * v2.0: Se incrusta directamente la definición del bono.
+ * v3.0: Se purga la propiedad 'bono' para unificar la lógica de estadísticas.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -14,10 +13,6 @@ export const ESENCIA_DE_FUEGO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Mago',
     nivelRequerido: 1,
-    bono: {
-        tipo: 'dañoQuemaduraPorTurno',
-        valorPorNivel: [5, 8, 11, 15, 20, 26, 33, 41, 50, 60]
-    },
     maestria: {
         costeMejora: [1, 2, 2, 3, 4, 4, 5, 5, 6],
         efectosPorNivel: { valor: [5, 8, 11, 15, 20, 26, 33, 41, 50, 60] },

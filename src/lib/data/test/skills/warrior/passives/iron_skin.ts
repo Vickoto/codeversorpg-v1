@@ -1,7 +1,6 @@
 /**
  * @fileoverview Grimorio Forjado: Piel de Hierro.
- * Define la habilidad pasiva de defensa del Guerrero.
- * v5.0: Se incrusta directamente la definición del bono.
+ * v6.0: Se purga la propiedad 'bono' para unificar la lógica de estadísticas.
  */
 import type { Habilidad } from '@/lib/types';
 
@@ -13,10 +12,6 @@ export const PIEL_DE_HIERRO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 6,
-    bono: {
-        tipo: 'defensaFisica',
-        valorPorNivel: [5, 8, 11, 14, 17, 20, 24, 28, 32, 37]
-    },
     evoluciones: {
         nivelMaestriaRequerido: 10,
         siguienteHabilidadId: 'skill-warrior-iron-skin-pro',
@@ -35,10 +30,6 @@ export const PIEL_DE_HIERRO_PRO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 16,
-    bono: {
-        tipo: 'defensaFisica',
-        valorPorNivel: [40, 45, 52, 60, 70]
-    },
     evolucionDe: 'skill-warrior-iron-skin',
     evoluciones: {
         nivelMaestriaRequerido: 5,
@@ -58,10 +49,6 @@ export const PIEL_DE_HIERRO_MAX: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 26,
-    bono: {
-        tipo: 'defensaFisica',
-        valorPorNivel: [75, 85, 95, 110, 130]
-    },
     evolucionDe: 'skill-warrior-iron-skin-pro',
     maestria: {
         costeMejora: [5, 6, 7, 8],

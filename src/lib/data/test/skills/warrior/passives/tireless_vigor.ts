@@ -1,10 +1,9 @@
 /**
  * @fileoverview Pergamino de Vigor Inagotable.
- * Contiene la definición de la habilidad pasiva que aumenta la energía del Guerrero.
+ * v2.0: Se purga la propiedad 'bono' para unificar la lógica de estadísticas.
  */
 
 import type { Habilidad } from '@/lib/types';
-import { BONO_ENERGIA_PORCENTUAL_PASIVA } from '@/lib/data/skills/shared/passives';
 
 export const VIGOR_INAGOTABLE: Habilidad = {
     id: 'skill-warrior-tireless-vigor',
@@ -14,9 +13,8 @@ export const VIGOR_INAGOTABLE: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 8,
-    bono: BONO_ENERGIA_PORCENTUAL_PASIVA,
     maestria: {
         costeMejora: [2, 3, 3, 4, 4],
-        efectosPorNivel: { valor: BONO_ENERGIA_PORCENTUAL_PASIVA.valorPorNivel },
+        efectosPorNivel: { valor: ['5%', '8%', '11%', '15%', '20%'] },
     },
 };
