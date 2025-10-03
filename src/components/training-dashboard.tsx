@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v355.0 - La Sinergia Manifiesta).
- * Se re-forja el `SkillCardComponent` para que pueda leer y mostrar el poder
- * de las habilidades pasivas que usan la nueva propiedad `bono`.
+ * @fileOverview El Crisol de Pruebas (v356.0 - La Verdad Manifiesta).
+ * El SkillCardComponent ha sido reparado para mostrar el poder de los bonos
+ * de las habilidades pasivas, leyendo la propiedad `bono` y su `valorPorNivel`.
  */
 'use client';
 
@@ -642,12 +642,19 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                             </AccordionItem>
                             
                              <AccordionItem value="dialogue-test" className="bg-black/20 border-cyan-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-cyan-400 hover:no-underline">Santuario de Diálogos</AccordionTrigger>
+                                <AccordionTrigger className="text-xl font-semibold text-cyan-400 hover:no-underline">Santuario de Pruebas</AccordionTrigger>
                                 <AccordionContent>
                                     <div className="pt-4 flex flex-col items-center gap-4">
-                                        <p className="text-center text-muted-foreground">Prueba la ventana de diálogo de recompensas con datos estáticos.</p>
-                                        <Button onClick={handleTestRewards}>Probar Recompensas de Victoria</Button>
+                                        <p className="text-center text-muted-foreground">Entornos de prueba aislados para mecánicas específicas.</p>
+                                        <Button onClick={handleTestRewards}>Probar Diálogo de Recompensas</Button>
                                     </div>
+                                </AccordionContent>
+                            </AccordionItem>
+
+                            <AccordionItem value="merchant-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">Santuario de la Mercader</AccordionTrigger>
+                                <AccordionContent className="pt-4">
+                                    <ShopHub personaje={personajeConStats} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} isTestMode={true}/>
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>
