@@ -47,10 +47,7 @@ export type Habilidad = {
         atributo: keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'];
         modificador: number;
     }[];
-    bono?: {
-      tipo: keyof Personaje['statsDerivadas'] | keyof Personaje['atributos'];
-      valorPorNivel: (string | number)[];
-    };
+    stats?: Record<string, (string | number)[]>; // REEMPLAZA a 'bono'
     efectosSecundarios?: {
       tipo?: EfectoDeEstado['tipo'],
       efectoId: EfectoDeEstado['id']; // Referencia al efecto universal

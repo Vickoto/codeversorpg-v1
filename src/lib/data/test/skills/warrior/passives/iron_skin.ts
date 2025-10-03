@@ -1,6 +1,7 @@
 /**
  * @fileoverview Grimorio Forjado: Piel de Hierro.
- * v6.0: Se purga la propiedad 'bono' para unificar la lógica de estadísticas.
+ * v7.0: Se purga la propiedad 'bono' y se la reemplaza con 'stats'
+ * para unificar la lógica de bonificaciones.
  */
 import type { Habilidad } from '@/lib/types';
 
@@ -12,13 +13,16 @@ export const PIEL_DE_HIERRO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 6,
+    stats: {
+        'defensaFisica': [5, 8, 11, 14, 17, 20, 24, 28, 32, 37]
+    },
     evoluciones: {
         nivelMaestriaRequerido: 10,
         siguienteHabilidadId: 'skill-warrior-iron-skin-pro',
     },
     maestria: {
         costeMejora: [1, 2, 2, 3, 3, 4, 4, 5, 5],
-        efectosPorNivel: { valor: [5, 8, 11, 14, 17, 20, 24, 28, 32, 37] },
+        efectosPorNivel: { },
     },
 };
 
@@ -30,6 +34,9 @@ export const PIEL_DE_HIERRO_PRO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 16,
+    stats: {
+        'defensaFisica': [40, 45, 52, 60, 70]
+    },
     evolucionDe: 'skill-warrior-iron-skin',
     evoluciones: {
         nivelMaestriaRequerido: 5,
@@ -37,7 +44,7 @@ export const PIEL_DE_HIERRO_PRO: Habilidad = {
     },
     maestria: {
         costeMejora: [3, 4, 4, 5],
-        efectosPorNivel: { valor: [40, 45, 52, 60, 70] },
+        efectosPorNivel: { },
     },
 };
 
@@ -49,9 +56,12 @@ export const PIEL_DE_HIERRO_MAX: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 26,
+    stats: {
+        'defensaFisica': [75, 85, 95, 110, 130]
+    },
     evolucionDe: 'skill-warrior-iron-skin-pro',
     maestria: {
         costeMejora: [5, 6, 7, 8],
-        efectosPorNivel: { valor: [75, 85, 95, 110, 130] },
+        efectosPorNivel: { },
     },
 };
