@@ -117,6 +117,7 @@ const DetailProvider = ({ title, content, children }: { title: string, content: 
     );
 };
 
+
 const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
      <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col">
         <CardHeader>
@@ -524,14 +525,16 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                     displayLabel = 'Daño por Quemadura';
                                     displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
                                 } else if (skillDef.stats){
-                                     const masterIndex = pasiva.nivelMaestria - 1;
+                                     const masterIndex = Math.max(0, pasiva.nivelMaestria - 1);
                                      const statKey = Object.keys(skillDef.stats)[0];
-                                     const progressionArray = skillDef.stats[statKey as keyof typeof skillDef.stats];
-                                     if (Array.isArray(progressionArray)) {
-                                        const rawValue = progressionArray[Math.min(masterIndex, progressionArray.length - 1)];
-                                        displayValue = `${typeof rawValue === 'number' && rawValue > 0 && !String(rawValue).includes('%') ? '+' : ''}${rawValue}`;
-                                        if (String(rawValue).includes('%')) displayValue += '%';
-                                        displayLabel = `Bono ${statKey.charAt(0).toUpperCase() + statKey.slice(1)}`;
+                                     if (statKey) {
+                                         const progressionArray = skillDef.stats[statKey as keyof typeof skillDef.stats];
+                                         if (Array.isArray(progressionArray)) {
+                                            const rawValue = progressionArray[Math.min(masterIndex, progressionArray.length - 1)];
+                                            displayValue = `${typeof rawValue === 'number' && rawValue > 0 && !String(rawValue).includes('%') ? '+' : ''}${rawValue}`;
+                                            if (String(rawValue).includes('%')) displayValue += '%';
+                                            displayLabel = `Bono ${statKey.charAt(0).toUpperCase() + statKey.slice(1)}`;
+                                         }
                                      }
                                 }
 
