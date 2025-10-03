@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v362.2 - El Tintero Universal).
- * Se envuelve toda la sección de acordeones con un único TooltipProvider
- * para erradicar de forma definitiva los errores de 'Tooltip' sin contexto.
+ * @fileOverview El Crisol de Pruebas (v363.0 - El Espejo de la Verdad).
+ * El PassiveSkillsTestBench ahora lee los datos directamente del `breakdown`
+ * calculado por el motor, eliminando los cálculos duplicados y corrigiendo
+ * la visualización de los bonos de pasivas.
  */
 'use client';
 
@@ -38,7 +39,7 @@ import { SOULS } from '@/lib/data/test/personajes/souls';
 
 import { recalculateStats } from '@/lib/stats';
 import { attributeIcons } from '@/lib/icons';
-import { CLASS_RELEVANT_STATS, statDescriptions } from '@/lib/data/classes/index.tsx';
+import { CLASS_RELEVANT_STATS, statDescriptions } from '@/lib/data/classes';
 
 
 import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test';
@@ -61,7 +62,6 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
-
 
 const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
     const dotHocDisplayPowers = (skill: Habilidad) => {
@@ -93,7 +93,7 @@ const DetailProvider = ({ title, content, children }: { title: string, content: 
     const isMobile = useIsMobile();
     const Provider = isMobile ? Dialog : Tooltip;
     const Trigger = isMobile ? DialogTrigger : TooltipTrigger;
-    const Content = isMobile ? DialogContent : TooltipContent;
+    const Content = isMobile ? DialogContent : PopoverContent;
 
     return (
         <Provider>
@@ -503,7 +503,7 @@ const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Pers
 };
 
 
-const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
+const PassiveSkillsTestBench = ({ personaje, breakdown }: { personaje: Personaje, breakdown: RecalculatedStats['breakdown'] }) => {
     return (
         <Card className='bg-secondary/30 h-full flex flex-col'>
             <CardHeader>
@@ -517,25 +517,23 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                             personaje.habilidadesPasivasEquipadas.map(pasiva => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
                                 if (!skillDef) return null;
-                                
-                                let displayValue: string | number | undefined = '';
+
+                                let displayValue: string | number | undefined = 'N/A';
                                 let displayLabel = 'Efecto';
 
-                                if (skillDef.id === 'skill-mage-fire-passive-1') {
-                                    displayLabel = 'Daño por Quemadura';
-                                    displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
-                                } else if (skillDef.stats){
-                                     const masterIndex = Math.max(0, pasiva.nivelMaestria - 1);
-                                     const statKey = Object.keys(skillDef.stats)[0];
-                                     if (statKey) {
-                                         const progressionArray = skillDef.stats[statKey as keyof typeof skillDef.stats];
-                                         if (Array.isArray(progressionArray)) {
-                                            const rawValue = progressionArray[Math.min(masterIndex, progressionArray.length - 1)];
-                                            displayValue = `${typeof rawValue === 'number' && rawValue > 0 && !String(rawValue).includes('%') ? '+' : ''}${rawValue}`;
-                                            if (String(rawValue).includes('%')) displayValue += '%';
-                                            displayLabel = `Bono ${statKey.charAt(0).toUpperCase() + statKey.slice(1)}`;
-                                         }
-                                     }
+                                if (skillDef.stats) {
+                                    const statKey = Object.keys(skillDef.stats)[0];
+                                    if (statKey) {
+                                        const breakdownInfo = breakdown[statKey as keyof typeof breakdown];
+                                        if (breakdownInfo) {
+                                            const passiveValue = breakdownInfo.pasivas;
+                                            displayValue = `+${passiveValue}`;
+                                            if (statKey.toLowerCase().includes('porcentual')) {
+                                                displayValue += '%';
+                                            }
+                                            displayLabel = `Bono ${statKey.charAt(0).toUpperCase() + statKey.slice(1).replace('Porcentual', '')}`;
+                                        }
+                                    }
                                 }
 
                                 return (
@@ -774,7 +772,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Habilidades Pasivas</AccordionTrigger>
                                     <AccordionContent>
                                          <div className="pt-4">
-                                            <PassiveSkillsTestBench personaje={personajeConStats} />
+                                            <PassiveSkillsTestBench personaje={personajeConStats} breakdown={breakdown} />
                                         </div>
                                     </AccordionContent>
                                 </AccordionItem>

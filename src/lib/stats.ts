@@ -1,9 +1,8 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v354.0: EL MOTOR DE LA VERDAD ABSOLUTA (REFUNDADO). Se reconstruye la lógica de
- * `recalculateStats` para que lea correctamente la propiedad `stats` cuando es un
- * array de progresión, usando el `nivelMaestria` para seleccionar el valor correcto.
- * Se elimina la función `processBonuses` en favor de una lógica más explícita y segura.
+ * v354.1: EL MOTOR DE LA VERDAD ABSOLUTA (RESTAURADO). Se re-forja la lógica de
+ * cálculo de pasivas para que `recalculateStats` lea el `nivelMaestria` y aplique
+ * el bono correcto desde la propiedad `stats` de la habilidad.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -55,7 +54,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
 
-    // 2. Construir y Calcular Bonos de Pasivas (NUEVA LEY DE MAESTRÍA DINÁMICA)
+    // 2. Construir y Calcular Bonos de Pasivas
     const allEquippedPassives = [...(p_copy.habilidadesPasivasEquipadas || []), ...(p_copy.ultimatePasivaEquipada ? [p_copy.ultimatePasivaEquipada] : [])];
     if (allEquippedPassives.length > 0) {
         allEquippedPassives.forEach((passive: HabilidadAprendida) => {
