@@ -36,7 +36,7 @@ import { BattleRewardsDialog } from './battle-rewards-dialog';
 import { SOULS } from '@/lib/data/test/personajes/souls';
 
 import { attributeIcons } from '@/lib/icons';
-import { CLASS_RELEVANT_STATS, statDescriptions } from '@/lib/data/classes';
+import { CLASS_RELEVANT_STATS, statDescriptions } from '@/lib/data/classes/index.tsx';
 
 
 import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test';
@@ -60,6 +60,31 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 
+const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
+    const dotHocDisplayPowers = (skill: Habilidad) => {
+        return skill.efectosSecundarios?.filter(e => e.tipo === 'DoT' || e.tipo === 'HoT');
+    };
+
+    return (
+         <div className="space-y-3 p-4">
+            <h4 className="font-bold text-lg text-primary">{skill.nombre}</h4>
+            <p className="text-sm text-muted-foreground">{skill.descripcion}</p>
+            <Separator />
+            <div className="text-xs space-y-1">
+                {skill.escalaCon && skill.escalaCon.length > 0 && (
+                    <p><strong>Escala con:</strong> {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}</p>
+                )}
+                 {dotHocDisplayPowers(skill)?.map((efecto, index) => (
+                    <p key={index} className="mt-1">
+                        <strong>Efecto:</strong> {efecto.probabilidad * 100}% de aplicar {' '}
+                        <span className='font-bold text-primary'>{efecto.efectoId}</span> por {efecto.duracion} turnos.
+                    </p>
+                ))}
+                <p><strong>Coste:</strong> {skill.costeMana ? `${skill.costeMana} Maná` : skill.costeEnergia ? `${skill.costeEnergia} Energía` : skill.reutilizacionEnTurnos ? `${skill.reutilizacionEnTurnos} Turnos` : 'N/A'}</p>
+            </div>
+        </div>
+    )
+}
 
 const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
      <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col">
@@ -473,8 +498,15 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                     displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
                                 } else {
                                      const masterIndex = pasiva.nivelMaestria - 1;
-                                     const rawValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
-                                     displayValue = `${typeof rawValue === 'number' && rawValue > 0 ? '+' : ''}${rawValue}`;
+                                     if(skillDef.stats) {
+                                         const statKey = Object.keys(skillDef.stats)[0];
+                                         const progressionArray = skillDef.stats[statKey];
+                                         if(Array.isArray(progressionArray)) {
+                                             const rawValue = progressionArray[Math.min(masterIndex, progressionArray.length - 1)];
+                                             displayValue = `${typeof rawValue === 'number' && rawValue > 0 && !String(rawValue).includes('%') ? '+' : ''}${rawValue}`;
+                                             displayLabel = `Bono ${statKey.charAt(0).toUpperCase() + statKey.slice(1)}`;
+                                         }
+                                     }
                                 }
 
                                 return (
