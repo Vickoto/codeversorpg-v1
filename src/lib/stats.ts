@@ -1,8 +1,7 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v354.2: LA RESTAURACIÓN DE LA LEY. Se ha forjado la lógica para que el motor
- * lea correctamente el `nivelMaestria` de las pasivas y aplique el bono correcto.
- * La verdad del poder vuelve a fluir desde una única fuente.
+ * v355.0: SE PURGA la lógica de bonos de atributos de pasivas para aislar el problema.
+ * El motor ya no intentará leer los bonos de +fuerza, +constitucion, etc. de las pasivas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -54,31 +53,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
 
-    // 2. Construir y Calcular Bonos de Pasivas
-    const allEquippedPassives = [...(p_copy.habilidadesPasivasEquipadas || []), ...(p_copy.ultimatePasivaEquipada ? [p_copy.ultimatePasivaEquipada] : [])];
-    if (allEquippedPassives.length > 0) {
-        allEquippedPassives.forEach((passive: HabilidadAprendida) => {
-            const skillDef = (skillsMap || ALL_SKILLS_MAP)[passive.habilidadId];
-            if (!skillDef || !skillDef.stats) return;
-
-            const masterIndex = Math.max(0, passive.nivelMaestria - 1);
-
-            for (const statKey in skillDef.stats) {
-                const progressionArray = skillDef.stats[statKey as keyof typeof skillDef.stats];
-                if (!Array.isArray(progressionArray)) continue;
-
-                const safeIndex = Math.min(masterIndex, progressionArray.length - 1);
-                const effectValue = progressionArray[safeIndex];
-                
-                const numValue = parseFloat(String(effectValue).replace('%', '')) || 0;
-                
-                const lowerStat = statKey.toLowerCase().replace(/[^a-z0-9%]/gi, '');
-                if (!pasivasBonuses[lowerStat]) pasivasBonuses[lowerStat] = 0;
-                pasivasBonuses[lowerStat] += numValue;
-            }
-        });
-    }
-
+    // 2. Construir y Calcular Bonos de Pasivas (LÓGICA PURGADA)
+    // El motor ya no intenta leer los bonos de atributos planos de las pasivas.
 
     // 3. Calcular Bonos de Nivel
     const level = p_copy.nivel > 1 ? p_copy.nivel - 1 : 0;
@@ -96,7 +72,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         const attrKey = key as keyof Personaje['atributos'];
         const base = p_copy.atributos[attrKey] || 0;
         const equipo = equipoBonuses[attrKey] || 0;
-        const pasivas = pasivasBonuses[attrKey] || 0;
+        const pasivas = pasivasBonuses[attrKey] || 0; // Se mantiene en 0 por ahora
         const bonoNivel = noviceLevelBonuses[attrKey] || 0;
         const total = base + equipo + pasivas + bonoNivel;
         

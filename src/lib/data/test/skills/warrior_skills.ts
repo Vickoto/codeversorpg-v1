@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.8 - El Grimorio Completo).
- * Se añaden los linajes de habilidades pasivas corregidos al grimorio, completando la restauración.
+ * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.9 - Prueba de Furia).
+ * Se integra la nueva pasiva de prueba 'Furia del Guerrero'.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -19,6 +19,7 @@ import { IMPACTO_CONTUNDENTE } from './warrior/passives/stun';
 import { PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX } from './warrior/passives/iron_skin';
 import { VOLUNTAD_COLOSO, VOLUNTAD_COLOSO_PRO, VOLUNTAD_COLOSO_MAX } from './warrior/passives/colossus_will';
 import { VIGOR_INAGOTABLE } from './warrior/passives/tireless_vigor';
+import { FURIA_DEL_GUERRERO } from './warrior/furia_del_guerrero';
 
 
 // --- ULTIMATES (Importadas de sus linajes) ---
@@ -41,6 +42,7 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     PIEL_DE_HIERRO, PIEL_DE_HIERRO_PRO, PIEL_DE_HIERRO_MAX,
     VOLUNTAD_COLOSO, VOLUNTAD_COLOSO_PRO, VOLUNTAD_COLOSO_MAX,
     VIGOR_INAGOTABLE,
+    FURIA_DEL_GUERRERO,
     
     // Ultimates
     SENTENCIA_DEL_ACERO, CARGA_DEL_TIRANO, BALUARTE_ARCANO,
@@ -48,7 +50,7 @@ export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
 
 // El sistema de elecciones ha sido purgado. La adquisición ahora se basa en nivelRequerido.
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
-    1: [CORTE_PODEROSO_BASE],
+    1: [CORTE_PODEROSO_BASE, FURIA_DEL_GUERRERO],
     2: [FURIA_CONTROLADA],
     3: [GOLPE_DE_ESCUDO_BASE],
     4: [IMPACTO_CONTUNDENTE],
