@@ -706,7 +706,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                             </div>
                                         </TabsContent>
                                         <TabsContent value="analysis" className="mt-4">
-                                            <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} />
+                                            <TooltipProvider>
+                                                <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} />
+                                            </TooltipProvider>
                                         </TabsContent>
                                     </Tabs>
                                 </AccordionContent>
@@ -725,7 +727,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Habilidades Pasivas</AccordionTrigger>
                                 <AccordionContent>
                                      <div className="pt-4">
-                                        <PassiveSkillsTestBench personaje={personajeConStats} />
+                                        <TooltipProvider>
+                                            <PassiveSkillsTestBench personaje={personajeConStats} />
+                                        </TooltipProvider>
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
