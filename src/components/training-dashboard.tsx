@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v362.0 - El Sello Sintáctico).
- * Se corrige un error de sintaxis al completar las definiciones de array que
- * estaban abiertas, restaurando la funcionalidad del componente `DerivedStatsViewer`.
+ * @fileOverview El Crisol de Pruebas (v362.2 - El Tintero Universal).
+ * Se envuelve toda la sección de acordeones con un único TooltipProvider
+ * para erradicar de forma definitiva los errores de 'Tooltip' sin contexto.
  */
 'use client';
 
@@ -87,8 +87,7 @@ const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
             </div>
         </div>
     )
-};
-
+}
 
 const DetailProvider = ({ title, content, children }: { title: string, content: React.ReactNode, children: React.ReactNode }) => {
     const isMobile = useIsMobile();
@@ -117,7 +116,6 @@ const DetailProvider = ({ title, content, children }: { title: string, content: 
         </Provider>
     );
 };
-
 
 const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
      <Card className="bg-black/30 backdrop-blur-sm border-white/10 h-full flex flex-col">
@@ -237,194 +235,190 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                 <CardTitle className="flex items-center gap-2"><BarChart3 />Espejo del Alma</CardTitle>
                 <CardDescription>El poder real de tu Maniquí, calculado con equipo y pasivas.</CardDescription>
                 <div className="space-y-3 pt-2">
-                     <TooltipProvider>
-                        <div className="grid gap-2">
-                             <div className="flex items-center gap-2">
+                    <div className="grid gap-2">
+                        <div className="flex items-center gap-2">
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className='text-red-400'><HeartPulse className="size-6"/></div>
+                                </TooltipTrigger>
+                                <TooltipContent><p>HP: {Math.round(hpPercentage)}%</p></TooltipContent>
+                            </Tooltip>
+                            <div className="relative w-full">
+                                <Progress value={hpPercentage} className="h-6 [&>div]:bg-red-600" />
+                                {personaje.statsDerivadas.escudo > 0 && (
+                                    <Progress value={shieldPercentage} className="h-6 absolute inset-0 [&>div]:bg-slate-300 opacity-70" />
+                                )}
+                                <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
+                                    HP: {Math.ceil(personaje.statsDerivadas.hpActual)} / {personaje.statsDerivadas.hpMax}
+                                    {personaje.statsDerivadas.escudo > 0 && ` (+${personaje.statsDerivadas.escudo})`}
+                                </span>
+                            </div>
+                        </div>
+                       
+                        {isMagicClass && (
+                            <div className="flex items-center gap-2">
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <div className='text-red-400'><HeartPulse className="size-6"/></div>
+                                        <div className='text-blue-400'><SparklesIcon className="size-6"/></div>
                                     </TooltipTrigger>
-                                    <TooltipContent><p>HP: {Math.round(hpPercentage)}%</p></TooltipContent>
+                                    <TooltipContent><p>Maná: {Math.round(manaPercentage)}%</p></TooltipContent>
                                 </Tooltip>
                                 <div className="relative w-full">
-                                    <Progress value={hpPercentage} className="h-6 [&>div]:bg-red-600" />
-                                    {personaje.statsDerivadas.escudo > 0 && (
-                                        <Progress value={shieldPercentage} className="h-6 absolute inset-0 [&>div]:bg-slate-300 opacity-70" />
-                                    )}
+                                    <Progress value={manaPercentage} className="h-6 [&>div]:bg-blue-600" />
                                     <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                        HP: {Math.ceil(personaje.statsDerivadas.hpActual)} / {personaje.statsDerivadas.hpMax}
-                                        {personaje.statsDerivadas.escudo > 0 && ` (+${personaje.statsDerivadas.escudo})`}
+                                        {Math.ceil(personaje.statsDerivadas.manaActual)} / {personaje.statsDerivadas.manaMax}
                                     </span>
                                 </div>
                             </div>
-                           
-                            {isMagicClass && (
-                                <div className="flex items-center gap-2">
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <div className='text-blue-400'><SparklesIcon className="size-6"/></div>
-                                        </TooltipTrigger>
-                                        <TooltipContent><p>Maná: {Math.round(manaPercentage)}%</p></TooltipContent>
-                                    </Tooltip>
-                                    <div className="relative w-full">
-                                        <Progress value={manaPercentage} className="h-6 [&>div]:bg-blue-600" />
-                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                            {Math.ceil(personaje.statsDerivadas.manaActual)} / {personaje.statsDerivadas.manaMax}
-                                        </span>
-                                    </div>
-                                </div>
-                            )}
+                        )}
 
-                             {isPhysicalClass && (
-                                <div className="flex items-center gap-2">
-                                     <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <div className='text-yellow-400'><Hammer className="size-6"/></div>
-                                        </TooltipTrigger>
-                                        <TooltipContent><p>Energía: {Math.round(energyPercentage)}%</p></TooltipContent>
-                                    </Tooltip>
-                                    <div className="relative w-full">
-                                        <Progress value={energyPercentage} className="h-6 [&>div]:bg-yellow-500" />
-                                        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                            {Math.ceil(personaje.statsDerivadas.energiaActual)} / {personaje.statsDerivadas.energiaMax}
-                                        </span>
-                                    </div>
+                         {isPhysicalClass && (
+                            <div className="flex items-center gap-2">
+                                 <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <div className='text-yellow-400'><Hammer className="size-6"/></div>
+                                    </TooltipTrigger>
+                                    <TooltipContent><p>Energía: {Math.round(energyPercentage)}%</p></TooltipContent>
+                                </Tooltip>
+                                <div className="relative w-full">
+                                    <Progress value={energyPercentage} className="h-6 [&>div]:bg-yellow-500" />
+                                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
+                                        {Math.ceil(personaje.statsDerivadas.energiaActual)} / {personaje.statsDerivadas.energiaMax}
+                                    </span>
                                 </div>
-                            )}
-                        </div>
-                     </TooltipProvider>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </CardHeader>
             <CardContent className='flex-grow min-h-0'>
                 <ScrollArea className="h-full pr-2">
-                    <TooltipProvider>
-                        <div className="space-y-4">
-                            <div>
-                                <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
-                                {Object.keys(personaje.atributos).map(key => {
-                                    const attrKey = key as keyof Personaje['atributos'];
-                                    const breakdownInfo = breakdown[attrKey];
-                                    if(!breakdownInfo) return null;
-                                    return (
-                                        <div key={attrKey} className="flex justify-between items-center text-sm p-1">
-                                            <span className="font-semibold capitalize flex items-center gap-2">
-                                                {attributeIcons[attrKey]} {key}
+                    <div className="space-y-4">
+                        <div>
+                            <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
+                            {Object.keys(personaje.atributos).map(key => {
+                                const attrKey = key as keyof Personaje['atributos'];
+                                const breakdownInfo = breakdown[attrKey];
+                                if(!breakdownInfo) return null;
+                                return (
+                                    <div key={attrKey} className="flex justify-between items-center text-sm p-1">
+                                        <span className="font-semibold capitalize flex items-center gap-2">
+                                            {attributeIcons[attrKey]} {key}
+                                        </span>
+                                        <DetailProvider 
+                                            title={`Desglose de ${attrKey.charAt(0).toUpperCase() + attrKey.slice(1)}`}
+                                            content={
+                                                <div className="space-y-1 text-sm">
+                                                  <p>Base: {breakdownInfo.base}</p>
+                                                  {personaje.clase === 'Novato' && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel}</span></p>}
+                                                  <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo}</span></p>
+                                                  <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas}</span></p>
+                                                  <Separator className="my-2"/>
+                                                  <p className="font-bold">Total: {breakdownInfo.total}</p>
+                                                </div>
+                                            }
+                                        >
+                                             <span className="font-mono text-right cursor-help">
+                                                <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
                                             </span>
-                                            <DetailProvider 
-                                                title={`Desglose de ${attrKey.charAt(0).toUpperCase() + attrKey.slice(1)}`}
-                                                content={
-                                                    <div className="space-y-1 text-sm">
-                                                      <p>Base: {breakdownInfo.base}</p>
-                                                      {personaje.clase === 'Novato' && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel}</span></p>}
-                                                      <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo}</span></p>
-                                                      <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas}</span></p>
-                                                      <Separator className="my-2"/>
-                                                      <p className="font-bold">Total: {breakdownInfo.total}</p>
-                                                    </div>
-                                                }
-                                            >
-                                                 <span className="font-mono text-right cursor-help">
-                                                    <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
-                                                </span>
-                                            </DetailProvider>
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                            <Accordion type="multiple" defaultValue={[]} className="w-full space-y-2">
-                                <AccordionItem value="combat-stats" className="border-none">
-                                    <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Estadísticas de Combate</AccordionTrigger>
-                                    <AccordionContent className="pt-2">
-                                       <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                            {combatStatsList.map(stat => {
-                                                 const breakdownInfo = breakdown[stat.key as keyof typeof breakdown];
-                                                 if (!breakdownInfo) return null;
-                                                 let displayValue = breakdownInfo.total.toFixed(0);
-                                                 
-                                                 if (stat.label.includes('Ataque')) {
-                                                    const maxKey = stat.key.replace('Min', 'Max') as keyof RecalculatedStats['breakdown'];
-                                                    const maxBreakdown = breakdown[maxKey];
-                                                    displayValue = `${breakdownInfo.total.toFixed(0)} - ${(maxBreakdown?.total || breakdownInfo.total).toFixed(0)}`;
-                                                 } else if (stat.label.includes('%') || stat.label.includes('Prob')) {
-                                                     displayValue += '%';
-                                                 }
-                                                 
-                                                 return (
-                                                    <div key={stat.key} className="flex justify-between items-center text-sm p-1">
-                                                        <span className='font-semibold flex items-center gap-1'>{stat.label}</span>
-                                                        <DetailProvider
-                                                            title={`Desglose de ${stat.label}`}
-                                                            content={
-                                                                <div className="space-y-1 text-sm">
-                                                                  <p>Base: {breakdownInfo.base.toFixed(0)}</p>
-                                                                  <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}</span></p>
-                                                                  <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}</span></p>
-                                                                  {breakdownInfo.bonoNivel > 0 && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel.toFixed(0)}</span></p>}
-                                                                </div>
-                                                            }
-                                                        >
-                                                             <span className="font-mono text-right cursor-help font-bold">
-                                                                {displayValue}
-                                                            </span>
-                                                        </DetailProvider>
-                                                    </div>
-                                                 )
-                                            })}
-                                       </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-
-                                <AccordionItem value="bonuses" className="border-none">
-                                    <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones Pasivas (%)</AccordionTrigger>
-                                    <AccordionContent className="pt-2">
-                                        <div className="space-y-2 bg-black/20 p-2 rounded-md">
-                                            {bonusStatsList.map(stat => (
-                                                <BonusStatItem key={stat.key} statKey={stat.key} label={stat.label} icon={stat.icon} />
-                                            ))}
-                                            {bonusStatsList.every(stat => (breakdown[stat.key as keyof typeof breakdown]?.total || 0) === 0) && (
-                                                <p className="text-sm text-center text-muted-foreground p-4">Ninguna bonificación porcentual activa.</p>
-                                            )}
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                                
-                                <AccordionItem value="effects" className="border-none">
-                                    <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Efectos Relevantes (DoTs/HoTs)</AccordionTrigger>
-                                     <AccordionContent className="pt-2">
-                                        <div className="space-y-3 bg-black/20 p-2 rounded-md">
-                                            <EffectsList title="Daño por Turno (DoTs)" keys={relevantStats.dots} colorClass="text-red-400"/>
-                                            <EffectsList title="Curación por Turno (HoTs)" keys={relevantStats.hots} colorClass="text-green-400"/>
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                                 <AccordionItem value="resistances" className="border-none">
-                                    <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Resistencias</AccordionTrigger>
-                                    <AccordionContent className="pt-2">
-                                         <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                            {relevantStats.resistances.map((key: keyof Personaje['statsDerivadas']) => {
-                                                const value = personaje.statsDerivadas[key] as number || 0;
-                                                if (value === 0) return null;
-                                                const info = statDescriptions[key as string];
-                                                return (
-                                                    <div key={key} className="flex justify-between items-center text-sm p-1">
-                                                        <DetailProvider title={info?.title || key} content={<p>{info?.description || 'Sin descripción.'}</p>}>
-                                                            <span className='font-semibold flex items-center gap-2 cursor-help'>
-                                                                {info?.icon || <Shield/>} {info?.title || key}
-                                                            </span>
-                                                        </DetailProvider>
-                                                        <span className="font-mono font-bold">{value}%</span>
-                                                    </div>
-                                                )
-                                            })}
-                                            {relevantStats.resistances.length === 0 && (
-                                                <p className="text-sm text-center text-muted-foreground p-4">Esta clase no se especializa en resistencias.</p>
-                                            )}
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                            </Accordion>
+                                        </DetailProvider>
+                                    </div>
+                                )
+                            })}
                         </div>
-                    </TooltipProvider>
+                        <Accordion type="multiple" defaultValue={[]} className="w-full space-y-2">
+                            <AccordionItem value="combat-stats" className="border-none">
+                                <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Estadísticas de Combate</AccordionTrigger>
+                                <AccordionContent className="pt-2">
+                                   <div className="space-y-1 bg-black/20 p-2 rounded-md">
+                                        {combatStatsList.map(stat => {
+                                             const breakdownInfo = breakdown[stat.key as keyof typeof breakdown];
+                                             if (!breakdownInfo) return null;
+                                             let displayValue = breakdownInfo.total.toFixed(0);
+                                             
+                                             if (stat.label.includes('Ataque')) {
+                                                const maxKey = stat.key.replace('Min', 'Max') as keyof RecalculatedStats['breakdown'];
+                                                const maxBreakdown = breakdown[maxKey];
+                                                displayValue = `${breakdownInfo.total.toFixed(0)} - ${(maxBreakdown?.total || breakdownInfo.total).toFixed(0)}`;
+                                             } else if (stat.label.includes('%') || stat.label.includes('Prob')) {
+                                                 displayValue += '%';
+                                             }
+                                             
+                                             return (
+                                                <div key={stat.key} className="flex justify-between items-center text-sm p-1">
+                                                    <span className='font-semibold flex items-center gap-1'>{stat.label}</span>
+                                                    <DetailProvider
+                                                        title={`Desglose de ${stat.label}`}
+                                                        content={
+                                                            <div className="space-y-1 text-sm">
+                                                              <p>Base: {breakdownInfo.base.toFixed(0)}</p>
+                                                              <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}</span></p>
+                                                              <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}</span></p>
+                                                              {breakdownInfo.bonoNivel > 0 && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel.toFixed(0)}</span></p>}
+                                                            </div>
+                                                        }
+                                                    >
+                                                         <span className="font-mono text-right cursor-help font-bold">
+                                                            {displayValue}
+                                                        </span>
+                                                    </DetailProvider>
+                                                </div>
+                                             )
+                                        })}
+                                   </div>
+                                </AccordionContent>
+                            </AccordionItem>
+
+                            <AccordionItem value="bonuses" className="border-none">
+                                <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones Pasivas (%)</AccordionTrigger>
+                                <AccordionContent className="pt-2">
+                                    <div className="space-y-2 bg-black/20 p-2 rounded-md">
+                                        {bonusStatsList.map(stat => (
+                                            <BonusStatItem key={stat.key} statKey={stat.key} label={stat.label} icon={stat.icon} />
+                                        ))}
+                                        {bonusStatsList.every(stat => (breakdown[stat.key as keyof typeof breakdown]?.total || 0) === 0) && (
+                                            <p className="text-sm text-center text-muted-foreground p-4">Ninguna bonificación porcentual activa.</p>
+                                        )}
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                            
+                            <AccordionItem value="effects" className="border-none">
+                                <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Efectos Relevantes (DoTs/HoTs)</AccordionTrigger>
+                                 <AccordionContent className="pt-2">
+                                    <div className="space-y-3 bg-black/20 p-2 rounded-md">
+                                        <EffectsList title="Daño por Turno (DoTs)" keys={relevantStats.dots} colorClass="text-red-400"/>
+                                        <EffectsList title="Curación por Turno (HoTs)" keys={relevantStats.hots} colorClass="text-green-400"/>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="resistances" className="border-none">
+                                <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Resistencias</AccordionTrigger>
+                                <AccordionContent className="pt-2">
+                                     <div className="space-y-1 bg-black/20 p-2 rounded-md">
+                                        {relevantStats.resistances.map((key: keyof Personaje['statsDerivadas']) => {
+                                            const value = personaje.statsDerivadas[key] as number || 0;
+                                            if (value === 0) return null;
+                                            const info = statDescriptions[key as string];
+                                            return (
+                                                <div key={key} className="flex justify-between items-center text-sm p-1">
+                                                    <DetailProvider title={info?.title || key} content={<p>{info?.description || 'Sin descripción.'}</p>}>
+                                                        <span className='font-semibold flex items-center gap-2 cursor-help'>
+                                                            {info?.icon || <Shield/>} {info?.title || key}
+                                                        </span>
+                                                    </DetailProvider>
+                                                    <span className="font-mono font-bold">{value}%</span>
+                                                </div>
+                                            )
+                                        })}
+                                        {relevantStats.resistances.length === 0 && (
+                                            <p className="text-sm text-center text-muted-foreground p-4">Esta clase no se especializa en resistencias.</p>
+                                        )}
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                        </Accordion>
+                    </div>
                 </ScrollArea>
             </CardContent>
         </Card>
@@ -523,22 +517,21 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
                                 if (!skillDef) return null;
                                 
-                                let displayValue: string | number = '';
+                                let displayValue: string | number | undefined = '';
                                 let displayLabel = 'Efecto';
 
                                 if (skillDef.id === 'skill-mage-fire-passive-1') {
                                     displayLabel = 'Daño por Quemadura';
                                     displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
-                                } else {
+                                } else if (skillDef.stats){
                                      const masterIndex = pasiva.nivelMaestria - 1;
-                                     if(skillDef.stats) {
-                                         const statKey = Object.keys(skillDef.stats)[0];
-                                         const progressionArray = skillDef.stats[statKey as keyof typeof skillDef.stats];
-                                         if(Array.isArray(progressionArray)) {
-                                             const rawValue = progressionArray[Math.min(masterIndex, progressionArray.length - 1)];
-                                             displayValue = `${typeof rawValue === 'number' && rawValue > 0 && !String(rawValue).includes('%') ? '+' : ''}${rawValue}`;
-                                             displayLabel = `Bono ${statKey.charAt(0).toUpperCase() + statKey.slice(1)}`;
-                                         }
+                                     const statKey = Object.keys(skillDef.stats)[0];
+                                     const progressionArray = skillDef.stats[statKey as keyof typeof skillDef.stats];
+                                     if (Array.isArray(progressionArray)) {
+                                        const rawValue = progressionArray[Math.min(masterIndex, progressionArray.length - 1)];
+                                        displayValue = `${typeof rawValue === 'number' && rawValue > 0 && !String(rawValue).includes('%') ? '+' : ''}${rawValue}`;
+                                        if (String(rawValue).includes('%')) displayValue += '%';
+                                        displayLabel = `Bono ${statKey.charAt(0).toUpperCase() + statKey.slice(1)}`;
                                      }
                                 }
 
@@ -716,131 +709,122 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                              </DropdownMenu>
                         </div>
                         
-                        <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
-                            <AccordionItem value="architect-tools" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-                                        <div className="grid grid-cols-2 gap-2">
-                                            <div className="space-y-2">
-                                                <Label htmlFor="char-level">Nivel Personaje</Label>
-                                                <Input id="char-level" type="number" value={charLevelInput} onChange={(e) => setCharLevelInput(e.target.value)} />
+                        <TooltipProvider>
+                            <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
+                                <AccordionItem value="architect-tools" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
+                                    <AccordionContent>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+                                            <div className="grid grid-cols-2 gap-2">
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="char-level">Nivel Personaje</Label>
+                                                    <Input id="char-level" type="number" value={charLevelInput} onChange={(e) => setCharLevelInput(e.target.value)} />
+                                                </div>
+                                                 <div className="space-y-2">
+                                                    <Label htmlFor="job-level">Nivel Job</Label>
+                                                    <Input id="job-level" type="number" value={jobLevelInput} onChange={(e) => setJobLevelInput(e.target.value)} />
+                                                </div>
                                             </div>
-                                             <div className="space-y-2">
-                                                <Label htmlFor="job-level">Nivel Job</Label>
-                                                <Input id="job-level" type="number" value={jobLevelInput} onChange={(e) => setJobLevelInput(e.target.value)} />
+                                            <div className='flex flex-col gap-2'>
+                                                <Button onClick={handleLevelChange} className="self-end w-full">
+                                                    Aplicar Niveles
+                                                </Button>
+                                                 <Button onClick={handleRefundAllPj} className="self-end w-full" variant="secondary">
+                                                    <RotateCcw className="mr-2" />Reembolsar todos los PJ
+                                                </Button>
                                             </div>
                                         </div>
-                                        <div className='flex flex-col gap-2'>
-                                            <Button onClick={handleLevelChange} className="self-end w-full">
-                                                Aplicar Niveles
-                                            </Button>
-                                             <Button onClick={handleRefundAllPj} className="self-end w-full" variant="secondary">
-                                                <RotateCcw className="mr-2" />Reembolsar todos los PJ
-                                            </Button>
-                                        </div>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                             
-                            <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
-                                <AccordionContent>
-                                    <Tabs defaultValue="control" className="w-full pt-4">
-                                        <TabsList className="grid w-full grid-cols-2">
-                                            <TabsTrigger value="control">Forja de Atributos</TabsTrigger>
-                                            <TabsTrigger value="analysis">Espejo del Alma</TabsTrigger>
-                                        </TabsList>
-                                        <TabsContent value="control" className="mt-4">
-                                            <div className="flex flex-col gap-6">
-                                                <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
-                                                <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
-                                            </div>
-                                        </TabsContent>
-                                        <TabsContent value="analysis" className="mt-4">
-                                            <TooltipProvider>
+                                    </AccordionContent>
+                                </AccordionItem>
+                                 
+                                <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
+                                    <AccordionContent>
+                                        <Tabs defaultValue="control" className="w-full pt-4">
+                                            <TabsList className="grid w-full grid-cols-2">
+                                                <TabsTrigger value="control">Forja de Atributos</TabsTrigger>
+                                                <TabsTrigger value="analysis">Espejo del Alma</TabsTrigger>
+                                            </TabsList>
+                                            <TabsContent value="control" className="mt-4">
+                                                <div className="flex flex-col gap-6">
+                                                    <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                                                    <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
+                                                </div>
+                                            </TabsContent>
+                                            <TabsContent value="analysis" className="mt-4">
                                                 <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} />
-                                            </TooltipProvider>
-                                        </TabsContent>
-                                    </Tabs>
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                            <AccordionItem value="active-skills-test-bench" className="bg-black/20 border-blue-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4">
-                                        <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
+                                            </TabsContent>
+                                        </Tabs>
+                                    </AccordionContent>
+                                </AccordionItem>
+                                
+                                <AccordionItem value="active-skills-test-bench" className="bg-black/20 border-blue-400/50 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
+                                    <AccordionContent>
+                                        <div className="pt-4">
+                                            <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
 
-                             <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Habilidades Pasivas</AccordionTrigger>
-                                <AccordionContent>
-                                     <div className="pt-4">
-                                        <PassiveSkillsTestBench personaje={personajeConStats} />
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
+                                 <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Habilidades Pasivas</AccordionTrigger>
+                                    <AccordionContent>
+                                         <div className="pt-4">
+                                            <PassiveSkillsTestBench personaje={personajeConStats} />
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
 
-                            <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
-                                    <span>Academia de Habilidades (Aprender/Mejorar)</span>
-                                    <Badge variant="default" className="text-base">PJ: {personajeConStats.job.puntosJob}</Badge>
-                                </AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                     <SkillAcademy 
-                                        personaje={personajeConStats}
-                                        onLearnSkill={handleLearnSkill}
-                                        onUpgradeSkill={handleUpgradeSkill}
-                                        onDowngradeSkill={handleDowngradeSkill}
-                                        onForgetSkill={handleForgetSkill}
-                                        onMasteryUpgrade={handleMasteryUpgrade}
-                                        onMasteryDowngrade={handleMasteryDowngrade}
-                                        totalAttributes={totalAttributes}
-                                    />
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                            <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4">
-                                        <SimulationArmory personaje={personajeConStats} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onCheatGiveSet={handleCheatGiveSet} onUnequipAll={handleUnequipAll} onClearInventory={handleClearInventory} />
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                             <AccordionItem value="skill-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">Armería de Ultimates (Equipar)</AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                     <SkillArmory personaje={personajeConStats} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                             <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de Pruebas de Diálogo</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4 flex flex-col items-center gap-4">
-                                        <p className="text-muted-foreground text-center">Un universo paralelo para probar la interfaz de recompensas de forma aislada, sin dependencias del combate.</p>
-                                        <Button onClick={handleTestRewards}>
-                                            <Handshake className="mr-2" />
-                                            Abrir Diálogo de Recompensas de Prueba
-                                        </Button>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-
-                            <AccordionItem value="shop-sanctuary" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-yellow-400">Santuario de la Mercader</AccordionTrigger>
-                                <AccordionContent>
-                                     <div className="pt-4">
-                                        <ShopHub personaje={personajeConStats} handleBuyItem={() => {}} handleSellItem={() => {}} isTestMode={true} />
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                        </Accordion>
+                                <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
+                                        <span>Academia de Habilidades (Aprender/Mejorar)</span>
+                                        <Badge variant="default" className="text-base">PJ: {personajeConStats.job.puntosJob}</Badge>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="pt-4">
+                                         <SkillAcademy 
+                                            personaje={personajeConStats}
+                                            onLearnSkill={handleLearnSkill}
+                                            onUpgradeSkill={handleUpgradeSkill}
+                                            onDowngradeSkill={handleDowngradeSkill}
+                                            onForgetSkill={handleForgetSkill}
+                                            onMasteryUpgrade={handleMasteryUpgrade}
+                                            onMasteryDowngrade={handleMasteryDowngrade}
+                                            totalAttributes={totalAttributes}
+                                        />
+                                    </AccordionContent>
+                                </AccordionItem>
+                                
+                                <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
+                                    <AccordionContent>
+                                        <div className="pt-4">
+                                            <SimulationArmory personaje={personajeConStats} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onCheatGiveSet={handleCheatGiveSet} onUnequipAll={handleUnequipAll} onClearInventory={handleClearInventory} />
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                                
+                                 <AccordionItem value="skill-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold">Armería de Ultimates (Equipar)</AccordionTrigger>
+                                    <AccordionContent className="pt-4">
+                                         <SkillArmory personaje={personajeConStats} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
+                                    </AccordionContent>
+                                </AccordionItem>
+                                
+                                 <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de Pruebas de Diálogo</AccordionTrigger>
+                                    <AccordionContent>
+                                        <div className="pt-4 flex flex-col items-center gap-4">
+                                            <p className="text-muted-foreground text-center">Un universo paralelo para probar la interfaz de recompensas de forma aislada, sin dependencias del combate.</p>
+                                            <Button onClick={handleTestRewards}>
+                                                <Handshake className="mr-2" />
+                                                Abrir Diálogo de Recompensas de Prueba
+                                            </Button>
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            </Accordion>
+                        </TooltipProvider>
                     </div>
                 </div>
 
