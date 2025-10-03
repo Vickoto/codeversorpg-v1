@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v357.0 - La Verdad Restaurada).
- * Se restaura la lógica original del `passiveEffect` en `SkillCardComponent` para que
- * lea correctamente la propiedad `stats` de las habilidades pasivas.
+ * @fileOverview El Crisol de Pruebas (v359.0 - El Espejo Unificado).
+ * Se elimina la definición duplicada de `SkillGlossarySearch` para resolver un conflicto
+ * de nombres, confiando únicamente en la versión importada.
  */
 'use client';
 
@@ -37,14 +37,14 @@ import { BattleRewardsDialog } from './battle-rewards-dialog';
 import { SOULS } from '@/lib/data/test/personajes/souls';
 
 import { attributeIcons } from '@/lib/icons';
-import { CLASS_RELEVANT_STATS } from '@/lib/data/classes';
+import { CLASS_RELEVANT_STATS, statDescriptions } from '@/lib/data/classes';
 
 
 import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test';
 
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
-
+import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
@@ -56,8 +56,9 @@ import { Progress } from './ui/progress';
 import { Badge } from './ui/badge';
 import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from '@/components/ui/dialog';
-import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
+import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 
 
 const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
@@ -80,67 +81,34 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const statDescriptions: Record<string, { title: string, description: string, icon: React.ReactNode }> = {
-    resistenciaVeneno: { title: "Res. Veneno", description: "Reduce la probabilidad y el daño del veneno.", icon: <Leaf/> },
-    resistenciaParalisis: { title: "Res. Parálisis", description: "Reduce la probabilidad de ser aturdido o paralizado.", icon: <Zap/> },
-    resistenciaPetrificacion: { title: "Res. Petrificación", description: "Reduce la probabilidad de ser petrificado.", icon: <Shield/> },
-    resistenciaSangrado: { title: "Res. Sangrado", description: "Reduce el daño por sangrado.", icon: <Droplets/> },
-    resistenciaQuemadura: { title: "Res. Quemadura", description: "Reduce el daño de quemaduras.", icon: <Flame/> },
-    resistenciaSilencio: { title: "Res. Silencio", description: "Reduce la probabilidad de ser silenciado.", icon: <MessageSquare/> },
-    resistenciaCeguera: { title: "Res. Ceguera", description: "Reduce la probabilidad de ser cegado.", icon: <Eye/> },
-    resistenciaConfusion: { title: "Res. Confusión", description: "Reduce la probabilidad de ser confundido.", icon: <HelpCircle/> },
-    resistenciaSueño: { title: "Res. Sueño", description: "Reduce la probabilidad de ser dormido.", icon: <Clock/> },
-    resistenciaMaldicion: { title: "Res. Maldición", description: "Reduce el efecto de las maldiciones.", icon: <Bone/> },
-    resistenciaAturdimiento: { title: "Res. Aturdimiento", description: "Reduce la probabilidad de ser aturdimiento.", icon: <Zap/> },
-
-    dañoQuemaduraPorTurno: { title: "Daño Quemadura", description: "Daño de fuego infligido cada turno.", icon: <Flame className="size-4 text-orange-400" /> },
-    dañoVenenoPorTurno: { title: "Daño Veneno", description: "Daño de Naturaleza infligido por turno.", icon: <TestTube2 className="size-4 text-green-400" /> },
-    dañoSangradoPorTurno: { title: "Daño Sangrado", description: "Daño Físico que ignora parte de la armadura, infligido por turno.", icon: <Droplets className="size-4 text-red-500" /> },
-    dañoCorrupcionArcanaPorTurno: { title: "Corrupción Arcana", description: "Daño arcano que drena recursos.", icon: <ShieldAlert className="size-4 text-purple-400" /> },
-    dañoMaldicionNecroticaPorTurno: { title: "Maldición Necrótica", description: "Daño de Oscuridad que reduce la curación recibida, por turno.", icon: <Bone className="size-4 text-gray-400" /> },
-    dañoCongelacionProfundaPorTurno: { title: "Congelación Profunda", description: "Daño de Hielo que ralentiza.", icon: <Snowflake className="size-4 text-blue-300" /> },
-    dañoElectrocuciónPorTurno: { title: "Electrocución", description: "Daño eléctrico que puede paralizar.", icon: <SparklesIcon className="size-4 text-yellow-300" /> },
-    dañoCuchillaVientoPorTurno: { title: "Cuchilla de Viento", description: "Daño de viento continuo.", icon: <WindIcon className="size-4 text-blue-300" /> },
-    
-    curacionRegeneracionVitalPorTurno: { title: "Regeneración Vital", description: "Curación de vida por turno.", icon: <Heart className="size-4 text-green-500" /> },
-    restauracionManaPorTurno: { title: "Meditación Arcana", description: "Recuperación de maná por turno.", icon: <SparklesIcon className="size-4 text-blue-500" /> },
-    restauracionEnergiaPorTurno: { title: "Recuperación Física", description: "Recuperación de energía por turno.", icon: <Hammer className="size-4 text-yellow-500" /> },
-    escudoDeLuzPorTurno: { title: "Escudo de Luz", description: "Un escudo que absorbe daño y se regenera por turno.", icon: <Shield className="size-4 text-yellow-200" /> },
-};
-
-
 const DetailProvider = ({ title, content, children }: { title: string, content: React.ReactNode, children: React.ReactNode }) => {
     const isMobile = useIsMobile();
-    const [isOpen, setIsOpen] = useState(false);
-
-    if (isMobile) {
-        return (
-            <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                <DialogTrigger asChild>{children}</DialogTrigger>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>{title}</DialogTitle>
-                    </DialogHeader>
-                    {content}
-                </DialogContent>
-            </Dialog>
-        );
-    }
+    const Provider = isMobile ? Dialog : Tooltip;
+    const Trigger = isMobile ? DialogTrigger : TooltipTrigger;
+    const Content = isMobile ? DialogContent : TooltipContent;
 
     return (
-        <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger asChild>{children}</TooltipTrigger>
-                <TooltipContent>
-                    <div className="text-sm space-y-1 p-1">
+        <Provider>
+            <Trigger asChild>{children}</Trigger>
+            <Content>
+                {isMobile ? (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>{title}</DialogTitle>
+                        </DialogHeader>
+                        {content}
+                    </>
+                ) : (
+                    <>
                         <p className="font-bold text-base">{title}</p>
                         {content}
-                    </div>
-                </TooltipContent>
-            </Tooltip>
-        </TooltipProvider>
+                    </>
+                )}
+            </Content>
+        </Provider>
     );
 };
+
 
 const DerivedStatsViewer = ({ personaje, breakdown }: { 
     personaje: Personaje, 
@@ -399,15 +367,166 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
     );
 };
 
-export function TrainingDashboard({ view: initialView = 'builder', activeZone }: { view?: string, activeZone?: any }) {
+const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Personaje, totalAttributes: any }) => {
+    const skillGroups = useMemo(() => {
+        const activeSkills = personaje.habilidadesAprendidas
+            .map(learned => ({ ...ALL_SKILLS_MAP[learned.habilidadId], learnedInfo: learned }))
+            .filter(skill => skill && skill.tipo !== 'Pasiva');
+        
+        return {
+            damage: activeSkills.filter(s => s.tipo?.startsWith('Daño') || s.tipo === 'Ultimate'),
+            buff: activeSkills.filter(s => s.tipo === 'Buff'),
+            debuff: activeSkills.filter(s => s.tipo === 'Debuff'),
+            support: activeSkills.filter(s => s.tipo === 'Curación'),
+        };
+    }, [personaje.habilidadesAprendidas]);
+
+    const renderSkillList = (skills: (Habilidad & { learnedInfo: HabilidadAprendida })[]) => (
+        <ScrollArea className="h-[22rem]">
+            <div className="space-y-3 pr-4">
+                {skills.length > 0 ? skills.map(skill => {
+                    const power = calculateSkillDamage(personaje, skill, skill.learnedInfo, totalAttributes);
+                    const dotPowers = calculateDotHocPower(personaje, skill);
+                    
+                    return (
+                        <div key={skill.id} className="p-3 rounded-md bg-background/30 border border-transparent hover:border-primary/30">
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <p className="font-semibold">{skill.nombre} <span className="text-xs text-muted-foreground">(Nv. {skill.learnedInfo.nivelMaestria})</span></p>
+                                    <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
+                                </div>
+                                <div className='text-right'>
+                                     {skill.costeMana && <p className="text-xs text-blue-400">{skill.costeMana} Maná</p>}
+                                     {skill.costeEnergia && <p className="text-xs text-yellow-400">{skill.costeEnergia} Energía</p>}
+                                     {skill.reutilizacionEnTurnos && <p className="text-xs text-purple-400">{skill.reutilizacionEnTurnos} Turnos</p>}
+                                </div>
+                            </div>
+                            <Separator className="my-2 bg-white/10" />
+                            <div className="flex justify-between items-center text-sm">
+                                <span className='font-semibold'>Poder Actual:</span>
+                                <span className="font-bold text-lg text-glow-primary">{power}</span>
+                            </div>
+                            {dotPowers && dotPowers.map(dot => (
+                                 <div key={dot.id} className="flex justify-between items-center text-xs mt-1">
+                                    <span>{dot.name} ({dot.type}):</span>
+                                    <span className={`font-bold ${dot.type === 'DoT' ? 'text-orange-400' : 'text-green-400'}`}>{dot.power} / turno</span>
+                                </div>
+                            ))}
+                        </div>
+                    );
+                }) : <p className="text-center text-muted-foreground py-8">Ninguna habilidad de este tipo aprendida.</p>}
+            </div>
+        </ScrollArea>
+    );
+
+    return (
+        <Card className='bg-secondary/30 h-full flex flex-col'>
+            <CardHeader>
+                <CardTitle>Arsenal Táctico</CardTitle>
+                <CardDescription>Clasificación de tus habilidades activas aprendidas.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow">
+                 <Tabs defaultValue="damage" className="w-full">
+                    <TabsList className="grid w-full grid-cols-4">
+                        <TabsTrigger value="damage"><Swords /><span className="hidden sm:inline ml-2">Daño</span></TabsTrigger>
+                        <TabsTrigger value="buff"><ShieldAlert /><span className="hidden sm:inline ml-2">Buffs</span></TabsTrigger>
+                        <TabsTrigger value="debuff"><Bone /><span className="hidden sm:inline ml-2">Debuffs</span></TabsTrigger>
+                        <TabsTrigger value="support"><Heart /><span className="hidden sm:inline ml-2">Soporte</span></TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="damage" className="mt-4">{renderSkillList(skillGroups.damage)}</TabsContent>
+                    <TabsContent value="buff" className="mt-4">{renderSkillList(skillGroups.buff)}</TabsContent>
+                    <TabsContent value="debuff" className="mt-4">{renderSkillList(skillGroups.debuff)}</TabsContent>
+                    <TabsContent value="support" className="mt-4">{renderSkillList(skillGroups.support)}</TabsContent>
+                </Tabs>
+            </CardContent>
+        </Card>
+    );
+};
+
+
+const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
+    const isMobile = useIsMobile();
+    
+    const DetailProvider = isMobile ? Dialog : Popover;
+    const DetailTrigger = isMobile ? DialogTrigger : PopoverTrigger;
+    const DetailContent = isMobile ? DialogContent : PopoverContent;
+
+    return (
+        <Card className='bg-secondary/30 h-full flex flex-col'>
+            <CardHeader>
+                <CardTitle>Talentos Pasivos Activos</CardTitle>
+                <CardDescription>Los talentos que moldean tu poder de forma permanente.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow">
+                <ScrollArea className="h-48">
+                    <div className="space-y-2 pr-4">
+                        {personaje.habilidadesPasivasEquipadas.length > 0 ? (
+                            personaje.habilidadesPasivasEquipadas.map(pasiva => {
+                                const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
+                                if (!skillDef) return null;
+                                
+                                const masterIndex = pasiva.nivelMaestria - 1;
+                                let displayValue: string | number = '';
+                                let displayLabel = 'Efecto';
+
+                                if (skillDef.id === 'skill-mage-fire-passive-1') {
+                                    displayLabel = 'Daño por Quemadura';
+                                    displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
+                                } else if (skillDef.stats) {
+                                    const statKey = Object.keys(skillDef.stats)[0];
+                                    if(statKey) {
+                                        const progressionArray = skillDef.stats[statKey as keyof typeof skillDef.stats];
+                                        if (Array.isArray(progressionArray)) {
+                                            const safeIndex = Math.min(masterIndex, progressionArray.length - 1);
+                                            const rawValue = progressionArray[safeIndex];
+                                            displayValue = `${typeof rawValue === 'number' && rawValue > 0 && !String(rawValue).includes('%') ? '+' : ''}${rawValue}${String(rawValue).includes('%') ? '' : ''}`;
+                                            displayLabel = `Bono ${statKey.charAt(0).toUpperCase() + statKey.slice(1)}`;
+                                        }
+                                    }
+                                }
+
+                                return (
+                                    <div key={pasiva.habilidadId} className="flex justify-between items-center p-2 rounded-md bg-background/50">
+                                        <div>
+                                            <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
+                                            <p className="text-sm font-bold text-primary">{displayLabel}: <span className='text-white'>{displayValue}</span></p>
+                                        </div>
+                                        <DetailProvider>
+                                            <DetailTrigger asChild>
+                                                <Button variant="ghost" size="icon"><HelpCircle className="size-4" /></Button>
+                                            </DetailTrigger>
+                                            <DetailContent className={!isMobile ? "w-80" : ""}>
+                                                <SkillDetailsContent skill={skillDef} />
+                                            </DetailContent>
+                                        </DetailProvider>
+                                    </div>
+                                )
+                            })
+                        ) : (
+                            <p className="text-center text-muted-foreground pt-12">No tienes talentos pasivos activos.</p>
+                        )}
+                    </div>
+                </ScrollArea>
+            </CardContent>
+        </Card>
+    );
+};
+
+
+type TrainingDashboardProps = {
+    view?: 'builder' | 'arena';
+    activeZone?: any;
+}
+
+export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
     const [view, setView] = useState(initialView);
     
     const {
         personaje: personajeConStats,
         isLoading,
         breakdown,
+        equipmentBonuses,
         totalAttributes,
-        noviceLevelBonuses,
         charLevelInput,
         setCharLevelInput,
         jobLevelInput,
@@ -461,6 +580,19 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
+    
+    const handleTestRewards = () => {
+        if (!personajeConStats) return;
+
+        handleBattleEnd('win', {
+            xpGained: 120,
+            xpJobGained: 80,
+            codexGained: 250,
+            loot: [NOVICE_DAGGER],
+            masteryXpGains: [{ skillId: 'skill-mage-fire-1', xp: 50 }],
+        });
+    };
+    
 
     if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -468,7 +600,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     
     return (
         <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
-
             <BattleArena 
                 isOpen={isBattleArenaOpen}
                 onOpenChange={setIsBattleArenaOpen}
@@ -575,7 +706,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                             </div>
                                         </TabsContent>
                                         <TabsContent value="analysis" className="mt-4">
-                                            <DerivedStatsViewer personaje={personajeConStats} bonuses={equipmentBonuses} totalAttributes={totalAttributes} onResourceChange={() => {}} />
+                                            <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} />
                                         </TabsContent>
                                     </Tabs>
                                 </AccordionContent>
@@ -634,10 +765,16 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
                             
-                             <AccordionItem value="merchant-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-yellow-400">Santuario de la Mercader</AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                    <ShopHub personaje={personajeConStats} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} isTestMode={true}/>
+                             <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de Pruebas de Diálogo</AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="pt-4 flex flex-col items-center gap-4">
+                                        <p className="text-muted-foreground text-center">Un universo paralelo para probar la interfaz de recompensas de forma aislada, sin dependencias del combate.</p>
+                                        <Button onClick={handleTestRewards}>
+                                            <Handshake className="mr-2" />
+                                            Abrir Diálogo de Saludo
+                                        </Button>
+                                    </div>
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>
