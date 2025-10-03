@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.7 - El Engranaje Restaurado).
- * El linaje de `Furia Controlada` ahora se importa correctamente, completando la reparación.
+ * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.8 - El Grimorio Completo).
+ * Se añaden los linajes de habilidades pasivas corregidos al grimorio, completando la restauración.
  */
 
 import type { Habilidad } from '@/lib/types';
