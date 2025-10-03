@@ -1,7 +1,8 @@
 /**
- * @fileOverview El Crisol de Pruebas (v351.0 - El Espejo Táctil).
- * El `DerivedStatsViewer` ahora usa Dialogs en móvil para mostrar los desgloses
- * de estadísticas, garantizando la accesibilidad total de la información.
+ * @fileOverview El Crisol de Pruebas (v352.0 - El Espejo de la Verdad).
+ * Se purga la lógica de cálculo redundante en `DerivedStatsViewer`. El componente
+ * ahora refleja fielmente el desglose (`breakdown`) del motor `recalculateStats`,
+ * solucionando el bug de las pasivas.
  */
 'use client';
 
@@ -255,7 +256,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                             </div>
                         )}
                     </div>
-                    <Accordion type="multiple" defaultValue={['total-attributes', 'combat-stats', 'bonuses', 'effects', 'resistances']} className="w-full space-y-2">
+                    <Accordion type="multiple" defaultValue={['total-attributes']} className="w-full space-y-2">
                          <AccordionItem value="total-attributes" className="border-none">
                             <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Atributos Totales</AccordionTrigger>
                             <AccordionContent className="pt-2">
@@ -264,7 +265,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                         const attrKey = key as keyof Personaje['atributos'];
                                         const breakdownInfo = breakdown[attrKey];
                                         if(!breakdownInfo) return null;
-                                        const bonoTotal = breakdownInfo.equipo + breakdownInfo.pasivas + breakdownInfo.bonoNivel;
+                                        const bonoTotal = breakdownInfo.equipo + breakdownInfo.pasivas;
                                         return (
                                             <div key={attrKey} className="flex justify-between items-center text-sm p-1">
                                                 <span className="font-semibold capitalize flex items-center gap-2">
@@ -275,16 +276,16 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                     content={
                                                         <div className="space-y-1 text-sm">
                                                           <p>Base: {breakdownInfo.base}</p>
+                                                          {personaje.clase === 'Novato' && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel}</span></p>}
                                                           <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo}</span></p>
                                                           <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas}</span></p>
-                                                          <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel}</span></p>
                                                           <Separator className="my-2"/>
                                                           <p className="font-bold">Total: {breakdownInfo.total}</p>
                                                         </div>
                                                     }
                                                 >
                                                     <span className="font-mono text-right cursor-help">
-                                                        {breakdownInfo.base} 
+                                                        {breakdownInfo.base + breakdownInfo.bonoNivel} 
                                                         {bonoTotal > 0 && <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>}
                                                         {' = '}
                                                         <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
@@ -304,7 +305,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                     {combatStatsList.map(stat => {
                                          const breakdownInfo = breakdown[stat.key as keyof typeof breakdown];
                                          if (!breakdownInfo) return null;
-                                         const bonoTotal = breakdownInfo.equipo + breakdownInfo.pasivas + breakdownInfo.bonoNivel;
+                                         const bonoTotal = breakdownInfo.equipo + breakdownInfo.pasivas;
                                          let displayValue = breakdownInfo.total.toFixed(0);
                                          
                                          if (stat.label.includes('Ataque')) {
@@ -325,13 +326,12 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                           <p>Base: {breakdownInfo.base.toFixed(0)}</p>
                                                           <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}</span></p>
                                                           <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}</span></p>
-                                                          <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel.toFixed(0)}</span></p>
+                                                          {breakdownInfo.bonoNivel > 0 && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel.toFixed(0)}</span></p>}
                                                         </div>
                                                     }
                                                 >
                                                      <span className="font-mono text-right cursor-help">
                                                         {displayValue}
-                                                        {bonoTotal > 0 && <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>}
                                                     </span>
                                                 </DetailProvider>
                                             </div>
