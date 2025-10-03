@@ -1,6 +1,6 @@
 /**
  * @fileoverview Pergamino de Vigor Inagotable.
- * v2.0: Se purga la propiedad 'bono' para unificar la lógica de estadísticas.
+ * v3.0: Restaurado a la Ley del Poder Individual, usando 'stats' para los porcentajes.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -13,8 +13,11 @@ export const VIGOR_INAGOTABLE: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 8,
+    stats: {
+        'aumentoEnergiaPorcentual': [5, 8, 11, 15, 20]
+    },
     maestria: {
-        costeMejora: [2, 3, 3, 4, 4],
-        efectosPorNivel: { valor: ['5%', '8%', '11%', '15%', '20%'] },
+        costeMejora: [2, 3, 3, 4],
+        efectosPorNivel: { },
     },
 };

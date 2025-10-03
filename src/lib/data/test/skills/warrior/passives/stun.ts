@@ -1,6 +1,6 @@
 /**
  * @fileoverview Grimorio de Talentos del Guerrero (Pasivos).
- * v4.0: Se purga la propiedad 'bono' para unificar la lógica de estadísticas.
+ * v4.0: Restaurado a la Ley del Poder Individual, usando 'stats'.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -13,8 +13,11 @@ export const IMPACTO_CONTUNDENTE: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 4,
+    stats: {
+        'probAturdimientoBono': [2, 3, 4, 5, 6, 7, 8, 10, 12, 15]
+    },
     maestria: {
         costeMejora: [1, 2, 2, 3, 3, 4, 4, 5, 5],
-        efectosPorNivel: { valor: [2, 3, 4, 5, 6, 7, 8, 10, 12, 15] },
+        efectosPorNivel: { }, 
     },
 };

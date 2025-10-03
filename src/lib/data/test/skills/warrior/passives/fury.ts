@@ -1,11 +1,10 @@
 /**
  * @fileoverview Grimorio de Talentos del Guerrero (Pasivos).
- * v7.0: Se refunde la habilidad para usar la propiedad 'bono', que el motor sí
- * entiende, en lugar de la propiedad 'stats' que estaba causando la corrupción.
+ * v8.0: Restaurado a la Ley del Poder Individual. La habilidad ahora define
+ * su propio poder a través de la propiedad 'stats'.
  */
 
 import type { Habilidad } from '@/lib/types';
-import { BONO_FUERZA_PASIVA, BONO_FUERZA_PASIVA_PRO, BONO_FUERZA_PASIVA_MAX } from '@/lib/data/skills/shared/passives';
 
 export const FURIA_CONTROLADA: Habilidad = {
     id: 'skill-warrior-passive-fury-1',
@@ -15,14 +14,16 @@ export const FURIA_CONTROLADA: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 2,
-    bono: BONO_FUERZA_PASIVA,
+    stats: {
+        'fuerza': [2, 3, 4, 5, 6, 7, 8, 9, 11, 13]
+    },
     evoluciones: {
         nivelMaestriaRequerido: 10,
         siguienteHabilidadId: 'skill-warrior-passive-fury-2',
     },
     maestria: {
-        costeMejora: [1, 1, 1, 1, 2, 2, 2, 2, 3], // 9 mejoras para llegar a nivel 10
-        efectosPorNivel: { valor: BONO_FUERZA_PASIVA.valorPorNivel },
+        costeMejora: [1, 1, 1, 1, 2, 2, 2, 2, 3],
+        efectosPorNivel: { },
     },
 };
 
@@ -34,7 +35,9 @@ export const FURIA_CONTROLADA_PRO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 12,
-    bono: BONO_FUERZA_PASIVA_PRO,
+    stats: {
+        'fuerza': [15, 17, 20, 23, 26]
+    },
     evolucionDe: 'skill-warrior-passive-fury-1',
     evoluciones: {
         nivelMaestriaRequerido: 5,
@@ -42,7 +45,7 @@ export const FURIA_CONTROLADA_PRO: Habilidad = {
     },
     maestria: {
         costeMejora: [3, 3, 4, 4],
-        efectosPorNivel: { valor: BONO_FUERZA_PASIVA_PRO.valorPorNivel },
+        efectosPorNivel: { },
     },
 };
 
@@ -54,10 +57,12 @@ export const FURIA_CONTROLADA_MAX: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 22,
-    bono: BONO_FUERZA_PASIVA_MAX,
+    stats: {
+        'fuerza': [30, 35, 40, 45, 50]
+    },
     evolucionDe: 'skill-warrior-passive-fury-2',
     maestria: {
         costeMejora: [5, 6, 7, 8],
-        efectosPorNivel: { valor: BONO_FUERZA_PASIVA_MAX.valorPorNivel },
+        efectosPorNivel: { },
     },
 };

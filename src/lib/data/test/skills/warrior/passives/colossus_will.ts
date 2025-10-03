@@ -1,6 +1,6 @@
 /**
  * @fileoverview Grimorio Forjado: Voluntad del Coloso.
- * v8.0: Se purga la propiedad 'bono' para unificar la lógica de estadísticas.
+ * v9.0: Restaurado a la Ley del Poder Individual, usando 'stats' para los porcentajes.
  */
 import type { Habilidad } from '@/lib/types';
 
@@ -12,13 +12,16 @@ export const VOLUNTAD_COLOSO: Habilidad = {
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 9,
+    stats: {
+        'aumentoHpPorcentual': [3, 5, 7, 9, 12, 15, 18, 22, 26, 30]
+    },
     evoluciones: {
         nivelMaestriaRequerido: 10,
         siguienteHabilidadId: 'skill-warrior-colossus-will-pro',
     },
     maestria: {
         costeMejora: [2, 2, 3, 3, 3, 4, 4, 4, 5],
-        efectosPorNivel: { valor: [3, 5, 7, 9, 12, 15, 18, 22, 26, 30] },
+        efectosPorNivel: { },
     },
 };
 
@@ -31,13 +34,16 @@ export const VOLUNTAD_COLOSO_PRO: Habilidad = {
     clase: 'Guerrero', 
     nivelRequerido: 19,
     evolucionDe: 'skill-warrior-colossus-will',
+    stats: {
+        'aumentoHpPorcentual': [35, 40, 45, 50, 55]
+    },
     evoluciones: {
         nivelMaestriaRequerido: 5,
         siguienteHabilidadId: 'skill-warrior-colossus-will-max',
     },
     maestria: {
         costeMejora: [3, 4, 4, 5],
-        efectosPorNivel: { valor: [35, 40, 45, 50, 55] },
+        efectosPorNivel: { },
     }
 };
 export const VOLUNTAD_COLOSO_MAX: Habilidad = { 
@@ -49,8 +55,11 @@ export const VOLUNTAD_COLOSO_MAX: Habilidad = {
     clase: 'Guerrero', 
     nivelRequerido: 29,
     evolucionDe: 'skill-warrior-colossus-will-pro',
+    stats: {
+        'aumentoHpPorcentual': [60, 65, 70, 75, 80]
+    },
     maestria: {
         costeMejora: [5, 6, 7, 8],
-        efectosPorNivel: { valor: [60, 65, 70, 75, 80] },
+        efectosPorNivel: { },
     }
 };

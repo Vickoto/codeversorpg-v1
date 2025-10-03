@@ -1,6 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.6 - El Engranaje Colocado).
- * Se inscribe el linaje completo de Furia Controlada, haciéndolo aprendible.
+ * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v900.7 - El Engranaje Restaurado).
+ * El linaje de `Furia Controlada` ahora se importa correctamente, completando la reparación.
  */
 
 import type { Habilidad } from '@/lib/types';

@@ -1,7 +1,6 @@
 /**
  * @fileoverview Grimorio Forjado: Piel de Hierro.
- * v7.0: Se purga la propiedad 'bono' y se la reemplaza con 'stats'
- * para unificar la lógica de bonificaciones.
+ * v8.0: Restaurado a la Ley del Poder Individual. Usa 'stats' en lugar de 'bono'.
  */
 import type { Habilidad } from '@/lib/types';
 
