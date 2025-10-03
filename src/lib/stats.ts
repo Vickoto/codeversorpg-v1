@@ -1,8 +1,9 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v353.0: EL MOTOR DE LA VERDAD ABSOLUTA (RESTAURADO). La lógica para leer los bonos de las pasivas
- * ha sido completamente refundada para usar la propiedad `stats` y construir el bono dinámicamente
- * basándose en el `nivelMaestria`, unificando el sistema y erradicando el bug de los bonos estáticos.
+ * v354.0: EL MOTOR DE LA VERDAD ABSOLUTA (REFUNDADO). Se reconstruye la lógica de
+ * `recalculateStats` para que lea correctamente la propiedad `stats` cuando es un
+ * array de progresión, usando el `nivelMaestria` para seleccionar el valor correcto.
+ * Se elimina la función `processBonuses` en favor de una lógica más explícita y segura.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -35,15 +36,6 @@ const initializeBreakdown = (): RecalculatedStats['breakdown'] => {
     return breakdown;
 };
 
-// Función de ayuda para procesar bonos de un objeto (equipo o pasiva)
-const processBonuses = (itemStats: Record<string, string | number>, bonusAccumulator: Record<string, number>) => {
-    for (const [stat, value] of Object.entries(itemStats)) {
-        const lowerStat = stat.toLowerCase().replace(/[^a-z0-9%]/gi, '');
-        const numValue = parseFloat(String(value).replace('%', '')) || 0;
-        if (!bonusAccumulator[lowerStat]) bonusAccumulator[lowerStat] = 0;
-        bonusAccumulator[lowerStat] += numValue;
-    }
-};
 
 export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string, Habilidad>): RecalculatedStats => {
     const p_copy = JSON.parse(JSON.stringify(personaje));
@@ -55,37 +47,39 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     const equipment = Object.values(p_copy.equipo).filter(item => item !== null) as EquipmentItem[];
     for (const item of equipment) {
         if (!item || !item.stats) continue;
-        processBonuses(item.stats, equipoBonuses);
+        for (const [stat, value] of Object.entries(item.stats)) {
+            const lowerStat = stat.toLowerCase().replace(/[^a-z0-9%]/gi, '');
+            const numValue = parseFloat(String(value).replace('%', '')) || 0;
+            if (!equipoBonuses[lowerStat]) equipoBonuses[lowerStat] = 0;
+            equipoBonuses[lowerStat] += numValue;
+        }
     }
 
-    // 2. Construir y Calcular Bonos de Pasivas (La Nueva Ley de Maestría Dinámica)
+    // 2. Construir y Calcular Bonos de Pasivas (NUEVA LEY DE MAESTRÍA DINÁMICA)
     const allEquippedPassives = [...(p_copy.habilidadesPasivasEquipadas || []), ...(p_copy.ultimatePasivaEquipada ? [p_copy.ultimatePasivaEquipada] : [])];
     if (allEquippedPassives.length > 0) {
         allEquippedPassives.forEach((passive: HabilidadAprendida) => {
             const skillDef = (skillsMap || ALL_SKILLS_MAP)[passive.habilidadId];
             if (!skillDef || !skillDef.stats) return;
 
-            let masterIndex = passive.nivelMaestria - 1;
-            const dynamicPassiveStats: Record<string, string | number> = {};
+            const masterIndex = Math.max(0, passive.nivelMaestria - 1);
 
             for (const statKey in skillDef.stats) {
-                const progressionArray = skillDef.stats[statKey];
+                const progressionArray = skillDef.stats[statKey as keyof typeof skillDef.stats];
                 if (!Array.isArray(progressionArray)) continue;
 
-                // Ley del Motor Infalible: Si el nivel excede la progresión, usa el último valor.
-                if (masterIndex >= progressionArray.length) {
-                    masterIndex = progressionArray.length - 1;
-                }
-                if (masterIndex < 0) continue;
+                const safeIndex = Math.min(masterIndex, progressionArray.length - 1);
+                const effectValue = progressionArray[safeIndex];
                 
-                const effectValue = progressionArray[masterIndex];
-                dynamicPassiveStats[statKey] = effectValue;
+                const numValue = parseFloat(String(effectValue).replace('%', '')) || 0;
+                
+                const lowerStat = statKey.toLowerCase().replace(/[^a-z0-9%]/gi, '');
+                if (!pasivasBonuses[lowerStat]) pasivasBonuses[lowerStat] = 0;
+                pasivasBonuses[lowerStat] += numValue;
             }
-            
-            // Procesar el bono de la pasiva como si fuera una pieza de equipo
-            processBonuses(dynamicPassiveStats, pasivasBonuses);
         });
     }
+
 
     // 3. Calcular Bonos de Nivel
     const level = p_copy.nivel > 1 ? p_copy.nivel - 1 : 0;
