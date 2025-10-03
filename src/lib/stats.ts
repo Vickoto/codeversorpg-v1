@@ -1,8 +1,9 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v327.0: Se corrige el motor de estadísticas para que los bonos de atributos planos
- * de las pasivas (ej. +7 Fuerza) se añadan correctamente al desglose, siguiendo
- * la "Ley del Poder Acumulado" de la Bitácora.
+ * v328.0: ¡LA PURGA FINAL! Se corrige el motor de estadísticas para que lea
+ * el valor de los bonos pasivos desde la fuente de verdad correcta (`bono.valorPorNivel`)
+ * y se universaliza para que aplique bonos a CUALQUIER estadística, sea primaria o derivada.
+ * Con esto, se cumple la "Ley del Poder Acumulado" en su totalidad.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -54,7 +55,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         }
     }
 
-    // 2. Calcular Bonos de Pasivas (Ley del Poder Acumulado)
+    // 2. Calcular Bonos de Pasivas (Ley del Poder Acumulado - Versión Universal)
     const allEquippedPassives = [...(p_copy.habilidadesPasivasEquipadas || []), ...(p_copy.ultimatePasivaEquipada ? [p_copy.ultimatePasivaEquipada] : [])];
     if (allEquippedPassives.length > 0) {
         allEquippedPassives.forEach((passive: HabilidadAprendida) => {
@@ -62,10 +63,13 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             if (!skillDef || !skillDef.bono || !skillDef.bono.valorPorNivel) return;
             
             const masterIndex = passive.nivelMaestria - 1;
-            const effectValue = skillDef.bono.valorPorNivel[masterIndex];
+            if (masterIndex < 0 || masterIndex >= skillDef.bono.valorPorNivel.length) return;
+
+            const effectValue = skillDef.bono.valorPorNivel[masterIndex]; // LA ÚNICA FUENTE DE VERDAD
             const bonoTipo = skillDef.bono.tipo;
             
             const numValue = parseFloat(String(effectValue).replace('%','')) || 0;
+
             if (!pasivasBonuses[bonoTipo]) pasivasBonuses[bonoTipo] = 0;
             pasivasBonuses[bonoTipo] += numValue;
         });
