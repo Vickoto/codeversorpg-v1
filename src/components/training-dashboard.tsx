@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v354.0 - El Espejo de la Verdad Absoluta).
- * Se reconstruye `DerivedStatsViewer` para leer y mostrar correctamente el `breakdown`
- * completo de estadísticas, solucionando la "Paradoja de la Suma Invisible".
+ * @fileOverview El Crisol de Pruebas (v355.0 - La Sinergia Manifiesta).
+ * Se re-forja el `SkillCardComponent` para que pueda leer y mostrar el poder
+ * de las habilidades pasivas que usan la nueva propiedad `bono`.
  */
 'use client';
 
