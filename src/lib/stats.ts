@@ -1,9 +1,8 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v330.0: EL MOTOR DE LA VERDAD ABSOLUTA. La lógica para leer los bonos de las pasivas
- * ha sido completamente refundada. Ahora, el motor construye dinámicamente un objeto `stats`
- * para cada pasiva, basado en su nivel de maestría, tratándola exactamente como una
- * pieza de equipo. Esto unifica el sistema y erradica el bug de los bonos estáticos.
+ * v353.0: EL MOTOR DE LA VERDAD ABSOLUTA (RESTAURADO). La lógica para leer los bonos de las pasivas
+ * ha sido completamente refundada para usar la propiedad `stats` y construir el bono dinámicamente
+ * basándose en el `nivelMaestria`, unificando el sistema y erradicando el bug de los bonos estáticos.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -37,7 +36,7 @@ const initializeBreakdown = (): RecalculatedStats['breakdown'] => {
 };
 
 // Función de ayuda para procesar bonos de un objeto (equipo o pasiva)
-const processBonuses = (itemStats: Record<string, string>, bonusAccumulator: Record<string, number>) => {
+const processBonuses = (itemStats: Record<string, string | number>, bonusAccumulator: Record<string, number>) => {
     for (const [stat, value] of Object.entries(itemStats)) {
         const lowerStat = stat.toLowerCase().replace(/[^a-z0-9%]/gi, '');
         const numValue = parseFloat(String(value).replace('%', '')) || 0;
@@ -59,7 +58,7 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         processBonuses(item.stats, equipoBonuses);
     }
 
-    // 2. Construir y Calcular Bonos de Pasivas (La Nueva Ley)
+    // 2. Construir y Calcular Bonos de Pasivas (La Nueva Ley de Maestría Dinámica)
     const allEquippedPassives = [...(p_copy.habilidadesPasivasEquipadas || []), ...(p_copy.ultimatePasivaEquipada ? [p_copy.ultimatePasivaEquipada] : [])];
     if (allEquippedPassives.length > 0) {
         allEquippedPassives.forEach((passive: HabilidadAprendida) => {
@@ -67,20 +66,21 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
             if (!skillDef || !skillDef.stats) return;
 
             let masterIndex = passive.nivelMaestria - 1;
-            const progressionArray = Object.values(skillDef.stats)[0]; // Asume un solo bono por pasiva por ahora
-            const statKey = Object.keys(skillDef.stats)[0];
+            const dynamicPassiveStats: Record<string, string | number> = {};
 
-            if (!Array.isArray(progressionArray)) return;
+            for (const statKey in skillDef.stats) {
+                const progressionArray = skillDef.stats[statKey];
+                if (!Array.isArray(progressionArray)) continue;
 
-            if (masterIndex >= progressionArray.length) {
-                masterIndex = progressionArray.length - 1;
+                // Ley del Motor Infalible: Si el nivel excede la progresión, usa el último valor.
+                if (masterIndex >= progressionArray.length) {
+                    masterIndex = progressionArray.length - 1;
+                }
+                if (masterIndex < 0) continue;
+                
+                const effectValue = progressionArray[masterIndex];
+                dynamicPassiveStats[statKey] = effectValue;
             }
-            if (masterIndex < 0) return;
-            
-            const effectValue = progressionArray[masterIndex];
-            
-            // Construir un objeto `stats` dinámico para la pasiva
-            const dynamicPassiveStats = { [statKey]: String(effectValue) };
             
             // Procesar el bono de la pasiva como si fuera una pieza de equipo
             processBonuses(dynamicPassiveStats, pasivasBonuses);
@@ -131,21 +131,21 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     breakdown.hpMax.base = 80 + totalAttributes.vitalidad * 10;
     breakdown.hpMax.bonoNivel = levelBonusHp;
     breakdown.hpMax.equipo = equipoBonuses['hpmax'] || 0;
-    breakdown.hpMax.pasivas = pasivasBonuses['hpMax'] || 0;
-    const bonoHpPct = (pasivasBonuses['aumentoHpPorcentual'] || 0) / 100;
+    breakdown.hpMax.pasivas = pasivasBonuses['hpmax'] || 0;
+    const bonoHpPct = (pasivasBonuses['aumentohpporcentual'] || 0) / 100;
     stats.hpMax = breakdown.hpMax.total = Math.floor((breakdown.hpMax.base + breakdown.hpMax.bonoNivel + breakdown.hpMax.equipo + breakdown.hpMax.pasivas) * (1 + bonoHpPct));
     stats.hpActual = Math.min(p_copy.statsDerivadas.hpActual, stats.hpMax);
 
     // --- Regeneración de Recursos (LÓGICA EXPLÍCITA) ---
     stats.restauracionManaPorTurno = 0;
     stats.restauracionEnergiaPorTurno = 0;
-    stats.curacionRegeneracionVitalPorTurno = pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0; 
+    stats.curacionRegeneracionVitalPorTurno = pasivasBonuses['curacionregeneracionvitalporturno'] || 0; 
 
     if (magicClasses.includes(p_copy.clase)) {
         breakdown.manaMax.base = 40 + totalAttributes.inteligencia * 5;
         breakdown.manaMax.bonoNivel = level * 5;
         stats.manaMax = breakdown.manaMax.total = breakdown.manaMax.base + breakdown.manaMax.bonoNivel;
-        stats.restauracionManaPorTurno = Math.ceil(stats.manaMax * 0.015) + (pasivasBonuses['restauracionManaPorTurno'] || 0);
+        stats.restauracionManaPorTurno = Math.ceil(stats.manaMax * 0.015) + (pasivasBonuses['restauracionmanaporturno'] || 0);
     } else {
         stats.manaMax = 0;
     }
@@ -154,17 +154,17 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
         breakdown.energiaMax.base = 90 + totalAttributes.constitucion * 10;
         breakdown.energiaMax.bonoNivel = level * 7;
         stats.energiaMax = breakdown.energiaMax.total = breakdown.energiaMax.base + breakdown.energiaMax.bonoNivel;
-        stats.restauracionEnergiaPorTurno = Math.ceil(stats.energiaMax * 0.02) + (pasivasBonuses['restauracionEnergiaPorTurno'] || 0);
+        stats.restauracionEnergiaPorTurno = Math.ceil(stats.energiaMax * 0.02) + (pasivasBonuses['restauracionenergiaporturno'] || 0);
     } else {
         stats.energiaMax = 0;
     }
     
     if (p_copy.clase === 'Guerrero') {
-        stats.restauracionEnergiaPorTurno = (pasivasBonuses['restauracionEnergiaPorTurno'] || 0);
+        stats.restauracionEnergiaPorTurno = (pasivasBonuses['restauracionenergiaporturno'] || 0);
     }
 
     if (p_copy.clase === 'Novato') {
-      stats.curacionRegeneracionVitalPorTurno = Math.ceil(stats.hpMax * 0.01) + (pasivasBonuses['curacionRegeneracionVitalPorTurno'] || 0);
+      stats.curacionRegeneracionVitalPorTurno = Math.ceil(stats.hpMax * 0.01) + (pasivasBonuses['curacionregeneracionvitalporturno'] || 0);
     }
     
     breakdown.escudo.base = 0;
@@ -189,28 +189,28 @@ export const recalculateStats = (personaje: Personaje, skillsMap?: Record<string
     else if (physicalClasses.includes(p_copy.clase)) { baseDefFisica = Math.floor(totalAttributes.constitucion * 0.5); baseDefMagica = level; }
     else { baseDefFisica = Math.floor(totalAttributes.constitucion * 0.4); baseDefMagica = Math.floor(totalAttributes.inteligencia * 0.4); }
 
-    const bonoDefFisicaPct = (pasivasBonuses['aumentoDefensaFisicaPorcentual'] || 0) / 100;
+    const bonoDefFisicaPct = (pasivasBonuses['aumentodefensafisicaporcentual'] || 0) / 100;
     const totalPlanoDefFisica = calculateStatBreakdown('defensaFisica', baseDefFisica, [], ['defensa', 'defensafisica']);
     stats.defensaFisica = breakdown.defensaFisica.total = Math.floor(totalPlanoDefFisica * (1 + bonoDefFisicaPct));
 
-    const bonoDefMagicaPct = (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0) / 100;
+    const bonoDefMagicaPct = (pasivasBonuses['aumentodefensamagicaporcentual'] || 0) / 100;
     const totalPlanoDefMagica = calculateStatBreakdown('defensaMagica', baseDefMagica, [], ['defensamagica']);
     stats.defensaMagica = breakdown.defensaMagica.total = Math.floor(totalPlanoDefMagica * (1 + bonoDefMagicaPct));
     
     // --- Bonos Porcentuales (se asignan directamente) ---
-    stats.bonoDañoFisicoPorcentual = (pasivasBonuses['bonoDañoFisicoPorcentual'] || 0);
-    stats.bonoDañoMagicoPorcentual = (pasivasBonuses['bonoDañoMagicoPorcentual'] || 0);
-    stats.bonoCuracionPorcentual = (pasivasBonuses['bonoCuracionPorcentual'] || 0);
-    stats.probAturdimientoBono = (pasivasBonuses['probAturdimientoBono'] || 0);
-    stats.aumentoHpPorcentual = (pasivasBonuses['aumentoHpPorcentual'] || 0);
-    stats.aumentoEnergiaPorcentual = (pasivasBonuses['aumentoEnergiaPorcentual'] || 0);
-    stats.aumentoManaPorcentual = (pasivasBonuses['aumentoManaPorcentual'] || 0);
-    stats.aumentoDefensaFisicaPorcentual = (pasivasBonuses['aumentoDefensaFisicaPorcentual'] || 0);
-    stats.aumentoDefensaMagicaPorcentual = (pasivasBonuses['aumentoDefensaMagicaPorcentual'] || 0);
+    stats.bonoDañoFisicoPorcentual = (pasivasBonuses['bonodañofisicoporcentual'] || 0);
+    stats.bonoDañoMagicoPorcentual = (pasivasBonuses['bonodañomagicoporcentual'] || 0);
+    stats.bonoCuracionPorcentual = (pasivasBonuses['bonocuracionporcentual'] || 0);
+    stats.probAturdimientoBono = (pasivasBonuses['probaturdimientobono'] || 0);
+    stats.aumentoHpPorcentual = (pasivasBonuses['aumentohpporcentual'] || 0);
+    stats.aumentoEnergiaPorcentual = (pasivasBonuses['aumentoenergiaporcentual'] || 0);
+    stats.aumentoManaPorcentual = (pasivasBonuses['aumentomanaporcentual'] || 0);
+    stats.aumentoDefensaFisicaPorcentual = (pasivasBonuses['aumentodefensafisicaporcentual'] || 0);
+    stats.aumentoDefensaMagicaPorcentual = (pasivasBonuses['aumentodefensamagicaporcentual'] || 0);
 
 
     // --- DoTs ---
-    stats.dañoQuemaduraPorTurno = (pasivasBonuses['dañoQuemaduraPorTurno'] || 0) + Math.floor(totalAttributes.inteligencia * 0.1);
+    stats.dañoQuemaduraPorTurno = (pasivasBonuses['dañoquemaduraporturno'] || 0) + Math.floor(totalAttributes.inteligencia * 0.1);
     
     return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses };
 };
