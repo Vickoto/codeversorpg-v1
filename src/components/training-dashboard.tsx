@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v350.0 - El Santuario Restaurado).
- * Se restaura el Santuario de Atributos dentro de un nuevo acordeón,
- * devolviendo la funcionalidad para asignar puntos que fue eliminada por error.
+ * @fileOverview El Crisol de Pruebas (v351.0 - El Espejo Táctil).
+ * El `DerivedStatsViewer` ahora usa Dialogs en móvil para mostrar los desgloses
+ * de estadísticas, garantizando la accesibilidad total de la información.
  */
 'use client';
 
@@ -109,6 +109,39 @@ const statDescriptions: Record<string, { title: string, description: string, ico
 };
 
 
+const DetailProvider = ({ title, content, children }: { title: string, content: React.ReactNode, children: React.ReactNode }) => {
+    const isMobile = useIsMobile();
+    const [isOpen, setIsOpen] = useState(false);
+
+    if (isMobile) {
+        return (
+            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                <DialogTrigger asChild>{children}</DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>{title}</DialogTitle>
+                    </DialogHeader>
+                    {content}
+                </DialogContent>
+            </Dialog>
+        );
+    }
+
+    return (
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>{children}</TooltipTrigger>
+                <TooltipContent>
+                    <div className="text-sm space-y-1 p-1">
+                        <p className="font-bold text-base">{title}</p>
+                        {content}
+                    </div>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+    );
+};
+
 const DerivedStatsViewer = ({ personaje, breakdown }: { 
     personaje: Personaje, 
     breakdown: RecalculatedStats['breakdown'], 
@@ -145,13 +178,8 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         { key: 'bonoDañoMagicoPorcentual', label: 'Bono Daño Mágico', icon: <SparklesIcon /> },
         { key: 'bonoCuracionPorcentual', label: 'Bono Curación', icon: <Heart /> },
         { key: 'bonoEscudoPorcentual', label: 'Bono Escudo', icon: <ShieldIcon /> },
-        { key: 'reduccionCostoManaPorcentual', label: 'Reducción Coste Maná', icon: <MinusCircle /> },
-        { key: 'reduccionCostoEnergiaPorcentual', label: 'Reducción Coste Energía', icon: <MinusCircle /> },
-        { key: 'aumentoHpPorcentual', label: 'Aumento HP', icon: <PlusCircle /> },
-        { key: 'aumentoManaPorcentual', label: 'Aumento Maná', icon: <PlusCircle /> },
-        { key: 'aumentoEnergiaPorcentual', label: 'Aumento Energía', icon: <PlusCircle /> },
-        { key: 'aumentoDefensaFisicaPorcentual', label: 'Aumento Defensa Física', icon: <PlusCircle /> },
-        { key: 'aumentoDefensaMagicaPorcentual', label: 'Aumento Defensa Mágica', icon: <PlusCircle /> },
+        { key: 'aumentoDefensaFisicaPorcentual', label: 'Aumento Defensa Física', icon: <ShieldIcon /> },
+        { key: 'aumentoDefensaMagicaPorcentual', label: 'Aumento Defensa Mágica', icon: <ShieldIcon /> },
         { key: 'probAturdimientoBono', label: 'Prob. Aturdimiento', icon: <StunIcon /> },
     ];
     
@@ -179,15 +207,12 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                     const info = statDescriptions[key];
                     return (
                         <div key={key} className="flex justify-between items-center text-sm p-1">
-                             <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span className='font-semibold flex items-center gap-2 cursor-help'>
-                                        {info?.icon || <Star className="size-3"/>}
-                                        {info?.title || key}
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent><p>{info?.description || 'Sin descripción.'}</p></TooltipContent>
-                             </Tooltip>
+                             <DetailProvider title={info?.title || key} content={<p>{info?.description || 'Sin descripción.'}</p>}>
+                                <span className='font-semibold flex items-center gap-2 cursor-help'>
+                                    {info?.icon || <Star className="size-3"/>}
+                                    {info?.title || key}
+                                </span>
+                             </DetailProvider>
                             <span className={`font-mono font-bold ${colorClass}`}>
                                 {key.includes('Curacion') || key.includes('Restauracion') || key.startsWith('bono') ? '+' : ''}
                                 {value.toFixed(0)} / turno
@@ -201,7 +226,6 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
 
     return (
         <ScrollArea className="h-auto pr-2">
-            <TooltipProvider>
                 <div className="space-y-4">
                      <div className="space-y-2">
                          <div className="relative w-full">
@@ -246,22 +270,26 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                 <span className="font-semibold capitalize flex items-center gap-2">
                                                     {attributeIcons[attrKey]} {attrKey}
                                                 </span>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <span className="font-mono text-right cursor-help">
-                                                            {breakdownInfo.base} 
-                                                            <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span> 
-                                                            {' = '}
-                                                            <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
-                                                        </span>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent>
-                                                        <p>Base: {breakdownInfo.base}</p>
-                                                        <p>Equipo: {breakdownInfo.equipo}</p>
-                                                        <p>Pasivas: {breakdownInfo.pasivas}</p>
-                                                        <p>Nivel: {breakdownInfo.bonoNivel}</p>
-                                                    </TooltipContent>
-                                                </Tooltip>
+                                                <DetailProvider 
+                                                    title={`Desglose de ${attrKey.charAt(0).toUpperCase() + attrKey.slice(1)}`}
+                                                    content={
+                                                        <div className="space-y-1 text-sm">
+                                                          <p>Base: {breakdownInfo.base}</p>
+                                                          <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo}</span></p>
+                                                          <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas}</span></p>
+                                                          <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel}</span></p>
+                                                          <Separator className="my-2"/>
+                                                          <p className="font-bold">Total: {breakdownInfo.total}</p>
+                                                        </div>
+                                                    }
+                                                >
+                                                    <span className="font-mono text-right cursor-help">
+                                                        {breakdownInfo.base} 
+                                                        {bonoTotal > 0 && <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>}
+                                                        {' = '}
+                                                        <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
+                                                    </span>
+                                                </DetailProvider>
                                             </div>
                                         )
                                     })}
@@ -290,20 +318,22 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                          return (
                                             <div key={stat.key} className="flex justify-between items-center text-sm p-1">
                                                 <span className='font-semibold flex items-center gap-1'>{stat.label}</span>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                         <span className="font-mono text-right cursor-help">
-                                                            {displayValue}
-                                                            <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>
-                                                        </span>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent>
-                                                        <p>Base: {breakdownInfo.base.toFixed(0)}</p>
-                                                        <p>Equipo: {breakdownInfo.equipo.toFixed(0)}</p>
-                                                        <p>Pasivas: {breakdownInfo.pasivas.toFixed(0)}</p>
-                                                        <p>Nivel: {breakdownInfo.bonoNivel.toFixed(0)}</p>
-                                                    </TooltipContent>
-                                                </Tooltip>
+                                                <DetailProvider
+                                                    title={`Desglose de ${stat.label}`}
+                                                    content={
+                                                        <div className="space-y-1 text-sm">
+                                                          <p>Base: {breakdownInfo.base.toFixed(0)}</p>
+                                                          <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}</span></p>
+                                                          <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}</span></p>
+                                                          <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel.toFixed(0)}</span></p>
+                                                        </div>
+                                                    }
+                                                >
+                                                     <span className="font-mono text-right cursor-help">
+                                                        {displayValue}
+                                                        {bonoTotal > 0 && <span className="text-green-400"> (+{bonoTotal.toFixed(0)})</span>}
+                                                    </span>
+                                                </DetailProvider>
                                             </div>
                                          )
                                     })}
@@ -344,14 +374,11 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                         const info = statDescriptions[key as string];
                                         return (
                                             <div key={key} className="flex justify-between items-center text-sm p-1">
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <span className='font-semibold flex items-center gap-2 cursor-help'>
-                                                            {info?.icon || <Shield/>} {info?.title || key}
-                                                        </span>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent><p>{info?.description || 'Sin descripción.'}</p></TooltipContent>
-                                                </Tooltip>
+                                                <DetailProvider title={info?.title || key} content={<p>{info?.description || 'Sin descripción.'}</p>}>
+                                                    <span className='font-semibold flex items-center gap-2 cursor-help'>
+                                                        {info?.icon || <Shield/>} {info?.title || key}
+                                                    </span>
+                                                </DetailProvider>
                                                 <span className="font-mono font-bold">{value}%</span>
                                             </div>
                                         )
@@ -364,7 +391,6 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                         </AccordionItem>
                     </Accordion>
                 </div>
-            </TooltipProvider>
         </ScrollArea>
     );
 };
@@ -541,8 +567,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
-
-                            <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
+                             <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold hover:no-underline">
                                     <div className="flex items-center gap-4">
                                         <Award /> Santuario de Atributos
