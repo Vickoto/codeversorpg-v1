@@ -57,33 +57,30 @@ const SkillCardComponent = ({
     }, [personaje, skill, learned, totalAttributes]);
     
     const passiveEffect = useMemo(() => {
-        if (skill.tipo !== 'Pasiva' || !skill.bono) return null;
+        if (skill.tipo !== 'Pasiva' || !skill.stats) return null;
         
         if (skill.id === 'skill-mage-fire-passive-1') {
-            return {
+             return {
                 label: 'Daño por Quemadura',
                 value: personaje.statsDerivadas.dañoQuemaduraPorTurno
             };
         }
 
         const masterIndex = (learned?.nivelMaestria || 1) - 1;
-        const effectValue = skill.bono.valorPorNivel[masterIndex];
+        
+        const statKey = Object.keys(skill.stats)[0];
+        if (!statKey) return null;
+        
+        const progressionArray = skill.stats[statKey];
+        if (!Array.isArray(progressionArray)) return null;
+
+        const effectValue = progressionArray[masterIndex];
 
         if (effectValue === undefined) return null;
         
-        let label = "Efecto";
-        const bonoTipo = skill.bono.tipo;
-
-        if (bonoTipo.toLowerCase().includes('porcentual') || bonoTipo.toLowerCase().includes('prob')) {
-            label = bonoTipo.replace(/([A-Z])/g, ' $1').replace('Bono', 'Bono ').replace('Porcentual','').replace('Prob','Prob.').trim();
-            label = label.charAt(0).toUpperCase() + label.slice(1);
-        } else if (bonoTipo in attributeIcons) {
-            label = `Bono ${bonoTipo.charAt(0).toUpperCase() + bonoTipo.slice(1)}`;
-        }
-
-        const isPercentage = typeof effectValue === 'string' && effectValue.includes('%');
-        let displayValue = `${typeof effectValue === 'number' && effectValue > 0 ? '+' : ''}${effectValue}${isPercentage ? '' : (bonoTipo.includes('Porcentual') || bonoTipo.includes('prob')) ? '%' : ''}`;
-
+        let label = `Bono ${statKey.charAt(0).toUpperCase() + statKey.slice(1)}`;
+        let displayValue = `${typeof effectValue === 'number' && effectValue > 0 ? '+' : ''}${effectValue}`;
+        
         return { label, value: displayValue };
     }, [skill, learned, personaje.statsDerivadas]);
     
