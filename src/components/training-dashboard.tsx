@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v356.0 - La Verdad Manifiesta).
- * El SkillCardComponent ha sido reparado para mostrar el poder de los bonos
- * de las habilidades pasivas, leyendo la propiedad `bono` y su `valorPorNivel`.
+ * @fileOverview El Crisol de Pruebas (v357.0 - La Verdad Restaurada).
+ * Se restaura la lógica original del `passiveEffect` en `SkillCardComponent` para que
+ * lea correctamente la propiedad `stats` de las habilidades pasivas.
  */
 'use client';
 
@@ -93,19 +93,19 @@ const statDescriptions: Record<string, { title: string, description: string, ico
     resistenciaMaldicion: { title: "Res. Maldición", description: "Reduce el efecto de las maldiciones.", icon: <Bone/> },
     resistenciaAturdimiento: { title: "Res. Aturdimiento", description: "Reduce la probabilidad de ser aturdimiento.", icon: <Zap/> },
 
-    dañoQuemaduraPorTurno: { title: "Daño Quemadura", description: "Daño de fuego infligido cada turno.", icon: <Flame/> },
-    dañoVenenoPorTurno: { title: "Daño Veneno", description: "Daño de veneno infligido cada turno.", icon: <Leaf/> },
-    dañoSangradoPorTurno: { title: "Daño Sangrado", description: "Daño físico infligido cada turno.", icon: <Droplets/> },
-    dañoCorrupcionArcanaPorTurno: { title: "Corrupción Arcana", description: "Daño arcano que drena recursos.", icon: <ShieldAlert/> },
-    dañoMaldicionNecroticaPorTurno: { title: "Maldición Necrótica", description: "Daño de sombra que reduce la curación.", icon: <Bone/> },
-    dañoCongelacionProfundaPorTurno: { title: "Congelación Profunda", description: "Daño de hielo que ralentiza.", icon: <Snowflake/> },
-    dañoElectrocuciónPorTurno: { title: "Electrocución", description: "Daño eléctrico que puede paralizar.", icon: <SparklesIcon/> },
-    dañoCuchillaVientoPorTurno: { title: "Cuchilla de Viento", description: "Daño de viento continuo.", icon: <WindIcon/> },
+    dañoQuemaduraPorTurno: { title: "Daño Quemadura", description: "Daño de fuego infligido cada turno.", icon: <Flame className="size-4 text-orange-400" /> },
+    dañoVenenoPorTurno: { title: "Daño Veneno", description: "Daño de Naturaleza infligido por turno.", icon: <TestTube2 className="size-4 text-green-400" /> },
+    dañoSangradoPorTurno: { title: "Daño Sangrado", description: "Daño Físico que ignora parte de la armadura, infligido por turno.", icon: <Droplets className="size-4 text-red-500" /> },
+    dañoCorrupcionArcanaPorTurno: { title: "Corrupción Arcana", description: "Daño arcano que drena recursos.", icon: <ShieldAlert className="size-4 text-purple-400" /> },
+    dañoMaldicionNecroticaPorTurno: { title: "Maldición Necrótica", description: "Daño de Oscuridad que reduce la curación recibida, por turno.", icon: <Bone className="size-4 text-gray-400" /> },
+    dañoCongelacionProfundaPorTurno: { title: "Congelación Profunda", description: "Daño de Hielo que ralentiza.", icon: <Snowflake className="size-4 text-blue-300" /> },
+    dañoElectrocuciónPorTurno: { title: "Electrocución", description: "Daño eléctrico que puede paralizar.", icon: <SparklesIcon className="size-4 text-yellow-300" /> },
+    dañoCuchillaVientoPorTurno: { title: "Cuchilla de Viento", description: "Daño de viento continuo.", icon: <WindIcon className="size-4 text-blue-300" /> },
     
-    curacionRegeneracionVitalPorTurno: { title: "Regeneración Vital", description: "Curación de vida por turno.", icon: <Heart/> },
-    restauracionManaPorTurno: { title: "Meditación Arcana", description: "Recuperación de maná por turno.", icon: <SparklesIcon/> },
-    restauracionEnergiaPorTurno: { title: "Recuperación Física", description: "Recuperación de energía por turno.", icon: <Hammer/> },
-    escudoDeLuzPorTurno: { title: "Escudo de Luz", description: "Un escudo que absorbe daño y se regenera.", icon: <Shield/> },
+    curacionRegeneracionVitalPorTurno: { title: "Regeneración Vital", description: "Curación de vida por turno.", icon: <Heart className="size-4 text-green-500" /> },
+    restauracionManaPorTurno: { title: "Meditación Arcana", description: "Recuperación de maná por turno.", icon: <SparklesIcon className="size-4 text-blue-500" /> },
+    restauracionEnergiaPorTurno: { title: "Recuperación Física", description: "Recuperación de energía por turno.", icon: <Hammer className="size-4 text-yellow-500" /> },
+    escudoDeLuzPorTurno: { title: "Escudo de Luz", description: "Un escudo que absorbe daño y se regenera por turno.", icon: <Shield className="size-4 text-yellow-200" /> },
 };
 
 
@@ -401,9 +401,6 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: { view?: string, activeZone?: any }) {
     const [view, setView] = useState(initialView);
-    const [isTestDialogOpen, setIsTestDialogOpen] = useState(false);
-    const [testRewards, setTestRewards] = useState<any>(null);
-    const { notify } = useNotification();
     
     const {
         personaje: personajeConStats,
@@ -465,18 +462,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
     };
 
-    const handleTestRewards = () => {
-        setTestRewards({
-            xp: { current: 50, max: 100 },
-            jobXp: { current: 75, max: 100 },
-            masteryXp: { name: 'Ignis.Pro', current: 30, max: 100 },
-            codex: 250,
-            loot: [{ name: 'Daga de Novato' }],
-        });
-        setIsTestDialogOpen(true);
-    };
-
-    if (isLoading || !personajeConStats || !breakdown) {
+    if (isLoading || !personajeConStats) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
@@ -508,13 +494,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 setLayouts={setBattleLayouts}
             />
 
-            <BattleRewardsDialog 
-                isOpen={isTestDialogOpen} 
-                onOpenChange={setIsTestDialogOpen}
-                rewards={testRewards}
-            />
-
-
             <div className="flex justify-between items-center">
                 <div className='flex items-center gap-4'>
                     <Swords className="size-10 text-primary" />
@@ -533,80 +512,97 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                 <div className="lg:col-span-8">
                      <div className='space-y-4'>
                         <div className='flex flex-wrap justify-between items-center bg-black/30 backdrop-blur-sm border-white/10 p-2 rounded-lg gap-4'>
-                            <h2 className="text-2xl font-bold text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
+                             <div className='flex items-center gap-4'>
+                                <h2 className="text-2xl font-bold text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
+                                <div className='text-sm text-muted-foreground'>
+                                    <span>Nivel: {personajeConStats.nivel}</span>
+                                    <span className="text-primary font-bold"> / Job: {personajeConStats.job.nivelJob}</span>
+                                </div>
+                             </div>
+                             <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline" className="w-full sm:w-auto">
+                                        <BookOpen className="mr-2"/>
+                                        {personajeConStats.clase}
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                     {Array.from(new Map([...(personajeConStats.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personajeConStats.equipo.codex ? [personajeConStats.equipo.codex] : [])].map((item: any) => [item.id, item])).values()).map((codex: EquipmentItem) => (
+                                         <DropdownMenuItem key={codex.id} onClick={() => handleClassChange(codex)}>
+                                            {codex.nombre.replace('(Prueba)', '').trim()}
+                                         </DropdownMenuItem>
+                                     ))}
+                                </DropdownMenuContent>
+                             </DropdownMenu>
                         </div>
                         
-                        <Accordion type="multiple" defaultValue={['souls']} className="w-full space-y-4">
-                            <AccordionItem value="souls" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold hover:no-underline">
-                                    <div className="flex items-center gap-4">
-                                        <BookHeart /> Santuario de Almas (Clase y Nivel)
-                                    </div>
-                                </AccordionTrigger>
-                                <AccordionContent className="pt-4 space-y-4">
-                                     <div className="flex flex-col sm:flex-row gap-4 items-center">
-                                        <p>El Maniquí está poseído por el alma de:</p>
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button variant="outline" className="w-full sm:w-auto">
-                                                    {personajeConStats.clase}
-                                                    <ChevronDown className="ml-2"/>
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent>
-                                                {Array.from(new Map([...(personajeConStats.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personajeConStats.equipo.codex ? [personajeConStats.equipo.codex] : [])].map((item: any) => [item.id, item])).values()).map((codex: EquipmentItem) => (
-                                                    <DropdownMenuItem key={codex.id} onClick={() => handleClassChange(codex)}>
-                                                        {codex.nombre.replace('(Prueba)', '').trim()}
-                                                    </DropdownMenuItem>
-                                                ))}
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </div>
-                                    <div className="flex flex-col sm:flex-row items-center gap-2">
-                                        <Label htmlFor="char-level" className="whitespace-nowrap">Nivel Personaje:</Label>
-                                        <Input id="char-level" type="number" value={charLevelInput} onChange={e => setCharLevelInput(e.target.value)} className="w-20 h-8" />
-                                        <Label htmlFor="job-level" className="whitespace-nowrap">Nivel Job:</Label>
-                                        <Input id="job-level" type="number" value={jobLevelInput} onChange={e => setJobLevelInput(e.target.value)} className="w-20 h-8" />
-                                        <Button size="sm" onClick={handleLevelChange}><ChevronsUpDown /></Button>
+                        <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
+                            <AccordionItem value="architect-tools" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="char-level">Nivel Personaje</Label>
+                                                <Input id="char-level" type="number" value={charLevelInput} onChange={(e) => setCharLevelInput(e.target.value)} />
+                                            </div>
+                                             <div className="space-y-2">
+                                                <Label htmlFor="job-level">Nivel Job</Label>
+                                                <Input id="job-level" type="number" value={jobLevelInput} onChange={(e) => setJobLevelInput(e.target.value)} />
+                                            </div>
+                                        </div>
+                                        <div className='flex flex-col gap-2'>
+                                            <Button onClick={handleLevelChange} className="self-end w-full">
+                                                Aplicar Niveles
+                                            </Button>
+                                        </div>
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
-                             <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold hover:no-underline">
-                                    <div className="flex items-center gap-4">
-                                        <Award /> Santuario de Atributos
-                                    </div>
-                                </AccordionTrigger>
-                                <AccordionContent className="pt-4 space-y-4">
-                                    <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
-                                    <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                            <AccordionItem value="mirror" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold hover:no-underline">
-                                    <div className="flex items-center gap-4">
-                                        <BarChart3 /> Espejo del Alma
-                                    </div>
-                                </AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                     <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown}/>
+                             
+                            <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
+                                <AccordionContent>
+                                    <Tabs defaultValue="control" className="w-full pt-4">
+                                        <TabsList className="grid w-full grid-cols-2">
+                                            <TabsTrigger value="control">Forja de Atributos</TabsTrigger>
+                                            <TabsTrigger value="analysis">Espejo del Alma</TabsTrigger>
+                                        </TabsList>
+                                        <TabsContent value="control" className="mt-4">
+                                            <div className="flex flex-col gap-6">
+                                                <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                                                <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
+                                            </div>
+                                        </TabsContent>
+                                        <TabsContent value="analysis" className="mt-4">
+                                            <DerivedStatsViewer personaje={personajeConStats} bonuses={equipmentBonuses} totalAttributes={totalAttributes} onResourceChange={() => {}} />
+                                        </TabsContent>
+                                    </Tabs>
                                 </AccordionContent>
                             </AccordionItem>
                             
-                             <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                            <AccordionItem value="active-skills-test-bench" className="bg-black/20 border-blue-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="pt-4">
+                                        <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+
+                             <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Habilidades Pasivas</AccordionTrigger>
+                                <AccordionContent>
+                                     <div className="pt-4">
+                                        <PassiveSkillsTestBench personaje={personajeConStats} />
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+
+                            <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
                                     <span>Academia de Habilidades (Aprender/Mejorar)</span>
-                                    <div className='flex items-center gap-2 ml-auto'>
-                                        {personajeConStats.clase !== 'Novato' && (
-                                            <>
-                                                <Badge variant="default" className="text-base">PJ: {personajeConStats.job.puntosJob}</Badge>
-                                                <TooltipProvider><Tooltip><TooltipTrigger asChild>
-                                                    <Button variant="destructive" size="icon" className="size-6" onClick={(e) => {e.stopPropagation(); handleRefundAllPj();}}><RotateCcw className="size-4"/></Button>
-                                                </TooltipTrigger><TooltipContent><p>Reembolsar todos los PJ</p></TooltipContent></Tooltip></TooltipProvider>
-                                            </>
-                                        )}
-                                    </div>
+                                    <Badge variant="default" className="text-base">PJ: {personajeConStats.job.puntosJob}</Badge>
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                      <SkillAcademy 
@@ -615,19 +611,16 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                         onUpgradeSkill={handleUpgradeSkill}
                                         onDowngradeSkill={handleDowngradeSkill}
                                         onForgetSkill={handleForgetSkill}
+                                        onMasteryUpgrade={handleMasteryUpgrade}
+                                        onMasteryDowngrade={handleMasteryDowngrade}
                                         totalAttributes={totalAttributes}
                                     />
                                 </AccordionContent>
                             </AccordionItem>
-                             <AccordionItem value="learned-skills" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">Habilidades Aprendidas</AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                    <LearnedSkillsViewer personaje={personajeConStats} />
-                                </AccordionContent>
-                            </AccordionItem>
-                             <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
+                            
+                            <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
-                                <AccordionContent className="pt-4">
+                                <AccordionContent>
                                     <div className="pt-4">
                                         <SimulationArmory personaje={personajeConStats} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onCheatGiveSet={handleCheatGiveSet} onUnequipAll={handleUnequipAll} onClearInventory={handleClearInventory} />
                                     </div>
@@ -641,18 +634,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
                             
-                             <AccordionItem value="dialogue-test" className="bg-black/20 border-cyan-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-cyan-400 hover:no-underline">Santuario de Pruebas</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4 flex flex-col items-center gap-4">
-                                        <p className="text-center text-muted-foreground">Entornos de prueba aislados para mecánicas específicas.</p>
-                                        <Button onClick={handleTestRewards}>Probar Diálogo de Recompensas</Button>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-
-                            <AccordionItem value="merchant-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-yellow-400 hover:no-underline">Santuario de la Mercader</AccordionTrigger>
+                             <AccordionItem value="merchant-test" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold text-yellow-400">Santuario de la Mercader</AccordionTrigger>
                                 <AccordionContent className="pt-4">
                                     <ShopHub personaje={personajeConStats} handleBuyItem={handleBuyItem} handleSellItem={handleSellItem} isTestMode={true}/>
                                 </AccordionContent>
