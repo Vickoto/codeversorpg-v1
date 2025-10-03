@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v349.0 - El Espejo de la Verdad Inherente).
- * Se implementa la sección "Bonificaciones Pasivas (%)" para mostrar los
- * bonos porcentuales permanentes de los talentos, como 'Baluarte Arcano'.
- * La sección ambigua de "Buffs" ha sido purgada.
+ * @fileOverview El Crisol de Pruebas (v350.0 - El Santuario Restaurado).
+ * Se restaura el Santuario de Atributos dentro de un nuevo acordeón,
+ * devolviendo la funcionalidad para asignar puntos que fue eliminada por error.
  */
 'use client';
 
@@ -92,7 +91,7 @@ const statDescriptions: Record<string, { title: string, description: string, ico
     resistenciaConfusion: { title: "Res. Confusión", description: "Reduce la probabilidad de ser confundido.", icon: <HelpCircle/> },
     resistenciaSueño: { title: "Res. Sueño", description: "Reduce la probabilidad de ser dormido.", icon: <Clock/> },
     resistenciaMaldicion: { title: "Res. Maldición", description: "Reduce el efecto de las maldiciones.", icon: <Bone/> },
-    resistenciaAturdimiento: { title: "Res. Aturdimiento", description: "Reduce la probabilidad de ser aturdido.", icon: <Zap/> },
+    resistenciaAturdimiento: { title: "Res. Aturdimiento", description: "Reduce la probabilidad de ser aturdimiento.", icon: <Zap/> },
 
     dañoQuemaduraPorTurno: { title: "Daño Quemadura", description: "Daño de fuego infligido cada turno.", icon: <Flame/> },
     dañoVenenoPorTurno: { title: "Daño Veneno", description: "Daño de veneno infligido cada turno.", icon: <Leaf/> },
@@ -543,6 +542,18 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </AccordionContent>
                             </AccordionItem>
 
+                            <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                <AccordionTrigger className="text-xl font-semibold hover:no-underline">
+                                    <div className="flex items-center gap-4">
+                                        <Award /> Santuario de Atributos
+                                    </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="pt-4 space-y-4">
+                                    <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                                    <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
+                                </AccordionContent>
+                            </AccordionItem>
+                            
                             <AccordionItem value="mirror" className="bg-black/20 border-white/10 rounded-lg px-4">
                                 <AccordionTrigger className="text-xl font-semibold hover:no-underline">
                                     <div className="flex items-center gap-4">
