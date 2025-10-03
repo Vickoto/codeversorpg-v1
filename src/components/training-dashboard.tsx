@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v365.0 - La Restauración del Vínculo).
- * Se corrige el error de contexto del Popover/Tooltip envolviendo cada instancia
- * individualmente en su propio TooltipProvider, restaurando la jerarquía de componentes.
+ * @fileOverview El Crisol de Pruebas (v365.1 - El Espejo de la Verdad).
+ * El PassiveSkillsTestBench ahora refleja el poder real calculado por el motor,
+ * eliminando el Espejo Ilusorio.
  */
 'use client';
 
@@ -57,6 +57,7 @@ import { Progress } from './ui/progress';
 import { Badge } from './ui/badge';
 import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from '@/components/ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
@@ -82,44 +83,57 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
+const DetailProvider = ({ title, content, children }: { title: string, content: React.ReactNode, children: React.ReactNode }) => {
+    const isMobile = useIsMobile();
+    const Provider = isMobile ? Dialog : Popover;
+    const Trigger = isMobile ? DialogTrigger : PopoverTrigger;
+    const Content = isMobile ? DialogContent : PopoverContent;
+
+    if (isMobile) {
+        return (
+            <Provider>
+                <Trigger asChild>{children}</Trigger>
+                <Content>
+                    <DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>
+                    {content}
+                </Content>
+            </Provider>
+        )
+    }
+
+    return (
+        <Popover>
+            <Trigger asChild>{children}</Trigger>
+            <Content className="w-80">
+                <h4 className="font-bold text-base">{title}</h4>
+                {content}
+            </Content>
+        </Popover>
+    );
+};
+
+const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => (
+    <div className="space-y-3 p-4">
+        <h4 className="font-bold text-lg text-primary">{skill.nombre}</h4>
+        <p className="text-sm text-muted-foreground">{skill.descripcion}</p>
+        <Separator />
+        <div className="text-xs space-y-1">
+            {skill.escalaCon && skill.escalaCon.length > 0 && (
+                <p><strong>Escala con:</strong> {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}</p>
+            )}
+            <p><strong>Coste:</strong> {skill.costeMana ? `${skill.costeMana} Maná` : skill.costeEnergia ? `${skill.costeEnergia} Energía` : skill.reutilizacionEnTurnos ? `${skill.reutilizacionEnTurnos} Turnos` : 'N/A'}</p>
+        </div>
+    </div>
+);
+
+
 const DerivedStatsViewer = ({ personaje, breakdown }: { 
     personaje: Personaje, 
     breakdown: RecalculatedStats['breakdown'], 
 }) => {
     
     const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], buffs: [], debuffs: [], resistances: [] };
-    const isMobile = useIsMobile();
     
-    const DetailProvider = ({ title, content, children }: { title: string, content: React.ReactNode, children: React.ReactNode }) => {
-        const Provider = isMobile ? Dialog : Tooltip;
-        const Trigger = isMobile ? DialogTrigger : PopoverTrigger;
-        const Content = isMobile ? DialogContent : PopoverContent;
-
-        if (isMobile) {
-            return (
-                <Provider>
-                    <Trigger asChild>{children}</Trigger>
-                    <Content>
-                        <DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>
-                        {content}
-                    </Content>
-                </Provider>
-            )
-        }
-
-        return (
-            <TooltipProvider>
-                <Tooltip>
-                    <Trigger asChild>{children}</Trigger>
-                    <TooltipContent>
-                        <p className="font-bold text-base">{title}</p>
-                        {content}
-                    </TooltipContent>
-                </Tooltip>
-            </TooltipProvider>
-        );
-    };
-
     const isMagicClass = ['Mago', 'Sacerdote'].includes(personaje.clase);
     const isPhysicalClass = ['Guerrero', 'Asesino', 'Guardabosques'].includes(personaje.clase);
     
@@ -160,7 +174,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         
         return (
             <div className="flex justify-between items-center text-sm p-1">
-                <DetailProvider 
+                 <DetailProvider 
                     title={label}
                     content={
                         <div className="space-y-1 text-sm">
@@ -485,31 +499,7 @@ const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Pers
 
 
 const PassiveSkillsTestBench = ({ personaje, breakdown }: { personaje: Personaje, breakdown: RecalculatedStats['breakdown'] }) => {
-    const isMobile = useIsMobile();
     
-    const DetailProvider = ({ title, content, children }: { title: string, content: React.ReactNode, children: React.ReactNode }) => {
-        if (isMobile) {
-            return (
-                <Dialog>
-                    <DialogTrigger asChild>{children}</DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>
-                        {content}
-                    </DialogContent>
-                </Dialog>
-            );
-        }
-        return (
-            <Tooltip>
-                <TooltipTrigger asChild>{children}</TooltipTrigger>
-                <TooltipContent>
-                    <p className="font-bold text-base">{title}</p>
-                    {content}
-                </TooltipContent>
-            </Tooltip>
-        );
-    };
-
     return (
         <Card className='bg-secondary/30 h-full flex flex-col'>
             <CardHeader>
@@ -526,21 +516,31 @@ const PassiveSkillsTestBench = ({ personaje, breakdown }: { personaje: Personaje
 
                                 const statKey = skillDef.stats ? Object.keys(skillDef.stats)[0] : undefined;
                                 const breakdownInfo = statKey ? breakdown[statKey as keyof typeof breakdown] : undefined;
-                                const passiveValue = breakdownInfo?.pasivas ?? 0;
-                                let displayValue = `+${passiveValue}`;
-                                if (statKey && statKey.toLowerCase().includes('porcentual')) {
+                                
+                                const isPercentage = statKey && statKey.toLowerCase().includes('porcentual');
+                                
+                                // Para mostrar el bono individual de ESTA pasiva, necesitamos recalcularlo.
+                                const masterIndex = Math.max(0, pasiva.nivelMaestria - 1);
+                                const progressionArray = statKey ? skillDef.stats?.[statKey] : undefined;
+                                const singlePassiveValue = (Array.isArray(progressionArray) && progressionArray.length > masterIndex)
+                                    ? parseFloat(String(progressionArray[masterIndex]).replace('%',''))
+                                    : 0;
+
+                                let displayValue = `+${singlePassiveValue.toFixed(0)}`;
+                                if (isPercentage) {
                                     displayValue += '%';
                                 }
                                 
                                 return (
                                     <div key={pasiva.habilidadId} className="flex justify-between items-center p-2 rounded-md bg-background/50">
-                                        <div>
-                                            <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
-                                            <p className="text-sm font-bold text-primary">Bono Actual: <span className='text-white'>{displayValue}</span></p>
-                                        </div>
-                                        <DetailProvider title={skillDef.nombre} content={<p>{skillDef.descripcion}</p>}>
-                                            <Button variant="ghost" size="icon"><HelpCircle className="size-4" /></Button>
-                                        </DetailProvider>
+                                        <TooltipProvider>
+                                            <DetailProvider title={skillDef.nombre} content={<p>{skillDef.descripcion}</p>}>
+                                                <div className='cursor-help'>
+                                                    <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
+                                                    <p className="text-sm font-bold text-primary">Bono Actual: <span className='text-white'>{displayValue}</span></p>
+                                                </div>
+                                            </DetailProvider>
+                                        </TooltipProvider>
                                     </div>
                                 )
                             })
@@ -627,7 +627,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     };
     
 
-    if (isLoading || !personajeConStats) {
+    if (isLoading || !personajeConStats || !breakdown) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
@@ -705,123 +705,118 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                 </DropdownMenuContent>
                              </DropdownMenu>
                         </div>
-                        
-                        <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
-                            <AccordionItem value="architect-tools" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-                                        <div className="grid grid-cols-2 gap-2">
-                                            <div className="space-y-2">
-                                                <Label htmlFor="char-level">Nivel Personaje</Label>
-                                                <Input id="char-level" type="number" value={charLevelInput} onChange={(e) => setCharLevelInput(e.target.value)} />
+                        <TooltipProvider>
+                            <Accordion type="multiple" defaultValue={[]} className="w-full space-y-4">
+                                <AccordionItem value="architect-tools" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
+                                    <AccordionContent>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+                                            <div className="grid grid-cols-2 gap-2">
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="char-level">Nivel Personaje</Label>
+                                                    <Input id="char-level" type="number" value={charLevelInput} onChange={(e) => setCharLevelInput(e.target.value)} />
+                                                </div>
+                                                 <div className="space-y-2">
+                                                    <Label htmlFor="job-level">Nivel Job</Label>
+                                                    <Input id="job-level" type="number" value={jobLevelInput} onChange={(e) => setJobLevelInput(e.target.value)} />
+                                                </div>
                                             </div>
-                                             <div className="space-y-2">
-                                                <Label htmlFor="job-level">Nivel Job</Label>
-                                                <Input id="job-level" type="number" value={jobLevelInput} onChange={(e) => setJobLevelInput(e.target.value)} />
+                                            <div className='flex flex-col gap-2'>
+                                                <Button onClick={handleLevelChange} className="self-end w-full">
+                                                    Aplicar Niveles
+                                                </Button>
+                                                 <Button onClick={handleRefundAllPj} className="self-end w-full" variant="secondary">
+                                                    <RotateCcw className="mr-2" />Reembolsar todos los PJ
+                                                </Button>
                                             </div>
                                         </div>
-                                        <div className='flex flex-col gap-2'>
-                                            <Button onClick={handleLevelChange} className="self-end w-full">
-                                                Aplicar Niveles
-                                            </Button>
-                                             <Button onClick={handleRefundAllPj} className="self-end w-full" variant="secondary">
-                                                <RotateCcw className="mr-2" />Reembolsar todos los PJ
+                                    </AccordionContent>
+                                </AccordionItem>
+                                 
+                                <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
+                                    <AccordionContent>
+                                        <Tabs defaultValue="control" className="w-full pt-4">
+                                            <TabsList className="grid w-full grid-cols-2">
+                                                <TabsTrigger value="control">Forja de Atributos</TabsTrigger>
+                                                <TabsTrigger value="analysis">Espejo del Alma</TabsTrigger>
+                                            </TabsList>
+                                            <TabsContent value="control" className="mt-4">
+                                                <div className="flex flex-col gap-6">
+                                                    <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                                                    <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
+                                                </div>
+                                            </TabsContent>
+                                            <TabsContent value="analysis" className="mt-4">
+                                                <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} />
+                                            </TabsContent>
+                                        </Tabs>
+                                    </AccordionContent>
+                                </AccordionItem>
+                                
+                                <AccordionItem value="active-skills-test-bench" className="bg-black/20 border-blue-400/50 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
+                                    <AccordionContent>
+                                        <div className="pt-4">
+                                            <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+
+                                 <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Habilidades Pasivas</AccordionTrigger>
+                                    <AccordionContent className="pt-4">
+                                        <PassiveSkillsTestBench personaje={personajeConStats} breakdown={breakdown} />
+                                    </AccordionContent>
+                                </AccordionItem>
+
+                                <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
+                                        <span>Academia de Habilidades (Aprender/Mejorar)</span>
+                                        <Badge variant="default" className="text-base">PJ: {personajeConStats.job.puntosJob}</Badge>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="pt-4">
+                                         <SkillAcademy 
+                                            personaje={personajeConStats}
+                                            onLearnSkill={handleLearnSkill}
+                                            onUpgradeSkill={handleUpgradeSkill}
+                                            onDowngradeSkill={handleDowngradeSkill}
+                                            onForgetSkill={handleForgetSkill}
+                                            totalAttributes={totalAttributes}
+                                        />
+                                    </AccordionContent>
+                                </AccordionItem>
+                                
+                                <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
+                                    <AccordionContent>
+                                        <div className="pt-4">
+                                            <SimulationArmory personaje={personajeConStats} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onCheatGiveSet={handleCheatGiveSet} onUnequipAll={handleUnequipAll} onClearInventory={handleClearInventory} />
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                                
+                                 <AccordionItem value="skill-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold">Armería de Ultimates (Equipar)</AccordionTrigger>
+                                    <AccordionContent className="pt-4">
+                                         <SkillArmory personaje={personajeConStats} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
+                                    </AccordionContent>
+                                </AccordionItem>
+                                
+                                 <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
+                                    <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de Pruebas de Diálogo</AccordionTrigger>
+                                    <AccordionContent>
+                                        <div className="pt-4 flex flex-col items-center gap-4">
+                                            <p className="text-muted-foreground text-center">Un universo paralelo para probar la interfaz de recompensas de forma aislada, sin dependencias del combate.</p>
+                                            <Button onClick={handleTestRewards}>
+                                                <Handshake className="mr-2" />
+                                                Abrir Diálogo de Recompensas de Prueba
                                             </Button>
                                         </div>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                             
-                            <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
-                                <AccordionContent>
-                                    <Tabs defaultValue="control" className="w-full pt-4">
-                                        <TabsList className="grid w-full grid-cols-2">
-                                            <TabsTrigger value="control">Forja de Atributos</TabsTrigger>
-                                            <TabsTrigger value="analysis">Espejo del Alma</TabsTrigger>
-                                        </TabsList>
-                                        <TabsContent value="control" className="mt-4">
-                                            <div className="flex flex-col gap-6">
-                                                <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
-                                                <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
-                                            </div>
-                                        </TabsContent>
-                                        <TabsContent value="analysis" className="mt-4">
-                                            <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} />
-                                        </TabsContent>
-                                    </Tabs>
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                            <AccordionItem value="active-skills-test-bench" className="bg-black/20 border-blue-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4">
-                                        <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-
-                             <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Habilidades Pasivas</AccordionTrigger>
-                                <AccordionContent>
-                                     <div className="pt-4">
-                                        <TooltipProvider>
-                                            <PassiveSkillsTestBench personaje={personajeConStats} breakdown={breakdown} />
-                                        </TooltipProvider>
-                                     </div>
-                                </AccordionContent>
-                            </AccordionItem>
-
-                            <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
-                                    <span>Academia de Habilidades (Aprender/Mejorar)</span>
-                                    <Badge variant="default" className="text-base">PJ: {personajeConStats.job.puntosJob}</Badge>
-                                </AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                     <SkillAcademy 
-                                        personaje={personajeConStats}
-                                        onLearnSkill={handleLearnSkill}
-                                        onUpgradeSkill={handleUpgradeSkill}
-                                        onDowngradeSkill={handleDowngradeSkill}
-                                        onForgetSkill={handleForgetSkill}
-                                        onMasteryUpgrade={handleMasteryUpgrade}
-                                        onMasteryDowngrade={handleMasteryDowngrade}
-                                        totalAttributes={totalAttributes}
-                                    />
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                            <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4">
-                                        <SimulationArmory personaje={personajeConStats} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onCheatGiveSet={handleCheatGiveSet} onUnequipAll={handleUnequipAll} onClearInventory={handleClearInventory} />
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                             <AccordionItem value="skill-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold">Armería de Ultimates (Equipar)</AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                     <SkillArmory personaje={personajeConStats} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                             <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
-                                <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de Pruebas de Diálogo</AccordionTrigger>
-                                <AccordionContent>
-                                    <div className="pt-4 flex flex-col items-center gap-4">
-                                        <p className="text-muted-foreground text-center">Un universo paralelo para probar la interfaz de recompensas de forma aislada, sin dependencias del combate.</p>
-                                        <Button onClick={handleTestRewards}>
-                                            <Handshake className="mr-2" />
-                                            Abrir Diálogo de Recompensas de Prueba
-                                        </Button>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                        </Accordion>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            </Accordion>
+                        </TooltipProvider>
                     </div>
                 </div>
 

@@ -1,8 +1,8 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v354.1: EL MOTOR DE LA VERDAD ABSOLUTA (RESTAURADO). Se re-forja la lógica de
- * cálculo de pasivas para que `recalculateStats` lea el `nivelMaestria` y aplique
- * el bono correcto desde la propiedad `stats` de la habilidad.
+ * v354.2: LA RESTAURACIÓN DE LA LEY. Se ha forjado la lógica para que el motor
+ * lea correctamente el `nivelMaestria` de las pasivas y aplique el bono correcto.
+ * La verdad del poder vuelve a fluir desde una única fuente.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
