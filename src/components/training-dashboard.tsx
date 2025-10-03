@@ -1,7 +1,6 @@
 /**
  * @fileOverview El Crisol de Pruebas (v359.0 - El Espejo Unificado).
- * Se elimina la definición duplicada de `SkillGlossarySearch` para resolver un conflicto
- * de nombres, confiando únicamente en la versión importada.
+ * Se corrige la falta de importación de Popover.
  */
 'use client';
 
@@ -18,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
     Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, Daga, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock, ChevronDown, ChevronRight, GraduationCap, BookHeart, BookCopy, RotateCcw, Percent, Zap as StunIcon, Shield as ShieldIcon, MinusCircle, PlusCircle
+    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock, ChevronDown, ChevronRight, GraduationCap, BookHeart, BookCopy, RotateCcw, Percent, Zap as StunIcon, Shield as ShieldIcon, MinusCircle, PlusCircle
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -44,7 +43,7 @@ import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY
 
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
-import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
+import { ALL_SKILLS_MAP, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
 
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
@@ -56,6 +55,7 @@ import { Progress } from './ui/progress';
 import { Badge } from './ui/badge';
 import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from '@/components/ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
@@ -408,7 +408,7 @@ const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Pers
                             </div>
                             {dotPowers && dotPowers.map(dot => (
                                  <div key={dot.id} className="flex justify-between items-center text-xs mt-1">
-                                    <span>{dot.name} ({dot.type}):</span>
+                                    <span>{dot.name} (DoT):</span>
                                     <span className={`font-bold ${dot.type === 'DoT' ? 'text-orange-400' : 'text-green-400'}`}>{dot.power} / turno</span>
                                 </div>
                             ))}
@@ -465,24 +465,16 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
                                 if (!skillDef) return null;
                                 
-                                const masterIndex = pasiva.nivelMaestria - 1;
                                 let displayValue: string | number = '';
                                 let displayLabel = 'Efecto';
 
                                 if (skillDef.id === 'skill-mage-fire-passive-1') {
                                     displayLabel = 'Daño por Quemadura';
                                     displayValue = `${personaje.statsDerivadas.dañoQuemaduraPorTurno} / turno`;
-                                } else if (skillDef.stats) {
-                                    const statKey = Object.keys(skillDef.stats)[0];
-                                    if(statKey) {
-                                        const progressionArray = skillDef.stats[statKey as keyof typeof skillDef.stats];
-                                        if (Array.isArray(progressionArray)) {
-                                            const safeIndex = Math.min(masterIndex, progressionArray.length - 1);
-                                            const rawValue = progressionArray[safeIndex];
-                                            displayValue = `${typeof rawValue === 'number' && rawValue > 0 && !String(rawValue).includes('%') ? '+' : ''}${rawValue}${String(rawValue).includes('%') ? '' : ''}`;
-                                            displayLabel = `Bono ${statKey.charAt(0).toUpperCase() + statKey.slice(1)}`;
-                                        }
-                                    }
+                                } else {
+                                     const masterIndex = pasiva.nivelMaestria - 1;
+                                     const rawValue = skillDef.maestria.efectosPorNivel.valor?.[masterIndex];
+                                     displayValue = `${typeof rawValue === 'number' && rawValue > 0 ? '+' : ''}${rawValue}`;
                                 }
 
                                 return (
@@ -546,8 +538,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleUnequipAll,
         handleClearInventory,
         handleCheatGiveSet,
-        handleBuyItem,
-        handleSellItem,
     } = useInventoryLogic(updatePersonajeState);
 
     const {
@@ -583,13 +573,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     
     const handleTestRewards = () => {
         if (!personajeConStats) return;
-
         handleBattleEnd('win', {
             xpGained: 120,
             xpJobGained: 80,
             codexGained: 250,
             loot: [NOVICE_DAGGER],
-            masteryXpGains: [{ skillId: 'skill-mage-fire-1', xp: 50 }],
         });
     };
     
