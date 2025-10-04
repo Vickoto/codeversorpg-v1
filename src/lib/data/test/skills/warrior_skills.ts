@@ -1,6 +1,7 @@
 /**
  * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v910.0 - Furia Porcentual).
  * Se re-introduce "Furia por Porcentaje" como una habilidad pasiva seleccionable en el nivel 2.
+ * Se corrige el orden de activa/pasiva.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -26,7 +27,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
         CORTE_PODEROSO_BASE,
         CORAZON_DE_LEON,
     ],
-    2: [FURIA_PORCENTUAL, GOLPE_DE_ESCUDO_BASE],
+    2: [GOLPE_DE_ESCUDO_BASE, FURIA_PORCENTUAL],
     3: [],
     4: [],
     5: [],

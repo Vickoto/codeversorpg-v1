@@ -1,7 +1,8 @@
 /**
- * @fileOverview La Academia de Habilidades (v300.0 - Senda Lineal).
- * La interfaz ahora refleja el nuevo sistema de aprendizaje automático por nivel.
- * v301.0: Añadida guarda para la propiedad `maestria` para prevenir crasheos con planos.
+ * @fileOverview La Academia de Habilidades (v302.0 - La Ley del Glifo Unificado).
+ * La tarjeta de habilidad ahora es capaz de renderizar correctamente los poderes
+ * pasivos, mostrando su ícono y bono en lugar de la información de coste,
+ * unificando la presentación visual de todos los talentos.
  */
 'use client';
 
@@ -53,24 +54,43 @@ const SkillCardComponent = ({
     }, [personaje, skill]);
 
     const power = useMemo(() => {
-        if (skill.tipo === 'Pasiva') return null;
+        if (isPassive) return null;
         return calculateSkillDamage(personaje, skill, learned, totalAttributes);
-    }, [personaje, skill, learned, totalAttributes]);
+    }, [personaje, skill, learned, totalAttributes, isPassive]);
     
-    const multiStatPassiveEffect = useMemo(() => {
-        if (skill.tipo !== 'Pasiva' || !skill.stats) return null;
+    const passiveEffect = useMemo(() => {
+        if (!isPassive || !skill.stats) return null;
+        
         const masterIndex = (learned?.nivelMaestria || 1) - 1;
-        const bonuses = Object.entries(skill.stats).map(([statKey, progression]) => {
-            if (!Array.isArray(progression) || masterIndex >= progression.length) return null;
-            const value = progression[masterIndex];
-            return {
-                stat: statKey,
-                value,
-                icon: attributeIcons[statKey as keyof typeof attributeIcons]
-            };
-        }).filter(Boolean);
+        const bonuses: { stat: string; value: string | number; icon: React.ReactNode }[] = [];
+
+        if (skill.stats.flats) {
+            for (const [stat, progression] of Object.entries(skill.stats.flats)) {
+                if (Array.isArray(progression) && masterIndex < progression.length) {
+                    bonuses.push({
+                        stat,
+                        value: `+${progression[masterIndex]}`,
+                        icon: attributeIcons[stat as keyof typeof attributeIcons]
+                    });
+                }
+            }
+        }
+
+        if (skill.stats.percents) {
+            for (const [stat, progression] of Object.entries(skill.stats.percents)) {
+                 if (Array.isArray(progression) && masterIndex < progression.length) {
+                    bonuses.push({
+                        stat,
+                        value: `+${progression[masterIndex]}%`,
+                        icon: attributeIcons[stat as keyof typeof attributeIcons]
+                    });
+                }
+            }
+        }
+        
         return bonuses.length > 0 ? bonuses : null;
-    }, [skill, learned]);
+
+    }, [skill, learned, isPassive]);
 
     const nextUpgradeCost = useMemo(() => {
         if (!learned || maestriaLevel >= maxMasteryLevel || !skill.maestria || !skill.maestria.costeMejora) return null;
@@ -79,7 +99,7 @@ const SkillCardComponent = ({
     }, [learned, maestriaLevel, maxMasteryLevel, skill.maestria]);
 
     const displayCost = useMemo(() => {
-        if (isPassive || !skill.maestria) return 'Pasiva';
+        if (isPassive) return 'Pasiva';
         const levelIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
         let manaCost = skill.maestria.efectosPorNivel?.costeMana?.[levelIndex];
         let energyCost = skill.maestria.efectosPorNivel?.costeEnergia?.[levelIndex];
@@ -116,19 +136,19 @@ const SkillCardComponent = ({
     }, [skill, maestriaLevel, personaje.statsDerivadas.probAturdimientoBono]);
     
     const renderPowerDisplay = () => {
-        if (multiStatPassiveEffect) {
-            return (
-                <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2 col-span-2">
-                    <span className="font-bold text-primary text-center">Bonificaciones del Talento</span>
-                    <div className="flex justify-center gap-4 pt-2">
-                        {multiStatPassiveEffect.map(bonus => (
-                            bonus && (
+        if (isPassive) {
+             if (passiveEffect && passiveEffect.length > 0) {
+                 return (
+                    <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2 col-span-2">
+                        <span className="font-bold text-primary text-center">Bonificaciones del Talento</span>
+                        <div className="flex justify-center gap-4 pt-2">
+                            {passiveEffect.map(bonus => (
                                 <TooltipProvider key={bonus.stat}>
                                     <Tooltip>
                                         <TooltipTrigger>
                                             <div className="flex flex-col items-center gap-1">
                                                 <div className="text-primary">{bonus.icon}</div>
-                                                <span className='text-sm font-bold text-cyan-300'>{typeof bonus.value === 'number' && bonus.value > 0 ? '+' : ''}{bonus.value}</span>
+                                                <span className='text-xl font-bold text-cyan-300'>{bonus.value}</span>
                                             </div>
                                         </TooltipTrigger>
                                         <TooltipContent>
@@ -136,11 +156,12 @@ const SkillCardComponent = ({
                                         </TooltipContent>
                                     </Tooltip>
                                 </TooltipProvider>
-                            )
-                        ))}
+                            ))}
+                        </div>
                     </div>
-                </div>
-            );
+                );
+            }
+             return null;
         }
 
         const powerDisplay = power !== null && (
@@ -188,7 +209,7 @@ const SkillCardComponent = ({
                 <p className="text-muted-foreground">{skill.descripcion}</p>
                  <div className="grid grid-cols-2 gap-2 text-xs">
                     {renderPowerDisplay()}
-                    {!multiStatPassiveEffect && (
+                    {!isPassive && (
                         <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                             <span className="font-bold text-primary">Coste / Cooldown</span>
                             <span className="font-mono text-lg">{displayCost}</span>
@@ -268,8 +289,11 @@ const SkillCardComponent = ({
                                                 </p>
                                             )
                                         })}
-                                         {(!skill.escalaCon || skill.escalaCon.length === 0) && (!skill.efectosSecundarios || skill.efectosSecundarios.length === 0) && (
+                                         {(!skill.escalaCon || skill.escalaCon.length === 0) && (!skill.efectosSecundarios || skill.efectosSecundarios.length === 0) && !isPassive && (
                                             <p>Esta habilidad no tiene escalados ni efectos secundarios directos.</p>
+                                        )}
+                                         {isPassive && (
+                                            <p>Este es un talento pasivo. Sus efectos están siempre activos.</p>
                                         )}
                                     </div>
                                 </ScrollArea>
@@ -282,11 +306,11 @@ const SkillCardComponent = ({
                                 {attributeIcons[escala.atributo as keyof typeof attributeIcons]}
                             </div>
                         ))}
-                         {skill.tipo === 'Pasiva' && !skill.escalaCon && (
-                             <div className="p-2 rounded-md bg-secondary/30">
-                                <Zap className="inline-block size-4" />
+                         {isPassive && passiveEffect?.map(bonus => (
+                             <div key={bonus.stat} className="p-2 rounded-md bg-secondary/30">
+                                {bonus.icon}
                             </div>
-                        )}
+                        ))}
                         {skill.efectosSecundarios?.map(efecto => {
                             if (efecto.efectoId === 'quemadura') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400"><Flame className="inline-block size-4" /></div>
                             if (efecto.efectoId === 'congelacionProfunda') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-cyan-400"><Snowflake className="inline-block size-4" /></div>
