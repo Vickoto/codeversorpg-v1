@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v608.0 - La Purga de la Importación Fantasma).
- * Se corrige el bloque de importaciones para que coincida con las exportaciones por defecto
- * de los componentes, solucionando el error `Element type is invalid`.
+ * @fileOverview El Crisol de Pruebas (v609.0 - El Espejo de Diagnóstico).
+ * Se inyecta un script de diagnóstico para detectar importaciones corruptas.
  */
 
 "use client";
@@ -31,6 +30,26 @@ import { useSkillLogic } from "@/hooks/useSkillLogic";
 import { Loader2 } from "lucide-react";
 import { SOULS } from "@/lib/data/test/personajes/souls";
 import type { CharacterSoul, EquipmentItem } from "@/lib/types";
+
+
+// --- DEBUG: Detector de Corrupción de Imports --- //
+console.group("🧩 Diagnóstico de Componentes del TrainingDashboard");
+const check = (name: string, comp: any) => {
+  if (!comp) console.error(`❌ ${name} está undefined — posible import roto.`);
+  else console.log(`✅ ${name} cargado correctamente.`);
+};
+
+check("SanctuarySoul", SanctuarySoul);
+check("SkillAcademy", SkillAcademy);
+check("ActiveSkillsViewer", ActiveSkillsViewer);
+check("PassiveSkillsViewer", PassiveSkillsViewer);
+check("StatusEffectsViewer", StatusEffectsViewer);
+check("DerivedStatsViewer", DerivedStatsViewer);
+check("EquipmentSanctuary", EquipmentSanctuary);
+check("SanctuaryEffort", SanctuaryEffort);
+console.groupEnd();
+// --- FIN DEBUG --- //
+
 
 export function TrainingDashboard() {
   const {
