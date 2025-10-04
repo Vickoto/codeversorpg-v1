@@ -9,9 +9,9 @@
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, HabilidadAprendida, EquipmentBonuses, Enemy, BattleLogEntry, InventoryItem, DamageType, RecalculatedStats } from '@/lib/types';
-import { useNotification } from '@/hooks/use-toast';
+import { useNotification } from '@/hooks/useNotification';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
-import { NovatoSoul } from '@/lib/data/souls/novato_soul'; // Importamos el alma canónica
+import { NovatoSoul } from '@/lib/data/souls/novato_soul';
 import { SOULS } from '@/lib/data/test/personajes/souls';
 import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
 import { recalculateStats } from '@/lib/stats';
