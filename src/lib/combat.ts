@@ -1,7 +1,7 @@
 /**
  * @fileOverview Grimorio de Lógica de Combate.
  * Contiene las fórmulas y funciones puras para los cálculos de batalla.
- * v234.1: Se añade una guarda para prevenir errores con habilidades sin maestría definida.
+ * v235.0: Se imbuye al motor con el conocimiento del estado 'Vulnerable'.
  */
 
 import type { Personaje, Habilidad, HabilidadAprendida } from './types';
@@ -130,7 +130,7 @@ export const calculateDotHocPower = (
                 id: effectId,
                 name: effectId.charAt(0).toUpperCase() + effectId.slice(1).replace(/([A-Z])/g, ' $1'),
                 power: 0,
-                type: dotEffect.tipo
+                type: dotEffect.tipo as 'DoT' | 'HoT'
             };
         }
 
@@ -140,7 +140,7 @@ export const calculateDotHocPower = (
             id: effectId,
             name: effectId.charAt(0).toUpperCase() + effectId.slice(1).replace(/([A-Z])/g, ' $1'),
             power: Math.floor(power),
-            type: dotEffect.tipo
+            type: dotEffect.tipo as 'DoT' | 'HoT'
         };
     }).filter(item => item !== null);
 
