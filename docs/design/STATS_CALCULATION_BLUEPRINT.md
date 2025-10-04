@@ -11,7 +11,12 @@ Arquitecto, este es el grimorio que consolida nuestra sabiduría colectiva sobre
 -   **`flats` (Planos):** Bonificaciones numéricas fijas (ej. `+50 STR`).
 -   **`percents` (Porcentuales):** Modificadores relativos (ej. `+20% STR`).
 
-**Arquitectura de Datos (Plano de Tipo `Passive`):**
+### ¿Por qué separar?
+
+Si metes todo en un solo objeto (ej. `STR: 0.2` para un +20%), el sistema no sabrá si es un bono plano de `+0.2` o un bono porcentual de `+20%`. La ambigüedad es la madre de la corrupción.
+
+### Arquitectura de Datos (Plano de Tipo `Passive`):
+
 Para hacer cumplir esta ley, cualquier habilidad o efecto que modifique estadísticas debe seguir esta estructura:
 
 ```typescript
@@ -66,6 +71,8 @@ Cuando múltiples fuentes otorgan bonos porcentuales, su combinación se rige po
 ## 4. El Plano del Motor Universal (Código TypeScript)
 
 Este es el plano del motor `calculateStats`, forjado con la capacidad de manejar todas las reglas anteriores y de registrar su propio proceso para una depuración transparente.
+
+### Motor Flexible (con Opciones)
 
 ```typescript
 type Stats = Record<string, number>;
