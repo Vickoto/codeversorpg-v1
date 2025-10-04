@@ -1,7 +1,7 @@
 /**
- * @fileOverview La Academia de Habilidades (v305.0 - La Purga del Corazón Corrupto).
- * Se implementa la lógica de visualización de pasivas unificada (`PassiveBonusList`)
- * para corregir el bug que impedía ver los bonos de "Corazón de León".
+ * @fileOverview La Academia de Habilidades (v306.0 - La Senda del Alma).
+ * Se refactoriza para leer la estructura `skillsByJobLevel` del alma del personaje.
+ * Abandona la lógica de "elecciones" por una visualización directa del árbol de habilidades.
  */
 'use client';
 
@@ -11,7 +11,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { ALL_SKILL_CHOICES, ALL_SKILLS_MAP, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
+import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
 import { GraduationCap, Plus, Minus, Zap, Lock, Flame, HelpCircle, Wind, ShieldAlert, Sparkles as SparklesIcon, ChevronDown, ChevronRight, Snowflake, Clock, BookHeart, Star, Search, BookOpen, Hammer, Shield } from 'lucide-react';
@@ -24,6 +24,8 @@ import { Input } from './ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './ui/tooltip';
 import { PassiveBonusList } from './passive-bonus-list';
+import { SOULS } from '@/lib/data/test/personajes/souls';
+
 
 const SkillCardComponent = ({
     skill,
@@ -36,7 +38,6 @@ const SkillCardComponent = ({
 }: {
     skill: Habilidad;
     personaje: Personaje;
-    choiceLevel: number | string; // Ya no representa una elección, sino el nivel de job
     onLearn: (skill: Habilidad) => void;
     onUpgrade: (skillId: string) => void;
     onDowngrade: (skillId: string) => void;
@@ -93,14 +94,16 @@ const SkillCardComponent = ({
     const displayCost = useMemo(() => {
         if (isPassive) return 'Pasiva';
         const levelIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
-        let manaCost = skill.maestria.efectosPorNivel?.costeMana?.[levelIndex];
-        let energyCost = skill.maestria.efectosPorNivel?.costeEnergia?.[levelIndex];
+        let manaCost = skill.maestria?.efectosPorNivel?.costeMana?.[levelIndex];
+        let energyCost = skill.maestria?.efectosPorNivel?.costeEnergia?.[levelIndex];
+        
+        if (personaje.clase === 'Novato') return 'Gratis';
 
         if (manaCost) return `${manaCost} Maná`;
         if (energyCost) return `${energyCost} Energía`;
         if (skill.reutilizacionEnTurnos) return `${skill.reutilizacionEnTurnos} Turnos`;
         return 'N/A';
-    }, [skill, maestriaLevel, isPassive]);
+    }, [skill, maestriaLevel, isPassive, personaje.clase]);
     
     const debuffDisplayValue = useMemo(() => {
         const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.efectoId === 'aturdimiento');
@@ -237,73 +240,10 @@ const SkillCardComponent = ({
                          )}
                     </div>
                 ): null}
-
-                 <div>
-                    <div className="flex items-center gap-2">
-                         <span className="font-bold text-primary text-xs">Atributos y Efectos</span>
-                          <Dialog>
-                            <DialogTrigger asChild>
-                                <button><HelpCircle className="size-4 text-muted-foreground cursor-pointer" /></button>
-                            </DialogTrigger>
-                            <DialogContent className="max-w-md">
-                                <DialogHeader>
-                                    <DialogTitle>Detalles de: {skill.nombre}</DialogTitle>
-                                </DialogHeader>
-                                <ScrollArea className="max-h-[60vh] pr-4">
-                                    <div className="space-y-2 text-sm">
-                                        {skill.escalaCon && skill.escalaCon.length > 0 && (
-                                            <p>Escala con: {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}.</p>
-                                        )}
-                                        {skill.efectosSecundarios && skill.efectosSecundarios.map((efecto, index) => {
-                                            const powerInfo = efecto.tipo === 'DoT' || efecto.tipo === 'HoT' ? dotHocPowers?.find(d => d.id === efecto.efectoId) : null;
-                                            const debuffInfo = efecto.tipo === 'Debuff' ? debuffDisplayValue : null;
-                                            return (
-                                                <p key={index} className="mt-1">
-                                                    Tiene un {efecto.probabilidad * 100}% de probabilidad de aplicar 
-                                                    {' '}<span className='font-bold text-primary'>{efecto.efectoId}</span>
-                                                    {powerInfo ? `, infligiendo ${powerInfo.power} / turno` : ''}
-                                                    {debuffInfo ? `, con una probabilidad total de ${debuffInfo.total}` : ''}
-                                                    {' '}durante {efecto.duracion} turnos.
-                                                </p>
-                                            )
-                                        })}
-                                         {(!skill.escalaCon || skill.escalaCon.length === 0) && (!skill.efectosSecundarios || skill.efectosSecundarios.length === 0) && !isPassive && (
-                                            <p>Esta habilidad no tiene escalados ni efectos secundarios directos.</p>
-                                        )}
-                                         {isPassive && (
-                                            <p>Este es un talento pasivo. Sus efectos están siempre activos.</p>
-                                        )}
-                                    </div>
-                                </ScrollArea>
-                            </DialogContent>
-                          </Dialog>
-                    </div>
-                    <div className="flex gap-2 mt-1">
-                        {skill.escalaCon?.map((escala, index) => (
-                             <div key={index} className="p-2 rounded-md bg-secondary/30 cursor-help">
-                                {attributeIcons[escala.atributo as keyof typeof attributeIcons]}
-                            </div>
-                        ))}
-                         {isPassive && passiveBonuses?.map(bonus => (
-                             <div key={bonus.stat} className="p-2 rounded-md bg-secondary/30">
-                                {bonus.icon}
-                            </div>
-                        ))}
-                        {skill.efectosSecundarios?.map(efecto => {
-                            if (efecto.efectoId === 'quemadura') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-orange-400"><Flame className="inline-block size-4" /></div>
-                            if (efecto.efectoId === 'congelacionProfunda') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-cyan-400"><Snowflake className="inline-block size-4" /></div>
-                            if (efecto.efectoId === 'aturdimiento') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><Zap className="inline-block size-4" /></div>
-                            if (efecto.efectoId === 'cuchillaViento') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-blue-300"><Wind className="inline-block size-4" /></div>
-                            if (efecto.efectoId === 'electrocucion') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-yellow-300"><SparklesIcon className="inline-block size-4" /></div>
-                            if (efecto.efectoId === 'corrupcionArcana') return <div key={efecto.efectoId} className="p-2 rounded-md bg-secondary/30 cursor-help text-purple-400"><ShieldAlert className="inline-block size-4" /></div>
-                            return null;
-                        })}
-                    </div>
-                </div>
             </CardContent>
             <CardFooter className="p-3">
                  {learned ? (
-                    <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id)}>Olvidar Linaje</Button>
+                    <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id)}>Olvidar Habilidad</Button>
                 ) : (
                     <Button className="w-full" onClick={() => onLearn(skill)} disabled={isLocked}>
                        {isLocked ? <><Lock className="mr-2"/> Nivel {skill.nivelRequerido}</> : `Aprender`}
@@ -314,17 +254,6 @@ const SkillCardComponent = ({
     );
 };
 
-const getSkillChoicesForLevelBlock = (classChoices: Record<string, Habilidad[]>, startLevel: number, endLevel: number) => {
-    const relevantLevels = Object.keys(classChoices)
-        .map(Number)
-        .filter(level => level >= startLevel && level <= endLevel)
-        .sort((a, b) => a - b);
-    
-    return relevantLevels.map(level => ({
-        level,
-        skills: classChoices[level]
-    }));
-};
 
 export function SkillAcademy({
     personaje,
@@ -341,22 +270,24 @@ export function SkillAcademy({
     onForgetSkill: (skillId: string) => void;
     totalAttributes: any;
 }) {
-    const classChoices = ALL_SKILL_CHOICES[personaje.clase as keyof typeof ALL_SKILL_CHOICES] || {};
-    
-    const levelBlocks = [
-        { start: 1, end: 9, name: `Nivel de Job 1-9` },
-        { start: 10, end: 10, name: `Definitivas Nivel 10` },
-        { start: 11, end: 19, name: `Nivel de Job 11-19` },
-        { start: 20, end: 20, name: `Definitivas Nivel 20` },
-        { start: 21, end: 29, name: `Nivel de Job 21-29` },
-        { start: 30, end: 30, name: `Definitivas Nivel 30` },
-    ];
-    
-    const skillsByBlock = levelBlocks.map(block => ({
-        ...block,
-        choices: getSkillChoicesForLevelBlock(classChoices, block.start, block.end)
-    }));
+    const soulId = personaje.clase.toLowerCase();
+    const soul = SOULS[soulId];
 
+    if (!soul || !soul.skillsByJobLevel) {
+        return (
+            <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
+                <CardHeader>
+                    <CardTitle>Academia No Disponible</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground">El alma de {personaje.clase} no tiene un árbol de habilidades definido.</p>
+                </CardContent>
+            </Card>
+        );
+    }
+    
+    const skillLevels = Object.keys(soul.skillsByJobLevel).map(Number).sort((a,b) => a - b);
+    
     const skillCardProps = {
         personaje,
         onLearn: onLearnSkill,
@@ -366,64 +297,33 @@ export function SkillAcademy({
         totalAttributes,
     };
 
-    const renderChoiceBlock = (choices: {level: number, skills: Habilidad[]}[]) => {
-        if (!choices || choices.length === 0) {
-            return (
-                <p className="text-center text-muted-foreground p-4">No hay habilidades en este rango de nivel.</p>
-            );
-        }
-        return (
-             <div className="space-y-4">
-                {choices.map(({ level, skills }) => {
-                    if (!skills || skills.length === 0) return null;
-                    return (
-                        <div key={level}>
-                             <h3 className="font-semibold text-lg text-left text-primary mb-2">Recompensa de Nivel {level}:</h3>
-                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {skills.map(skill => (
-                                    <SkillCardComponent key={skill.id} skill={skill} choiceLevel={level} {...skillCardProps} />
-                                ))}
-                            </div>
-                        </div>
-                    )
-                })}
-            </div>
-        )
-    }
-
     return (
         <Card className="bg-black/30 backdrop-blur-sm border-white/10 w-full">
             <CardHeader>
                 <CardTitle className="text-2xl font-bold text-glow-primary flex items-center gap-2">
-                    <GraduationCap /> Academia de Habilidades
+                    <GraduationCap /> Academia de Habilidades: {personaje.clase}
                 </CardTitle>
                 <CardDescription className="flex justify-between items-center">
-                    <span>Las habilidades se aprenden automáticamente al alcanzar el Nivel de Job requerido. Usa tus Puntos de Job (PJ) para aumentar su maestría.</span>
+                    <span>Aprende y mejora tus habilidades invirtiendo Puntos de Job (PJ).</span>
+                    <Badge variant="default" className="text-base">PJ: {personaje.job.puntosJob}</Badge>
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <ScrollArea className="h-[48rem] pr-4">
-                    <Accordion type="multiple" defaultValue={['1-9']} className="w-full space-y-4">
-                        {skillsByBlock.map(({ start, end, name, choices }) => {
-                             const isUltimateBlock = name.includes('Definitivas');
-                             const accordionValue = isUltimateBlock ? `ultimates-${start}` : `${start}-${end}`;
-                             
-                             return (
-                                <AccordionItem key={accordionValue} value={accordionValue} className={`bg-black/20 ${isUltimateBlock ? 'border-destructive/50' : 'border-white/10'} rounded-lg px-4`} disabled={choices.length === 0}>
-                                    <AccordionTrigger className={`text-xl font-semibold hover:no-underline ${isUltimateBlock ? 'text-destructive' : ''}`}>
-                                        <div className="flex items-center gap-4">
-                                            {isUltimateBlock && <Star className="text-destructive" />}
-                                            <span>{name}</span>
-                                            {choices.length === 0 && <Lock className="size-5" />}
-                                        </div>
-                                    </AccordionTrigger>
-                                    <AccordionContent className="pt-4 text-center text-muted-foreground">
-                                        {renderChoiceBlock(choices)}
-                                    </AccordionContent>
-                                </AccordionItem>
+                    <div className="space-y-6">
+                        {skillLevels.map(level => {
+                            const { active, passive } = soul.skillsByJobLevel![level];
+                            return (
+                                <div key={level}>
+                                    <h3 className="text-lg font-semibold mb-2 text-primary">Recompensa de Nivel de Job {level}</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        {active && <SkillCardComponent skill={active} choiceLevel={level} {...skillCardProps} />}
+                                        {passive && <SkillCardComponent skill={passive} choiceLevel={level} {...skillCardProps} />}
+                                    </div>
+                                </div>
                             );
                         })}
-                    </Accordion>
+                    </div>
                 </ScrollArea>
             </CardContent>
         </Card>
