@@ -1,70 +1,176 @@
 /**
- * @fileOverview El Crisol de Pruebas (v500.0 - La Forja Modular).
- * Reconstruido desde cero siguiendo la nueva arquitectura modular del Arquitecto.
- * Este componente ahora actúa como un orquestador, gestionando el estado
- * y delegando la lógica y la presentación a módulos especializados.
+ * @fileOverview El Crisol del Guerrero (v600.0 - Los Siete Santuarios).
+ * Reconstruido bajo la visión del Arquitecto para ser un templo modular
+ * donde cada aspecto del poder del héroe reside en su propio santuario.
  */
 
 'use client';
-import React, { useState, useCallback } from "react";
-import AttributesPanel from "./training/modules/AttributesPanel";
-import CombatStatsPanel from "./training/modules/CombatStatsPanel";
-import EquipmentPanel from "./training/modules/EquipmentPanel";
-import SkillAcademy from "./training/modules/SkillAcademy";
-import Armory from "./training/modules/Armory";
-import BattleArena from "./training/modules/BattleArena";
 
-import { deepCopy } from "@/lib/utils/deepCopy";
-import { recalculateStats } from "@/lib/stats/recalculateStats";
-import { NOVATO_SKILLS } from "@/lib/data/skills/novato_skills";
-import { NovatoSoul } from "@/lib/data/souls/novato_soul";
-
-// Personaje inicial de prueba, como lo tenías en tu `initialCharacter`
-const initialCharacter = {
-  id: 'player-sim',
-  nombre: 'Maniquí de Pruebas',
-  vidaLevel: 1,
-  atributos: { str: 5, dex: 5, agi: 5, int: 5, vit: 5, con: 5, luk: 5 },
-  almaEquipada: 'novato',
-  almasProgress: {
-    novato: {
-      jobLevel: 1,
-      skillsLearned: {}
-    }
-  },
-  habilidadesAprendidas: [],
-  hp: 100,
-  maxHp: 100,
-};
+import React from 'react';
+import { 
+  Swords, ArrowLeft, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity 
+} from 'lucide-react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
+import { AttributeManager, SavedBuildsViewer } from '@/components/class-builder';
+import { SimulationArmory } from '@/components/simulation-armory';
+import { SkillAcademy } from './skill-academy';
+import { SoulSanctuary } from './soul-sanctuary';
+import { ActiveSkillsViewer } from './skills-active-viewer';
+import { PassiveSkillsViewer } from './skills-passive-viewer';
+import { StatusEffectsViewer } from './status-effects-viewer';
+import { DerivedStatsViewer } from './derived-stats-viewer';
+import { useCharacterLogic } from '@/hooks/useCharacterLogic';
+import { useInventoryLogic } from '@/hooks/useInventoryLogic';
+import { useSkillLogic } from '@/hooks/useSkillLogic';
+import { Loader2 } from 'lucide-react';
 
 export function TrainingDashboard() {
-  const [character, setCharacter] = useState(() => recalculateStats(deepCopy(initialCharacter), { novato: NovatoSoul }));
-  
-  const onUpdate = useCallback((patch: Partial<typeof character>) => {
-    const copy = deepCopy({ ...character, ...patch });
-    const recalced = recalculateStats(copy, { novato: NovatoSoul });
-    setCharacter(recalced);
-  }, [character]);
+  const {
+    personaje,
+    isLoading,
+    breakdown,
+    totalAttributes,
+    handleAttributeIncrease,
+    handleResetAttributes,
+    handleSaveBuild,
+    handleLoadBuild,
+    updatePersonajeState,
+    handleLevelChange,
+    charLevelInput,
+    setCharLevelInput,
+    jobLevelInput,
+    setJobLevelInput,
+  } = useCharacterLogic();
+
+   const {
+    handleEquipItem,
+    handleUnequipItem,
+    handleUnequipAll,
+    handleClearInventory,
+    handleCheatGiveSet,
+    handleBuyItem,
+    handleSellItem,
+  } = useInventoryLogic(updatePersonajeState);
+
+  const {
+    handleLearnSkill,
+    handleUpgradeSkill,
+    handleDowngradeSkill,
+    handleForgetSkill,
+    handleEquipSkill,
+    handleUnequipSkill,
+    handleRefundAllPj,
+  } = useSkillLogic(updatePersonajeState);
+
+  if (isLoading || !personaje) {
+    return <div className="flex min-h-screen flex-col items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        <p className="mt-4 text-lg">Cargando Maniquí de Guerra...</p>
+    </div>;
+  }
 
   return (
-    <div className="space-y-4 p-4 w-full max-w-7xl mx-auto">
-       <h1 className="text-3xl font-bold text-glow-primary">Sala de Guerra (v.Modular)</h1>
-      <div className="grid lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 space-y-4">
-          <AttributesPanel character={character} onUpdate={onUpdate} />
-          <SkillAcademy personaje={character} skillsLibrary={NOVATO_SKILLS} onUpdate={onUpdate} />
+    <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
+      {/* Encabezado */}
+      <div className="flex justify-between items-center">
+        <div className="flex items-center gap-4">
+          <Swords className="size-10 text-primary" />
+          <div>
+            <h1 className="text-3xl md:text-4xl font-bold text-glow-primary">Crisol del Guerrero</h1>
+            <p className="text-lg text-muted-foreground">El alma del héroe se forja a través de sus santuarios.</p>
+          </div>
         </div>
-        <div className="space-y-4">
-          <CombatStatsPanel personaje={character} />
-          <EquipmentPanel personaje={character} onUpdate={onUpdate} />
-        </div>
+        <Link href="/" passHref>
+          <Button variant="outline"><ArrowLeft className="mr-2" />Volver</Button>
+        </Link>
       </div>
 
-      <div>
-        <Armory personaje={character} onUpdate={onUpdate} />
-      </div>
+      {/* Santuarios */}
+      <Accordion type="multiple" defaultValue={['body']} className="space-y-4">
+        {/* 🜂 Santuario del Cuerpo */}
+        <AccordionItem value="body" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold"><Flame /> Santuario del Cuerpo</AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex flex-col gap-6">
+                <AttributeManager
+                  personaje={personaje}
+                  onAttributeIncrease={handleAttributeIncrease}
+                  onResetAttributes={handleResetAttributes}
+                  onSaveBuild={handleSaveBuild}
+                  onLoadBuild={handleLoadBuild}
+                />
+                <SavedBuildsViewer builds={personaje.buildsGuardadas} />
+              </div>
+              <DerivedStatsViewer breakdown={breakdown} personaje={personaje} totalAttributes={totalAttributes} />
+            </div>
+          </AccordionContent>
+        </AccordionItem>
 
-      <BattleArena personaje={character} onUpdate={onUpdate} />
+        {/* ⚔️ Santuario del Acero */}
+        <AccordionItem value="armory" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold"><Shield /> Santuario del Acero</AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <SimulationArmory 
+              personaje={personaje} 
+              onEquipItem={handleEquipItem} 
+              onUnequipItem={handleUnequipItem} 
+              onCheatGiveSet={handleCheatGiveSet} 
+              onUnequipAll={handleUnequipAll}
+              onClearInventory={handleClearInventory}
+            />
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* 📜 Santuario del Saber */}
+        <AccordionItem value="academy" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold"><BookOpen /> Santuario del Saber</AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <SkillAcademy 
+              personaje={personaje} 
+              onLearnSkill={handleLearnSkill}
+              onUpgradeSkill={handleUpgradeSkill}
+              onDowngradeSkill={handleDowngradeSkill}
+              onForgetSkill={handleForgetSkill}
+              totalAttributes={totalAttributes}
+            />
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* 🌌 Santuario del Alma */}
+        <AccordionItem value="soul" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold"><Star /> Santuario del Alma</AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <SoulSanctuary personaje={personaje} updatePersonajeState={updatePersonajeState} />
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* 💫 Santuario de Habilidades Activas */}
+        <AccordionItem value="active-skills" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold"><Sparkles /> Santuario de Habilidades Activas</AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <ActiveSkillsViewer personaje={personaje} />
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* 🌙 Santuario de Habilidades Pasivas */}
+        <AccordionItem value="passive-skills" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold"><Moon /> Santuario de Habilidades Pasivas</AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <PassiveSkillsViewer personaje={personaje} />
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* 🔥 Santuario de Efectos */}
+        <AccordionItem value="status" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold"><Activity /> Santuario de Efectos</AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <StatusEffectsViewer personaje={personaje} />
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
     </div>
   );
 }
