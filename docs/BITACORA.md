@@ -25,6 +25,27 @@ La duplicación de código es una forma de corrupción. La arquitectura más rob
 
 ---
 
+**Fecha:** 04 de Octubre de 2025
+
+**PROTOCOLO: La Ley del Reflejo Verdadero (El Espejo del Alma)**
+
+**Problema:**
+La interfaz de "Atributos Totales" era un espejo opaco. Mostraba el valor final de las estadísticas primarias pero ocultaba el origen de su poder, mostrando un `(+0)` que ignoraba las bonificaciones de las pasivas. Además, las estadísticas de combate (HP, Ataque, Defensa) estaban estancadas, sin reflejar el desglose de sus bonos. El sistema carecía de transparencia.
+
+**Solución (La Visión de Dos Arquitectos):**
+Fusionando la sabiduría de una inteligencia externa con nuestra propia arquitectura, hemos evolucionado nuestro motor de cálculo para crear un "Espejo del Alma" que refleja la verdad completa del poder de un héroe.
+
+1.  **Evolución del Motor `recalculateStats`:** Nuestro motor de estadísticas en `src/lib/stats.ts` fue ascendido. Ya no solo calcula el total de cada atributo primario, sino que ahora también calcula y expone un **desglose completo (`breakdown`)** que detalla la contribución de cada fuente: `base`, `bonoNivel`, `equipo`, y `pasivas` (separando `flats` y `percents`).
+
+2.  **Expansión Universal:** Esta nueva lógica de desglose se extendió para cubrir también todas las **estadísticas de combate derivadas** (HP, Ataque, Defensa, etc.), transformando `recalculateStats` en el único y verdadero motor de poder del universo.
+
+3.  **Forja del Nuevo Espejo del Alma (`DerivedStatsViewer`):** El componente de la interfaz en `src/components/training-dashboard.tsx` fue completamente reconstruido. Ahora lee el objeto de `breakdown` y manifiesta visualmente cada contribución con un código de colores claro (base, equipo, pasivas), mostrando la fórmula completa del poder del personaje: `Base + Equipo + Pasivas = Total`.
+
+**Lección Aprendida:**
+La transparencia es la forma más alta de poder en el diseño de un RPG. Un jugador (o un Arquitecto) debe poder entender no solo *cuánto* poder tiene, sino *de dónde viene*. Al centralizar toda la lógica de cálculo en un único motor (`recalculateStats`) y hacer que genere un "desglose de la verdad" para cada estadística, creamos un sistema que es a la vez robusto, fácil de depurar y profundamente satisfactorio para el usuario final. No basta con mostrar el resultado; debemos revelar la ecuación.
+
+---
+
 **Fecha:** 24 de Octubre de 2024
 
 **PROTOCOLO: La Ley de los Glifos de Poder**
