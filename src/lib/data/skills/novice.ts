@@ -15,18 +15,18 @@ export const GOLPE_DEBIL: Habilidad = {
     objetivo: "Enemigo",
     clase: "Novato",
     nivelRequerido: 1,
-    maestria: { costeMejora: [], efectosPorNivel: {} },
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [10, 12, 14, 16, 20] } },
     escalaCon: [{ atributo: 'fuerza', modificador: 1.0 }],
 };
 export const INSTINTO_DEFENSIVO: Habilidad = {
     id: "novato_instinto_defensivo",
     nombre: "Instinto Defensivo",
     tipo: "Pasiva",
-    descripcion: "Incrementa la Constitución en +5%.",
+    descripcion: "Incrementa la Constitución en un bono plano.",
     objetivo: "Propio",
     clase: "Novato",
     nivelRequerido: 1,
-    stats: { percents: { constitucion: [5] } },
+    stats: { flats: { constitucion: [2, 3, 4, 5, 7] } },
     maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
@@ -39,18 +39,18 @@ export const ESTOCADA_RAPIDA: Habilidad = {
     objetivo: "Enemigo",
     clase: "Novato",
     nivelRequerido: 2,
-    maestria: { costeMejora: [], efectosPorNivel: {} },
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [15, 18, 22, 26, 30] } },
     escalaCon: [{ atributo: 'agilidad', modificador: 1.2 }],
 };
 export const REFLEJOS_PRINCIPIANTE: Habilidad = {
     id: "novato_reflejos",
     nombre: "Reflejos de Principiante",
     tipo: "Pasiva",
-    descripcion: "Aumenta la Velocidad de Ataque un 5%.",
+    descripcion: "Aumenta la Velocidad de Ataque.",
     objetivo: "Propio",
     clase: "Novato",
     nivelRequerido: 2,
-    stats: { percents: { velocidadAtaque: [5] } },
+    stats: { percents: { velocidadAtaque: [2, 3, 4, 5, 6] } },
     maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
@@ -63,18 +63,18 @@ export const GOLPE_FUERTE: Habilidad = {
     objetivo: "Enemigo",
     clase: "Novato",
     nivelRequerido: 3,
-    maestria: { costeMejora: [], efectosPorNivel: {} },
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [25, 30, 36, 42, 50] } },
     escalaCon: [{ atributo: 'fuerza', modificador: 1.5 }],
 };
 export const RESISTENCIA_BASICA: Habilidad = {
     id: "novato_resistencia_basica",
     nombre: "Resistencia Básica",
     tipo: "Pasiva",
-    descripcion: "Reduce en 3% el daño físico recibido.",
+    descripcion: "Reduce el daño físico recibido.",
     objetivo: "Propio",
     clase: "Novato",
     nivelRequerido: 3,
-    stats: { percents: { reduccionDañoFisicoPorcentual: [3] } },
+    stats: { percents: { reduccionDañoFisicoPorcentual: [2, 3, 4, 5, 6] } },
     maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
@@ -89,17 +89,17 @@ export const CORTE_DIAGONAL: Habilidad = {
     nivelRequerido: 4,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.3 }, { atributo: 'agilidad', modificador: 0.5 }],
     efectosSecundarios: [{ efectoId: 'sangrado', probabilidad: 0.2, duracion: 2 }],
-    maestria: { costeMejora: [], efectosPorNivel: {} },
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [30, 36, 43, 50, 60] } },
 };
 export const PIEL_DURA: Habilidad = {
     id: "novato_piel_dura",
     nombre: "Piel Dura",
     tipo: "Pasiva",
-    descripcion: "Otorga +5% a la defensa física.",
+    descripcion: "Otorga un bono plano a la defensa física.",
     objetivo: "Propio",
     clase: "Novato",
     nivelRequerido: 4,
-    stats: { percents: { aumentoDefensaFisicaPorcentual: [5] } },
+    stats: { flats: { defensaFisica: [5, 8, 12, 16, 20] } },
     maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
@@ -108,22 +108,22 @@ export const GOLPE_CONCENTRADO: Habilidad = {
     id: "novato_golpe_concentrado",
     nombre: "Golpe Concentrado",
     tipo: "Daño Físico",
-    descripcion: "El Novato concentra su fuerza para infligir un golpe crítico.",
+    descripcion: "El Novato concentra su fuerza para aumentar la probabilidad de golpe crítico.",
     objetivo: "Enemigo",
     clase: "Novato",
     nivelRequerido: 5,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.0 }],
-    maestria: { costeMejora: [], efectosPorNivel: {} },
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [20, 24, 28, 33, 40] } },
 };
 export const SUERTE_INOCENTE: Habilidad = {
     id: "novato_suerte_inocente",
     nombre: "Suerte Inocente",
     tipo: "Pasiva",
-    descripcion: "Incrementa la probabilidad de crítico en +3%.",
+    descripcion: "Incrementa la probabilidad de crítico.",
     objetivo: "Propio",
     clase: "Novato",
     nivelRequerido: 5,
-    stats: { flats: { probCritico: [3] } },
+    stats: { percents: { probCritico: [1, 2, 3, 4, 5] } },
     maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
@@ -137,17 +137,17 @@ export const EMPALAMIENTO: Habilidad = {
     clase: "Novato",
     nivelRequerido: 6,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.1 }, { atributo: 'agilidad', modificador: 0.8 }],
-    maestria: { costeMejora: [], efectosPorNivel: {} },
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [40, 48, 56, 65, 75] } },
 };
 export const CURIOSIDAD_MAGICA: Habilidad = {
     id: "novato_curiosidad_magica",
     nombre: "Curiosidad Mágica",
     tipo: "Pasiva",
-    descripcion: "Incrementa +5% el poder mágico (preview del Mago).",
+    descripcion: "Incrementa el poder mágico (preview del Mago).",
     objetivo: "Propio",
     clase: "Novato",
     nivelRequerido: 6,
-    stats: { percents: { bonoDañoMagicoPorcentual: [5] } },
+    stats: { percents: { bonoDañoMagicoPorcentual: [3, 4, 5, 7, 9] } },
     maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
@@ -161,17 +161,17 @@ export const GOLPE_DOBLE: Habilidad = {
     clase: "Novato",
     nivelRequerido: 7,
     escalaCon: [{ atributo: 'fuerza', modificador: 0.9 }, { atributo: 'agilidad', modificador: 0.9 }],
-    maestria: { costeMejora: [], efectosPorNivel: {} },
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [18, 22, 26, 30, 35] } }, // Daño por golpe
 };
 export const ENDURECIDO: Habilidad = {
     id: "novato_endurecido",
     nombre: "Endurecido",
     tipo: "Pasiva",
-    descripcion: "Incrementa la resistencia a efectos de control en +10%.",
+    descripcion: "Incrementa la resistencia a efectos de control.",
     objetivo: "Propio",
     clase: "Novato",
     nivelRequerido: 7,
-    stats: { flats: { resistenciaAturdimiento: [10], resistenciaParalisis: [10] } },
+    stats: { percents: { resistenciaAturdimiento: [5, 7, 9, 12, 15] } },
     maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
@@ -186,17 +186,17 @@ export const PATADA_ROMPE_GUARDIA: Habilidad = {
     nivelRequerido: 8,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.2 }],
     efectosSecundarios: [{ tipo: "Debuff", efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 2 }],
-    maestria: { costeMejora: [], efectosPorNivel: {} },
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [25, 30, 35, 40, 48] } },
 };
 export const EQUILIBRIO: Habilidad = {
     id: "novato_equilibrio",
     nombre: "Equilibrio",
     tipo: "Pasiva",
-    descripcion: "Incrementa +5% la evasión.",
+    descripcion: "Incrementa la evasión.",
     objetivo: "Propio",
     clase: "Novato",
     nivelRequerido: 8,
-    stats: { percents: { evasion: [5] } },
+    stats: { percents: { evasion: [2, 3, 4, 5, 6] } },
     maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
@@ -210,13 +210,13 @@ export const TAJO_GIRATORIO: Habilidad = {
     clase: "Novato",
     nivelRequerido: 9,
     escalaCon: [{ atributo: 'fuerza', modificador: 1.2 }],
-    maestria: { costeMejora: [], efectosPorNivel: {} },
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [50, 60, 70, 85, 100] } },
 };
 export const INSTINTO_COMBATE: Habilidad = {
     id: "novato_instinto_combate",
     nombre: "Instinto de Combate",
     tipo: "Pasiva",
-    descripcion: "Al inicio del combate obtiene +10% de Velocidad por 1 turno.",
+    descripcion: "Al inicio del combate obtiene un bono de Velocidad por 1 turno.",
     objetivo: "Propio",
     clase: "Novato",
     nivelRequerido: 9,
@@ -233,13 +233,13 @@ export const FIN_DEL_PROLOGO: Habilidad = {
     clase: "Novato",
     nivelRequerido: 10,
     escalaCon: [{ atributo: 'fuerza', modificador: 2.0 }],
-    maestria: { costeMejora: [], efectosPorNivel: {} },
+    maestria: { costeMejora: [], efectosPorNivel: { valor: [100, 120, 140, 160, 200] } },
 };
 export const DESTINO: Habilidad = {
     id: "novato_destino",
     nombre: "Destino",
     tipo: "Pasiva",
-    descripcion: "El Novato se prepara para heredar un alma real. +5 a todos los stats.",
+    descripcion: "El Novato se prepara para heredar un alma real. Otorga un bono plano a todos los stats.",
     objetivo: "Propio",
     clase: "Novato",
     nivelRequerido: 10,
