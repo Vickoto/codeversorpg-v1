@@ -1,8 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica del Personaje (Simulación).
  * Este hook encapsula toda la lógica de estado del personaje para el Maniquí.
- * v208.0: Se renombra `equipmentBonuses` a `totalBonuses` para reflejar con
- * precisión que contiene todos los bonos planos, no solo los de equipo.
+ * v209.0: Se actualiza la inicialización para usar el `NovatoSoul` canónico.
  */
 
 'use client';
@@ -11,7 +10,7 @@ import { useState, useCallback, useMemo, useEffect } from 'react';
 import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, HabilidadAprendida, EquipmentBonuses, Enemy, BattleLogEntry, InventoryItem, DamageType, RecalculatedStats } from '@/lib/types';
 import { useNotification } from '@/hooks/useNotification';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
-import { NOVICE_SOUL } from '@/lib/data/test/personajes/novice_soul';
+import { NovatoSoul } from '@/lib/data/souls/novato_soul'; // Importamos el alma canónica
 import { SOULS } from '@/lib/data/test/personajes/souls';
 import { INVENTARIO_PRUEBA_INICIAL } from '@/lib/data/test/inventario_test';
 import { recalculateStats } from '@/lib/stats';
@@ -61,9 +60,10 @@ export function useCharacterLogic(initialData?: Personaje | null) {
                 setJobLevelInput(String(parsedState.job.nivelJob));
             } else {
                 const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
-                const soul = NOVICE_SOUL;
+                // Usamos el nuevo NovatoSoul canónico
+                const soul = NovatoSoul; 
                 const possessedMannequin = { ...mannequin, ...soul, inventario: INVENTARIO_PRUEBA_INICIAL };
-                setPersonaje(possessedMannequin);
+                setPersonaje(possessedMannequin as Personaje);
                 setCharLevelInput(String(possessedMannequin.nivel));
                 setJobLevelInput(String(possessedMannequin.job.nivelJob));
             }
@@ -160,6 +160,7 @@ export function useCharacterLogic(initialData?: Personaje | null) {
                 spentJobPoints = p_copy.habilidadesAprendidas.reduce((acc, h) => {
                      const skillDef = ALL_SKILLS_MAP[h.habilidadId];
                      if (!skillDef || skillDef.tipo !== 'Pasiva') return acc;
+                     if (!skillDef.maestria?.costeMejora) return acc;
                      for (let i = 0; i < h.nivelMaestria - 1; i++) {
                          acc += skillDef.maestria.costeMejora[i] || 0;
                      }
@@ -194,7 +195,7 @@ export function useCharacterLogic(initialData?: Personaje | null) {
                 // Ley del Alma Única: Ritual de Renacimiento
                 const pointsToRefund = Object.keys(p.atributos).reduce((acc, key) => {
                     const attrKey = key as keyof typeof p.atributos;
-                    return acc + (p.atributos[attrKey] - (NOVICE_SOUL.atributos![attrKey] || 0));
+                    return acc + (p.atributos[attrKey] - (NovatoSoul.baseAttributes[attrKey] || 0));
                 }, 0);
 
                 possessedMannequin.puntosDisponibles = (p.nivel - 1) + pointsToRefund;
@@ -224,8 +225,10 @@ export function useCharacterLogic(initialData?: Personaje | null) {
     const handleResetAttributes = useCallback(() => {
         updatePersonajeState(p => {
             if (!p) return null;
-            const soul = SOULS[p.equipo.codex?.id || 'codex-novice-test'] || NOVICE_SOUL;
-            const baseAttributes = soul.atributos!;
+            const soul = SOULS[p.equipo.codex?.id || 'codex-novice-test'] || NovatoSoul;
+            const baseAttributes = soul.atributos || soul.baseAttributes;
+            if (!baseAttributes) return p;
+
             const currentPoints = Object.values(p.atributos).reduce((sum, val) => sum + val, 0) - Object.values(baseAttributes).reduce((sum, val) => sum + val, 0);
             
             const newState = { ...p, atributos: baseAttributes, puntosDisponibles: p.puntosDisponibles + currentPoints };
