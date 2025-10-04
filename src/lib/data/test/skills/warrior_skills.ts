@@ -1,23 +1,22 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v902.0 - La Prueba Dual).
- * Se añade la habilidad pasiva "Corazón de León" para probar la sinergia multi-atributo.
+ * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v903.0 - La Purga del León).
+ * Se purga la habilidad "Corazón de León" por orden del Arquitecto para limpiar el estado
+ * del banco de pruebas de talentos.
  */
 
 import type { Habilidad } from '@/lib/types';
 import { FURIA_DEL_GUERRERO } from './warrior/furia_del_guerrero';
-import { CORAZON_DE_LEON } from './warrior/passives/lionheart';
 
 // --- LISTA DE HABILIDADES ACTIVAS ---
 export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
     FURIA_DEL_GUERRERO,
-    CORAZON_DE_LEON,
 ].filter(Boolean);
 
 
 // --- ELECCIONES DE HABILIDAD ---
 // El sistema de elecciones ha sido purgado y espera nuevas directivas.
 export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
-    1: [CORAZON_DE_LEON],
+    1: [],
     2: [],
     3: [],
     4: [],
@@ -26,7 +25,7 @@ export const WARRIOR_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
     7: [],
     8: [],
     9: [],
-    10: [FURIA_DEL_GUERRERO], // 'Furia del Guerrero' es ahora la Ultimate Pasiva de nivel 10
+    10: [FURIA_DEL_GUERRERO], // 'Furia del Guerrero' es la Ultimate Pasiva de nivel 10
     11: [],
     12: [],
     13: [],
