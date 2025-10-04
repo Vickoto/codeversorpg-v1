@@ -164,13 +164,13 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                            <h4 className="font-bold text-base">{label}</h4>
                            <div className="space-y-1 text-sm mt-2">
                               <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}%</span></p>
-                              <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}%</span></p>
+                              <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.percents.toFixed(0)}%</span></p>
                            </div>
                         </div>
                     }
                      isMobile={isMobile}
                 />
-                <span className="font-mono font-bold text-cyan-300">
+                <span className="font-mono font-bold text-violet-400">
                    +{breakdownInfo.total.toFixed(0)}%
                 </span>
             </div>
@@ -293,7 +293,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                             trigger={
                                                  <span className="font-mono text-right cursor-help">
                                                     <span className="text-green-400">(+{breakdownInfo.equipo}) </span>
-                                                    <span className="text-cyan-400">(+{breakdownInfo.pasivas}) </span>
+                                                    <span className="text-orange-400">(+{breakdownInfo.pasivas.flats}) </span>
                                                     {' = '}
                                                     <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
                                                 </span>
@@ -305,7 +305,8 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                     <p>Base: {breakdownInfo.base}</p>
                                                     {personaje.clase === 'Novato' && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel}</span></p>}
                                                     <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo}</span></p>
-                                                    <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas}</span></p>
+                                                    <p>Pasivas (planas): <span className="text-orange-400">+{breakdownInfo.pasivas.flats}</span></p>
+                                                    <p>Pasivas (%): <span className="text-violet-400">+{breakdownInfo.pasivas.percents.toFixed(1)}%</span></p>
                                                     <Separator className="my-2"/>
                                                     <p className="font-bold">Total: {breakdownInfo.total}</p>
                                                   </div>
@@ -350,7 +351,8 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                               <div className="space-y-1 text-sm mt-2">
                                                                 <p>Base: {breakdownInfo.base.toFixed(0)}</p>
                                                                 <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}</span></p>
-                                                                <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}</span></p>
+                                                                <p>Pasivas (planas): <span className="text-orange-400">+{breakdownInfo.pasivas.flats.toFixed(0)}</span></p>
+                                                                <p>Pasivas (%): <span className="text-violet-400">+{breakdownInfo.pasivas.percents.toFixed(1)}%</span></p>
                                                                 {breakdownInfo.bonoNivel > 0 && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel.toFixed(0)}</span></p>}
                                                               </div>
                                                             </div>
