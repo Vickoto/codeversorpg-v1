@@ -1,9 +1,8 @@
 /**
- * @fileOverview La Academia de Habilidades (v302.0 - La Ley del Glifo Unificado).
- * La tarjeta de habilidad ahora es capaz de renderizar correctamente los poderes
- * pasivos, mostrando su ícono y bono en lugar de la información de coste,
- * unificando la presentación visual de todos los talentos.
- * v303.0: Se adapta la tarjeta para usar el nuevo sistema de progresión por Puntos de Job.
+ * @fileOverview La Academia de Habilidades (v304.0 - La Senda del Erudito Completa).
+ * Se conecta la interfaz de usuario al nuevo motor de progresión basado en la
+ * inversión de Puntos de Job (PJ). Los botones de mejora y degradación ahora son
+ * funcionales y llaman a `handleUpgradeSkill` y `handleDowngradeSkill`.
  */
 'use client';
 
@@ -46,7 +45,7 @@ const SkillCardComponent = ({
 }) => {
     const learned = personaje.habilidadesAprendidas.find(h => h.habilidadId === skill.id);
     const maestriaLevel = learned ? learned.nivelMaestria : 1;
-    const maxMasteryLevel = (skill.tipo === 'Pasiva') ? 10 : 5;
+    const maxMasteryLevel = (skill.maestria?.costeMejora?.length || 0) + 1;
     const isUltimate = skill.tipo === 'Ultimate' || skill.esUltimate;
     const isPassive = skill.tipo === 'Pasiva';
 
@@ -65,6 +64,7 @@ const SkillCardComponent = ({
         const masterIndex = (learned?.nivelMaestria || 1) - 1;
         const bonuses: { stat: string; value: string | number; icon: React.ReactNode }[] = [];
 
+        // Molde para bonos planos
         if (skill.stats.flats) {
             for (const [stat, progression] of Object.entries(skill.stats.flats)) {
                 if (Array.isArray(progression) && masterIndex < progression.length) {
@@ -77,6 +77,7 @@ const SkillCardComponent = ({
             }
         }
 
+        // Molde para bonos porcentuales
         if (skill.stats.percents) {
             for (const [stat, progression] of Object.entries(skill.stats.percents)) {
                  if (Array.isArray(progression) && masterIndex < progression.length) {
