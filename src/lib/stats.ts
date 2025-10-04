@@ -1,11 +1,19 @@
 /**
- * @fileOverview El Motor de Estadísticas Universal (v4.0 - La Doble Forja).
- * Implementa el cálculo de desglose para atributos primarios y estadísticas de combate
- * en dos fases, creando un flujo de poder transparente y unificado.
+ * @fileOverview El Motor de Estadísticas Universal (v5.0 - La Ley del Alma).
+ * El motor ahora es consciente del Alma equipada y aplica sus leyes únicas,
+ * como el bono de crecimiento del Novato, durante el cálculo.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, Habilidad, StatBreakdown } from './types';
 import { ALL_SKILLS_MAP } from './data/test/skills';
+import { NovatoSoul } from './data/souls/novato_soul'; // Importamos el alma del Novato
+
+// Objeto para mapear IDs de almas a sus definiciones
+const SOULS_MAP: Record<string, any> = {
+    'novato': NovatoSoul,
+    // Aquí se añadirían otras almas como 'warrior': GuerreroSoul, etc.
+};
+
 
 const initializeBreakdown = (): RecalculatedStats['breakdown'] => {
     const keys: (keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'])[] = [
@@ -47,7 +55,7 @@ const parseStatValue = (value: string | number): { value: number, isPercent: boo
 };
 
 
-export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
+export const recalculateStats = (personaje: Personaje, allSkills: Record<string, Habilidad> = ALL_SKILLS_MAP): RecalculatedStats => {
     const p_copy = JSON.parse(JSON.stringify(personaje));
     const breakdown = initializeBreakdown();
     
@@ -74,7 +82,7 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     } = { flats: {}, percents: {} };
 
     for (const pasiva of p_copy.habilidadesPasivasEquipadas) {
-        const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
+        const skillDef = allSkills[pasiva.habilidadId];
         if (!skillDef || !skillDef.stats) continue;
         const maestriaIndex = pasiva.nivelMaestria - 1;
 
@@ -104,16 +112,23 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
         }
     }
     
+    // --- LEY DEL ALMA: APLICACIÓN DE BONOS DE CRECIMIENTO ---
+    const soulId = p_copy.clase.toLowerCase();
+    const soul = SOULS_MAP[soulId];
+    let soulGrowthBonuses: Record<string, number> = {};
+    if (soul && soul.laws?.growthPerLevel) {
+        const growth = soul.laws.growthPerLevel;
+        for (const key in growth) {
+            soulGrowthBonuses[key] = (p_copy.nivel - 1) * growth[key];
+        }
+    }
+    
     // --- FASE 1: CÁLCULO DE ATRIBUTOS PRIMARIOS ---
     const totalAttributes: any = {};
     for (const key in p_copy.atributos) {
         const attrKey = key as keyof Personaje['atributos'];
         const base = p_copy.atributos[attrKey] || 0;
-        
-        let bonoNivel = 0;
-        if (p_copy.clase === 'Novato') {
-            bonoNivel = (p_copy.nivel - 1) * 15;
-        }
+        const bonoNivel = soulGrowthBonuses[attrKey] || 0;
 
         const flatBonusEquipo = equipmentBonuses.flats[attrKey] || 0;
         const flatBonusPasivas = passiveBonuses.flats[attrKey] || 0;
@@ -138,28 +153,24 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     // --- FASE 2: CÁLCULO DE ESTADÍSTICAS DE COMBATE (DERIVADAS) ---
     const stats: Personaje['statsDerivadas'] = JSON.parse(JSON.stringify(p_copy.statsDerivadas));
     
-    // HP Máximo
     const hpBase = 80 + (p_copy.nivel * 10);
     const hpFromVit = totalAttributes.vitalidad * 10;
     const hpFromEquip = equipmentBonuses.flats.hpmax || 0;
     const hpFromPassivesFlat = passiveBonuses.flats.hpmax || 0;
     const hpPercentPassive = (passiveBonuses.percents.aumentohpporcentual || 0) / 100;
     stats.hpMax = Math.floor((hpBase + hpFromVit + hpFromEquip + hpFromPassivesFlat) * (1 + hpPercentPassive));
-    breakdown.hpMax = { base: hpBase + hpFromVit, equipo: hpFromEquip, pasivas: {flats: hpFromPassivesFlat, percents: hpPercentPassive * 100}, bonoNivel: 0, total: stats.hpMax };
+    breakdown.hpMax = { base: hpBase + hpFromVit, equipo: hpFromEquip, pasivas: {flats: hpFromPassivasFlat, percents: hpPercentPassive * 100}, bonoNivel: 0, total: stats.hpMax };
     
-    // Ataque Físico
     const atkBaseMin = 5 + Math.floor(totalAttributes.fuerza * 1.5);
     const atkBaseMax = 8 + Math.floor(totalAttributes.fuerza * 1.5);
-    const atkFromEquip = 0; // Se obtiene del rango del arma, no es un bono directo
+    const atkFromEquip = 0; 
     const atkFromPassivesFlat = passiveBonuses.flats.ataquefisico || 0;
     const atkPercentPassive = (passiveBonuses.percents.bonodañofisicoporcentual || 0) / 100;
     stats.ataqueFisicoMin = Math.floor((atkBaseMin + atkFromEquip + atkFromPassivesFlat) * (1 + atkPercentPassive));
     stats.ataqueFisicoMax = Math.floor((atkBaseMax + atkFromEquip + atkFromPassivesFlat) * (1 + atkPercentPassive));
     breakdown.ataqueFisicoMin = { base: atkBaseMin, equipo: atkFromEquip, pasivas: {flats: atkFromPassivesFlat, percents: atkPercentPassive * 100}, bonoNivel: 0, total: stats.ataqueFisicoMin };
-    // El breakdown de Max es solo para completitud, el Min es el que se usa de referencia
     breakdown.ataqueFisicoMax = { base: atkBaseMax, equipo: atkFromEquip, pasivas: {flats: atkFromPassivesFlat, percents: atkPercentPassive * 100}, bonoNivel: 0, total: stats.ataqueFisicoMax };
 
-    // Defensa Física
     const defBase = Math.floor(totalAttributes.constitucion * 0.5);
     const defFromEquip = equipmentBonuses.flats.defensafisica || 0;
     const defFromPassivesFlat = passiveBonuses.flats.defensafisica || 0;
@@ -167,8 +178,6 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     stats.defensaFisica = Math.floor((defBase + defFromEquip + defFromPassivesFlat) * (1 + defPercentPassive));
     breakdown.defensaFisica = { base: defBase, equipo: defFromEquip, pasivas: {flats: defFromPassivesFlat, percents: defPercentPassive * 100}, bonoNivel: 0, total: stats.defensaFisica };
     
-    // ... aquí irían todos los demás cálculos de estadísticas de combate ...
-    // HP Actual se mantiene, no se recalcula, pero se ajusta si excede el máximo
     stats.hpActual = Math.min(p_copy.statsDerivadas.hpActual, stats.hpMax);
     
     const allFlatBonuses = { ...equipmentBonuses.flats };

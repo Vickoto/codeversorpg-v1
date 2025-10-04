@@ -202,6 +202,19 @@ export type StatBreakdown = {
   total: number;
 };
 
+export type LawFn = (character: any, context: { stage?: string, payload?: any }) => void;
+
+export type CharacterSoul = {
+  id: string;
+  name: string;
+  description: string;
+  baseAttributes: Partial<Record<keyof Personaje['atributos'], number>>;
+  laws?: {
+    [key: string]: any;
+  };
+  skillsByJobLevel?: Record<string, { active: any; passive: any }>;
+};
+
 
 export type Personaje = {
   userId: string;
