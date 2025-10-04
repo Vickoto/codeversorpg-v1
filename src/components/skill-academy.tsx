@@ -129,33 +129,6 @@ const SkillCardComponent = ({
     }, [skill, maestriaLevel, personaje.statsDerivadas.probAturdimientoBono]);
     
     const renderPowerDisplay = () => {
-        if (skill.id === 'blueprint-lionheart') {
-            return (
-                <div className="flex justify-around items-center h-full col-span-2">
-                    <TooltipProvider>
-                        <div className="flex flex-col items-center gap-1 text-center w-12">
-                            <Tooltip>
-                                <TooltipTrigger>
-                                    <div className="text-primary"><Hammer /></div>
-                                </TooltipTrigger>
-                                <TooltipContent><p>Fuerza</p></TooltipContent>
-                            </Tooltip>
-                            <span className='text-sm font-bold text-cyan-300'>+10</span>
-                        </div>
-                        <div className="flex flex-col items-center gap-1 text-center w-12">
-                            <Tooltip>
-                                <TooltipTrigger>
-                                    <div className="text-primary"><Shield /></div>
-                                </TooltipTrigger>
-                                <TooltipContent><p>Constitución</p></TooltipContent>
-                            </Tooltip>
-                            <span className='text-sm font-bold text-cyan-300'>+10</span>
-                        </div>
-                    </TooltipProvider>
-                </div>
-            )
-        }
-
         const powerDisplay = power !== null && (
             <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                 <span className="font-bold text-primary">Poder Actual</span>
@@ -185,10 +158,8 @@ const SkillCardComponent = ({
       || (personaje.job.nivelJob < skill.nivelRequerido)
     );
 
-    const isBlueprint = skill.id.startsWith('blueprint-');
-
     return (
-        <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''} ${isLocked || isBlueprint ? 'opacity-50' : ''}`}>
+        <Card className={`bg-background/40 flex flex-col h-full ${!learned ? 'border-dashed' : ''} ${isLocked ? 'opacity-50' : ''}`}>
             <CardHeader className="pb-2">
                 <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
                     <div>
@@ -213,12 +184,10 @@ const SkillCardComponent = ({
                 <p className="text-muted-foreground">{skill.descripcion}</p>
                  <div className="grid grid-cols-2 gap-2 text-xs">
                     {renderPowerDisplay()}
-                    {!isBlueprint && (
-                        <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                            <span className="font-bold text-primary">Coste / Cooldown</span>
-                            <span className="font-mono text-lg">{displayCost}</span>
-                        </div>
-                    )}
+                    <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                        <span className="font-bold text-primary">Coste / Cooldown</span>
+                        <span className="font-mono text-lg">{displayCost}</span>
+                    </div>
                 </div>
 
                 {(dotHocPowers && dotHocPowers.length > 0) || debuffDisplayValue ? (
@@ -264,7 +233,7 @@ const SkillCardComponent = ({
                     </div>
                 ): null}
 
-                 {!isBlueprint && <div>
+                 <div>
                     <div className="flex items-center gap-2">
                          <span className="font-bold text-primary text-xs">Atributos y Efectos</span>
                           <Dialog>
@@ -322,14 +291,14 @@ const SkillCardComponent = ({
                             return null;
                         })}
                     </div>
-                </div>}
+                </div>
             </CardContent>
             <CardFooter className="p-3">
                  {learned ? (
                     <Button variant="destructive" className="w-full" onClick={() => onForget(skill.id)}>Olvidar Linaje</Button>
                 ) : (
-                    <Button className="w-full" onClick={() => onLearn(skill)} disabled={isLocked || isBlueprint}>
-                       {isBlueprint ? 'Plano Visual' : isLocked ? <><Lock className="mr-2"/> Nivel {skill.nivelRequerido}</> : `Aprender`}
+                    <Button className="w-full" onClick={() => onLearn(skill)} disabled={isLocked}>
+                       {isLocked ? <><Lock className="mr-2"/> Nivel {skill.nivelRequerido}</> : `Aprender`}
                     </Button>
                 )}
             </CardFooter>
@@ -505,33 +474,6 @@ export function LearnedSkillsViewer({ personaje }: { personaje: Personaje }) {
         </Tabs>
     );
 };
-
-const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => {
-    const dotHocDisplayPowers = (skill: Habilidad) => {
-        return skill.efectosSecundarios?.filter(e => e.tipo === 'DoT' || e.tipo === 'HoT');
-    };
-
-    return (
-         <div className="space-y-3 p-4">
-            <h4 className="font-bold text-lg text-primary">{skill.nombre}</h4>
-            <p className="text-sm text-muted-foreground">{skill.descripcion}</p>
-            <Separator />
-            <div className="text-xs space-y-1">
-                {skill.escalaCon && skill.escalaCon.length > 0 && (
-                    <p><strong>Escala con:</strong> {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}</p>
-                )}
-                 {dotHocDisplayPowers(skill)?.map((efecto, index) => (
-                    <p key={index} className="mt-1">
-                        <strong>Efecto:</strong> {efecto.probabilidad * 100}% de aplicar {' '}
-                        <span className='font-bold text-primary'>{efecto.efectoId}</span> por {efecto.duracion} turnos.
-                    </p>
-                ))}
-                <p><strong>Coste:</strong> {skill.costeMana ? `${skill.costeMana} Maná` : skill.costeEnergia ? `${skill.costeEnergia} Energía` : skill.reutilizacionEnTurnos ? `${skill.reutilizacionEnTurnos} Turnos` : 'N/A'}</p>
-            </div>
-        </div>
-    )
-}
-
 
 export const SkillGlossarySearch = () => {
     const [searchTerm, setSearchTerm] = useState('');
