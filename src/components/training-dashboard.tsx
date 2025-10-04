@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview El Crisol de Pruebas (v607.0 - Diagnóstico del Arquitecto).
  * Se muestra el contenido actual del archivo para análisis, sin cambios funcionales.
