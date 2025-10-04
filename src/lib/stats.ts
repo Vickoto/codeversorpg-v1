@@ -1,7 +1,6 @@
 /**
  * @fileOverview Contiene funciones puras para calcular las estadísticas del personaje.
- * v356.0: Se restaura la Ley del Poder Acumulado. El motor ahora lee los bonos
- * de las pasivas y los suma al total del personaje.
+ * v357.0: Se expande el motor para que aplique TODOS los bonos de las pasivas.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, StatBreakdown, Habilidad, HabilidadAprendida } from './types';
@@ -138,7 +137,8 @@ export const recalculateStats = (personaje: Personaje, skillsMap: Record<string,
     if (physicalClasses.includes(p_copy.clase)) {
         breakdown.energiaMax.base = 90 + totalAttributes.constitucion * 10;
         breakdown.energiaMax.bonoNivel = level * 7;
-        stats.energiaMax = breakdown.energiaMax.total = breakdown.energiaMax.base + breakdown.energiaMax.bonoNivel;
+        const bonoEnergiaPct = (pasivasBonuses['aumentoenergiaporcentual'] || 0) / 100;
+        stats.energiaMax = breakdown.energiaMax.total = Math.floor((breakdown.energiaMax.base + breakdown.energiaMax.bonoNivel) * (1 + bonoEnergiaPct));
         stats.restauracionEnergiaPorTurno = Math.ceil(stats.energiaMax * 0.02) + (pasivasBonuses['restauracionenergiaporturno'] || 0);
     } else {
         stats.energiaMax = 0;
@@ -199,3 +199,4 @@ export const recalculateStats = (personaje: Personaje, skillsMap: Record<string,
     
     return { stats, breakdown, totalAttributes, bonuses: equipoBonuses, noviceLevelBonuses };
 };
+

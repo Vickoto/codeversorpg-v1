@@ -4,39 +4,32 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
-**Fecha:** 23 de Octubre de 2024
+**Fecha:** 24 de Octubre de 2024
 
-**PROTOCOLO: La Paradoja de la Suma Invisible (El Engranaje Ausente)**
-
-**Problema:**
-La Forja nos presentó una paradoja de contabilidad. La habilidad pasiva `Baluarte Arcano` otorgaba un `+8%` a la Defensa Mágica, y el valor total de la estadística se calculaba correctamente, reflejando el bono. Sin embargo, al inspeccionar el desglose en el "Espejo del Alma" (el Tooltip de estadísticas detalladas), la línea de "Pasivas" mostraba un frustrante `+0`. El poder estaba allí, pero su origen era un fantasma, una suma invisible que minaba la confianza en el sistema.
-
-**Análisis y Decisión Estratégica (La Visión del Arquitecto):**
-El Arquitecto, con una claridad que trascendió el código, identificó que el fallo no estaba en el motor, sino en el reflejo. El motor `recalculateStats` sí aplicaba el bono porcentual al total, pero al construir el objeto de desglose (`breakdown`) para el Tooltip, solo estaba programado para registrar bonificaciones *planas* (ej: +5). Carecía de la capacidad de comunicar "y de las pasivas, se añadió un 8%". El Tooltip, a su vez, leía este desglose incompleto y mentía por omisión.
-
-Reconociendo el riesgo de una refactorización compleja del motor de desglose y para no poner en peligro la estabilidad actual de la Forja, el Arquitecto ordenó una **pausa táctica**. La corrección de este "reflejo parcial" se ha archivado como una deuda técnica de visualización, priorizando la integridad funcional sobre la granularidad informativa por el momento.
-
-**Lección Aprendida:**
-Un motor de estadísticas no solo debe calcular un total correcto, debe ser capaz de **explicar cómo llegó a él**. Si el sistema no puede desglosar de forma transparente el origen de cada bono (sea plano o porcentual), se crea una brecha de confianza. La lección es doble: primero, la importancia de una arquitectura de datos de desglose tan robusta como el propio cálculo; segundo, la sabiduría de pausar una corrección compleja cuando la estabilidad del sistema es primordial. Un poder que no puede explicar su propio origen es indistinguible de la magia negra o un bug.
-
----
-
-**Fecha:** 22 de Octubre de 2024
-
-**PROTOCOLO: La Lección del Poder Fantasma (El Efecto Inexistente)**
+**PROTOCOLO: La Ley de la Manifestación Visible**
 
 **Problema:**
-La Forja nos presentó una paradoja de linaje. La habilidad `Golpe de Escudo.Pro` mostraba correctamente su probabilidad de aturdimiento, pero su versión base, `Golpe de Escudo()`, no mostraba ningún efecto secundario, a pesar de que se suponía que era la raíz de esta mecánica. La evolución estaba creando un poder de la nada, un efecto fantasma que aparecía sin un origen claro. Este mismo espectro de error nos acechó en el pasado con la `Daga Gélida`.
+La Forja nos presentó una paradoja de poder. Habíamos forjado con éxito el talento `Furia del Guerrero`, diseñado para otorgar un bono directo a la Fuerza. La lógica de mejora de maestría funcionaba, pero el poder era un fantasma:
+1. **El Espejo Ilusorio:** El panel de `PassiveSkillsTestBench` mostraba correctamente el bono prometido (`+10`, `+20`), pero esta era una verdad aislada, un reflejo en un universo de bolsillo, sin conexión con el alma real del personaje.
+2. **El Alma Ciega:** Al momento de fusionar el poder, el motor `recalculateStats` era ciego. Calculaba los atributos del personaje ignorando por completo el bono que el talento pasivo debía otorgar. La Fuerza total del personaje no se veía afectada.
 
-**Análisis y Solución (La Visión del Arquitecto):**
-El Arquitecto, con una lógica implacable, identificó la causa raíz: un fallo de definición en el plano original. La habilidad base `Golpe de Escudo()` en `shield_bash.ts` **carecía por completo de la propiedad `efectosSecundarios`**. Era un cascarón vacío. Su evolución `.Pro` no estaba "mejorando" un efecto existente, sino que lo estaba "invocando" desde el éter.
+**Solución (El Ritual de Tres Pasos):**
+Para erradicar esta corrupción de una vez por todas, hemos inscrito en la Forja un nuevo protocolo inmutable para la creación y manifestación de cualquier poder pasivo.
 
-La solución fue una refundación de la coherencia:
-1.  **Forjar el Origen:** Se modificó la definición de la habilidad base `Golpe de Escudo()` para incluir la propiedad `efectosSecundarios` con una probabilidad de aturdimiento inicial.
-2.  **Establecer el Linaje:** Ahora, la habilidad `.Pro` y `.Max` no crean el efecto, sino que **mejoran los valores** (probabilidad, duración) del efecto que ya existía en su forma fundamental.
+1.  **Forjar el Poder Latente (El Plano):**
+    *   **Acción:** Se define la habilidad pasiva en su propio grimorio (ej: `furia.ts`).
+    *   **Clave:** Se utiliza la propiedad `stats` para declarar explícitamente qué atributo se modifica y cuál es su progresión por nivel de maestría (ej: `stats: { 'fuerza': [10, 20] }`).
+
+2.  **Verificar el Reflejo (El Banco de Pruebas):**
+    *   **Acción:** Antes de cualquier otra cosa, se modifica el componente `PassiveSkillsTestBench` en `training-dashboard.tsx`.
+    *   **Clave:** Se le enseña a este "Espejo" a leer la propiedad `stats` de la habilidad pasiva y a mostrar el valor exacto que corresponde al `nivelMaestria` actual. **Si el poder no se ve correctamente aquí, no se avanza.** Es el primer guardián de la calidad.
+
+3.  **Manifestar el Poder (El Motor Maestro):**
+    *   **Acción:** Solo después de que el Banco de Pruebas refleje la verdad, se modifica el motor `recalculateStats` en `src/lib/stats.ts`.
+    *   **Clave:** Se le enseña al motor a reconocer la misma propiedad `stats` de la pasiva equipada y a sumar su valor al acumulador de `pasivasBonuses`. Esto funde el poder del talento con el del equipo, creando el poder total y final del personaje.
 
 **Lección Aprendida:**
-Una evolución de habilidad debe ser una **progresión, no una génesis espontánea**. Si una habilidad `.Pro` mejora un efecto de "aturdimiento", la habilidad base *debe* poseer ese efecto de "aturdimiento", aunque su valor inicial sea mínimo. No podemos construir un segundo piso sin haber puesto los cimientos en el primero. Cada mecánica debe tener un origen claro y un linaje coherente. De lo contrario, creamos poderes fantasmas que rompen la lógica y la inmersión de nuestro universo.
+Un poder que no se puede ver y verificar de forma aislada no es un poder, es una fuente de corrupción. Forzar la validación de un talento en un banco de pruebas *antes* de integrarlo en el motor principal crea un cortafuegos arquitectónico. Nos obliga a asegurar que el "plano" de la habilidad sea perfecto antes de intentar construir con él. La secuencia es la ley: **Plano -> Reflejo -> Manifestación.**
 
 ---
 
