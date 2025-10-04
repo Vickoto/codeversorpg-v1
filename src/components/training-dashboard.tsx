@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v362.0 - El Santuario del Glifo Estático).
- * Se añade un banco de pruebas visual y estático para el diseño de una pasiva.
+ * @fileOverview El Crisol de Pruebas (v363.0 - Purga del Santuario Estático).
+ * Se elimina el banco de pruebas visual de pasivas estático.
  */
 'use client';
 
@@ -60,7 +60,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useIsMobile } from '@/hooks/use-mobile';
 import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
-import { FURIA_PORCENTUAL } from '@/lib/data/test/skills/warrior/passives/fury_percent';
 
 
 const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => (
@@ -481,10 +480,34 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
             <CardContent className="flex-grow">
                 <ScrollArea className="h-48">
                     <div className="space-y-2 pr-4">
-                        <Card className="bg-black/20 border-yellow-400/30 p-4">
-                            <CardTitle className="flex items-center gap-2 text-lg text-yellow-300"><Hammer />Furia del Guerrero</CardTitle>
-                            <CardDescription className="mt-2">Un talento pasivo que canaliza tu ira en poder puro. Otorga un bono permanente a la Fuerza.</CardDescription>
-                        </Card>
+                        {personaje.habilidadesPasivasEquipadas.length > 0 ? (
+                            personaje.habilidadesPasivasEquipadas.map(pasiva => {
+                                const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
+                                if (!skillDef) return null;
+                                return (
+                                    <Card key={pasiva.habilidadId} className="bg-black/20 border-yellow-400/30 p-4">
+                                        <CardTitle className="flex items-center gap-2 text-lg text-yellow-300">{skillDef.nombre}</CardTitle>
+                                        <CardDescription className="mt-2">{skillDef.descripcion}</CardDescription>
+                                        <div className="flex justify-center gap-4 pt-3">
+                                            {skillDef.stats?.flats && Object.entries(skillDef.stats.flats).map(([stat, progression]) => (
+                                                <div key={stat} className="flex flex-col items-center gap-1">
+                                                    <div className="text-primary">{attributeIcons[stat as keyof typeof attributeIcons]}</div>
+                                                    <span className='text-sm font-bold text-cyan-300'>+{progression[pasiva.nivelMaestria - 1]}</span>
+                                                </div>
+                                            ))}
+                                            {skillDef.stats?.percents && Object.entries(skillDef.stats.percents).map(([stat, progression]) => (
+                                                 <div key={stat} className="flex flex-col items-center gap-1">
+                                                    <div className="text-primary">{attributeIcons[stat as keyof typeof attributeIcons]}</div>
+                                                    <span className='text-sm font-bold text-cyan-300'>+{progression[pasiva.nivelMaestria - 1]}%</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </Card>
+                                )
+                            })
+                        ) : (
+                             <p className="text-center text-muted-foreground pt-12">No tienes talentos pasivos equipados.</p>
+                        )}
                     </div>
                 </ScrollArea>
             </CardContent>
@@ -772,5 +795,3 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
       </TooltipProvider>
     );
 }
-
-    
