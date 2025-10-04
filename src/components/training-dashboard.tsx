@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v357.0 - El Espejo de Visión Panorámica).
- * El `PassiveSkillsTestBench` ahora puede mostrar múltiples bonos de un solo talento.
+ * @fileOverview El Crisol de Pruebas (v358.0 - Insignias de Poder).
+ * El `PassiveSkillsTestBench` ahora muestra los bonos como insignias compactas.
  */
 'use client';
 
@@ -497,7 +497,7 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                             content={ <SkillDetailsContent skill={skillDef} /> }
                                             isMobile={isMobile}
                                         />
-                                        <div className='pl-4 mt-1 border-l-2 border-primary/50'>
+                                        <div className='flex flex-wrap gap-2 mt-2'>
                                             {Object.entries(skillDef.stats).map(([statKey, progression]) => {
                                                 if (!Array.isArray(progression)) return null;
                                                 const masterIndex = Math.max(0, pasiva.nivelMaestria - 1);
@@ -505,10 +505,10 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                                 const displayValue = progression[masterIndex];
 
                                                 return (
-                                                    <div key={statKey} className='flex justify-between items-center text-sm'>
-                                                        <span className='capitalize text-muted-foreground'>{statKey}</span>
-                                                        <span className='font-bold text-white'>{typeof displayValue === 'number' && displayValue > 0 ? '+' : ''}{displayValue}</span>
-                                                    </div>
+                                                    <Badge key={statKey} variant="secondary">
+                                                        <span className='capitalize font-bold'>{statKey.substring(0,3).toUpperCase()}:</span>
+                                                        <span className='ml-1.5 font-mono'>{typeof displayValue === 'number' && displayValue > 0 ? '+' : ''}{displayValue}</span>
+                                                    </Badge>
                                                 )
                                             })}
                                         </div>
