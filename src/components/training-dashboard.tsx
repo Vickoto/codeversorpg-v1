@@ -480,33 +480,6 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
             <CardContent className="flex-grow">
                 <ScrollArea className="h-48">
                     <div className="space-y-2 pr-4">
-                        {/* Plano visual para "Corazón de León" */}
-                        <div className="p-2 rounded-md bg-background/50">
-                            <p className="font-semibold">Corazón de León (Plano)</p>
-                            <div className='flex gap-4 mt-2'>
-                                <TooltipProvider>
-                                    <div className="flex flex-col items-center gap-1 text-center w-12">
-                                        <Tooltip>
-                                            <TooltipTrigger>
-                                                <div className="text-primary"><Hammer /></div>
-                                            </TooltipTrigger>
-                                            <TooltipContent><p>Fuerza</p></TooltipContent>
-                                        </Tooltip>
-                                        <span className='text-sm font-bold text-cyan-300'>+10</span>
-                                    </div>
-                                    <div className="flex flex-col items-center gap-1 text-center w-12">
-                                        <Tooltip>
-                                            <TooltipTrigger>
-                                                <div className="text-primary"><Shield /></div>
-                                            </TooltipTrigger>
-                                            <TooltipContent><p>Constitución</p></TooltipContent>
-                                        </Tooltip>
-                                        <span className='text-sm font-bold text-cyan-300'>+10</span>
-                                    </div>
-                                </TooltipProvider>
-                            </div>
-                        </div>
-
                         {personaje.habilidadesPasivasEquipadas.length > 0 ? (
                             personaje.habilidadesPasivasEquipadas.map(pasiva => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
