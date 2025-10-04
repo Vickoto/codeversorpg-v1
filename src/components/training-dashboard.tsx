@@ -85,29 +85,26 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
 
 const DetailProvider = ({ title, content, children }: { title: string, content: React.ReactNode, children: React.ReactNode }) => {
     const isMobile = useIsMobile();
-    const Provider = isMobile ? Dialog : Popover;
-    const Trigger = isMobile ? DialogTrigger : PopoverTrigger;
-    const Content = isMobile ? DialogContent : PopoverContent;
-
+    
     if (isMobile) {
         return (
-            <Provider>
-                <Trigger asChild>{children}</Trigger>
-                <Content>
+            <Dialog>
+                <DialogTrigger asChild>{children}</DialogTrigger>
+                <DialogContent>
                     <DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>
                     {content}
-                </Content>
-            </Provider>
+                </DialogContent>
+            </Dialog>
         )
     }
 
     return (
         <Popover>
-            <Trigger asChild>{children}</Trigger>
-            <Content className="w-80">
+            <PopoverTrigger asChild>{children}</PopoverTrigger>
+            <PopoverContent className="w-80">
                 <h4 className="font-bold text-base">{title}</h4>
                 {content}
-            </Content>
+            </PopoverContent>
         </Popover>
     );
 };
@@ -497,9 +494,7 @@ const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Pers
     );
 };
 
-
-const PassiveSkillsTestBench = ({ personaje, breakdown }: { personaje: Personaje, breakdown: RecalculatedStats['breakdown'] }) => {
-    
+const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
     return (
         <Card className='bg-secondary/30 h-full flex flex-col'>
             <CardHeader>
@@ -512,35 +507,27 @@ const PassiveSkillsTestBench = ({ personaje, breakdown }: { personaje: Personaje
                         {personaje.habilidadesPasivasEquipadas.length > 0 ? (
                             personaje.habilidadesPasivasEquipadas.map(pasiva => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
-                                if (!skillDef) return null;
+                                if (!skillDef || !skillDef.stats) return null;
 
-                                const statKey = skillDef.stats ? Object.keys(skillDef.stats)[0] : undefined;
-                                const breakdownInfo = statKey ? breakdown[statKey as keyof typeof breakdown] : undefined;
-                                
-                                const isPercentage = statKey && statKey.toLowerCase().includes('porcentual');
-                                
-                                // Para mostrar el bono individual de ESTA pasiva, necesitamos recalcularlo.
+                                const statKey = Object.keys(skillDef.stats)[0];
+                                if (!statKey) return null;
+
+                                const progressionArray = skillDef.stats[statKey];
+                                if (!Array.isArray(progressionArray)) return null;
+
                                 const masterIndex = Math.max(0, pasiva.nivelMaestria - 1);
-                                const progressionArray = statKey ? skillDef.stats?.[statKey] : undefined;
-                                const singlePassiveValue = (Array.isArray(progressionArray) && progressionArray.length > masterIndex)
-                                    ? parseFloat(String(progressionArray[masterIndex]).replace('%',''))
-                                    : 0;
+                                if (masterIndex >= progressionArray.length) return null;
 
-                                let displayValue = `+${singlePassiveValue.toFixed(0)}`;
-                                if (isPercentage) {
-                                    displayValue += '%';
-                                }
-                                
+                                const displayValue = progressionArray[masterIndex];
+
                                 return (
                                     <div key={pasiva.habilidadId} className="flex justify-between items-center p-2 rounded-md bg-background/50">
-                                        <TooltipProvider>
-                                            <DetailProvider title={skillDef.nombre} content={<p>{skillDef.descripcion}</p>}>
-                                                <div className='cursor-help'>
-                                                    <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
-                                                    <p className="text-sm font-bold text-primary">Bono Actual: <span className='text-white'>{displayValue}</span></p>
-                                                </div>
-                                            </DetailProvider>
-                                        </TooltipProvider>
+                                        <DetailProvider title={skillDef.nombre} content={<p>{skillDef.descripcion}</p>}>
+                                            <div className='cursor-help'>
+                                                <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
+                                                <p className="text-sm font-bold text-primary">Bono Actual: <span className='text-white'>{typeof displayValue === 'number' && displayValue > 0 ? '+' : ''}{displayValue}</span></p>
+                                            </div>
+                                        </DetailProvider>
                                     </div>
                                 )
                             })
@@ -766,7 +753,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                  <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
                                     <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Habilidades Pasivas</AccordionTrigger>
                                     <AccordionContent className="pt-4">
-                                        <PassiveSkillsTestBench personaje={personajeConStats} breakdown={breakdown} />
+                                        <PassiveSkillsTestBench personaje={personajeConStats} />
                                     </AccordionContent>
                                 </AccordionItem>
 
