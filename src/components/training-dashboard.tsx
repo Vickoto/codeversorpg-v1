@@ -1,21 +1,21 @@
 /**
- * @fileOverview El Crisol de Pruebas (v604.0 - La Visión Clara del Alma).
- * Se corrige la lógica para que las almas se lean correctamente desde el inventario
- * de Códices y se pasen al Santuario del Espíritu.
+ * @fileOverview El Crisol de Pruebas (v605.0 - La Restauración del Vínculo).
+ * Se corrige la importación de SkillAcademy para que coincida con su exportación por defecto,
+ * solucionando el error fatal de renderizado.
  */
 
 "use client";
 
 import React from "react";
 import { 
-  Swords, ArrowLeft, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity, HeartPulse, BrainCircuit 
+  Swords, ArrowLeft, HeartPulse, BrainCircuit, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity 
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { AttributeManager, SavedBuildsViewer } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
-import { SkillAcademy } from './skill-academy';
+import SkillAcademy from './skill-academy'; // Corregido: importación por defecto
 import { SanctuarySoul } from './soul-sanctuary';
 import { ActiveSkillsViewer } from './skills-active-viewer';
 import { PassiveSkillsViewer } from './skills-passive-viewer';
@@ -55,7 +55,6 @@ export function TrainingDashboard() {
     </div>;
   }
   
-    // --- LEYENDO LAS ALMAS DESDE EL INVENTARIO DE CÓDICES ---
     const allPlayerCodex = Array.from(new Map([
         ...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), 
         ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])
@@ -108,7 +107,7 @@ export function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="body" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem value="body" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Flame /> Santuario del Cuerpo</AccordionTrigger>
           <AccordionContent className="pt-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -139,7 +138,7 @@ export function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="academy" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem value="academy" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><BookOpen /> Santuario del Saber</AccordionTrigger>
           <AccordionContent className="pt-4">
             <SkillAcademy 
