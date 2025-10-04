@@ -1,26 +1,26 @@
 /**
  * @fileoverview Grimorio Forjado: Piel de Hierro.
- * v8.0: Restaurado a la Ley del Poder Individual. Usa 'stats' en lugar de 'bono'.
+ * v9.0: Restaurado a la Ley del Poder Individual y cambiado para otorgar Constitución.
  */
 import type { Habilidad } from '@/lib/types';
 
 export const PIEL_DE_HIERRO: Habilidad = {
     id: 'skill-warrior-iron-skin',
     nombre: 'Piel de Hierro()',
-    descripcion: 'Tu piel se endurece como el acero, aumentando permanentemente tu Defensa Física.',
+    descripcion: 'Tu cuerpo se acostumbra al castigo, aumentando permanentemente tu Constitución.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 6,
     stats: {
-        'defensaFisica': [5, 8, 11, 14, 17, 20, 24, 28, 32, 37]
+        'constitucion': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     },
     evoluciones: {
         nivelMaestriaRequerido: 10,
         siguienteHabilidadId: 'skill-warrior-iron-skin-pro',
     },
     maestria: {
-        costeMejora: [1, 2, 2, 3, 3, 4, 4, 5, 5],
+        costeMejora: [1, 1, 2, 2, 2, 3, 3, 4, 4],
         efectosPorNivel: { },
     },
 };
@@ -28,13 +28,13 @@ export const PIEL_DE_HIERRO: Habilidad = {
 export const PIEL_DE_HIERRO_PRO: Habilidad = {
     id: 'skill-warrior-iron-skin-pro',
     nombre: 'Piel de Hierro.Pro',
-    descripcion: 'Tu piel adquiere la resistencia del acero forjado en estrellas, aumentando considerablemente tu Defensa Física.',
+    descripcion: 'Tu cuerpo es una fortaleza de carne y hueso, aumentando considerablemente tu Constitución.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 16,
     stats: {
-        'defensaFisica': [40, 45, 52, 60, 70]
+        'constitucion': [12, 14, 16, 18, 21]
     },
     evolucionDe: 'skill-warrior-iron-skin',
     evoluciones: {
@@ -42,7 +42,7 @@ export const PIEL_DE_HIERRO_PRO: Habilidad = {
         siguienteHabilidadId: 'skill-warrior-iron-skin-max',
     },
     maestria: {
-        costeMejora: [3, 4, 4, 5],
+        costeMejora: [3, 3, 4, 4],
         efectosPorNivel: { },
     },
 };
@@ -50,13 +50,13 @@ export const PIEL_DE_HIERRO_PRO: Habilidad = {
 export const PIEL_DE_HIERRO_MAX: Habilidad = {
     id: 'skill-warrior-iron-skin-max',
     nombre: 'Piel de Hierro.Max',
-    descripcion: 'Tu piel es una fortaleza viviente, casi impenetrable para los ataques físicos.',
+    descripcion: 'Tu constitución es sobrehumana, capaz de soportar castigos que derribarían a otros.',
     tipo: 'Pasiva',
     objetivo: 'Propio',
     clase: 'Guerrero',
     nivelRequerido: 26,
     stats: {
-        'defensaFisica': [75, 85, 95, 110, 130]
+        'constitucion': [25, 29, 33, 38, 45]
     },
     evolucionDe: 'skill-warrior-iron-skin-pro',
     maestria: {
