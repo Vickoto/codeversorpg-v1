@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 
 // ===============================
-// 🔱 TRAINING DASHBOARD (Esqueleto General)
+// 🔱 TRAINING DASHBOARD (Esqueleto General con Almas)
 // ===============================
 export default function TrainingDashboard() {
   return (
@@ -21,7 +22,9 @@ export default function TrainingDashboard() {
           <Swords className="size-10 text-primary" />
           <div>
             <h1 className="text-3xl md:text-4xl font-bold">Crisol del Guerrero</h1>
-            <p className="text-muted-foreground">Donde las almas se forjan en el fuego del entrenamiento</p>
+            <p className="text-muted-foreground">
+              Donde las almas se forjan en el fuego del entrenamiento.
+            </p>
           </div>
         </div>
         <Link href="/" passHref>
@@ -35,18 +38,22 @@ export default function TrainingDashboard() {
       <Accordion type="multiple" defaultValue={["effort"]} className="space-y-4">
 
         {/* 🩸 Santuario del Esfuerzo */}
-        <AccordionItem value="effort" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem
+          value="effort"
+          className="bg-black/20 border border-white/10 rounded-lg px-4"
+        >
           <AccordionTrigger>
-            <HeartPulse className="mr-2" /> Santuario del Esfuerzo
+            <HeartPulse className="mr-2" /> Santuario del Esfuerzo y Espíritu
           </AccordionTrigger>
-          <AccordionContent className="space-y-4 p-4">
-            {/* Nivel de Job y Vida */}
+
+          <AccordionContent className="space-y-6 p-4">
+            {/* 🔹 Nivel y Estado */}
             <div className="space-y-2">
               <p className="font-semibold">Nivel de Job: —</p>
               <p className="font-semibold">Nivel de Vida: —</p>
             </div>
 
-            {/* Barras de Estado */}
+            {/* 🔹 Barras de Estado */}
             <div className="space-y-3">
               <div className="bg-black/30 rounded-full h-4 overflow-hidden">
                 <div className="bg-red-500 h-full w-[60%]" />
@@ -58,21 +65,35 @@ export default function TrainingDashboard() {
                 <div className="bg-green-500 h-full w-[40%]" />
               </div>
             </div>
-          </AccordionContent>
-        </AccordionItem>
 
-        {/* 🧠 Santuario del Espíritu */}
-        <AccordionItem value="soul" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger>
-            <BrainCircuit className="mr-2" /> Santuario del Espíritu
-          </AccordionTrigger>
-          <AccordionContent className="p-4">
-            <p>Gestión de almas y resonancias.</p>
+            {/* 🔹 Almas Vinculadas */}
+            <div className="border border-white/10 bg-black/30 rounded-xl p-4 space-y-3">
+              <h3 className="text-lg font-semibold flex items-center gap-2">
+                <BrainCircuit className="text-primary" /> Almas Vinculadas
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Aquí aparecerán las almas resonantes activas. Cada una aporta poder, memoria y propósito al guerrero.
+              </p>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                {/* Almas de ejemplo visual */}
+                <div className="bg-black/40 border border-white/10 rounded-lg p-3 text-center">
+                  <p className="font-bold text-primary">Alma del Guerrero</p>
+                  <p className="text-xs text-muted-foreground">Fuerza y disciplina</p>
+                </div>
+                <div className="bg-black/40 border border-white/10 rounded-lg p-3 text-center">
+                  <p className="font-bold text-blue-400">Alma del Sabio</p>
+                  <p className="text-xs text-muted-foreground">Conocimiento y serenidad</p>
+                </div>
+              </div>
+            </div>
           </AccordionContent>
         </AccordionItem>
 
         {/* 🔥 Santuario del Cuerpo */}
-        <AccordionItem value="body" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem
+          value="body"
+          className="bg-black/20 border border-white/10 rounded-lg px-4"
+        >
           <AccordionTrigger>
             <Flame className="mr-2" /> Santuario del Cuerpo
           </AccordionTrigger>
@@ -82,7 +103,10 @@ export default function TrainingDashboard() {
         </AccordionItem>
 
         {/* 🛡️ Santuario del Acero */}
-        <AccordionItem value="armory" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem
+          value="armory"
+          className="bg-black/20 border border-white/10 rounded-lg px-4"
+        >
           <AccordionTrigger>
             <Shield className="mr-2" /> Santuario del Acero
           </AccordionTrigger>
@@ -92,7 +116,10 @@ export default function TrainingDashboard() {
         </AccordionItem>
 
         {/* 📖 Santuario del Saber */}
-        <AccordionItem value="academy" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem
+          value="academy"
+          className="bg-black/20 border border-white/10 rounded-lg px-4"
+        >
           <AccordionTrigger>
             <BookOpen className="mr-2" /> Santuario del Saber
           </AccordionTrigger>
@@ -102,7 +129,10 @@ export default function TrainingDashboard() {
         </AccordionItem>
 
         {/* ✨ Santuario de Habilidades Activas */}
-        <AccordionItem value="active" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem
+          value="active"
+          className="bg-black/20 border border-white/10 rounded-lg px-4"
+        >
           <AccordionTrigger>
             <Sparkles className="mr-2" /> Santuario de Habilidades Activas
           </AccordionTrigger>
@@ -112,7 +142,10 @@ export default function TrainingDashboard() {
         </AccordionItem>
 
         {/* 🌙 Santuario de Habilidades Pasivas */}
-        <AccordionItem value="passive" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem
+          value="passive"
+          className="bg-black/20 border border-white/10 rounded-lg px-4"
+        >
           <AccordionTrigger>
             <Moon className="mr-2" /> Santuario de Habilidades Pasivas
           </AccordionTrigger>
@@ -122,7 +155,10 @@ export default function TrainingDashboard() {
         </AccordionItem>
 
         {/* 🩶 Santuario de Efectos */}
-        <AccordionItem value="status" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem
+          value="status"
+          className="bg-black/20 border border-white/10 rounded-lg px-4"
+        >
           <AccordionTrigger>
             <Activity className="mr-2" /> Santuario de Efectos
           </AccordionTrigger>
@@ -134,3 +170,5 @@ export default function TrainingDashboard() {
     </div>
   );
 }
+
+    
