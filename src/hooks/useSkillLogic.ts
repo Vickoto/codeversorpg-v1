@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v301.0: Se implementa la sincronización de maestría para las pasivas equipadas.
+ * v302.0: Se refunda para implementar la progresión por Puntos de Job.
  */
 
 'use client';
@@ -16,33 +16,6 @@ export function useSkillLogic(
 ) {
     const { notify } = useNotification();
     
-    const checkForEvolution = useCallback((skillId: string, newState: Personaje) => {
-        const learnedSkill = newState.habilidadesAprendidas.find(h => h.habilidadId === skillId);
-        const skillDef = ALL_SKILLS_MAP[skillId];
-
-        if (!learnedSkill || !skillDef || !skillDef.evoluciones) return newState;
-
-        if (learnedSkill.nivelMaestria >= skillDef.evoluciones.nivelMaestriaRequerido) {
-            const nextSkillId = skillDef.evoluciones.siguienteHabilidadId;
-            const nextSkillDef = ALL_SKILLS_MAP[nextSkillId];
-            
-            const alreadyHasEvolution = newState.habilidadesAprendidas.some(h => h.habilidadId === nextSkillId);
-
-            if (nextSkillDef && !alreadyHasEvolution) {
-                newState.habilidadesAprendidas.push({
-                    habilidadId: nextSkillId,
-                    nivelMaestria: 1,
-                    xpMaestria: 0,
-                    xpProximoNivelMaestria: 100,
-                });
-                
-                notify({ title: "¡Evolución Desbloqueada!", description: `${skillDef.nombre} ha abierto el camino a ${nextSkillDef.nombre}.` });
-            }
-        }
-        return newState;
-    }, [notify]);
-
-
     const handleUpgradeSkill = useCallback((skillId: string) => {
         updatePersonajeState(p => {
              if (p.clase === 'Novato') {
@@ -81,12 +54,10 @@ export function useSkillLogic(
             // --- FIN DEL RITUAL ---
 
             notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es Nivel ${learnedSkill.nivelMaestria}.` });
-
-            p_copy = checkForEvolution(skillId, p_copy);
             
             return p_copy;
         });
-    }, [updatePersonajeState, notify, checkForEvolution]);
+    }, [updatePersonajeState, notify]);
 
 
     const handleDowngradeSkill = useCallback((skillId: string) => {
@@ -135,8 +106,6 @@ export function useSkillLogic(
             const newLearnedSkill: HabilidadAprendida = {
                 habilidadId: skill.id,
                 nivelMaestria: p.clase === 'Novato' ? Math.min(p_copy.job.nivelJob, 5) : 1,
-                xpMaestria: 0,
-                xpProximoNivelMaestria: 100,
             };
             
             p_copy.habilidadesAprendidas.push(newLearnedSkill);
@@ -163,7 +132,7 @@ export function useSkillLogic(
             while(currentId) {
                 skillsToForget.add(currentId);
                 const currentDef = ALL_SKILLS_MAP[currentId];
-                currentId = currentDef?.evoluciones?.siguienteHabilidadId;
+                currentId = currentDef?.evolucionDe; // Se busca hacia atrás en el linaje
             }
             
             let totalRefund = 0;
@@ -270,7 +239,6 @@ export function useSkillLogic(
         handleUnequipSkill,
         handleMasteryUpgrade,
         handleMasteryDowngrade,
-        checkForEvolution,
         handleRefundAllPj,
     };
 }
