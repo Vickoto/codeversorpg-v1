@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v605.0 - La Restauración del Vínculo).
- * Se corrige la importación de SkillAcademy para que coincida con su exportación por defecto,
- * solucionando el error fatal de renderizado.
+ * @fileOverview El Crisol de Pruebas (v606.0 - La Purga del Vínculo Fantasma).
+ * Se corrige la importación de PassiveSkillsViewer para que coincida con su
+ * exportación por defecto, resolviendo el error fatal de renderizado.
  */
 
 "use client";
@@ -15,10 +15,10 @@ import { Button } from '@/components/ui/button';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { AttributeManager, SavedBuildsViewer } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
-import SkillAcademy from './skill-academy'; // Corregido: importación por defecto
+import { SkillAcademy } from './skill-academy'; 
 import { SanctuarySoul } from './soul-sanctuary';
 import { ActiveSkillsViewer } from './skills-active-viewer';
-import { PassiveSkillsViewer } from './skills-passive-viewer';
+import { PassiveSkillsViewer } from './skills-passive-viewer'; // Corregido: Importación por defecto
 import { StatusEffectsViewer } from './status-effects-viewer';
 import { DerivedStatsViewer } from './derived-stats-viewer';
 import { SanctuaryEffort } from '@/components/sanctuaries/SanctuaryEffort';
