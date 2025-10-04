@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v365.1 - El Espejo de la Verdad).
- * El PassiveSkillsTestBench ahora refleja el poder real calculado por el motor,
- * eliminando el Espejo Ilusorio.
+ * @fileOverview El Crisol de Pruebas (v365.2 - El Espejo de la Verdad, Restaurado).
+ * Se corrige la lógica del PassiveSkillsTestBench para que lea correctamente el
+ * nivel de maestría y muestre el bono de las pasivas.
  */
 'use client';
 
@@ -286,132 +286,136 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
             </CardHeader>
             <CardContent className='flex-grow min-h-0'>
                 <ScrollArea className="h-full pr-2">
-                    <div className="space-y-4">
-                        <div>
-                            <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
-                            {Object.keys(personaje.atributos).map(key => {
-                                const attrKey = key as keyof Personaje['atributos'];
-                                const breakdownInfo = breakdown[attrKey];
-                                if(!breakdownInfo) return null;
-                                return (
-                                    <div key={attrKey} className="flex justify-between items-center text-sm p-1">
-                                        <span className="font-semibold capitalize flex items-center gap-2">
-                                            {attributeIcons[attrKey]} {key}
-                                        </span>
-                                        <DetailProvider 
-                                            title={`Desglose de ${attrKey.charAt(0).toUpperCase() + attrKey.slice(1)}`}
-                                            content={
-                                                <div className="space-y-1 text-sm">
-                                                  <p>Base: {breakdownInfo.base}</p>
-                                                  {personaje.clase === 'Novato' && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel}</span></p>}
-                                                  <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo}</span></p>
-                                                  <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas}</span></p>
-                                                  <Separator className="my-2"/>
-                                                  <p className="font-bold">Total: {breakdownInfo.total}</p>
-                                                </div>
-                                            }
-                                        >
-                                             <span className="font-mono text-right cursor-help">
-                                                <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
+                    <TooltipProvider>
+                        <div className="space-y-4">
+                            <div>
+                                <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
+                                {Object.keys(personaje.atributos).map(key => {
+                                    const attrKey = key as keyof Personaje['atributos'];
+                                    const breakdownInfo = breakdown[attrKey];
+                                    if(!breakdownInfo) return null;
+                                    return (
+                                        <div key={attrKey} className="flex justify-between items-center text-sm p-1">
+                                            <span className="font-semibold capitalize flex items-center gap-2">
+                                                {attributeIcons[attrKey]} {key}
                                             </span>
-                                        </DetailProvider>
-                                    </div>
-                                )
-                            })}
-                        </div>
-                        <Accordion type="multiple" defaultValue={[]} className="w-full space-y-2">
-                            <AccordionItem value="combat-stats" className="border-none">
-                                <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Estadísticas de Combate</AccordionTrigger>
-                                <AccordionContent className="pt-2">
-                                   <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                        {combatStatsList.map(stat => {
-                                             const breakdownInfo = breakdown[stat.key as keyof typeof breakdown];
-                                             if (!breakdownInfo) return null;
-                                             let displayValue = breakdownInfo.total.toFixed(0);
-                                             
-                                             if (stat.label.includes('Ataque')) {
-                                                const maxKey = stat.key.replace('Min', 'Max') as keyof RecalculatedStats['breakdown'];
-                                                const maxBreakdown = breakdown[maxKey];
-                                                displayValue = `${breakdownInfo.total.toFixed(0)} - ${(maxBreakdown?.total || breakdownInfo.total).toFixed(0)}`;
-                                             } else if (stat.label.includes('%') || stat.label.includes('Prob')) {
-                                                 displayValue += '%';
-                                             }
-                                             
-                                             return (
-                                                <div key={stat.key} className="flex justify-between items-center text-sm p-1">
-                                                    <span className='font-semibold flex items-center gap-1'>{stat.label}</span>
-                                                    <DetailProvider
-                                                        title={`Desglose de ${stat.label}`}
-                                                        content={
-                                                            <div className="space-y-1 text-sm">
-                                                              <p>Base: {breakdownInfo.base.toFixed(0)}</p>
-                                                              <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}</span></p>
-                                                              <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}</span></p>
-                                                              {breakdownInfo.bonoNivel > 0 && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel.toFixed(0)}</span></p>}
-                                                            </div>
-                                                        }
-                                                    >
-                                                         <span className="font-mono text-right cursor-help font-bold">
-                                                            {displayValue}
-                                                        </span>
-                                                    </DetailProvider>
-                                                </div>
-                                             )
-                                        })}
-                                   </div>
-                                </AccordionContent>
-                            </AccordionItem>
+                                            <Popover>
+                                                <PopoverTrigger asChild>
+                                                     <span className="font-mono text-right cursor-help">
+                                                        <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
+                                                    </span>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-60">
+                                                    <h4 className="font-bold text-base">{attrKey.charAt(0).toUpperCase() + attrKey.slice(1)}</h4>
+                                                    <div className="space-y-1 text-sm mt-2">
+                                                      <p>Base: {breakdownInfo.base}</p>
+                                                      {personaje.clase === 'Novato' && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel}</span></p>}
+                                                      <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo}</span></p>
+                                                      <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas}</span></p>
+                                                      <Separator className="my-2"/>
+                                                      <p className="font-bold">Total: {breakdownInfo.total}</p>
+                                                    </div>
+                                                </PopoverContent>
+                                            </Popover>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                            <Accordion type="multiple" defaultValue={[]} className="w-full space-y-2">
+                                <AccordionItem value="combat-stats" className="border-none">
+                                    <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Estadísticas de Combate</AccordionTrigger>
+                                    <AccordionContent className="pt-2">
+                                       <div className="space-y-1 bg-black/20 p-2 rounded-md">
+                                            {combatStatsList.map(stat => {
+                                                 const breakdownInfo = breakdown[stat.key as keyof typeof breakdown];
+                                                 if (!breakdownInfo) return null;
+                                                 let displayValue = breakdownInfo.total.toFixed(0);
+                                                 
+                                                 if (stat.label.includes('Ataque')) {
+                                                    const maxKey = stat.key.replace('Min', 'Max') as keyof RecalculatedStats['breakdown'];
+                                                    const maxBreakdown = breakdown[maxKey];
+                                                    displayValue = `${breakdownInfo.total.toFixed(0)} - ${(maxBreakdown?.total || breakdownInfo.total).toFixed(0)}`;
+                                                 } else if (stat.label.includes('%') || stat.label.includes('Prob')) {
+                                                     displayValue += '%';
+                                                 }
+                                                 
+                                                 return (
+                                                    <div key={stat.key} className="flex justify-between items-center text-sm p-1">
+                                                        <span className='font-semibold flex items-center gap-1'>{stat.label}</span>
+                                                        <Popover>
+                                                            <PopoverTrigger asChild>
+                                                                 <span className="font-mono text-right cursor-help font-bold">
+                                                                    {displayValue}
+                                                                </span>
+                                                            </PopoverTrigger>
+                                                             <PopoverContent className="w-60">
+                                                                <h4 className="font-bold text-base">{stat.label}</h4>
+                                                                <div className="space-y-1 text-sm mt-2">
+                                                                  <p>Base: {breakdownInfo.base.toFixed(0)}</p>
+                                                                  <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}</span></p>
+                                                                  <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}</span></p>
+                                                                  {breakdownInfo.bonoNivel > 0 && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel.toFixed(0)}</span></p>}
+                                                                </div>
+                                                            </PopoverContent>
+                                                        </Popover>
+                                                    </div>
+                                                 )
+                                            })}
+                                       </div>
+                                    </AccordionContent>
+                                </AccordionItem>
 
-                            <AccordionItem value="bonuses" className="border-none">
-                                <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones Pasivas (%)</AccordionTrigger>
-                                <AccordionContent className="pt-2">
-                                    <div className="space-y-2 bg-black/20 p-2 rounded-md">
-                                        {bonusStatsList.map(stat => (
-                                            <BonusStatItem key={stat.key} statKey={stat.key} label={stat.label} icon={stat.icon} />
-                                        ))}
-                                        {bonusStatsList.every(stat => (breakdown[stat.key as keyof typeof breakdown]?.total || 0) === 0) && (
-                                            <p className="text-sm text-center text-muted-foreground p-4">Ninguna bonificación porcentual activa.</p>
-                                        )}
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                            <AccordionItem value="effects" className="border-none">
-                                <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Efectos Relevantes (DoTs/HoTs)</AccordionTrigger>
-                                 <AccordionContent className="pt-2">
-                                    <div className="space-y-3 bg-black/20 p-2 rounded-md">
-                                        <EffectsList title="Daño por Turno (DoTs)" keys={relevantStats.dots} colorClass="text-red-400"/>
-                                        <EffectsList title="Curación por Turno (HoTs)" keys={relevantStats.hots} colorClass="text-green-400"/>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                             <AccordionItem value="resistances" className="border-none">
-                                <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Resistencias</AccordionTrigger>
-                                <AccordionContent className="pt-2">
-                                     <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                        {relevantStats.resistances.map((key: keyof Personaje['statsDerivadas']) => {
-                                            const value = personaje.statsDerivadas[key] as number || 0;
-                                            if (value === 0) return null;
-                                            const info = statDescriptions[key as string];
-                                            return (
-                                                <div key={key} className="flex justify-between items-center text-sm p-1">
-                                                    <DetailProvider title={info?.title || key} content={<p>{info?.description || 'Sin descripción.'}</p>}>
-                                                        <span className='font-semibold flex items-center gap-2 cursor-help'>
-                                                            {info?.icon || <Shield/>} {info?.title || key}
-                                                        </span>
-                                                    </DetailProvider>
-                                                    <span className="font-mono font-bold">{value}%</span>
-                                                </div>
-                                            )
-                                        })}
-                                        {relevantStats.resistances.length === 0 && (
-                                            <p className="text-sm text-center text-muted-foreground p-4">Esta clase no se especializa en resistencias.</p>
-                                        )}
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                        </Accordion>
-                    </div>
+                                <AccordionItem value="bonuses" className="border-none">
+                                    <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones Pasivas (%)</AccordionTrigger>
+                                    <AccordionContent className="pt-2">
+                                        <div className="space-y-2 bg-black/20 p-2 rounded-md">
+                                            {bonusStatsList.map(stat => (
+                                                <BonusStatItem key={stat.key} statKey={stat.key} label={stat.label} icon={stat.icon} />
+                                            ))}
+                                            {bonusStatsList.every(stat => (breakdown[stat.key as keyof typeof breakdown]?.total || 0) === 0) && (
+                                                <p className="text-sm text-center text-muted-foreground p-4">Ninguna bonificación porcentual activa.</p>
+                                            )}
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                                
+                                <AccordionItem value="effects" className="border-none">
+                                    <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Efectos Relevantes (DoTs/HoTs)</AccordionTrigger>
+                                     <AccordionContent className="pt-2">
+                                        <div className="space-y-3 bg-black/20 p-2 rounded-md">
+                                            <EffectsList title="Daño por Turno (DoTs)" keys={relevantStats.dots} colorClass="text-red-400"/>
+                                            <EffectsList title="Curación por Turno (HoTs)" keys={relevantStats.hots} colorClass="text-green-400"/>
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                                 <AccordionItem value="resistances" className="border-none">
+                                    <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Resistencias</AccordionTrigger>
+                                    <AccordionContent className="pt-2">
+                                         <div className="space-y-1 bg-black/20 p-2 rounded-md">
+                                            {relevantStats.resistances.map((key: keyof Personaje['statsDerivadas']) => {
+                                                const value = personaje.statsDerivadas[key] as number || 0;
+                                                if (value === 0) return null;
+                                                const info = statDescriptions[key as string];
+                                                return (
+                                                    <div key={key} className="flex justify-between items-center text-sm p-1">
+                                                        <DetailProvider title={info?.title || key} content={<p>{info?.description || 'Sin descripción.'}</p>}>
+                                                            <span className='font-semibold flex items-center gap-2 cursor-help'>
+                                                                {info?.icon || <Shield/>} {info?.title || key}
+                                                            </span>
+                                                        </DetailProvider>
+                                                        <span className="font-mono font-bold">{value}%</span>
+                                                    </div>
+                                                )
+                                            })}
+                                            {relevantStats.resistances.length === 0 && (
+                                                <p className="text-sm text-center text-muted-foreground p-4">Esta clase no se especializa en resistencias.</p>
+                                            )}
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            </Accordion>
+                        </div>
+                    </TooltipProvider>
                 </ScrollArea>
             </CardContent>
         </Card>
