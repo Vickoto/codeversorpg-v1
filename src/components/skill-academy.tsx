@@ -3,6 +3,7 @@
  * La tarjeta de habilidad ahora es capaz de renderizar correctamente los poderes
  * pasivos, mostrando su ícono y bono en lugar de la información de coste,
  * unificando la presentación visual de todos los talentos.
+ * v303.0: Se adapta la tarjeta para usar el nuevo sistema de progresión por Puntos de Job.
  */
 'use client';
 
