@@ -337,24 +337,11 @@ export type Personaje = {
   haVistoGuiaHub: boolean;
 };
 
-export type EquipmentBonuses = {
-    fuerza: number;
-    agilidad: number;
-    destreza: number;
-    inteligencia: number;
-    vitalidad: number;
-    constitucion: number;
-    suerte: number;
-    defensaFisica: number;
-    defensaMagica: number;
-    dañoMin: number;
-    dañoMax: number;
-};
-
 export type RecalculatedStats = {
     stats: Personaje['statsDerivadas'];
     breakdown: Record<keyof Personaje['statsDerivadas'], StatBreakdown>;
     totalAttributes: Record<keyof Personaje['atributos'], number>;
+    bonuses: Record<string, number>; // Objeto genérico para bonos de equipo
 };
 
 

@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v365.0 - La Ley del Molde Único).
- * Se implementa el componente reutilizable PassiveBonusList y el hook useMemo
- * unificado para renderizar todos los tipos de bonos pasivos, purgando la
- * lógica duplicada y corrupta.
+ * @fileOverview El Crisol de Pruebas (v366.0 - La Ley del Reflejo Verdadero).
+ * Se implementa la nueva arquitectura de desglose de estadísticas en
+ * el 'Espejo del Alma' (DerivedStatsViewer).
  */
 'use client';
 
@@ -285,41 +284,23 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalBonuses }: {
                             <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
                             {Object.keys(personaje.atributos).map(key => {
                                 const attrKey = key as keyof Personaje['atributos'];
-                                const breakdownInfo = breakdown[attrKey];
-                                if(!breakdownInfo) return null;
+                                const b = breakdown[attrKey];
+                                if(!b) return null;
                                 
-                                const totalFlatBonus = breakdownInfo.equipo + breakdownInfo.pasivas.flats;
-
                                 return (
                                     <div key={attrKey} className="flex justify-between items-center text-sm p-1">
                                         <span className="font-semibold capitalize flex items-center gap-2">
                                             {attributeIcons[attrKey]} {key}
                                         </span>
-                                        <DetailDisplay
-                                            trigger={
-                                                 <span className="font-mono text-right cursor-help">
-                                                    {personaje.atributos[attrKey]} 
-                                                    <span className="text-green-400"> (+{totalFlatBonus})</span> 
-                                                    {' = '}
-                                                    <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
-                                                </span>
-                                            }
-                                            content={
-                                                <div className="p-2">
-                                                  <h4 className="font-bold text-base">{attrKey.charAt(0).toUpperCase() + attrKey.slice(1)}</h4>
-                                                  <div className="space-y-1 text-sm mt-2">
-                                                    <p>Base: {breakdownInfo.base}</p>
-                                                    {personaje.clase === 'Novato' && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel}</span></p>}
-                                                    <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo}</span></p>
-                                                    <p>Pasivas (Planas): <span className="text-orange-400">+{breakdownInfo.pasivas.flats}</span></p>
-                                                    <p>Pasivas (%): <span className="text-violet-400">+{breakdownInfo.pasivas.percents.toFixed(1)}%</span></p>
-                                                    <Separator className="my-2"/>
-                                                    <p className="font-bold">Total: {breakdownInfo.total}</p>
-                                                  </div>
-                                                </div>
-                                            }
-                                            isMobile={isMobile}
-                                        />
+                                        <div className="font-mono text-right text-blue-300">
+                                            {b.base}
+                                            {b.bonoNivel > 0 && <span className="text-yellow-400"> +{b.bonoNivel}</span>}
+                                            {b.equipo > 0 && <span className="text-green-400"> +{b.equipo}</span>}
+                                            {b.pasivas.flats > 0 && <span className="text-cyan-400"> +{b.pasivas.flats}</span>}
+                                            {b.pasivas.percents > 0 && <span className="text-violet-400"> +{b.pasivas.percents.toFixed(0)}%</span>}
+                                            <span className="text-white"> = </span>
+                                            <span className="font-bold text-base text-foreground">{b.total}</span>
+                                        </div>
                                     </div>
                                 )
                             })}
@@ -345,87 +326,11 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalBonuses }: {
                                              return (
                                                 <div key={stat.key} className="flex justify-between items-center text-sm p-1">
                                                     <span className='font-semibold flex items-center gap-1'>{stat.label}</span>
-                                                    <DetailDisplay
-                                                        trigger={
-                                                           <span className="font-mono text-right cursor-help font-bold">
-                                                              {displayValue}
-                                                          </span>
-                                                        }
-                                                        content={
-                                                            <div className="p-2">
-                                                              <h4 className="font-bold text-base">{stat.label}</h4>
-                                                              <div className="space-y-1 text-sm mt-2">
-                                                                <p>Base: {breakdownInfo.base.toFixed(0)}</p>
-                                                                <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}</span></p>
-                                                                <p>Pasivas (Planas): <span className="text-orange-400">+{breakdownInfo.pasivas.flats.toFixed(0)}</span></p>
-                                                                <p>Pasivas (%): <span className="text-violet-400">+{breakdownInfo.pasivas.percents.toFixed(1)}%</span></p>
-                                                                {breakdownInfo.bonoNivel > 0 && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel.toFixed(0)}</span></p>}
-                                                              </div>
-                                                            </div>
-                                                        }
-                                                        isMobile={isMobile}
-                                                    />
+                                                    <span className="font-mono font-bold">{displayValue}</span>
                                                 </div>
                                              )
                                         })}
                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                            <AccordionItem value="bonuses" className="border-none">
-                                <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Bonificaciones Pasivas (%)</AccordionTrigger>
-                                <AccordionContent className="pt-2">
-                                    <div className="space-y-2 bg-black/20 p-2 rounded-md">
-                                        {bonusStatsList.map(stat => (
-                                            <BonusStatItem key={stat.key} statKey={stat.key} label={stat.label} icon={stat.icon} />
-                                        ))}
-                                        {bonusStatsList.every(stat => (breakdown[stat.key as keyof typeof breakdown]?.pasivas.percents || 0) === 0) && (
-                                            <p className="text-sm text-center text-muted-foreground p-4">Ninguna bonificación porcentual activa.</p>
-                                        )}
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                            
-                            <AccordionItem value="effects" className="border-none">
-                                <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Efectos Relevantes (DoTs/HoTs)</AccordionTrigger>
-                                 <AccordionContent className="pt-2">
-                                    <div className="space-y-3 bg-black/20 p-2 rounded-md">
-                                        <EffectsList title="Daño por Turno (DoTs)" keys={relevantStats.dots} colorClass="text-red-400"/>
-                                        <EffectsList title="Curación por Turno (HoTs)" keys={relevantStats.hots} colorClass="text-green-400"/>
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                             <AccordionItem value="resistances" className="border-none">
-                                <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Resistencias</AccordionTrigger>
-                                <AccordionContent className="pt-2">
-                                     <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                        {relevantStats.resistances.map((key: keyof Personaje['statsDerivadas']) => {
-                                            const value = personaje.statsDerivadas[key] as number || 0;
-                                            if (value === 0) return null;
-                                            const info = statDescriptions[key as string];
-                                            return (
-                                                <div key={key} className="flex justify-between items-center text-sm p-1">
-                                                     <DetailDisplay
-                                                        trigger={
-                                                            <span className='font-semibold flex items-center gap-2 cursor-help'>
-                                                                {info?.icon || <Shield/>} {info?.title || key}
-                                                            </span>
-                                                        }
-                                                        content={
-                                                             <div className="p-2">
-                                                                <h4 className="font-bold text-base">{info?.title || key}</h4>
-                                                                <p>{info?.description || 'Sin descripción.'}</p>
-                                                            </div>
-                                                        }
-                                                        isMobile={isMobile}
-                                                    />
-                                                    <span className="font-mono font-bold">{value}%</span>
-                                                </div>
-                                            )
-                                        })}
-                                        {relevantStats.resistances.length === 0 && (
-                                            <p className="text-sm text-center text-muted-foreground p-4">Esta clase no se especializa en resistencias.</p>
-                                        )}
-                                    </div>
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>
@@ -435,6 +340,7 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalBonuses }: {
         </Card>
     );
 };
+
 
 const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Personaje, totalAttributes: any }) => {
     const activeSkills = personaje.habilidadesAprendidas.filter(h => {

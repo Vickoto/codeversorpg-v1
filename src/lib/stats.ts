@@ -1,11 +1,10 @@
 /**
- * @fileOverview El nuevo Motor de Estadísticas Universal.
- * Contiene las funciones puras para calcular las estadísticas del personaje,
- * ahora capaz de manejar bonos planos y porcentuales.
- * v2.0: El motor ahora devuelve un desglose completo para una depuración superior.
+ * @fileOverview El nuevo Motor de Estadísticas Universal (v3.0).
+ * Ahora calcula y devuelve un desglose completo del origen de cada estadística,
+ * diferenciando entre bonos de equipo, pasivas y nivel.
  */
 
-import type { Personaje, EquipmentItem, RecalculatedStats, Habilidad } from './types';
+import type { Personaje, EquipmentItem, RecalculatedStats, Habilidad, StatBreakdown } from './types';
 import { ALL_SKILLS_MAP } from './data/test/skills';
 
 const initializeBreakdown = (): RecalculatedStats['breakdown'] => {
@@ -52,7 +51,7 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     const p_copy = JSON.parse(JSON.stringify(personaje));
     const breakdown = initializeBreakdown();
     
-    const accumulatedBonuses: {
+    const equipmentBonuses: {
         flats: Record<string, number>,
         percents: Record<string, number>
     } = { flats: {}, percents: {} };
@@ -63,11 +62,16 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
         for (const [stat, value] of Object.entries(item.stats)) {
             const lowerStat = stat.toLowerCase().replace(/[^a-z0-9]/gi, '');
             const parsed = parseStatValue(value);
-            const target = parsed.isPercent ? accumulatedBonuses.percents : accumulatedBonuses.flats;
+            const target = parsed.isPercent ? equipmentBonuses.percents : equipmentBonuses.flats;
             if (!target[lowerStat]) target[lowerStat] = 0;
             target[lowerStat] += parsed.value;
         }
     }
+
+    const passiveBonuses: {
+        flats: Record<string, number>,
+        percents: Record<string, number>
+    } = { flats: {}, percents: {} };
 
     for (const pasiva of p_copy.habilidadesPasivasEquipadas) {
         const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
@@ -80,8 +84,8 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
                 if (Array.isArray(progression) && maestriaIndex < progression.length) {
                     const value = parseFloat(String(progression[maestriaIndex]));
                     if (!isNaN(value)) {
-                        if (!accumulatedBonuses.flats[stat]) accumulatedBonuses.flats[stat] = 0;
-                        accumulatedBonuses.flats[stat] += value;
+                        if (!passiveBonuses.flats[stat]) passiveBonuses.flats[stat] = 0;
+                        passiveBonuses.flats[stat] += value;
                     }
                 }
             }
@@ -92,8 +96,8 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
                  if (Array.isArray(progression) && maestriaIndex < progression.length) {
                     const value = parseFloat(String(progression[maestriaIndex]));
                      if (!isNaN(value)) {
-                        if (!accumulatedBonuses.percents[stat]) accumulatedBonuses.percents[stat] = 0;
-                        accumulatedBonuses.percents[stat] += value;
+                        if (!passiveBonuses.percents[stat]) passiveBonuses.percents[stat] = 0;
+                        passiveBonuses.percents[stat] += value;
                     }
                 }
             }
@@ -110,17 +114,21 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
             bonoNivel = (p_copy.nivel - 1) * 15;
         }
 
-        const flatBonusEquipo = accumulatedBonuses.flats[attrKey] || 0;
-        const flatBonusPasivas = 0; // Se asume que las pasivas de atributos primarios son porcentuales
-        const percentBonus = (accumulatedBonuses.percents[attrKey] || 0) / 100;
+        const flatBonusEquipo = equipmentBonuses.flats[attrKey] || 0;
+        const flatBonusPasivas = passiveBonuses.flats[attrKey] || 0;
+        const percentBonusEquipo = (equipmentBonuses.percents[attrKey] || 0) / 100;
+        const percentBonusPasivas = (passiveBonuses.percents[attrKey] || 0) / 100;
         
-        const total = (base + bonoNivel + flatBonusEquipo + flatBonusPasivas) * (1 + percentBonus);
+        const total = (base + bonoNivel + flatBonusEquipo + flatBonusPasivas) * (1 + percentBonusEquipo + percentBonusPasivas);
         totalAttributes[attrKey] = Math.floor(total);
 
         breakdown[attrKey] = {
             base,
             equipo: flatBonusEquipo,
-            pasivas: {flats: flatBonusPasivas, percents: (accumulatedBonuses.percents[attrKey] || 0) },
+            pasivas: {
+              flats: flatBonusPasivas,
+              percents: (passiveBonuses.percents[attrKey] || 0) + (equipmentBonuses.percents[attrKey] || 0)
+            },
             bonoNivel,
             total: Math.floor(total)
         };
@@ -129,8 +137,8 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     const stats: Personaje['statsDerivadas'] = JSON.parse(JSON.stringify(p_copy.statsDerivadas));
     
     // Aquí irían el resto de cálculos para las estadísticas derivadas, usando totalAttributes
-    stats.hpMax = (80 + totalAttributes.vitalidad * 10) * (1 + (accumulatedBonuses.percents['aumentohpporcentual'] || 0) / 100);
-    stats.defensaFisica = Math.floor(totalAttributes.constitucion * 0.5) * (1 + (accumulatedBonuses.percents['aumentodefensafisicaporcentual'] || 0)/100);
+    stats.hpMax = (80 + totalAttributes.vitalidad * 10) * (1 + (passiveBonuses.percents['aumentohpporcentual'] || 0) / 100);
+    stats.defensaFisica = Math.floor(totalAttributes.constitucion * 0.5) * (1 + (passiveBonuses.percents['aumentodefensafisicaporcentual'] || 0)/100);
     stats.ataqueFisicoMin = Math.floor(5 + totalAttributes.fuerza * 1.5);
     stats.ataqueFisicoMax = Math.floor(8 + totalAttributes.fuerza * 1.5);
 
@@ -140,10 +148,15 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
     // Mantener HP actual dentro de los límites
     stats.hpActual = Math.min(p_copy.statsDerivadas.hpActual, stats.hpMax);
     
+    const allFlatBonuses = { ...equipmentBonuses.flats };
+    for (const stat in passiveBonuses.flats) {
+        allFlatBonuses[stat] = (allFlatBonuses[stat] || 0) + passiveBonuses.flats[stat];
+    }
+    
     return { 
         stats, 
         breakdown, 
         totalAttributes, 
-        bonuses: accumulatedBonuses.flats 
+        bonuses: allFlatBonuses
     };
 };
