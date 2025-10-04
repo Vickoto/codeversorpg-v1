@@ -1,6 +1,7 @@
 /**
  * @fileoverview Grimorio Forjado: Corazón de León.
  * Un talento pasivo que otorga bonos a múltiples estadísticas.
+ * v2.0: Se añade la propiedad `maestria` para prevenir errores de compilación.
  */
 
 import type { Habilidad } from '@/lib/types';

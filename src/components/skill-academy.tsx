@@ -1,7 +1,7 @@
 /**
  * @fileOverview La Academia de Habilidades (v300.0 - Senda Lineal).
  * La interfaz ahora refleja el nuevo sistema de aprendizaje automático por nivel.
- * Se elimina la lógica de costes y se muestra el nivel requerido para aprender.
+ * v301.0: Añadida guarda para la propiedad `maestria` para prevenir crasheos con planos.
  */
 'use client';
 
@@ -86,13 +86,13 @@ const SkillCardComponent = ({
     }, [skill, learned, personaje.statsDerivadas]);
     
     const nextUpgradeCost = useMemo(() => {
-        if (!learned || maestriaLevel >= maxMasteryLevel) return null;
+        if (!learned || maestriaLevel >= maxMasteryLevel || !skill.maestria || !skill.maestria.costeMejora) return null;
         const cost = skill.maestria.costeMejora[maestriaLevel - 1];
         return cost;
-    }, [learned, maestriaLevel, maxMasteryLevel, skill.maestria.costeMejora]);
+    }, [learned, maestriaLevel, maxMasteryLevel, skill.maestria]);
 
     const displayCost = useMemo(() => {
-        if (isPassive) return 'Pasiva';
+        if (isPassive || !skill.maestria) return 'Pasiva';
         const levelIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
         let manaCost = skill.maestria.efectosPorNivel.costeMana?.[levelIndex];
         let energyCost = skill.maestria.efectosPorNivel.costeEnergia?.[levelIndex];
@@ -105,7 +105,7 @@ const SkillCardComponent = ({
     
     const debuffDisplayValue = useMemo(() => {
         const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.efectoId === 'aturdimiento');
-        if (!debuffEffect) return null;
+        if (!debuffEffect || !skill.maestria) return null;
     
         const baseProbValue = parseFloat(String(debuffEffect.valorFijo).replace('%', ''));
         const masteryValues = skill.maestria.efectosPorNivel.valorEfectoSecundario || [];
