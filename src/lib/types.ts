@@ -48,8 +48,8 @@ export type Habilidad = {
         modificador: number;
     }[];
     stats?: {
-      flats?: Partial<Record<keyof Personaje['atributos'], number[]>>;
-      percents?: Partial<Record<keyof Personaje['atributos'], number[]>>;
+      flats?: Partial<Record<keyof Personaje['atributos'], (number | string)[]>>;
+      percents?: Partial<Record<keyof Personaje['atributos'], (number | string)[]>>;
     };
     efectosSecundarios?: {
       tipo?: EfectoDeEstado['tipo'],

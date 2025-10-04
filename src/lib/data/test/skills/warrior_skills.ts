@@ -1,7 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v910.0 - Furia Porcentual).
- * Se re-introduce "Furia por Porcentaje" como una habilidad pasiva seleccionable en el nivel 2.
- * Se corrige el orden de activa/pasiva.
+ * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v911.0 - El Corazón Restaurado).
+ * Se corrige la habilidad "Corazón de León" para usar `flats` en su definición.
  */
 
 import type { Habilidad } from '@/lib/types';

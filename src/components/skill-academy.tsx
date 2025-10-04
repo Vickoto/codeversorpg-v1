@@ -1,13 +1,12 @@
 /**
- * @fileOverview La Academia de Habilidades (v304.0 - La Senda del Erudito Completa).
- * Se conecta la interfaz de usuario al nuevo motor de progresión basado en la
- * inversión de Puntos de Job (PJ). Los botones de mejora y degradación ahora son
- * funcionales y llaman a `handleUpgradeSkill` y `handleDowngradeSkill`.
+ * @fileOverview La Academia de Habilidades (v305.0 - La Purga del Corazón Corrupto).
+ * Se implementa la lógica de visualización de pasivas unificada (`PassiveBonusList`)
+ * para corregir el bug que impedía ver los bonos de "Corazón de León".
  */
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import type { Personaje, Habilidad, HabilidadAprendida } from '@/lib/types';
+import type { Personaje, Habilidad, HabilidadAprendida, Bonus } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
@@ -24,6 +23,7 @@ import { Separator } from './ui/separator';
 import { Input } from './ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from './ui/tooltip';
+import { PassiveBonusList } from './passive-bonus-list';
 
 const SkillCardComponent = ({
     skill,
@@ -58,40 +58,30 @@ const SkillCardComponent = ({
         return calculateSkillDamage(personaje, skill, learned, totalAttributes);
     }, [personaje, skill, learned, totalAttributes, isPassive]);
     
-    const passiveEffect = useMemo(() => {
+    const passiveBonuses = useMemo((): Bonus[] | null => {
         if (!isPassive || !skill.stats) return null;
-        
+
         const masterIndex = (learned?.nivelMaestria || 1) - 1;
-        const bonuses: { stat: string; value: string | number; icon: React.ReactNode }[] = [];
+        const bonuses: Bonus[] = [];
 
-        // Molde para bonos planos
-        if (skill.stats.flats) {
-            for (const [stat, progression] of Object.entries(skill.stats.flats)) {
+        // Molde unificado para flats y percents
+        (['flats', 'percents'] as const).forEach(type => {
+            const entries = skill.stats?.[type];
+            if (!entries) return;
+
+            for (const [stat, progression] of Object.entries(entries)) {
                 if (Array.isArray(progression) && masterIndex < progression.length) {
+                    const iconNode = attributeIcons[stat as keyof typeof attributeIcons] || <Zap />;
                     bonuses.push({
                         stat,
-                        value: `+${progression[masterIndex]}`,
-                        icon: attributeIcons[stat as keyof typeof attributeIcons]
+                        value: `+${progression[masterIndex]}${type === 'percents' ? '%' : ''}`,
+                        icon: React.cloneElement(iconNode as React.ReactElement, { className: 'inline-block size-4' })
                     });
                 }
             }
-        }
+        });
 
-        // Molde para bonos porcentuales
-        if (skill.stats.percents) {
-            for (const [stat, progression] of Object.entries(skill.stats.percents)) {
-                 if (Array.isArray(progression) && masterIndex < progression.length) {
-                    bonuses.push({
-                        stat,
-                        value: `+${progression[masterIndex]}%`,
-                        icon: attributeIcons[stat as keyof typeof attributeIcons]
-                    });
-                }
-            }
-        }
-        
         return bonuses.length > 0 ? bonuses : null;
-
     }, [skill, learned, isPassive]);
 
     const nextUpgradeCost = useMemo(() => {
@@ -139,26 +129,12 @@ const SkillCardComponent = ({
     
     const renderPowerDisplay = () => {
         if (isPassive) {
-             if (passiveEffect && passiveEffect.length > 0) {
+             if (passiveBonuses) {
                  return (
                     <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2 col-span-2">
                         <span className="font-bold text-primary text-center">Bonificaciones del Talento</span>
-                        <div className="flex justify-center gap-4 pt-2">
-                            {passiveEffect.map(bonus => (
-                                <TooltipProvider key={bonus.stat}>
-                                    <Tooltip>
-                                        <TooltipTrigger>
-                                            <div className="flex flex-col items-center gap-1">
-                                                <div className="text-primary">{bonus.icon}</div>
-                                                <span className='text-xl font-bold text-cyan-300'>{bonus.value}</span>
-                                            </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p className="capitalize">{bonus.stat}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                </TooltipProvider>
-                            ))}
+                        <div className="pt-2">
+                            <PassiveBonusList bonuses={passiveBonuses} />
                         </div>
                     </div>
                 );
@@ -308,7 +284,7 @@ const SkillCardComponent = ({
                                 {attributeIcons[escala.atributo as keyof typeof attributeIcons]}
                             </div>
                         ))}
-                         {isPassive && passiveEffect?.map(bonus => (
+                         {isPassive && passiveBonuses?.map(bonus => (
                              <div key={bonus.stat} className="p-2 rounded-md bg-secondary/30">
                                 {bonus.icon}
                             </div>
