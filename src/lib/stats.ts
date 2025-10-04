@@ -159,7 +159,7 @@ export const recalculateStats = (personaje: Personaje, allSkills: Record<string,
     const hpFromPassivesFlat = passiveBonuses.flats.hpmax || 0;
     const hpPercentPassive = (passiveBonuses.percents.aumentohpporcentual || 0) / 100;
     stats.hpMax = Math.floor((hpBase + hpFromVit + hpFromEquip + hpFromPassivesFlat) * (1 + hpPercentPassive));
-    breakdown.hpMax = { base: hpBase + hpFromVit, equipo: hpFromEquip, pasivas: {flats: hpFromPassivasFlat, percents: hpPercentPassive * 100}, bonoNivel: 0, total: stats.hpMax };
+    breakdown.hpMax = { base: hpBase + hpFromVit, equipo: hpFromEquip, pasivas: {flats: hpFromPassivesFlat, percents: hpPercentPassive * 100}, bonoNivel: 0, total: stats.hpMax };
     
     const atkBaseMin = 5 + Math.floor(totalAttributes.fuerza * 1.5);
     const atkBaseMax = 8 + Math.floor(totalAttributes.fuerza * 1.5);
