@@ -41,5 +41,3 @@ export const ALL_SKILL_CHOICES = {
     Guardabosques: RANGER_SKILL_CHOICES_TEST,
     Asesino: ASSASSIN_SKILL_CHOICES_TEST,
 };
-
-    
