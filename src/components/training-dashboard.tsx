@@ -15,7 +15,7 @@ import { useNotification } from '@/hooks/useNotification';
 import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
-    BrainCircuit, Heart, Sparkles as SparklesIcon, TestTube2, Wind as WindIcon, HelpCircle, GraduationCap, RotateCcw
+    BrainCircuit, Heart, Sparkles as SparklesIcon, TestTube2, Wind as WindIcon, HelpCircle, GraduationCap, RotateCcw, Star
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -28,6 +28,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { BattleRewardsDialog } from './battle-rewards-dialog';
 import { PassiveBonusList } from './passive-bonus-list';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 import { recalculateStats } from '@/lib/stats';
 import { attributeIcons } from '@/lib/icons';
