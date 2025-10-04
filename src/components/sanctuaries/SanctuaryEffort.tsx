@@ -1,4 +1,3 @@
-
 /**
  * @file SanctuaryEffort.tsx
  * @description Santuario del Esfuerzo: Control de niveles, HP y energía/mana.

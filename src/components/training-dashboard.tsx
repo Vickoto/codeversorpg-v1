@@ -2,13 +2,14 @@
  * @fileOverview El Crisol de Pruebas (v600.0 - Los Siete Santuarios).
  * Reconstruido bajo la visión del Arquitecto para ser un templo modular
  * donde cada aspecto del poder del héroe reside en su propio santuario.
+ * v601.0: Se integra el Santuario del Esfuerzo.
  */
 
 'use client';
 
 import React from 'react';
 import { 
-  Swords, ArrowLeft, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity 
+  Swords, ArrowLeft, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity, HeartPulse 
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ import { ActiveSkillsViewer } from './skills-active-viewer';
 import { PassiveSkillsViewer } from './skills-passive-viewer';
 import { StatusEffectsViewer } from './status-effects-viewer';
 import { DerivedStatsViewer } from './derived-stats-viewer';
+import { SanctuaryEffort } from '@/components/sanctuaries/SanctuaryEffort';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { Loader2 } from 'lucide-react';
 
@@ -36,10 +38,6 @@ export function TrainingDashboard() {
     handleLoadBuild,
     updatePersonajeState,
     handleLevelChange,
-    charLevelInput,
-    setCharLevelInput,
-    jobLevelInput,
-    setJobLevelInput,
   } = useCharacterLogic();
 
    // Hooks de lógica vacíos por ahora
@@ -78,10 +76,19 @@ export function TrainingDashboard() {
       </div>
 
       {/* Santuarios */}
-      <Accordion type="multiple" defaultValue={['body']} className="space-y-4">
+      <Accordion type="multiple" defaultValue={['body', 'effort']} className="space-y-4">
+        
+        {/* Santuario del Esfuerzo */}
+        <AccordionItem value="effort" className="bg-black/20 border border-white/10 rounded-lg">
+          <AccordionTrigger className="text-xl font-semibold px-4 hover:no-underline"><HeartPulse /> Santuario del Esfuerzo</AccordionTrigger>
+          <AccordionContent className="pt-4 px-4">
+            <SanctuaryEffort personaje={personaje} handleLevelChange={handleLevelChange} />
+          </AccordionContent>
+        </AccordionItem>
+        
         {/* 🜂 Santuario del Cuerpo */}
         <AccordionItem value="body" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold"><Flame /> Santuario del Cuerpo</AccordionTrigger>
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Flame /> Santuario del Cuerpo</AccordionTrigger>
           <AccordionContent className="pt-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="flex flex-col gap-6">
@@ -101,7 +108,7 @@ export function TrainingDashboard() {
 
         {/* ⚔️ Santuario del Acero */}
         <AccordionItem value="armory" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold"><Shield /> Santuario del Acero</AccordionTrigger>
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Shield /> Santuario del Acero</AccordionTrigger>
           <AccordionContent className="pt-4">
             <SimulationArmory 
               personaje={personaje} 
@@ -116,7 +123,7 @@ export function TrainingDashboard() {
 
         {/* 📜 Santuario del Saber */}
         <AccordionItem value="academy" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold"><BookOpen /> Santuario del Saber</AccordionTrigger>
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><BookOpen /> Santuario del Saber</AccordionTrigger>
           <AccordionContent className="pt-4">
             <SkillAcademy 
               personaje={personaje} 
@@ -131,7 +138,7 @@ export function TrainingDashboard() {
 
         {/* 🌌 Santuario del Alma */}
         <AccordionItem value="soul" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold"><Star /> Santuario del Alma</AccordionTrigger>
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Star /> Santuario del Alma</AccordionTrigger>
           <AccordionContent className="pt-4">
             <SoulSanctuary personaje={personaje} updatePersonajeState={updatePersonajeState} />
           </AccordionContent>
@@ -139,7 +146,7 @@ export function TrainingDashboard() {
 
         {/* 💫 Santuario de Habilidades Activas */}
         <AccordionItem value="active-skills" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold"><Sparkles /> Santuario de Habilidades Activas</AccordionTrigger>
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Sparkles /> Santuario de Habilidades Activas</AccordionTrigger>
           <AccordionContent className="pt-4">
             <ActiveSkillsViewer personaje={personaje} />
           </AccordionContent>
@@ -147,7 +154,7 @@ export function TrainingDashboard() {
 
         {/* 🌙 Santuario de Habilidades Pasivas */}
         <AccordionItem value="passive-skills" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold"><Moon /> Santuario de Habilidades Pasivas</AccordionTrigger>
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Moon /> Santuario de Habilidades Pasivas</AccordionTrigger>
           <AccordionContent className="pt-4">
             <PassiveSkillsViewer personaje={personaje} />
           </AccordionContent>
@@ -155,7 +162,7 @@ export function TrainingDashboard() {
 
         {/* 🔥 Santuario de Efectos */}
         <AccordionItem value="status" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold"><Activity /> Santuario de Efectos</AccordionTrigger>
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Activity /> Santuario de Efectos</AccordionTrigger>
           <AccordionContent className="pt-4">
             <StatusEffectsViewer personaje={personaje} />
           </AccordionContent>
