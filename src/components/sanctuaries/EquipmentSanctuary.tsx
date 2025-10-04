@@ -65,8 +65,8 @@ export function EquipmentSanctuary({ personaje, onEquipItem, onUnequipItem, avai
             {Object.entries(equipped).map(([slot, item]) => (
               <div key={slot} className="p-2 border border-white/10 rounded-lg bg-black/20">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-semibold">
-                    {slotIcons[slot] || <Star className="size-4" />} {slot.toUpperCase()}
+                  <span className="flex items-center gap-2 text-sm font-semibold capitalize">
+                    {slotIcons[slot] || <Star className="size-4" />} {slot.replace('1','')}
                   </span>
                   {item ? (
                     <Button variant="destructive" size="sm" onClick={() => onUnequipItem(slot as keyof Personaje['equipo'])}>

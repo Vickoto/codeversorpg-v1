@@ -1,15 +1,13 @@
 /**
- * @fileOverview El Crisol de Pruebas (v600.0 - Los Siete Santuarios).
- * Reconstruido bajo la visión del Arquitecto para ser un templo modular
- * donde cada aspecto del poder del héroe reside en su propio santuario.
- * v601.0: Se integra el Santuario del Esfuerzo.
+ * @fileOverview El Crisol de Pruebas (v603.0 - Santuarios del Acero y el Saber).
+ * Se integran los santuarios de equipamiento y habilidades.
  */
 
-'use client';
+"use client";
 
-import React from 'react';
+import React from "react";
 import { 
-  Swords, ArrowLeft, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity, HeartPulse 
+  Swords, ArrowLeft, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity, HeartPulse, BrainCircuit 
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -23,33 +21,30 @@ import { PassiveSkillsViewer } from './skills-passive-viewer';
 import { StatusEffectsViewer } from './status-effects-viewer';
 import { DerivedStatsViewer } from './derived-stats-viewer';
 import { SanctuaryEffort } from '@/components/sanctuaries/SanctuaryEffort';
+import { EquipmentSanctuary } from '@/components/sanctuaries/EquipmentSanctuary';
+
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
+import { useInventoryLogic } from '@/hooks/useInventoryLogic';
+import { useSkillLogic } from '@/hooks/useSkillLogic';
+
 import { Loader2 } from 'lucide-react';
+import { SOULS } from "@/lib/data/test/personajes/souls";
+import type { CharacterSoul } from "@/lib/types";
 
 export function TrainingDashboard() {
   const {
-    personaje,
-    isLoading,
-    breakdown,
-    totalAttributes,
-    handleAttributeIncrease,
-    handleResetAttributes,
-    handleSaveBuild,
-    handleLoadBuild,
-    updatePersonajeState,
-    handleLevelChange,
+    personaje, isLoading, breakdown, totalAttributes,
+    handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild,
+    handleLevelChange, updatePersonajeState,
   } = useCharacterLogic();
 
-   // Hooks de lógica vacíos por ahora
-   const handleEquipItem = () => {};
-   const handleUnequipItem = () => {};
-   const handleUnequipAll = () => {};
-   const handleClearInventory = () => {};
-   const handleCheatGiveSet = () => {};
-   const handleLearnSkill = () => {};
-   const handleUpgradeSkill = () => {};
-   const handleDowngradeSkill = () => {};
-   const handleForgetSkill = () => {};
+  const {
+    handleEquipItem, handleUnequipItem, handleCheatGiveSet,
+  } = useInventoryLogic(updatePersonajeState);
+  
+  const {
+    handleLearnSkill,
+  } = useSkillLogic(updatePersonajeState);
 
 
   if (isLoading || !personaje) {
@@ -58,10 +53,17 @@ export function TrainingDashboard() {
         <p className="mt-4 text-lg">Cargando Maniquí de Guerra...</p>
     </div>;
   }
+  
+  const availableSouls: CharacterSoul[] = Object.values(SOULS).map(soulPart => ({
+      id: soulPart.clase!.toLowerCase(),
+      name: soulPart.clase!,
+      description: `El alma arquetípica de un ${soulPart.clase}.`,
+      baseAttributes: soulPart.atributos!,
+      // Las leyes se definirán en un futuro
+  }));
 
   return (
     <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
-      {/* Encabezado */}
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-4">
           <Swords className="size-10 text-primary" />
@@ -75,18 +77,26 @@ export function TrainingDashboard() {
         </Link>
       </div>
 
-      {/* Santuarios */}
-      <Accordion type="multiple" defaultValue={['body', 'effort']} className="space-y-4">
+      <Accordion type="multiple" defaultValue={['effort', 'soul', 'body', 'armory', 'academy']} className="space-y-4">
         
-        {/* Santuario del Esfuerzo */}
-        <AccordionItem value="effort" className="bg-black/20 border border-white/10 rounded-lg">
-          <AccordionTrigger className="text-xl font-semibold px-4 hover:no-underline"><HeartPulse /> Santuario del Esfuerzo</AccordionTrigger>
+        <AccordionItem value="effort" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><HeartPulse /> Santuario del Esfuerzo</AccordionTrigger>
           <AccordionContent className="pt-4 px-4">
             <SanctuaryEffort personaje={personaje} handleLevelChange={handleLevelChange} />
           </AccordionContent>
         </AccordionItem>
         
-        {/* 🜂 Santuario del Cuerpo */}
+        <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><BrainCircuit /> Santuario del Espíritu</AccordionTrigger>
+          <AccordionContent className="pt-4 px-4">
+            <SanctuarySoul 
+              personaje={personaje} 
+              availableSouls={availableSouls as any} 
+              handleEquipSoul={updatePersonajeState as any} 
+            />
+          </AccordionContent>
+        </AccordionItem>
+
         <AccordionItem value="body" className="bg-black/20 border border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Flame /> Santuario del Cuerpo</AccordionTrigger>
           <AccordionContent className="pt-4">
@@ -106,45 +116,32 @@ export function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        {/* ⚔️ Santuario del Acero */}
         <AccordionItem value="armory" className="bg-black/20 border border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Shield /> Santuario del Acero</AccordionTrigger>
           <AccordionContent className="pt-4">
-            <SimulationArmory 
+            <EquipmentSanctuary 
               personaje={personaje} 
+              availableItems={personaje.inventario.equipamiento} 
               onEquipItem={handleEquipItem} 
               onUnequipItem={handleUnequipItem} 
-              onCheatGiveSet={handleCheatGiveSet} 
-              onUnequipAll={handleUnequipAll}
-              onClearInventory={handleClearInventory}
             />
           </AccordionContent>
         </AccordionItem>
 
-        {/* 📜 Santuario del Saber */}
         <AccordionItem value="academy" className="bg-black/20 border border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><BookOpen /> Santuario del Saber</AccordionTrigger>
           <AccordionContent className="pt-4">
             <SkillAcademy 
-              personaje={personaje} 
+              personaje={personaje}
               onLearnSkill={handleLearnSkill}
-              onUpgradeSkill={handleUpgradeSkill}
-              onDowngradeSkill={handleDowngradeSkill}
-              onForgetSkill={handleForgetSkill}
+              onUpgradeSkill={()=>{}}
+              onDowngradeSkill={()=>{}}
+              onForgetSkill={()=>{}}
               totalAttributes={totalAttributes}
             />
           </AccordionContent>
         </AccordionItem>
 
-        {/* 🌌 Santuario del Alma */}
-        <AccordionItem value="soul" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Star /> Santuario del Alma</AccordionTrigger>
-          <AccordionContent className="pt-4">
-            <SoulSanctuary personaje={personaje} updatePersonajeState={updatePersonajeState} />
-          </AccordionContent>
-        </AccordionItem>
-
-        {/* 💫 Santuario de Habilidades Activas */}
         <AccordionItem value="active-skills" className="bg-black/20 border border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Sparkles /> Santuario de Habilidades Activas</AccordionTrigger>
           <AccordionContent className="pt-4">
@@ -152,7 +149,6 @@ export function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        {/* 🌙 Santuario de Habilidades Pasivas */}
         <AccordionItem value="passive-skills" className="bg-black/20 border border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Moon /> Santuario de Habilidades Pasivas</AccordionTrigger>
           <AccordionContent className="pt-4">
@@ -160,7 +156,6 @@ export function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        {/* 🔥 Santuario de Efectos */}
         <AccordionItem value="status" className="bg-black/20 border border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Activity /> Santuario de Efectos</AccordionTrigger>
           <AccordionContent className="pt-4">

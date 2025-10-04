@@ -1,8 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica del Personaje (Simulación).
  * Este hook encapsula toda la lógica de estado del personaje para el Maniquí.
- * v209.0: Se actualiza la inicialización para usar el `NovatoSoul` canónico.
- * v601.0: Se refactoriza `handleLevelChange` para aceptar 'jobLevel'.
+ * v602.0: Se adapta handleLevelChange para recibir el tipo 'jobLevel' correctamente.
  */
 
 'use client';
@@ -49,7 +48,6 @@ export function useCharacterLogic(initialData?: Personaje | null) {
                 setPersonaje(parsedState);
             } else {
                 const mannequin = JSON.parse(JSON.stringify(MANNEQUIN_BLUEPRINT));
-                // Usamos el nuevo NovatoSoul canónico
                 const soul = NovatoSoul; 
                 const possessedMannequin = { ...mannequin, ...soul, inventario: INVENTARIO_PRUEBA_INICIAL };
                 setPersonaje(possessedMannequin as Personaje);
@@ -72,7 +70,7 @@ export function useCharacterLogic(initialData?: Personaje | null) {
     }, [initializeMannequin, initialData]);
 
     useEffect(() => {
-        if (personajeConStats && !isLoading && !initialData) { // Solo guarda en sessionStorage si no es el mundo real
+        if (personajeConStats && !isLoading && !initialData) {
              const currentSessionData = sessionStorage.getItem('trainingMannequin');
              if(JSON.stringify(personajeConStats) !== currentSessionData) {
                 sessionStorage.setItem('trainingMannequin', JSON.stringify(personajeConStats));
@@ -87,7 +85,6 @@ export function useCharacterLogic(initialData?: Personaje | null) {
         })
     }, []);
 
-    // *** LEY DE LA MAESTRÍA INTUITIVA (CENTRALIZADA) ***
     useEffect(() => {
         if (!personaje) return;
 
@@ -117,16 +114,12 @@ export function useCharacterLogic(initialData?: Personaje | null) {
     const handleLevelChange = useCallback((type: 'nivel' | 'jobLevel', delta: number) => {
         updatePersonajeState(p => {
             if (!p) return null;
-            let p_copy = { ...p };
+            let p_copy = JSON.parse(JSON.stringify(p));
             if (type === 'nivel') {
                 p_copy.nivel = Math.max(1, p.nivel + delta);
             } else if (type === 'jobLevel') {
                 p_copy.job.nivelJob = Math.max(1, p.job.nivelJob + delta);
             }
-
-            // Para recalcular puntos disponibles y de job, una lógica más compleja sería necesaria aquí.
-            // Por ahora, solo ajustamos el nivel para la simulación visual.
-
             return p_copy;
         });
     }, [updatePersonajeState]);
@@ -146,7 +139,6 @@ export function useCharacterLogic(initialData?: Personaje | null) {
             possessedMannequin.equipo.codex = codex;
 
             if (wasNovice && soulToPossess.clase !== 'Novato') {
-                // Ley del Alma Única: Ritual de Renacimiento
                 const pointsToRefund = Object.keys(p.atributos).reduce((acc, key) => {
                     const attrKey = key as keyof typeof p.atributos;
                     return acc + (p.atributos[attrKey] - (NovatoSoul.baseAttributes[attrKey] || 0));
@@ -154,7 +146,7 @@ export function useCharacterLogic(initialData?: Personaje | null) {
 
                 possessedMannequin.puntosDisponibles = (p.nivel - 1) + pointsToRefund;
                 possessedMannequin.atributos = soulToPossess.atributos!;
-                possessedMannequin.habilidadesPasivasEquipadas = []; // Purga de pasivas
+                possessedMannequin.habilidadesPasivasEquipadas = [];
                 notify({ title: '¡Renacimiento!', description: 'Has dejado atrás la senda del Novato. Tus bonos han sido purgados y tus puntos devueltos.' });
             } else {
                  notify({ title: "Alma Cambiada", description: `El Maniquí ahora está poseído por: ${soulToPossess.clase}` });
