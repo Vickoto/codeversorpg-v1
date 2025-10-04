@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v361.0 - El Glifo Porcentual).
- * Se añade "Furia por Porcentaje" directamente al banco de pruebas para
- * validar su correcta visualización como un Glifo de Poder.
+ * @fileOverview El Crisol de Pruebas (v362.0 - El Santuario del Glifo Estático).
+ * Se añade un banco de pruebas visual y estático para el diseño de una pasiva.
  */
 'use client';
 
@@ -476,75 +475,16 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
     return (
         <Card className='bg-secondary/30 h-full flex flex-col'>
             <CardHeader>
-                <CardTitle>Talentos Pasivos Activos</CardTitle>
+                <CardTitle>Banco de Pruebas: Talentos Pasivos</CardTitle>
                 <CardDescription>Los talentos que moldean tu poder de forma permanente.</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
                 <ScrollArea className="h-48">
                     <div className="space-y-2 pr-4">
-                        {personaje.habilidadesPasivasEquipadas.length > 0 ? (
-                            personaje.habilidadesPasivasEquipadas.map(pasiva => {
-                                const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
-                                if (!skillDef || !skillDef.stats) return null;
-
-                                const allBonuses: { stat: string; value: string | number; icon: React.ReactNode }[] = [];
-                                const maestriaIndex = pasiva.nivelMaestria - 1;
-
-                                if (skillDef.stats.flats) {
-                                    Object.entries(skillDef.stats.flats).forEach(([statKey, progression]) => {
-                                        if (Array.isArray(progression) && maestriaIndex < progression.length) {
-                                            const value = parseFloat(String(progression[maestriaIndex]));
-                                            if (!isNaN(value)) {
-                                                allBonuses.push({
-                                                    stat: statKey,
-                                                    value: value,
-                                                    icon: attributeIcons[statKey as keyof typeof attributeIcons] || <Star className="size-4" />
-                                                });
-                                            }
-                                        }
-                                    });
-                                }
-                                if (skillDef.stats.percents) {
-                                     Object.entries(skillDef.stats.percents).forEach(([statKey, progression]) => {
-                                        if (Array.isArray(progression) && maestriaIndex < progression.length) {
-                                            const value = parseFloat(String(progression[maestriaIndex]));
-                                            if (!isNaN(value)) {
-                                                allBonuses.push({
-                                                    stat: statKey,
-                                                    value: `${value}%`,
-                                                    icon: attributeIcons[statKey as keyof typeof attributeIcons] || <Percent className="size-4" />
-                                                });
-                                            }
-                                        }
-                                    });
-                                }
-
-                                return (
-                                    <div key={pasiva.habilidadId} className="p-2 rounded-md bg-background/50">
-                                        <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
-                                        <div className='flex gap-4 mt-2'>
-                                            {allBonuses.map(bonus => (
-                                                <TooltipProvider key={bonus.stat}>
-                                                    <Tooltip>
-                                                        <TooltipTrigger>
-                                                            <div className="flex flex-col items-center gap-1 text-center w-12">
-                                                                <div className="text-primary">{bonus.icon}</div>
-                                                                <span className='text-sm font-bold text-cyan-300'>{typeof bonus.value === 'number' && bonus.value > 0 ? '+' : ''}{bonus.value}</span>
-                                                            </div>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>
-                                                            <p className="capitalize">{bonus.stat}</p>
-                                                        </TooltipContent>
-                                                    </Tooltip>
-                                                </TooltipProvider>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )
-                            })
-                        ) : (
-                            <p className="text-center text-muted-foreground pt-4">No tienes talentos pasivos activos.</p>
-                        )}
+                        <Card className="bg-black/20 border-yellow-400/30 p-4">
+                            <CardTitle className="flex items-center gap-2 text-lg text-yellow-300"><Hammer />Furia del Guerrero</CardTitle>
+                            <CardDescription className="mt-2">Un talento pasivo que canaliza tu ira en poder puro. Otorga un bono permanente a la Fuerza.</CardDescription>
+                        </Card>
                     </div>
                 </ScrollArea>
             </CardContent>
@@ -623,18 +563,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleTestRewards = () => {
         handleBattleEnd('win', INVISIBLE_DUMMY_MONSTER.battleRewards);
     };
-
-    // Añadir Furia Porcentual a las pasivas equipadas para pruebas
-    React.useEffect(() => {
-        if(personajeConStats && !personajeConStats.habilidadesPasivasEquipadas.some(p => p.habilidadId === 'skill-warrior-fury-percent')) {
-            updatePersonajeState(p => {
-                const p_copy = JSON.parse(JSON.stringify(p));
-                p_copy.habilidadesPasivasEquipadas.push({ habilidadId: 'skill-warrior-fury-percent', nivelMaestria: 1 });
-                return p_copy;
-            });
-        }
-    }, [personajeConStats, updatePersonajeState]);
-    
 
     if (isLoading || !personajeConStats || !breakdown) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
@@ -771,7 +699,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                               </AccordionItem>
 
                                <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
-                                  <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Habilidades Pasivas</AccordionTrigger>
+                                  <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Talentos Pasivos</AccordionTrigger>
                                   <AccordionContent className="pt-4">
                                       <PassiveSkillsTestBench personaje={personajeConStats} />
                                   </AccordionContent>
@@ -844,3 +772,5 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
       </TooltipProvider>
     );
 }
+
+    
