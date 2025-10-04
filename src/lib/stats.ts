@@ -5,7 +5,7 @@
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, Habilidad, StatBreakdown } from './types';
-import { ALL_SKILLS_MAP } from './data/skills';
+import { ALL_SKILLS_MAP } from './data/test/skills';
 import { SOULS_MAP } from './data/souls';
 
 const initializeBreakdown = (): RecalculatedStats['breakdown'] => {
