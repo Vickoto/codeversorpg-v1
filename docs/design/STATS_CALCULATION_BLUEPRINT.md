@@ -4,20 +4,69 @@ Arquitecto, este es el grimorio que consolida nuestra sabiduría colectiva sobre
 
 ---
 
-## 1. El Principio Fundamental: Separación de Poderes (Flats vs. Percents)
+## 1. Biblia de Stats – Sistema de Cálculo
 
-**La Ley:** Para evitar la ambigüedad y la corrupción, el sistema no debe adivinar el tipo de un bono. Por lo tanto, los bonos de estadísticas se dividen en dos categorías distintas:
+### 1.1. Fuentes de stats
 
--   **`flats` (Planos):** Bonificaciones numéricas fijas (ej. `+50 STR`).
--   **`percents` (Porcentuales):** Modificadores relativos (ej. `+20% STR`).
+Todo stat final se obtiene a partir de tres fuentes principales:
 
-### ¿Por qué separar?
+1.  **Base** → stats propios del personaje (ej. STR: 5, CON: 10).
+2.  **Equipo** → stats que aportan armas, armaduras y accesorios.
+3.  **Pasivas** → modificadores que pueden ser:
+    *   **Flats** → sumas planas (+50 STR).
+    *   **Porcentajes** → aumentos relativos (+20% STR).
 
-Si metes todo en un solo objeto (ej. `STR: 0.2` para un +20%), el sistema no sabrá si es un bono plano de `+0.2` o un bono porcentual de `+20%`. La ambigüedad es la madre de la corrupción.
+### 1.2. Orden de cálculo
 
-### Arquitectura de Datos (Plano de Tipo `Passive`):
+El cálculo de cada stat sigue siempre este orden:
 
-Para hacer cumplir esta ley, cualquier habilidad o efecto que modifique estadísticas debe seguir esta estructura:
+1.  Tomar el valor **base** del stat.
+2.  Sumar los stats del **equipo**.
+3.  Sumar todas las pasivas de tipo **flat**.
+4.  Aplicar el multiplicador **porcentual** (definido en 1.3).
+5.  **Redondear** (definido en 1.4).
+
+**Fórmula estándar:** `StatFinal = (Base + Equipo + Flats) * (1 + %Total)`
+
+### 1.3. Reglas de porcentajes
+
+#### 1.3.1. Arquitectura de Datos: La Ley de la Separación
+
+Para evitar la ambigüedad, los bonos `flats` y `percents` siempre se definen en propiedades separadas.
+
+```typescript
+type Passive = {
+  flats?: Partial<Stats>;                 // e.g. { STR: 50 }
+  percents?: Partial<Record<string, number>>; // e.g. { STR: 0.2 } (20%)
+};
+```
+Una misma pasiva puede dar:
+`{ flats: { STR: 50 }, percents: { STR: 0.2, CON: 0.1 } }`
+El sistema lo interpreta como: +50 STR plano, +20% STR, y +10% CON.
+
+#### 1.3.2. Stacking de % (regla global)
+
+*   **Modo principal del juego: Aditivo.**
+    *   Ejemplo: +20% y +15% STR = +35% STR → multiplicador `1.35`.
+*   **Excepción: Multiplicativo.** Si un buff/efecto especial debe ser más fuerte, se puede declarar como Multiplicativo.
+    *   Ejemplo: +20% y +15% STR → multiplicador `1.20 * 1.15` = `1.38`.
+
+#### 1.3.3. Objetivo del %
+
+Los porcentajes se aplican sobre `(base + equipo + flats)`. No existen % que se apliquen solo a base o solo a equipo, salvo que se especifique en un diseño especial.
+
+### 1.4. Redondeo
+
+Todos los stats finales se redondean con **`Math.floor`** (se truncan los decimales hacia abajo).
+Ejemplo: `27.5` → `27`.
+
+---
+
+## 2. El Motor Universal (Código TypeScript)
+
+Este motor es la implementación de todas las reglas anteriores.
+
+### 2.1. Versión Flexible (con Opciones)
 
 ```typescript
 type Stats = Record<string, number>;
@@ -25,61 +74,6 @@ type Stats = Record<string, number>;
 type Passive = {
   flats?: Partial<Stats>;                 // e.g. { STR: 50 }
   percents?: Partial<Record<string, number>>; // e.g. { STR: 0.2 } (20%)
-};
-```
-
-Una única habilidad pasiva puede otorgar ambos tipos de bonos, como se muestra a continuación:
-
-```typescript
-{ 
-  flats: { STR: 50 }, 
-  percents: { STR: 0.2, CON: 0.1 } 
-}
-```
-
-El sistema interpretará esto sin ambigüedad como:
--   `+50` de Fuerza plana.
--   `+20%` de Fuerza porcentual.
--   `+10%` de Constitución porcentual.
-
----
-
-## 2. El Orden de Cálculo Canónico
-
-La manifestación final de un atributo siempre seguirá esta secuencia sagrada:
-
-1.  **Acumulación de Planos:** Se toma el `valor base` del personaje, se le suma el `valor del equipo` y finalmente se le suman todos los bonos `flats` de las habilidades pasivas.
-2.  **Aplicación de Porcentajes:** El total de los bonos porcentuales se aplica a la suma total de los valores planos.
-3.  **Redondeo Final:** El resultado se redondea para obtener el valor final del atributo.
-
-**Fórmula Maestra:** `Stat Final = Math.floor( (Base + Equipo + Flats) * (1 + %Total) )`
-
----
-
-## 3. Las Leyes del Apilamiento de Porcentajes (Stacking)
-
-Cuando múltiples fuentes otorgan bonos porcentuales, su combinación se rige por la siguiente ley:
-
--   **Modo Principal (Aditivo):** Por defecto, todos los porcentajes se suman antes de ser aplicados. Es un sistema predecible y balanceado.
-    -   *Ejemplo:* `+20%` y `+15%` de STR se convierten en `+35%` de STR (`multiplicador = 1.35`).
-
--   **Excepción (Multiplicativo):** En casos especiales (ej. un buff temporal de "poder desatado"), se puede declarar un bono como multiplicativo. En este caso, los multiplicadores se aplican en cadena, resultando en un efecto compuesto más potente.
-    -   *Ejemplo:* `+20%` y `+15%` de STR se convierten en `1.20 * 1.15 = 1.38` (`+38%`).
-
----
-
-## 4. El Plano del Motor Universal (Código TypeScript)
-
-Este es el plano del motor `calculateStats`, forjado con la capacidad de manejar todas las reglas anteriores y de registrar su propio proceso para una depuración transparente.
-
-### Motor Flexible (con Opciones)
-
-```typescript
-type Stats = Record<string, number>;
-
-type Passive = {
-  flats?: Partial<Stats>;                 // Bonos planos (ej: +50 STR)
-  percents?: Partial<Record<string, number>>; // Bonos % (ej: +20% STR = 0.2)
 };
 
 type Stacking = 'additive' | 'multiplicative';
@@ -100,7 +94,7 @@ function calculateStats(
 ): Stats {
   const stacking: Stacking = opts.stacking ?? 'additive';
   const percentTarget: PercentTarget = opts.percentTarget ?? 'all';
-  const rounding: Rounding = opts.rounding ?? 'floor'; // Redondeo por defecto a 'floor'
+  const rounding: Rounding = opts.rounding ?? 'floor';
 
   const keys = new Set<string>();
   [base, equipment].forEach(obj => Object.keys(obj).forEach(k => keys.add(k)));
@@ -145,7 +139,7 @@ function calculateStats(
 }
 ```
 
-### Motor con Registros (Para Depuración)
+### 2.2. Versión de Depuración (con `console.log`)
 
 ```typescript
 function calculateStatsWithLogs(
@@ -202,4 +196,14 @@ function calculateStatsWithLogs(
 ```
 
 ---
-*Este papiro servirá como nuestra única fuente de verdad para la futura evolución del motor `recalculateStats`.*
+
+## 3. Diagrama de Flujo Visual (Mermaid)
+
+```mermaid
+flowchart TD
+    A[Base Stats] --> B[+ Equipo Stats]
+    B --> C[+ Pasivas (Flats)]
+    C --> D[Aplicar % Aditivos]
+    D --> E[Redondeo (floor)]
+    E --> F[Stat Final]
+```
