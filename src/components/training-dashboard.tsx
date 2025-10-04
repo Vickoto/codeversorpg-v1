@@ -471,7 +471,6 @@ const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Pers
 
 
 const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
-    const isMobile = useIsMobile();
     return (
         <Card className='bg-secondary/30 h-full flex flex-col'>
             <CardHeader>
@@ -485,30 +484,33 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                             personaje.habilidadesPasivasEquipadas.map(pasiva => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
                                 if (!skillDef || !skillDef.stats) return null;
-                                
+
                                 return (
-                                     <div key={pasiva.habilidadId} className="p-2 rounded-md bg-background/50">
-                                        <DetailDisplay
-                                            trigger={
-                                                 <div className='cursor-help text-left w-full'>
-                                                    <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
-                                                </div>
-                                            }
-                                            content={ <SkillDetailsContent skill={skillDef} /> }
-                                            isMobile={isMobile}
-                                        />
-                                        <div className='flex flex-wrap gap-2 mt-2'>
+                                    <div key={pasiva.habilidadId} className="p-2 rounded-md bg-background/50">
+                                        <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
+                                        <div className='flex gap-4 mt-2'>
                                             {Object.entries(skillDef.stats).map(([statKey, progression]) => {
                                                 if (!Array.isArray(progression)) return null;
                                                 const masterIndex = Math.max(0, pasiva.nivelMaestria - 1);
                                                 if (masterIndex >= progression.length) return null;
                                                 const displayValue = progression[masterIndex];
 
+                                                const icon = attributeIcons[statKey as keyof typeof attributeIcons];
+                                                
                                                 return (
-                                                    <Badge key={statKey} variant="secondary">
-                                                        <span className='capitalize font-bold'>{statKey.substring(0,3).toUpperCase()}:</span>
-                                                        <span className='ml-1.5 font-mono'>{typeof displayValue === 'number' && displayValue > 0 ? '+' : ''}{displayValue}</span>
-                                                    </Badge>
+                                                    <TooltipProvider key={statKey}>
+                                                        <Tooltip>
+                                                            <TooltipTrigger>
+                                                                <div className="flex flex-col items-center gap-1 text-center w-12">
+                                                                    <div className="text-primary">{icon}</div>
+                                                                    <span className='text-sm font-bold text-cyan-300'>{typeof displayValue === 'number' && displayValue > 0 ? '+' : ''}{displayValue}</span>
+                                                                </div>
+                                                            </TooltipTrigger>
+                                                            <TooltipContent>
+                                                                <p className="capitalize">{statKey}</p>
+                                                            </TooltipContent>
+                                                        </Tooltip>
+                                                    </TooltipProvider>
                                                 )
                                             })}
                                         </div>
