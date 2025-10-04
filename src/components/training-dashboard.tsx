@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v402.0 - Lienzo Limpio).
- * Se purga el contenido del acordeón de la Academia de Habilidades para
- * preparar la forja de los nuevos arquetipos de poder.
+ * @fileOverview El Crisol de Pruebas (v403.0 - Restauración de la Forja).
+ * Se restaura la estructura de Acordeón completa que fue purgada por error.
+ * Los paneles de Atributos, Armería y Academia están de nuevo en su lugar.
  */
 'use client';
 
@@ -323,37 +323,39 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                   </DropdownMenuContent>
                                </DropdownMenu>
                           </div>
-                          <Tabs defaultValue="skills">
-                               <TabsList className="grid w-full grid-cols-2">
-                                  <TabsTrigger value="skills"><GraduationCap/>Academia</TabsTrigger>
-                                  <TabsTrigger value="armory"><Hammer/>Armería</TabsTrigger>
-                               </TabsList>
-                               <TabsContent value="skills">
-                                    <Accordion type="multiple" defaultValue={['skill-academy']} className="w-full space-y-4">
-                                        <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
-                                            <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
-                                                <span>Academia de Habilidades</span>
-                                            </AccordionTrigger>
-                                            <AccordionContent className="pt-4">
-                                                 <p className="text-center text-muted-foreground p-8 border-2 border-dashed border-secondary rounded-lg">
-                                                    El grimorio está siendo reescrito. Espera la directiva del Arquitecto.
-                                                </p>
-                                            </AccordionContent>
-                                        </AccordionItem>
-                                    </Accordion>
-                               </TabsContent>
-                               <TabsContent value="armory">
-                                   <SimulationArmory 
-                                       personaje={personaje}
-                                       onEquipItem={handleEquipItem}
-                                       onUnequipItem={handleUnequipItem}
-                                       onCheatGiveSet={handleCheatGiveSet}
-                                       onUnequipAll={handleUnequipAll}
-                                       onClearInventory={handleClearInventory}
-                                   />
-                               </TabsContent>
-                          </Tabs>
                           
+                          <Accordion type="multiple" defaultValue={['attributes']} className="w-full space-y-4">
+                              <AccordionItem value="attributes" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                                  <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
+                                  <AccordionContent>
+                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                                          <div className="flex flex-col gap-6">
+                                              <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                                              <SavedBuildsViewer builds={personaje.buildsGuardadas} />
+                                          </div>
+                                          <DerivedStatsViewer breakdown={breakdown} personaje={personaje} />
+                                      </div>
+                                  </AccordionContent>
+                              </AccordionItem>
+                              
+                              <AccordionItem value="armory" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                                  <AccordionTrigger className="text-xl font-semibold">Armería de Simulación</AccordionTrigger>
+                                  <AccordionContent>
+                                      <div className="pt-4">
+                                          <SimulationArmory personaje={personaje} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onCheatGiveSet={handleCheatGiveSet} onUnequipAll={handleUnequipAll} onClearInventory={handleClearInventory} />
+                                      </div>
+                                  </AccordionContent>
+                              </AccordionItem>
+
+                              <AccordionItem value="skills" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
+                                  <AccordionTrigger className="text-xl font-semibold">Academia de Habilidades</AccordionTrigger>
+                                  <AccordionContent className="pt-4">
+                                       <p className="text-center text-muted-foreground p-8 border-2 border-dashed border-secondary rounded-lg">
+                                          El grimorio está siendo reescrito. Espera la directiva del Arquitecto.
+                                      </p>
+                                  </AccordionContent>
+                              </AccordionItem>
+                          </Accordion>
                       </div>
                   </div>
 
