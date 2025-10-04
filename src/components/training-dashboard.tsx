@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v365.5 - El Abrazo del Proveedor).
- * Se corrige el error de contexto de Popover envolviendo cada instancia de
- * Trigger/Content con su propio proveedor Popover o Dialog.
+ * @fileOverview El Crisol de Pruebas (v365.7 - La Re-Forja del Banco de Pruebas).
+ * Se restaura el componente ActiveSkillsTestBench para corregir un ReferenceError.
  */
 'use client';
 
@@ -100,15 +99,21 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
 
 const DetailDisplay = ({ trigger, content }: { trigger: React.ReactNode, content: React.ReactNode }) => {
     const isMobile = useIsMobile();
-    const DetailProvider = isMobile ? Dialog : Popover;
-    const DetailTrigger = isMobile ? DialogTrigger : PopoverTrigger;
-    const DetailContent = isMobile ? DialogContent : PopoverContent;
+    
+    if (isMobile) {
+        return (
+            <Dialog>
+                <DialogTrigger asChild>{trigger}</DialogTrigger>
+                <DialogContent className="w-auto max-w-xs">{content}</DialogContent>
+            </Dialog>
+        )
+    }
     
     return (
-        <DetailProvider>
-            <DetailTrigger asChild>{trigger}</DetailTrigger>
-            <DetailContent className="w-auto max-w-xs">{content}</DetailContent>
-        </DetailProvider>
+        <Popover>
+            <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+            <PopoverContent className="w-auto max-w-xs">{content}</PopoverContent>
+        </Popover>
     );
 };
 
@@ -422,6 +427,47 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
     );
 };
 
+const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Personaje, totalAttributes: any }) => {
+    const activeSkills = personaje.habilidadesAprendidas.filter(h => {
+        const def = ALL_SKILLS_MAP[h.habilidadId];
+        return def && def.tipo !== 'Pasiva';
+    });
+
+    return (
+        <Card className='bg-secondary/30 h-full flex flex-col'>
+            <CardHeader>
+                <CardTitle>Arsenal Táctico</CardTitle>
+                <CardDescription>El poder real de tus habilidades activas con tu build actual.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow">
+                <ScrollArea className="h-72">
+                    <div className="space-y-2 pr-4">
+                        {activeSkills.length > 0 ? (
+                            activeSkills.map(learnedSkill => {
+                                const skillDef = ALL_SKILLS_MAP[learnedSkill.habilidadId];
+                                if (!skillDef) return null;
+                                const power = calculateSkillDamage(personaje, skillDef, learnedSkill, totalAttributes);
+                                
+                                return (
+                                    <div key={learnedSkill.habilidadId} className="flex justify-between items-center p-2 rounded-md bg-background/50">
+                                        <div>
+                                            <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {learnedSkill.nivelMaestria})</span></p>
+                                            <p className="text-xs text-muted-foreground">{skillDef.tipo}</p>
+                                        </div>
+                                        <p className="text-xl font-bold text-primary">{power}</p>
+                                    </div>
+                                );
+                            })
+                        ) : (
+                             <p className="text-center text-muted-foreground pt-12">No has aprendido habilidades activas.</p>
+                        )}
+                    </div>
+                </ScrollArea>
+            </CardContent>
+        </Card>
+    );
+};
+
 
 const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
     return (
@@ -443,7 +489,7 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
 
                                 const progressionArray = skillDef.stats[statKey as keyof typeof skillDef.stats] as (string | number)[];
                                 if (!Array.isArray(progressionArray)) return null;
-
+                                
                                 const masterIndex = Math.max(0, pasiva.nivelMaestria - 1);
                                 if (masterIndex >= progressionArray.length) return null;
 
