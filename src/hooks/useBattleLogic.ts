@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Guerra (Simulación).
  * Este hook encapsula toda la lógica para una sesión de combate.
- * v303.0: Se purga la lógica de ganancia de xpMaestria.
+ * v304.0: Se implementa la Ley de Inmortalidad del Novato.
  */
 
 'use client';
@@ -164,8 +164,7 @@ export function useBattleLogic(
                 if (!skillDef.escalaCon) break;
                 let damage = calculateSkillDamage(personaje, skillDef, learnedSkill, totalAttributes);
                 
-                // Ley del Golpe Doble (lógica movida aquí)
-                if (skillDef.id === 'skill-novice-double-strike') {
+                if (skillDef.id === 'novato_golpe_doble') {
                     damage *= 2;
                 }
 

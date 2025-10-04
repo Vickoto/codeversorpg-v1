@@ -1,7 +1,7 @@
 /**
- * @fileOverview Plano del Alma del Novato.
- * Contiene la definición canónica del Alma del Novato, sus estadísticas base,
- * sus leyes especiales y su árbol de habilidades completo.
+ * @fileOverview Plano del Alma del Novato – Prólogo.
+ * Contiene la definición canónica del Alma del Novato.
+ * v2.0: Se corrigen los nombres de los atributos a su versión en español.
  */
 
 import { CharacterSoul } from "@/lib/types";
@@ -22,7 +22,7 @@ export const NovatoSoul: CharacterSoul = {
   },
 
   laws: {
-    immortality: true,
+    immortality: true, // Siempre queda a 1 HP
     growthPerLevel: {
       fuerza: 15,
       agilidad: 15,
