@@ -286,7 +286,6 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalBonuses }: {
                                 const breakdownInfo = breakdown[attrKey];
                                 if(!breakdownInfo) return null;
                                 
-                                // Sumar bonos planos de equipo y pasivas para el (+n)
                                 const totalFlatBonus = breakdownInfo.equipo + breakdownInfo.pasivas.flats;
 
                                 return (
@@ -476,7 +475,6 @@ const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Pers
     );
 };
 
-
 const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
     return (
         <Card className='bg-secondary/30 h-full flex flex-col'>
@@ -491,23 +489,30 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                             personaje.habilidadesPasivasEquipadas.map(pasiva => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
                                 if (!skillDef) return null;
-                                const masterIndex = pasiva.nivelMaestria - 1;
+                                const maestriaIndex = pasiva.nivelMaestria - 1;
+
                                 return (
                                     <Card key={pasiva.habilidadId} className="bg-black/20 border-yellow-400/30 p-4">
                                         <CardTitle className="flex items-center gap-2 text-lg text-yellow-300">{skillDef.nombre}</CardTitle>
                                         <CardDescription className="mt-2">{skillDef.descripcion}</CardDescription>
                                         <div className="flex justify-center gap-4 pt-3">
+                                            {/* Molde para bonos planos */}
                                             {skillDef.stats?.flats && Object.entries(skillDef.stats.flats).map(([stat, progression]) => (
-                                                <div key={stat} className="flex flex-col items-center gap-1">
-                                                    <div className="text-primary">{attributeIcons[stat as keyof typeof attributeIcons]}</div>
-                                                    <span className='text-sm font-bold text-cyan-300'>+{progression[masterIndex]}</span>
-                                                </div>
+                                                Array.isArray(progression) && maestriaIndex < progression.length && (
+                                                    <div key={stat} className="flex flex-col items-center gap-1">
+                                                        <div className="text-primary">{attributeIcons[stat as keyof typeof attributeIcons]}</div>
+                                                        <span className='text-sm font-bold text-cyan-300'>+{progression[maestriaIndex]}</span>
+                                                    </div>
+                                                )
                                             ))}
+                                            {/* Molde para bonos porcentuales */}
                                             {skillDef.stats?.percents && Object.entries(skillDef.stats.percents).map(([stat, progression]) => (
-                                                 <div key={stat} className="flex flex-col items-center gap-1">
-                                                    <div className="text-primary">{attributeIcons[stat as keyof typeof attributeIcons]}</div>
-                                                    <span className='text-sm font-bold text-cyan-300'>+{progression[masterIndex]}%</span>
-                                                </div>
+                                                 Array.isArray(progression) && maestriaIndex < progression.length && (
+                                                    <div key={stat} className="flex flex-col items-center gap-1">
+                                                        <div className="text-primary">{attributeIcons[stat as keyof typeof attributeIcons]}</div>
+                                                        <span className='text-sm font-bold text-cyan-300'>+{progression[maestriaIndex]}%</span>
+                                                    </div>
+                                                )
                                             ))}
                                         </div>
                                     </Card>
