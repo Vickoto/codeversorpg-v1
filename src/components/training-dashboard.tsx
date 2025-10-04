@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v363.0 - Purga del Santuario Estático).
- * Se elimina el banco de pruebas visual de pasivas estático.
+ * @fileOverview El Crisol de Pruebas (v364.0 - El Espejo Fiel).
+ * Se repara la lógica de visualización de bonificaciones en el `DerivedStatsViewer`
+ * para que vuelva a mostrar correctamente la suma de los bonos del equipo y las pasivas.
  */
 'use client';
 
@@ -110,9 +111,10 @@ const DetailDisplay = ({ trigger, content, isMobile }: { trigger: React.ReactNod
     );
 };
 
-const DerivedStatsViewer = ({ personaje, breakdown }: { 
+const DerivedStatsViewer = ({ personaje, breakdown, totalBonuses }: { 
     personaje: Personaje, 
     breakdown: RecalculatedStats['breakdown'], 
+    totalBonuses: Record<string, number>
 }) => {
     const isMobile = useIsMobile();
     const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], buffs: [], debuffs: [], resistances: [] };
@@ -153,7 +155,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
     
     const BonusStatItem = ({ statKey, label, icon }: { statKey: keyof Personaje['statsDerivadas'], label: string, icon: React.ReactNode }) => {
         const breakdownInfo = breakdown[statKey];
-        if (!breakdownInfo || breakdownInfo.total === 0) return null;
+        if (!breakdownInfo || breakdownInfo.pasivas.percents === 0) return null;
         
         return (
              <div className="flex justify-between items-center text-sm p-1">
@@ -163,7 +165,6 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                         <div className="p-2">
                            <h4 className="font-bold text-base">{label}</h4>
                            <div className="space-y-1 text-sm mt-2">
-                              <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}%</span></p>
                               <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.percents.toFixed(0)}%</span></p>
                            </div>
                         </div>
@@ -171,7 +172,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                      isMobile={isMobile}
                 />
                 <span className="font-mono font-bold text-violet-400">
-                   +{breakdownInfo.total.toFixed(0)}%
+                   +{breakdownInfo.pasivas.percents.toFixed(0)}%
                 </span>
             </div>
         );
@@ -284,6 +285,10 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                 const attrKey = key as keyof Personaje['atributos'];
                                 const breakdownInfo = breakdown[attrKey];
                                 if(!breakdownInfo) return null;
+                                
+                                // Sumar bonos planos de equipo y pasivas para el (+n)
+                                const totalFlatBonus = breakdownInfo.equipo + breakdownInfo.pasivas.flats;
+
                                 return (
                                     <div key={attrKey} className="flex justify-between items-center text-sm p-1">
                                         <span className="font-semibold capitalize flex items-center gap-2">
@@ -292,8 +297,8 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                         <DetailDisplay
                                             trigger={
                                                  <span className="font-mono text-right cursor-help">
-                                                    <span className="text-green-400">(+{breakdownInfo.equipo}) </span>
-                                                    <span className="text-orange-400">(+{breakdownInfo.pasivas.flats}) </span>
+                                                    {personaje.atributos[attrKey]} 
+                                                    <span className="text-green-400"> (+{totalFlatBonus})</span> 
                                                     {' = '}
                                                     <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
                                                 </span>
@@ -305,7 +310,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                     <p>Base: {breakdownInfo.base}</p>
                                                     {personaje.clase === 'Novato' && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel}</span></p>}
                                                     <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo}</span></p>
-                                                    <p>Pasivas (planas): <span className="text-orange-400">+{breakdownInfo.pasivas.flats}</span></p>
+                                                    <p>Pasivas (Planas): <span className="text-orange-400">+{breakdownInfo.pasivas.flats}</span></p>
                                                     <p>Pasivas (%): <span className="text-violet-400">+{breakdownInfo.pasivas.percents.toFixed(1)}%</span></p>
                                                     <Separator className="my-2"/>
                                                     <p className="font-bold">Total: {breakdownInfo.total}</p>
@@ -351,7 +356,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                               <div className="space-y-1 text-sm mt-2">
                                                                 <p>Base: {breakdownInfo.base.toFixed(0)}</p>
                                                                 <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}</span></p>
-                                                                <p>Pasivas (planas): <span className="text-orange-400">+{breakdownInfo.pasivas.flats.toFixed(0)}</span></p>
+                                                                <p>Pasivas (Planas): <span className="text-orange-400">+{breakdownInfo.pasivas.flats.toFixed(0)}</span></p>
                                                                 <p>Pasivas (%): <span className="text-violet-400">+{breakdownInfo.pasivas.percents.toFixed(1)}%</span></p>
                                                                 {breakdownInfo.bonoNivel > 0 && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel.toFixed(0)}</span></p>}
                                                               </div>
@@ -372,7 +377,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                         {bonusStatsList.map(stat => (
                                             <BonusStatItem key={stat.key} statKey={stat.key} label={stat.label} icon={stat.icon} />
                                         ))}
-                                        {bonusStatsList.every(stat => (breakdown[stat.key as keyof typeof breakdown]?.total || 0) === 0) && (
+                                        {bonusStatsList.every(stat => (breakdown[stat.key as keyof typeof breakdown]?.pasivas.percents || 0) === 0) && (
                                             <p className="text-sm text-center text-muted-foreground p-4">Ninguna bonificación porcentual activa.</p>
                                         )}
                                     </div>
@@ -486,6 +491,7 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                             personaje.habilidadesPasivasEquipadas.map(pasiva => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
                                 if (!skillDef) return null;
+                                const masterIndex = pasiva.nivelMaestria - 1;
                                 return (
                                     <Card key={pasiva.habilidadId} className="bg-black/20 border-yellow-400/30 p-4">
                                         <CardTitle className="flex items-center gap-2 text-lg text-yellow-300">{skillDef.nombre}</CardTitle>
@@ -494,13 +500,13 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                             {skillDef.stats?.flats && Object.entries(skillDef.stats.flats).map(([stat, progression]) => (
                                                 <div key={stat} className="flex flex-col items-center gap-1">
                                                     <div className="text-primary">{attributeIcons[stat as keyof typeof attributeIcons]}</div>
-                                                    <span className='text-sm font-bold text-cyan-300'>+{progression[pasiva.nivelMaestria - 1]}</span>
+                                                    <span className='text-sm font-bold text-cyan-300'>+{progression[masterIndex]}</span>
                                                 </div>
                                             ))}
                                             {skillDef.stats?.percents && Object.entries(skillDef.stats.percents).map(([stat, progression]) => (
                                                  <div key={stat} className="flex flex-col items-center gap-1">
                                                     <div className="text-primary">{attributeIcons[stat as keyof typeof attributeIcons]}</div>
-                                                    <span className='text-sm font-bold text-cyan-300'>+{progression[pasiva.nivelMaestria - 1]}%</span>
+                                                    <span className='text-sm font-bold text-cyan-300'>+{progression[masterIndex]}%</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -527,11 +533,11 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const [view, setView] = useState(initialView);
     
     const {
-        personaje: personajeConStats,
+        personaje,
         isLoading,
         breakdown,
-        equipmentBonuses,
         totalAttributes,
+        totalBonuses,
         charLevelInput,
         setCharLevelInput,
         jobLevelInput,
@@ -579,7 +585,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleSkillExecute,
         handleItemExecute,
         handleEnemyTurn,
-    } = useBattleLogic(personajeConStats, totalAttributes, updatePersonajeState);
+    } = useBattleLogic(personaje, totalAttributes, updatePersonajeState);
 
     const handleSelectAdversary = (selectedEnemy: Enemy) => {
         setEnemy({ ...MONSTER_MANNEQUIN, ...selectedEnemy, hp: selectedEnemy.maxHp });
@@ -589,7 +595,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleBattleEnd('win', INVISIBLE_DUMMY_MONSTER.battleRewards);
     };
 
-    if (isLoading || !personajeConStats || !breakdown) {
+    if (isLoading || !personaje || !breakdown) {
         return <div className="flex min-h-screen flex-col items-center justify-center">...Cargando Sala de Guerra...</div>;
     }
     
@@ -599,7 +605,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
               <BattleArena 
                   isOpen={isBattleArenaOpen}
                   onOpenChange={setIsBattleArenaOpen}
-                  personaje={personajeConStats}
+                  personaje={personaje}
                   enemy={enemy}
                   onSkillExecute={(skillId, targets) => {
                       const result = handleSkillExecute(skillId, targets);
@@ -611,7 +617,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                   onItemExecute={handleItemExecute}
                   onEnemyTurn={() => {
                       const result = handleEnemyTurn();
-                      if(result && personajeConStats.statsDerivadas.hpActual - (result.damage.reduce((acc, d) => acc+d.amount,0)) <= 0) {
+                      if(result && personaje.statsDerivadas.hpActual - (result.damage.reduce((acc, d) => acc+d.amount,0)) <= 0) {
                           handleBattleEnd('lose');
                       }
                       return result;
@@ -648,19 +654,19 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                <div className='flex items-center gap-4'>
                                   <h2 className="text-2xl font-bold text-glow-primary flex items-center gap-2"><Settings />Constructor del Héroe</h2>
                                   <div className='text-sm text-muted-foreground'>
-                                      <span>Nivel: {personajeConStats.nivel}</span>
-                                      <span className="text-primary font-bold"> / Job: {personajeConStats.job.nivelJob}</span>
+                                      <span>Nivel: {personaje.nivel}</span>
+                                      <span className="text-primary font-bold"> / Job: {personaje.job.nivelJob}</span>
                                   </div>
                                </div>
                                <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
                                       <Button variant="outline" className="w-full sm:w-auto">
                                           <BookOpen className="mr-2"/>
-                                          {personajeConStats.clase}
+                                          {personaje.clase}
                                       </Button>
                                   </DropdownMenuTrigger>
                                   <DropdownMenuContent>
-                                       {Array.from(new Map([...(personajeConStats.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personajeConStats.equipo.codex ? [personajeConStats.equipo.codex] : [])].map((item: any) => [item.id, item])).values()).map((codex: EquipmentItem) => (
+                                       {Array.from(new Map([...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])].map((item: any) => [item.id, item])).values()).map((codex: EquipmentItem) => (
                                            <DropdownMenuItem key={codex.id} onClick={() => handleClassChange(codex)}>
                                               {codex.nombre.replace('(Prueba)', '').trim()}
                                            </DropdownMenuItem>
@@ -705,12 +711,12 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                           </TabsList>
                                           <TabsContent value="control" className="mt-4">
                                               <div className="flex flex-col gap-6">
-                                                  <AttributeManager personaje={personajeConStats} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
-                                                  <SavedBuildsViewer builds={personajeConStats.buildsGuardadas} />
+                                                  <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
+                                                  <SavedBuildsViewer builds={personaje.buildsGuardadas} />
                                               </div>
                                           </TabsContent>
                                           <TabsContent value="analysis" className="mt-4">
-                                              <DerivedStatsViewer personaje={personajeConStats} breakdown={breakdown} />
+                                              <DerivedStatsViewer personaje={personaje} breakdown={breakdown} totalBonuses={totalBonuses} />
                                           </TabsContent>
                                       </Tabs>
                                   </AccordionContent>
@@ -719,25 +725,25 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                               <AccordionItem value="active-skills-test-bench" className="bg-black/20 border-blue-400/50 rounded-lg px-4">
                                   <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
                                   <AccordionContent className="pt-4">
-                                      <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
+                                      <ActiveSkillsTestBench personaje={personaje} totalAttributes={totalAttributes} />
                                   </AccordionContent>
                               </AccordionItem>
 
                                <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
                                   <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Talentos Pasivos</AccordionTrigger>
                                   <AccordionContent className="pt-4">
-                                      <PassiveSkillsTestBench personaje={personajeConStats} />
+                                      <PassiveSkillsTestBench personaje={personaje} />
                                   </AccordionContent>
                               </AccordionItem>
 
                               <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                                   <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
                                       <span>Academia de Habilidades (Aprender/Mejorar)</span>
-                                      <Badge variant="default" className="text-base">PJ: {personajeConStats.job.puntosJob}</Badge>
+                                      <Badge variant="default" className="text-base">PJ: {personaje.job.puntosJob}</Badge>
                                   </AccordionTrigger>
                                   <AccordionContent className="pt-4">
                                        <SkillAcademy 
-                                          personaje={personajeConStats}
+                                          personaje={personaje}
                                           onLearnSkill={handleLearnSkill}
                                           onUpgradeSkill={handleUpgradeSkill}
                                           onDowngradeSkill={handleDowngradeSkill}
@@ -751,7 +757,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                   <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
                                   <AccordionContent>
                                       <div className="pt-4">
-                                          <SimulationArmory personaje={personajeConStats} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onCheatGiveSet={handleCheatGiveSet} onUnequipAll={handleUnequipAll} onClearInventory={handleClearInventory} />
+                                          <SimulationArmory personaje={personaje} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onCheatGiveSet={handleCheatGiveSet} onUnequipAll={handleUnequipAll} onClearInventory={handleClearInventory} />
                                       </div>
                                   </AccordionContent>
                               </AccordionItem>
@@ -759,7 +765,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                <AccordionItem value="skill-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
                                   <AccordionTrigger className="text-xl font-semibold">Armería de Ultimates (Equipar)</AccordionTrigger>
                                   <AccordionContent className="pt-4">
-                                       <SkillArmory personaje={personajeConStats} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
+                                       <SkillArmory personaje={personaje} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
                                   </AccordionContent>
                               </AccordionItem>
                               

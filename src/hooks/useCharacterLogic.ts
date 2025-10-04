@@ -1,8 +1,8 @@
 /**
  * @fileOverview Papiro de Lógica del Personaje (Simulación).
  * Este hook encapsula toda la lógica de estado del personaje para el Maniquí.
- * v207.0: Se corrige la desestructuración de `recalculateStats` para que el hook exporte
- * el desglose de estadísticas (`breakdown`) correctamente.
+ * v208.0: Se renombra `equipmentBonuses` a `totalBonuses` para reflejar con
+ * precisión que contiene todos los bonos planos, no solo los de equipo.
  */
 
 'use client';
@@ -32,7 +32,7 @@ export function useCharacterLogic(initialData?: Personaje | null) {
         }
     }, [initialData]);
 
-    const { stats: recalculatedStats, bonuses: equipmentBonuses, totalAttributes, breakdown } = useMemo((): RecalculatedStats & { bonuses: any } => {
+    const { stats: recalculatedStats, bonuses: totalBonuses, totalAttributes, breakdown } = useMemo((): RecalculatedStats & { bonuses: any } => {
         if (!personaje) {
             const initialRecalc = recalculateStats(MANNEQUIN_BLUEPRINT, ALL_SKILLS_MAP);
             return { ...initialRecalc, bonuses: {} };
@@ -261,7 +261,7 @@ export function useCharacterLogic(initialData?: Personaje | null) {
         personaje: personajeConStats,
         isLoading,
         breakdown,
-        equipmentBonuses,
+        totalBonuses: totalBonuses,
         totalAttributes,
         charLevelInput,
         setCharLevelInput,
