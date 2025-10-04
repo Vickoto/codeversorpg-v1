@@ -1,6 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v358.0 - Insignias de Poder).
- * El `PassiveSkillsTestBench` ahora muestra los bonos como insignias compactas.
+ * @fileOverview El Crisol de Pruebas (v359.0 - Glifos de Poder Unificados).
+ * El `PassiveSkillsTestBench` ahora renderiza bonos `flats` y `percents` con el mismo estilo visual de "glifo" para una mayor coherencia.
  */
 'use client';
 
@@ -485,33 +485,51 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
                                 if (!skillDef || !skillDef.stats) return null;
 
+                                const allBonuses: { stat: string; value: string | number; icon: React.ReactNode }[] = [];
+
+                                if (skillDef.stats.flats) {
+                                    Object.entries(skillDef.stats.flats).forEach(([statKey, progression]) => {
+                                        if (Array.isArray(progression) && pasiva.nivelMaestria -1 < progression.length) {
+                                            allBonuses.push({
+                                                stat: statKey,
+                                                value: progression[pasiva.nivelMaestria - 1],
+                                                icon: attributeIcons[statKey as keyof typeof attributeIcons]
+                                            });
+                                        }
+                                    });
+                                }
+                                if (skillDef.stats.percents) {
+                                     Object.entries(skillDef.stats.percents).forEach(([statKey, progression]) => {
+                                        if (Array.isArray(progression) && pasiva.nivelMaestria -1 < progression.length) {
+                                            allBonuses.push({
+                                                stat: statKey,
+                                                value: `${progression[pasiva.nivelMaestria - 1]}%`,
+                                                icon: attributeIcons[statKey as keyof typeof attributeIcons]
+                                            });
+                                        }
+                                    });
+                                }
+
+
                                 return (
                                     <div key={pasiva.habilidadId} className="p-2 rounded-md bg-background/50">
                                         <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
                                         <div className='flex gap-4 mt-2'>
-                                            {Object.entries(skillDef.stats).map(([statKey, progression]) => {
-                                                if (!Array.isArray(progression)) return null;
-                                                const masterIndex = Math.max(0, pasiva.nivelMaestria - 1);
-                                                if (masterIndex >= progression.length) return null;
-                                                const displayValue = progression[masterIndex];
-                                                const icon = attributeIcons[statKey as keyof typeof attributeIcons];
-                                                
-                                                return (
-                                                    <TooltipProvider key={statKey}>
-                                                        <Tooltip>
-                                                            <TooltipTrigger>
-                                                                <div className="flex flex-col items-center gap-1 text-center w-12">
-                                                                    <div className="text-primary">{icon}</div>
-                                                                    <span className='text-sm font-bold text-cyan-300'>{typeof displayValue === 'number' && displayValue > 0 ? '+' : ''}{displayValue}</span>
-                                                                </div>
-                                                            </TooltipTrigger>
-                                                            <TooltipContent>
-                                                                <p className="capitalize">{statKey}</p>
-                                                            </TooltipContent>
-                                                        </Tooltip>
-                                                    </TooltipProvider>
-                                                )
-                                            })}
+                                            {allBonuses.map(bonus => (
+                                                <TooltipProvider key={bonus.stat}>
+                                                    <Tooltip>
+                                                        <TooltipTrigger>
+                                                            <div className="flex flex-col items-center gap-1 text-center w-12">
+                                                                <div className="text-primary">{bonus.icon}</div>
+                                                                <span className='text-sm font-bold text-cyan-300'>{typeof bonus.value === 'number' && bonus.value > 0 ? '+' : ''}{bonus.value}</span>
+                                                            </div>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            <p className="capitalize">{bonus.stat}</p>
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
+                                            ))}
                                         </div>
                                     </div>
                                 )
