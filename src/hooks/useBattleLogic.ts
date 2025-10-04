@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Guerra (Simulación).
  * Este hook encapsula toda la lógica para una sesión de combate.
- * v3.0: Se mueve la lógica de 'Golpe Doble' aquí para mantener el motor agnóstico.
+ * v303.0: Se purga la lógica de ganancia de xpMaestria.
  */
 
 'use client';
@@ -22,6 +22,7 @@ export function useBattleLogic(
     const { notify } = useNotification();
     const { checkForEvolution } = useSkillLogic(updatePersonajeState);
     const [enemy, setEnemy] = useState<Enemy | null>(null);
+    const [battleResult, setBattleResult] = useState<BattleResult | null>(null);
     const [isBattleArenaOpen, setIsBattleArenaOpen] = useState(false);
     const [battleLayouts, setBattleLayouts] = useState<Record<string, any>>({});
     const [isFamiliarActive, setIsFamiliarActive] = useState(false);
@@ -34,16 +35,18 @@ export function useBattleLogic(
         }
         setIsFamiliarActive(false);
         setFamiliarAttackCounter(0);
+        setBattleResult(null);
         setIsBattleArenaOpen(true);
     }, [personaje, enemy, notify]);
 
     const handleFleeBattle = useCallback(() => {
         setIsBattleArenaOpen(false);
+        setBattleResult(null);
         notify({title: "Retirada Táctica", description: "Has abandonado el combate."});
     }, [notify]);
     
-    const handleBattleEnd = useCallback((resultType: 'win' | 'lose', rewards?: BattleRewards): BattleResult | null => {
-        if (!personaje) return null;
+    const handleBattleEnd = useCallback((resultType: 'win' | 'lose', rewards?: BattleRewards) => {
+        if (!personaje) return;
         
         const oldState = JSON.parse(JSON.stringify(personaje));
         let newState = JSON.parse(JSON.stringify(personaje));
@@ -89,8 +92,7 @@ export function useBattleLogic(
         }
         
         updatePersonajeState(() => newState);
-        setIsBattleArenaOpen(false);
-        return { result: resultType, rewards: rewards || { xpGained: 0, xpJobGained: 0, codexGained: 0, loot: [] }, oldState, newState };
+        setBattleResult({ result: resultType, rewards: rewards || { xpGained: 0, xpJobGained: 0, codexGained: 0, loot: [] }, oldState, newState });
 
     }, [personaje, updatePersonajeState, notify]);
 
@@ -98,12 +100,12 @@ export function useBattleLogic(
     const handleSkillExecute = useCallback((skillId: string, targets: (Personaje | Enemy)[]) => {
         const battleLog: BattleLogEntry[] = [];
         const damageEvents: any[] = [];
-        let battleResult: BattleResult | null = null;
+        let isBattleOver = false;
 
-        if (!personaje) return { damageEvents, battleLog, isBattleOver: false };
+        if (!personaje) return { damageEvents, battleLog, isBattleOver };
 
         const skillDef = ALL_SKILLS_MAP[skillId];
-        if (!skillDef) return { damageEvents, battleLog, isBattleOver: false };
+        if (!skillDef) return { damageEvents, battleLog, isBattleOver };
         
         const isNovice = personaje.clase === 'Novato';
 
@@ -176,14 +178,16 @@ export function useBattleLogic(
                         const newHp = enemy.hp - damage;
                         setEnemy(e => e ? {...e, hp: newHp} : null);
                         if (newHp <= 0) {
-                            battleResult = handleBattleEnd('win', enemy.battleRewards);
+                            handleBattleEnd('win', enemy.battleRewards);
+                            isBattleOver = true;
                         }
                     } else if (isPlayer){
                          let finalHp = personaje.statsDerivadas.hpActual - damage;
                          if (personaje.clase === 'Novato') finalHp = Math.max(1, finalHp);
                          updatePersonajeState(p => ({...p, statsDerivadas: {...p.statsDerivadas, hpActual: finalHp}}));
                          if (finalHp <= 0) {
-                            battleResult = handleBattleEnd('lose');
+                            handleBattleEnd('lose');
+                            isBattleOver = true;
                          }
                     }
                 });
@@ -208,7 +212,6 @@ export function useBattleLogic(
                 break;
         }
 
-        const isBattleOver = !!battleResult;
         return { damageEvents, battleLog, isBattleOver };
 
     }, [personaje, totalAttributes, updatePersonajeState, notify, handleBattleEnd, enemy]);
@@ -227,8 +230,6 @@ export function useBattleLogic(
             newPlayerHp = Math.max(1, newPlayerHp);
         }
         
-        let battleResult: BattleResult | null = null;
-        
         updatePersonajeState(p => ({
             ...p,
             statsDerivadas: { ...p.statsDerivadas, hpActual: newPlayerHp }
@@ -238,7 +239,7 @@ export function useBattleLogic(
         const newDamageEvents = [{ id: crypto.randomUUID(), amount: enemyDamage, type: 'damage-crit', isPlayerTarget: true }];
         
         if (newPlayerHp <= 0) {
-            battleResult = handleBattleEnd('lose');
+            handleBattleEnd('lose');
         }
         
         return { log: newLog, damage: newDamageEvents };
@@ -247,6 +248,7 @@ export function useBattleLogic(
     return {
         enemy,
         setEnemy,
+        battleResult,
         isBattleArenaOpen,
         setIsBattleArenaOpen,
         battleLayouts,
