@@ -1,5 +1,5 @@
 /**
- * @fileOverview El Crisol del Guerrero (v600.0 - Los Siete Santuarios).
+ * @fileOverview El Crisol de Pruebas (v600.0 - Los Siete Santuarios).
  * Reconstruido bajo la visión del Arquitecto para ser un templo modular
  * donde cada aspecto del poder del héroe reside en su propio santuario.
  */
@@ -22,8 +22,6 @@ import { PassiveSkillsViewer } from './skills-passive-viewer';
 import { StatusEffectsViewer } from './status-effects-viewer';
 import { DerivedStatsViewer } from './derived-stats-viewer';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
-import { useInventoryLogic } from '@/hooks/useInventoryLogic';
-import { useSkillLogic } from '@/hooks/useSkillLogic';
 import { Loader2 } from 'lucide-react';
 
 export function TrainingDashboard() {
@@ -44,25 +42,17 @@ export function TrainingDashboard() {
     setJobLevelInput,
   } = useCharacterLogic();
 
-   const {
-    handleEquipItem,
-    handleUnequipItem,
-    handleUnequipAll,
-    handleClearInventory,
-    handleCheatGiveSet,
-    handleBuyItem,
-    handleSellItem,
-  } = useInventoryLogic(updatePersonajeState);
+   // Hooks de lógica vacíos por ahora
+   const handleEquipItem = () => {};
+   const handleUnequipItem = () => {};
+   const handleUnequipAll = () => {};
+   const handleClearInventory = () => {};
+   const handleCheatGiveSet = () => {};
+   const handleLearnSkill = () => {};
+   const handleUpgradeSkill = () => {};
+   const handleDowngradeSkill = () => {};
+   const handleForgetSkill = () => {};
 
-  const {
-    handleLearnSkill,
-    handleUpgradeSkill,
-    handleDowngradeSkill,
-    handleForgetSkill,
-    handleEquipSkill,
-    handleUnequipSkill,
-    handleRefundAllPj,
-  } = useSkillLogic(updatePersonajeState);
 
   if (isLoading || !personaje) {
     return <div className="flex min-h-screen flex-col items-center justify-center">
