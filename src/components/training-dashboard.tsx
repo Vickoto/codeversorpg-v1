@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v365.7 - La Re-Forja del Banco de Pruebas).
- * Se restaura el componente ActiveSkillsTestBench para corregir un ReferenceError.
+ * @fileOverview El Crisol de Pruebas (v356.0 - El Espejo de la Verdad).
+ * El `DerivedStatsViewer` ahora muestra el desglose completo del poder del personaje,
+ * incluyendo las bonificaciones de las pasivas.
  */
 'use client';
 
@@ -97,9 +98,7 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const DetailDisplay = ({ trigger, content }: { trigger: React.ReactNode, content: React.ReactNode }) => {
-    const isMobile = useIsMobile();
-    
+const DetailDisplay = ({ trigger, content, isMobile }: { trigger: React.ReactNode, content: React.ReactNode, isMobile: boolean }) => {
     if (isMobile) {
         return (
             <Dialog>
@@ -121,7 +120,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
     personaje: Personaje, 
     breakdown: RecalculatedStats['breakdown'], 
 }) => {
-    
+    const isMobile = useIsMobile();
     const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], buffs: [], debuffs: [], resistances: [] };
     
     const isMagicClass = ['Mago', 'Sacerdote'].includes(personaje.clase);
@@ -175,6 +174,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                            </div>
                         </div>
                     }
+                     isMobile={isMobile}
                 />
                 <span className="font-mono font-bold text-cyan-300">
                    +{breakdownInfo.total.toFixed(0)}%
@@ -206,6 +206,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                         <p>{info?.description || 'Sin descripción.'}</p>
                                     </div>
                                 }
+                                isMobile={isMobile}
                             />
                             <span className={`font-mono font-bold ${colorClass}`}>
                                 {key.includes('Curacion') || key.includes('Restauracion') || key.startsWith('bono') ? '+' : ''}
@@ -297,6 +298,9 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                         <DetailDisplay
                                             trigger={
                                                  <span className="font-mono text-right cursor-help">
+                                                    <span className="text-green-400">(+{breakdownInfo.equipo}) </span>
+                                                    <span className="text-cyan-400">(+{breakdownInfo.pasivas}) </span>
+                                                    {' = '}
                                                     <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
                                                 </span>
                                             }
@@ -313,6 +317,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                   </div>
                                                 </div>
                                             }
+                                            isMobile={isMobile}
                                         />
                                     </div>
                                 )
@@ -356,6 +361,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                               </div>
                                                             </div>
                                                         }
+                                                        isMobile={isMobile}
                                                     />
                                                 </div>
                                              )
@@ -408,6 +414,7 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                                                 <p>{info?.description || 'Sin descripción.'}</p>
                                                             </div>
                                                         }
+                                                        isMobile={isMobile}
                                                     />
                                                     <span className="font-mono font-bold">{value}%</span>
                                                 </div>
@@ -497,13 +504,14 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
 
                                 return (
                                     <div key={pasiva.habilidadId} className="flex justify-between items-center p-2 rounded-md bg-background/50">
-                                         <DetailDisplay
+                                        <DetailDisplay
                                             trigger={
                                                  <div className='cursor-help text-left'>
                                                     <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
                                                 </div>
                                             }
                                             content={ <SkillDetailsContent skill={skillDef} /> }
+                                            isMobile={false} // Simplificado para este componente
                                         />
                                         <p className="text-sm font-bold text-primary">Bono Actual: <span className='text-white'>{typeof displayValue === 'number' && displayValue > 0 ? '+' : ''}{displayValue}</span></p>
                                     </div>
@@ -671,7 +679,7 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                   </DropdownMenuContent>
                                </DropdownMenu>
                           </div>
-                          <Accordion type="multiple" defaultValue={['architect-tools']} className="w-full space-y-4">
+                          <Accordion type="multiple" defaultValue={['attributes']} className="w-full space-y-4">
                               <AccordionItem value="architect-tools" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
                                   <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
                                   <AccordionContent>
