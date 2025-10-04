@@ -1,8 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica de Habilidades (Simulación).
  * Este hook encapsula toda la lógica de aprendizaje, mejora y equipamiento de habilidades.
- * v300.0: La Ley de la Segunda Oportunidad ha sido derogada. El aprendizaje de habilidades
- * ahora es lineal y automático, sin coste de PJ. Los PJ solo se usan para la maestría.
+ * v301.0: Se implementa la sincronización de maestría para las pasivas equipadas.
  */
 
 'use client';
@@ -74,9 +73,15 @@ export function useSkillLogic(
             p_copy.job.puntosJob -= cost;
             learnedSkill.nivelMaestria++;
 
+            // --- RITUAL DE SINCRONIZACIÓN ---
+            const passiveEquipped = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            if (passiveEquipped) {
+                passiveEquipped.nivelMaestria = learnedSkill.nivelMaestria;
+            }
+            // --- FIN DEL RITUAL ---
+
             notify({ title: "Habilidad Mejorada", description: `${skillDef.nombre} ahora es Nivel ${learnedSkill.nivelMaestria}.` });
 
-            // Comprobar evolución
             p_copy = checkForEvolution(skillId, p_copy);
             
             return p_copy;
@@ -101,6 +106,13 @@ export function useSkillLogic(
             learnedSkill.nivelMaestria--;
             p_copy.job.puntosJob += refundCost;
             
+             // --- RITUAL DE SINCRONIZACIÓN ---
+            const passiveEquipped = p_copy.habilidadesPasivasEquipadas.find((h: HabilidadAprendida) => h.habilidadId === skillId);
+            if (passiveEquipped) {
+                passiveEquipped.nivelMaestria = learnedSkill.nivelMaestria;
+            }
+            // --- FIN DEL RITUAL ---
+            
             notify({ title: "Habilidad Degradada", description: `Has recuperado ${refundCost} PJ de ${skillDef.nombre}.` });
             return p_copy;
         });
@@ -120,7 +132,6 @@ export function useSkillLogic(
                 return p_copy;
             }
             
-            // La habilidad se aprende automáticamente
             const newLearnedSkill: HabilidadAprendida = {
                 habilidadId: skill.id,
                 nivelMaestria: p.clase === 'Novato' ? Math.min(p_copy.job.nivelJob, 5) : 1,
@@ -130,7 +141,6 @@ export function useSkillLogic(
             
             p_copy.habilidadesAprendidas.push(newLearnedSkill);
 
-            // Las pasivas se equipan automáticamente al aprenderse.
             if (skillDef.tipo === 'Pasiva' && !p_copy.habilidadesPasivasEquipadas.some((h: HabilidadAprendida) => h.habilidadId === skill.id)) {
                 p_copy.habilidadesPasivasEquipadas.push(newLearnedSkill);
             }
