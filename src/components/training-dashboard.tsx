@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v360.0 - Unificación Final del Glifo).
- * El banco de pruebas de pasivas ahora renderiza TODOS los bonos, incluyendo
- * los porcentuales, con el mismo y coherente estilo de "glifo de poder".
+ * @fileOverview El Crisol de Pruebas (v361.0 - El Glifo Porcentual).
+ * Se añade "Furia por Porcentaje" directamente al banco de pruebas para
+ * validar su correcta visualización como un Glifo de Poder.
  */
 'use client';
 
@@ -61,6 +61,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useIsMobile } from '@/hooks/use-mobile';
 import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
+import { FURIA_PORCENTUAL } from '@/lib/data/test/skills/warrior/passives/fury_percent';
 
 
 const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => (
@@ -622,6 +623,17 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     const handleTestRewards = () => {
         handleBattleEnd('win', INVISIBLE_DUMMY_MONSTER.battleRewards);
     };
+
+    // Añadir Furia Porcentual a las pasivas equipadas para pruebas
+    React.useEffect(() => {
+        if(personajeConStats && !personajeConStats.habilidadesPasivasEquipadas.some(p => p.habilidadId === 'skill-warrior-fury-percent')) {
+            updatePersonajeState(p => {
+                const p_copy = JSON.parse(JSON.stringify(p));
+                p_copy.habilidadesPasivasEquipadas.push({ habilidadId: 'skill-warrior-fury-percent', nivelMaestria: 1 });
+                return p_copy;
+            });
+        }
+    }, [personajeConStats, updatePersonajeState]);
     
 
     if (isLoading || !personajeConStats || !breakdown) {
