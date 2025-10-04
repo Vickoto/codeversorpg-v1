@@ -1,8 +1,7 @@
 /**
  * @fileOverview Grimorio de Lógica de Combate.
  * Contiene las fórmulas y funciones puras para los cálculos de batalla.
- * v234.0: Se purga la lógica específica de habilidades como "Golpe Doble".
- * El motor ahora es agnóstico y se centra únicamente en el cálculo de poder base.
+ * v234.1: Se añade una guarda para prevenir errores con habilidades sin maestría definida.
  */
 
 import type { Personaje, Habilidad, HabilidadAprendida } from './types';
@@ -27,7 +26,7 @@ export const calculateSkillDamage = (
     let baseDamage = 0;
 
     // Obtener el daño base del nivel de maestría actual
-    if (habilidad.maestria.efectosPorNivel.valor && habilidad.maestria.efectosPorNivel.valor.length >= maestriaLevel) {
+    if (habilidad.maestria && habilidad.maestria.efectosPorNivel && habilidad.maestria.efectosPorNivel.valor && habilidad.maestria.efectosPorNivel.valor.length >= maestriaLevel) {
         const damageValue = habilidad.maestria.efectosPorNivel.valor[maestriaLevel - 1];
         if (typeof damageValue === 'number') {
             baseDamage = damageValue;
