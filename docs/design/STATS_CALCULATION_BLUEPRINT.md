@@ -8,41 +8,55 @@ Arquitecto, este es el grimorio que consolida nuestra sabiduría colectiva sobre
 
 ### 1.1. Fuentes de stats
 
-Todo stat final se obtiene a partir de tres fuentes principales:
+Todo stat final se obtiene a partir de cuatro fuentes principales:
 
 1.  **Base** → stats propios del personaje (ej. STR: 5, CON: 10).
-2.  **Equipo** → stats que aportan armas, armaduras y accesorios.
-3.  **Pasivas** → modificadores que pueden ser:
+2.  **Bono de Nivel** → stats que se ganan automáticamente al subir de nivel (ej. la regla de +15 para el Novato).
+3.  **Equipo** → stats que aportan armas, armaduras y accesorios.
+4.  **Pasivas** → modificadores de talentos que pueden ser:
     *   **Flats** → sumas planas (+50 STR).
     *   **Porcentajes** → aumentos relativos (+20% STR).
 
-### 1.2. Orden de cálculo
+### 1.2. Orden de cálculo (La Doble Forja)
 
-El cálculo de cada stat sigue siempre este orden:
+El cálculo de cada stat sigue siempre este orden en dos fases:
 
-1.  Tomar el valor **base** del stat.
-2.  Sumar los stats del **equipo**.
-3.  Sumar todas las pasivas de tipo **flat**.
-4.  Aplicar el multiplicador **porcentual** (definido en 1.3).
-5.  **Redondear** (definido en 1.4).
+#### **FASE I: ATRIBUTOS PRIMARIOS (Fuerza, Agilidad, etc.)**
 
-**Fórmula estándar:** `StatFinal = (Base + Equipo + Flats) * (1 + %Total)`
+1.  Tomar el valor **base** del atributo.
+2.  Sumar el **bono por nivel** (si aplica).
+3.  Sumar los bonos planos del **equipo**.
+4.  Sumar todas las pasivas de tipo **flat**.
+5.  Aplicar el multiplicador **porcentual** (suma de todos los porcentajes).
+6.  Redondear el resultado para obtener el **Atributo Primario Total**.
+
+**Fórmula:** `AtributoTotal = (Base + BonoNivel + Equipo + FlatsPasivas) * (1 + %Total)`
+
+#### **FASE II: ESTADÍSTICAS DE COMBATE (HP, Ataque, etc.)**
+
+1.  Calcular el **valor base** de la estadística, que a menudo depende de un **Atributo Primario Total** (ej: `HP.base = 80 + (Vitalidad.total * 10)`).
+2.  Sumar los bonos planos del **equipo**.
+3.  Sumar las pasivas de tipo **flat**.
+4.  Aplicar el multiplicador **porcentual**.
+5.  Redondear para obtener la **Estadística de Combate Final**.
+
+Este proceso de dos fases asegura que un aumento en la Fuerza (Fase I) se refleje correctamente en el Ataque Físico (Fase II), manteniendo la cadena de poder intacta y transparente.
 
 ### 1.3. Reglas de porcentajes
 
 #### 1.3.1. Arquitectura de Datos: La Ley de la Separación
 
-Para evitar la ambigüedad, los bonos `flats` y `percents` siempre se definen en propiedades separadas.
+Para evitar la ambigüedad, los bonos `flats` y `percents` siempre se definen en propiedades separadas en los planos de las habilidades.
 
 ```typescript
-type Passive = {
-  flats?: Partial<Stats>;                 // e.g. { STR: 50 }
-  percents?: Partial<Record<string, number>>; // e.g. { STR: 0.2 } (20%)
+type HabilidadStats = {
+  flats?: Partial<Record<keyof Personaje['atributos'], number[]>>;
+  percents?: Partial<Record<keyof Personaje['atributos'], number[]>>;
 };
 ```
 Una misma pasiva puede dar:
-`{ flats: { STR: 50 }, percents: { STR: 0.2, CON: 0.1 } }`
-El sistema lo interpreta como: +50 STR plano, +20% STR, y +10% CON.
+`{ flats: { fuerza: [50, 60] }, percents: { fuerza: [20, 25], constitucion: [10, 12] } }`
+El sistema lo interpreta como: +50 STR plano (a Nivel 1), +20% STR, y +10% CON.
 
 #### 1.3.2. Stacking de % (regla global)
 
@@ -53,7 +67,7 @@ El sistema lo interpreta como: +50 STR plano, +20% STR, y +10% CON.
 
 #### 1.3.3. Objetivo del %
 
-Los porcentajes se aplican sobre `(base + equipo + flats)`. No existen % que se apliquen solo a base o solo a equipo, salvo que se especifique en un diseño especial.
+Los porcentajes se aplican sobre `(base + bonoNivel + equipo + flats)`.
 
 ### 1.4. Redondeo
 
@@ -64,135 +78,71 @@ Ejemplo: `27.5` → `27`.
 
 ## 2. El Motor Universal (Código TypeScript)
 
-Este motor es la implementación de todas las reglas anteriores.
-
-### 2.1. Versión Flexible (con Opciones)
+Este motor es la implementación de todas las reglas anteriores, ahora en una única función maestra.
 
 ```typescript
-type Stats = Record<string, number>;
+// --- src/lib/stats.ts ---
 
-type Passive = {
-  flats?: Partial<Stats>;                 // e.g. { STR: 50 }
-  percents?: Partial<Record<string, number>>; // e.g. { STR: 0.2 } (20%)
+import type { Personaje, EquipmentItem, RecalculatedStats, Habilidad, StatBreakdown } from './types';
+import { ALL_SKILLS_MAP } from './data/test/skills';
+
+// Función para inicializar el objeto de desglose
+const initializeBreakdown = (): RecalculatedStats['breakdown'] => {
+    // ... (código para crear un objeto breakdown con todas las claves en 0)
 };
 
-type Stacking = 'additive' | 'multiplicative';
-type PercentTarget = 'all' | 'baseOnly' | 'basePlusEquip';
-type Rounding = 'floor' | 'round' | 'ceil' | 'none';
+// Función para parsear valores de stats
+const parseStatValue = (value: string | number): { value: number, isPercent: boolean } => {
+    // ... (código para convertir "10%" a { value: 10, isPercent: true })
+};
 
-interface CalcOptions {
-  stacking?: Stacking;
-  percentTarget?: PercentTarget;
-  rounding?: Rounding;
-}
 
-function calculateStats(
-  base: Stats,
-  equipment: Stats,
-  passives: Passive[],
-  opts: CalcOptions = {}
-): Stats {
-  const stacking: Stacking = opts.stacking ?? 'additive';
-  const percentTarget: PercentTarget = opts.percentTarget ?? 'all';
-  const rounding: Rounding = opts.rounding ?? 'floor';
+export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
+    const p_copy = JSON.parse(JSON.stringify(personaje));
+    const breakdown = initializeBreakdown();
+    
+    // --- DESCUBRIMIENTO DE BONOS ---
+    const equipmentBonuses = { flats: {}, percents: {} };
+    // (Itera sobre el equipo para llenar equipmentBonuses)
+    
+    const passiveBonuses = { flats: {}, percents: {} };
+    // (Itera sobre las pasivas equipadas para llenar passiveBonuses)
 
-  const keys = new Set<string>();
-  [base, equipment].forEach(obj => Object.keys(obj).forEach(k => keys.add(k)));
-  for (const p of passives) {
-    if (p.flats) Object.keys(p.flats).forEach(k => keys.add(k));
-    if (p.percents) Object.keys(p.percents).forEach(k => keys.add(k));
-  }
-
-  const result: Stats = {};
-
-  for (const stat of keys) {
-    const baseVal = base[stat] ?? 0;
-    const equipVal = equipment[stat] ?? 0;
-    let passiveFlat = 0;
-    for (const p of passives) passiveFlat += p.flats?.[stat] ?? 0;
-
-    let multiplier = 1;
-    if (stacking === 'additive') {
-      const sumPerc = passives.reduce((acc, p) => acc + (p.percents?.[stat] ?? 0), 0);
-      multiplier = 1 + sumPerc;
-    } else { // multiplicative
-      multiplier = passives.reduce((acc, p) => acc * (1 + (p.percents?.[stat] ?? 0)), 1);
+    
+    // --- FASE 1: CÁLCULO DE ATRIBUTOS PRIMARIOS ---
+    const totalAttributes: any = {};
+    for (const key in p_copy.atributos) {
+        const attrKey = key as keyof Personaje['atributos'];
+        // ... (cálculo del desglose y total para cada atributo primario)
+        // (total = (base + bonoNivel + equipo + pasivas_flat) * (1 + pasivas_percent))
+        totalAttributes[attrKey] = Math.floor(total);
+        breakdown[attrKey] = { base, equipo, pasivas, bonoNivel, total };
     }
+    
+    // --- FASE 2: CÁLCULO DE ESTADÍSTICAS DE COMBATE (DERIVADAS) ---
+    const stats: Personaje['statsDerivadas'] = JSON.parse(JSON.stringify(p_copy.statsDerivadas));
+    
+    // HP Máximo
+    const hpBase = 80 + (p_copy.nivel * 10);
+    const hpFromVit = totalAttributes.vitalidad * 10;
+    // (y así con los bonos de equipo, pasivas, etc...)
+    stats.hpMax = Math.floor((hpBase + hpFromVit + ...) * (1 + ...));
+    breakdown.hpMax = { base: hpBase + hpFromVit, ... }; // Registrar desglose
+    
+    // Ataque Físico
+    const atkBaseMin = 5 + Math.floor(totalAttributes.fuerza * 1.5);
+    const atkBaseMax = 8 + Math.floor(totalAttributes.fuerza * 1.5);
+    // (y el resto del cálculo...)
 
-    let finalValue = 0;
-    if (percentTarget === 'all') {
-      finalValue = (baseVal + equipVal + passiveFlat) * multiplier;
-    } else if (percentTarget === 'baseOnly') {
-      finalValue = (baseVal * multiplier) + equipVal + passiveFlat;
-    } else { // basePlusEquip
-      finalValue = ((baseVal + equipVal) * multiplier) + passiveFlat;
-    }
-
-    if (rounding === 'floor') finalValue = Math.floor(finalValue);
-    else if (rounding === 'round') finalValue = Math.round(finalValue);
-    else if (rounding === 'ceil') finalValue = Math.ceil(finalValue);
-
-    result[stat] = finalValue;
-  }
-
-  return result;
-}
-```
-
-### 2.2. Versión de Depuración (con `console.log`)
-
-```typescript
-function calculateStatsWithLogs(
-  base: Stats,
-  equipment: Stats,
-  passives: Passive[],
-  mode: Stacking = "additive"
-): Stats {
-  const keys = new Set<string>();
-  [base, equipment].forEach(obj => Object.keys(obj).forEach(k => keys.add(k)));
-  for (const p of passives) {
-    if (p.flats) Object.keys(p.flats).forEach(k => keys.add(k));
-    if (p.percents) Object.keys(p.percents).forEach(k => keys.add(k));
-  }
-
-  const result: Stats = {};
-
-  for (const stat of keys) {
-    console.log(`\n===== Calculando ${stat} (${mode}) =====`);
-    const baseVal = base[stat] ?? 0;
-    const equipVal = equipment[stat] ?? 0;
-
-    console.log(`Base: ${baseVal}`);
-    console.log(`Equipo: ${equipVal}`);
-
-    let passiveFlat = 0;
-    for (const p of passives) {
-      const f = p.flats?.[stat] ?? 0;
-      if (f !== 0) console.log(`Pasiva Flat: +${f}`);
-      passiveFlat += f;
-    }
-
-    const totalFlat = baseVal + equipVal + passiveFlat;
-    console.log(`Total antes de %: ${totalFlat}`);
-
-    let multiplier = 1;
-    if (mode === "additive") {
-      const percentSum = passives.reduce((acc, p) => acc + (p.percents?.[stat] ?? 0), 0);
-      console.log(`% total aplicado (suma): ${percentSum * 100}%`);
-      multiplier = 1 + percentSum;
-    } else {
-      multiplier = passives.reduce((acc, p) => acc * (1 + (p.percents?.[stat] ?? 0)), 1);
-      console.log(`Multiplicador compuesto: ${multiplier.toFixed(3)}`);
-    }
-
-    const finalValue = totalFlat * multiplier;
-    console.log(`Valor Final ${stat}: ${finalValue}`);
-
-    result[stat] = finalValue;
-  }
-
-  return result;
-}
+    // ... aquí irían todos los demás cálculos de estadísticas de combate ...
+    
+    return { 
+        stats, 
+        breakdown, 
+        totalAttributes, 
+        bonuses: allFlatBonuses // Objeto de bonos planos para uso rápido
+    };
+};
 ```
 
 ---
@@ -201,9 +151,20 @@ function calculateStatsWithLogs(
 
 ```mermaid
 flowchart TD
-    A[Base Stats] --> B[+ Equipo Stats]
-    B --> C[+ Pasivas (Flats)]
-    C --> D[Aplicar % Aditivos]
-    D --> E[Redondeo (floor)]
-    E --> F[Stat Final]
+    subgraph Fase 1: Forja de Atributos Primarios
+        A[Atributos Base] --> C;
+        B[Bonos por Nivel] --> C;
+        C[+ Bonos Planos (Equipo y Pasivas)] --> D;
+        D --> E{Aplicar % Multiplicador};
+        E --> F[Atributos Primarios Totales];
+    end
+
+    subgraph Fase 2: Forja de Estadísticas de Combate
+        F -- "Alimenta a" --> G[Stats de Combate Base <br> (ej. HP = 80 + VIT.total * 10)];
+        G --> H[+ Bonos Planos (Equipo y Pasivas)];
+        H --> I{Aplicar % Multiplicador};
+        I --> J[Estadísticas de Combate Finales];
+    end
+
+    J --> K[Espejo del Alma <br> (UI Final)];
 ```

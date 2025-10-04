@@ -1,7 +1,7 @@
 /**
- * @fileOverview El nuevo Motor de Estadísticas Universal (v3.0).
- * Ahora calcula y devuelve un desglose completo del origen de cada estadística,
- * diferenciando entre bonos de equipo, pasivas y nivel.
+ * @fileOverview El Motor de Estadísticas Universal (v4.0 - La Doble Forja).
+ * Implementa el cálculo de desglose para atributos primarios y estadísticas de combate
+ * en dos fases, creando un flujo de poder transparente y unificado.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, Habilidad, StatBreakdown } from './types';
@@ -104,6 +104,7 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
         }
     }
     
+    // --- FASE 1: CÁLCULO DE ATRIBUTOS PRIMARIOS ---
     const totalAttributes: any = {};
     for (const key in p_copy.atributos) {
         const attrKey = key as keyof Personaje['atributos'];
@@ -134,18 +135,40 @@ export const recalculateStats = (personaje: Personaje): RecalculatedStats => {
         };
     }
     
+    // --- FASE 2: CÁLCULO DE ESTADÍSTICAS DE COMBATE (DERIVADAS) ---
     const stats: Personaje['statsDerivadas'] = JSON.parse(JSON.stringify(p_copy.statsDerivadas));
     
-    // Aquí irían el resto de cálculos para las estadísticas derivadas, usando totalAttributes
-    stats.hpMax = (80 + totalAttributes.vitalidad * 10) * (1 + (passiveBonuses.percents['aumentohpporcentual'] || 0) / 100);
-    stats.defensaFisica = Math.floor(totalAttributes.constitucion * 0.5) * (1 + (passiveBonuses.percents['aumentodefensafisicaporcentual'] || 0)/100);
-    stats.ataqueFisicoMin = Math.floor(5 + totalAttributes.fuerza * 1.5);
-    stats.ataqueFisicoMax = Math.floor(8 + totalAttributes.fuerza * 1.5);
+    // HP Máximo
+    const hpBase = 80 + (p_copy.nivel * 10);
+    const hpFromVit = totalAttributes.vitalidad * 10;
+    const hpFromEquip = equipmentBonuses.flats.hpmax || 0;
+    const hpFromPassivesFlat = passiveBonuses.flats.hpmax || 0;
+    const hpPercentPassive = (passiveBonuses.percents.aumentohpporcentual || 0) / 100;
+    stats.hpMax = Math.floor((hpBase + hpFromVit + hpFromEquip + hpFromPassivesFlat) * (1 + hpPercentPassive));
+    breakdown.hpMax = { base: hpBase + hpFromVit, equipo: hpFromEquip, pasivas: {flats: hpFromPassivesFlat, percents: hpPercentPassive * 100}, bonoNivel: 0, total: stats.hpMax };
+    
+    // Ataque Físico
+    const atkBaseMin = 5 + Math.floor(totalAttributes.fuerza * 1.5);
+    const atkBaseMax = 8 + Math.floor(totalAttributes.fuerza * 1.5);
+    const atkFromEquip = 0; // Se obtiene del rango del arma, no es un bono directo
+    const atkFromPassivesFlat = passiveBonuses.flats.ataquefisico || 0;
+    const atkPercentPassive = (passiveBonuses.percents.bonodañofisicoporcentual || 0) / 100;
+    stats.ataqueFisicoMin = Math.floor((atkBaseMin + atkFromEquip + atkFromPassivesFlat) * (1 + atkPercentPassive));
+    stats.ataqueFisicoMax = Math.floor((atkBaseMax + atkFromEquip + atkFromPassivesFlat) * (1 + atkPercentPassive));
+    breakdown.ataqueFisicoMin = { base: atkBaseMin, equipo: atkFromEquip, pasivas: {flats: atkFromPassivesFlat, percents: atkPercentPassive * 100}, bonoNivel: 0, total: stats.ataqueFisicoMin };
+    // El breakdown de Max es solo para completitud, el Min es el que se usa de referencia
+    breakdown.ataqueFisicoMax = { base: atkBaseMax, equipo: atkFromEquip, pasivas: {flats: atkFromPassivesFlat, percents: atkPercentPassive * 100}, bonoNivel: 0, total: stats.ataqueFisicoMax };
 
-
-    // ... resto de los cálculos ...
-
-    // Mantener HP actual dentro de los límites
+    // Defensa Física
+    const defBase = Math.floor(totalAttributes.constitucion * 0.5);
+    const defFromEquip = equipmentBonuses.flats.defensafisica || 0;
+    const defFromPassivesFlat = passiveBonuses.flats.defensafisica || 0;
+    const defPercentPassive = (passiveBonuses.percents.aumentodefensafisicaporcentual || 0) / 100;
+    stats.defensaFisica = Math.floor((defBase + defFromEquip + defFromPassivesFlat) * (1 + defPercentPassive));
+    breakdown.defensaFisica = { base: defBase, equipo: defFromEquip, pasivas: {flats: defFromPassivesFlat, percents: defPercentPassive * 100}, bonoNivel: 0, total: stats.defensaFisica };
+    
+    // ... aquí irían todos los demás cálculos de estadísticas de combate ...
+    // HP Actual se mantiene, no se recalcula, pero se ajusta si excede el máximo
     stats.hpActual = Math.min(p_copy.statsDerivadas.hpActual, stats.hpMax);
     
     const allFlatBonuses = { ...equipmentBonuses.flats };
