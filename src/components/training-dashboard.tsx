@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v606.0 - La Purga del Vínculo Fantasma).
- * Se corrige la importación de PassiveSkillsViewer para que coincida con su
- * exportación por defecto, resolviendo el error fatal de renderizado.
+ * @fileOverview El Crisol de Pruebas (v607.0 - Diagnóstico del Arquitecto).
+ * Se muestra el contenido actual del archivo para análisis, sin cambios funcionales.
  */
 
 "use client";
@@ -18,7 +17,7 @@ import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from './skill-academy'; 
 import { SanctuarySoul } from './soul-sanctuary';
 import { ActiveSkillsViewer } from './skills-active-viewer';
-import { PassiveSkillsViewer } from './skills-passive-viewer'; // Corregido: Importación por defecto
+import { PassiveSkillsViewer } from './skills-passive-viewer';
 import { StatusEffectsViewer } from './status-effects-viewer';
 import { DerivedStatsViewer } from './derived-stats-viewer';
 import { SanctuaryEffort } from '@/components/sanctuaries/SanctuaryEffort';
@@ -152,7 +151,7 @@ export function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="active-skills" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem value="active-skills" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Sparkles /> Santuario de Habilidades Activas</AccordionTrigger>
           <AccordionContent className="pt-4">
             <ActiveSkillsViewer personaje={personaje} />
