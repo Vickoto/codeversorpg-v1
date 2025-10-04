@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v603.0 - Santuarios del Acero y el Saber).
- * Se integran los santuarios de equipamiento y habilidades.
+ * @fileOverview El Crisol de Pruebas (v604.0 - La Visión Clara del Alma).
+ * Se corrige la lógica para que las almas se lean correctamente desde el inventario
+ * de Códices y se pasen al Santuario del Espíritu.
  */
 
 "use client";
@@ -15,7 +16,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/
 import { AttributeManager, SavedBuildsViewer } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from './skill-academy';
-import { SoulSanctuary } from './soul-sanctuary';
+import { SanctuarySoul } from './soul-sanctuary';
 import { ActiveSkillsViewer } from './skills-active-viewer';
 import { PassiveSkillsViewer } from './skills-passive-viewer';
 import { StatusEffectsViewer } from './status-effects-viewer';
@@ -29,13 +30,13 @@ import { useSkillLogic } from '@/hooks/useSkillLogic';
 
 import { Loader2 } from 'lucide-react';
 import { SOULS } from "@/lib/data/test/personajes/souls";
-import type { CharacterSoul } from "@/lib/types";
+import type { CharacterSoul, EquipmentItem } from "@/lib/types";
 
 export function TrainingDashboard() {
   const {
     personaje, isLoading, breakdown, totalAttributes,
     handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild,
-    handleLevelChange, updatePersonajeState,
+    handleLevelChange, updatePersonajeState, handleClassChange
   } = useCharacterLogic();
 
   const {
@@ -54,13 +55,23 @@ export function TrainingDashboard() {
     </div>;
   }
   
-  const availableSouls: CharacterSoul[] = Object.values(SOULS).map(soulPart => ({
-      id: soulPart.clase!.toLowerCase(),
-      name: soulPart.clase!,
-      description: `El alma arquetípica de un ${soulPart.clase}.`,
-      baseAttributes: soulPart.atributos!,
-      // Las leyes se definirán en un futuro
-  }));
+    // --- LEYENDO LAS ALMAS DESDE EL INVENTARIO DE CÓDICES ---
+    const allPlayerCodex = Array.from(new Map([
+        ...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), 
+        ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])
+    ].map((item: any) => [item.id, item])).values());
+
+    const availableSouls: CharacterSoul[] = (Array.from(allPlayerCodex) as EquipmentItem[]).map(codex => {
+        const soulData = SOULS[codex.id];
+        return {
+            id: soulData?.clase?.toLowerCase() || codex.id,
+            name: soulData?.clase || "Alma Desconocida",
+            description: `El alma arquetípica de un ${soulData?.clase}.`,
+            baseAttributes: soulData?.atributos || {},
+            codex,
+        };
+    }).filter(soul => soul.name !== "Alma Desconocida");
+
 
   return (
     <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
@@ -92,7 +103,7 @@ export function TrainingDashboard() {
             <SanctuarySoul 
               personaje={personaje} 
               availableSouls={availableSouls as any} 
-              handleEquipSoul={updatePersonajeState as any} 
+              handleEquipSoul={handleClassChange as any} 
             />
           </AccordionContent>
         </AccordionItem>
