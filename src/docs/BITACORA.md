@@ -4,6 +4,56 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 24 de Octubre de 2024
+
+**PROTOCOLO: La Ley de los Glifos de Poder**
+
+**Problema:**
+La manifestación visual de los talentos pasivos era inconsistente y poco clara. Un talento de poder dual como "Corazón de León" no podía mostrar todos sus bonos, o lo hacía de una forma que era visualmente idéntica a las habilidades activas, rompiendo la coherencia de la interfaz y la capacidad del jugador para diferenciar entre una acción y una mejora permanente.
+
+**Solución (La Visión del Arquitecto):**
+El Arquitecto, en busca de una claridad visual absoluta, decretó un nuevo lenguaje para la representación de los poderes pasivos.
+
+1.  **Forja de los Glifos de Poder:** Se ha refundado el banco de pruebas de pasivas (`PassiveSkillsTestBench`). Ahora, cuando un talento otorga múltiples bonificaciones, no se muestra como texto simple. En su lugar, se renderiza un conjunto de "glifos de poder".
+2.  **Anatomía de un Glifo:** Cada glifo es una unidad de información visual que contiene:
+    *   **El Icono:** Un símbolo universal para el atributo (`Martillo` para Fuerza, `Escudo` para Constitución).
+    *   **El Tooltip:** Al pasar el cursor, revela el nombre completo del atributo.
+    *   **El Valor:** Un número claro y visible que muestra la potencia del bono.
+
+**Lección Aprendida:**
+Un buen diseño de interfaz no solo muestra información, la **traduce**. Al crear un lenguaje visual único para las habilidades pasivas ("Glifos de Poder"), las distinguimos instantáneamente de las habilidades activas. Esto reduce la carga cognitiva del jugador y refuerza la identidad de cada tipo de poder en el juego. La estética no es un adorno; es una herramienta para la claridad.
+
+---
+
+**Fecha:** 24 de Octubre de 2024
+
+**PROTOCOLO: La Ley de la Manifestación Visible**
+
+**Problema:**
+La Forja nos presentó una paradoja de poder. Habíamos forjado con éxito el talento `Furia del Guerrero`, diseñado para otorgar un bono directo a la Fuerza. La lógica de mejora de maestría funcionaba, pero el poder era un fantasma:
+1. **El Espejo Ilusorio:** El panel de `PassiveSkillsTestBench` mostraba correctamente el bono prometido (`+10`, `+20`), pero esta era una verdad aislada, un reflejo en un universo de bolsillo, sin conexión con el alma real del personaje.
+2. **El Alma Ciega:** Al momento de fusionar el poder, el motor `recalculateStats` era ciego. Calculaba los atributos del personaje ignorando por completo el bono que el talento pasivo debía otorgar. La Fuerza total del personaje no se veía afectada.
+
+**Solución (El Ritual de Tres Pasos):**
+Para erradicar esta corrupción de una vez por todas, hemos inscrito en la Forja un nuevo protocolo inmutable para la creación y manifestación de cualquier poder pasivo.
+
+1.  **Forjar el Poder Latente (El Plano):**
+    *   **Acción:** Se define la habilidad pasiva en su propio grimorio (ej: `furia.ts`).
+    *   **Clave:** Se utiliza la propiedad `stats` para declarar explícitamente qué atributo se modifica y cuál es su progresión por nivel de maestría (ej: `stats: { 'fuerza': [10, 20] }`).
+
+2.  **Verificar el Reflejo (El Banco de Pruebas):**
+    *   **Acción:** Antes de cualquier otra cosa, se modifica el componente `PassiveSkillsTestBench` en `training-dashboard.tsx`.
+    *   **Clave:** Se le enseña a este "Espejo" a leer la propiedad `stats` de la habilidad pasiva y a mostrar el valor exacto que corresponde al `nivelMaestria` actual. **Si el poder no se ve correctamente aquí, no se avanza.** Es el primer guardián de la calidad.
+
+3.  **Manifestar el Poder (El Motor Maestro):**
+    *   **Acción:** Solo después de que el Banco de Pruebas refleje la verdad, se modifica el motor `recalculateStats` en `src/lib/stats.ts`.
+    *   **Clave:** Se le enseña al motor a reconocer la misma propiedad `stats` de la pasiva equipada y a sumar su valor al acumulador de `pasivasBonuses`. Esto funde el poder del talento con el del equipo, creando el poder total y final del personaje.
+
+**Lección Aprendida:**
+Un poder que no se puede ver y verificar de forma aislada no es un poder, es una fuente de corrupción. Forzar la validación de un talento en un banco de pruebas *antes* de integrarlo en el motor principal crea un cortafuegos arquitectónico. Nos obliga a asegurar que el "plano" de la habilidad sea perfecto antes de intentar construir con él. La secuencia es la ley: **Plano -> Reflejo -> Manifestación.**
+
+---
+
 **Fecha:** 21 de Octubre de 2024
 
 **PROTOCOLO: La Lección del Golpe Doble (Reemplazo Táctico)**
