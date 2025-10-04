@@ -14,22 +14,28 @@ Todo stat final se obtiene a partir de tres fuentes principales:
     *   **Flats:** Sumas planas (+50 STR).
     *   **Porcentajes:** Aumentos relativos (+20% STR).
 
-### Arquitectura de Datos de Bonos
+### Arquitectura de Datos de Bonos (La Ley de la Separación)
 
-Para evitar ambigüedad, los bonos planos y porcentuales deben vivir en mundos separados dentro de la estructura de una habilidad o efecto.
+**Principio:** Para evitar la ambigüedad y la corrupción de datos, los bonos planos y porcentuales deben vivir en mundos separados dentro de la estructura de una habilidad o efecto. Si se guardaran en la misma propiedad (ej. `STR: 0.2`), el sistema no podría saber si se trata de `+0.2` de Fuerza o de `+20%`.
+
+**Implementación (Plano Canónico):**
+La estructura de datos de una pasiva (o cualquier efecto) debe tener propiedades distintas para cada tipo de bono.
 
 ```typescript
-// Ejemplo de una pasiva que da +50 STR plano y +20% STR porcentual
-const PODER_HIBRIDO: Habilidad = {
-    // ...
-    stats: {
-        fuerza: {
-            flat: [50],     // Bono fijo
-            percent: [20]   // Bono porcentual
-        }
-    }
+type Passive = {
+  flats?: Partial<Stats>;                 // e.g. { STR: 50 }
+  percents?: Partial<Record<string, number>>; // e.g. { STR: 0.2 } (para un 20%)
+};
+```
+
+Así, una misma pasiva puede otorgar múltiples tipos de bonos sin ambigüedad:
+```typescript
+const PODER_HIBRIDO: Passive = { 
+  flats: { STR: 50 }, 
+  percents: { STR: 0.2, CON: 0.1 } 
 }
 ```
+El sistema interpreta esto claramente como: `+50 STR plano`, `+20% STR` y `+10% CON`.
 
 ---
 
@@ -103,7 +109,7 @@ El cálculo de cada stat sigue siempre esta secuencia:
 
 ## 6. Plano del Futuro Motor (Código de Referencia)
 
-Este es el código de referencia proporcionado, que nos servirá como plano para la reconstrucción de nuestro `recalculateStats`.
+Este es el código de referencia que has proporcionado, el cual servirá como plano para la reconstrucción de nuestro `recalculateStats`.
 
 ```typescript
 type Stats = Record<string, number>;
@@ -136,6 +142,12 @@ function calculateStats(
   // ... (resto de la lógica de la función) ...
 
   const result: Stats = {};
+  const keys = new Set<string>();
+  [base, equipment].forEach(obj => Object.keys(obj).forEach(k => keys.add(k)));
+  for (const p of passives) {
+    if (p.flats) Object.keys(p.flats).forEach(k => keys.add(k));
+    if (p.percents) Object.keys(p.percents).forEach(k => keys.add(k));
+  }
 
   for (const stat of keys) {
     const baseVal = base[stat] ?? 0;
