@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v356.0 - El Espejo de la Verdad).
- * El `DerivedStatsViewer` ahora muestra el desglose completo del poder del personaje,
- * incluyendo las bonificaciones de las pasivas.
+ * @fileOverview El Crisol de Pruebas (v357.0 - El Espejo de Visión Panorámica).
+ * El `PassiveSkillsTestBench` ahora puede mostrar múltiples bonos de un solo talento.
  */
 'use client';
 
@@ -30,7 +29,7 @@ import { BattleArena } from './battle-arena';
 import { ShopHub } from './shop-hub';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { BattleRewardsDialog } from './battle-rewards-dialog';
 
 
@@ -99,20 +98,15 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
 );
 
 const DetailDisplay = ({ trigger, content, isMobile }: { trigger: React.ReactNode, content: React.ReactNode, isMobile: boolean }) => {
-    if (isMobile) {
-        return (
-            <Dialog>
-                <DialogTrigger asChild>{trigger}</DialogTrigger>
-                <DialogContent className="w-auto max-w-xs">{content}</DialogContent>
-            </Dialog>
-        )
-    }
+    const Provider = isMobile ? Dialog : Popover;
+    const Trigger = isMobile ? DialogTrigger : PopoverTrigger;
+    const Content = isMobile ? DialogContent : PopoverContent;
     
     return (
-        <Popover>
-            <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-            <PopoverContent className="w-auto max-w-xs">{content}</PopoverContent>
-        </Popover>
+        <Provider>
+            <Trigger asChild>{trigger}</Trigger>
+            <Content className={isMobile ? "w-auto max-w-xs" : "w-auto max-w-sm"}>{content}</Content>
+        </Provider>
     );
 };
 
@@ -490,30 +484,33 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                             personaje.habilidadesPasivasEquipadas.map(pasiva => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
                                 if (!skillDef || !skillDef.stats) return null;
-
-                                const statKey = Object.keys(skillDef.stats)[0];
-                                if (!statKey) return null;
-
-                                const progressionArray = skillDef.stats[statKey as keyof typeof skillDef.stats] as (string | number)[];
-                                if (!Array.isArray(progressionArray)) return null;
                                 
-                                const masterIndex = Math.max(0, pasiva.nivelMaestria - 1);
-                                if (masterIndex >= progressionArray.length) return null;
-
-                                const displayValue = progressionArray[masterIndex];
-
                                 return (
-                                    <div key={pasiva.habilidadId} className="flex justify-between items-center p-2 rounded-md bg-background/50">
+                                     <div key={pasiva.habilidadId} className="p-2 rounded-md bg-background/50">
                                         <DetailDisplay
                                             trigger={
-                                                 <div className='cursor-help text-left'>
+                                                 <div className='cursor-help text-left w-full'>
                                                     <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
                                                 </div>
                                             }
                                             content={ <SkillDetailsContent skill={skillDef} /> }
-                                            isMobile={false} // Simplificado para este componente
+                                            isMobile={false}
                                         />
-                                        <p className="text-sm font-bold text-primary">Bono Actual: <span className='text-white'>{typeof displayValue === 'number' && displayValue > 0 ? '+' : ''}{displayValue}</span></p>
+                                        <div className='pl-4 mt-1 border-l-2 border-primary/50'>
+                                            {Object.entries(skillDef.stats).map(([statKey, progression]) => {
+                                                if (!Array.isArray(progression)) return null;
+                                                const masterIndex = Math.max(0, pasiva.nivelMaestria - 1);
+                                                if (masterIndex >= progression.length) return null;
+                                                const displayValue = progression[masterIndex];
+
+                                                return (
+                                                    <div key={statKey} className='flex justify-between items-center text-sm'>
+                                                        <span className='capitalize text-muted-foreground'>{statKey}</span>
+                                                        <span className='font-bold text-white'>{typeof displayValue === 'number' && displayValue > 0 ? '+' : ''}{displayValue}</span>
+                                                    </div>
+                                                )
+                                            })}
+                                        </div>
                                     </div>
                                 )
                             })
