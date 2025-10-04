@@ -480,6 +480,33 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
             <CardContent className="flex-grow">
                 <ScrollArea className="h-48">
                     <div className="space-y-2 pr-4">
+                        {/* Plano visual para "Corazón de León" */}
+                        <div className="p-2 rounded-md bg-background/50">
+                            <p className="font-semibold">Corazón de León (Plano)</p>
+                            <div className='flex gap-4 mt-2'>
+                                <TooltipProvider>
+                                    <div className="flex flex-col items-center gap-1 text-center w-12">
+                                        <Tooltip>
+                                            <TooltipTrigger>
+                                                <div className="text-primary"><Hammer /></div>
+                                            </TooltipTrigger>
+                                            <TooltipContent><p>Fuerza</p></TooltipContent>
+                                        </Tooltip>
+                                        <span className='text-sm font-bold text-cyan-300'>+10</span>
+                                    </div>
+                                    <div className="flex flex-col items-center gap-1 text-center w-12">
+                                        <Tooltip>
+                                            <TooltipTrigger>
+                                                <div className="text-primary"><Shield /></div>
+                                            </TooltipTrigger>
+                                            <TooltipContent><p>Constitución</p></TooltipContent>
+                                        </Tooltip>
+                                        <span className='text-sm font-bold text-cyan-300'>+10</span>
+                                    </div>
+                                </TooltipProvider>
+                            </div>
+                        </div>
+
                         {personaje.habilidadesPasivasEquipadas.length > 0 ? (
                             personaje.habilidadesPasivasEquipadas.map(pasiva => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
@@ -494,7 +521,6 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                                 const masterIndex = Math.max(0, pasiva.nivelMaestria - 1);
                                                 if (masterIndex >= progression.length) return null;
                                                 const displayValue = progression[masterIndex];
-
                                                 const icon = attributeIcons[statKey as keyof typeof attributeIcons];
                                                 
                                                 return (
@@ -518,7 +544,7 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                 )
                             })
                         ) : (
-                            <p className="text-center text-muted-foreground pt-12">No tienes talentos pasivos activos.</p>
+                            <p className="text-center text-muted-foreground pt-4">No tienes talentos pasivos activos.</p>
                         )}
                     </div>
                 </ScrollArea>
