@@ -24,7 +24,7 @@ import Link from 'next/link';
 
 import { AttributeManager } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
-import { SkillAcademy, LearnedSkillsViewer, SkillGlossarySearch } from '@/components/skill-academy';
+import { SkillAcademy } from '@/components/skill-academy';
 import { SkillArmory } from './skill-armory';
 import { BattleArena } from './battle-arena';
 import { ShopHub } from './shop-hub';
@@ -407,7 +407,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                       </div>
                   </div>
                   <div className="flex items-center gap-2">
-                      <SkillGlossarySearch />
                       <Link href="/" passHref><Button variant="outline"><ArrowLeft className="mr-2"/> Volver a la Realidad</Button></Link>
                   </div>
               </div>
