@@ -1,9 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v401.0 - El Molde Único).
- * Se purgan los componentes corruptos `ActiveSkillsTestBench` y `PassiveSkillsTestBench`.
- * Se reconstruye la visualización de habilidades directamente en el dashboard,
- * implementando la lógica unificada de "usePassiveEffect" y "PassiveBonusList"
- * para una visualización de pasivas limpia y sin duplicación.
+ * @fileOverview El Crisol de Pruebas (v402.0 - Lienzo Limpio).
+ * Se purga el contenido del acordeón de la Academia de Habilidades para
+ * preparar la forja de los nuevos arquetipos de poder.
  */
 'use client';
 
@@ -337,14 +335,9 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                                 <span>Academia de Habilidades</span>
                                             </AccordionTrigger>
                                             <AccordionContent className="pt-4">
-                                                <SkillAcademy 
-                                                    personaje={personaje}
-                                                    onLearnSkill={handleLearnSkill}
-                                                    onUpgradeSkill={handleUpgradeSkill}
-                                                    onDowngradeSkill={handleDowngradeSkill}
-                                                    onForgetSkill={handleForgetSkill}
-                                                    totalAttributes={totalAttributes}
-                                                />
+                                                 <p className="text-center text-muted-foreground p-8 border-2 border-dashed border-secondary rounded-lg">
+                                                    El grimorio está siendo reescrito. Espera la directiva del Arquitecto.
+                                                </p>
                                             </AccordionContent>
                                         </AccordionItem>
                                     </Accordion>
