@@ -126,7 +126,7 @@ export function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="armory" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem value="armory" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Shield /> Santuario del Acero</AccordionTrigger>
           <AccordionContent className="pt-4">
             <EquipmentSanctuary 
@@ -159,14 +159,14 @@ export function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="passive-skills" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem value="passive-skills" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Moon /> Santuario de Habilidades Pasivas</AccordionTrigger>
           <AccordionContent className="pt-4">
             <PassiveSkillsViewer personaje={personaje} />
           </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="status" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem value="status" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Activity /> Santuario de Efectos</AccordionTrigger>
           <AccordionContent className="pt-4">
             <StatusEffectsViewer personaje={personaje} />
