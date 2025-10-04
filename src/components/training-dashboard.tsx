@@ -17,7 +17,7 @@ import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from './skill-academy'; 
 import { SanctuarySoul } from './soul-sanctuary';
 import { ActiveSkillsViewer } from './skills-active-viewer';
-import { PassiveSkillsViewer } from './skills-passive-viewer';
+import PassiveSkillsViewer from './skills-passive-viewer';
 import { StatusEffectsViewer } from './status-effects-viewer';
 import { DerivedStatsViewer } from './derived-stats-viewer';
 import { SanctuaryEffort } from '@/components/sanctuaries/SanctuaryEffort';
