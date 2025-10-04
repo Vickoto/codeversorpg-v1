@@ -118,7 +118,6 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalBonuses }: {
     totalBonuses: Record<string, number>
 }) => {
     const isMobile = useIsMobile();
-    const relevantStats = CLASS_RELEVANT_STATS[personaje.clase] || { dots: [], hots: [], buffs: [], debuffs: [], resistances: [] };
     
     const isMagicClass = ['Mago', 'Sacerdote'].includes(personaje.clase);
     const isPhysicalClass = ['Guerrero', 'Asesino', 'Guardabosques'].includes(personaje.clase);
@@ -129,151 +128,45 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalBonuses }: {
     const shieldPercentage = (personaje.statsDerivadas.hpMax > 0 && personaje.statsDerivadas.escudo > 0) 
         ? (personaje.statsDerivadas.escudo / personaje.statsDerivadas.hpMax) * 100 
         : 0;
-    
-    const combatStatsList = [
-        { key: 'hpMax', label: 'HP Máximo' },
-        ...(isMagicClass ? [{ key: 'manaMax', label: 'Maná Máximo' }] : []),
-        ...(isPhysicalClass ? [{ key: 'energiaMax', label: 'Energía Máxima' }] : []),
-        { key: 'ataqueFisicoMin', label: 'Ataque Físico' },
-        { key: 'ataqueMagicoMin', label: 'Ataque Mágico' },
-        { key: 'defensaFisica', label: 'Defensa Física' },
-        { key: 'defensaMagica', label: 'Defensa Mágica' },
-        { key: 'precision', label: 'Precisión' },
-        { key: 'evasion', label: 'Evasión' },
-        { key: 'probCritico', label: 'Prob. Crítico' },
-        { key: 'dañoCritico', label: 'Daño Crítico' },
-    ];
-    
-     const bonusStatsList: { key: keyof Personaje['statsDerivadas'], label: string, icon: React.ReactNode }[] = [
-        { key: 'bonoDañoFisicoPorcentual', label: 'Bono Daño Físico', icon: <Swords /> },
-        { key: 'bonoDañoMagicoPorcentual', label: 'Bono Daño Mágico', icon: <SparklesIcon /> },
-        { key: 'bonoCuracionPorcentual', label: 'Bono Curación', icon: <Heart /> },
-        { key: 'bonoEscudoPorcentual', label: 'Bono Escudo', icon: <ShieldIcon /> },
-        { key: 'aumentoDefensaFisicaPorcentual', label: 'Aumento Defensa Física', icon: <ShieldIcon /> },
-        { key: 'aumentoDefensaMagicaPorcentual', label: 'Aumento Defensa Mágica', icon: <ShieldIcon /> },
-        { key: 'probAturdimientoBono', label: 'Prob. Aturdimiento', icon: <StunIcon /> },
-    ];
-    
-    const BonusStatItem = ({ statKey, label, icon }: { statKey: keyof Personaje['statsDerivadas'], label: string, icon: React.ReactNode }) => {
-        const breakdownInfo = breakdown[statKey];
-        if (!breakdownInfo || breakdownInfo.pasivas.percents === 0) return null;
+
+    const renderStatRow = (statKey: keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'], label: string) => {
+        const b = breakdown[statKey as keyof typeof breakdown];
+        if (!b) return null;
+
+        let displayValue = b.total.toFixed(0);
+        const isRange = statKey.toString().includes('Min');
+        if (isRange) {
+            const maxKey = statKey.toString().replace('Min', 'Max') as keyof typeof breakdown;
+            const maxBreakdown = breakdown[maxKey];
+            displayValue = `${b.total.toFixed(0)} - ${(maxBreakdown?.total || b.total).toFixed(0)}`;
+        } else if (label.includes('%') || label.includes('Prob')) {
+            displayValue += '%';
+        }
         
         return (
-             <div className="flex justify-between items-center text-sm p-1">
-                <DetailDisplay
-                    trigger={<span className='font-semibold flex items-center gap-2 cursor-help'>{icon} {label}</span>}
-                    content={
-                        <div className="p-2">
-                           <h4 className="font-bold text-base">{label}</h4>
-                           <div className="space-y-1 text-sm mt-2">
-                              <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.percents.toFixed(0)}%</span></p>
-                           </div>
-                        </div>
-                    }
-                     isMobile={isMobile}
-                />
-                <span className="font-mono font-bold text-violet-400">
-                   +{breakdownInfo.pasivas.percents.toFixed(0)}%
-                </span>
+            <div key={statKey} className="flex justify-between items-center text-sm p-1">
+                <span className="font-semibold capitalize flex items-center gap-2">{attributeIcons[statKey as keyof typeof attributeIcons] || <Star className="size-4" />} {label}</span>
+                <div className="font-mono text-right text-blue-300">
+                    {b.base}
+                    {b.bonoNivel > 0 && <span className="text-yellow-400"> +{b.bonoNivel}</span>}
+                    {b.equipo > 0 && <span className="text-green-400"> +{b.equipo}</span>}
+                    {b.pasivas.flats > 0 && <span className="text-cyan-400"> +{b.pasivas.flats}</span>}
+                    {b.pasivas.percents > 0 && <span className="text-violet-400"> +{b.pasivas.percents.toFixed(0)}%</span>}
+                    <span className="text-white"> = </span>
+                    <span className="font-bold text-base text-foreground">{displayValue}</span>
+                </div>
             </div>
         );
-    };
-
-    const EffectsList = ({ title, keys, colorClass }: { title: string, keys: string[], colorClass: string }) => (
-        keys.length > 0 && (
-            <div>
-                <h4 className='font-bold text-sm mb-1 text-primary'>{title}</h4>
-                {keys.map(key => {
-                    const value = personaje.statsDerivadas[key as keyof Personaje['statsDerivadas']] as number || 0;
-                    if (value === 0) return null;
-                    const info = statDescriptions[key];
-                    return (
-                        <div key={key} className="flex justify-between items-center text-sm p-1">
-                             <DetailDisplay
-                                trigger={
-                                    <span className='font-semibold flex items-center gap-2 cursor-help'>
-                                        {info?.icon || <Star className="size-3"/>}
-                                        {info?.title || key}
-                                    </span>
-                                }
-                                content={
-                                     <div className="p-2">
-                                        <h4 className="font-bold text-base">{info?.title || key}</h4>
-                                        <p>{info?.description || 'Sin descripción.'}</p>
-                                    </div>
-                                }
-                                isMobile={isMobile}
-                            />
-                            <span className={`font-mono font-bold ${colorClass}`}>
-                                {key.includes('Curacion') || key.includes('Restauracion') || key.startsWith('bono') ? '+' : ''}
-                                {value.toFixed(0)} / turno
-                            </span>
-                        </div>
-                    )
-                })}
-            </div>
-        )
-    );
-
+    }
+    
     return (
         <Card className='bg-secondary/30 h-full flex flex-col'>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><BarChart3 />Espejo del Alma</CardTitle>
-                <CardDescription>El poder real de tu Maniquí, calculado con equipo y pasivas.</CardDescription>
+                <CardDescription>El poder real de tu Maniquí, desglosado por origen.</CardDescription>
                 <div className="space-y-3 pt-2">
                     <div className="grid gap-2">
-                        <div className="flex items-center gap-2">
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <div className='text-red-400'><HeartPulse className="size-6"/></div>
-                                </TooltipTrigger>
-                                <TooltipContent><p>HP: {Math.round(hpPercentage)}%</p></TooltipContent>
-                            </Tooltip>
-                            <div className="relative w-full">
-                                <Progress value={hpPercentage} className="h-6 [&>div]:bg-red-600" />
-                                {personaje.statsDerivadas.escudo > 0 && (
-                                    <Progress value={shieldPercentage} className="h-6 absolute inset-0 [&>div]:bg-slate-300 opacity-70" />
-                                )}
-                                <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                    HP: {Math.ceil(personaje.statsDerivadas.hpActual)} / {personaje.statsDerivadas.hpMax}
-                                    {personaje.statsDerivadas.escudo > 0 && ` (+${personaje.statsDerivadas.escudo})`}
-                                </span>
-                            </div>
-                        </div>
-                       
-                        {isMagicClass && (
-                            <div className="flex items-center gap-2">
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <div className='text-blue-400'><SparklesIcon className="size-6"/></div>
-                                    </TooltipTrigger>
-                                    <TooltipContent><p>Maná: {Math.round(manaPercentage)}%</p></TooltipContent>
-                                </Tooltip>
-                                <div className="relative w-full">
-                                    <Progress value={manaPercentage} className="h-6 [&>div]:bg-blue-600" />
-                                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                        {Math.ceil(personaje.statsDerivadas.manaActual)} / {personaje.statsDerivadas.manaMax}
-                                    </span>
-                                </div>
-                            </div>
-                        )}
-
-                         {isPhysicalClass && (
-                            <div className="flex items-center gap-2">
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <div className='text-yellow-400'><Hammer className="size-6"/></div>
-                                    </TooltipTrigger>
-                                    <TooltipContent><p>Energía: {Math.round(energyPercentage)}%</p></TooltipContent>
-                                </Tooltip>
-                                <div className="relative w-full">
-                                    <Progress value={energyPercentage} className="h-6 [&>div]:bg-yellow-500" />
-                                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white [text-shadow:0_0_4px_black]">
-                                        {Math.ceil(personaje.statsDerivadas.energiaActual)} / {personaje.statsDerivadas.energiaMax}
-                                    </span>
-                                </div>
-                            </div>
-                        )}
+                        {/* Resource Bars */}
                     </div>
                 </div>
             </CardHeader>
@@ -281,59 +174,19 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalBonuses }: {
                 <ScrollArea className="h-full pr-2">
                     <div className="space-y-4">
                         <div>
-                            <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Totales</h4>
-                            {Object.keys(personaje.atributos).map(key => {
-                                const attrKey = key as keyof Personaje['atributos'];
-                                const b = breakdown[attrKey];
-                                if(!b) return null;
-                                
-                                return (
-                                    <div key={attrKey} className="flex justify-between items-center text-sm p-1">
-                                        <span className="font-semibold capitalize flex items-center gap-2">
-                                            {attributeIcons[attrKey]} {key}
-                                        </span>
-                                        <div className="font-mono text-right text-blue-300">
-                                            {b.base}
-                                            {b.bonoNivel > 0 && <span className="text-yellow-400"> +{b.bonoNivel}</span>}
-                                            {b.equipo > 0 && <span className="text-green-400"> +{b.equipo}</span>}
-                                            {b.pasivas.flats > 0 && <span className="text-cyan-400"> +{b.pasivas.flats}</span>}
-                                            {b.pasivas.percents > 0 && <span className="text-violet-400"> +{b.pasivas.percents.toFixed(0)}%</span>}
-                                            <span className="text-white"> = </span>
-                                            <span className="font-bold text-base text-foreground">{b.total}</span>
-                                        </div>
-                                    </div>
-                                )
-                            })}
+                            <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Primarios</h4>
+                            {Object.keys(personaje.atributos).map(key => renderStatRow(key as keyof Personaje['atributos'], key))}
                         </div>
-                        <Accordion type="multiple" defaultValue={[]} className="w-full space-y-2">
-                            <AccordionItem value="combat-stats" className="border-none">
-                                <AccordionTrigger className="text-lg font-bold text-primary bg-background/20 px-2 rounded-md hover:no-underline">Estadísticas de Combate</AccordionTrigger>
-                                <AccordionContent className="pt-2">
-                                   <div className="space-y-1 bg-black/20 p-2 rounded-md">
-                                        {combatStatsList.map(stat => {
-                                             const breakdownInfo = breakdown[stat.key as keyof typeof breakdown];
-                                             if (!breakdownInfo) return null;
-                                             let displayValue = breakdownInfo.total.toFixed(0);
-                                             
-                                             if (stat.label.includes('Ataque')) {
-                                                const maxKey = stat.key.replace('Min', 'Max') as keyof RecalculatedStats['breakdown'];
-                                                const maxBreakdown = breakdown[maxKey];
-                                                displayValue = `${breakdownInfo.total.toFixed(0)} - ${(maxBreakdown?.total || breakdownInfo.total).toFixed(0)}`;
-                                             } else if (stat.label.includes('%') || stat.label.includes('Prob')) {
-                                                 displayValue += '%';
-                                             }
-                                             
-                                             return (
-                                                <div key={stat.key} className="flex justify-between items-center text-sm p-1">
-                                                    <span className='font-semibold flex items-center gap-1'>{stat.label}</span>
-                                                    <span className="font-mono font-bold">{displayValue}</span>
-                                                </div>
-                                             )
-                                        })}
-                                   </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                        </Accordion>
+                         <div>
+                            <h4 className='font-bold text-lg mb-2 text-primary'>Estadísticas de Combate</h4>
+                            {renderStatRow('hpMax', 'HP Máximo')}
+                            {isMagicClass && renderStatRow('manaMax', 'Maná Máximo')}
+                            {isPhysicalClass && renderStatRow('energiaMax', 'Energía Máxima')}
+                            {renderStatRow('ataqueFisicoMin', 'Ataque Físico')}
+                            {renderStatRow('ataqueMagicoMin', 'Ataque Mágico')}
+                            {renderStatRow('defensaFisica', 'Defensa Física')}
+                            {renderStatRow('defensaMagica', 'Defensa Mágica')}
+                        </div>
                     </div>
                 </ScrollArea>
             </CardContent>
