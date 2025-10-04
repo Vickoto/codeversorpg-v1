@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v359.0 - Glifos de Poder Unificados).
- * El `PassiveSkillsTestBench` ahora renderiza bonos `flats` y `percents` con el mismo estilo visual de "glifo" para una mayor coherencia.
+ * @fileOverview El Crisol de Pruebas (v360.0 - Unificación Final del Glifo).
+ * El banco de pruebas de pasivas ahora renderiza TODOS los bonos, incluyendo
+ * los porcentuales, con el mismo y coherente estilo de "glifo de poder".
  */
 'use client';
 
@@ -486,30 +487,36 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                 if (!skillDef || !skillDef.stats) return null;
 
                                 const allBonuses: { stat: string; value: string | number; icon: React.ReactNode }[] = [];
+                                const maestriaIndex = pasiva.nivelMaestria - 1;
 
                                 if (skillDef.stats.flats) {
                                     Object.entries(skillDef.stats.flats).forEach(([statKey, progression]) => {
-                                        if (Array.isArray(progression) && pasiva.nivelMaestria -1 < progression.length) {
-                                            allBonuses.push({
-                                                stat: statKey,
-                                                value: progression[pasiva.nivelMaestria - 1],
-                                                icon: attributeIcons[statKey as keyof typeof attributeIcons]
-                                            });
+                                        if (Array.isArray(progression) && maestriaIndex < progression.length) {
+                                            const value = parseFloat(String(progression[maestriaIndex]));
+                                            if (!isNaN(value)) {
+                                                allBonuses.push({
+                                                    stat: statKey,
+                                                    value: value,
+                                                    icon: attributeIcons[statKey as keyof typeof attributeIcons] || <Star className="size-4" />
+                                                });
+                                            }
                                         }
                                     });
                                 }
                                 if (skillDef.stats.percents) {
                                      Object.entries(skillDef.stats.percents).forEach(([statKey, progression]) => {
-                                        if (Array.isArray(progression) && pasiva.nivelMaestria -1 < progression.length) {
-                                            allBonuses.push({
-                                                stat: statKey,
-                                                value: `${progression[pasiva.nivelMaestria - 1]}%`,
-                                                icon: attributeIcons[statKey as keyof typeof attributeIcons]
-                                            });
+                                        if (Array.isArray(progression) && maestriaIndex < progression.length) {
+                                            const value = parseFloat(String(progression[maestriaIndex]));
+                                            if (!isNaN(value)) {
+                                                allBonuses.push({
+                                                    stat: statKey,
+                                                    value: `${value}%`,
+                                                    icon: attributeIcons[statKey as keyof typeof attributeIcons] || <Percent className="size-4" />
+                                                });
+                                            }
                                         }
                                     });
                                 }
-
 
                                 return (
                                     <div key={pasiva.habilidadId} className="p-2 rounded-md bg-background/50">
