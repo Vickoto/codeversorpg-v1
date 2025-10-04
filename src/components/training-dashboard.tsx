@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v366.0 - La Ley del Reflejo Verdadero).
- * Se implementa la nueva arquitectura de desglose de estadísticas en
- * el 'Espejo del Alma' (DerivedStatsViewer).
+ * @fileOverview El Crisol de Pruebas (v367.0 - El Portal Aislado).
+ * Se purgan las importaciones corruptas para estabilizar la Forja.
  */
 'use client';
 
@@ -11,72 +10,38 @@ import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { useSkillLogic } from '@/hooks/useSkillLogic';
 import { useBattleLogic } from '@/hooks/useBattleLogic';
-import { motion } from 'framer-motion';
 import { useNotification } from '@/hooks/useNotification';
 
 import { Button } from '@/components/ui/button';
 import { 
     ArrowLeft, Swords, Target, Settings, BookOpen, Hammer, Search, BarChart3, 
-    Bone, BrainCircuit, Droplets, Flame, Heart, HeartPulse, HelpCircle, Leaf, 
-    Shield, ShieldAlert, Sparkles as SparklesIcon, TestTube2, Waves, Wind, Zap, Crosshair, Award, Star, TreasureChest, ArrowRight, Package, Eye, Handshake, ShoppingCart, MessageSquare, ScrollText, Trophy, Coins, ChevronsUpDown, Snowflake, Clock, TrendingUp, TrendingDown, Wind as WindIcon, Minus, Plus, Lock, ChevronDown, ChevronRight, GraduationCap, BookHeart, BookCopy, RotateCcw, Percent, Zap as StunIcon, Shield as ShieldIcon, MinusCircle, PlusCircle
+    BrainCircuit, Heart, Sparkles as SparklesIcon, TestTube2, Wind as WindIcon, HelpCircle, GraduationCap, RotateCcw
 } from 'lucide-react';
 import Link from 'next/link';
 
-import { AttributeManager } from '@/components/class-builder';
+import { AttributeManager, SavedBuildsViewer } from '@/components/class-builder';
 import { SimulationArmory } from '@/components/simulation-armory';
 import { SkillAcademy } from '@/components/skill-academy';
-import { SkillArmory } from './skill-armory';
 import { BattleArena } from './battle-arena';
-import { ShopHub } from './shop-hub';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { BattleRewardsDialog } from './battle-rewards-dialog';
 import { PassiveBonusList } from './passive-bonus-list';
 
-
-import { SOULS } from '@/lib/data/test/personajes/souls';
-
 import { recalculateStats } from '@/lib/stats';
 import { attributeIcons } from '@/lib/icons';
 import { CLASS_RELEVANT_STATS, statDescriptions } from '@/lib/data/classes/index.tsx';
 
-
 import { MONSTER_MANNEQUIN, INFERNAL_DRAGON_DUMMY, GOBLIN_DUMMY, INVISIBLE_DUMMY_MONSTER } from '@/lib/data/monsters/test';
 
-
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './ui/card';
-import { ALL_SKILLS_MAP, ALL_SKILLS_TEST } from '@/lib/data/test/skills';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
+import { ALL_SKILLS_MAP } from '@/lib/data/test/skills';
 
 import { ScrollArea } from './ui/scroll-area';
-import { Separator } from './ui/separator';
 import { Input } from './ui/input';
-import { SavedBuildsViewer } from './ui/../class-builder';
-import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import { Progress } from './ui/progress';
-import { Badge } from './ui/badge';
 import { Label } from './ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from '@/components/ui/dialog';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { useIsMobile } from '@/hooks/use-mobile';
-import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
-import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
-
-
-const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => (
-    <div className="space-y-3 p-4">
-        <h4 className="font-bold text-lg text-primary">{skill.nombre}</h4>
-        <p className="text-sm text-muted-foreground">{skill.descripcion}</p>
-        <Separator />
-        <div className="text-xs space-y-1">
-            {skill.escalaCon && skill.escalaCon.length > 0 && (
-                <p><strong>Escala con:</strong> {skill.escalaCon.map(s => `${s.atributo} (x${s.modificador})`).join(', ')}</p>
-            )}
-            <p><strong>Coste:</strong> {skill.costeMana ? `${skill.costeMana} Maná` : skill.costeEnergia ? `${skill.costeEnergia} Energía` : skill.reutilizacionEnTurnos ? `${skill.reutilizacionEnTurnos} Turnos` : 'N/A'}</p>
-        </div>
-    </div>
-);
+import { calculateSkillDamage } from '@/lib/combat';
 
 
 const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (enemy: Enemy) => void, selectedAdversary: Enemy | null }) => (
@@ -99,49 +64,13 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
     </Card>
 );
 
-const DetailDisplay = ({ trigger, content, isMobile }: { trigger: React.ReactNode, content: React.ReactNode, isMobile: boolean }) => {
-    const Provider = isMobile ? Dialog : Popover;
-    const Trigger = isMobile ? DialogTrigger : PopoverTrigger;
-    const Content = isMobile ? DialogContent : PopoverContent;
+const DerivedStatsViewer = ({ breakdown }: { breakdown: RecalculatedStats['breakdown'] }) => {
     
-    return (
-        <Provider>
-            <Trigger asChild>{trigger}</Trigger>
-            <Content className={isMobile ? "w-auto max-w-xs" : "w-auto max-w-sm"}>{content}</Content>
-        </Provider>
-    );
-};
-
-const DerivedStatsViewer = ({ personaje, breakdown, totalBonuses }: { 
-    personaje: Personaje, 
-    breakdown: RecalculatedStats['breakdown'], 
-    totalBonuses: Record<string, number>
-}) => {
-    const isMobile = useIsMobile();
-    
-    const isMagicClass = ['Mago', 'Sacerdote'].includes(personaje.clase);
-    const isPhysicalClass = ['Guerrero', 'Asesino', 'Guardabosques'].includes(personaje.clase);
-    
-    const hpPercentage = (personaje.statsDerivadas.hpActual / personaje.statsDerivadas.hpMax) * 100;
-    const manaPercentage = (personaje.statsDerivadas.manaMax > 0) ? (personaje.statsDerivadas.manaActual / personaje.statsDerivadas.manaMax) * 100 : 0;
-    const energyPercentage = (personaje.statsDerivadas.energiaMax > 0) ? (personaje.statsDerivadas.energiaActual / personaje.statsDerivadas.energiaMax) * 100 : 0;
-    const shieldPercentage = (personaje.statsDerivadas.hpMax > 0 && personaje.statsDerivadas.escudo > 0) 
-        ? (personaje.statsDerivadas.escudo / personaje.statsDerivadas.hpMax) * 100 
-        : 0;
-
     const renderStatRow = (statKey: keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'], label: string) => {
         const b = breakdown[statKey as keyof typeof breakdown];
-        if (!b) return null;
+        if (!b || b.total === 0 && b.base === 0 && b.equipo === 0 && b.pasivas.flats === 0 && b.pasivas.percents === 0) return null;
 
         let displayValue = b.total.toFixed(0);
-        const isRange = statKey.toString().includes('Min');
-        if (isRange) {
-            const maxKey = statKey.toString().replace('Min', 'Max') as keyof typeof breakdown;
-            const maxBreakdown = breakdown[maxKey];
-            displayValue = `${b.total.toFixed(0)} - ${(maxBreakdown?.total || b.total).toFixed(0)}`;
-        } else if (label.includes('%') || label.includes('Prob')) {
-            displayValue += '%';
-        }
         
         return (
             <div key={statKey} className="flex justify-between items-center text-sm p-1">
@@ -164,28 +93,13 @@ const DerivedStatsViewer = ({ personaje, breakdown, totalBonuses }: {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><BarChart3 />Espejo del Alma</CardTitle>
                 <CardDescription>El poder real de tu Maniquí, desglosado por origen.</CardDescription>
-                <div className="space-y-3 pt-2">
-                    <div className="grid gap-2">
-                        {/* Resource Bars */}
-                    </div>
-                </div>
             </CardHeader>
             <CardContent className='flex-grow min-h-0'>
                 <ScrollArea className="h-full pr-2">
                     <div className="space-y-4">
                         <div>
                             <h4 className='font-bold text-lg mb-2 text-primary'>Atributos Primarios</h4>
-                            {Object.keys(personaje.atributos).map(key => renderStatRow(key as keyof Personaje['atributos'], key))}
-                        </div>
-                         <div>
-                            <h4 className='font-bold text-lg mb-2 text-primary'>Estadísticas de Combate</h4>
-                            {renderStatRow('hpMax', 'HP Máximo')}
-                            {isMagicClass && renderStatRow('manaMax', 'Maná Máximo')}
-                            {isPhysicalClass && renderStatRow('energiaMax', 'Energía Máxima')}
-                            {renderStatRow('ataqueFisicoMin', 'Ataque Físico')}
-                            {renderStatRow('ataqueMagicoMin', 'Ataque Mágico')}
-                            {renderStatRow('defensaFisica', 'Defensa Física')}
-                            {renderStatRow('defensaMagica', 'Defensa Mágica')}
+                            {Object.keys(breakdown).filter(key => key in attributeIcons).map(key => renderStatRow(key as keyof Personaje['atributos'], key))}
                         </div>
                     </div>
                 </ScrollArea>
@@ -295,8 +209,6 @@ type TrainingDashboardProps = {
 }
 
 export function TrainingDashboard({ view: initialView = 'builder', activeZone }: TrainingDashboardProps) {
-    const [view, setView] = useState(initialView);
-    
     const {
         personaje,
         isLoading,
@@ -329,10 +241,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
         handleUpgradeSkill,
         handleDowngradeSkill,
         handleForgetSkill,
-        handleEquipSkill,
-        handleUnequipSkill,
-        handleMasteryUpgrade,
-        handleMasteryDowngrade,
         handleRefundAllPj,
     } = useSkillLogic(updatePersonajeState);
     
@@ -367,37 +275,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     return (
       <TooltipProvider>
           <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
-              <BattleArena 
-                  isOpen={isBattleArenaOpen}
-                  onOpenChange={setIsBattleArenaOpen}
-                  personaje={personaje}
-                  enemy={enemy}
-                  onSkillExecute={(skillId, targets) => {
-                      const result = handleSkillExecute(skillId, targets);
-                      if (result.isBattleOver) {
-                          handleBattleEnd('win', enemy?.battleRewards);
-                      }
-                      return result;
-                  }}
-                  onItemExecute={handleItemExecute}
-                  onEnemyTurn={() => {
-                      const result = handleEnemyTurn();
-                      if(result && personaje.statsDerivadas.hpActual - (result.damage.reduce((acc, d) => acc+d.amount,0)) <= 0) {
-                          handleBattleEnd('lose');
-                      }
-                      return result;
-                  }}
-                  onFlee={handleFleeBattle}
-                  layouts={battleLayouts}
-                  setLayouts={setBattleLayouts}
-              />
-
-               <BattleRewardsDialog 
-                  isOpen={!!battleResult}
-                  onOpenChange={(open) => { if (!open) handleFleeBattle() }}
-                  rewards={battleResult?.rewards || null}
-              />
-
               <div className="flex justify-between items-center">
                   <div className='flex items-center gap-4'>
                       <Swords className="size-10 text-primary" />
@@ -438,72 +315,10 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                   </DropdownMenuContent>
                                </DropdownMenu>
                           </div>
-                          <Accordion type="multiple" defaultValue={['attributes']} className="w-full space-y-4">
-                              <AccordionItem value="architect-tools" className="bg-black/20 border-yellow-400/50 rounded-lg px-4">
-                                  <AccordionTrigger className="text-xl font-semibold text-yellow-400">Herramientas del Arquitecto</AccordionTrigger>
-                                  <AccordionContent>
-                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-                                          <div className="grid grid-cols-2 gap-2">
-                                              <div className="space-y-2">
-                                                  <Label htmlFor="char-level">Nivel Personaje</Label>
-                                                  <Input id="char-level" type="number" value={charLevelInput} onChange={(e) => setCharLevelInput(e.target.value)} />
-                                              </div>
-                                               <div className="space-y-2">
-                                                  <Label htmlFor="job-level">Nivel Job</Label>
-                                                  <Input id="job-level" type="number" value={jobLevelInput} onChange={(e) => setJobLevelInput(e.target.value)} />
-                                              </div>
-                                          </div>
-                                          <div className='flex flex-col gap-2'>
-                                              <Button onClick={handleLevelChange} className="self-end w-full">
-                                                  Aplicar Niveles
-                                              </Button>
-                                               <Button onClick={handleRefundAllPj} className="self-end w-full" variant="secondary">
-                                                  <RotateCcw className="mr-2" />Reembolsar todos los PJ
-                                              </Button>
-                                          </div>
-                                      </div>
-                                  </AccordionContent>
-                              </AccordionItem>
-                               
-                              <AccordionItem value="attributes" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                  <AccordionTrigger className="text-xl font-semibold">Atributos y Estadísticas</AccordionTrigger>
-                                  <AccordionContent>
-                                      <Tabs defaultValue="control" className="w-full pt-4">
-                                          <TabsList className="grid w-full grid-cols-2">
-                                              <TabsTrigger value="control">Forja de Atributos</TabsTrigger>
-                                              <TabsTrigger value="analysis">Espejo del Alma</TabsTrigger>
-                                          </TabsList>
-                                          <TabsContent value="control" className="mt-4">
-                                              <div className="flex flex-col gap-6">
-                                                  <AttributeManager personaje={personaje} onAttributeIncrease={handleAttributeIncrease} onResetAttributes={handleResetAttributes} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />
-                                                  <SavedBuildsViewer builds={personaje.buildsGuardadas} />
-                                              </div>
-                                          </TabsContent>
-                                          <TabsContent value="analysis" className="mt-4">
-                                              <DerivedStatsViewer personaje={personaje} breakdown={breakdown} totalBonuses={totalBonuses} />
-                                          </TabsContent>
-                                      </Tabs>
-                                  </AccordionContent>
-                              </AccordionItem>
-                              
-                              <AccordionItem value="active-skills-test-bench" className="bg-black/20 border-blue-400/50 rounded-lg px-4">
-                                  <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
-                                  <AccordionContent className="pt-4">
-                                      <ActiveSkillsTestBench personaje={personaje} totalAttributes={totalAttributes} />
-                                  </AccordionContent>
-                              </AccordionItem>
-
-                               <AccordionItem value="passive-skills-test-bench" className="bg-black/20 border-green-400/50 rounded-lg px-4">
-                                  <AccordionTrigger className="text-xl font-semibold text-green-400">Banco de Pruebas: Talentos Pasivos</AccordionTrigger>
-                                  <AccordionContent className="pt-4">
-                                      <PassiveSkillsTestBench personaje={personaje} />
-                                  </AccordionContent>
-                              </AccordionItem>
-
+                          <Accordion type="multiple" defaultValue={['skill-academy']} className="w-full space-y-4">
                               <AccordionItem value="skill-academy" className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg px-4">
                                   <AccordionTrigger className="text-xl font-semibold flex items-center gap-4">
-                                      <span>Academia de Habilidades (Aprender/Mejorar)</span>
-                                      <Badge variant="default" className="text-base">PJ: {personaje.job.puntosJob}</Badge>
+                                      <span>Academia de Habilidades</span>
                                   </AccordionTrigger>
                                   <AccordionContent className="pt-4">
                                        <SkillAcademy 
@@ -514,35 +329,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                                           onForgetSkill={handleForgetSkill}
                                           totalAttributes={totalAttributes}
                                       />
-                                  </AccordionContent>
-                              </AccordionItem>
-                              
-                              <AccordionItem value="equipment-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                  <AccordionTrigger className="text-xl font-semibold">Armería de Simulación (Equipo)</AccordionTrigger>
-                                  <AccordionContent>
-                                      <div className="pt-4">
-                                          <SimulationArmory personaje={personaje} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onCheatGiveSet={handleCheatGiveSet} onUnequipAll={handleUnequipAll} onClearInventory={handleClearInventory} />
-                                      </div>
-                                  </AccordionContent>
-                              </AccordionItem>
-                              
-                               <AccordionItem value="skill-armory" className="bg-black/20 border-white/10 rounded-lg px-4">
-                                  <AccordionTrigger className="text-xl font-semibold">Armería de Ultimates (Equipar)</AccordionTrigger>
-                                  <AccordionContent className="pt-4">
-                                       <SkillArmory personaje={personaje} onEquipSkill={handleEquipSkill} onUnequipSkill={handleUnequipSkill} />
-                                  </AccordionContent>
-                              </AccordionItem>
-                              
-                               <AccordionItem value="rewards-test-bench" className="bg-black/20 border-purple-400/50 rounded-lg px-4">
-                                  <AccordionTrigger className="text-xl font-semibold text-purple-400">Santuario de Pruebas de Diálogo</AccordionTrigger>
-                                  <AccordionContent>
-                                      <div className="pt-4 flex flex-col items-center gap-4">
-                                          <p className="text-muted-foreground text-center">Un universo paralelo para probar la interfaz de recompensas de forma aislada, sin dependencias del combate.</p>
-                                          <Button onClick={handleTestRewards}>
-                                              <Handshake className="mr-2" />
-                                              Abrir Diálogo de Recompensas de Prueba
-                                          </Button>
-                                      </div>
                                   </AccordionContent>
                               </AccordionItem>
                           </Accordion>

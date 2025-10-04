@@ -1,12 +1,12 @@
 /**
  * @fileOverview Índice de Grimorios de Prueba.
  * Unifica todas las habilidades del universo de simulación.
- * v3.0: Ahora importa y exporta las elecciones de habilidad del Novato.
+ * v4.0: Se mueve la definición de NOVICE_SKILL_CHOICES_TEST aquí para romper dependencia circular.
  */
 
 import type { Habilidad } from '@/lib/types';
-import { ALL_NOVICE_SKILLS } from '@/lib/data/skills/novice';
-import { ALL_WARRIOR_SKILLS_TEST, WARRIOR_SKILL_CHOICES_TEST, NOVICE_SKILL_CHOICES_TEST } from './warrior_skills';
+import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
+import { ALL_WARRIOR_SKILLS_TEST, WARRIOR_SKILL_CHOICES_TEST } from './warrior_skills';
 import { ALL_MAGE_SKILLS_TEST, MAGE_SKILL_CHOICES_TEST } from './mage_skills';
 import { ALL_PRIEST_SKILLS_TEST, PRIEST_SKILL_CHOICES_TEST } from './priest_skills';
 import { ALL_RANGER_SKILLS_TEST, RANGER_SKILL_CHOICES_TEST } from './ranger_skills';
@@ -31,6 +31,10 @@ export const ALL_SKILLS_MAP: Record<string, Habilidad> = ALL_SKILLS_TEST.reduce(
     }
     return acc;
 }, {} as Record<string, Habilidad>);
+
+
+// --- ELECCIONES DE HABILIDAD DEL NOVATO (Prueba) ---
+export const NOVICE_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = NOVICE_SKILL_CHOICES;
 
 
 // --- Agregación de Todas las Elecciones de Habilidad por Clase ---
