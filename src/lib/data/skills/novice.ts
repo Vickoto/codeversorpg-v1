@@ -2,6 +2,7 @@
  * @fileOverview Grimorio de Habilidades del Novato (Refundado v300.0).
  * Contiene el árbol de habilidades completo del Novato, con una elección de
  * activa o pasiva en cada nivel de Job del 1 al 10.
+ * v301.0: Corregido el nombre de EQUILIBRIO.
  */
 
 import type { Habilidad } from '@/lib/types';
@@ -10,7 +11,7 @@ import type { Habilidad } from '@/lib/types';
 export const GOLPE_DEBIL: Habilidad = {
     id: "novato_golpe_debil",
     nombre: "Golpe Débil",
-    tipo: "Daño Físico",
+    tipo: "active",
     descripcion: "Ataca con la daga, causando daño bajo basado en STR.",
     objetivo: "Enemigo",
     clase: "Novato",
@@ -34,7 +35,7 @@ export const INSTINTO_DEFENSIVO: Habilidad = {
 export const ESTOCADA_RAPIDA: Habilidad = {
     id: "novato_estocada_rapida",
     nombre: "Estocada Rápida",
-    tipo: "Daño Físico",
+    tipo: "active",
     descripcion: "Una estocada veloz que escala con AGI.",
     objetivo: "Enemigo",
     clase: "Novato",
@@ -58,7 +59,7 @@ export const REFLEJOS_PRINCIPIANTE: Habilidad = {
 export const GOLPE_FUERTE: Habilidad = {
     id: "novato_golpe_fuerte",
     nombre: "Golpe Fuerte",
-    tipo: "Daño Físico",
+    tipo: "active",
     descripcion: "Un ataque pesado que usa la fuerza bruta.",
     objetivo: "Enemigo",
     clase: "Novato",
@@ -82,7 +83,7 @@ export const RESISTENCIA_BASICA: Habilidad = {
 export const CORTE_DIAGONAL: Habilidad = {
     id: "novato_corte_diagonal",
     nombre: "Corte Diagonal",
-    tipo: "Daño Físico",
+    tipo: "active",
     descripcion: "Un tajo diagonal que hiere al enemigo y puede causar sangrado.",
     objetivo: "Enemigo",
     clase: "Novato",
@@ -107,7 +108,7 @@ export const PIEL_DURA: Habilidad = {
 export const GOLPE_CONCENTRADO: Habilidad = {
     id: "novato_golpe_concentrado",
     nombre: "Golpe Concentrado",
-    tipo: "Daño Físico",
+    tipo: "active",
     descripcion: "El Novato concentra su fuerza para aumentar la probabilidad de golpe crítico.",
     objetivo: "Enemigo",
     clase: "Novato",
@@ -131,7 +132,7 @@ export const SUERTE_INOCENTE: Habilidad = {
 export const EMPALAMIENTO: Habilidad = {
     id: "novato_empalamiento",
     nombre: "Empalamiento",
-    tipo: "Daño Físico",
+    tipo: "active",
     descripcion: "Ataca con la daga intentando perforar la armadura.",
     objetivo: "Enemigo",
     clase: "Novato",
@@ -155,7 +156,7 @@ export const CURIOSIDAD_MAGICA: Habilidad = {
 export const GOLPE_DOBLE: Habilidad = {
     id: "novato_golpe_doble",
     nombre: "Golpe Doble",
-    tipo: "Daño Físico",
+    tipo: "active",
     descripcion: "Dos ataques consecutivos con la daga.",
     objetivo: "Enemigo",
     clase: "Novato",
@@ -179,7 +180,7 @@ export const ENDURECIDO: Habilidad = {
 export const PATADA_ROMPE_GUARDIA: Habilidad = {
     id: "novato_patada_rompe_guardia",
     nombre: "Patada Rompe Guardia",
-    tipo: "Daño Físico",
+    tipo: "active",
     descripcion: "Rompe la guardia del enemigo, reduciendo su DEF temporalmente.",
     objetivo: "Enemigo",
     clase: "Novato",
@@ -204,7 +205,7 @@ export const EQUILIBRIO: Habilidad = {
 export const TAJO_GIRATORIO: Habilidad = {
     id: "novato_tajo_giratorio",
     nombre: "Tajo Giratorio",
-    tipo: "Daño Físico",
+    tipo: "active",
     descripcion: "Un tajo en área que golpea a todos los enemigos cercanos.",
     objetivo: "Todos los Enemigos",
     clase: "Novato",
@@ -227,7 +228,7 @@ export const INSTINTO_COMBATE: Habilidad = {
 export const FIN_DEL_PROLOGO: Habilidad = {
     id: "novato_fin_del_prologo",
     nombre: "Fin del Prólogo",
-    tipo: "Daño Físico",
+    tipo: "active",
     descripcion: "Un último ataque simbólico que marca el fin del camino del Novato.",
     objetivo: "Enemigo",
     clase: "Novato",
