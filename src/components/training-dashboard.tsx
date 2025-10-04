@@ -1,9 +1,7 @@
-
 /**
- * @fileOverview El Crisol de Pruebas (v365.4 - El Espejo Unificado).
- * Se re-introduce un 'DetailProvider' universal para dar servicio tanto al
- * 'DerivedStatsViewer' como al 'PassiveSkillsTestBench', solucionando el
- * error de referencia y unificando la lógica de UI.
+ * @fileOverview El Crisol de Pruebas (v365.5 - El Abrazo del Proveedor).
+ * Se corrige el error de contexto de Popover envolviendo cada instancia de
+ * Trigger/Content con su propio proveedor Popover o Dialog.
  */
 'use client';
 
@@ -64,26 +62,6 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { NOVICE_DAGGER } from '@/lib/data/items/equipment';
 import { calculateSkillDamage, calculateDotHocPower } from '@/lib/combat';
 
-// --- UNIVERSAL DETAIL PROVIDER ---
-const DetailProviderContext = React.createContext<{ isMobile: boolean }>({ isMobile: false });
-
-const DetailProvider = ({ children }: { children: React.ReactNode }) => {
-    const isMobile = useIsMobile();
-    return <DetailProviderContext.Provider value={{ isMobile }}>{children}</DetailProviderContext.Provider>;
-};
-
-const DetailTrigger = ({ children }: { children: React.ReactNode }) => {
-    const { isMobile } = React.useContext(DetailProviderContext);
-    const TriggerComponent = isMobile ? DialogTrigger : PopoverTrigger;
-    return <TriggerComponent asChild>{children}</TriggerComponent>;
-};
-
-const DetailContent = ({ children, className }: { children: React.ReactNode, className?: string }) => {
-    const { isMobile } = React.useContext(DetailProviderContext);
-    const ContentComponent = isMobile ? DialogContent : PopoverContent;
-    return <ContentComponent className={className}>{children}</ContentComponent>;
-};
-// --- END UNIVERSAL DETAIL PROVIDER ---
 
 const SkillDetailsContent = ({ skill }: { skill: Habilidad }) => (
     <div className="space-y-3 p-4">
@@ -119,6 +97,20 @@ const AdversaryMannequinPanel = ({ onSelect, selectedAdversary }: { onSelect: (e
         </CardContent>
     </Card>
 );
+
+const DetailDisplay = ({ trigger, content }: { trigger: React.ReactNode, content: React.ReactNode }) => {
+    const isMobile = useIsMobile();
+    const DetailProvider = isMobile ? Dialog : Popover;
+    const DetailTrigger = isMobile ? DialogTrigger : PopoverTrigger;
+    const DetailContent = isMobile ? DialogContent : PopoverContent;
+    
+    return (
+        <DetailProvider>
+            <DetailTrigger asChild>{trigger}</DetailTrigger>
+            <DetailContent className="w-auto max-w-xs">{content}</DetailContent>
+        </DetailProvider>
+    );
+};
 
 const DerivedStatsViewer = ({ personaje, breakdown }: { 
     personaje: Personaje, 
@@ -166,17 +158,19 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
         if (!breakdownInfo || breakdownInfo.total === 0) return null;
         
         return (
-            <div className="flex justify-between items-center text-sm p-1">
-                <DetailTrigger>
-                  <span className='font-semibold flex items-center gap-2 cursor-help'>{icon} {label}</span>
-                </DetailTrigger>
-                <DetailContent className="w-60">
-                   <h4 className="font-bold text-base">{label}</h4>
-                   <div className="space-y-1 text-sm mt-2">
-                      <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}%</span></p>
-                      <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}%</span></p>
-                   </div>
-                </DetailContent>
+             <div className="flex justify-between items-center text-sm p-1">
+                <DetailDisplay
+                    trigger={<span className='font-semibold flex items-center gap-2 cursor-help'>{icon} {label}</span>}
+                    content={
+                        <div className="p-2">
+                           <h4 className="font-bold text-base">{label}</h4>
+                           <div className="space-y-1 text-sm mt-2">
+                              <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}%</span></p>
+                              <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}%</span></p>
+                           </div>
+                        </div>
+                    }
+                />
                 <span className="font-mono font-bold text-cyan-300">
                    +{breakdownInfo.total.toFixed(0)}%
                 </span>
@@ -194,16 +188,20 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                     const info = statDescriptions[key];
                     return (
                         <div key={key} className="flex justify-between items-center text-sm p-1">
-                            <DetailTrigger>
-                                 <span className='font-semibold flex items-center gap-2 cursor-help'>
-                                    {info?.icon || <Star className="size-3"/>}
-                                    {info?.title || key}
-                                </span>
-                            </DetailTrigger>
-                            <DetailContent className="w-60">
-                                <h4 className="font-bold text-base">{info?.title || key}</h4>
-                                <p>{info?.description || 'Sin descripción.'}</p>
-                            </DetailContent>
+                             <DetailDisplay
+                                trigger={
+                                    <span className='font-semibold flex items-center gap-2 cursor-help'>
+                                        {info?.icon || <Star className="size-3"/>}
+                                        {info?.title || key}
+                                    </span>
+                                }
+                                content={
+                                     <div className="p-2">
+                                        <h4 className="font-bold text-base">{info?.title || key}</h4>
+                                        <p>{info?.description || 'Sin descripción.'}</p>
+                                    </div>
+                                }
+                            />
                             <span className={`font-mono font-bold ${colorClass}`}>
                                 {key.includes('Curacion') || key.includes('Restauracion') || key.startsWith('bono') ? '+' : ''}
                                 {value.toFixed(0)} / turno
@@ -291,22 +289,26 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                         <span className="font-semibold capitalize flex items-center gap-2">
                                             {attributeIcons[attrKey]} {key}
                                         </span>
-                                        <DetailTrigger>
-                                             <span className="font-mono text-right cursor-help">
-                                                <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
-                                            </span>
-                                        </DetailTrigger>
-                                        <DetailContent className="w-60">
-                                          <h4 className="font-bold text-base">{attrKey.charAt(0).toUpperCase() + attrKey.slice(1)}</h4>
-                                          <div className="space-y-1 text-sm mt-2">
-                                            <p>Base: {breakdownInfo.base}</p>
-                                            {personaje.clase === 'Novato' && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel}</span></p>}
-                                            <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo}</span></p>
-                                            <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas}</span></p>
-                                            <Separator className="my-2"/>
-                                            <p className="font-bold">Total: {breakdownInfo.total}</p>
-                                          </div>
-                                        </DetailContent>
+                                        <DetailDisplay
+                                            trigger={
+                                                 <span className="font-mono text-right cursor-help">
+                                                    <span className="font-bold text-base text-foreground">{breakdownInfo.total}</span>
+                                                </span>
+                                            }
+                                            content={
+                                                <div className="p-2">
+                                                  <h4 className="font-bold text-base">{attrKey.charAt(0).toUpperCase() + attrKey.slice(1)}</h4>
+                                                  <div className="space-y-1 text-sm mt-2">
+                                                    <p>Base: {breakdownInfo.base}</p>
+                                                    {personaje.clase === 'Novato' && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel}</span></p>}
+                                                    <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo}</span></p>
+                                                    <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas}</span></p>
+                                                    <Separator className="my-2"/>
+                                                    <p className="font-bold">Total: {breakdownInfo.total}</p>
+                                                  </div>
+                                                </div>
+                                            }
+                                        />
                                     </div>
                                 )
                             })}
@@ -332,20 +334,24 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                              return (
                                                 <div key={stat.key} className="flex justify-between items-center text-sm p-1">
                                                     <span className='font-semibold flex items-center gap-1'>{stat.label}</span>
-                                                    <DetailTrigger>
-                                                       <span className="font-mono text-right cursor-help font-bold">
-                                                          {displayValue}
-                                                      </span>
-                                                    </DetailTrigger>
-                                                    <DetailContent className="w-60">
-                                                      <h4 className="font-bold text-base">{stat.label}</h4>
-                                                      <div className="space-y-1 text-sm mt-2">
-                                                        <p>Base: {breakdownInfo.base.toFixed(0)}</p>
-                                                        <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}</span></p>
-                                                        <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}</span></p>
-                                                        {breakdownInfo.bonoNivel > 0 && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel.toFixed(0)}</span></p>}
-                                                      </div>
-                                                    </DetailContent>
+                                                    <DetailDisplay
+                                                        trigger={
+                                                           <span className="font-mono text-right cursor-help font-bold">
+                                                              {displayValue}
+                                                          </span>
+                                                        }
+                                                        content={
+                                                            <div className="p-2">
+                                                              <h4 className="font-bold text-base">{stat.label}</h4>
+                                                              <div className="space-y-1 text-sm mt-2">
+                                                                <p>Base: {breakdownInfo.base.toFixed(0)}</p>
+                                                                <p>Equipo: <span className="text-green-400">+{breakdownInfo.equipo.toFixed(0)}</span></p>
+                                                                <p>Pasivas: <span className="text-cyan-400">+{breakdownInfo.pasivas.toFixed(0)}</span></p>
+                                                                {breakdownInfo.bonoNivel > 0 && <p>Nivel: <span className="text-yellow-400">+{breakdownInfo.bonoNivel.toFixed(0)}</span></p>}
+                                                              </div>
+                                                            </div>
+                                                        }
+                                                    />
                                                 </div>
                                              )
                                         })}
@@ -385,15 +391,19 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
                                             const info = statDescriptions[key as string];
                                             return (
                                                 <div key={key} className="flex justify-between items-center text-sm p-1">
-                                                    <DetailTrigger>
-                                                        <span className='font-semibold flex items-center gap-2 cursor-help'>
-                                                            {info?.icon || <Shield/>} {info?.title || key}
-                                                        </span>
-                                                    </DetailTrigger>
-                                                    <DetailContent className="w-60">
-                                                        <h4 className="font-bold text-base">{info?.title || key}</h4>
-                                                        <p>{info?.description || 'Sin descripción.'}</p>
-                                                    </DetailContent>
+                                                     <DetailDisplay
+                                                        trigger={
+                                                            <span className='font-semibold flex items-center gap-2 cursor-help'>
+                                                                {info?.icon || <Shield/>} {info?.title || key}
+                                                            </span>
+                                                        }
+                                                        content={
+                                                             <div className="p-2">
+                                                                <h4 className="font-bold text-base">{info?.title || key}</h4>
+                                                                <p>{info?.description || 'Sin descripción.'}</p>
+                                                            </div>
+                                                        }
+                                                    />
                                                     <span className="font-mono font-bold">{value}%</span>
                                                 </div>
                                             )
@@ -412,82 +422,6 @@ const DerivedStatsViewer = ({ personaje, breakdown }: {
     );
 };
 
-
-const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Personaje, totalAttributes: any }) => {
-    const skillGroups = useMemo(() => {
-        const activeSkills = personaje.habilidadesAprendidas
-            .map(learned => ({ ...ALL_SKILLS_MAP[learned.habilidadId], learnedInfo: learned }))
-            .filter(skill => skill && skill.tipo !== 'Pasiva');
-        
-        return {
-            damage: activeSkills.filter(s => s.tipo?.startsWith('Daño') || s.tipo === 'Ultimate'),
-            buff: activeSkills.filter(s => s.tipo === 'Buff'),
-            debuff: activeSkills.filter(s => s.tipo === 'Debuff'),
-            support: activeSkills.filter(s => s.tipo === 'Curación'),
-        };
-    }, [personaje.habilidadesAprendidas]);
-
-    const renderSkillList = (skills: (Habilidad & { learnedInfo: HabilidadAprendida })[]) => (
-        <ScrollArea className="h-[22rem]">
-            <div className="space-y-3 pr-4">
-                {skills.length > 0 ? skills.map(skill => {
-                    const power = calculateSkillDamage(personaje, skill, skill.learnedInfo, totalAttributes);
-                    const dotPowers = calculateDotHocPower(personaje, skill);
-                    
-                    return (
-                        <div key={skill.id} className="p-3 rounded-md bg-background/30 border border-transparent hover:border-primary/30">
-                            <div className="flex justify-between items-start">
-                                <div>
-                                    <p className="font-semibold">{skill.nombre} <span className="text-xs text-muted-foreground">(Nv. {skill.learnedInfo.nivelMaestria})</span></p>
-                                    <p className="text-xs text-muted-foreground">{skill.descripcion}</p>
-                                </div>
-                                <div className='text-right'>
-                                     {skill.costeMana && <p className="text-xs text-blue-400">{skill.costeMana} Maná</p>}
-                                     {skill.costeEnergia && <p className="text-xs text-yellow-400">{skill.costeEnergia} Energía</p>}
-                                     {skill.reutilizacionEnTurnos && <p className="text-xs text-purple-400">{skill.reutilizacionEnTurnos} Turnos</p>}
-                                </div>
-                            </div>
-                            <Separator className="my-2 bg-white/10" />
-                            <div className="flex justify-between items-center text-sm">
-                                <span className='font-semibold'>Poder Actual:</span>
-                                <span className="font-bold text-lg text-glow-primary">{power}</span>
-                            </div>
-                            {dotPowers && dotPowers.map(dot => (
-                                 <div key={dot.id} className="flex justify-between items-center text-xs mt-1">
-                                    <span>{dot.name} (DoT):</span>
-                                    <span className={`font-bold ${dot.type === 'DoT' ? 'text-orange-400' : 'text-green-400'}`}>{dot.power} / turno</span>
-                                </div>
-                            ))}
-                        </div>
-                    );
-                }) : <p className="text-center text-muted-foreground py-8">Ninguna habilidad de este tipo aprendida.</p>}
-            </div>
-        </ScrollArea>
-    );
-
-    return (
-        <Card className='bg-secondary/30 h-full flex flex-col'>
-            <CardHeader>
-                <CardTitle>Arsenal Táctico</CardTitle>
-                <CardDescription>Clasificación de tus habilidades activas aprendidas.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-grow">
-                 <Tabs defaultValue="damage" className="w-full">
-                    <TabsList className="grid w-full grid-cols-4">
-                        <TabsTrigger value="damage"><Swords /><span className="hidden sm:inline ml-2">Daño</span></TabsTrigger>
-                        <TabsTrigger value="buff"><ShieldAlert /><span className="hidden sm:inline ml-2">Buffs</span></TabsTrigger>
-                        <TabsTrigger value="debuff"><Bone /><span className="hidden sm:inline ml-2">Debuffs</span></TabsTrigger>
-                        <TabsTrigger value="support"><Heart /><span className="hidden sm:inline ml-2">Soporte</span></TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="damage" className="mt-4">{renderSkillList(skillGroups.damage)}</TabsContent>
-                    <TabsContent value="buff" className="mt-4">{renderSkillList(skillGroups.buff)}</TabsContent>
-                    <TabsContent value="debuff" className="mt-4">{renderSkillList(skillGroups.debuff)}</TabsContent>
-                    <TabsContent value="support" className="mt-4">{renderSkillList(skillGroups.support)}</TabsContent>
-                </Tabs>
-            </CardContent>
-        </Card>
-    );
-};
 
 const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
     return (
@@ -517,14 +451,14 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
 
                                 return (
                                     <div key={pasiva.habilidadId} className="flex justify-between items-center p-2 rounded-md bg-background/50">
-                                        <DetailTrigger>
-                                            <div className='cursor-help text-left'>
-                                                <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
-                                            </div>
-                                        </DetailTrigger>
-                                        <DetailContent className="w-80">
-                                            <SkillDetailsContent skill={skillDef} />
-                                        </DetailContent>
+                                         <DetailDisplay
+                                            trigger={
+                                                 <div className='cursor-help text-left'>
+                                                    <p className="font-semibold">{skillDef.nombre} <span className="text-xs text-muted-foreground">(Nv. {pasiva.nivelMaestria})</span></p>
+                                                </div>
+                                            }
+                                            content={ <SkillDetailsContent skill={skillDef} /> }
+                                        />
                                         <p className="text-sm font-bold text-primary">Bono Actual: <span className='text-white'>{typeof displayValue === 'number' && displayValue > 0 ? '+' : ''}{displayValue}</span></p>
                                     </div>
                                 )
@@ -618,7 +552,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
     
     return (
       <TooltipProvider>
-        <DetailProvider>
           <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
               <BattleArena 
                   isOpen={isBattleArenaOpen}
@@ -742,10 +675,8 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                               
                               <AccordionItem value="active-skills-test-bench" className="bg-black/20 border-blue-400/50 rounded-lg px-4">
                                   <AccordionTrigger className="text-xl font-semibold text-blue-400">Banco de Pruebas: Habilidades Activas</AccordionTrigger>
-                                  <AccordionContent>
-                                      <div className="pt-4">
-                                          <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
-                                      </div>
+                                  <AccordionContent className="pt-4">
+                                      <ActiveSkillsTestBench personaje={personajeConStats} totalAttributes={totalAttributes} />
                                   </AccordionContent>
                               </AccordionItem>
 
@@ -820,7 +751,6 @@ export function TrainingDashboard({ view: initialView = 'builder', activeZone }:
                   </div>
               </div>
           </div>
-        </DetailProvider>
       </TooltipProvider>
     );
 }
