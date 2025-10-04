@@ -1,4 +1,3 @@
-
 /**
  * @file SanctuarySoul.tsx
  * @description Santuario del Espíritu: gestión y equipamiento de almas.

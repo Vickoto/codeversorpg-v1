@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview El Crisol de Pruebas (v602.0 - Santuario del Espíritu).
  * Se integra el Santuario del Espíritu para gestionar y equipar Almas.
@@ -25,8 +24,7 @@ import { SOULS } from '@/lib/data/test/personajes/souls';
 
 export default function TrainingDashboard() {
   const {
-    personaje,
-    isLoading,
+    personaje, isLoading,
     handleLevelChange,
     handleClassChange, // Usaremos esta función como handleEquipSoul
   } = useCharacterLogic();

@@ -21,19 +21,16 @@ function deepRecalc(personaje: Personaje, soulsLibrary?: Record<string, Characte
   // 1) aplicar base del alma si existe
   const soulId = p.almaEquipada;
   const soul = soulsLibrary?.[soulId || ""] || null;
-  if (soul?.baseStats) {
-    for (const k of Object.keys(soul.baseStats)) {
-      (p.atributos as any)[k] = ((p.atributos as any)[k] || 0) + (soul.baseStats as any)[k];
+  if (soul?.baseAttributes) {
+    for (const k of Object.keys(soul.baseAttributes)) {
+      (p.atributos as any)[k] = ((p.atributos as any)[k] || 0) + (soul.baseAttributes as any)[k];
     }
   }
 
   // 2) ejemplo: aplicación de "growth per vidaLevel" si existe como flag
   if (soul?.laws) {
-    for (const law of soul.laws) {
-      if (law?.fn) {
-        try { law.fn(p, { stage: "postRecalc" }); } catch (e) { console.warn("law failed", law.id, e); }
-      } else if (law?.flags?.growthPerLevel) {
-        const bonus = law.flags.growthPerLevel; // { all: 15 } o object
+    if (soul?.laws?.growthPerLevel) {
+        const bonus = soul.laws.growthPerLevel; // { all: 15 } o object
         if (typeof bonus === "number") {
           // +bonus a todos
           for (const key of Object.keys(p.atributos)) {
@@ -45,7 +42,6 @@ function deepRecalc(personaje: Personaje, soulsLibrary?: Record<string, Characte
           }
         }
       }
-    }
   }
 
   // 3) derivar HP/Misc desde atributos (ejemplo simple)

@@ -1,5 +1,5 @@
 // tipos compartidos básicos (ajusta las claves STR/str según vuestro proyecto)
-export type AttrKey = "str" | "dex" | "agi" | "int" | "vit" | "con" | "luk";
+export type AttrKey = "fuerza" | "agilidad" | "destreza" | "inteligencia" | "vitalidad" | "constitucion" | "suerte";
 
 export type CharacterStats = {
   // atributos primarios
@@ -27,15 +27,11 @@ export type CharacterSoul = {
   id: string;
   name: string;
   description?: string;
-  baseStats: Partial<CharacterStats>;
+  baseAttributes: Record<AttrKey, number>;
   laws?: {
-    id: string;
-    description?: string;
-    fn?: SoulLawFn; // opcional — el motor puede interpretar flags en lugar de ejecutar Fs
-    flags?: Record<string, any>;
-  }[];
-  skills?: string[]; // ids
-  restrictions?: { maxJobLevel?: number; onlyActives?: boolean };
+    [key: string]: any;
+  };
+  skillsByJobLevel?: Record<string, { active: any; passive: any }>;
 };
 
 export type SkillScaling = { stat: keyof CharacterStats; ratio: number };
