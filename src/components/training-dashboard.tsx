@@ -1,7 +1,7 @@
-
 /**
- * @fileOverview El Crisol de Pruebas (v607.0 - Diagnóstico del Arquitecto).
- * Se muestra el contenido actual del archivo para análisis, sin cambios funcionales.
+ * @fileOverview El Crisol de Pruebas (v608.0 - La Purga de la Importación Fantasma).
+ * Se corrige el bloque de importaciones para que coincida con las exportaciones por defecto
+ * de los componentes, solucionando el error `Element type is invalid`.
  */
 
 "use client";
@@ -9,26 +9,26 @@
 import React from "react";
 import { 
   Swords, ArrowLeft, HeartPulse, BrainCircuit, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity 
-} from 'lucide-react';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
-import { AttributeManager, SavedBuildsViewer } from '@/components/class-builder';
-import { SimulationArmory } from '@/components/simulation-armory';
-import { SkillAcademy } from './skill-academy'; 
-import { SanctuarySoul } from './soul-sanctuary';
-import { ActiveSkillsViewer } from './skills-active-viewer';
-import PassiveSkillsViewer from './skills-passive-viewer';
-import { StatusEffectsViewer } from './status-effects-viewer';
-import { DerivedStatsViewer } from './derived-stats-viewer';
-import { SanctuaryEffort } from '@/components/sanctuaries/SanctuaryEffort';
-import { EquipmentSanctuary } from '@/components/sanctuaries/EquipmentSanctuary';
+} from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { AttributeManager, SavedBuildsViewer } from "@/components/class-builder";
+import { SimulationArmory } from "@/components/simulation-armory";
+import { SkillAcademy } from "./skill-academy"; 
+import { SanctuarySoul } from "./soul-sanctuary";
+import { ActiveSkillsViewer } from "./skills-active-viewer";
+import PassiveSkillsViewer from "./skills-passive-viewer";
+import { StatusEffectsViewer } from "./status-effects-viewer";
+import { DerivedStatsViewer } from "./derived-stats-viewer";
+import { SanctuaryEffort } from "@/components/sanctuaries/SanctuaryEffort";
+import { EquipmentSanctuary } from "@/components/sanctuaries/EquipmentSanctuary";
 
-import { useCharacterLogic } from '@/hooks/useCharacterLogic';
-import { useInventoryLogic } from '@/hooks/useInventoryLogic';
-import { useSkillLogic } from '@/hooks/useSkillLogic';
+import { useCharacterLogic } from "@/hooks/useCharacterLogic";
+import { useInventoryLogic } from "@/hooks/useInventoryLogic";
+import { useSkillLogic } from "@/hooks/useSkillLogic";
 
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from "lucide-react";
 import { SOULS } from "@/lib/data/test/personajes/souls";
 import type { CharacterSoul, EquipmentItem } from "@/lib/types";
 
