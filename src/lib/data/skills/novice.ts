@@ -1,186 +1,274 @@
 /**
- * @fileOverview Grimorio de Habilidades del Novato (Refundado v245.0 - La Biblioteca Universal).
- * Las habilidades ahora referencian los efectos desde la Biblioteca de Efectos.
+ * @fileOverview Grimorio de Habilidades del Novato (Refundado v300.0).
+ * Contiene el árbol de habilidades completo del Novato, con una elección de
+ * activa o pasiva en cada nivel de Job del 1 al 10.
  */
 
 import type { Habilidad } from '@/lib/types';
 
-// --- HABILIDADES DEL NUEVO NOVATO ---
-
-// 1. Chispa de Fuego (Mago - Daño Mágico/DoT)
-export const CHISPA_DE_FUEGO: Habilidad = {
-    id: 'skill-novice-spark',
-    nombre: 'Chispa de Fuego',
-    descripcion: 'Una pequeña brasa de código que inflige daño de fuego y puede causar Quemadura.',
-    tipo: 'Daño Mágico',
-    objetivo: 'Enemigo',
-    clase: 'Novato',
+// --- NIVEL 1 ---
+export const GOLPE_DEBIL: Habilidad = {
+    id: "novato_golpe_debil",
+    nombre: "Golpe Débil",
+    tipo: "Daño Físico",
+    descripcion: "Ataca con la daga, causando daño bajo basado en STR.",
+    objetivo: "Enemigo",
+    clase: "Novato",
     nivelRequerido: 1,
-    costeMana: 0, // Coste Cero por Ley del Potencial Infinito
-    escalaCon: [{ atributo: 'inteligencia', modificador: 0.8 }],
-    efectosSecundarios: [{ efectoId: 'quemadura', probabilidad: 0.7, duracion: 2 }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [15, 20, 26, 33, 40] } }
-};
-
-// 2. Golpe de Escudo (Guerrero - Daño Físico/Control)
-export const GOLPE_DE_ESCUDO: Habilidad = {
-    id: 'skill-novice-shield-bash',
-    nombre: 'Golpe de Escudo',
-    descripcion: 'Un golpe contundente con el escudo que inflige daño y puede aturdir al enemigo.',
-    tipo: 'Daño Físico',
-    objetivo: 'Enemigo',
-    clase: 'Novato',
-    nivelRequerido: 1,
-    costeEnergia: 0,
+    maestria: { costeMejora: [], efectosPorNivel: {} },
     escalaCon: [{ atributo: 'fuerza', modificador: 1.0 }],
-    efectosSecundarios: [{ efectoId: 'aturdimiento', probabilidad: 0.15, duracion: 1 }],
-    maestria: { 
-        costeMejora: [], 
-        efectosPorNivel: { 
-            valor: [20, 26, 33, 42, 55],
-            valorEfectoSecundario: ['15%', '20%', '25%', '30%', '35%'] // Probabilidad de Aturdimiento
-        } 
-    }
+};
+export const INSTINTO_DEFENSIVO: Habilidad = {
+    id: "novato_instinto_defensivo",
+    nombre: "Instinto Defensivo",
+    tipo: "Pasiva",
+    descripcion: "Incrementa la Constitución en +5%.",
+    objetivo: "Propio",
+    clase: "Novato",
+    nivelRequerido: 1,
+    stats: { percents: { constitucion: [5] } },
+    maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
-// 3. Corte Rápido (Asesino/Pícaro - Daño Físico)
-export const CORTE_RAPIDO: Habilidad = {
-    id: 'skill-novice-quick-cut',
-    nombre: 'Corte Rápido',
-    descripcion: 'Un veloz corte con la daga que prioriza la velocidad sobre la fuerza bruta.',
-    tipo: 'Daño Físico',
-    objetivo: 'Enemigo',
-    clase: 'Novato',
-    nivelRequerido: 3,
-    costeEnergia: 0,
+// --- NIVEL 2 ---
+export const ESTOCADA_RAPIDA: Habilidad = {
+    id: "novato_estocada_rapida",
+    nombre: "Estocada Rápida",
+    tipo: "Daño Físico",
+    descripcion: "Una estocada veloz que escala con AGI.",
+    objetivo: "Enemigo",
+    clase: "Novato",
+    nivelRequerido: 2,
+    maestria: { costeMejora: [], efectosPorNivel: {} },
     escalaCon: [{ atributo: 'agilidad', modificador: 1.2 }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [25, 32, 40, 50, 65] } }
+};
+export const REFLEJOS_PRINCIPIANTE: Habilidad = {
+    id: "novato_reflejos",
+    nombre: "Reflejos de Principiante",
+    tipo: "Pasiva",
+    descripcion: "Aumenta la Velocidad de Ataque un 5%.",
+    objetivo: "Propio",
+    clase: "Novato",
+    nivelRequerido: 2,
+    stats: { percents: { velocidadAtaque: [5] } },
+    maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
-// 4. Luz Restauradora (Sacerdote - Curación + HoT)
-export const LUZ_RESTAURADORA: Habilidad = {
-    id: 'skill-novice-restoring-light',
-    nombre: 'Luz Restauradora',
-    descripcion: 'Envuelve a un aliado en luz, restaurando HP y aplicando Regeneración Vital.',
-    tipo: 'Curación',
-    objetivo: 'Aliado',
-    clase: 'Novato',
+// --- NIVEL 3 ---
+export const GOLPE_FUERTE: Habilidad = {
+    id: "novato_golpe_fuerte",
+    nombre: "Golpe Fuerte",
+    tipo: "Daño Físico",
+    descripcion: "Un ataque pesado que usa la fuerza bruta.",
+    objetivo: "Enemigo",
+    clase: "Novato",
     nivelRequerido: 3,
-    costeMana: 0,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 1.5 }],
-    efectosSecundarios: [{ efectoId: 'regeneracionVital', probabilidad: 1.0, duracion: 3 }],
-    maestria: {
-        costeMejora: [],
-        efectosPorNivel: { valor: [40, 55, 75, 100, 130] },
-    },
+    maestria: { costeMejora: [], efectosPorNivel: {} },
+    escalaCon: [{ atributo: 'fuerza', modificador: 1.5 }],
+};
+export const RESISTENCIA_BASICA: Habilidad = {
+    id: "novato_resistencia_basica",
+    nombre: "Resistencia Básica",
+    tipo: "Pasiva",
+    descripcion: "Reduce en 3% el daño físico recibido.",
+    objetivo: "Propio",
+    clase: "Novato",
+    nivelRequerido: 3,
+    stats: { percents: { reduccionDañoFisicoPorcentual: [3] } },
+    maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
-// 5. Égida Temporal (Mago/Tanque - Buff Activable)
-export const EGIDA_TEMPORAL: Habilidad = {
-    id: 'skill-novice-aegis',
-    nombre: 'Égida Temporal',
-    descripcion: 'Invoca un escudo arcano que absorbe una cantidad de daño. Dura 3 turnos o hasta que se rompe.',
-    tipo: 'Buff',
-    objetivo: 'Propio',
-    clase: 'Novato',
+// --- NIVEL 4 ---
+export const CORTE_DIAGONAL: Habilidad = {
+    id: "novato_corte_diagonal",
+    nombre: "Corte Diagonal",
+    tipo: "Daño Físico",
+    descripcion: "Un tajo diagonal que hiere al enemigo y puede causar sangrado.",
+    objetivo: "Enemigo",
+    clase: "Novato",
+    nivelRequerido: 4,
+    escalaCon: [{ atributo: 'fuerza', modificador: 1.3 }, { atributo: 'agilidad', modificador: 0.5 }],
+    efectosSecundarios: [{ efectoId: 'sangrado', probabilidad: 0.2, duracion: 2 }],
+    maestria: { costeMejora: [], efectosPorNivel: {} },
+};
+export const PIEL_DURA: Habilidad = {
+    id: "novato_piel_dura",
+    nombre: "Piel Dura",
+    tipo: "Pasiva",
+    descripcion: "Otorga +5% a la defensa física.",
+    objetivo: "Propio",
+    clase: "Novato",
+    nivelRequerido: 4,
+    stats: { percents: { aumentoDefensaFisicaPorcentual: [5] } },
+    maestria: { costeMejora: [], efectosPorNivel: {} },
+};
+
+// --- NIVEL 5 ---
+export const GOLPE_CONCENTRADO: Habilidad = {
+    id: "novato_golpe_concentrado",
+    nombre: "Golpe Concentrado",
+    tipo: "Daño Físico",
+    descripcion: "El Novato concentra su fuerza para infligir un golpe crítico.",
+    objetivo: "Enemigo",
+    clase: "Novato",
     nivelRequerido: 5,
-    costeMana: 0,
-    reutilizacionEnTurnos: 5,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 1.2 }, { atributo: 'vitalidad', modificador: 0.5 }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [50, 70, 95, 125, 160] } } // Valor del escudo
+    escalaCon: [{ atributo: 'fuerza', modificador: 1.0 }],
+    maestria: { costeMejora: [], efectosPorNivel: {} },
 };
-
-// 6. Daga Gélida (Funcional)
-export const DAGA_GELIDA: Habilidad = {
-    id: 'skill-novice-ice-dagger',
-    nombre: 'Daga Gélida',
-    descripcion: 'Un corte infundido con escarcha que inflige daño mágico y ralentiza al enemigo.',
-    tipo: 'Daño Mágico',
-    objetivo: 'Enemigo',
-    clase: 'Novato',
+export const SUERTE_INOCENTE: Habilidad = {
+    id: "novato_suerte_inocente",
+    nombre: "Suerte Inocente",
+    tipo: "Pasiva",
+    descripcion: "Incrementa la probabilidad de crítico en +3%.",
+    objetivo: "Propio",
+    clase: "Novato",
     nivelRequerido: 5,
-    costeEnergia: 0,
-    escalaCon: [{ atributo: 'inteligencia', modificador: 0.9 }],
-    efectosSecundarios: [{ efectoId: 'reduccionVelocidadAtaque', probabilidad: 0.9, duracion: 2, valorFijo: '-10%' }],
-    maestria: { 
-        costeMejora: [], 
-        efectosPorNivel: { 
-            valor: [22, 28, 35, 44, 55],
-            valorEfectoSecundario: ['-10%', '-12%', '-15%', '-18%', '-22%'],
-        } 
-    }
+    stats: { flats: { probCritico: [3] } },
+    maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
-// 7. Daga Envenenada (Asesino - Daño Físico/DoT)
-export const DAGA_ENVENENADA: Habilidad = {
-    id: 'skill-novice-poison-dagger',
-    nombre: 'Daga Envenenada',
-    descripcion: 'Un corte que aplica un veneno debilitante, infligiendo daño por turno.',
-    tipo: 'Daño Físico',
-    objetivo: 'Enemigo',
-    clase: 'Novato',
-    nivelRequerido: 7,
-    costeEnergia: 0,
-    escalaCon: [{ atributo: 'destreza', modificador: 0.7 }],
-    efectosSecundarios: [{ efectoId: 'veneno', probabilidad: 0.8, duracion: 3 }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [15, 20, 25, 30, 35] } }
+// --- NIVEL 6 ---
+export const EMPALAMIENTO: Habilidad = {
+    id: "novato_empalamiento",
+    nombre: "Empalamiento",
+    tipo: "Daño Físico",
+    descripcion: "Ataca con la daga intentando perforar la armadura.",
+    objetivo: "Enemigo",
+    clase: "Novato",
+    nivelRequerido: 6,
+    escalaCon: [{ atributo: 'fuerza', modificador: 1.1 }, { atributo: 'agilidad', modificador: 0.8 }],
+    maestria: { costeMejora: [], efectosPorNivel: {} },
+};
+export const CURIOSIDAD_MAGICA: Habilidad = {
+    id: "novato_curiosidad_magica",
+    nombre: "Curiosidad Mágica",
+    tipo: "Pasiva",
+    descripcion: "Incrementa +5% el poder mágico (preview del Mago).",
+    objetivo: "Propio",
+    clase: "Novato",
+    nivelRequerido: 6,
+    stats: { percents: { bonoDañoMagicoPorcentual: [5] } },
+    maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
-// 8. Manos Rápidas (Pícaro - Utilidad)
-export const MANOS_RAPIDAS: Habilidad = {
-    id: 'skill-novice-sleight-of-hand',
-    nombre: 'Manos Rápidas',
-    descripcion: 'Un intento de robar un objeto del enemigo. Su éxito no está garantizado.',
-    tipo: 'Debuff', // Clasificado como Debuff para la lógica, pero es utilidad
-    objetivo: 'Enemigo',
-    clase: 'Novato',
-    nivelRequerido: 7,
-    costeEnergia: 0,
-    maestria: { costeMejora: [], efectosPorNivel: { valor: ['15%','20%','25%','30%','40%'] } } // Probabilidad base de éxito
-};
-
-// 9. Golpe Doble (Guerrero/Pícaro - Daño Físico Multiplicado)
+// --- NIVEL 7 ---
 export const GOLPE_DOBLE: Habilidad = {
-    id: 'skill-novice-double-strike',
-    nombre: 'Golpe Doble',
-    descripcion: 'Concentra toda tu fuerza en un único y devastador ataque que inflige el doble de daño. Tiene un tiempo de reutilización.',
-    tipo: 'Daño Físico',
-    objetivo: 'Enemigo',
-    clase: 'Novato',
-    nivelRequerido: 10,
-    reutilizacionEnTurnos: 4,
-    costeEnergia: 0,
-    escalaCon: [{ atributo: 'fuerza', modificador: 1.2 }, { atributo: 'agilidad', modificador: 0.5 }],
-    maestria: { costeMejora: [], efectosPorNivel: { valor: [50, 65, 80, 100, 125] } } // Daño base antes del multiplicador
+    id: "novato_golpe_doble",
+    nombre: "Golpe Doble",
+    tipo: "Daño Físico",
+    descripcion: "Dos ataques consecutivos con la daga.",
+    objetivo: "Enemigo",
+    clase: "Novato",
+    nivelRequerido: 7,
+    escalaCon: [{ atributo: 'fuerza', modificador: 0.9 }, { atributo: 'agilidad', modificador: 0.9 }],
+    maestria: { costeMejora: [], efectosPorNivel: {} },
+};
+export const ENDURECIDO: Habilidad = {
+    id: "novato_endurecido",
+    nombre: "Endurecido",
+    tipo: "Pasiva",
+    descripcion: "Incrementa la resistencia a efectos de control en +10%.",
+    objetivo: "Propio",
+    clase: "Novato",
+    nivelRequerido: 7,
+    stats: { flats: { resistenciaAturdimiento: [10], resistenciaParalisis: [10] } },
+    maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
-// 10. Esfera de Vitalidad (Híbrido - Daño Mágico)
-export const ESFERA_DE_VITALIDAD: Habilidad = {
-    id: 'skill-novice-vitality-orb',
-    nombre: 'Esfera de Vitalidad',
-    descripcion: 'Lanza una esfera de energía pura cuyo daño escala con tus Puntos de Vida máximos.',
-    tipo: 'Daño Mágico',
-    objetivo: 'Enemigo',
-    clase: 'Novato',
-    nivelRequerido: 10,
-    costeMana: 0,
-    escalaCon: [{ atributo: 'hpMax', modificador: 0.15 }], // 15% del HP Max como daño
-    maestria: { costeMejora: [], efectosPorNivel: { valor: ['15%','17%','20%','23%','27%'] } } // Mejora el modificador de HP
+// --- NIVEL 8 ---
+export const PATADA_ROMPE_GUARDIA: Habilidad = {
+    id: "novato_patada_rompe_guardia",
+    nombre: "Patada Rompe Guardia",
+    tipo: "Daño Físico",
+    descripcion: "Rompe la guardia del enemigo, reduciendo su DEF temporalmente.",
+    objetivo: "Enemigo",
+    clase: "Novato",
+    nivelRequerido: 8,
+    escalaCon: [{ atributo: 'fuerza', modificador: 1.2 }],
+    efectosSecundarios: [{ tipo: "Debuff", efectoId: 'reduccionDefensa', probabilidad: 1.0, duracion: 2 }],
+    maestria: { costeMejora: [], efectosPorNivel: {} },
+};
+export const EQUILIBRIO: Habilidad = {
+    id: "novato_equilibrio",
+    nombre: "Equilibrio",
+    tipo: "Pasiva",
+    descripcion: "Incrementa +5% la evasión.",
+    objetivo: "Propio",
+    clase: "Novato",
+    nivelRequerido: 8,
+    stats: { percents: { evasion: [5] } },
+    maestria: { costeMejora: [], efectosPorNivel: {} },
 };
 
-// --- LISTA COMPLETA Y ELECCIONES ---
+// --- NIVEL 9 ---
+export const TAJO_GIRATORIO: Habilidad = {
+    id: "novato_tajo_giratorio",
+    nombre: "Tajo Giratorio",
+    tipo: "Daño Físico",
+    descripcion: "Un tajo en área que golpea a todos los enemigos cercanos.",
+    objetivo: "Todos los Enemigos",
+    clase: "Novato",
+    nivelRequerido: 9,
+    escalaCon: [{ atributo: 'fuerza', modificador: 1.2 }],
+    maestria: { costeMejora: [], efectosPorNivel: {} },
+};
+export const INSTINTO_COMBATE: Habilidad = {
+    id: "novato_instinto_combate",
+    nombre: "Instinto de Combate",
+    tipo: "Pasiva",
+    descripcion: "Al inicio del combate obtiene +10% de Velocidad por 1 turno.",
+    objetivo: "Propio",
+    clase: "Novato",
+    nivelRequerido: 9,
+    maestria: { costeMejora: [], efectosPorNivel: {} },
+};
+
+// --- NIVEL 10 ---
+export const FIN_DEL_PROLOGO: Habilidad = {
+    id: "novato_fin_del_prologo",
+    nombre: "Fin del Prólogo",
+    tipo: "Daño Físico",
+    descripcion: "Un último ataque simbólico que marca el fin del camino del Novato.",
+    objetivo: "Enemigo",
+    clase: "Novato",
+    nivelRequerido: 10,
+    escalaCon: [{ atributo: 'fuerza', modificador: 2.0 }],
+    maestria: { costeMejora: [], efectosPorNivel: {} },
+};
+export const DESTINO: Habilidad = {
+    id: "novato_destino",
+    nombre: "Destino",
+    tipo: "Pasiva",
+    descripcion: "El Novato se prepara para heredar un alma real. +5 a todos los stats.",
+    objetivo: "Propio",
+    clase: "Novato",
+    nivelRequerido: 10,
+    stats: { flats: { fuerza: [5], agilidad: [5], constitucion: [5], inteligencia: [5], destreza: [5], suerte: [5] } },
+    maestria: { costeMejora: [], efectosPorNivel: {} },
+};
+
 export const ALL_NOVICE_SKILLS: Habilidad[] = [
-    CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO,
-    CORTE_RAPIDO, LUZ_RESTAURADORA,
-    EGIDA_TEMPORAL, DAGA_GELIDA,
-    DAGA_ENVENENADA, MANOS_RAPIDAS,
-    GOLPE_DOBLE, ESFERA_DE_VITALIDAD
+    GOLPE_DEBIL, INSTINTO_DEFENSIVO,
+    ESTOCADA_RAPIDA, REFLEJOS_PRINCIPIANTE,
+    GOLPE_FUERTE, RESISTENCIA_BASICA,
+    CORTE_DIAGONAL, PIEL_DURA,
+    GOLPE_CONCENTRADO, SUERTE_INOCENTE,
+    EMPALAMIENTO, CURIOSIDAD_MAGICA,
+    GOLPE_DOBLE, ENDURECIDO,
+    PATADA_ROMPE_GUARDIA, EQUILIBRIO,
+    TAJO_GIRATORIO, INSTINTO_COMBATE,
+    FIN_DEL_PROLOGO, DESTINO,
 ];
 
 export const NOVICE_SKILL_CHOICES: Record<number, Habilidad[]> = {
-    1: [CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO],
-    3: [CORTE_RAPIDO, LUZ_RESTAURADORA],
-    5: [EGIDA_TEMPORAL, DAGA_GELIDA],
-    7: [DAGA_ENVENENADA, MANOS_RAPIDAS],
-    10: [GOLPE_DOBLE, ESFERA_DE_VITALIDAD],
+    1: [GOLPE_DEBIL, INSTINTO_DEFENSIVO],
+    2: [ESTOCADA_RAPIDA, REFLEJOS_PRINCIPIANTE],
+    3: [GOLPE_FUERTE, RESISTENCIA_BASICA],
+    4: [CORTE_DIAGONAL, PIEL_DURA],
+    5: [GOLPE_CONCENTRADO, SUERTE_INOCENTE],
+    6: [EMPALAMIENTO, CURIOSIDAD_MAGICA],
+    7: [GOLPE_DOBLE, ENDURECIDO],
+    8: [PATADA_ROMPE_GUARDIA, EQUILIBRIO],
+    9: [TAJO_GIRATORIO, INSTINTO_COMBATE],
+    10: [FIN_DEL_PROLOGO, DESTINO],
 };

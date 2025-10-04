@@ -1,6 +1,7 @@
 /**
  * @fileOverview Índice de Grimorios (Producción).
  * Unifica todas las habilidades del juego real.
+ * v2.0: Se integra el nuevo y completo grimorio del Novato.
  */
 
 import type { Habilidad } from '@/lib/types';

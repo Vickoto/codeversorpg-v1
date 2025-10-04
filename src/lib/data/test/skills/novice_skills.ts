@@ -1,36 +1,10 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato (Refundado v233.0 - El Golpe Doble).
- * Se reemplaza "Danza de Acero" por "Golpe Doble".
+ * @fileOverview Grimorio de Prueba del Novato.
+ * Ahora importa directamente desde el nuevo grimorio canónico del Novato.
  */
 
 import type { Habilidad } from '@/lib/types';
-import { 
-    CHISPA_DE_FUEGO, 
-    GOLPE_DE_ESCUDO,
-    CORTE_RAPIDO, 
-    LUZ_RESTAURADORA,
-    EGIDA_TEMPORAL,
-    DAGA_GELIDA,
-    DAGA_ENVENENADA, 
-    MANOS_RAPIDAS,
-    GOLPE_DOBLE, 
-    ESFERA_DE_VITALIDAD,
-} from '@/lib/data/skills/novice';
+import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
 
-
-// --- LISTA COMPLETA Y ELECCIONES ---
-export const ALL_NOVICE_SKILLS_TEST: Habilidad[] = [
-    CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO,
-    CORTE_RAPIDO, LUZ_RESTAURADORA,
-    EGIDA_TEMPORAL, DAGA_GELIDA,
-    DAGA_ENVENENADA, MANOS_RAPIDAS,
-    GOLPE_DOBLE, ESFERA_DE_VITALIDAD
-];
-
-export const NOVICE_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = {
-    1: [CHISPA_DE_FUEGO, GOLPE_DE_ESCUDO],
-    3: [CORTE_RAPIDO, LUZ_RESTAURADORA],
-    5: [EGIDA_TEMPORAL, DAGA_GELIDA],
-    7: [DAGA_ENVENENADA, MANOS_RAPIDAS],
-    10: [GOLPE_DOBLE, ESFERA_DE_VITALIDAD],
-};
+export const ALL_NOVICE_SKILLS_TEST: Habilidad[] = ALL_NOVICE_SKILLS;
+export const NOVICE_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = NOVICE_SKILL_CHOICES;
