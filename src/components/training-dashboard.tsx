@@ -471,6 +471,7 @@ const ActiveSkillsTestBench = ({ personaje, totalAttributes }: { personaje: Pers
 
 
 const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
+    const isMobile = useIsMobile();
     return (
         <Card className='bg-secondary/30 h-full flex flex-col'>
             <CardHeader>
@@ -494,7 +495,7 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                                                 </div>
                                             }
                                             content={ <SkillDetailsContent skill={skillDef} /> }
-                                            isMobile={false}
+                                            isMobile={isMobile}
                                         />
                                         <div className='pl-4 mt-1 border-l-2 border-primary/50'>
                                             {Object.entries(skillDef.stats).map(([statKey, progression]) => {
