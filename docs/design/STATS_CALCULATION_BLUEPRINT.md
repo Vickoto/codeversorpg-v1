@@ -49,7 +49,7 @@ El cálculo de cada stat sigue siempre esta secuencia:
 4.  **Aplicar Poder Porcentual:** Se aplica el multiplicador porcentual total a la suma anterior.
 5.  **Redondeo Final:** Se redondea el valor final.
 
-**Fórmula Maestra:**
+**Fórmula Maestra (Usando `percentTarget: 'all'`):**
 
 `StatFinal = Math.floor( (Base + EquipoFlats + PasivasFlats) * (1 + PorcentajeTotal) )`
 
@@ -65,9 +65,9 @@ El cálculo de cada stat sigue siempre esta secuencia:
 **Excepción (Multiplicativo):** Ciertos buffs o efectos de habilidad especiales pueden ser declarados como **multiplicativos** para un impacto mayor. En este caso, sus multiplicadores se aplican en cadena.
 -   *Ejemplo:* Un bono de `+20%` (multiplicador `1.20`) y uno de `+15%` (multiplicador `1.15`) resultan en un multiplicador final de `1.20 * 1.15 = 1.38`.
 
-### 3.2. Objetivo del Porcentaje
+### 3.2. Objetivo del Porcentaje (Percent Target)
 
-**Regla Universal:** Los porcentajes siempre se aplican sobre la suma de **(Base + Equipo + Flats)**. No existen bonos porcentuales que se apliquen solo a la base o solo al equipo, a menos que se especifique en un diseño de mecánica único y documentado.
+**Regla Universal:** La regla principal y recomendada es `all`. Los porcentajes siempre se aplican sobre la suma de **(Base + Equipo + Flats)**. No existen bonos porcentuales que se apliquen solo a la base o solo al equipo, a menos que se especifique en un diseño de mecánica único y documentado.
 
 ---
 
@@ -93,12 +93,12 @@ El cálculo de cada stat sigue siempre esta secuencia:
 
 **Cálculo de STR:**
 1.  **Suma de Planos:** `5 (base) + 10 (equipo) + 50 (pasiva) = 65`.
-2.  **Suma de Porcentajes:** `20% + 15% = 35%` (multiplicador `1.35`).
+2.  **Suma de Porcentajes (Aditivo):** `20% + 15% = 35%` (multiplicador `1.35`).
 3.  **Aplicación y Redondeo:** `Math.floor(65 * 1.35) = Math.floor(87.75) = 87`.
 
 **Cálculo de CON:**
 1.  **Suma de Planos:** `10 (base) + 5 (equipo) + 10 (pasiva) = 25`.
-2.  **Suma de Porcentajes:** `10%` (multiplicador `1.10`).
+2.  **Suma de Porcentajes (Aditivo):** `10%` (multiplicador `1.10`).
 3.  **Aplicación y Redondeo:** `Math.floor(25 * 1.10) = Math.floor(27.5) = 27`.
 
 **Resultado Final:**
@@ -107,9 +107,9 @@ El cálculo de cada stat sigue siempre esta secuencia:
 
 ---
 
-## 6. Plano del Futuro Motor (Código de Referencia)
+## 6. Plano del Futuro Motor (Código de Referencia Universal)
 
-Este es el código de referencia que has proporcionado, el cual servirá como plano para la reconstrucción de nuestro `recalculateStats`.
+Este es el código de referencia completo y flexible que has proporcionado. Servirá como el plano maestro para la reconstrucción de nuestro motor `recalculateStats`, permitiéndonos experimentar con todas las reglas definidas.
 
 ```typescript
 type Stats = Record<string, number>;
@@ -135,11 +135,10 @@ function calculateStats(
   passives: Passive[],
   opts: CalcOptions = {}
 ): Stats {
+  // Aplicar nuestras reglas por defecto
   const stacking: Stacking = opts.stacking ?? 'additive';
   const percentTarget: PercentTarget = opts.percentTarget ?? 'all';
-  const rounding: Rounding = opts.rounding ?? 'floor'; // Default a floor como se definió
-
-  // ... (resto de la lógica de la función) ...
+  const rounding: Rounding = opts.rounding ?? 'floor';
 
   const result: Stats = {};
   const keys = new Set<string>();
