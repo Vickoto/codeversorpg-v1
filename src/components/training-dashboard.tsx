@@ -1,14 +1,13 @@
-
 /**
- * @fileOverview El Crisol de Pruebas (v610.0 - Reconstrucción Fase 1).
- * Se reintroduce el Santuario del Esfuerzo para iniciar las pruebas de aislamiento.
+ * @fileOverview El Crisol de Pruebas (v611.0 - El Protocolo del Acordeón Roto).
+ * Se aísla el componente Accordion para una prueba final de corrupción.
  */
 
 "use client";
 
 import React from "react";
 import { 
-  Swords, ArrowLeft, HeartPulse, BrainCircuit, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity 
+  Swords, ArrowLeft, HeartPulse
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -38,7 +37,7 @@ export default function TrainingDashboard() {
           <Swords className="size-10 text-primary" />
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-glow-primary">Crisol del Guerrero</h1>
-            <p className="text-lg text-muted-foreground">El alma del héroe se forja a través de sus santuarios.</p>
+            <p className="text-lg text-muted-foreground">Diagnóstico de la Forja.</p>
           </div>
         </div>
         <Link href="/" passHref>
@@ -46,15 +45,20 @@ export default function TrainingDashboard() {
         </Link>
       </div>
 
-      <Accordion type="multiple" defaultValue={['effort']} className="space-y-4">
-        
-        <AccordionItem value="effort" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><HeartPulse /> Santuario del Esfuerzo</AccordionTrigger>
-          <AccordionContent className="pt-4 px-4">
+      <div className="my-4 p-4 border border-dashed border-yellow-500 rounded-lg bg-yellow-900/20">
+          <h2 className="text-xl font-bold text-yellow-300">Prueba de Vida: Santuario del Esfuerzo (Fuera del Acordeón)</h2>
+          <div className="mt-4">
             <SanctuaryEffort personaje={personaje} handleLevelChange={handleLevelChange} />
+          </div>
+      </div>
+
+      <Accordion type="multiple" defaultValue={['test']} className="space-y-4">
+        <AccordionItem value="test" className="bg-black/20 border border-dashed border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><HeartPulse /> Prueba de Acordeón</AccordionTrigger>
+          <AccordionContent className="pt-4 px-4">
+            <p className="text-center text-muted-foreground">Si puedes ver esto, el componente Accordion funciona.</p>
           </AccordionContent>
         </AccordionItem>
-        
       </Accordion>
     </div>
   );
