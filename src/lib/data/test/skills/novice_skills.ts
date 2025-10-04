@@ -1,10 +1,6 @@
 /**
- * @fileOverview Grimorio de Prueba del Novato.
- * Ahora importa directamente desde el nuevo grimorio canónico del Novato.
+ * @fileOverview Este grimorio de prueba ha sido purgado.
+ * Las habilidades del novato para el entorno de simulación ahora se importan
+ * directamente desde su fuente canónica en `src/lib/data/skills/novice.ts`.
+ * Esta unificación previene la corrupción y asegura una única fuente de verdad.
  */
-
-import type { Habilidad } from '@/lib/types';
-import { ALL_NOVICE_SKILLS, NOVICE_SKILL_CHOICES } from '@/lib/data/skills/novice';
-
-export const ALL_NOVICE_SKILLS_TEST: Habilidad[] = ALL_NOVICE_SKILLS;
-export const NOVICE_SKILL_CHOICES_TEST: Record<number, Habilidad[]> = NOVICE_SKILL_CHOICES;
