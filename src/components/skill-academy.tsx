@@ -57,34 +57,21 @@ const SkillCardComponent = ({
         return calculateSkillDamage(personaje, skill, learned, totalAttributes);
     }, [personaje, skill, learned, totalAttributes]);
     
-    const passiveEffect = useMemo(() => {
+    const multiStatPassiveEffect = useMemo(() => {
         if (skill.tipo !== 'Pasiva' || !skill.stats) return null;
-        
-        if (skill.id === 'skill-mage-fire-passive-1') {
-             return {
-                label: 'Daño por Quemadura',
-                value: personaje.statsDerivadas.dañoQuemaduraPorTurno
-            };
-        }
-
         const masterIndex = (learned?.nivelMaestria || 1) - 1;
-        
-        const statKey = Object.keys(skill.stats)[0];
-        if (!statKey) return null;
-        
-        const progressionArray = skill.stats[statKey];
-        if (!Array.isArray(progressionArray)) return null;
+        const bonuses = Object.entries(skill.stats).map(([statKey, progression]) => {
+            if (!Array.isArray(progression) || masterIndex >= progression.length) return null;
+            const value = progression[masterIndex];
+            return {
+                stat: statKey,
+                value,
+                icon: attributeIcons[statKey as keyof typeof attributeIcons]
+            };
+        }).filter(Boolean);
+        return bonuses.length > 0 ? bonuses : null;
+    }, [skill, learned]);
 
-        const effectValue = progressionArray[masterIndex];
-
-        if (effectValue === undefined) return null;
-        
-        let label = `Bono ${statKey.charAt(0).toUpperCase() + statKey.slice(1)}`;
-        let displayValue = `${typeof effectValue === 'number' && effectValue > 0 ? '+' : ''}${effectValue}`;
-        
-        return { label, value: displayValue };
-    }, [skill, learned, personaje.statsDerivadas]);
-    
     const nextUpgradeCost = useMemo(() => {
         if (!learned || maestriaLevel >= maxMasteryLevel || !skill.maestria || !skill.maestria.costeMejora) return null;
         const cost = skill.maestria.costeMejora[maestriaLevel - 1];
@@ -94,8 +81,8 @@ const SkillCardComponent = ({
     const displayCost = useMemo(() => {
         if (isPassive || !skill.maestria) return 'Pasiva';
         const levelIndex = maestriaLevel > 0 ? maestriaLevel - 1 : 0;
-        let manaCost = skill.maestria.efectosPorNivel.costeMana?.[levelIndex];
-        let energyCost = skill.maestria.efectosPorNivel.costeEnergia?.[levelIndex];
+        let manaCost = skill.maestria.efectosPorNivel?.costeMana?.[levelIndex];
+        let energyCost = skill.maestria.efectosPorNivel?.costeEnergia?.[levelIndex];
 
         if (manaCost) return `${manaCost} Maná`;
         if (energyCost) return `${energyCost} Energía`;
@@ -105,7 +92,7 @@ const SkillCardComponent = ({
     
     const debuffDisplayValue = useMemo(() => {
         const debuffEffect = skill.efectosSecundarios?.find(e => e.tipo === 'Debuff' && e.efectoId === 'aturdimiento');
-        if (!debuffEffect || !skill.maestria) return null;
+        if (!debuffEffect || !skill.maestria || !skill.maestria.efectosPorNivel) return null;
     
         const baseProbValue = parseFloat(String(debuffEffect.valorFijo).replace('%', ''));
         const masteryValues = skill.maestria.efectosPorNivel.valorEfectoSecundario || [];
@@ -129,6 +116,33 @@ const SkillCardComponent = ({
     }, [skill, maestriaLevel, personaje.statsDerivadas.probAturdimientoBono]);
     
     const renderPowerDisplay = () => {
+        if (multiStatPassiveEffect) {
+            return (
+                <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2 col-span-2">
+                    <span className="font-bold text-primary text-center">Bonificaciones del Talento</span>
+                    <div className="flex justify-center gap-4 pt-2">
+                        {multiStatPassiveEffect.map(bonus => (
+                            bonus && (
+                                <TooltipProvider key={bonus.stat}>
+                                    <Tooltip>
+                                        <TooltipTrigger>
+                                            <div className="flex flex-col items-center gap-1">
+                                                <div className="text-primary">{bonus.icon}</div>
+                                                <span className='text-sm font-bold text-cyan-300'>{typeof bonus.value === 'number' && bonus.value > 0 ? '+' : ''}{bonus.value}</span>
+                                            </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p className="capitalize">{bonus.stat}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            )
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
         const powerDisplay = power !== null && (
             <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
                 <span className="font-bold text-primary">Poder Actual</span>
@@ -138,17 +152,7 @@ const SkillCardComponent = ({
             </div>
         );
 
-        const passiveDisplay = passiveEffect && (
-            <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                <span className="font-bold text-primary">{passiveEffect.label}</span>
-                <span className="font-mono text-2xl font-bold text-white [text-shadow:0_0_8px_white]">
-                    {passiveEffect.value}
-                </span>
-            </div>
-        );
-        
         if (powerDisplay) return powerDisplay;
-        if (passiveDisplay) return passiveDisplay;
 
         return null;
     };
@@ -184,10 +188,12 @@ const SkillCardComponent = ({
                 <p className="text-muted-foreground">{skill.descripcion}</p>
                  <div className="grid grid-cols-2 gap-2 text-xs">
                     {renderPowerDisplay()}
-                    <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
-                        <span className="font-bold text-primary">Coste / Cooldown</span>
-                        <span className="font-mono text-lg">{displayCost}</span>
-                    </div>
+                    {!multiStatPassiveEffect && (
+                        <div className="flex flex-col space-y-1 rounded-md bg-secondary/30 p-2">
+                            <span className="font-bold text-primary">Coste / Cooldown</span>
+                            <span className="font-mono text-lg">{displayCost}</span>
+                        </div>
+                    )}
                 </div>
 
                 {(dotHocPowers && dotHocPowers.length > 0) || debuffDisplayValue ? (
