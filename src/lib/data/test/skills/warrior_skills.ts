@@ -1,11 +1,10 @@
 /**
  * @fileOverview Grimorio de Prueba del Guerrero (Re-Fundado v913.0).
- * Se elimina la importación y exportación de las habilidades del Novato para
- * romper una dependencia circular. La verdad ahora reside en el índice.
+ * Se elimina la importación corrupta de Furia del Guerrero y se reemplaza
+ * por la importación correcta de Corazón de León.
  */
 
 import type { Habilidad } from '@/lib/types';
-import { FURIA_DEL_GUERRERO } from './warrior/furia_del_guerrero';
 import { CORAZON_DE_LEON } from './warrior/lionheart';
 import { CORTE_PODEROSO_BASE } from './warrior/base/power_cleave';
 import { GOLPE_DE_ESCUDO_BASE } from './warrior/base/shield_bash';
@@ -13,7 +12,6 @@ import { FURIA_PORCENTUAL } from './warrior/passives/fury_percent';
 
 // --- LISTA DE HABILIDADES ACTIVAS ---
 export const ALL_WARRIOR_SKILLS_TEST: Habilidad[] = [
-    FURIA_DEL_GUERRERO,
     CORAZON_DE_LEON,
     CORTE_PODEROSO_BASE,
     GOLPE_DE_ESCUDO_BASE,
