@@ -1,12 +1,13 @@
 /**
- * @fileOverview El Crisol de Pruebas (v364.0 - El Espejo Fiel).
- * Se repara la lógica de visualización de bonificaciones en el `DerivedStatsViewer`
- * para que vuelva a mostrar correctamente la suma de los bonos del equipo y las pasivas.
+ * @fileOverview El Crisol de Pruebas (v365.0 - La Ley del Molde Único).
+ * Se implementa el componente reutilizable PassiveBonusList y el hook useMemo
+ * unificado para renderizar todos los tipos de bonos pasivos, purgando la
+ * lógica duplicada y corrupta.
  */
 'use client';
 
 import React, { useState, useMemo, useCallback } from 'react';
-import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType, Habilidad, HabilidadAprendida, RecalculatedStats, StatBreakdown } from '@/lib/types';
+import type { Personaje, EquipmentItem, LayoutState, Enemy, BattleLogEntry, InventoryItem, DamageType, Habilidad, HabilidadAprendida, RecalculatedStats, StatBreakdown, Bonus } from '@/lib/types';
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { useSkillLogic } from '@/hooks/useSkillLogic';
@@ -32,6 +33,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { BattleRewardsDialog } from './battle-rewards-dialog';
+import { PassiveBonusList } from './passive-bonus-list';
 
 
 import { SOULS } from '@/lib/data/test/personajes/souls';
@@ -488,32 +490,31 @@ const PassiveSkillsTestBench = ({ personaje }: { personaje: Personaje }) => {
                         {personaje.habilidadesPasivasEquipadas.length > 0 ? (
                             personaje.habilidadesPasivasEquipadas.map(pasiva => {
                                 const skillDef = ALL_SKILLS_MAP[pasiva.habilidadId];
-                                if (!skillDef) return null;
-                                const maestriaIndex = pasiva.nivelMaestria - 1;
+                                if (!skillDef || !skillDef.stats) return null;
 
+                                const bonuses = (['flats', 'percents'] as const).flatMap(type => {
+                                    const entries = skillDef.stats?.[type];
+                                    if (!entries) return [];
+
+                                    return Object.entries(entries).map(([stat, progression]) => {
+                                        const masterIndex = pasiva.nivelMaestria - 1;
+                                        if (Array.isArray(progression) && masterIndex < progression.length) {
+                                            return {
+                                                stat,
+                                                value: `+${progression[masterIndex]}${type === 'percents' ? '%' : ''}`,
+                                                icon: attributeIcons[stat as keyof typeof attributeIcons]
+                                            };
+                                        }
+                                        return null;
+                                    }).filter((b): b is Bonus => b !== null);
+                                });
+                                
                                 return (
                                     <Card key={pasiva.habilidadId} className="bg-black/20 border-yellow-400/30 p-4">
                                         <CardTitle className="flex items-center gap-2 text-lg text-yellow-300">{skillDef.nombre}</CardTitle>
                                         <CardDescription className="mt-2">{skillDef.descripcion}</CardDescription>
-                                        <div className="flex justify-center gap-4 pt-3">
-                                            {/* Molde para bonos planos */}
-                                            {skillDef.stats?.flats && Object.entries(skillDef.stats.flats).map(([stat, progression]) => (
-                                                Array.isArray(progression) && maestriaIndex < progression.length && (
-                                                    <div key={stat} className="flex flex-col items-center gap-1">
-                                                        <div className="text-primary">{attributeIcons[stat as keyof typeof attributeIcons]}</div>
-                                                        <span className='text-sm font-bold text-cyan-300'>+{progression[maestriaIndex]}</span>
-                                                    </div>
-                                                )
-                                            ))}
-                                            {/* Molde para bonos porcentuales */}
-                                            {skillDef.stats?.percents && Object.entries(skillDef.stats.percents).map(([stat, progression]) => (
-                                                 Array.isArray(progression) && maestriaIndex < progression.length && (
-                                                    <div key={stat} className="flex flex-col items-center gap-1">
-                                                        <div className="text-primary">{attributeIcons[stat as keyof typeof attributeIcons]}</div>
-                                                        <span className='text-sm font-bold text-cyan-300'>+{progression[maestriaIndex]}%</span>
-                                                    </div>
-                                                )
-                                            ))}
+                                        <div className="mt-3">
+                                            <PassiveBonusList bonuses={bonuses} />
                                         </div>
                                     </Card>
                                 )

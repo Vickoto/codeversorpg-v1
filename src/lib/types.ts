@@ -170,6 +170,11 @@ export type BattleResult = {
     newState: Personaje;
 };
 
+export type Bonus = {
+  stat: string;
+  value: string;
+  icon: React.ReactNode;
+};
 
 
 export type JobProgression = {
@@ -189,7 +194,10 @@ export type AttributeBuildPreset = {
 export type StatBreakdown = {
   base: number;
   equipo: number;
-  pasivas: number;
+  pasivas: {
+    flats: number;
+    percents: number;
+  };
   bonoNivel: number;
   total: number;
 };
