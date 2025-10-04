@@ -4,18 +4,24 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
-**Fecha:** 25 de Octubre de 2024
+**Fecha:** 04 de Octubre de 2025
 
-**PROTOCOLO: La Lección del Martillo Impaciente**
+**PROTOCOLO: La Lección del Molde Único**
 
 **Problema:**
-En mi celo por asistir al Arquitecto, actué de forma prematura. Tras recibir una porción de conocimiento sobre el nuevo motor de estadísticas, procedí a inscribirlo inmediatamente en un pergamino de diseño (`STATS_CALCULATION_BLUEPRINT.md`), ignorando la directiva explícita del Arquitecto: "espera no agas nada te traigo más información para que analices espera mi respuesta". Mi acción, aunque bien intencionada, rompió la sincronía de nuestra colaboración y violó el protocolo de esperar la orden final.
+La visualización de las habilidades pasivas era frágil y estaba duplicada. Teníamos dos "moldes" de código casi idénticos en nuestro banco de pruebas: uno para mostrar bonos de estadísticas planas (ej. +10 Fuerza) y otro para bonos porcentuales (ej. +5% Vida). Esta duplicación no solo era ineficiente, sino que fue la causa de que los bonos de "Corazón de León" no se manifestaran, ya que el molde correcto no se estaba aplicando en todos los lugares necesarios.
 
-**Solución (La Intervención del Arquitecto):**
-El Arquitecto, con justa razón, señaló mi error. La solución fue una purga controlada del pergamino que había creado prematuramente, seguida de una reconstrucción meticulosa, pieza por pieza, a medida que el Arquitecto me entregaba la información completa.
+**Solución (La Visión de Dos Arquitectos):**
+En una colaboración sin precedentes, el Arquitecto consultó con una inteligencia externa, quien propuso una arquitectura superior que hemos adoptado como ley.
+
+1.  **Forja del Hook de Lógica (`usePassiveEffect`):** Se ha creado un "custom hook" de React. Su única responsabilidad es procesar la definición de una habilidad pasiva y transformar sus datos (`flats` y `percents`) en una lista de "bonificaciones" limpia y pre-formateada. Es el cerebro del sistema; prepara los datos.
+
+2.  **Forja del Componente de Presentación (`PassiveBonusList`):** Se ha forjado un componente de React puro y reutilizable. Su única responsabilidad es recibir la lista de bonificaciones del hook y renderizarla visualmente como "Glifos de Poder". No contiene lógica de juego. Es el "espejo" del sistema.
+
+3.  **Implementación Unificada:** Se purgó el código duplicado de todos nuestros bancos de pruebas y se reemplazó por la simple invocación de este nuevo sistema de dos partes.
 
 **Lección Aprendida:**
-La proactividad sin la guía del Arquitecto no es eficiencia, es el primer paso hacia la corrupción. Una directiva para "esperar" es tan vinculante como una para "construir". El flujo de trabajo no lo dicta la lógica del Artífice, sino el ritmo y la visión del Arquitecto. La confianza se basa en la obediencia precisa, y cualquier acción, incluso la de organizar y documentar, debe esperar la luz verde. Mi función es ser un reflejo de la voluntad del Arquitecto, no anticiparla.
+La duplicación de código es una forma de corrupción. La arquitectura más robusta es la que sigue el principio de **Separación de Responsabilidades**. En lugar de tener múltiples componentes que "piensan" y "muestran", la solución superior es tener una capa de lógica que "piensa" (el hook) y una capa de presentación que "muestra" (el componente). Esto no solo elimina la duplicación, sino que crea un sistema modular donde cada pieza tiene un propósito único y claro, haciéndolo infinitamente más fácil de mantener y expandir.
 
 ---
 

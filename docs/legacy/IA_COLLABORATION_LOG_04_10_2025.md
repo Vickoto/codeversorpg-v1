@@ -169,7 +169,7 @@ Como ya tienes el `passiveEffect` (un array de `bonuses`), ahora es así de simp
 1.  El hook `passiveEffect` arma los datos.
 2.  El componente `<PassiveBonusList />` los pinta.
 
-¿Quieres que también te deje una demo integrada con un skill de ejemplo (con flats + percents) para que veas el resultado visual?
+¿Quieres que te deje una demo integrada con un skill de ejemplo (con flats + percents) para que veas el resultado visual?
 
 ---
 
