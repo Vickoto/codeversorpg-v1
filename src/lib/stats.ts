@@ -1,19 +1,12 @@
 /**
- * @fileOverview El Motor de Estadísticas Universal (v5.0 - La Ley del Alma).
- * El motor ahora es consciente del Alma equipada y aplica sus leyes únicas,
- * como el bono de crecimiento del Novato, durante el cálculo.
+ * @fileOverview El Motor de Estadísticas Universal (v6.0 - El Desglose de Poder).
+ * El motor ahora genera un desglose completo de cada estadística, mostrando
+ * la contribución de la base, equipo, pasivas y bonos de nivel.
  */
 
 import type { Personaje, EquipmentItem, RecalculatedStats, Habilidad, StatBreakdown } from './types';
-import { ALL_SKILLS_MAP } from './data/test/skills';
-import { NovatoSoul } from './data/souls/novato_soul'; // Importamos el alma del Novato
-
-// Objeto para mapear IDs de almas a sus definiciones
-const SOULS_MAP: Record<string, any> = {
-    'novato': NovatoSoul,
-    // Aquí se añadirían otras almas como 'warrior': GuerreroSoul, etc.
-};
-
+import { ALL_SKILLS_MAP } from './data/skills';
+import { SOULS_MAP } from './data/souls';
 
 const initializeBreakdown = (): RecalculatedStats['breakdown'] => {
     const keys: (keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'])[] = [

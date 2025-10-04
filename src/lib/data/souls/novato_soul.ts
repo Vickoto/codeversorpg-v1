@@ -1,7 +1,7 @@
 /**
  * @fileOverview Plano del Alma del Novato – Prólogo.
  * Contiene la definición canónica del Alma del Novato.
- * v2.0: Se corrigen los nombres de los atributos a su versión en español.
+ * v3.0: Se corrigen los nombres de los atributos a su versión en español y se eliminan los que no existen.
  */
 
 import { CharacterSoul } from "@/lib/types";

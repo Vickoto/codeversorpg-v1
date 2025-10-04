@@ -41,7 +41,7 @@ export type Habilidad = {
     };
     costeEnergia?: number; 
     costeMana?: number;
-    tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff' | 'Ultimate' | 'Pasiva';
+    tipo: 'Daño Físico' | 'Daño Mágico' | 'Curación' | 'Buff' | 'Debuff' | 'Ultimate' | 'Pasiva' | 'active';
     esUltimate?: boolean;
     escalaCon?: {
         atributo: keyof Personaje['atributos'] | keyof Personaje['statsDerivadas'];
@@ -62,9 +62,9 @@ export type Habilidad = {
     clase: string;
     reutilizacionEnTurnos?: number; // Cooldown for Ultimates
     nivelRequerido: number; // Nivel de Job para desbloquear
-    maestria: {
-      costeMejora: number[]; // Coste en Puntos de Job para cada nivel
-      efectosPorNivel: {
+    maestria?: {
+      costeMejora?: number[]; // Coste en Puntos de Job para cada nivel
+      efectosPorNivel?: {
         costeEnergia?: number[];
         costeMana?: number[];
         valor?: (string | number)[];
