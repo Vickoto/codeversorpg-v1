@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Plano del Alma del Guerrero.
  * Define la esencia de un Guerrero de prueba (Nivel 100, Job Lv. 50) para poseer al Maniquí.

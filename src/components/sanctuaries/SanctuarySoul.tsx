@@ -21,7 +21,7 @@ type SanctuarySoulProps = {
 };
 
 export const SanctuarySoul: React.FC<SanctuarySoulProps> = ({ personaje, availableSouls, handleEquipSoul }) => {
-  const equippedSoulId = personaje.almaEquipada;
+  const equippedSoulId = personaje.clase.toLowerCase();
   const equippedSoul = availableSouls.find(s => s.id === equippedSoulId);
 
   return (
@@ -111,7 +111,7 @@ export const SanctuarySoul: React.FC<SanctuarySoulProps> = ({ personaje, availab
                       <Button
                         size="sm"
                         variant={isEquipped ? 'secondary' : 'outline'}
-                        onClick={() => handleEquipSoul(soul)}
+                        onClick={() => handleEquipSoul(soul as any)}
                         disabled={isEquipped}
                       >
                         {isEquipped ? 'Equipada' : 'Equipar'}

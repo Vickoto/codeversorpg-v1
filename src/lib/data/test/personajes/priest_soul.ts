@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Plano del Alma del Sacerdote.
  * Define la esencia de un Sacerdote de prueba (Nivel 100, Job Lv. 50) para poseer al Maniquí.

@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Plano del Alma del Asesino.
  * Define la esencia de un Asesino de prueba (Nivel 100, Job Lv. 50) para poseer al Maniquí.

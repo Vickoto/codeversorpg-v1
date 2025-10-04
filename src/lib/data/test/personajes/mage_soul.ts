@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Plano del Alma del Mago.
  * Define la esencia de un Mago de prueba (Nivel 100, Job Lv. 50) para poseer al Maniquí.

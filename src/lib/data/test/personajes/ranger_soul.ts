@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Plano del Alma del Guardabosques.
  * Define la esencia de un Guardabosques de prueba (Nivel 100, Job Lv. 50) para poseer al Maniquí.
