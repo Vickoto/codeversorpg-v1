@@ -16,7 +16,7 @@ export const NOVATO_SKILLS: Skill[] = [
     id: "novato_resistencia_basica",
     name: "Resistencia Básica",
     type: "passive",
-    description: "+1 CON (plana por aplicar en motor).",
+    description: "+5% CON (plana por aplicar en motor).",
     flatBonus: { con: 1 },
     levelRequired: 1
   },
