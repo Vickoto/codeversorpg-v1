@@ -23,7 +23,7 @@ export type CharacterStats = {
 
 export type SoulLawFn = (character: Personaje, ctx?: any) => void;
 
-export type CharacterSoul = {
+export interface CharacterSoul {
   id: string;
   name: string;
   description?: string;
@@ -32,7 +32,15 @@ export type CharacterSoul = {
     [key: string]: any;
   };
   skillsByJobLevel?: Record<string, { active: any; passive: any }>;
-};
+  jobLevel: number;
+  jobExp: number;
+  jobExpToNext: number;
+  jobPoints: number;
+  skillsActivas: any[];
+  skillsPasivas: any[];
+  restriccionesEquip: string[];
+}
+
 
 export type SkillScaling = { stat: keyof CharacterStats; ratio: number };
 export type SkillBaseDamage = Record<number, number>; // level -> base
@@ -53,10 +61,16 @@ export type Skill = {
 export type Personaje = {
   id: string;
   nombre: string;
-  vidaLevel: number; // nivel de vida global
-  atributos: CharacterStats; // atributos actuales (ya con equipo/pasivas aplicadas)
-  almaEquipada?: string;
-  almasProgress?: Record<string, { jobLevel: number; skillsLearned: Record<string, number> }>;
+  baseLevel: number;
+  baseExp: number;
+  baseExpToNext: number;
+  puntosAtributo: number;
+  atributos: Record<AttrKey, number>;
+  crecimientoBase: Record<AttrKey, number>;
+
+  almaActiva: CharacterSoul | null;
+  almasPoseidas: CharacterSoul[];
+
   habilidadesAprendidas?: { habilidadId: string; nivelMaestria: number }[];
   inventario?: any;
   equipo?: any;

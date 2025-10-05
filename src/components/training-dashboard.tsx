@@ -33,8 +33,16 @@ import { mock_soul } from "@/lib/data/test/mock_soul"; // Importamos el alma de 
 import { recalculateStats } from "@/lib/simulation/recalculateStats"; // Importamos el motor de cálculo
 
 function TrainingDashboard() {
-  const [personaje, setPersonaje] = React.useState(mock_soul);
-  const breakdown = recalculateStats(personaje);
+  const [personaje, setPersonaje] = React.useState(mock_soul as any);
+  
+  if (!personaje) return <div>Cargando...</div>;
+  
+  const breakdown = recalculateStats({
+    base: personaje.atributos,
+    equipment: personaje.equipo,
+    flats: {}, // Placeholder
+    percents: {}, // Placeholder
+  });
 
 
   return (

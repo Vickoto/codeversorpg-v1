@@ -12,6 +12,8 @@ export function SanctuaryEffort({ personaje }: { personaje: any }) {
     );
   }
 
+  const alma = personaje.almaActiva ?? {};
+
   return (
     <div className="p-4 bg-black/30 rounded-lg border border-cyan-700 shadow-lg">
       <h2 className="text-xl font-bold text-cyan-300 mb-2">
@@ -24,10 +26,10 @@ export function SanctuaryEffort({ personaje }: { personaje: any }) {
 
       <div className="space-y-2">
         <p className="text-sm text-cyan-200">
-          Nivel de Job: {personaje.job?.nivelJob ?? "—"}
+          Nivel de Vida: {personaje.baseLevel ?? "—"}
         </p>
         <p className="text-sm text-cyan-200">
-          Rango de Esfuerzo: {personaje.job?.rango ?? "Principiante"}
+          Nivel de Job: {alma.jobLevel ?? "—"} ({alma.nombre || 'Sin Alma'})
         </p>
 
         <div className="flex gap-2 mt-2">
