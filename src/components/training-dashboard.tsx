@@ -19,6 +19,7 @@ import {
   Swords,
   ArrowLeft,
   Gauge,
+  Zap,
 } from "lucide-react";
 import Link from 'next/link';
 import { Button } from "./ui/button";
@@ -26,13 +27,12 @@ import { Button } from "./ui/button";
 import AttributeManager from "@/components/training/attribute-manager";
 import DerivedStatsViewer from "@/components/training/derived-stats-viewer";
 import SoulManager from "@/components/training/soul-manager";
+import SkillManager from "@/components/training/skill-manager";
 
 // Placeholders para los santuarios restantes
-const EquipmentSanctuary = () => <div>[Mock: EquipmentSanctuary]</div>;
-const SkillAcademy = () => <div>[Mock: SkillAcademy]</div>;
-const ActiveSkillsViewer = () => <div>[Mock: ActiveSkillsViewer]</div>;
-const PassiveSkillsViewer = () => <div>[Mock: PassiveSkillsViewer]</div>;
-const StatusEffectsViewer = () => <div>[Mock: StatusEffectsViewer]</div>;
+const EquipmentSanctuary = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: EquipmentSanctuary]</div>;
+const SkillAcademy = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: SkillAcademy]</div>;
+const StatusEffectsViewer = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: StatusEffectsViewer]</div>;
 
 // 🧱 Componente principal del Dashboard
 export default function TrainingDashboard() {
@@ -48,8 +48,20 @@ export default function TrainingDashboard() {
       voluntad: 5, // sabiduría fue renombrada a voluntad
       suerte: 5,
     },
+    stats: { // for damage calculation
+      fuerza: 5,
+      destreza: 5,
+      vitalidad: 5,
+      inteligencia: 5,
+      voluntad: 5,
+      suerte: 5,
+    },
     souls: [
-      { nombre: "Alma del Guerrero", tipo: "Ofensiva", nivel: 3, descripcion: "+10 Fuerza" }
+      { id: 'warrior-soul', nombre: "Alma del Guerrero", tipo: "Ofensiva", nivel: 3, descripcion: "+10 Fuerza" }
+    ],
+    skills: [
+        { nombre: 'Corte Rápido', tipo: 'activa', nivel: 2, descripcion: 'Un ataque veloz.', baseDamage: 10, escala: 'fuerza', ratio: 0.5 },
+        { nombre: 'Piel de Hierro', tipo: 'pasiva', nivel: 1, descripcion: 'Aumenta la defensa.', efecto: '+5 Defensa' }
     ]
   };
   
@@ -81,20 +93,7 @@ export default function TrainingDashboard() {
         </Link>
       </header>
       
-      <Accordion type="multiple" defaultValue={['effort', 'soul', 'body']} className="space-y-4">
-        <AccordionItem value="effort" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger><HeartPulse /> Santuario del Esfuerzo</AccordionTrigger>
-          <AccordionContent className="p-4">
-            <p>Placeholder para niveles y barras de estado.</p>
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="soul" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger><BrainCircuit /> Santuario del Espíritu</AccordionTrigger>
-          <AccordionContent className="p-4">
-            <SoulManager personaje={personaje} />
-          </AccordionContent>
-        </AccordionItem>
+      <Accordion type="multiple" defaultValue={['body']} className="space-y-4">
         
         <AccordionItem value="body" className="bg-black/20 border border-white/10 rounded-lg px-4">
           <AccordionTrigger><Gauge /> Santuario del Cuerpo</AccordionTrigger>
@@ -104,6 +103,20 @@ export default function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
+        <AccordionItem value="spirit" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger><BrainCircuit /> Santuario del Espíritu</AccordionTrigger>
+          <AccordionContent className="p-4">
+            <SoulManager personaje={personaje} />
+          </AccordionContent>
+        </AccordionItem>
+        
+        <AccordionItem value="instinct" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger><Zap /> Santuario del Instinto</AccordionTrigger>
+          <AccordionContent className="p-4">
+            <SkillManager personaje={personaje} />
+          </AccordionContent>
+        </AccordionItem>
+        
         <AccordionItem value="armory" className="bg-black/20 border border-white/10 rounded-lg px-4">
           <AccordionTrigger><Shield /> Santuario del Acero</AccordionTrigger>
           <AccordionContent className="p-4"><EquipmentSanctuary /></AccordionContent>
@@ -112,16 +125,6 @@ export default function TrainingDashboard() {
         <AccordionItem value="academy" className="bg-black/20 border border-white/10 rounded-lg px-4">
           <AccordionTrigger><BookOpen /> Santuario del Saber</AccordionTrigger>
           <AccordionContent className="p-4"><SkillAcademy /></AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="active" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger><Sparkles /> Habilidades Activas</AccordionTrigger>
-          <AccordionContent className="p-4"><ActiveSkillsViewer /></AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="passive" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger><Moon /> Habilidades Pasivas</AccordionTrigger>
-          <AccordionContent className="p-4"><PassiveSkillsViewer /></AccordionContent>
         </AccordionItem>
 
         <AccordionItem value="status" className="bg-black/20 border border-white/10 rounded-lg px-4">
