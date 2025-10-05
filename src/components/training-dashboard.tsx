@@ -10,12 +10,12 @@ import React from "react";
 import { 
   Swords, ArrowLeft, HeartPulse, BrainCircuit, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity, Skull
 } from "lucide-react";
-import Link from "next/link";
+import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import AttributeManager from "@/components/training/attribute-manager";
 import SanctuaryEffort from "@/components/sanctuaries/SanctuaryEffort";
-import SoulManager from "@/components/training/soul-manager";
+import SanctuarySpirit from "@/components/sanctuaries/SanctuarySpirit";
 import { ActiveSkillsViewer } from "./training/skills-active-viewer";
 import PassiveSkillsViewer from "./training/skills-passive-viewer";
 import { StatusEffectsViewer } from "./training/status-effects-viewer";
@@ -71,7 +71,7 @@ function TrainingDashboard() {
         <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg">
           <AccordionTrigger className="text-xl font-semibold px-4 hover:no-underline"><BrainCircuit /> Santuario del Espíritu</AccordionTrigger>
           <AccordionContent className="pt-4 px-4">
-            <SoulManager personaje={personaje} />
+            <SanctuarySpirit personaje={personaje} />
           </AccordionContent>
         </AccordionItem>
 
@@ -108,7 +108,7 @@ function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="harmony" className="bg-black/20 border border-white/10 rounded-lg">
+        <AccordionItem value="harmony" className="bg-black/20 border-white/10 rounded-lg">
           <AccordionTrigger className="text-xl font-semibold px-4 hover:no-underline"><Sparkles /> Santuario de la Armonía</AccordionTrigger>
           <AccordionContent className="pt-4 px-4">
              <DerivedStatsViewer breakdown={breakdown} />
