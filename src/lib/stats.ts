@@ -1,10 +1,10 @@
 /**
- * @fileOverview El Motor de Estadísticas Universal (v6.0 - El Desglose de Poder).
- * El motor ahora genera un desglose completo de cada estadística, mostrando
- * la contribución de la base, equipo, pasivas y bonos de nivel.
+ * @fileOverview El Motor de Estadísticas Universal (v7.0 - Tolerancia a Fallos).
+ * Esta versión es un motor de cálculo robusto y tolerante a fallos, diseñado
+ * para servir como el núcleo de la simulación.
  */
 
-import type { Personaje, EquipmentItem, RecalculatedStats, Habilidad, StatBreakdown } from './types';
+import type { Personaje, EquipmentItem, RecalculatedStats } from "@/lib/types";
 import { ALL_SKILLS_MAP } from './data/test/skills';
 import { SOULS_MAP } from './data/souls';
 

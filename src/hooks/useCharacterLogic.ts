@@ -1,13 +1,13 @@
 /**
  * @fileOverview Papiro de Lógica del Personaje (Simulación).
  * Este hook encapsula toda la lógica de estado del personaje para el Maniquí.
- * v602.0: Se adapta handleLevelChange para recibir el tipo 'jobLevel' correctamente.
+ * v603.0: Se adapta para usar el nuevo motor `recalculateStats` desde `src/lib/stats.ts`.
  */
 
 'use client';
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import type { Personaje, EquipmentItem, AttributeBuildPreset, Habilidad, HabilidadAprendida, EquipmentBonuses, Enemy, BattleLogEntry, InventoryItem, DamageType, RecalculatedStats } from '@/lib/types';
+import type { Personaje, EquipmentItem, AttributeBuildPreset, HabilidadAprendida, RecalculatedStats } from '@/lib/types';
 import { useNotification } from '@/hooks/useNotification';
 import { MANNEQUIN_BLUEPRINT } from '@/lib/data/test/personajes/mannequin';
 import { NovatoSoul } from '@/lib/data/souls/novato_soul';
@@ -23,10 +23,9 @@ export function useCharacterLogic(initialData?: Personaje | null) {
 
     const { stats: recalculatedStats, bonuses: totalBonuses, totalAttributes, breakdown } = useMemo((): RecalculatedStats & { bonuses: any } => {
         if (!personaje) {
-            const initialRecalc = recalculateStats(MANNEQUIN_BLUEPRINT, ALL_SKILLS_MAP);
-            return { ...initialRecalc, bonuses: {} };
+            return recalculateStats(MANNEQUIN_BLUEPRINT);
         }
-        return recalculateStats(personaje, ALL_SKILLS_MAP);
+        return recalculateStats(personaje);
     }, [personaje]);
 
     const personajeConStats = useMemo(() => {
