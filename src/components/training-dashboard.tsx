@@ -20,6 +20,7 @@ import { Loader2 } from 'lucide-react';
 import { SanctuarySoul } from '@/components/sanctuaries/SanctuarySoul';
 import { SanctuarySpirit } from '@/components/sanctuaries/SanctuarySpirit';
 
+// Importaciones corregidas y centralizadas
 import { AttributeManager } from '@/components/class-builder';
 import { CrisolHUD } from './CrisolHUD';
 import CharacterStatsPanel from './character-stats-panel';
@@ -40,9 +41,6 @@ export default function TrainingDashboard() {
     (message) => {
       // El Artífice enviará este mensaje de regreso al chat principal
       console.log("[Reporte de Exportaciones del Crisol]:", message);
-      if (typeof window !== 'undefined') {
-        alert(message);
-      }
     }
   );
 
