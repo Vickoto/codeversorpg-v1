@@ -1,39 +1,35 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { useTrainingLoop } from "@/hooks/useTrainingLoop";
-import TrainingHUD from "@/components/HUD/TrainingHUD";
+import TrainingHUD from "@/components/TrainingHUD";
 import { Loader2 } from "lucide-react";
 
 /**
- * 🧠 TrainingDashboard v4.1.0
- * Portal del Crisol de Pruebas
- * - Conecta el bucle de simulación (useTrainingLoop)
- * - Carga el alma del Maniquí (snapshot)
- * - Refleja sus estadísticas a través del HUD
+ * ⚙️ TrainingDashboard v4.2.3 — “El Crisol Despierta”
+ * Protege el renderizado del HUD y sincroniza el alma del Maniquí.
+ * Evita bloqueos por snapshots incompletos o estructuras corruptas.
  */
 
 export default function TrainingDashboard() {
-  const { snapshot, tick } = useTrainingLoop(); // Bucle del Crisol
+  const { snapshot, tick } = useTrainingLoop();
   const [loading, setLoading] = useState(true);
-  const [currentTick, setCurrentTick] = useState(0);
-
+  const [validSnapshot, setValidSnapshot] = useState(false);
 
   useEffect(() => {
-    if (snapshot) setLoading(false);
+    // 🧩 Verificación de snapshot seguro
+    if (snapshot && typeof snapshot === "object") {
+      const hasStats = snapshot.statsDerivadas && snapshot.attributes;
+      setValidSnapshot(Boolean(hasStats));
+      setLoading(false);
+    } else if (snapshot === null) {
+      // Si el snapshot es explícitamente null después de la carga inicial,
+      // consideramos que es un estado de carga.
+      setLoading(true);
+    }
   }, [snapshot]);
-  
-  useEffect(() => {
-    const interval = setInterval(() => {
-      tick();
-      setCurrentTick(t => t + 1);
-    }, 800);
-    return () => clearInterval(interval);
-  }, [tick]);
 
-
-  if (loading || !snapshot) {
+  if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-zinc-950 text-zinc-300 transition-all duration-500">
         <h1 className="text-xl font-semibold mb-4 animate-pulse flex items-center gap-2">
@@ -47,9 +43,20 @@ export default function TrainingDashboard() {
     );
   }
 
+  if (!validSnapshot) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-zinc-950 text-red-400">
+        <h1 className="text-xl font-bold mb-2">⚠️ Error de Integración</h1>
+        <p className="text-sm text-zinc-500 text-center max-w-md">
+          El alma del Maniquí no fue correctamente forjada o no tiene la estructura esperada. Revisa el motor `recalculateStats()` y la estructura del `mockSoul` o el personaje inicial.
+        </p>
+      </div>
+    );
+  }
+
+  // ✅ Render seguro del HUD
   return (
     <div className="min-h-screen bg-gradient-to-b from-zinc-900 to-zinc-950 text-white overflow-hidden">
-      <div className="p-4 text-right text-xs text-zinc-400">Ciclo: {currentTick}</div>
       <TrainingHUD snapshot={snapshot} />
     </div>
   );
