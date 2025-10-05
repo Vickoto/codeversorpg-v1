@@ -1,36 +1,27 @@
 "use client";
-import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { almasDisponibles } from "@/lib/simulation/souls";
 
-export default function SanctuarySoul({ personaje, onChangeSoul }: any) {
-  const [seleccion, setSeleccion] = useState(personaje.almaActiva?.id || "");
+import React from "react";
 
+export function SanctuarySoul() {
   return (
-    <div className="p-4 space-y-4 bg-gradient-to-b from-purple-900/30 to-black/40 rounded-xl">
-      <h2 className="text-lg font-bold text-purple-300">Santuario del Alma</h2>
+    <div className="p-4 rounded-xl bg-gray-800 shadow-md text-gray-200">
+      <h2 className="text-lg font-semibold text-cyan-300 mb-2">
+        🜂 Santuario del Alma
+      </h2>
+      <p className="text-sm mb-4">
+        Aquí reside el alma activa de tu personaje — la piedra que define su Job.
+        Solo puedes tener un alma equipada a la vez.
+      </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        {almasDisponibles.map(alma => (
-          <div
-            key={alma.id}
-            className={`p-3 rounded-xl border ${
-              seleccion === alma.id ? "border-purple-400 bg-purple-900/30" : "border-gray-700 bg-black/20"
-            }`}
-          >
-            <h3 className="text-purple-200 font-semibold">{alma.nombre}</h3>
-            <p className="text-sm text-gray-400 mb-2">{alma.descripcion}</p>
-            <Button
-              size="sm"
-              onClick={() => {
-                setSeleccion(alma.id);
-                onChangeSoul(alma.id);
-              }}
-            >
-              {seleccion === alma.id ? "Equipada" : "Equipar"}
-            </Button>
-          </div>
-        ))}
+      <div className="space-y-2">
+        <div className="p-3 bg-gray-700 rounded-lg">
+          <p className="text-sm text-gray-300">
+            Alma actual: <span className="font-semibold text-white">No equipada</span>
+          </p>
+        </div>
+        <button className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-white font-medium transition">
+          Cambiar alma
+        </button>
       </div>
     </div>
   );
