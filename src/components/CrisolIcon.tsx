@@ -1,2 +1,3 @@
-// Este componente ha sido purgado y reemplazado por el más avanzado DiagnosticsPanel.tsx.
-// La Forja no se detiene.
+
+// Este componente ha sido purgado. La funcionalidad de diagnóstico
+// ahora es gestionada por DiagnosticPanel y useForgeBridge.

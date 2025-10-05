@@ -1,14 +1,11 @@
 
 'use client';
-import React from "react";
-import type { RecalculatedStats } from "@/lib/types";
-import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
+import React from 'react';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 
-export default function AttributesPanel({ breakdown }: { breakdown: RecalculatedStats['breakdown'] }) {
-  const { base, pasivas, total } = breakdown || {};
-  
-  if (!base) {
-    return <div className="p-4 text-red-500">Error: desglose de atributos base no disponible.</div>
+export default function AttributesPanel({ data }: { data: any }) {
+  if (!data) {
+    return <div className="p-4 text-red-500">Error: datos de atributos no disponibles.</div>;
   }
 
   return (
@@ -17,13 +14,11 @@ export default function AttributesPanel({ breakdown }: { breakdown: Recalculated
         <CardTitle>Atributos</CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
-        {Object.keys(base).map((key) => (
-            <div key={key} className="flex justify-between">
-              <span className="capitalize">{key}</span>
-              <span>
-                { (base as any)[key] } + { (pasivas?.flats as any)?.[key] || 0 } → <b>{ (total as any)?.[key] || (base as any)[key] }</b>
-              </span>
-            </div>
+        {Object.entries(data).map(([key, value]) => (
+          <div key={key} className="flex justify-between">
+            <span className="capitalize">{key}</span>
+            <span>{String(value)}</span>
+          </div>
         ))}
       </CardContent>
     </Card>

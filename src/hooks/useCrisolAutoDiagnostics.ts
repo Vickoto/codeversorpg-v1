@@ -1,2 +1,2 @@
-// Este archivo ha sido purgado y su lógica integrada en el nuevo DiagnosticsPanel.
-// La Forja evoluciona, Arquitecto.
+
+// Este hook ha sido purgado y reemplazado por el sistema de diagnóstico unificado.

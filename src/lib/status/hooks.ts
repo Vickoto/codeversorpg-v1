@@ -12,9 +12,7 @@ export type Status = {
 export function applyStatusEffects(entity: any, statuses: Status[] = []) {
   // Work on a clone: never mutate outside
   const e = deepCopy(entity);
-
-  // Ensure status log exists
-  e._statusLog = Array.isArray(e._statusLog) ? e._statusLog : [];
+  e._statusLog = e._statusLog ?? [];
 
   for (const s of statuses) {
     e._statusLog.push({
@@ -22,12 +20,11 @@ export function applyStatusEffects(entity: any, statuses: Status[] = []) {
       name: s.name,
       duration: s.duration,
       payload: s.payload ?? null,
-      appliedAt: Date.now(),
+      appliedAt: Date.now()
     });
-
-    // Placeholder: NO changes to attributes/combatStats here.
-    // Future: apply buff/debuff adjustments to e before returning.
   }
 
+  // Placeholder: NO changes to attributes/combatStats here.
+  // Future: apply buff/debuff adjustments to e before returning.
   return e;
 }

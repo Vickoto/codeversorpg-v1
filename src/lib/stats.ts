@@ -45,9 +45,9 @@ export function recalculateStats(entity: any) {
   const calcSpeed = (attrs: any) => (attrs.agility * 1.1 + (flats.speed ?? 0)) * (1 + ((percents.speed ?? 0) / 100));
 
   const total = {
-    attack: Number(calcAttack(base)),
-    defense: Number(calcDefense(base)),
-    speed: Number(calcSpeed(base)),
+    attack: Number(calcAttack(base).toFixed(2)),
+    defense: Number(calcDefense(base).toFixed(2)),
+    speed: Number(calcSpeed(base).toFixed(2)),
   };
 
   e.combatStats = {
