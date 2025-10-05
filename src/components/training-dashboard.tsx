@@ -1,6 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v700.0 - El HUD Vital).
- * Se integra el nuevo CrisolHUD para monitorizar las estadísticas vitales del Maniquí.
+ * @fileOverview El Crisol de Pruebas (v800.0 - El Comprobador de Exportaciones).
+ * Se integra el nuevo hook `useExportDiagnostics` para validar la integridad de las importaciones
+ * de componentes clave del HUD y los paneles.
  */
 
 "use client";
@@ -13,18 +14,38 @@ import { Button } from '@/components/ui/button';
 
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useForgeDiagnostics } from "@/hooks/useForgeDiagnostics";
+import { useExportDiagnostics } from "@/hooks/useExportDiagnostics";
 import { Loader2 } from 'lucide-react';
 
 import { SanctuarySoul } from '@/components/sanctuaries/SanctuarySoul';
 import { SanctuarySpirit } from '@/components/sanctuaries/SanctuarySpirit';
 
-// Importaciones corregidas y centralizadas
 import { AttributeManager } from '@/components/class-builder';
 import { CrisolHUD } from './CrisolHUD';
+import CharacterStatsPanel from './character-stats-panel';
+import CombatStatsPanel from './combat-stats-panel';
+import AttributesPanel from './attributes-panel';
 
 
 export default function TrainingDashboard() {
   useForgeDiagnostics();
+  
+  useExportDiagnostics(
+    {
+      CrisolHUD,
+      CharacterStatsPanel,
+      CombatStatsPanel,
+      AttributesPanel,
+    },
+    (message) => {
+      // El Artífice enviará este mensaje de regreso al chat principal
+      console.log("[Reporte de Exportaciones del Crisol]:", message);
+      if (typeof window !== 'undefined') {
+        alert(message);
+      }
+    }
+  );
+
   const {
     personaje, isLoading, breakdown,
     handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild,
