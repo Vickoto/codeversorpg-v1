@@ -1,4 +1,3 @@
-
 {
   "id": "mock_001",
   "name": "Maniquí de Pruebas",
@@ -7,14 +6,12 @@
     "agility": 8,
     "intelligence": 6
   },
-  "equipment": [
-    {
-      "id": "itm_001",
-      "name": "Guantes de Práctica",
-      "flat": { "attack": 2 },
-      "percent": {}
-    }
-  ],
+  "equipment": [],
+  "combatStats": {
+    "attack": 15,
+    "defense": 12,
+    "speed": 8
+  },
   "metadata": {
     "version": "4.0.0-unify",
     "origin": "Crisol"
