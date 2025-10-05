@@ -1,9 +1,10 @@
+"use client";
 
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Personaje } from '@/lib/types';
 
-export function SoulSanctuary({ personaje, updatePersonajeState }: { personaje: Personaje, updatePersonajeState: Function }) {
+export function SanctuarySoul({ personaje, updatePersonajeState }: { personaje: Personaje, updatePersonajeState: Function }) {
 
   return (
     <Card className="bg-black/30 border-white/10">

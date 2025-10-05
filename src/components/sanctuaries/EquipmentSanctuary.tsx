@@ -45,7 +45,7 @@ const EquipmentSlotView = ({
   );
 };
 
-export default function EquipmentSanctuary({
+export function EquipmentSanctuary({
   personaje,
   availableItems,
   onEquipItem,
@@ -113,3 +113,5 @@ export default function EquipmentSanctuary({
     </div>
   );
 }
+
+export default EquipmentSanctuary;
