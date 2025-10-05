@@ -13,7 +13,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
-import { useCrisolAutoDiagnostics } from '@/hooks/useCrisolAutoDiagnostics';
+import { useCrisolDiagnostics } from '@/hooks/useCrisolDiagnostics';
 import { Loader2 } from 'lucide-react';
 
 import { SanctuarySoul } from '@/components/sanctuaries/SanctuarySoul';
@@ -25,7 +25,7 @@ import { CrisolHUD } from './CrisolHUD';
 import CharacterStatsPanel from './character-stats-panel';
 import CombatStatsPanel from './combat-stats-panel';
 import AttributesPanel from './attributes-panel';
-import CrisolDiagnosticPanel from '@/components/CrisolDiagnosticPanel';
+import { CrisolIcon } from '@/components/CrisolIcon';
 
 
 export default function TrainingDashboard() {
@@ -35,10 +35,16 @@ export default function TrainingDashboard() {
     handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild,
     updatePersonajeState
   } = useCharacterLogic();
-  
-  useCrisolAutoDiagnostics(
+
+  const { status, lastReport } = useCrisolDiagnostics(
     { CrisolHUD, CharacterStatsPanel, CombatStatsPanel, AttributesPanel },
-    { personaje }
+    (msg) => {
+      // El Artífice enviará este mensaje al canal del Arquitecto
+      console.log("[Reporte del Crisol]", msg);
+      if (typeof window !== 'undefined') {
+        alert(msg);
+      }
+    }
   );
   
   if (isLoading || !personaje) {
@@ -64,6 +70,12 @@ export default function TrainingDashboard() {
       </div>
       
       <CrisolHUD personaje={personaje} />
+
+       <CrisolIcon
+        status={status}
+        lastReport={lastReport}
+        onExamine={() => { if(typeof window !== 'undefined') alert(lastReport); }}
+      />
 
       <Accordion type="multiple" defaultValue={['soul', 'spirit', 'body']} className="space-y-4">
         
