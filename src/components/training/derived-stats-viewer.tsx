@@ -1,22 +1,45 @@
+// src/components/training/derived-stats-viewer.tsx
 "use client";
+
 import React from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default function DerivedStatsViewer({ breakdown }: { breakdown: any }) {
-  if (!breakdown) return <p className="text-sm text-muted-foreground">Sin datos de cálculo.</p>;
+export function DerivedStatsViewer({ breakdown }: { breakdown: any }) {
+  if (!breakdown) return <p className="text-gray-400 italic">Sin datos de simulación</p>;
 
-  return (
-    <div className="space-y-2 p-2">
-      {Object.entries(breakdown).map(([stat, detail]: [string, any]) => (
-        <div key={stat} className="border rounded-lg p-2 bg-black/20">
-          <div className="flex justify-between">
-            <span className="font-semibold capitalize">{stat}</span>
-            <span>{detail.total}</span>
+  const { base, equipo, flats, percents, total } = breakdown;
+
+  const renderSection = (title: string, data: Record<string, any>) => (
+    <div className="border rounded-lg p-3 bg-black/20 mb-2">
+      <h3 className="font-semibold mb-1 text-sm uppercase text-gray-300">{title}</h3>
+      <div className="grid grid-cols-2 gap-1 text-sm">
+        {Object.entries(data).map(([k, v]) => (
+          <div key={k} className="flex justify-between">
+            <span className="capitalize text-gray-400">{k}</span>
+            <span className="font-mono text-gray-100">{v}</span>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Base: {detail.base} | Equipo: {detail.equipment} | Bonus: {detail.percent}%
-          </p>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
+
+  return (
+    <Card className="bg-gradient-to-b from-gray-900/80 to-black/60 border-gray-700 text-gray-100">
+      <CardHeader>
+        <CardTitle className="text-lg font-bold text-center text-amber-400">
+          Desglose de Cálculo
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {renderSection("Base", base)}
+        {renderSection("Equipo", equipo)}
+        {renderSection("Bonos Planos", flats)}
+        {renderSection("Bonos %", percents)}
+        <hr className="border-gray-700" />
+        {renderSection("Total Final", total)}
+      </CardContent>
+    </Card>
+  );
 }
+
+export default DerivedStatsViewer;
