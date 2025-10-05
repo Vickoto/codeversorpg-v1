@@ -8,7 +8,7 @@
 
 import React from "react";
 import { 
-  Swords, ArrowLeft, HeartPulse, BrainCircuit, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity 
+  Swords, ArrowLeft, HeartPulse, BrainCircuit, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity, Skull
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,9 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 import AttributeManager from "@/components/training/attribute-manager";
 import SanctuaryEffort from "@/components/sanctuaries/SanctuaryEffort";
 import SoulManager from "@/components/training/soul-manager";
-import SkillManager from "@/components/training/skill-manager";
+import { ActiveSkillsViewer } from "./training/skills-active-viewer";
+import PassiveSkillsViewer from "./training/skills-passive-viewer";
+import { StatusEffectsViewer } from "./training/status-effects-viewer";
 import DerivedStatsViewer from "@/components/training/derived-stats-viewer";
 import EquipmentSanctuary from "@/components/sanctuaries/EquipmentSanctuary";
 
@@ -59,10 +61,10 @@ function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
         
-        <AccordionItem value="effort" className="bg-black/20 border border-white/10 rounded-lg">
+        <AccordionItem value="effort" className="bg-black/20 border-white/10 rounded-lg">
           <AccordionTrigger className="text-xl font-semibold px-4 hover:no-underline"><HeartPulse /> Santuario del Esfuerzo</AccordionTrigger>
           <AccordionContent className="pt-4 px-4">
-            <DerivedStatsViewer breakdown={breakdown} />
+            <SanctuaryEffort personaje={personaje} />
           </AccordionContent>
         </AccordionItem>
         
@@ -84,11 +86,32 @@ function TrainingDashboard() {
             />
           </AccordionContent>
         </AccordionItem>
+        
+        <AccordionItem value="active-skills">
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline">🌀 Santuario de las Habilidades Activas</AccordionTrigger>
+          <AccordionContent className="p-4">
+            <ActiveSkillsViewer skills={(personaje as any).habilidades_activas || []} />
+          </AccordionContent>
+        </AccordionItem>
 
-        <AccordionItem value="instinct" className="bg-black/20 border-white/10 rounded-lg">
-          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><BookOpen /> Santuario del Instinto</AccordionTrigger>
-          <AccordionContent className="pt-4">
-            <SkillManager personaje={personaje} />
+        <AccordionItem value="passive-skills">
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline">🌙 Santuario de las Habilidades Pasivas</AccordionTrigger>
+          <AccordionContent className="p-4">
+            <PassiveSkillsViewer skills={(personaje as any).habilidades_pasivas || []} />
+          </AccordionContent>
+        </AccordionItem>
+
+        <AccordionItem value="status-effects">
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline">💀 Santuario de los Efectos de Estado</AccordionTrigger>
+          <AccordionContent className="p-4">
+            <StatusEffectsViewer effects={(personaje as any).efectos_estado || []} />
+          </AccordionContent>
+        </AccordionItem>
+
+        <AccordionItem value="harmony" className="bg-black/20 border border-white/10 rounded-lg">
+          <AccordionTrigger className="text-xl font-semibold px-4 hover:no-underline"><Sparkles /> Santuario de la Armonía</AccordionTrigger>
+          <AccordionContent className="pt-4 px-4">
+             <DerivedStatsViewer breakdown={breakdown} />
           </AccordionContent>
         </AccordionItem>
 
