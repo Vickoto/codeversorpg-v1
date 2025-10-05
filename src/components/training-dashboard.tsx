@@ -2,18 +2,18 @@
  * @fileOverview El Crisol de Pruebas (v801.0 - AutoWatch).
  * Se integra el hook de diagnóstico flotante `useCrisolAutoDiagnostics`
  * para un monitoreo persistente y no intrusivo de la Forja.
+ * v802.0: Se integra el nuevo `DiagnosticsPanel` dual.
  */
 
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Swords, ArrowLeft, HeartPulse, BrainCircuit, Flame, Shield, BookOpen } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
-import { useCrisolDiagnostics } from '@/hooks/useCrisolDiagnostics';
 import { Loader2 } from 'lucide-react';
 
 import { SanctuarySoul } from '@/components/sanctuaries/SanctuarySoul';
@@ -25,28 +25,35 @@ import { CrisolHUD } from './CrisolHUD';
 import CharacterStatsPanel from './character-stats-panel';
 import CombatStatsPanel from './combat-stats-panel';
 import AttributesPanel from './attributes-panel';
-import { CrisolIcon } from '@/components/CrisolIcon';
+import { useExportDiagnostics } from "@/hooks/useExportDiagnostics";
+import DiagnosticsPanel from "@/components/DiagnosticsPanel";
 
 
 export default function TrainingDashboard() {
-  
   const {
     personaje, isLoading, breakdown,
     handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild,
     updatePersonajeState
   } = useCharacterLogic();
+  
+  const [diagnosticMessages, setDiagnosticMessages] = useState<string[]>([]);
 
-  const { status, lastReport } = useCrisolDiagnostics(
-    { CrisolHUD, CharacterStatsPanel, CombatStatsPanel, AttributesPanel },
-    (msg) => {
-      // El Artífice enviará este mensaje al canal del Arquitecto
-      console.log("[Reporte del Crisol]", msg);
-      if (typeof window !== 'undefined') {
-        alert(msg);
+  useExportDiagnostics(
+    {
+      CrisolHUD,
+      CharacterStatsPanel,
+      CombatStatsPanel,
+      AttributesPanel,
+    },
+    (message) => {
+      setDiagnosticMessages(prev => [...prev, message]);
+      if(typeof window !== 'undefined') {
+        const event = new CustomEvent('crisol-diagnostic', { detail: { message } });
+        window.dispatchEvent(event);
       }
     }
   );
-  
+
   if (isLoading || !personaje) {
     return <div className="flex min-h-screen flex-col items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -69,13 +76,7 @@ export default function TrainingDashboard() {
         </Link>
       </div>
       
-      <CrisolHUD personaje={personaje} />
-
-       <CrisolIcon
-        status={status}
-        lastReport={lastReport}
-        onExamine={() => { if(typeof window !== 'undefined') alert(lastReport); }}
-      />
+      <DiagnosticsPanel messages={diagnosticMessages} />
 
       <Accordion type="multiple" defaultValue={['soul', 'spirit', 'body']} className="space-y-4">
         
