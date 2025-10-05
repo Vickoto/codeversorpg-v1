@@ -1,13 +1,8 @@
-"use client";
-import React from "react";
+'use client';
+import React from 'react';
 
-export default function ActiveSkillsViewer() {
-  return (
-    <div className="p-4 bg-gray-800 rounded-lg shadow-md text-gray-200">
-      <h3 className="text-lg font-semibold text-blue-400 mb-2">⚔️ Habilidades Activas</h3>
-      <p className="text-sm text-gray-400">
-        Aquí se mostrarán las habilidades activas del alma actual.
-      </p>
-    </div>
-  );
-}
+export const ActiveSkillsViewer = ({ personaje }: { personaje?: any }) => {
+  return <div className="p-2 border rounded bg-black/10">[Mock: ActiveSkillsViewer]</div>;
+};
+
+export default ActiveSkillsViewer;

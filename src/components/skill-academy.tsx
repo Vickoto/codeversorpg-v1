@@ -1,5 +1,8 @@
-"use client";
-import React from "react";
-export default function SkillAcademy() {
-  return <div className="p-2 border border-white/10 rounded-lg">[Mock: SkillAcademy]</div>;
-}
+'use client';
+import React from 'react';
+
+export const SkillAcademy = ({ personaje, onLearnSkill, totalAttributes }: any) => {
+  return <div className="p-2 border rounded bg-black/10">[Mock: SkillAcademy]</div>;
+};
+
+export default SkillAcademy;
