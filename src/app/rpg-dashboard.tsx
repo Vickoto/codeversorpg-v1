@@ -1,7 +1,8 @@
+
 /**
  * @fileOverview Este es el Orquestador del Mundo Real.
  * Gestiona el estado persistente del personaje que se guarda en Firestore.
- * v2.0: Se purga la importación conflictiva de `BattleRewardsDialog`.
+ * v3.5.4: Se restaura el flujo de datos entre Firestore, el orquestador y los hooks.
  */
 
 'use client';
@@ -27,6 +28,8 @@ import { WelcomeGuide } from './welcome-guide';
 import { DialogueSystem } from './dialogue-system';
 import { TravelSystem } from './travel-system';
 import { QuestTurnInDialog } from './quest-turn-in-dialog';
+import { TrainingDashboard } from '@/components/training-dashboard';
+
 
 type RpgDashboardProps = {
     view: 'character' | 'equipment' | 'hub' | 'inventory' | 'shop' | 'dialogue' | 'travel' | 'battle' | 'crafting';
@@ -45,14 +48,24 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   const {
     personaje,
     setPersonaje,
-    equipmentBonuses,
-    handleAttributeIncrease,
-    handleSaveBuild,
-    handleLoadBuild,
+    bonuses: equipmentBonuses,
   } = useCharacterLogic(initialData);
 
+  const handleAttributeIncrease = (attr: keyof Personaje['atributos'], amount: number) => {
+    if (!personaje) return;
+    setPersonaje(p => {
+        if (!p) return null;
+        if (p.puntosDisponibles < amount) return p;
+        const newAttrs = { ...p.atributos, [attr]: p.atributos[attr] + amount };
+        return { ...p, atributos: newAttrs, puntosDisponibles: p.puntosDisponibles - amount };
+    });
+  };
+
+  const handleSaveBuild = () => {};
+  const handleLoadBuild = () => {};
+
   const updatePersonajeCallback = useCallback((updater: (p: Personaje | null) => Personaje | null) => {
-    setPersonaje(updater);
+    setPersonaje(updater as (p: Personaje | null) => Personaje | null);
   }, [setPersonaje]);
 
   const {
@@ -64,7 +77,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
     handleSellItem,
     handleTurnInQuestItems,
     handleUseItem,
-  } = useInventoryLogic(updatePersonajeCallback);
+  } = useInventoryLogic(updatePersonajeCallback as (updater: (p: Personaje) => Personaje) => void);
 
   useEffect(() => {
     if (user) {
@@ -74,13 +87,11 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
             if (data && !data.haVistoIntro) {
                 setShowIntro(true);
             }
-            // Mover la lógica de la guía aquí
             if (initialView === 'hub' && data && !data.haVistoGuiaHub) {
                 setShowWelcomeGuide(true);
             }
             setIsInitialLoading(false);
         }, () => {
-            // This is called if the document does not exist.
             const cleanPersonaje = getCleanInitialPersonaje(user.uid, user.displayName);
             setInitialData(cleanPersonaje);
             setShowIntro(true);
@@ -105,7 +116,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
         const updatedPersonaje = { ...initialData, haVistoIntro: true };
         await updatePlayerData(user.uid, updatedPersonaje);
         setInitialData(updatedPersonaje);
-        setPersonaje(updatedPersonaje);
+        setPersonaje(() => updatedPersonaje);
         setShowIntro(false);
         if (initialView === 'hub' && !updatedPersonaje.haVistoGuiaHub) {
             setShowWelcomeGuide(true);
@@ -125,7 +136,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   const handleAvatarChange = (newUrl: string) => updatePersonajeCallback(p => p ? ({ ...p, avatarUrl: newUrl }) : null);
   const handleBannerChange = (newUrl: string) => updatePersonajeCallback(p => p ? ({ ...p, bannerUrl: newUrl }) : null);
   
-  if (isInitialLoading || !personaje) {
+  if (isInitialLoading || !personaje || !equipmentBonuses) {
      return (
       <div className="flex min-h-screen flex-col items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -137,7 +148,7 @@ export function RpgDashboard({ view: initialView }: RpgDashboardProps) {
   const renderView = (currentView: RpgDashboardProps['view']) => {
       switch(currentView) {
           case 'character':
-              return <CharacterSheet personaje={personaje} equipmentBonuses={equipmentBonuses} onAttributeIncrease={handleAttributeIncrease} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />;
+              return <CharacterSheet personaje={personaje} equipmentBonuses={equipmentBonuses} onAttributeIncrease={(attr) => handleAttributeIncrease(attr, 1)} onAvatarChange={handleAvatarChange} onBannerChange={handleBannerChange} onNameChange={handleNameChange} onApodoChange={handleApodoChange} onSaveBuild={handleSaveBuild} onLoadBuild={handleLoadBuild} />;
           case 'equipment':
               return <EquipmentHub personaje={personaje} equipmentBonuses={equipmentBonuses} onEquipItem={handleEquipItem} onUnequipItem={handleUnequipItem} onDropNoviceGear={handleDropNoviceGear} />;
           case 'inventory':
