@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -36,7 +35,10 @@ export default function CrisolHUD({ personaje, onUpdate }: { personaje: any, onU
             Actualizar
           </Button>
           <div className="p-3 bg-black/20 rounded-lg text-sm space-y-1 text-center">
-              <p><HeartPulse className="inline-block mr-2" />HP: {personaje?.stats.hp} / {personaje?.stats.maxHp}</p>
+              <p>
+                <HeartPulse className="inline-block mr-2" />
+                HP: {personaje?.stats?.hp ?? 0} / {personaje?.stats?.maxHp ?? 0}
+              </p>
               <p><Flame className="inline-block mr-2" />Energía: {personaje?.stats.Energía || 0} / {personaje?.stats.MaxEnergía || 100}</p>
               <p><BrainCircuit className="inline-block mr-2" />Maná: {personaje?.stats.Maná || 0} / {personaje?.stats.MaxManá || 100}</p>
           </div>
