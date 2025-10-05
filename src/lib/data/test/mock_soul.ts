@@ -1,59 +1,31 @@
-// src/lib/data/test/mock_soul.ts
-
+// 🧪 Maniquí de Pruebas — Codeverso v2.1 (formato estandarizado)
 export const mockSoul = {
-  id: "guerrero",
-  nombre: "Guerrero del Alba",
-  descripcion: "Un alma forjada en el campo de batalla. Domina la espada y la resistencia física.",
-
-  // Nivel y experiencia del Job
-  nivelJob: 5,
-  expJob: 120,
-  expJobMax: 300,
-
-  // Puntos de Job disponibles para invertir
-  puntosJob: 3,
-
-  // Habilidades activas del alma
-  habilidadesActivas: [
-    {
-      id: "golpe_fuerte",
-      nombre: "Golpe Fuerte",
-      descripcion: "Un ataque físico que inflige daño adicional basado en la fuerza.",
-      nivel: 2,
-      maxNivel: 5,
-      costoSP: 12,
-    },
-    {
-      id: "guardia",
-      nombre: "Guardia",
-      descripcion: "Reduce el daño físico recibido durante unos segundos.",
-      nivel: 1,
-      maxNivel: 3,
-      costoSP: 8,
-    },
-  ],
-
-  // Habilidades pasivas del alma
-  habilidadesPasivas: [
-    {
-      id: "resiliencia",
-      nombre: "Resiliencia",
-      descripcion: "Aumenta la defensa en un 5% por cada nivel.",
-      nivel: 1,
-      maxNivel: 5,
-      efecto: { defensa: 5 },
-    },
-  ],
-
-  // Restricciones de equipamiento
-  restricciones: {
-    tipoArma: ["espada", "hacha"],
-    tipoArmadura: ["pesada", "ligera"],
+  id: "maniqui_pruebas_001",
+  name: "Maniquí de Pruebas",
+  level: 10,
+  attributes: {
+    strength: 15,
+    agility: 12,
+    intellect: 8,
+    vitality: 14,
   },
-
-  // Afinidad elemental (opcional)
-  afinidad: {
-    elemento: "tierra",
-    bonificacion: "+10% resistencia física",
+  stats: {
+    hp: 350,
+    maxHp: 350,
+    energy: 100,
+    maxEnergy: 100,
+    mana: 50,
+    maxMana: 50,
+    attack: 42,
+    defense: 28,
+    speed: 16,
   },
+  equipment: {
+    weapon: { name: "Espada de Entrenamiento", bonus: { attack: 5 } },
+    armor: { name: "Túnica Básica", bonus: { defense: 3 } },
+  },
+  skills: [
+    { name: "Golpe de Prueba", power: 10, cost: 5 },
+    { name: "Defensa Simulada", power: 0, cost: 2 },
+  ],
 };

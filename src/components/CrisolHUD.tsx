@@ -41,11 +41,11 @@ export default function CrisolHUD({ personaje, onUpdate }: { personaje: any, onU
               </p>
               <p>
                 <Flame className="inline-block mr-2" />
-                Energía: {personaje?.stats?.energiaActual ?? 0} / {personaje?.stats?.energiaMax ?? 100}
+                Energía: {personaje?.stats?.energy ?? 0} / {personaje?.stats?.maxEnergy ?? 100}
               </p>
               <p>
                 <BrainCircuit className="inline-block mr-2" />
-                Maná: {personaje?.stats?.manaActual ?? 0} / {personaje?.stats?.manaMax ?? 100}
+                Maná: {personaje?.stats?.mana ?? 0} / {personaje?.stats?.maxMana ?? 100}
               </p>
           </div>
         </div>
