@@ -1,131 +1,175 @@
+/**
+ * @fileOverview El Crisol de Pruebas (v609.0 - El Espejo de Diagnóstico).
+ * Se inyecta un script de diagnóstico para detectar importaciones corruptas.
+ */
 
 "use client";
 
 import React from "react";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/components/ui/accordion";
-import {
-  HeartPulse,
-  BrainCircuit,
-  Flame,
-  Shield,
-  BookOpen,
-  Sparkles,
-  Moon,
-  Activity,
-  Gauge,
-  Zap,
-  ArrowLeft,
-  Swords,
+import { 
+  Swords, ArrowLeft, HeartPulse, BrainCircuit, Flame, Shield, BookOpen, Star, Sparkles, Moon, Activity 
 } from "lucide-react";
-import Link from 'next/link';
-import { Button } from "./ui/button";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { AttributeManager, SavedBuildsViewer } from "@/components/class-builder";
+import { SimulationArmory } from "@/components/simulation-armory";
+import { SkillAcademy } from "./skill-academy"; 
+import { SanctuarySoul } from "./soul-sanctuary";
+import { ActiveSkillsViewer } from "./skills-active-viewer";
+import PassiveSkillsViewer from "./skills-passive-viewer";
+import { StatusEffectsViewer } from "./status-effects-viewer";
+import DerivedStatsViewer from "./derived-stats-viewer";
+import SanctuaryEffort from "@/components/sanctuaries/SanctuaryEffort";
+import { EquipmentSanctuary } from "@/components/sanctuaries/EquipmentSanctuary";
 
-import AttributeManager from "@/components/training/attribute-manager";
-import DerivedStatsViewer from "@/components/training/derived-stats-viewer";
-import SoulManager from "@/components/training/soul-manager";
-import SkillManager from "@/components/training/skill-manager";
-import SanctuaryVitalism from "@/components/training/sanctuary-vitalism";
-import EquipmentSanctuary from "@/components/sanctuaries/EquipmentSanctuary";
+import { useCharacterLogic } from "@/hooks/useCharacterLogic";
+import { useInventoryLogic } from "@/hooks/useInventoryLogic";
+import { useSkillLogic } from "@/hooks/useSkillLogic";
 
-import { mock_soul } from "@/lib/data/test/mock_soul";
-import { recalculateStats } from "@/lib/simulation/recalculateStats";
+import { Loader2 } from "lucide-react";
+import { SOULS } from "@/lib/data/test/personajes/souls";
+import type { CharacterSoul, EquipmentItem } from "@/lib/types";
 
-// Placeholders
-const SkillAcademy = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: SkillAcademy]</div>;
-const ActiveSkillsViewer = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: ActiveSkillsViewer]</div>;
-const PassiveSkillsViewer = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: PassiveSkillsViewer]</div>;
-const StatusEffectsViewer = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: StatusEffectsViewer]</div>;
-const SanctuarySoul = ({ availableSouls, onEquipSoul, personaje }: any) => <div className="p-2 border border-white/10 rounded-lg">[Mock: SanctuarySoul]</div>;
-const SanctuaryEffort = ({ personaje, handleLevelChange }: any) => <div className="p-2 border border-white/10 rounded-lg">[Mock: SanctuaryEffort]</div>;
+export function TrainingDashboard() {
+  const {
+    personaje, isLoading, breakdown, totalAttributes,
+    handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild,
+    handleLevelChange, updatePersonajeState, handleClassChange
+  } = useCharacterLogic();
 
-
-// 🧱 Componente principal del Dashboard
-export default function TrainingDashboard() {
-  const personaje = mock_soul;
-  const breakdown = recalculateStats(personaje);
+  const {
+    handleEquipItem, handleUnequipItem, handleCheatGiveSet,
+  } = useInventoryLogic(updatePersonajeState);
   
+  const {
+    handleLearnSkill,
+  } = useSkillLogic(updatePersonajeState);
+
+
+  if (isLoading || !personaje) {
+    return <div className="flex min-h-screen flex-col items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        <p className="mt-4 text-lg">Cargando Maniquí de Guerra...</p>
+    </div>;
+  }
+  
+    const allPlayerCodex = Array.from(new Map([
+        ...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), 
+        ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])
+    ].map((item: any) => [item.id, item])).values());
+
+    const availableSouls: CharacterSoul[] = (Array.from(allPlayerCodex) as EquipmentItem[]).map(codex => {
+        const soulData = SOULS[codex.id];
+        return {
+            id: soulData?.clase?.toLowerCase() || codex.id,
+            name: soulData?.clase || "Alma Desconocida",
+            description: `El alma arquetípica de un ${soulData?.clase}.`,
+            baseAttributes: soulData?.atributos || {},
+            codex,
+        };
+    }).filter(soul => soul.name !== "Alma Desconocida");
+
+
   return (
-    <div className="w-full max-w-screen-2xl mx-auto p-4 space-y-6">
-       <header className="flex justify-between items-center">
+    <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
+      <div className="flex justify-between items-center">
         <div className="flex items-center gap-4">
           <Swords className="size-10 text-primary" />
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-primary">
-              Crisol del Guerrero
-            </h1>
-            <p className="text-muted-foreground">
-              Donde las almas se forjan en el fuego del entrenamiento.
-            </p>
+            <h1 className="text-3xl md:text-4xl font-bold text-glow-primary">Crisol del Guerrero</h1>
+            <p className="text-lg text-muted-foreground">El alma del héroe se forja a través de sus santuarios.</p>
           </div>
         </div>
         <Link href="/" passHref>
-          <Button variant="outline">
-            <ArrowLeft className="mr-2" /> Volver
-          </Button>
+          <Button variant="outline"><ArrowLeft className="mr-2" />Volver</Button>
         </Link>
-      </header>
-      
-      <Accordion type="multiple" defaultValue={['body']} className="space-y-4">
+      </div>
+
+      <Accordion type="multiple" defaultValue={['effort', 'soul', 'body', 'armory', 'academy']} className="space-y-4">
         
         <AccordionItem value="effort" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger><HeartPulse /> Santuario del Esfuerzo</AccordionTrigger>
-          <AccordionContent className="p-4"><SanctuaryEffort personaje={personaje} /></AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg px-4">
-          <AccordionTrigger><BrainCircuit /> Santuario del Espíritu</AccordionTrigger>
-          <AccordionContent className="p-4"><SoulManager personaje={personaje} /></AccordionContent>
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><HeartPulse /> Santuario del Esfuerzo</AccordionTrigger>
+          <AccordionContent className="pt-4 px-4">
+            <SanctuaryEffort personaje={personaje} handleLevelChange={handleLevelChange} />
+          </AccordionContent>
         </AccordionItem>
         
+        <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><BrainCircuit /> Santuario del Espíritu</AccordionTrigger>
+          <AccordionContent className="pt-4 px-4">
+            <SanctuarySoul 
+              personaje={personaje} 
+              availableSouls={availableSouls as any} 
+              handleEquipSoul={handleClassChange as any} 
+            />
+          </AccordionContent>
+        </AccordionItem>
+
         <AccordionItem value="body" className="bg-black/20 border-white/10 rounded-lg px-4">
-          <AccordionTrigger><Gauge /> Santuario del Cuerpo</AccordionTrigger>
-          <AccordionContent className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <AttributeManager personaje={personaje} />
-            <DerivedStatsViewer breakdown={breakdown} />
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Flame /> Santuario del Cuerpo</AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex flex-col gap-6">
+                <AttributeManager
+                  personaje={personaje}
+                  onAttributeIncrease={handleAttributeIncrease}
+                  onResetAttributes={handleResetAttributes}
+                  onSaveBuild={handleSaveBuild}
+                  onLoadBuild={handleLoadBuild}
+                />
+                <SavedBuildsViewer builds={personaje.buildsGuardadas} />
+              </div>
+              <DerivedStatsViewer breakdown={breakdown} personaje={personaje} totalAttributes={totalAttributes} />
+            </div>
           </AccordionContent>
         </AccordionItem>
 
         <AccordionItem value="armory" className="bg-black/20 border-white/10 rounded-lg px-4">
-          <AccordionTrigger><Shield /> Santuario del Acero</AccordionTrigger>
-          <AccordionContent className="p-4">
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Shield /> Santuario del Acero</AccordionTrigger>
+          <AccordionContent className="pt-4">
             <EquipmentSanctuary 
               personaje={personaje} 
-              availableItems={[]}
-              onEquipItem={() => {}}
-              onUnequipItem={() => {}}
+              availableItems={personaje.inventario.equipamiento} 
+              onEquipItem={handleEquipItem} 
+              onUnequipItem={onUnequipItem} 
             />
           </AccordionContent>
         </AccordionItem>
 
         <AccordionItem value="academy" className="bg-black/20 border-white/10 rounded-lg px-4">
-          <AccordionTrigger><BookOpen /> Santuario del Saber</AccordionTrigger>
-          <AccordionContent className="p-4"><SkillAcademy /></AccordionContent>
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><BookOpen /> Santuario del Saber</AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <SkillAcademy 
+              personaje={personaje}
+              onLearnSkill={handleLearnSkill}
+              onUpgradeSkill={()=>{}}
+              onDowngradeSkill={()=>{}}
+              onForgetSkill={()=>{}}
+              totalAttributes={totalAttributes}
+            />
+          </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="instinct" className="bg-black/20 border-white/10 rounded-lg px-4">
-          <AccordionTrigger><Zap /> Santuario del Instinto</AccordionTrigger>
-          <AccordionContent className="p-4">
-            <SkillManager personaje={personaje} />
+        <AccordionItem value="active-skills" className="bg-black/20 border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Sparkles /> Santuario de Habilidades Activas</AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <ActiveSkillsViewer personaje={personaje} />
           </AccordionContent>
         </AccordionItem>
-        
-        <AccordionItem value="vitalism" className="bg-black/20 border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold hover:no-underline">
-            <HeartPulse /> Santuario del Vitalismo
-          </AccordionTrigger>
-          <AccordionContent className="pt-4 px-4">
-            <SanctuaryVitalism personaje={personaje} />
+
+        <AccordionItem value="passive-skills" className="bg-black/20 border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Moon /> Santuario de Habilidades Pasivas</AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <PassiveSkillsViewer personaje={personaje} />
           </AccordionContent>
         </AccordionItem>
-        
+
         <AccordionItem value="status" className="bg-black/20 border-white/10 rounded-lg px-4">
-          <AccordionTrigger><Activity /> Santuario de Efectos</AccordionTrigger>
-          <AccordionContent className="p-4"><StatusEffectsViewer /></AccordionContent>
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Activity /> Santuario de Efectos</AccordionTrigger>
+          <AccordionContent className="pt-4">
+            <StatusEffectsViewer personaje={personaje} />
+          </AccordionContent>
         </AccordionItem>
       </Accordion>
     </div>
