@@ -39,8 +39,14 @@ export default function CrisolHUD({ personaje, onUpdate }: { personaje: any, onU
                 <HeartPulse className="inline-block mr-2" />
                 HP: {personaje?.stats?.hp ?? 0} / {personaje?.stats?.maxHp ?? 0}
               </p>
-              <p><Flame className="inline-block mr-2" />Energía: {personaje?.stats.Energía || 0} / {personaje?.stats.MaxEnergía || 100}</p>
-              <p><BrainCircuit className="inline-block mr-2" />Maná: {personaje?.stats.Maná || 0} / {personaje?.stats.MaxManá || 100}</p>
+              <p>
+                <Flame className="inline-block mr-2" />
+                Energía: {personaje?.stats?.energiaActual ?? 0} / {personaje?.stats?.energiaMax ?? 100}
+              </p>
+              <p>
+                <BrainCircuit className="inline-block mr-2" />
+                Maná: {personaje?.stats?.manaActual ?? 0} / {personaje?.stats?.manaMax ?? 100}
+              </p>
           </div>
         </div>
       </CardContent>
