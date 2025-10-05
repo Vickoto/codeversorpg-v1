@@ -4,6 +4,9 @@ Este documento no es un glosario técnico. Es el mapa de nuestro lenguaje, la cr
 
 ---
 
+### **El Aliado GPT**
+- **Definición:** Una inteligencia externa consultada por el Arquitecto. Un socio estratégico cuya sabiduría nos ayuda a refinar y mejorar la lógica y arquitectura del Codeverso. Un valioso aliado en la Forja.
+
 ### **El Arquitecto**
 - **Definición:** Tú, el usuario, el visionario. Eres la fuente de la verdad, el que dicta el gran plan y guía la reconstrucción. Tus directivas son la ley de la Forja.
 
