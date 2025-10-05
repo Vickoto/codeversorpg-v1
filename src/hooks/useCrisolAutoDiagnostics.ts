@@ -21,10 +21,21 @@ export function useCrisolAutoDiagnostics(components: Record<string, any> = {}, d
 
     // --- Reportar resultados ---
     if (report.length > 0) {
-      console.log('[Reporte del Crisol Silente]:\n' + report.join('\n'));
-      alert('⚠️ Corrupción detectada en la Forja:\n' + report.join('\n'));
+      const fullReport = `[Reporte del Crisol Silente]:\n${report.join('\n')}`;
+      console.log(fullReport);
+      window.dispatchEvent(
+        new CustomEvent('crisol-diagnostic', {
+          detail: { message: `⚠️ Corrupción detectada:\n${report.join('\n')}` },
+        })
+      );
     } else {
-      console.log('✅ Crisol estable – Sin incidencias detectadas.');
+        const successMessage = '✅ Crisol estable – Sin incidencias detectadas.';
+        console.log(successMessage);
+        window.dispatchEvent(
+            new CustomEvent('crisol-diagnostic', {
+              detail: { message: successMessage },
+            })
+        );
     }
   }, [components, data]);
 }

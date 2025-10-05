@@ -25,6 +25,7 @@ import { CrisolHUD } from './CrisolHUD';
 import CharacterStatsPanel from './character-stats-panel';
 import CombatStatsPanel from './combat-stats-panel';
 import AttributesPanel from './attributes-panel';
+import CrisolDiagnosticPanel from '@/components/CrisolDiagnosticPanel';
 
 
 export default function TrainingDashboard() {
@@ -53,7 +54,7 @@ export default function TrainingDashboard() {
   }
 
   return (
-    <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
+    <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6 relative">
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-4">
           <Swords className="size-10 text-primary" />
@@ -68,6 +69,7 @@ export default function TrainingDashboard() {
       </div>
       
       <CrisolHUD personaje={personaje} />
+      <CrisolDiagnosticPanel />
 
       <Accordion type="multiple" defaultValue={['soul', 'spirit', 'body']} className="space-y-4">
         
