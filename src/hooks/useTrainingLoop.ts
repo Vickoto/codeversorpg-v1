@@ -1,63 +1,23 @@
+
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { deepCopy } from "@/lib/utils/deepCopy";
+import { useState, useEffect } from "react";
 import { recalculateStats } from "@/lib/stats";
+import { mockSoul } from "@/lib/data/test/mock_soul";
+import { deepCopy } from "@/lib/utils/deepCopy";
 
-type UseTrainingLoopOpts = {
-  entity: any; // input template entity (mock_soul)
-  tickMs?: number;
-  onSnapshot?: (snapshot: any, tick: number) => void;
-};
-
-export function useTrainingLoop({ entity, tickMs = 500, onSnapshot }: UseTrainingLoopOpts) {
-  const [running, setRunning] = useState(false);
+export function useTrainingLoop() {
+  const [snapshot, setSnapshot] = useState<any | null>(null);
   const [tick, setTick] = useState(0);
-  const entityRef = useRef(deepCopy(entity));
-  const intervalRef = useRef<number | null>(null);
 
   useEffect(() => {
-    entityRef.current = deepCopy(entity);
-    setTick(0);
-  }, [entity]);
-
-  useEffect(() => {
-    if (!running) {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-      return;
-    }
-
-    intervalRef.current = window.setInterval(() => {
-      const input = deepCopy(entityRef.current);
-      const updated = recalculateStats(input);
-      entityRef.current = updated;
-      setTick((t) => t + 1);
-      if (onSnapshot) onSnapshot(updated, tick + 1);
-    }, tickMs);
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-    };
-  }, [running, tickMs, onSnapshot, tick]);
-
-  const step = () => {
-    const input = deepCopy(entityRef.current);
-    const updated = recalculateStats(input);
-    entityRef.current = updated;
-    setTick((t) => t + 1);
-    if (onSnapshot) onSnapshot(updated, tick + 1);
+    const soul = deepCopy(mockSoul);
+    const recalculated = recalculateStats(soul);
+    setSnapshot(recalculated);
+  }, []);
+  
+  const handleTick = () => {
+      setTick(prev => prev + 1);
   };
 
-  const reset = (newEntity?: any) => {
-    entityRef.current = deepCopy(newEntity ?? entity);
-    setTick(0);
-    setRunning(false);
-  };
-
-  return { running, setRunning, tick, step, reset };
+  return { snapshot, tick: handleTick };
 }
