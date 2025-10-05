@@ -1,7 +1,7 @@
 /**
  * @fileOverview Papiro de Lógica del Personaje (Simulación).
  * Este hook encapsula toda la lógica de estado del personaje para el Maniquí.
- * v603.0: Se adapta para usar el nuevo motor `recalculateStats` desde `src/lib/stats.ts`.
+ * v604.0: Se exporta `personaje` en lugar de `soul` para mayor claridad.
  */
 
 'use client';

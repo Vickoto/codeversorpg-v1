@@ -29,7 +29,7 @@ export default function RootLayout({
       <body className={cn("font-body antialiased", "bg-background")}>
         <AuthProvider>
           {children}
-          <NoviceHUD stats={testStats} />
+          {/* El NoviceHUD ha sido purgado y su lógica integrada en el TrainingDashboard */}
           <DiagnosticPanel />
         </AuthProvider>
         <Toaster />

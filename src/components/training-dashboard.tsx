@@ -1,8 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v801.0 - AutoWatch).
- * Se integra el hook de diagnóstico flotante `useCrisolAutoDiagnostics`
- * para un monitoreo persistente y no intrusivo de la Forja.
- * v802.0: Se integra el nuevo `DiagnosticsPanel` dual.
+ * @fileOverview El Crisol de Pruebas (v803.0 - Crisol Estable).
+ * Se integra el panel del Novato directamente en el layout y se elimina
+ * la dependencia de `useExportDiagnostics`.
  */
 
 "use client";
@@ -21,39 +20,15 @@ import { SanctuarySpirit } from '@/components/sanctuaries/SanctuarySpirit';
 
 // Importaciones corregidas y centralizadas
 import { AttributeManager } from '@/components/class-builder';
-import { CrisolHUD } from './CrisolHUD';
-import CharacterStatsPanel from './character-stats-panel';
-import CombatStatsPanel from './combat-stats-panel';
-import AttributesPanel from './attributes-panel';
-import { useExportDiagnostics } from "@/hooks/useExportDiagnostics";
-import DiagnosticsPanel from "@/components/DiagnosticsPanel";
+import DiagnosticsPanel from "@/components/Diagnostic/DiagnosticPanel";
+import NovicePanel from "./training/NovicePanel";
 
 
 export default function TrainingDashboard() {
   const {
-    personaje, isLoading, breakdown,
-    handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild,
-    updatePersonajeState
+    personaje, isLoading
   } = useCharacterLogic();
   
-  const [diagnosticMessages, setDiagnosticMessages] = useState<string[]>([]);
-
-  useExportDiagnostics(
-    {
-      CrisolHUD,
-      CharacterStatsPanel,
-      CombatStatsPanel,
-      AttributesPanel,
-    },
-    (message) => {
-      setDiagnosticMessages(prev => [...prev, message]);
-      if(typeof window !== 'undefined') {
-        const event = new CustomEvent('crisol-diagnostic', { detail: { message } });
-        window.dispatchEvent(event);
-      }
-    }
-  );
-
   if (isLoading || !personaje) {
     return <div className="flex min-h-screen flex-col items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -76,42 +51,48 @@ export default function TrainingDashboard() {
         </Link>
       </div>
       
-      <DiagnosticsPanel messages={diagnosticMessages} />
+      <DiagnosticsPanel messages={[]} />
 
-      <Accordion type="multiple" defaultValue={['soul', 'spirit', 'body']} className="space-y-4">
-        
-        <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><BrainCircuit /> Santuario del Alma</AccordionTrigger>
-          <AccordionContent className="pt-4 px-4">
-            <SanctuarySoul />
-          </AccordionContent>
-        </AccordionItem>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+            <Accordion type="multiple" defaultValue={['soul', 'spirit', 'body']} className="space-y-4">
+            
+            <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg px-4">
+              <AccordionTrigger className="text-xl font-semibold hover:no-underline"><BrainCircuit /> Santuario del Alma</AccordionTrigger>
+              <AccordionContent className="pt-4 px-4">
+                <SanctuarySoul />
+              </AccordionContent>
+            </AccordionItem>
 
-        <AccordionItem value="spirit" className="bg-black/20 border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold hover:no-underline">💠 Santuario del Espíritu</AccordionTrigger>
-          <AccordionContent className="pt-4 px-4">
-            <SanctuarySpirit personaje={personaje} />
-          </AccordionContent>
-        </AccordionItem>
+            <AccordionItem value="spirit" className="bg-black/20 border-white/10 rounded-lg px-4">
+              <AccordionTrigger className="text-xl font-semibold hover:no-underline">💠 Santuario del Espíritu</AccordionTrigger>
+              <AccordionContent className="pt-4 px-4">
+                <SanctuarySpirit personaje={personaje} />
+              </AccordionContent>
+            </AccordionItem>
 
-        <AccordionItem value="body" className="bg-black/20 border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Flame /> Santuario del Cuerpo</AccordionTrigger>
-          <AccordionContent className="pt-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="flex flex-col gap-6">
-                <AttributeManager
-                  personaje={personaje}
-                  onAttributeIncrease={() => {}}
-                  onResetAttributes={() => {}}
-                  onSaveBuild={() => {}}
-                  onLoadBuild={() => {}}
-                />
-              </div>
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-
-      </Accordion>
+            <AccordionItem value="body" className="bg-black/20 border-white/10 rounded-lg px-4">
+              <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Flame /> Santuario del Cuerpo</AccordionTrigger>
+              <AccordionContent className="pt-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="flex flex-col gap-6">
+                    <AttributeManager
+                      personaje={personaje}
+                      onAttributeIncrease={() => {}}
+                      onResetAttributes={() => {}}
+                      onSaveBuild={() => {}}
+                      onLoadBuild={() => {}}
+                    />
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+        <div className="col-span-1 space-y-4">
+          <NovicePanel />
+        </div>
+      </div>
     </div>
   );
 }
