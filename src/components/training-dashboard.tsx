@@ -1,34 +1,17 @@
+
 "use client";
 
 import React from "react";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/components/ui/accordion";
-import {
-  HeartPulse,
-  BrainCircuit,
-  Flame,
-  Shield,
-  BookOpen,
-  Sparkles,
-  Moon,
-  Activity,
-  Swords,
-  ArrowLeft
+import { 
+  Swords, ArrowLeft, HeartPulse, BrainCircuit, Flame, 
+  Shield, BookOpen, Sparkles, Moon, Activity 
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { SanctuaryEffort } from "@/components/sanctuaries/SanctuaryEffort";
 
 // 🧩 Placeholders (estos se reemplazarán con componentes reales más adelante)
-const LevelAndLifePanel = ({ personaje }: any) => (
-  <div>⚙️ Nivel y Vida del personaje (placeholder)</div>
-);
-const SoulViewer = ({ almas }: any) => (
-  <div>🩸 Almas Resonantes (placeholder)</div>
-);
 const SanctuarySoul = ({ availableSouls }: any) => (
   <div>🧠 Lista de Almas Equipables (placeholder)</div>
 );
@@ -54,8 +37,11 @@ const StatusEffectsViewer = ({ statusEffects }: any) => (
   <div>💫 Efectos Activos (placeholder)</div>
 );
 
-// 🧱 Componente principal del Dashboard
+// ===============================
+// 🔱 TRAINING DASHBOARD (v2 - Santuario del Esfuerzo Integrado)
+// ===============================
 export default function TrainingDashboard() {
+  // Datos simulados para la integración inicial
   const personaje = {
     nombre: "Aprendiz",
     nivel: 1,
@@ -67,13 +53,13 @@ export default function TrainingDashboard() {
     energiaActual: 30,
     energiaMax: 30,
     almas: [],
-    skillsActivas: [],
-    skillsPasivas: [],
-    statusEffects: [],
   };
 
-  const availableSouls = [];
-  const availableItems = [];
+  const availableSouls = [
+      { id: 'warrior-soul', name: 'Alma del Guerrero', description: 'Fuerza y disciplina' },
+      { id: 'mage-soul', name: 'Alma del Sabio', description: 'Conocimiento y serenidad' }
+  ];
+  
   const breakdown = {};
 
   return (
@@ -108,46 +94,15 @@ export default function TrainingDashboard() {
             <HeartPulse className="mr-2" /> Santuario del Esfuerzo y Espíritu
           </AccordionTrigger>
 
-          <AccordionContent className="space-y-6 p-4">
-            {/* 🔹 Nivel y Estado */}
-            <div className="space-y-2">
-              <p className="font-semibold">Nivel de Job: —</p>
-              <p className="font-semibold">Nivel de Vida: —</p>
-            </div>
-
-            {/* 🔹 Barras de Estado */}
-            <div className="space-y-3">
-              <div className="bg-black/30 rounded-full h-4 overflow-hidden">
-                <div className="bg-red-500 h-full w-[60%]" />
-              </div>
-              <div className="bg-black/30 rounded-full h-4 overflow-hidden">
-                <div className="bg-blue-500 h-full w-[80%]" />
-              </div>
-              <div className="bg-black/30 rounded-full h-4 overflow-hidden">
-                <div className="bg-green-500 h-full w-[40%]" />
-              </div>
-            </div>
-
-            {/* 🔹 Almas Vinculadas */}
-            <div className="border border-white/10 bg-black/30 rounded-xl p-4 space-y-3 mt-4">
-              <h3 className="text-lg font-semibold flex items-center gap-2">
-                <BrainCircuit className="text-primary" /> Almas Vinculadas
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                Aquí aparecerán las almas resonantes activas.
-              </p>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                {/* Almas de ejemplo visual */}
-                <div className="bg-black/40 border border-white/10 rounded-lg p-3 text-center">
-                  <p className="font-bold text-primary">Alma del Guerrero</p>
-                  <p className="text-xs text-muted-foreground">Fuerza y disciplina</p>
-                </div>
-                <div className="bg-black/40 border border-white/10 rounded-lg p-3 text-center">
-                  <p className="font-bold text-blue-400">Alma del Sabio</p>
-                  <p className="text-xs text-muted-foreground">Conocimiento y serenidad</p>
-                </div>
-              </div>
-            </div>
+          <AccordionContent className="pt-4">
+             <SanctuaryEffort
+                personaje={personaje}
+                availableSouls={availableSouls}
+                handleLevelChange={(p) => console.log("handleLevelChange", p)}
+                onEquipSoul={(id) => console.log("equipSoul", id)}
+                onUnequipSoul={(id) => console.log("unequipSoul", id)}
+                onSetResource={(payload) => console.log("setResource", payload)}
+            />
           </AccordionContent>
         </AccordionItem>
 
@@ -190,7 +145,7 @@ export default function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        {/* ✨ Santuario de Habilidades Activas */}
+        {/* ✨ Habilidades Activas */}
         <AccordionItem
           value="active"
           className="bg-black/20 border border-white/10 rounded-lg px-4"
@@ -203,7 +158,7 @@ export default function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        {/* 🌙 Santuario de Habilidades Pasivas */}
+        {/* 🌙 Habilidades Pasivas */}
         <AccordionItem
           value="passive"
           className="bg-black/20 border border-white/10 rounded-lg px-4"
@@ -216,7 +171,7 @@ export default function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        {/* 🩶 Santuario de Efectos */}
+        {/* 💫 Efectos Activos */}
         <AccordionItem
           value="status"
           className="bg-black/20 border border-white/10 rounded-lg px-4"
