@@ -13,8 +13,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
-import { useForgeDiagnostics } from "@/hooks/useForgeDiagnostics";
-import { useExportDiagnostics } from "@/hooks/useExportDiagnostics";
+import { useCrisolAutoDiagnostics } from '@/hooks/useCrisolAutoDiagnostics';
 import { Loader2 } from 'lucide-react';
 
 import { SanctuarySoul } from '@/components/sanctuaries/SanctuarySoul';
@@ -29,26 +28,22 @@ import AttributesPanel from './attributes-panel';
 
 
 export default function TrainingDashboard() {
-  useForgeDiagnostics();
   
-  useExportDiagnostics(
+  const {
+    personaje, isLoading, breakdown,
+    handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild,
+    updatePersonajeState
+  } = useCharacterLogic();
+
+  useCrisolAutoDiagnostics(
     {
       CrisolHUD,
       CharacterStatsPanel,
       CombatStatsPanel,
       AttributesPanel,
     },
-    (message) => {
-      // El Artífice enviará este mensaje de regreso al chat principal
-      console.log("[Reporte de Exportaciones del Crisol]:", message);
-    }
+    personaje?.stats ?? {}
   );
-
-  const {
-    personaje, isLoading, breakdown,
-    handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild,
-    updatePersonajeState
-  } = useCharacterLogic();
   
   if (isLoading || !personaje) {
     return <div className="flex min-h-screen flex-col items-center justify-center">
