@@ -1,4 +1,4 @@
-// src/components/derived-stats-viewer.tsx
+
 import React from "react";
 
 export default function DerivedStatsViewer({ breakdown }: { breakdown: any }) {

@@ -1,4 +1,4 @@
-// src/lib/training/recalculateStats.ts
+
 import { testCharacter } from "@/lib/data/test/testCharacter";
 
 export function recalculateStats(char = testCharacter) {
@@ -19,10 +19,10 @@ export function recalculateStats(char = testCharacter) {
 
   // Cálculo total de atributos
   const total = Object.keys(base).reduce((acc: any, key) => {
-    const baseVal = base[key] || 0;
-    const eqVal = equipment[key] || 0;
-    const flatVal = flats[key] || 0;
-    const percentVal = percents[key] || 0;
+    const baseVal = (base as any)[key] || 0;
+    const eqVal = (equipment as any)[key] || 0;
+    const flatVal = (flats as any)[key] || 0;
+    const percentVal = (percents as any)[key] || 0;
     acc[key] = Math.floor((baseVal + eqVal + flatVal) * (1 + percentVal));
     return acc;
   }, {});

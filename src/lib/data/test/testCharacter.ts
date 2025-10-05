@@ -1,4 +1,4 @@
-// src/lib/data/test/testCharacter.ts
+
 export const testCharacter = {
   id: "dummy_001",
   nombre: "Maniquí de Entrenamiento",
@@ -11,6 +11,8 @@ export const testCharacter = {
     vitalidad: 12,
     inteligencia: 6,
     suerte: 5,
+    constitucion: 0, 
+    destreza: 0,
   },
 
   equipo: {

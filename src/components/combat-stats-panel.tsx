@@ -1,4 +1,4 @@
-// src/components/combat-stats-panel.tsx
+
 import React from "react";
 
 export default function CombatStatsPanel({ derived }: { derived: any }) {

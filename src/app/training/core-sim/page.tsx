@@ -1,4 +1,4 @@
-// src/app/training/core-sim/page.tsx
+
 "use client";
 
 import React, { useState } from "react";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 
 export default function CoreSimulationPage() {
   const [char, setChar] = useState(testCharacter);
-  const [breakdown, setBreakdown] = useState(recalculateStats(char));
+  const [breakdown, setBreakdown] = useState(() => recalculateStats(char));
 
   const handleRecalculate = () => {
     const updated = recalculateStats(char);
@@ -19,7 +19,7 @@ export default function CoreSimulationPage() {
   };
 
   return (
-    <div className="p-8 space-y-4 text-white font-['Space_Grotesk']">
+    <div className="p-8 space-y-4 text-white font-body">
       <h1 className="text-2xl font-bold text-purple-400">🧩 Núcleo de Simulación</h1>
 
       <AttributesPanel breakdown={breakdown} />

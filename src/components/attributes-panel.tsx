@@ -1,4 +1,4 @@
-// src/components/attributes-panel.tsx
+
 import React from "react";
 
 export default function AttributesPanel({ breakdown }: { breakdown: any }) {
@@ -10,7 +10,7 @@ export default function AttributesPanel({ breakdown }: { breakdown: any }) {
         <div key={key} className="flex justify-between">
           <span className="capitalize">{key}</span>
           <span>
-            {base[key]} + {flats[key]} → <b>{total[key]}</b>
+            {base[key]} + {flats[key] || 0} → <b>{total[key]}</b>
           </span>
         </div>
       ))}
