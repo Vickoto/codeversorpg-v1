@@ -1,92 +1,73 @@
-/**
- * @fileOverview El Crisol de Pruebas (v805.0 - Núcleo de Diagnóstico).
- * Se integra el nuevo DiagnosticCorePanel y el hook useRenderCounter.
- */
 
 "use client";
+import { useState } from "react";
+import { useTrainingLoop } from "@/hooks/useTrainingLoop";
+import mockSoul from "@/lib/data/test/mock_soul.json";
+import { MANNEQUIN_BLUEPRINT } from "@/lib/data/test/personajes/mannequin";
 
-import React from "react";
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
-import { Swords, ArrowLeft, BrainCircuit, Flame } from 'lucide-react';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { useCharacterLogic } from '@/hooks/useCharacterLogic';
-import { Loader2 } from 'lucide-react';
-import { SanctuarySoul } from '@/components/sanctuaries/SanctuarySoul';
-import { SanctuarySpirit } from '@/components/sanctuaries/SanctuarySpirit';
-import { AttributeManager } from '@/components/class-builder';
-import NovicePanel from "./training/NovicePanel";
-import DiagnosticCorePanel from "@/components/Diagnostic/DiagnosticCorePanel";
-import { useRenderCounter } from "@/hooks/useRenderCounter";
+import AttributesPanel from "@/components/attributes-panel";
+import CombatStatsPanel from "@/components/combat-stats-panel";
+import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
 
+const CharacterStatsPanel = ({ data }: { data: any }) => (
+    <Card className="bg-zinc-800/50">
+        <CardHeader><CardTitle>Metadata</CardTitle></CardHeader>
+        <CardContent>
+            <p>Version: {data.version}</p>
+            <p>Origin: {data.origin}</p>
+        </CardContent>
+    </Card>
+)
 
 export default function TrainingDashboard() {
-  const { personaje, isLoading } = useCharacterLogic();
-  useRenderCounter('TrainingDashboard');
-  
-  if (isLoading || !personaje) {
-    return <div className="flex min-h-screen flex-col items-center justify-center">
-        <Loader2 className="h-16 w-16 animate-spin text-primary" />
-        <p className="mt-4 text-lg">Cargando Maniquí de Guerra...</p>
-    </div>;
-  }
+  const [snapshot, setSnapshot] = useState(MANNEQUIN_BLUEPRINT);
+
+  const { running, setRunning, tick, step, reset } = useTrainingLoop({
+    entity: MANNEQUIN_BLUEPRINT,
+    tickMs: 800,
+    onSnapshot: (snap) => setSnapshot(snap),
+  });
 
   return (
-    <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6 relative">
-      <div className="flex justify-between items-center">
-        <div className="flex items-center gap-4">
-          <Swords className="size-10 text-primary" />
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-glow-primary">Crisol de Pruebas</h1>
-            <p className="text-lg text-muted-foreground">Forja al guerrero perfecto en este universo de simulación.</p>
-          </div>
+    <div className="flex flex-col gap-4 p-4 w-full">
+      <header className="flex items-center justify-between bg-zinc-900 text-zinc-200 p-2 rounded-xl shadow-md">
+        <h2 className="text-xl font-semibold">
+          🧪 Crisol de Pruebas — Training Loop v1.0.0
+        </h2>
+        <div className="flex gap-2">
+          <button
+            className={`px-3 py-1 rounded-xl ${
+              running ? "bg-red-600" : "bg-green-600"
+            }`}
+            onClick={() => setRunning(!running)}
+          >
+            {running ? "Pausar" : "Iniciar"}
+          </button>
+          <button
+            className="px-3 py-1 bg-blue-600 rounded-xl"
+            onClick={step}
+            disabled={running}
+          >
+            Step
+          </button>
+          <button
+            className="px-3 py-1 bg-gray-600 rounded-xl"
+            onClick={() => reset()}
+          >
+            Reset
+          </button>
         </div>
-        <Link href="/" passHref>
-          <Button variant="outline"><ArrowLeft className="mr-2" />Volver a la Realidad</Button>
-        </Link>
-      </div>
-      
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-            <Accordion type="multiple" defaultValue={['soul', 'spirit', 'body']} className="space-y-4">
-            
-            <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg px-4">
-              <AccordionTrigger className="text-xl font-semibold hover:no-underline"><BrainCircuit /> Santuario del Alma</AccordionTrigger>
-              <AccordionContent className="pt-4 px-4">
-                <SanctuarySoul personaje={personaje} />
-              </AccordionContent>
-            </AccordionItem>
+      </header>
 
-            <AccordionItem value="spirit" className="bg-black/20 border-white/10 rounded-lg px-4">
-              <AccordionTrigger className="text-xl font-semibold hover:no-underline">💠 Santuario del Espíritu</AccordionTrigger>
-              <AccordionContent className="pt-4 px-4">
-                <SanctuarySpirit personaje={personaje} />
-              </AccordionContent>
-            </AccordionItem>
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <AttributesPanel breakdown={snapshot.breakdown || { base: snapshot.atributos }} />
+        <CombatStatsPanel derived={snapshot.statsDerivadas} />
+        <CharacterStatsPanel data={{ version: '1.0.0', origin: 'Crisol' }} />
+      </section>
 
-            <AccordionItem value="body" className="bg-black/20 border-white/10 rounded-lg px-4">
-              <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Flame /> Santuario del Cuerpo</AccordionTrigger>
-              <AccordionContent className="pt-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="flex flex-col gap-6">
-                    <AttributeManager
-                      personaje={personaje}
-                      onAttributeIncrease={() => {}}
-                      onResetAttributes={() => {}}
-                      onSaveBuild={() => {}}
-                      onLoadBuild={() => {}}
-                    />
-                  </div>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </div>
-        <div className="col-span-1 space-y-4">
-          <NovicePanel />
-          <DiagnosticCorePanel monitored={['TrainingDashboard']} />
-        </div>
-      </div>
+      <footer className="text-sm text-zinc-400 text-center mt-2">
+        Ciclo actual: {tick}
+      </footer>
     </div>
   );
 }

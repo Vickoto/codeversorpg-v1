@@ -1,7 +1,8 @@
 
 export function deepCopy<T>(obj: T): T {
-  if (obj === null || typeof obj !== 'object') {
-    return obj;
-  }
+  try {
+    // @ts-ignore
+    if (typeof structuredClone === 'function') return structuredClone(obj);
+  } catch {}
   return JSON.parse(JSON.stringify(obj));
 }
