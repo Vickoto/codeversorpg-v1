@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -78,7 +79,7 @@ export default function TrainingDashboard() {
 
         <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger><BrainCircuit /> Santuario del Espíritu</AccordionTrigger>
-          <AccordionContent className="p-4"><SanctuarySoul /></AccordionContent>
+          <AccordionContent className="p-4"><SoulManager personaje={personaje} /></AccordionContent>
         </AccordionItem>
         
         <AccordionItem value="body" className="bg-black/20 border-white/10 rounded-lg px-4">
