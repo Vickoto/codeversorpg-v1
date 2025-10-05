@@ -1,17 +1,18 @@
+
 "use client";
 
 import React, { useState } from "react";
 import { testCharacter } from "@/lib/data/test/testCharacter";
-import { recalculateStats } from "@/lib/stats";
+import { recalculateStats } from "@/lib/training/recalculateStats";
 import AttributesPanel from "@/components/attributes-panel";
 import CombatStatsPanel from "@/components/combat-stats-panel";
 import DerivedStatsViewer from "@/components/derived-stats-viewer";
 import { Button } from "@/components/ui/button";
-import type { Personaje, RecalculatedStats } from "@/lib/types";
+import type { Personaje } from "@/lib/types";
 
 export default function CoreSimulationPage() {
   const [char, setChar] = useState<Partial<Personaje>>(testCharacter);
-  const [breakdown, setBreakdown] = useState<RecalculatedStats>(() => recalculateStats(char));
+  const [breakdown, setBreakdown] = useState(() => recalculateStats(char));
 
   const handleRecalculate = () => {
     const updated = recalculateStats(char);

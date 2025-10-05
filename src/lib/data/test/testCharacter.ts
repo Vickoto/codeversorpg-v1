@@ -10,9 +10,9 @@ export const testCharacter = {
     agilidad: 8,
     vitalidad: 12,
     inteligencia: 6,
+    destreza: 7,
+    constitucion: 10,
     suerte: 5,
-    constitucion: 0, 
-    destreza: 0,
   },
 
   equipo: {
