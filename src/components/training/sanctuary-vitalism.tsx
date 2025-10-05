@@ -1,12 +1,14 @@
+
 "use client";
-import React, { useMemo } from "react";
+import React from "react";
+import { Progress } from "@/components/ui/progress";
 
 export default function SanctuaryVitalism({ personaje }: { personaje: any }) {
   const { stats } = personaje;
 
   // Calcular valores actuales y máximos
-  const hp = stats?.HP ?? 0;
-  const maxHP = stats?.MaxHP ?? 100;
+  const hp = stats?.hp ?? 0;
+  const maxHP = stats?.maxHp ?? 100;
   const energia = stats?.Energía ?? 0;
   const maxEnergia = stats?.MaxEnergía ?? 100;
   const mana = stats?.Maná ?? 0;
@@ -18,51 +20,36 @@ export default function SanctuaryVitalism({ personaje }: { personaje: any }) {
   const manaPct = Math.min((mana / maxMana) * 100, 100);
 
   return (
-    <div className="p-4 space-y-6">
-      <h3 className="font-semibold text-xl text-center mb-4">
-        Estado Vital del Guerrero
+    <div className="p-4 space-y-4 bg-black/20 rounded-lg">
+      <h3 className="font-semibold text-lg text-center text-primary">
+        Estado Vital
       </h3>
 
       {/* HP */}
       <div>
-        <div className="flex justify-between text-sm mb-1">
+        <div className="flex justify-between text-sm mb-1 text-red-300">
           <span>Salud</span>
           <span>{hp} / {maxHP}</span>
         </div>
-        <div className="w-full bg-black/30 rounded-full h-3 overflow-hidden">
-          <div
-            className="h-3 bg-red-600 transition-all duration-500"
-            style={{ width: `${hpPct}%` }}
-          />
-        </div>
+        <Progress value={hpPct} className="h-4 bg-red-900/50 [&>div]:bg-red-500" />
       </div>
 
       {/* Energía */}
       <div>
-        <div className="flex justify-between text-sm mb-1">
+        <div className="flex justify-between text-sm mb-1 text-yellow-300">
           <span>Energía</span>
           <span>{energia} / {maxEnergia}</span>
         </div>
-        <div className="w-full bg-black/30 rounded-full h-3 overflow-hidden">
-          <div
-            className="h-3 bg-yellow-500 transition-all duration-500"
-            style={{ width: `${energiaPct}%` }}
-          />
-        </div>
+        <Progress value={energiaPct} className="h-4 bg-yellow-900/50 [&>div]:bg-yellow-500" />
       </div>
 
       {/* Maná */}
       <div>
-        <div className="flex justify-between text-sm mb-1">
+        <div className="flex justify-between text-sm mb-1 text-blue-300">
           <span>Maná</span>
           <span>{mana} / {maxMana}</span>
         </div>
-        <div className="w-full bg-black/30 rounded-full h-3 overflow-hidden">
-          <div
-            className="h-3 bg-blue-600 transition-all duration-500"
-            style={{ width: `${manaPct}%` }}
-          />
-        </div>
+        <Progress value={manaPct} className="h-4 bg-blue-900/50 [&>div]:bg-blue-500" />
       </div>
     </div>
   );

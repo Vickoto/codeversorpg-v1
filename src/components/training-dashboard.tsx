@@ -1,54 +1,35 @@
 /**
- * @fileOverview El Crisol de Pruebas (v610.0 - Unificación del Núcleo).
- * Se purgan las importaciones rotas y se integra la lógica de los santuarios
- * directamente para restaurar la estabilidad de la Forja.
+ * @fileOverview El Crisol de Pruebas (v700.0 - El HUD Vital).
+ * Se integra el nuevo CrisolHUD para monitorizar las estadísticas vitales del Maniquí.
  */
 
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Swords, ArrowLeft, HeartPulse, BrainCircuit, Flame, Shield, BookOpen } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
-import { useInventoryLogic } from "@/hooks/useInventoryLogic";
-import { useSkillLogic } from "@/hooks/useSkillLogic";
+import { useForgeDiagnostics } from "@/hooks/useForgeDiagnostics";
 import { Loader2 } from 'lucide-react';
 
-import { SanctuaryEffort } from '@/components/sanctuaries/SanctuaryEffort';
 import { SanctuarySoul } from '@/components/sanctuaries/SanctuarySoul';
 import { SanctuarySpirit } from '@/components/sanctuaries/SanctuarySpirit';
 
 // Importaciones corregidas y centralizadas
-import { AttributeManager, SavedBuildsViewer } from '@/components/class-builder';
-import { SimulationArmory } from '@/components/simulation-armory';
-import { SkillAcademy } from './skill-academy';
-import { ActiveSkillsViewer } from './skills-active-viewer';
-import PassiveSkillsViewer from './skills-passive-viewer';
-import { StatusEffectsViewer } from './status-effects-viewer';
-import { DerivedStatsViewer } from './derived-stats-viewer';
-import { EquipmentSanctuary } from '@/components/sanctuaries/EquipmentSanctuary';
-
-import type { CharacterSoul, EquipmentItem } from "@/lib/types";
-import { SOULS } from '@/lib/data/test/personajes/souls';
+import { AttributeManager } from '@/components/class-builder';
+import CrisolHUD from './CrisolHUD';
 
 
 export default function TrainingDashboard() {
+  useForgeDiagnostics();
   const {
-    personaje, isLoading, breakdown, totalAttributes,
+    personaje, isLoading, breakdown,
     handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild,
-    handleLevelChange, updatePersonajeState, handleClassChange
+    updatePersonajeState
   } = useCharacterLogic();
-  
-    const {
-    handleEquipItem, handleUnequipItem, handleCheatGiveSet,
-  } = useInventoryLogic(updatePersonajeState);
-  
-  const {
-    handleLearnSkill,
-  } = useSkillLogic(updatePersonajeState);
   
   if (isLoading || !personaje) {
     return <div className="flex min-h-screen flex-col items-center justify-center">
@@ -56,22 +37,6 @@ export default function TrainingDashboard() {
         <p className="mt-4 text-lg">Cargando Maniquí de Guerra...</p>
     </div>;
   }
-
-  const allPlayerCodex = Array.from(new Map([
-      ...(personaje.inventario?.equipamiento?.filter((i: EquipmentItem) => i.type === 'codex') || []), 
-      ...(personaje.equipo.codex ? [personaje.equipo.codex] : [])
-  ].map((item: any) => [item.id, item])).values());
-
-  const availableSouls: CharacterSoul[] = (Array.from(allPlayerCodex) as EquipmentItem[]).map(codex => {
-      const soulData = SOULS[codex.id];
-      return {
-          id: soulData?.clase?.toLowerCase() || codex.id,
-          name: soulData?.clase || "Alma Desconocida",
-          description: `El alma arquetípica de un ${soulData?.clase}.`,
-          baseAttributes: soulData?.atributos || {},
-          codex,
-      };
-  }).filter(soul => soul.name !== "Alma Desconocida");
 
   return (
     <div className="w-full max-w-screen-2xl mx-auto p-4 md:p-6 space-y-6">
@@ -87,15 +52,10 @@ export default function TrainingDashboard() {
           <Button variant="outline"><ArrowLeft className="mr-2" />Volver a la Realidad</Button>
         </Link>
       </div>
+      
+      <CrisolHUD personaje={personaje} onUpdate={updatePersonajeState} />
 
-      <Accordion type="multiple" defaultValue={['effort', 'soul', 'spirit', 'body', 'armory', 'academy']} className="space-y-4">
-        
-        <AccordionItem value="effort" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><HeartPulse /> Santuario del Esfuerzo</AccordionTrigger>
-          <AccordionContent className="pt-4 px-4">
-            <SanctuaryEffort personaje={personaje} />
-          </AccordionContent>
-        </AccordionItem>
+      <Accordion type="multiple" defaultValue={['soul', 'spirit', 'body']} className="space-y-4">
         
         <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline"><BrainCircuit /> Santuario del Alma</AccordionTrigger>
