@@ -7,7 +7,6 @@ import { deepCopy } from "@/lib/utils/deepCopy";
 
 export function useTrainingLoop() {
   const [snapshot, setSnapshot] = useState<any | null>(null);
-  const [tick, setTick] = useState(0);
 
   useEffect(() => {
     const soul = deepCopy(mockSoul);
@@ -15,9 +14,14 @@ export function useTrainingLoop() {
     setSnapshot(recalculated);
   }, []);
   
-  const handleTick = () => {
-      setTick(prev => prev + 1);
+  const tick = () => {
+    setSnapshot((prev: any) => {
+        if (!prev) return prev;
+        const newSnapshot = recalculateStats(prev);
+        newSnapshot.tick = (prev.tick || 0) + 1;
+        return newSnapshot;
+    });
   };
 
-  return { snapshot, tick: handleTick };
+  return { snapshot, tick };
 }
