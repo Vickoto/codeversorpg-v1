@@ -6,6 +6,7 @@ import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { useInventoryLogic } from '@/hooks/useInventoryLogic';
 import { useSkillLogic } from '@/hooks/useSkillLogic';
 import { Button } from '@/components/ui/button';
+import { useForgeDiagnostics } from '@/hooks/useForgeDiagnostics';
 
 class ErrorBoundary extends React.Component<{ children: any }, { error: any }> {
   constructor(props: any) {
@@ -107,6 +108,7 @@ function SkillHookTester() {
 }
 
 export default function TrainingDiagnostic() {
+  useForgeDiagnostics();
   const [phase, setPhase] = useState(0);
   const renderCounter = useRef(0);
   renderCounter.current++;
