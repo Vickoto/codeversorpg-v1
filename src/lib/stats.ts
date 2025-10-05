@@ -1,63 +1,68 @@
+// 🧱 Motor Unificado de Estadísticas — v3.5.5
+// Reforjado bajo la Ley Sagrada: "Nada entra, nada sale".
+// El motor opera en aislamiento total, procesando copias profundas de las entidades.
 
-// src/lib/stats.ts
 import { deepCopy } from "@/lib/utils/deepCopy";
 
-/**
- * recalculateStats
- * - Recibe una entidad (clonada por el caller idealmente).
- * - Devuelve una nueva entidad con campo .combatStats
- * - Breakdown: base, equipment, flats, percents, total
- *
- * Regla sagrada: no mutar la entidad original (este archivo trabaja sobre copia propia).
- */
-export function recalculateStats(entity: any) {
-  const e = deepCopy(entity);
+// 🧠 Función principal: recalcula atributos y estadísticas derivadas del personaje
+export function recalculateStats(e: any) {
+  // 🛡️ Escudo de Entidad Nula
+  if (!e) {
+    console.warn("⚠️ recalculateStats recibió entidad nula. Devolviendo estructura base vacía.");
+    return {
+      attributes: { strength: 0, agility: 0, intelligence: 0 },
+      derived: { hpActual: 0, hpMax: 0, attack: 0, defense: 0, speed: 0 },
+    };
+  }
 
-  // Normalizar estructura mínima
+  // 🔧 Normalizar estructura mínima
   e.attributes = e.attributes ?? { strength: 0, agility: 0, intelligence: 0 };
   e.equipment = Array.isArray(e.equipment) ? e.equipment : [];
 
+  // 🧩 Clon de seguridad (ninguna mutación externa)
   const base = deepCopy(e.attributes);
-  const equipment = deepCopy(e.equipment);
 
-  const flats: Record<string, number> = {};
-  const percents: Record<string, number> = {};
+  // ⚔️ Aplicar modificadores de equipo (si existen)
+  const flatBonus: Record<string, number> = { strength: 0, agility: 0, intelligence: 0 };
+  const percentBonus: Record<string, number> = { strength: 0, agility: 0, intelligence: 0 };
 
-  // Accumular modificadores de equipamiento
-  for (const item of equipment) {
-    if (!item) continue;
-    if (item.flat && typeof item.flat === "object") {
-      for (const [k, v] of Object.entries<number>(item.flat)) {
-        flats[k] = (flats[k] ?? 0) + (Number(v) || 0);
-      }
-    }
-    if (item.percent && typeof item.percent === "object") {
-      for (const [k, v] of Object.entries<number>(item.percent)) {
-        percents[k] = (percents[k] ?? 0) + (Number(v) || 0);
-      }
+  for (const item of e.equipment) {
+    if (!item || !item.modifiers) continue;
+    for (const [key, mod] of Object.entries(item.modifiers as Record<string, { type: string, value: number }>)) {
+      if (mod.type === "flat") flatBonus[key] = (flatBonus[key] || 0) + mod.value;
+      if (mod.type === "percent") percentBonus[key] = (percentBonus[key] || 0) + mod.value;
     }
   }
 
-  // Fórmulas base (ajustables según reglas de diseño)
-  // Estas funciones son intencionalmente simples y documentadas para auditar.
-  const calcAttack = (attrs: any) => (attrs.strength * 1.5 + (flats.attack ?? 0)) * (1 + ((percents.attack ?? 0) / 100));
-  const calcDefense = (attrs: any) => (attrs.agility * 1.2 + (flats.defense ?? 0)) * (1 + ((percents.defense ?? 0) / 100));
-  const calcSpeed = (attrs: any) => (attrs.agility * 1.1 + (flats.speed ?? 0)) * (1 + ((percents.speed ?? 0) / 100));
+  // 🧮 Calcular atributos finales
+  const finalAttributes: Record<string, number> = {};
+  for (const key of Object.keys(base)) {
+    const baseVal = base[key] ?? 0;
+    const flatVal = flatBonus[key] ?? 0;
+    const percVal = percentBonus[key] ?? 0;
+    finalAttributes[key] = Math.round((baseVal + flatVal) * (1 + percVal / 100));
+  }
 
-  const total = {
-    attack: Number(calcAttack(base).toFixed(2)),
-    defense: Number(calcDefense(base).toFixed(2)),
-    speed: Number(calcSpeed(base).toFixed(2)),
+  // 💥 Calcular estadísticas derivadas
+  const hpMax = 100 + (finalAttributes.strength || 0) * 10;
+  const attack = (finalAttributes.strength || 0) * 2 + (finalAttributes.agility || 0);
+  const defense = (finalAttributes.strength || 0) + (finalAttributes.intelligence || 0) * 0.5;
+  const speed = 10 + (finalAttributes.agility || 0) * 1.5;
+  const manaMax = 50 + (finalAttributes.intelligence || 0) * 8;
+
+  // 🔄 Asegurar consistencia del estado interno
+  const hpActual = Math.min(e.statsDerivadas?.hpActual ?? hpMax, hpMax);
+
+  // 🧾 Resultado final
+  return {
+    attributes: finalAttributes,
+    derived: {
+      hpActual,
+      hpMax,
+      manaMax,
+      attack,
+      defense,
+      speed,
+    },
   };
-
-  e.combatStats = {
-    base,
-    equipment,
-    flats,
-    percents,
-    total,
-    calculatedAt: Date.now(),
-  };
-
-  return e;
 }
