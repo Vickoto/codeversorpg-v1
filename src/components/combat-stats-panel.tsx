@@ -1,20 +1,16 @@
-
-"use client";
+// src/components/combat-stats-panel.tsx
 import React from "react";
 
-export default function CombatStatsPanel({ stats }: { stats: any }) {
-  if (!stats) return null;
+export default function CombatStatsPanel({ derived }: { derived: any }) {
   return (
-    <div className="bg-black/30 backdrop-blur-sm border-white/10 p-4 rounded-lg">
-      <h3 className="text-xl font-bold mb-3">Estadísticas de Combate</h3>
-      <ul className="space-y-1 text-sm">
-        {Object.entries(stats).map(([key, value]) => (
-          <li key={key} className="flex justify-between">
-            <span className="capitalize text-muted-foreground">{key}</span>
-            <span className="font-mono font-bold">{String(value)}</span>
-          </li>
-        ))}
-      </ul>
+    <div className="p-4 rounded-2xl border border-white/10 bg-black/30 backdrop-blur-sm space-y-2">
+      <h2 className="text-xl font-semibold text-purple-300">Estadísticas de Combate</h2>
+      {Object.entries(derived).map(([k, v]) => (
+        <div key={k} className="flex justify-between">
+          <span className="capitalize">{k}</span>
+          <span>{v as any}</span>
+        </div>
+      ))}
     </div>
   );
 }

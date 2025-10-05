@@ -1,39 +1,19 @@
+// src/components/attributes-panel.tsx
+import React from "react";
 
-"use client";
-import React, { useState } from "react";
-import type { Personaje } from "@/lib/types";
-
-export default function AttributesPanel({
-  personaje,
-  onUpdate,
-}: {
-  personaje: Personaje;
-  onUpdate: (attrs: any) => void;
-}) {
-  const [localAttrs, setLocalAttrs] = useState(personaje.atributos);
-
-  const handleChange = (key: string, value: string) => {
-    const next = { ...localAttrs, [key]: Number(value) };
-    setLocalAttrs(next);
-    onUpdate(next);
-  };
-
+export default function AttributesPanel({ breakdown }: { breakdown: any }) {
+  const { base, flats, total } = breakdown;
   return (
-    <div className="bg-black/30 backdrop-blur-sm border-white/10 p-4 rounded-lg">
-      <h3 className="text-xl font-bold mb-3">Atributos Base</h3>
-      <div className="grid grid-cols-2 gap-3">
-        {Object.entries(localAttrs).map(([key, value]) => (
-          <div key={key} className="flex justify-between items-center">
-            <label className="capitalize text-sm">{key}</label>
-            <input
-              type="number"
-              value={value}
-              onChange={(e) => handleChange(key, e.target.value)}
-              className="w-20 text-center bg-background/50 border border-input rounded-md h-8"
-            />
-          </div>
-        ))}
-      </div>
+    <div className="p-4 rounded-2xl border border-white/10 bg-black/30 backdrop-blur-sm space-y-2">
+      <h2 className="text-xl font-semibold text-purple-300">Atributos</h2>
+      {Object.keys(base).map((key) => (
+        <div key={key} className="flex justify-between">
+          <span className="capitalize">{key}</span>
+          <span>
+            {base[key]} + {flats[key]} → <b>{total[key]}</b>
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
