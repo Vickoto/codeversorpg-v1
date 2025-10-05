@@ -1,128 +1,189 @@
-/**
- * @file SanctuarySoul.tsx
- * @description Santuario del Espíritu: gestión y equipamiento de almas.
- */
 
-'use client';
+"use client";
 
-import React from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { BrainCircuit, Sparkles, Shield, ScrollText } from 'lucide-react';
-import type { Personaje, CharacterSoul } from '@/lib/types';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import React, { useState } from "react";
+import { BrainCircuit, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
-type SanctuarySoulProps = {
-  personaje: Personaje;
-  availableSouls: CharacterSoul[];
-  handleEquipSoul: (soul: CharacterSoul) => void;
+type SoulData = {
+  id: string;
+  name: string;
+  description?: string;
+  baseAttributes?: Record<string, number>;
+  bonuses?: {
+    flat?: Record<string, number>;
+    percent?: Record<string, number>;
+  };
 };
 
-export const SanctuarySoul: React.FC<SanctuarySoulProps> = ({ personaje, availableSouls, handleEquipSoul }) => {
-  const equippedSoulId = personaje.clase.toLowerCase();
-  const equippedSoul = availableSouls.find(s => s.id === equippedSoulId);
+type Props = {
+  personaje: any;
+  availableSouls: SoulData[];
+  handleEquipSoul: (soulId: string) => void;
+};
+
+/**
+ * Santuario del Espíritu — selector y vista de almas arquetípicas.
+ * Muestra las almas disponibles, sus atributos base y bonos.
+ */
+export function SanctuarySoul({
+  personaje,
+  availableSouls,
+  handleEquipSoul,
+}: Props) {
+  const [filter, setFilter] = useState("");
+
+  // Alma actual equipada (si existe)
+  const activeSoul = availableSouls.find(s => s.id === personaje.clase.toLowerCase());
+
+
+  // Filtrado rápido
+  const filteredSouls = availableSouls.filter((s) =>
+    s.name.toLowerCase().includes(filter.toLowerCase())
+  );
 
   return (
-    <TooltipProvider>
-      <Card className="bg-black/20 backdrop-blur-sm border-white/10 rounded-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl font-semibold text-glow-primary">
-            <BrainCircuit className="text-purple-400" /> Santuario del Espíritu
-          </CardTitle>
-          <CardDescription>Gestiona y equipa las almas de tu campeón.</CardDescription>
-        </CardHeader>
-
-        <CardContent className="space-y-6">
-          {/* ─── ALMA ACTUAL ─────────────────────────────── */}
-          {equippedSoul ? (
-            <div className="border border-purple-400/40 bg-purple-900/20 p-3 rounded-lg">
-              <div className="flex justify-between items-center">
-                <div>
-                  <h3 className="font-bold text-lg text-purple-300 flex items-center gap-2">
-                    <Sparkles className="text-purple-400" /> {equippedSoul.name}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">{equippedSoul.description}</p>
-                </div>
-                <span className="text-xs text-purple-300 italic">Job Nivel {personaje.job.nivelJob}</span>
-              </div>
-
-              {/* Leyes del Alma */}
-              {equippedSoul.laws && equippedSoul.laws.length > 0 && (
-                <div className="mt-3 bg-black/30 rounded-md p-2">
-                  <h4 className="text-xs uppercase font-semibold text-purple-200 mb-2 flex items-center gap-1">
-                    <ScrollText className="size-3" /> Leyes de esta Alma
-                  </h4>
-                  <ul className="space-y-1 text-xs">
-                    {equippedSoul.laws.map((law, idx) => (
-                      <li key={idx} className="text-purple-300/80">• {law.description}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+    <div className="space-y-6">
+      {/* Encabezado */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <BrainCircuit className="text-cyan-400" />
+          <div>
+            <div className="text-lg font-semibold">Santuario del Espíritu</div>
+            <p className="text-sm text-muted-foreground">
+              Aquí residen las almas arquetípicas. Cada una otorga un conjunto
+              único de atributos base y afinidades.
+            </p>
+          </div>
+        </div>
+        <div>
+          {activeSoul ? (
+            <div className="text-sm text-muted-foreground">
+              Alma actual:{" "}
+              <span className="font-semibold text-primary">
+                {activeSoul.name}
+              </span>
             </div>
           ) : (
-            <div className="text-center py-6 border border-dashed border-purple-400/30 rounded-lg">
-              <p className="text-purple-300">Ningún alma está actualmente equipada.</p>
+            <div className="text-sm text-muted-foreground">
+              Sin alma vinculada
             </div>
           )}
+        </div>
+      </div>
 
-          {/* ─── LISTA DE ALMAS DISPONIBLES ───────────────────── */}
-          <div>
-            <h4 className="text-sm font-semibold text-muted-foreground mb-2 flex items-center gap-2">
-              <Shield className="size-4 text-purple-400" /> Almas en tu inventario espiritual
-            </h4>
+      {/* Filtro de búsqueda */}
+      <div className="flex items-center gap-2">
+        <Label htmlFor="filter" className="text-xs text-muted-foreground">
+          Buscar alma
+        </Label>
+        <Input
+          id="filter"
+          placeholder="Ej: Guerrero, Mago..."
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          className="w-48"
+        />
+      </div>
 
-            <ScrollArea className="h-64 pr-2">
-              <div className="space-y-2">
-                {availableSouls.map((soul) => {
-                  const isEquipped = equippedSoul?.id === soul.id;
-                  return (
-                    <div
-                      key={soul.id}
-                      className={`flex justify-between items-center border rounded-md px-3 py-2 transition ${
-                        isEquipped
-                          ? 'border-purple-400 bg-purple-900/30'
-                          : 'border-white/10 hover:bg-purple-900/10'
-                      }`}
-                    >
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <div className="flex flex-col">
-                            <span className="font-bold text-purple-200">{soul.name}</span>
-                            <span className="text-xs text-muted-foreground line-clamp-1">{soul.description}</span>
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent className="max-w-xs">
-                          <p className="font-bold">{soul.name}</p>
-                          <p className="text-xs text-muted-foreground">{soul.description}</p>
-                          {soul.laws && (
-                            <div className="mt-2">
-                              <h5 className="text-xs font-semibold">Leyes:</h5>
-                              <ul className="text-xs list-disc list-inside text-purple-300">
-                                {soul.laws.map((l, i) => <li key={i}>{l.description}</li>)}
-                              </ul>
-                            </div>
-                          )}
-                        </TooltipContent>
-                      </Tooltip>
-
-                      <Button
-                        size="sm"
-                        variant={isEquipped ? 'secondary' : 'outline'}
-                        onClick={() => handleEquipSoul(soul as any)}
-                        disabled={isEquipped}
-                      >
-                        {isEquipped ? 'Equipada' : 'Equipar'}
-                      </Button>
+      {/* Lista de almas */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filteredSouls.map((soul) => {
+          const isActive = activeSoul?.id === soul.id;
+          return (
+            <div
+              key={soul.id}
+              className={`border border-white/10 rounded-lg p-4 bg-black/20 space-y-3 ${
+                isActive ? "ring-2 ring-cyan-500" : ""
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Star className="text-yellow-400" />
+                  <div>
+                    <div className="font-bold">{soul.name}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {soul.description}
                     </div>
-                  );
-                })}
+                  </div>
+                </div>
               </div>
-            </ScrollArea>
+
+              {/* Atributos base */}
+              {soul.baseAttributes && (
+                <div className="text-xs bg-black/30 p-2 rounded-md space-y-1">
+                  {Object.entries(soul.baseAttributes).map(([k, v]) => (
+                    <div
+                      key={k}
+                      className="flex justify-between text-muted-foreground"
+                    >
+                      <span>{k.toUpperCase()}</span>
+                      <span className="text-white font-mono">{v}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Bonos */}
+              {soul.bonuses && (
+                <div className="text-xs bg-black/30 p-2 rounded-md">
+                  <div className="text-muted-foreground mb-1 font-semibold">
+                    Bonos
+                  </div>
+                  {soul.bonuses.flat && (
+                    <div className="space-y-1">
+                      {Object.entries(soul.bonuses.flat).map(([k, v]) => (
+                        <div
+                          key={k}
+                          className="flex justify-between text-muted-foreground"
+                        >
+                          <span>{k.toUpperCase()}</span>
+                          <span className="text-white font-mono">+{v}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {soul.bonuses.percent && (
+                    <div className="space-y-1 mt-1">
+                      {Object.entries(soul.bonuses.percent).map(([k, v]) => (
+                        <div
+                          key={k}
+                          className="flex justify-between text-muted-foreground"
+                        >
+                          <span>{k.toUpperCase()}</span>
+                          <span className="text-white font-mono">
+                            +{v}%
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Botón de selección */}
+              <div className="flex justify-end">
+                <Button
+                  size="sm"
+                  variant={isActive ? "outline" : "default"}
+                  onClick={() => handleEquipSoul(soul as any)}
+                  disabled={isActive}
+                >
+                  {isActive ? "Activa" : "Vincular"}
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+
+        {filteredSouls.length === 0 && (
+          <div className="col-span-full text-sm text-muted-foreground text-center">
+            No hay almas que coincidan con el filtro.
           </div>
-        </CardContent>
-      </Card>
-    </TooltipProvider>
+        )}
+      </div>
+    </div>
   );
-};
+}
