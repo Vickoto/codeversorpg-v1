@@ -1,11 +1,13 @@
+
 "use client";
 
 import React, { useState } from "react";
 
-import AttributesPanel from "./attributes-panel";
-import CombatStatsPanel from "./combat-stats-panel";
-import CharacterStatsPanel from "./character-stats-panel";
-import DerivedStatsViewer from "./derived-stats-viewer";
+// Estas importaciones ya no son necesarias, se purgan.
+// import AttributesPanel from "./attributes-panel";
+// import CombatStatsPanel from "./combat-stats-panel";
+// import CharacterStatsPanel from "./character-stats-panel";
+// import DerivedStatsViewer from "./derived-stats-viewer";
 import ActiveSkillsViewer from "./skills-active-viewer";
 import PassiveSkillsViewer from "./skills-passive-viewer";
 import StatusEffectsViewer from "./status-effects-viewer";
@@ -38,10 +40,10 @@ export default function TrainingDashboard() {
       <div className="p-4 rounded-2xl bg-gray-900 shadow-xl border border-gray-800">
         {activeTab === "stats" && (
           <div className="grid md:grid-cols-3 gap-4">
-            <AttributesPanel />
-            <CombatStatsPanel />
-            <CharacterStatsPanel />
-            <DerivedStatsViewer />
+            {/* Se reemplazan los componentes rotos por placeholders mientras se reconstruye */}
+            <div className="p-4 bg-gray-800 rounded-lg">Stats Placeholder 1</div>
+            <div className="p-4 bg-gray-800 rounded-lg">Stats Placeholder 2</div>
+            <div className="p-4 bg-gray-800 rounded-lg">Stats Placeholder 3</div>
           </div>
         )}
 
