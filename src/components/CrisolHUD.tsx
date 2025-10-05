@@ -8,10 +8,10 @@ export function CrisolHUD({ personaje }: { personaje: any }) {
   const safeStats = {
     hp: personaje?.stats?.hp ?? 0,
     maxHp: personaje?.stats?.maxHp ?? 100,
-    Energía: personaje?.stats?.Energía ?? 0,
-    MaxEnergía: personaje?.stats?.MaxEnergía ?? 100,
-    Maná: personaje?.stats?.Maná ?? 0,
-    MaxManá: personaje?.stats?.MaxManá ?? 100,
+    energy: personaje?.stats?.energy ?? 0,
+    maxEnergy: personaje?.stats?.maxEnergy ?? 100,
+    mana: personaje?.stats?.mana ?? 0,
+    maxMana: personaje?.stats?.maxMana ?? 100,
   };
 
   const safeName = personaje?.nombre ?? "Maniquí de Pruebas";
@@ -24,8 +24,8 @@ export function CrisolHUD({ personaje }: { personaje: any }) {
 
       <div className="space-y-1 text-sm">
         <p><HeartPulse className="inline-block mr-2" />HP: {safeStats.hp} / {safeStats.maxHp}</p>
-        <p><Flame className="inline-block mr-2" />Energía: {safeStats.Energía} / {safeStats.MaxEnergía}</p>
-        <p><BrainCircuit className="inline-block mr-2" />Maná: {safeStats.Maná} / {safeStats.MaxManá}</p>
+        <p><Flame className="inline-block mr-2" />Energía: {safeStats.energy} / {safeStats.maxEnergy}</p>
+        <p><BrainCircuit className="inline-block mr-2" />Maná: {safeStats.mana} / {safeStats.maxMana}</p>
       </div>
 
       <Button className="w-full mt-2">Diagnóstico</Button>

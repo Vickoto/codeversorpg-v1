@@ -20,7 +20,7 @@ import { SanctuarySpirit } from '@/components/sanctuaries/SanctuarySpirit';
 
 // Importaciones corregidas y centralizadas
 import { AttributeManager } from '@/components/class-builder';
-import CrisolHUD from './CrisolHUD';
+import { CrisolHUD } from './CrisolHUD';
 
 
 export default function TrainingDashboard() {
@@ -53,7 +53,7 @@ export default function TrainingDashboard() {
         </Link>
       </div>
       
-      <CrisolHUD personaje={personaje} onUpdate={updatePersonajeState} />
+      <CrisolHUD personaje={personaje} />
 
       <Accordion type="multiple" defaultValue={['soul', 'spirit', 'body']} className="space-y-4">
         
