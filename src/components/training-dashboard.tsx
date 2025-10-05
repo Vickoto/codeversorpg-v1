@@ -28,6 +28,7 @@ import AttributeManager from "@/components/training/attribute-manager";
 import DerivedStatsViewer from "@/components/training/derived-stats-viewer";
 import SoulManager from "@/components/training/soul-manager";
 import SkillManager from "@/components/training/skill-manager";
+import { SanctuaryVitalism } from "@/components/training/sanctuary-vitalism";
 
 // Placeholders para los santuarios restantes
 const EquipmentSanctuary = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: EquipmentSanctuary]</div>;
@@ -45,10 +46,16 @@ export default function TrainingDashboard() {
       destreza: 5,
       vitalidad: 5,
       inteligencia: 5,
-      voluntad: 5, // sabiduría fue renombrada a voluntad
+      voluntad: 5,
       suerte: 5,
     },
-    stats: { // for damage calculation
+    stats: {
+      HP: 60,
+      MaxHP: 100,
+      Energía: 40,
+      MaxEnergía: 100,
+      Maná: 80,
+      MaxManá: 100,
       fuerza: 5,
       destreza: 5,
       vitalidad: 5,
@@ -65,12 +72,8 @@ export default function TrainingDashboard() {
     ]
   };
   
-  const breakdown = {
-    hp: { total: 100, base: 80, equipment: 20, percent: 0 },
-    mp: { total: 50, base: 50, equipment: 0, percent: 0 },
-    ataqueFisico: { total: 15, base: 10, equipment: 5, percent: 0 },
-    defensaFisica: { total: 8, base: 5, equipment: 3, percent: 0 },
-  };
+  const breakdown = {};
+  const availableSouls = [];
 
   return (
     <div className="w-full max-w-screen-2xl mx-auto p-4 space-y-6">
@@ -114,6 +117,15 @@ export default function TrainingDashboard() {
           <AccordionTrigger><Zap /> Santuario del Instinto</AccordionTrigger>
           <AccordionContent className="p-4">
             <SkillManager personaje={personaje} />
+          </AccordionContent>
+        </AccordionItem>
+
+        <AccordionItem value="vitalism" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger className="text-xl font-semibold hover:no-underline">
+            <HeartPulse /> Santuario del Vitalismo
+          </AccordionTrigger>
+          <AccordionContent className="pt-4 px-4">
+            <SanctuaryVitalism personaje={personaje} />
           </AccordionContent>
         </AccordionItem>
         
