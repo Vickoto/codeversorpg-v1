@@ -1,33 +1,27 @@
 /**
- * @fileOverview El Crisol de Pruebas (v803.0 - Crisol Estable).
- * Se integra el panel del Novato directamente en el layout y se elimina
- * la dependencia de `useExportDiagnostics`.
+ * @fileOverview El Crisol de Pruebas (v804.0 - El Sello Congelado).
+ * Se implementa la nueva lógica de snapshot en NovicePanel y se reorganiza
+ * el layout para una mayor estabilidad y claridad.
  */
 
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
-import { Swords, ArrowLeft, HeartPulse, BrainCircuit, Flame, Shield, BookOpen } from 'lucide-react';
+import { Swords, ArrowLeft, BrainCircuit, Flame } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-
 import { useCharacterLogic } from '@/hooks/useCharacterLogic';
 import { Loader2 } from 'lucide-react';
-
 import { SanctuarySoul } from '@/components/sanctuaries/SanctuarySoul';
 import { SanctuarySpirit } from '@/components/sanctuaries/SanctuarySpirit';
-
-// Importaciones corregidas y centralizadas
 import { AttributeManager } from '@/components/class-builder';
-import DiagnosticsPanel from "@/components/Diagnostic/DiagnosticPanel";
 import NovicePanel from "./training/NovicePanel";
+import DiagnosticsPanel from "@/components/Diagnostic/DiagnosticPanel";
 
 
 export default function TrainingDashboard() {
-  const {
-    personaje, isLoading
-  } = useCharacterLogic();
+  const { personaje, isLoading } = useCharacterLogic();
   
   if (isLoading || !personaje) {
     return <div className="flex min-h-screen flex-col items-center justify-center">
@@ -60,7 +54,7 @@ export default function TrainingDashboard() {
             <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg px-4">
               <AccordionTrigger className="text-xl font-semibold hover:no-underline"><BrainCircuit /> Santuario del Alma</AccordionTrigger>
               <AccordionContent className="pt-4 px-4">
-                <SanctuarySoul />
+                <SanctuarySoul personaje={personaje} />
               </AccordionContent>
             </AccordionItem>
 
