@@ -4,8 +4,6 @@ import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from "@/components/ui/toaster"
 import { AuthProvider } from '@/components/auth-provider';
-import DiagnosticPanel from "@/components/Diagnostic/DiagnosticPanel";
-import NoviceHUD from "@/components/HUD/NoviceHUD";
 
 export const metadata: Metadata = {
   title: 'Codeverso RPG',
@@ -17,7 +15,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const testStats = { hp: 120, mana: 80, level: 5, exp: 340 };
 
   return (
     <html lang="es" className="dark">
@@ -29,8 +26,6 @@ export default function RootLayout({
       <body className={cn("font-body antialiased", "bg-background")}>
         <AuthProvider>
           {children}
-          {/* El NoviceHUD ha sido purgado y su lógica integrada en el TrainingDashboard */}
-          <DiagnosticPanel />
         </AuthProvider>
         <Toaster />
       </body>

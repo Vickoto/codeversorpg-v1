@@ -1,7 +1,6 @@
 /**
- * @fileOverview El Crisol de Pruebas (v804.0 - El Sello Congelado).
- * Se implementa la nueva lógica de snapshot en NovicePanel y se reorganiza
- * el layout para una mayor estabilidad y claridad.
+ * @fileOverview El Crisol de Pruebas (v805.0 - Núcleo de Diagnóstico).
+ * Se integra el nuevo DiagnosticCorePanel y el hook useRenderCounter.
  */
 
 "use client";
@@ -17,11 +16,13 @@ import { SanctuarySoul } from '@/components/sanctuaries/SanctuarySoul';
 import { SanctuarySpirit } from '@/components/sanctuaries/SanctuarySpirit';
 import { AttributeManager } from '@/components/class-builder';
 import NovicePanel from "./training/NovicePanel";
-import DiagnosticsPanel from "@/components/Diagnostic/DiagnosticPanel";
+import DiagnosticCorePanel from "@/components/Diagnostic/DiagnosticCorePanel";
+import { useRenderCounter } from "@/hooks/useRenderCounter";
 
 
 export default function TrainingDashboard() {
   const { personaje, isLoading } = useCharacterLogic();
+  useRenderCounter('TrainingDashboard');
   
   if (isLoading || !personaje) {
     return <div className="flex min-h-screen flex-col items-center justify-center">
@@ -45,8 +46,6 @@ export default function TrainingDashboard() {
         </Link>
       </div>
       
-      <DiagnosticsPanel messages={[]} />
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
             <Accordion type="multiple" defaultValue={['soul', 'spirit', 'body']} className="space-y-4">
@@ -85,6 +84,7 @@ export default function TrainingDashboard() {
         </div>
         <div className="col-span-1 space-y-4">
           <NovicePanel />
+          <DiagnosticCorePanel monitored={['TrainingDashboard']} />
         </div>
       </div>
     </div>
