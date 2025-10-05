@@ -30,7 +30,7 @@ import type { CharacterSoul, EquipmentItem } from "@/lib/types";
 import { mock_soul } from "@/lib/data/test/mock_soul"; // Importamos el alma de prueba
 import { recalculateStats } from "@/lib/simulation/recalculateStats"; // Importamos el motor de cálculo
 
-export function TrainingDashboard() {
+function TrainingDashboard() {
   const [personaje, setPersonaje] = React.useState(mock_soul);
   const breakdown = recalculateStats(personaje);
 
@@ -74,7 +74,7 @@ export function TrainingDashboard() {
         </AccordionItem>
 
         <AccordionItem value="armory" className="bg-black/20 border-white/10 rounded-lg">
-          <AccordionTrigger className="text-xl font-semibold hover:no-underline"><Shield /> Santuario del Acero</AccordionTrigger>
+          <AccordionTrigger className="text-xl font-semibold px-4 hover:no-underline"><Shield /> Santuario del Acero</AccordionTrigger>
           <AccordionContent className="pt-4">
             <EquipmentSanctuary 
               personaje={personaje as any} 
@@ -96,3 +96,5 @@ export function TrainingDashboard() {
     </div>
   );
 }
+
+export default TrainingDashboard;
