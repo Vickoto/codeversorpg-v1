@@ -1,7 +1,7 @@
 /**
- * @fileOverview El Crisol de Pruebas (v800.0 - El Comprobador de Exportaciones).
- * Se integra el nuevo hook `useExportDiagnostics` para validar la integridad de las importaciones
- * de componentes clave del HUD y los paneles.
+ * @fileOverview El Crisol de Pruebas (v801.0 - AutoWatch).
+ * Se integra el hook de diagnóstico flotante `useCrisolAutoDiagnostics`
+ * para un monitoreo persistente y no intrusivo de la Forja.
  */
 
 "use client";
@@ -35,15 +35,10 @@ export default function TrainingDashboard() {
     handleAttributeIncrease, handleResetAttributes, handleSaveBuild, handleLoadBuild,
     updatePersonajeState
   } = useCharacterLogic();
-
+  
   useCrisolAutoDiagnostics(
-    {
-      CrisolHUD,
-      CharacterStatsPanel,
-      CombatStatsPanel,
-      AttributesPanel,
-    },
-    personaje?.stats ?? {}
+    { CrisolHUD, CharacterStatsPanel, CombatStatsPanel, AttributesPanel },
+    { personaje }
   );
   
   if (isLoading || !personaje) {
@@ -69,7 +64,6 @@ export default function TrainingDashboard() {
       </div>
       
       <CrisolHUD personaje={personaje} />
-      <CrisolDiagnosticPanel />
 
       <Accordion type="multiple" defaultValue={['soul', 'spirit', 'body']} className="space-y-4">
         
