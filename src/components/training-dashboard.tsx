@@ -29,11 +29,16 @@ import DerivedStatsViewer from "@/components/training/derived-stats-viewer";
 import SoulManager from "@/components/training/soul-manager";
 import SkillManager from "@/components/training/skill-manager";
 import SanctuaryVitalism from "@/components/training/sanctuary-vitalism";
+import EquipmentSanctuary from "@/components/sanctuaries/EquipmentSanctuary";
 
 // Placeholders para los santuarios restantes
-const EquipmentSanctuary = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: EquipmentSanctuary]</div>;
 const SkillAcademy = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: SkillAcademy]</div>;
+const ActiveSkillsViewer = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: ActiveSkillsViewer]</div>;
+const PassiveSkillsViewer = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: PassiveSkillsViewer]</div>;
 const StatusEffectsViewer = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: StatusEffectsViewer]</div>;
+const SanctuarySoul = ({ availableSouls, onEquipSoul, personaje }: any) => <div className="p-2 border border-white/10 rounded-lg">[Mock: SanctuarySoul]</div>;
+const SanctuaryEffort = ({ personaje, handleLevelChange }: any) => <div className="p-2 border border-white/10 rounded-lg">[Mock: SanctuaryEffort]</div>;
+
 
 // 🧱 Componente principal del Dashboard
 export default function TrainingDashboard() {
@@ -41,39 +46,33 @@ export default function TrainingDashboard() {
   // Datos de simulación para el Maniquí
   const personaje = {
     nombre: "Aprendiz",
-    attributes: {
-      fuerza: 5,
-      destreza: 5,
-      vitalidad: 5,
-      inteligencia: 5,
-      voluntad: 5,
-      suerte: 5,
+    nivel: 1,
+    nivelJob: 1,
+    vidaActual: 100,
+    vidaMax: 100,
+    manaActual: 50,
+    manaMax: 50,
+    energiaActual: 30,
+    energiaMax: 30,
+    almas: [],
+    skillsActivas: [],
+    skillsPasivas: [],
+    statusEffects: [],
+    atributos: {
+        fuerza: 5,
+        agilidad: 5,
+        destreza: 5,
+        inteligencia: 5,
+        vitalidad: 5,
+        constitucion: 5,
+        suerte: 5,
     },
-    stats: {
-      HP: 60,
-      MaxHP: 100,
-      Energía: 40,
-      MaxEnergía: 100,
-      Maná: 80,
-      MaxManá: 100,
-      fuerza: 5,
-      destreza: 5,
-      vitalidad: 5,
-      inteligencia: 5,
-      voluntad: 5,
-      suerte: 5,
-    },
-    souls: [
-      { id: 'warrior-soul', nombre: "Alma del Guerrero", tipo: "Ofensiva", nivel: 3, descripcion: "+10 Fuerza" }
-    ],
-    skills: [
-        { nombre: 'Corte Rápido', tipo: 'activa', nivel: 2, descripcion: 'Un ataque veloz.', baseDamage: 10, escala: 'fuerza', ratio: 0.5 },
-        { nombre: 'Piel de Hierro', tipo: 'pasiva', nivel: 1, descripcion: 'Aumenta la defensa.', efecto: '+5 Defensa' }
-    ]
+    equipo: {},
+    inventario: { equipamiento: [] },
   };
   
   const breakdown = {};
-  const availableSouls = [];
+  const availableItems = [];
 
   return (
     <div className="w-full max-w-screen-2xl mx-auto p-4 space-y-6">
@@ -98,6 +97,16 @@ export default function TrainingDashboard() {
       
       <Accordion type="multiple" defaultValue={['body']} className="space-y-4">
         
+        <AccordionItem value="effort" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger><HeartPulse /> Santuario del Esfuerzo</AccordionTrigger>
+          <AccordionContent className="p-4"><SanctuaryEffort personaje={personaje} /></AccordionContent>
+        </AccordionItem>
+
+        <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg px-4">
+          <AccordionTrigger><BrainCircuit /> Santuario del Espíritu</AccordionTrigger>
+          <AccordionContent className="p-4"><SanctuarySoul personaje={personaje} /></AccordionContent>
+        </AccordionItem>
+        
         <AccordionItem value="body" className="bg-black/20 border border-white/10 rounded-lg px-4">
           <AccordionTrigger><Gauge /> Santuario del Cuerpo</AccordionTrigger>
           <AccordionContent className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -106,21 +115,31 @@ export default function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="spirit" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger><BrainCircuit /> Santuario del Espíritu</AccordionTrigger>
+        <AccordionItem value="armory" className="bg-black/20 border border-white/10 rounded-lg px-4">
+          <AccordionTrigger><Shield /> Santuario del Acero</AccordionTrigger>
           <AccordionContent className="p-4">
-            <SoulManager personaje={personaje} />
+            <EquipmentSanctuary 
+              personaje={personaje} 
+              availableItems={personaje.inventario.equipamiento}
+              onEquipItem={() => {}}
+              onUnequipItem={() => {}}
+            />
           </AccordionContent>
         </AccordionItem>
-        
-        <AccordionItem value="instinct" className="bg-black/20 border border-white/10 rounded-lg px-4">
+
+        <AccordionItem value="academy" className="bg-black/20 border-white/10 rounded-lg px-4">
+          <AccordionTrigger><BookOpen /> Santuario del Saber</AccordionTrigger>
+          <AccordionContent className="p-4"><SkillAcademy personaje={personaje} /></AccordionContent>
+        </AccordionItem>
+
+        <AccordionItem value="instinct" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger><Zap /> Santuario del Instinto</AccordionTrigger>
           <AccordionContent className="p-4">
             <SkillManager personaje={personaje} />
           </AccordionContent>
         </AccordionItem>
-
-        <AccordionItem value="vitalism" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        
+        <AccordionItem value="vitalism" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline">
             <HeartPulse /> Santuario del Vitalismo
           </AccordionTrigger>
@@ -129,17 +148,7 @@ export default function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
         
-        <AccordionItem value="armory" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger><Shield /> Santuario del Acero</AccordionTrigger>
-          <AccordionContent className="p-4"><EquipmentSanctuary /></AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="academy" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger><BookOpen /> Santuario del Saber</AccordionTrigger>
-          <AccordionContent className="p-4"><SkillAcademy /></AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="status" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem value="status" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger><Activity /> Santuario de Efectos</AccordionTrigger>
           <AccordionContent className="p-4"><StatusEffectsViewer /></AccordionContent>
         </AccordionItem>
