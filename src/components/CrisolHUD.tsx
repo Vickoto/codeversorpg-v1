@@ -1,55 +1,34 @@
-"use client";
-
-import React, { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+'use client';
+import React from "react";
+import { HeartPulse, Flame, BrainCircuit } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { RotateCw, HeartPulse, BrainCircuit, Flame } from "lucide-react";
-import SanctuaryVitalism from "@/components/training/sanctuary-vitalism";
 
-export default function CrisolHUD({ personaje, onUpdate }: { personaje: any, onUpdate: Function }) {
-  const [isUpdating, setIsUpdating] = useState(false);
-
-  const handleUpdate = () => {
-    setIsUpdating(true);
-    // Simula una llamada asíncrona para actualizar los datos
-    setTimeout(() => {
-      const newHp = Math.floor(Math.random() * personaje.stats.maxHp);
-      onUpdate({ ...personaje, stats: { ...personaje.stats, hp: newHp } });
-      setIsUpdating(false);
-    }, 500);
+export function CrisolHUD({ personaje }: { personaje: any }) {
+  // 🧱 Saneamiento de datos para evitar errores de undefined
+  const safeStats = {
+    hp: personaje?.stats?.hp ?? 0,
+    maxHp: personaje?.stats?.maxHp ?? 100,
+    Energía: personaje?.stats?.Energía ?? 0,
+    MaxEnergía: personaje?.stats?.MaxEnergía ?? 100,
+    Maná: personaje?.stats?.Maná ?? 0,
+    MaxManá: personaje?.stats?.MaxManá ?? 100,
   };
 
+  const safeName = personaje?.nombre ?? "Maniquí de Pruebas";
+
   return (
-    <Card className="bg-black/20 border-white/10">
-      <CardContent className="p-4 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-        <div className="md:col-span-1 flex flex-col items-center justify-center gap-2">
-            <img src={personaje?.avatarUrl || "https://picsum.photos/seed/mannequin/128/128"} alt="Avatar" className="w-32 h-32 rounded-full border-4 border-primary" />
-            <h3 className="text-xl font-bold">{personaje?.nombre || "Maniquí"}</h3>
-        </div>
-        <div className="md:col-span-2">
-            <SanctuaryVitalism personaje={personaje} />
-        </div>
-        <div className="md:col-span-1 flex flex-col gap-2">
-          <Button onClick={handleUpdate} disabled={isUpdating}>
-            <RotateCw className={`mr-2 ${isUpdating ? "animate-spin" : ""}`} />
-            Actualizar
-          </Button>
-          <div className="p-3 bg-black/20 rounded-lg text-sm space-y-1 text-center">
-              <p>
-                <HeartPulse className="inline-block mr-2" />
-                HP: {personaje?.stats?.hp ?? 0} / {personaje?.stats?.maxHp ?? 0}
-              </p>
-              <p>
-                <Flame className="inline-block mr-2" />
-                Energía: {personaje?.stats?.energy ?? 0} / {personaje?.stats?.maxEnergy ?? 100}
-              </p>
-              <p>
-                <BrainCircuit className="inline-block mr-2" />
-                Maná: {personaje?.stats?.mana ?? 0} / {personaje?.stats?.maxMana ?? 100}
-              </p>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="fixed bottom-4 left-4 bg-gray-900/80 text-white p-4 rounded-2xl shadow-lg space-y-3 w-64">
+      <div className="text-center">
+        <h2 className="text-lg font-semibold">{safeName}</h2>
+      </div>
+
+      <div className="space-y-1 text-sm">
+        <p><HeartPulse className="inline-block mr-2" />HP: {safeStats.hp} / {safeStats.maxHp}</p>
+        <p><Flame className="inline-block mr-2" />Energía: {safeStats.Energía} / {safeStats.MaxEnergía}</p>
+        <p><BrainCircuit className="inline-block mr-2" />Maná: {safeStats.Maná} / {safeStats.MaxManá}</p>
+      </div>
+
+      <Button className="w-full mt-2">Diagnóstico</Button>
+    </div>
   );
 }
