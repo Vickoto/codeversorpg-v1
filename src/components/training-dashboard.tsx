@@ -28,7 +28,7 @@ import AttributeManager from "@/components/training/attribute-manager";
 import DerivedStatsViewer from "@/components/training/derived-stats-viewer";
 import SoulManager from "@/components/training/soul-manager";
 import SkillManager from "@/components/training/skill-manager";
-import { SanctuaryVitalism } from "@/components/training/sanctuary-vitalism";
+import SanctuaryVitalism from "@/components/training/sanctuary-vitalism";
 
 // Placeholders para los santuarios restantes
 const EquipmentSanctuary = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: EquipmentSanctuary]</div>;
