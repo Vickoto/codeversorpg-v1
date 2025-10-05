@@ -32,6 +32,7 @@ import SanctuaryVitalism from "@/components/training/sanctuary-vitalism";
 import EquipmentSanctuary from "@/components/sanctuaries/EquipmentSanctuary";
 
 import { mock_soul } from "@/lib/data/test/mock_soul";
+import { recalculateStats } from "@/lib/simulation/recalculateStats";
 
 // Placeholders
 const SkillAcademy = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: SkillAcademy]</div>;
@@ -45,7 +46,7 @@ const SanctuaryEffort = ({ personaje, handleLevelChange }: any) => <div classNam
 // 🧱 Componente principal del Dashboard
 export default function TrainingDashboard() {
   const personaje = mock_soul;
-  const breakdown = {};
+  const breakdown = recalculateStats(personaje);
   
   return (
     <div className="w-full max-w-screen-2xl mx-auto p-4 space-y-6">
@@ -77,7 +78,7 @@ export default function TrainingDashboard() {
 
         <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger><BrainCircuit /> Santuario del Espíritu</AccordionTrigger>
-          <AccordionContent className="p-4"><SanctuarySoul personaje={personaje} /></AccordionContent>
+          <AccordionContent className="p-4"><SanctuarySoul /></AccordionContent>
         </AccordionItem>
         
         <AccordionItem value="body" className="bg-black/20 border-white/10 rounded-lg px-4">
