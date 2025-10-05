@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import AttributeManager from "@/components/training/attribute-manager";
 import SanctuaryEffort from "@/components/sanctuaries/SanctuaryEffort";
-import SanctuarySpirit from "@/components/sanctuaries/SanctuarySpirit";
+import SanctuarySoul from "@/components/sanctuaries/SanctuarySoul";
 import { ActiveSkillsViewer } from "./training/skills-active-viewer";
 import PassiveSkillsViewer from "./training/skills-passive-viewer";
 import { StatusEffectsViewer } from "./training/status-effects-viewer";
@@ -28,9 +28,11 @@ import { useSkillLogic } from "@/hooks/useSkillLogic";
 
 import { Loader2 } from "lucide-react";
 import { SOULS } from "@/lib/data/test/personajes/souls";
-import type { CharacterSoul, EquipmentItem } from "@/lib/types";
+import type { CharacterSoul, EquipmentItem, Personaje as PersonajeType } from "@/lib/types";
 import { mock_soul } from "@/lib/data/test/mock_soul"; // Importamos el alma de prueba
 import { recalculateStats } from "@/lib/simulation/recalculateStats"; // Importamos el motor de cálculo
+import { cambiarAlma } from "@/lib/simulation/player";
+
 
 function TrainingDashboard() {
   const [personaje, setPersonaje] = React.useState(mock_soul as any);
@@ -39,10 +41,12 @@ function TrainingDashboard() {
   
   const breakdown = recalculateStats({
     base: personaje.atributos,
-    equipment: personaje.equipo,
-    flats: {}, // Placeholder
-    percents: {}, // Placeholder
   });
+
+  function handleChangeSoul(almaId: string) {
+    const actualizado = cambiarAlma(personaje, almaId);
+    setPersonaje(actualizado);
+  }
 
 
   return (
@@ -60,7 +64,7 @@ function TrainingDashboard() {
         </Link>
       </div>
 
-      <Accordion type="multiple" defaultValue={['body', 'effort']} className="space-y-4">
+      <Accordion type="multiple" defaultValue={['body', 'effort', 'soul']} className="space-y-4">
         
         <AccordionItem value="body" className="bg-black/20 border border-white/10 rounded-lg">
           <AccordionTrigger className="text-xl font-semibold px-4 hover:no-underline"><Flame /> Santuario del Cuerpo</AccordionTrigger>
@@ -79,7 +83,7 @@ function TrainingDashboard() {
         <AccordionItem value="soul" className="bg-black/20 border-white/10 rounded-lg">
           <AccordionTrigger className="text-xl font-semibold px-4 hover:no-underline"><BrainCircuit /> Santuario del Espíritu</AccordionTrigger>
           <AccordionContent className="pt-4 px-4">
-            <SanctuarySpirit personaje={personaje} />
+            <SanctuarySoul personaje={personaje} onChangeSoul={handleChangeSoul} />
           </AccordionContent>
         </AccordionItem>
 
@@ -98,21 +102,21 @@ function TrainingDashboard() {
         <AccordionItem value="active-skills">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline">🌀 Santuario de las Habilidades Activas</AccordionTrigger>
           <AccordionContent className="p-4">
-            <ActiveSkillsViewer skills={(personaje as any).habilidades_activas || []} />
+            <ActiveSkillsViewer skills={personaje.habilidades_activas || []} />
           </AccordionContent>
         </AccordionItem>
 
         <AccordionItem value="passive-skills">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline">🌙 Santuario de las Habilidades Pasivas</AccordionTrigger>
           <AccordionContent className="p-4">
-            <PassiveSkillsViewer skills={(personaje as any).habilidades_pasivas || []} />
+            <PassiveSkillsViewer skills={personaje.habilidades_pasivas || []} />
           </AccordionContent>
         </AccordionItem>
 
         <AccordionItem value="status-effects">
           <AccordionTrigger className="text-xl font-semibold hover:no-underline">💀 Santuario de los Efectos de Estado</AccordionTrigger>
           <AccordionContent className="p-4">
-            <StatusEffectsViewer effects={(personaje as any).efectos_estado || []} />
+            <StatusEffectsViewer effects={personaje.efectos_estado || []} />
           </AccordionContent>
         </AccordionItem>
 
