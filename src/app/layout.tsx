@@ -20,7 +20,7 @@ export default function RootLayout({
   const testStats = { hp: 120, mana: 80, level: 5, exp: 340 };
 
   return (
-    <html lang="en" className="dark">
+    <html lang="es" className="dark">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

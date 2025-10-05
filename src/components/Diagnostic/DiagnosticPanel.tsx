@@ -1,6 +1,5 @@
-
 'use client';
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useForgeBridge } from "@/hooks/useForgeBridge";
 import { Bug, EyeOff, Eye } from "lucide-react";
 
@@ -9,18 +8,24 @@ export default function DiagnosticPanel() {
   const [messages, setMessages] = useState<string[]>([]);
   const [silent, setSilent] = useState(false);
   const [errorCount, setErrorCount] = useState(0);
+  const updating = useRef(false);
 
   useForgeBridge((msg: string) => {
-    setMessages((prev) => [...prev, msg]);
-    setErrorCount((c) => c + 1);
+    if (updating.current) return;
+    updating.current = true;
+
+    setMessages((prev) => {
+      const newMsgs = [...prev, msg];
+      setErrorCount(newMsgs.length);
+      return newMsgs;
+    });
+
     if (!silent) console.warn(msg);
+    setTimeout(() => (updating.current = false), 300);
   });
 
   return (
-    <div
-      className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2"
-      style={{ userSelect: "none" }}
-    >
+    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2 select-none">
       <button
         id="forge-diagnostic-icon"
         onClick={() => setVisible((v) => !v)}
