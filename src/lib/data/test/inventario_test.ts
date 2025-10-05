@@ -22,7 +22,6 @@ const initialConsumables: InventoryItem[] = [
 
 const initialEquipment: EquipmentItem[] = [
     ...initialSouls,
-    ...JSON.parse(JSON.stringify(NoviceGear))
 ];
 
 

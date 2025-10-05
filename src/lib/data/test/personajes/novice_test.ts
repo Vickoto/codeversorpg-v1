@@ -1,6 +1,6 @@
 /**
  * @fileOverview Plano del Arquetipo del Novato de Prueba.
- * Este archivo define un personaje Novato de nivel 100 completamente funcional,
+ * Este archivo define un personaje Novato de nivel 10 completamente funcional,
  * listo para ser invocado en entornos de simulación.
  */
 import type { Personaje } from '@/lib/types';
@@ -19,22 +19,27 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
     apodo: 'El Eterno Aprendiz',
     raza: 'Simulacro',
     clase: 'Novato',
-    nivel: 100,
+    nivel: 10,
     xp: 0,
-    xpSiguienteNivel: 10000,
-    puntosDisponibles: 99,
-    codex: 5000,
+    xpSiguienteNivel: 1000,
+    puntosDisponibles: 10,
+    codex: 1000,
     job: {
         jobId: 'novice',
         nombreJob: 'Novato',
-        nivelJob: 100,
+        nivelJob: 1,
         xpJob: 0,
-        xpSiguienteNivelJob: getXpParaSiguienteNivelJob(100),
-        puntosJob: 198, // Doble de puntos por ser Novato
+        xpSiguienteNivelJob: getXpParaSiguienteNivelJob(1),
+        puntosJob: 2, // 2 PJ por nivel para el Novato
     },
     atributos: {
-        fuerza: 10, agilidad: 10, destreza: 10, inteligencia: 10,
-        vitalidad: 10, constitucion: 10, suerte: 10,
+        fuerza: 5,
+        agilidad: 5,
+        destreza: 5,
+        inteligencia: 5,
+        vitalidad: 5,
+        constitucion: 5,
+        suerte: 5,
     },
     equipo: {
         cabeza: null, hombros: null, pecho: null, guantes: null, piernas: null, pies: null,
@@ -43,24 +48,17 @@ const basePersonaje: Omit<Personaje, 'statsDerivadas'> = {
         codex: CODEX_NOVATO_PRUEBA,
     },
     inventario: JSON.parse(JSON.stringify(INVENTARIO_PRUEBA_INICIAL)),
-    habilidadesAprendidas: [
-        { habilidadId: PRIMEROS_PASOS.id, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100 },
-        { habilidadId: DETERMINACION_DEL_NOVATO.id, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100 },
-    ],
-    habilidadesEquipadas: [
-        { habilidadId: PRIMEROS_PASOS.id, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100 },
-        null, null, null, null
-    ],
-    habilidadesPasivasEquipadas: [
-        { habilidadId: DETERMINACION_DEL_NOVATO.id, nivelMaestria: 1, xpMaestria: 0, xpProximoNivelMaestria: 100 }
-    ],
+    habilidadesAprendidas: [],
+    habilidadesEquipadas: [null, null, null, null, null],
+    habilidadesPasivasEquipadas: [],
     logros: [],
     buildsGuardadas: {},
     avatarUrl: 'https://picsum.photos/seed/novicetest/400/400',
     bannerUrl: 'https://picsum.photos/seed/test-banner/1200/400',
     imageHint: 'young adventurer portrait',
-    haRecibidoEquipoNovato: true,
-    haRecibidoPaqueteNovato: true,
+    battleSpriteUrl: '/sprites/player/novice_hero_sim.png',
+    haRecibidoEquipoNovato: false,
+    haRecibidoPaqueteNovato: false,
     haVistoIntro: true,
     haVistoGuiaHub: true,
 };
