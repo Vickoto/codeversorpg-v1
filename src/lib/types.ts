@@ -32,12 +32,18 @@ export interface CharacterSoul {
     [key: string]: any;
   };
   skillsByJobLevel?: Record<string, { active: any; passive: any }>;
+}
+
+export interface Alma {
+  id: string;
+  nombre: string;
+  descripcion: string;
   jobLevel: number;
   jobExp: number;
   jobExpToNext: number;
   jobPoints: number;
-  skillsActivas: any[];
-  skillsPasivas: any[];
+  skillsActivas: Skill[];
+  skillsPasivas: Skill[];
   restriccionesEquip: string[];
 }
 
@@ -68,8 +74,8 @@ export type Personaje = {
   atributos: Record<AttrKey, number>;
   crecimientoBase: Record<AttrKey, number>;
 
-  almaActiva: CharacterSoul | null;
-  almasPoseidas: CharacterSoul[];
+  almaActiva: Alma | null;
+  almasPoseidas: Record<string, Alma>;
 
   habilidadesAprendidas?: { habilidadId: string; nivelMaestria: number }[];
   inventario?: any;
