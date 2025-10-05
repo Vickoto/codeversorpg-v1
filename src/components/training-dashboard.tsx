@@ -23,24 +23,21 @@ import {
 import Link from 'next/link';
 import { Button } from "./ui/button";
 
-// Se importan los componentes reales
 import AttributeManager from "@/components/training/attribute-manager";
 import DerivedStatsViewer from "@/components/training/derived-stats-viewer";
+import SoulManager from "@/components/training/soul-manager";
 
 // Placeholders para los santuarios restantes
-const SanctuaryEffort = () => <div>[Mock: SanctuaryEffort]</div>;
-const SanctuarySoul = () => <div>[Mock: SanctuarySoul]</div>;
 const EquipmentSanctuary = () => <div>[Mock: EquipmentSanctuary]</div>;
 const SkillAcademy = () => <div>[Mock: SkillAcademy]</div>;
 const ActiveSkillsViewer = () => <div>[Mock: ActiveSkillsViewer]</div>;
 const PassiveSkillsViewer = () => <div>[Mock: PassiveSkillsViewer]</div>;
 const StatusEffectsViewer = () => <div>[Mock: StatusEffectsViewer]</div>;
 
-
 // 🧱 Componente principal del Dashboard
 export default function TrainingDashboard() {
 
-  // Datos de simulación para el Maniquí, ahora sin 'sabiduria'
+  // Datos de simulación para el Maniquí
   const personaje = {
     nombre: "Aprendiz",
     attributes: {
@@ -48,13 +45,14 @@ export default function TrainingDashboard() {
       destreza: 5,
       vitalidad: 5,
       inteligencia: 5,
-      voluntad: 5,
+      voluntad: 5, // sabiduría fue renombrada a voluntad
       suerte: 5,
     },
-    // ... otros datos de personaje
+    souls: [
+      { nombre: "Alma del Guerrero", tipo: "Ofensiva", nivel: 3, descripcion: "+10 Fuerza" }
+    ]
   };
   
-  // Mock del desglose de estadísticas para `DerivedStatsViewer`
   const breakdown = {
     hp: { total: 100, base: 80, equipment: 20, percent: 0 },
     mp: { total: 50, base: 50, equipment: 0, percent: 0 },
@@ -84,22 +82,22 @@ export default function TrainingDashboard() {
       </header>
       
       <Accordion type="multiple" defaultValue={['effort', 'soul', 'body']} className="space-y-4">
-        {/* Santuarios del Esfuerzo, Espíritu, Acero, etc. (sin cambios) */}
         <AccordionItem value="effort" className="bg-black/20 border border-white/10 rounded-lg px-4">
           <AccordionTrigger><HeartPulse /> Santuario del Esfuerzo</AccordionTrigger>
-          <AccordionContent className="p-4"><SanctuaryEffort /></AccordionContent>
+          <AccordionContent className="p-4">
+            <p>Placeholder para niveles y barras de estado.</p>
+          </AccordionContent>
         </AccordionItem>
 
         <AccordionItem value="soul" className="bg-black/20 border border-white/10 rounded-lg px-4">
           <AccordionTrigger><BrainCircuit /> Santuario del Espíritu</AccordionTrigger>
-          <AccordionContent className="p-4"><SanctuarySoul /></AccordionContent>
+          <AccordionContent className="p-4">
+            <SoulManager personaje={personaje} />
+          </AccordionContent>
         </AccordionItem>
         
-        {/* 🔥 Santuario del Cuerpo (Ahora con componentes reales) */}
         <AccordionItem value="body" className="bg-black/20 border border-white/10 rounded-lg px-4">
-          <AccordionTrigger className="text-xl font-semibold hover:no-underline">
-            <Gauge /> Santuario del Cuerpo
-          </AccordionTrigger>
+          <AccordionTrigger><Gauge /> Santuario del Cuerpo</AccordionTrigger>
           <AccordionContent className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             <AttributeManager personaje={personaje} />
             <DerivedStatsViewer breakdown={breakdown} />
