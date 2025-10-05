@@ -16,10 +16,10 @@ import {
   Sparkles,
   Moon,
   Activity,
-  Swords,
-  ArrowLeft,
   Gauge,
   Zap,
+  ArrowLeft,
+  Swords,
 } from "lucide-react";
 import Link from 'next/link';
 import { Button } from "./ui/button";
@@ -31,7 +31,9 @@ import SkillManager from "@/components/training/skill-manager";
 import SanctuaryVitalism from "@/components/training/sanctuary-vitalism";
 import EquipmentSanctuary from "@/components/sanctuaries/EquipmentSanctuary";
 
-// Placeholders para los santuarios restantes
+import { mock_soul } from "@/lib/data/test/mock_soul";
+
+// Placeholders
 const SkillAcademy = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: SkillAcademy]</div>;
 const ActiveSkillsViewer = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: ActiveSkillsViewer]</div>;
 const PassiveSkillsViewer = () => <div className="p-2 border border-white/10 rounded-lg">[Mock: PassiveSkillsViewer]</div>;
@@ -42,38 +44,9 @@ const SanctuaryEffort = ({ personaje, handleLevelChange }: any) => <div classNam
 
 // 🧱 Componente principal del Dashboard
 export default function TrainingDashboard() {
-
-  // Datos de simulación para el Maniquí
-  const personaje = {
-    nombre: "Aprendiz",
-    nivel: 1,
-    nivelJob: 1,
-    vidaActual: 100,
-    vidaMax: 100,
-    manaActual: 50,
-    manaMax: 50,
-    energiaActual: 30,
-    energiaMax: 30,
-    almas: [],
-    skillsActivas: [],
-    skillsPasivas: [],
-    statusEffects: [],
-    atributos: {
-        fuerza: 5,
-        agilidad: 5,
-        destreza: 5,
-        inteligencia: 5,
-        vitalidad: 5,
-        constitucion: 5,
-        suerte: 5,
-    },
-    equipo: {},
-    inventario: { equipamiento: [] },
-  };
-  
+  const personaje = mock_soul;
   const breakdown = {};
-  const availableItems = [];
-
+  
   return (
     <div className="w-full max-w-screen-2xl mx-auto p-4 space-y-6">
        <header className="flex justify-between items-center">
@@ -107,7 +80,7 @@ export default function TrainingDashboard() {
           <AccordionContent className="p-4"><SanctuarySoul personaje={personaje} /></AccordionContent>
         </AccordionItem>
         
-        <AccordionItem value="body" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem value="body" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger><Gauge /> Santuario del Cuerpo</AccordionTrigger>
           <AccordionContent className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             <AttributeManager personaje={personaje} />
@@ -115,12 +88,12 @@ export default function TrainingDashboard() {
           </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="armory" className="bg-black/20 border border-white/10 rounded-lg px-4">
+        <AccordionItem value="armory" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger><Shield /> Santuario del Acero</AccordionTrigger>
           <AccordionContent className="p-4">
             <EquipmentSanctuary 
               personaje={personaje} 
-              availableItems={personaje.inventario.equipamiento}
+              availableItems={[]}
               onEquipItem={() => {}}
               onUnequipItem={() => {}}
             />
@@ -129,7 +102,7 @@ export default function TrainingDashboard() {
 
         <AccordionItem value="academy" className="bg-black/20 border-white/10 rounded-lg px-4">
           <AccordionTrigger><BookOpen /> Santuario del Saber</AccordionTrigger>
-          <AccordionContent className="p-4"><SkillAcademy personaje={personaje} /></AccordionContent>
+          <AccordionContent className="p-4"><SkillAcademy /></AccordionContent>
         </AccordionItem>
 
         <AccordionItem value="instinct" className="bg-black/20 border-white/10 rounded-lg px-4">
