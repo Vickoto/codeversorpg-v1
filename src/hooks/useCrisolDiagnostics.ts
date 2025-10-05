@@ -1,12 +1,15 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { diagnosticoPermitido } from '@/core/diagnosticControl';
 
-// 🧩 Módulo de Diagnóstico del Crisol (v3.2-Ícono)
+// 🧩 Módulo de Diagnóstico del Crisol (v3.3.9-Ícono)
 export function useCrisolDiagnostics(components: Record<string, any> = {}, callback: (message: string) => void) {
   const [status, setStatus] = useState<'ok' | 'warn' | 'error'>('ok');
   const [lastReport, setLastReport] = useState('🧩 Crisol iniciado correctamente.');
 
   useEffect(() => {
+    if (!diagnosticoPermitido()) return;
+
     const report: string[] = [];
 
     Object.entries(components).forEach(([name, component]) => {
@@ -29,6 +32,7 @@ export function useCrisolDiagnostics(components: Record<string, any> = {}, callb
 
     // Capturar errores globales
     const handleError = (event: ErrorEvent) => {
+      if (!diagnosticoPermitido()) return;
       setStatus('warn');
       const errMsg = `⚡ [Crisol] Error en ejecución: ${event.message}`;
       setLastReport(errMsg);
