@@ -49,7 +49,7 @@ export default function TrainingHUD() {
           <div>
             <div className="flex justify-between text-sm mb-1 text-zinc-300">
               <span>HP</span>
-              <span>{vida} / {vidaMax}</span>
+              <span>{vida.toFixed(0)} / {vidaMax}</span>
             </div>
             <Progress value={(vida / vidaMax) * 100} className="h-3 bg-zinc-700">
               <div className="bg-red-600 h-3 rounded-full transition-all" style={{ width: `${(vida / vidaMax) * 100}%` }}></div>
@@ -60,7 +60,7 @@ export default function TrainingHUD() {
           <div>
             <div className="flex justify-between text-sm mb-1 text-zinc-300">
               <span>MP</span>
-              <span>{mana} / {manaMax}</span>
+              <span>{mana.toFixed(0)} / {manaMax}</span>
             </div>
             <Progress value={(mana / manaMax) * 100} className="h-3 bg-zinc-700">
               <div className="bg-blue-600 h-3 rounded-full transition-all" style={{ width: `${(mana / manaMax) * 100}%` }}></div>
@@ -70,8 +70,8 @@ export default function TrainingHUD() {
           {/* Nivel de Vida */}
           <div>
             <div className="flex justify-between text-sm mb-1 text-zinc-300">
-              <span>Nivel de Vida</span>
-              <span>Lv. {nivelVida}</span>
+              <span>Nivel de Vida: Lv. {nivelVida}</span>
+              <span>{expVida.toFixed(1)} / {expVidaMax}</span>
             </div>
             <Progress value={(expVida / expVidaMax) * 100} className="h-3 bg-zinc-700">
               <div className="bg-emerald-500 h-3 rounded-full transition-all" style={{ width: `${(expVida / expVidaMax) * 100}%` }}></div>
@@ -82,7 +82,7 @@ export default function TrainingHUD() {
           <div>
             <div className="flex justify-between text-sm mb-1 text-zinc-300">
               <span>Alma (Job) Lv. {nivelAlma}</span>
-              <span>{expAlma} / {expAlmaMax}</span>
+              <span>{expAlma.toFixed(1)} / {expAlmaMax}</span>
             </div>
             <Progress value={(expAlma / expAlmaMax) * 100} className="h-3 bg-zinc-700">
               <div className="bg-purple-500 h-3 rounded-full transition-all" style={{ width: `${(expAlma / expAlmaMax) * 100}%` }}></div>
