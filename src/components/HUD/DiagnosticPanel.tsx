@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { usePulse } from "@/hooks/usePulse";
 import VitalBar from "./VitalBar";
-import { soundEngine } from "@/lib/simulation/soundEngine";
 import { LevelUpWatcher } from "@/components/HUD/LevelUpWatcher";
+import { useState, useEffect } from "react";
 
 export default function DiagnosticPanel({ snapshot }: any) {
   const { intensity, cycle } = usePulse();
