@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import TrainingBar from "./TrainingBar";
 import { deepCopy } from "@/lib/utils/deepCopy";
 import mockSoulJson from "@/lib/data/test/mock_soul.json";
-import { roadmap as initialRoadmap, getProgressSummary, updateTaskState, type RoadmapTask } from "@/lib/simulation/meta/roadmap";
+import { roadmap as initialRoadmap, getProgressSummary, updateTaskState, type RoadmapTask, TaskState } from "@/lib/simulation/meta/roadmap";
 import { Check, History, Loader } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -26,13 +26,17 @@ const RoadmapPanel = () => {
     const [tasks, setTasks] = useState<RoadmapTask[]>(initialRoadmap);
     const [summary, setSummary] = useState(getProgressSummary());
 
-    const handleUpdateTask = (id: string, newState: 'completado' | 'en progreso' | 'pendiente') => {
+    useEffect(() => {
+        console.log("🧭 Roadmap synced with HUD successfully");
+    }, []);
+
+    const handleUpdateTask = (id: string, newState: TaskState) => {
         const updatedTasks = updateTaskState(id, newState);
-        setTasks([...updatedTasks]); // Create a new array to trigger re-render
+        setTasks([...updatedTasks]); 
         setSummary(getProgressSummary());
     };
 
-    const stateIcons = {
+    const stateIcons: Record<TaskState, React.ReactNode> = {
         'completado': <Check className="text-green-500" />,
         'en progreso': <Loader className="text-yellow-500 animate-spin" />,
         'pendiente': <History className="text-gray-500" />,
