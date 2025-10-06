@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTrainingLoop } from "@/hooks/useTrainingLoop";
 import TrainingHUD from "@/components/HUD/TrainingHUD";
 import { Loader2 } from "lucide-react";
@@ -33,7 +33,7 @@ export default function TrainingDashboard() {
         <h1 className="text-xl font-semibold mb-4 animate-pulse flex items-center gap-2">
           <Loader2 className="animate-spin" /> Cargando alma del Maniquí...
         </h1>
-        <p className="text-zinc-500 text-sm">
+        <p className="text-sm text-zinc-500">
           La Forja sincroniza el flujo del Crisol.
         </p>
       </div>
