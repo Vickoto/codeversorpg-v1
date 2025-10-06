@@ -1,59 +1,77 @@
 "use client";
+
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useSimulation } from "@/hooks/useSimulation";
-import CrisolButton from "./CrisolButton";
-import VitalBar from "./VitalBar";
-import SimulationLog from "./SimulationLog";
 
 export default function DiagnosticPanel() {
-  const { snapshot, cycle } = useSimulation();
-  const [minimized, setMinimized] = useState(false);
+  const snapshot = useSimulation();
+  const [isExpanded, setIsExpanded] = useState(false);
 
-  const togglePanel = () => setMinimized(!minimized);
+  if (!snapshot) return null;
 
-  const vidaPct = ((snapshot?.vida?.current ?? 0) / (snapshot?.vida?.max ?? 1)) * 100;
-  const almaPct = ((snapshot?.alma?.current ?? 0) / (snapshot?.alma?.max ?? 1)) * 100;
-  const energiaPct = ((snapshot?.energia?.current ?? 0) / (snapshot?.energia?.max ?? 1)) * 100;
+  const { stats, cycle, job } = snapshot;
+  const isIntSoul = job?.primary === "int";
+  const isEnergySoul = job?.primary === "ene";
 
-  if (minimized) {
-    return (
-      <div className="fixed bottom-6 right-6 z-50">
-        <CrisolButton onToggle={togglePanel} />
-      </div>
-    );
-  }
+  // Redondeos
+  const fmt = (n: number, exp = false) =>
+    exp ? n.toFixed(1) : Math.round(n);
 
   return (
-    <motion.div
-      className="fixed bottom-6 right-6 p-4 bg-black/60 text-white rounded-xl 
-                 w-[300px] md:w-[380px] backdrop-blur-lg border border-white/10 shadow-lg"
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.8 }}
-      transition={{ duration: 0.3 }}
-    >
-      <div className="flex justify-between items-center mb-3">
-        <h2 className="font-bold text-lg">📊 Panel de Diagnóstico</h2>
-        <button
-          onClick={togglePanel}
-          className="text-white/60 hover:text-white transition"
-        >
-          ⤢ Minimizar
-        </button>
-      </div>
+    <div className="fixed bottom-4 right-4 z-50">
+      <button
+        onClick={() => setIsExpanded(!isExpanded)}
+        className="bg-gray-900 text-white px-3 py-2 rounded-lg text-sm shadow-lg hover:bg-gray-800 transition"
+      >
+        🔮 Ciclo: {cycle}
+      </button>
 
-      <p className="text-sm text-white/80 mb-3">Ciclo: {cycle}</p>
-      
-      <div className="space-y-3">
-        <VitalBar label="Vida" percent={vidaPct} color="red" current={snapshot?.vida?.current ?? 0} max={snapshot?.vida?.max ?? 0} />
-        <VitalBar label="Alma" percent={almaPct} color="blue" current={snapshot?.alma?.current ?? 0} max={snapshot?.alma?.max ?? 0} />
-        <VitalBar label="Energía" percent={energiaPct} color="amber" current={snapshot?.energia?.current ?? 0} max={snapshot?.energia?.max ?? 0} />
-      </div>
+      <AnimatePresence>
+        {isExpanded && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            transition={{ duration: 0.2 }}
+            className="mt-2 bg-gray-900/90 p-3 rounded-xl w-64 shadow-lg space-y-2"
+          >
+            {/* VIDA */}
+            <Bar label="Vida" current={fmt(stats.hp.current)} max={fmt(stats.hp.max)} color="bg-red-500" />
 
-      <div className="pt-3 mt-3 border-t border-white/10">
-        <SimulationLog />
+            {/* MANÁ (solo si el alma usa INT) */}
+            {isIntSoul && (
+              <Bar label="Maná" current={fmt(stats.mp.current)} max={fmt(stats.mp.max)} color="bg-blue-500" />
+            )}
+
+            {/* ENERGÍA (solo si el alma usa ENE) */}
+            {isEnergySoul && (
+              <Bar label="Energía" current={fmt(stats.energy.current)} max={fmt(stats.energy.max)} color="bg-yellow-400" />
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Bar({ label, current, max, color }: any) {
+  const percent = Math.min((current / max) * 100, 100);
+
+  return (
+    <div>
+      <div className="flex justify-between text-xs text-white/80 mb-1">
+        <span>{label}</span>
+        <span>{current} / {max}</span>
       </div>
-    </motion.div>
+      <div className="w-full bg-gray-700 rounded-full h-2 overflow-hidden">
+        <motion.div
+          initial={{ width: 0 }}
+          animate={{ width: `${percent}%` }}
+          transition={{ duration: 0.3 }}
+          className={`${color} h-2 rounded-full`}
+        />
+      </div>
+    </div>
   );
 }
