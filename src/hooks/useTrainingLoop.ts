@@ -3,25 +3,23 @@
 import { useEffect, useState } from "react";
 import { baseSnapshot } from "@/lib/data/test/baseSnapshot";
 import { deepClone } from "@/lib/utils/deepCopy";
+import { emitSnapshot, getCurrentSnapshot } from "@/lib/simulation-core";
 
 export function useTrainingLoop() {
-  const [snapshot, setSnapshot] = useState<any>(null);
   const [ciclo, setCiclo] = useState(0);
 
   useEffect(() => {
+    let snapshot = getCurrentSnapshot();
     if (!snapshot) {
-      // ⚙️ Inicializa con clon profundo del snapshot base
-      setSnapshot(deepClone(baseSnapshot));
-      return;
+      snapshot = deepClone(baseSnapshot);
+      emitSnapshot(snapshot);
     }
-
+    
     const intervalo = setInterval(() => {
       setCiclo((prev) => prev + 1);
 
-      // 🧠 Clon local del snapshot actual
       const actualizado = deepClone(snapshot);
 
-      // 🛡️ BLINDAJE TOTAL: asegurar que las ramas críticas existan siempre
       if (!actualizado.stats) {
         actualizado.stats = baseSnapshot?.stats
           ? deepClone(baseSnapshot.stats)
@@ -45,17 +43,14 @@ export function useTrainingLoop() {
           : { nivel: 1, exp: 0, maxExp: 100 };
       }
 
-      // 🩹 Regeneración progresiva de HP y MP
       if (actualizado.stats.hp < actualizado.stats.maxHp)
         actualizado.stats.hp += 0.5;
       if (actualizado.stats.mp < actualizado.stats.maxMp)
         actualizado.stats.mp += 0.3;
 
-      // ⚡ Energía: sube lentamente hasta su máximo
       if (actualizado.energia < actualizado.maxEnergia)
         actualizado.energia += 0.4;
 
-      // 💚 Experiencia de Vida: sube lentamente
       actualizado.vida.exp += 0.6;
       if (actualizado.vida.exp >= actualizado.vida.maxExp) {
         actualizado.vida.nivel += 1;
@@ -63,7 +58,6 @@ export function useTrainingLoop() {
         actualizado.vida.maxExp *= 1.2;
       }
 
-      // 💜 Experiencia de Alma: sube lentamente
       actualizado.alma.exp += 0.4;
       if (actualizado.alma.exp >= actualizado.alma.maxExp) {
         actualizado.alma.nivel += 1;
@@ -71,12 +65,14 @@ export function useTrainingLoop() {
         actualizado.alma.maxExp *= 1.25;
       }
 
-      // 🔄 Actualizar estado final
-      setSnapshot(actualizado);
+      // 🔄 En lugar de actualizar el estado local, emitimos el latido al Corazón del Crisol.
+      emitSnapshot(actualizado);
+      snapshot = actualizado; // Actualizamos la referencia local para el siguiente ciclo.
     }, 1000);
 
     return () => clearInterval(intervalo);
-  }, [snapshot]);
+  }, []); // El array de dependencias vacío asegura que el bucle se inicie una sola vez.
 
-  return { snapshot, ciclo };
+  // Este hook ahora solo devuelve el ciclo. El snapshot se obtiene a través de useSimulation.
+  return { ciclo };
 }
