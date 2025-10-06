@@ -1,7 +1,7 @@
 
 "use client";
 import { useEffect, useRef } from "react";
-import { soundEngine } from "@/lib/simulation/soundEngine";
+import { soundEngine } from "@/lib/sound/soundEngine";
 
 interface LevelUpWatcherProps {
   levelVida: number;
@@ -28,16 +28,16 @@ export function LevelUpWatcher({
   useEffect(() => {
     // Sonido corto al ganar EXP
     if (expVida > prevVida.current.exp || expAlma > prevAlma.current.exp) {
-      soundEngine.playEcho("exp_gain");
+      soundEngine.play("exp_gain");
     }
 
     // Fanfarria al subir de nivel
     if (levelVida > prevVida.current.nivel) {
-      soundEngine.playEcho("levelup_vida");
+      soundEngine.play("level_up");
       onGlow?.("gold");
     }
     if (levelAlma > prevAlma.current.nivel) {
-      soundEngine.playEcho("levelup_alma");
+      soundEngine.play("level_up");
       onGlow?.("cyan");
     }
 
