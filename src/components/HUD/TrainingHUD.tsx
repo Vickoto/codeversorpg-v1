@@ -1,57 +1,92 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import DiagnosticPanel from "./DiagnosticPanel";
+import { AnimatePresence } from "framer-motion";
 
 // ✅ Clon profundo local (ya no se importa desde utils)
 function deepClone(obj: any) {
   return JSON.parse(JSON.stringify(obj));
 }
 
-export function TrainingHUD({ externalSnapshot }: { externalSnapshot: any }) {
-  const [local, setLocal] = useState<any>(null);
-  const [ciclo, setCiclo] = useState(0);
+function StatBar({ label, value, max, color }: any) {
+  const pct = max > 0 ? (value / max) * 100 : 0;
+  return (
+    <div>
+      <div className="text-sm mb-1">{label}</div>
+      <div className="w-full h-3 bg-zinc-700 rounded-full overflow-hidden">
+        <div
+          className={`h-full bg-${color}-500 transition-all`}
+          style={{ width: `${pct}%` }}
+        ></div>
+      </div>
+      <div className="text-xs mt-1">{value.toFixed(1)} / {max}</div>
+    </div>
+  );
+}
 
+
+export function TrainingHUD({ externalSnapshot, ciclo: loopCount }: { externalSnapshot: any, ciclo: number }) {
+  const [local, setLocal] = useState<any>(null);
+  const [showDiagnostics, setShowDiagnostics] = useState(false);
+
+
+  // 🧩 Actualizar local si cambia snapshot externo
   useEffect(() => {
-    if (externalSnapshot) {
-      setLocal(deepClone(externalSnapshot));
-    }
+    setLocal(deepClone(externalSnapshot));
   }, [externalSnapshot]);
 
-  if (!local) return <div className="text-center">Cargando...</div>;
-
-  const hp = local.stats?.hp ?? 0;
-  const maxHp = local.stats?.maxHp ?? 100;
-  const mp = local.stats?.mp ?? 0;
-  const maxMp = local.stats?.maxMp ?? 100;
-
-  const vidaNivel = local.vida?.nivel ?? 1;
-  const vidaExp = local.vida?.exp ?? 0;
-  const vidaMaxExp = local.vida?.maxExp ?? 1;
-
-  const almaNivel = local.alma?.nivel ?? 1;
-  const almaExp = local.alma?.exp ?? 0;
-  const almaMaxExp = local.alma?.maxExp ?? 1;
+  if (!local) {
+    return (
+      <div className="text-center">
+        <p>Sincronizando con el Crisol...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="p-4 bg-gray-900 text-white rounded-2xl shadow-md w-full max-w-md mx-auto font-mono">
-      <h2 className="text-xl font-bold mb-2 text-center">HUD del Crisol de Pruebas</h2>
+    <div className="relative w-full max-w-md mx-auto bg-zinc-900/80 p-4 rounded-2xl text-zinc-100 shadow-lg">
+      <h2 className="text-xl font-bold text-center mb-4">HUD del Crisol de Pruebas</h2>
 
-      <div className="flex flex-col gap-1">
-        <div>❤️ HP: {hp.toFixed(1)} / {maxHp}</div>
-        <div>💧 MP: {mp.toFixed(1)} / {maxMp}</div>
-        <div>🧬 Nivel de Vida: Lv. {vidaNivel}</div>
-        <div>🌌 Alma (Job): Lv. {almaNivel}</div>
-        <div className="text-sm text-gray-400">
-          EXP Vida: {vidaExp.toFixed(2)} / {vidaMaxExp}
+      {/* 🔸 Barras principales */}
+      <div className="space-y-2">
+        <StatBar label="HP" value={local.stats.hp} max={local.stats.maxHp} color="red" />
+        <StatBar label="MP" value={local.stats.mp} max={local.stats.maxMp} color="blue" />
+
+        <div className="text-sm">
+          <strong>Nivel de Vida</strong> Lv. {local.vida.nivel}
+          <div>{local.vida?.exp?.toFixed(1) ?? 0} / {local.vida?.maxExp ?? 100}</div>
         </div>
-        <div className="text-sm text-gray-400">
-          EXP Alma: {almaExp.toFixed(1)} / {almaMaxExp}
+
+        <div className="text-sm">
+          <strong>Alma (Job)</strong> Lv. {local.alma.nivel}
+          <div>{local.alma?.exp?.toFixed(1) ?? 0} / {local.alma?.maxExp ?? 100}</div>
         </div>
       </div>
 
-      <div className="mt-3 text-center text-gray-500 text-sm">
-        Ciclo: {ciclo}
+      {/* 🧠 Botones de control */}
+      <div className="mt-4 flex gap-2 justify-center">
+        <button
+          onClick={() => setShowDiagnostics(!showDiagnostics)}
+          className="px-3 py-1 bg-zinc-700 rounded-xl hover:bg-zinc-600"
+        >
+          🧩 Diagnóstico
+        </button>
+        <button onClick={() => setLocal(deepClone(externalSnapshot))} className="px-3 py-1 bg-zinc-700 rounded-xl">
+          Reset Demo
+        </button>
       </div>
+
+      {/* 🧩 Panel de Diagnóstico */}
+      <AnimatePresence>
+        {showDiagnostics && (
+          <DiagnosticPanel
+            snapshot={local}
+            cycle={loopCount}
+            onClose={() => setShowDiagnostics(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
