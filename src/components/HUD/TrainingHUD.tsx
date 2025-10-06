@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import DiagnosticPanel from "./DiagnosticPanel";
 import { AnimatePresence } from "framer-motion";
 import { useSimulation } from "@/hooks/useSimulation"; // Importamos el Corazón
@@ -28,16 +28,15 @@ function safeNum(obj: any, path: string, def: number = 0): number {
 
 export function TrainingHUD() {
   const { snapshot, cycle } = useSimulation(); // El HUD ahora escucha directamente al Corazón.
-  const [local, setLocal] = useState<any>(null);
   const [diagnostico, setDiagnostico] = useState(false);
 
-  useEffect(() => {
-    if (snapshot) {
-      setLocal(deepClone(snapshot));
-    }
-  }, [snapshot]);
-
-  if (!local) return <div className="text-center">Cargando HUD...</div>;
+  if (!snapshot) {
+    return (
+      <div className="text-center text-white">
+        <p className="animate-pulse">Sincronizando con el Corazón del Crisol...</p>
+      </div>
+    );
+  }
 
   const pct = (val: number, max: number) =>
     `${Math.min((val / (max || 1)) * 100, 100)}%`;
@@ -66,15 +65,15 @@ export function TrainingHUD() {
               className="h-full bg-red-500 transition-all duration-500"
               style={{
                 width: pct(
-                  safeNum(local, "stats.hp", 0),
-                  safeNum(local, "stats.maxHp", 100)
+                  safeNum(snapshot, "stats.hp"),
+                  safeNum(snapshot, "stats.maxHp")
                 ),
               }}
             ></div>
           </div>
           <div className="text-sm">
-            {safeNum(local, "stats.hp", 0).toFixed(1)} /{" "}
-            {safeNum(local, "stats.maxHp", 100)}
+            {safeNum(snapshot, "stats.hp").toFixed(1)} /{" "}
+            {safeNum(snapshot, "stats.maxHp")}
           </div>
         </div>
 
@@ -86,15 +85,15 @@ export function TrainingHUD() {
               className="h-full bg-blue-500 transition-all duration-500"
               style={{
                 width: pct(
-                  safeNum(local, "stats.mp", 0),
-                  safeNum(local, "stats.maxMp", 100)
+                  safeNum(snapshot, "stats.mp"),
+                  safeNum(snapshot, "stats.maxMp")
                 ),
               }}
             ></div>
           </div>
           <div className="text-sm">
-            {safeNum(local, "stats.mp", 0).toFixed(1)} /{" "}
-            {safeNum(local, "stats.maxMp", 100)}
+            {safeNum(snapshot, "stats.mp").toFixed(1)} /{" "}
+            {safeNum(snapshot, "stats.maxMp")}
           </div>
         </div>
 
@@ -106,62 +105,66 @@ export function TrainingHUD() {
               className="h-full bg-yellow-400 transition-all duration-500"
               style={{
                 width: pct(
-                  safeNum(local, "energia", 0),
-                  safeNum(local, "maxEnergia", 100)
+                  safeNum(snapshot, "energia"),
+                  safeNum(snapshot, "maxEnergia")
                 ),
               }}
             ></div>
           </div>
           <div className="text-sm">
-            {safeNum(local, "energia", 0).toFixed(1)} /{" "}
-            {safeNum(local, "maxEnergia", 100)}
+            {safeNum(snapshot, "energia").toFixed(1)} /{" "}
+            {safeNum(snapshot, "maxEnergia")}
           </div>
         </div>
 
         {/* 💚 Nivel de Vida */}
         <div>
-          <div>Nivel de Vida: Lv. {safeNum(local, "vida.nivel", 1)}</div>
+          <div>Nivel de Vida: Lv. {safeNum(snapshot, "vida.nivel")}</div>
           <div className="w-full bg-gray-700 h-3 rounded-xl overflow-hidden">
             <div
               className="h-full bg-green-500 transition-all duration-500"
               style={{
                 width: pct(
-                  safeNum(local, "vida.exp", 0),
-                  safeNum(local, "vida.maxExp", 1)
+                  safeNum(snapshot, "vida.exp"),
+                  safeNum(snapshot, "vida.maxExp")
                 ),
               }}
             ></div>
           </div>
           <div className="text-sm">
-            {safeNum(local, "vida.exp", 0).toFixed(1)} /{" "}
-            {safeNum(local, "vida.maxExp", 1).toFixed(1)}
+            {safeNum(snapshot, "vida.exp").toFixed(1)} /{" "}
+            {safeNum(snapshot, "vida.maxExp").toFixed(1)}
           </div>
         </div>
 
         {/* 💜 Alma (Job) */}
         <div>
-          <div>Alma (Job): Lv. {safeNum(local, "alma.nivel", 1)}</div>
+          <div>Alma (Job): Lv. {safeNum(snapshot, "alma.nivel")}</div>
           <div className="w-full bg-gray-700 h-3 rounded-xl overflow-hidden">
             <div
               className="h-full bg-purple-500 transition-all duration-500"
               style={{
                 width: pct(
-                  safeNum(local, "alma.exp", 0),
-                  safeNum(local, "alma.maxExp", 1)
+                  safeNum(snapshot, "alma.exp"),
+                  safeNum(snapshot, "alma.maxExp")
                 ),
               }}
             ></div>
           </div>
           <div className="text-sm">
-            {safeNum(local, "alma.exp", 0).toFixed(1)} /{" "}
-            {safeNum(local, "alma.maxExp", 1).toFixed(1)}
+            {safeNum(snapshot, "alma.exp").toFixed(1)} /{" "}
+            {safeNum(snapshot, "alma.maxExp").toFixed(1)}
           </div>
         </div>
       </div>
 
       <AnimatePresence>
         {diagnostico && (
-          <DiagnosticPanel />
+          <DiagnosticPanel
+            snapshot={snapshot}
+            cycle={cycle}
+            onClose={() => setDiagnostico(false)}
+          />
         )}
       </AnimatePresence>
     </div>
