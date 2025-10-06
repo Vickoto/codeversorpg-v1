@@ -1,49 +1,42 @@
-
 "use client";
+
 import { useEffect, useRef } from "react";
 import { soundEngine } from "@/lib/sound/soundEngine";
 
-interface LevelUpWatcherProps {
-  levelVida: number;
-  levelAlma: number;
-  expVida: number;
-  expAlma: number;
+type Props = {
+  levelVida?: number;
+  levelAlma?: number;
+  expVida?: number;
+  expAlma?: number;
   onGlow?: (color: string) => void;
-}
+  onLevel?: (which: "vida" | "alma") => void;
+};
 
-/**
- * 🎺 LevelUpWatcher
- * Detecta incrementos de EXP o nivel y reproduce sonidos y efectos visuales.
- */
-export function LevelUpWatcher({
-  levelVida,
-  levelAlma,
-  expVida,
-  expAlma,
-  onGlow,
-}: LevelUpWatcherProps) {
-  const prevVida = useRef({ nivel: levelVida, exp: expVida });
-  const prevAlma = useRef({ nivel: levelAlma, exp: expAlma });
+export default function LevelUpWatcher({ levelVida = 1, levelAlma = 1, expVida = 0, expAlma = 0, onGlow, onLevel }: Props) {
+  const last = useRef({ levelVida, levelAlma, expVida, expAlma });
 
   useEffect(() => {
-    // Sonido corto al ganar EXP
-    if (expVida > prevVida.current.exp || expAlma > prevAlma.current.exp) {
-      soundEngine.play("exp_gain");
-    }
+    const prev = last.current;
 
-    // Fanfarria al subir de nivel
-    if (levelVida > prevVida.current.nivel) {
+    // ⚡ Detectar subida de nivel
+    if (levelVida > prev.levelVida) {
+      onGlow?.("hsl(200,100%,60%)");
+      onLevel?.("vida");
       soundEngine.play("level_up");
-      onGlow?.("gold");
-    }
-    if (levelAlma > prevAlma.current.nivel) {
+    } else if (levelAlma > prev.levelAlma) {
+      onGlow?.("hsl(280,90%,60%)");
+      onLevel?.("alma");
       soundEngine.play("level_up");
-      onGlow?.("cyan");
+    } else {
+      // 💫 Detectar ganancia de EXP
+      if (expVida > prev.expVida || expAlma > prev.expAlma) {
+        onGlow?.("hsl(50,100%,60%)");
+        soundEngine.play("exp_gain");
+      }
     }
 
-    prevVida.current = { nivel: levelVida, exp: expVida };
-    prevAlma.current = { nivel: levelAlma, exp: expAlma };
-  }, [levelVida, levelAlma, expVida, expAlma, onGlow]);
+    last.current = { levelVida, levelAlma, expVida, expAlma };
+  }, [levelVida, levelAlma, expVida, expAlma, onGlow, onLevel]);
 
-  return null; // componente invisible, solo escucha
+  return null; // invisible
 }
