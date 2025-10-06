@@ -1,7 +1,10 @@
 
 "use client";
 import React, { useEffect, useState } from "react";
-import { deepCopy } from "@/lib/utils/deepCopy";
+import { deepClone } from "@/lib/utils/deepCopy";
+import { Progress } from "@/components/ui/progress";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+
 
 function StatBar({ label, value, max, color }: any) {
   const pct = max > 0 ? (value / max) * 100 : 0;
@@ -14,25 +17,27 @@ function StatBar({ label, value, max, color }: any) {
           style={{ width: `${pct}%` }}
         ></div>
       </div>
-      <div className="text-xs mt-1">{value.toFixed(1)} / {max}</div>
+      <div className="text-xs mt-1">{(value || 0).toFixed(1)} / {max}</div>
     </div>
   );
 }
 
-export default function TrainingHUD({ snapshot, onUpdate }: {snapshot: any, onUpdate: (newState: any) => void}) {
-  const [local, setLocal] = useState(snapshot);
+export default function TrainingHUD({ snapshot: externalSnapshot, onUpdate }: any) {
+  const [local, setLocal] = useState(externalSnapshot);
   const [diagnostic, setDiagnostic] = useState(false);
 
   // 🧩 Actualizar local si cambia snapshot externo
   useEffect(() => {
-    setLocal(deepCopy(snapshot));
-  }, [snapshot]);
+    if(externalSnapshot) {
+      setLocal(deepClone(externalSnapshot));
+    }
+  }, [externalSnapshot]);
 
   // 🧠 Auto-level logic
   useEffect(() => {
     if (!local) return;
     
-    const clone = deepCopy(local);
+    const clone = deepClone(local);
     let changed = false;
 
     if (clone.experience?.vidaExp >= clone.experience?.vidaMax) {
@@ -60,30 +65,45 @@ export default function TrainingHUD({ snapshot, onUpdate }: {snapshot: any, onUp
   }, [local, diagnostic, onUpdate]);
 
   if (!local) {
-    return <div>Cargando...</div>;
+     return (
+      <div className="flex flex-col items-center justify-center h-full text-zinc-400">
+        <p>Cargando alma del maniquí...</p>
+      </div>
+    );
   }
+  
+    const vida = local.stats?.hp ?? 0;
+    const vidaMax = local.stats?.maxHp ?? 100;
+    const mana = local.stats?.mp ?? 0;
+    const manaMax = local.stats?.maxMp ?? 100;
+    const expVida = local.vida?.exp ?? 0;
+    const expVidaMax = local.vida?.maxExp ?? 100;
+    const expAlma = local.alma?.exp ?? 0;
+    const expAlmaMax = local.alma?.maxExp ?? 100;
+    const nivelVida = local.vida?.nivel ?? 1;
+    const nivelAlma = local.alma?.nivel ?? 1;
 
   return (
     <div className="relative w-full max-w-md mx-auto bg-zinc-900/80 p-4 rounded-2xl text-zinc-100 shadow-lg">
       <h2 className="text-xl font-bold text-center mb-4">HUD del Crisol de Pruebas</h2>
 
       {/* 🔸 Barras principales */}
-      <div className="space-y-2">
-        <StatBar label="HP" value={local.combat?.hpActual || 0} max={local.combat?.hpMax || 100} color="red" />
-        <StatBar label="MP" value={local.combat?.mpActual || 0} max={local.combat?.mpMax || 100} color="blue" />
+      <div className="space-y-4">
+        <StatBar label="HP" value={vida} max={vidaMax} color="red" />
+        <StatBar label="MP" value={mana} max={manaMax} color="blue" />
 
-        <div className="text-sm pt-2">
-          <strong>Nivel de Vida</strong> Lv. {local.stats?.nivelVida || 1}
-          <div>
-            {(local.experience?.vidaExp || 0).toFixed(1)} / {local.experience?.vidaMax || 100}
+        <div>
+          <div className="text-sm">
+            <strong>Nivel de Vida</strong> Lv. {nivelVida}
           </div>
+          <div>{expVida.toFixed(1)} / {expVidaMax}</div>
         </div>
 
-        <div className="text-sm pt-2">
-          <strong>Alma (Job)</strong> Lv. {local.stats?.nivelJob || 1}
-          <div>
-            {(local.experience?.almaExp || 0).toFixed(1)} / {local.experience?.almaMax || 100}
+        <div>
+           <div className="text-sm">
+            <strong>Alma (Job)</strong> Lv. {nivelAlma}
           </div>
+          <div>{expAlma.toFixed(1)} / {expAlmaMax}</div>
         </div>
       </div>
 
@@ -92,7 +112,7 @@ export default function TrainingHUD({ snapshot, onUpdate }: {snapshot: any, onUp
         <button onClick={() => setDiagnostic((d) => !d)} className="px-3 py-1 bg-purple-700 rounded-xl">
           {diagnostic ? "Ocultar Diagnóstico" : "🧠 Diagnóstico"}
         </button>
-        <button onClick={() => setLocal((s: any) => deepCopy(snapshot))} className="px-3 py-1 bg-zinc-700 rounded-xl">
+        <button onClick={() => setLocal((s: any) => deepClone(externalSnapshot))} className="px-3 py-1 bg-zinc-700 rounded-xl">
           Reset Demo
         </button>
       </div>

@@ -1,61 +1,72 @@
-"use client";
-import { useState, useEffect } from "react";
-import { recalculateStats } from "@/lib/stats";
-import { deepCopy } from "@/lib/utils/deepCopy";
-import { mockCharacter } from "@/lib/data/test/mock_character";
-import { mockSoulSnapshot as mockSoul } from "@/lib/data/test/mock_soul";
 
+"use client";
+
+import { useEffect, useState } from "react";
+import { baseSnapshot } from "@/lib/data/test/baseSnapshot";
+import { deepClone } from "@/lib/utils/deepCopy";
+
+
+// 🎯 Hook principal del ciclo de entrenamiento (Crisol)
 export function useTrainingLoop() {
   const [snapshot, setSnapshot] = useState<any>(null);
   const [ciclo, setCiclo] = useState(0);
+  const [diagnostico, setDiagnostico] = useState(false); // 🔍 modo debug on/off
 
   useEffect(() => {
-    // 🧩 Fusionar alma y maniquí (mock)
-    const base = deepCopy({
-      ...mockCharacter,
-      alma: mockSoul,
-    });
+    if (!snapshot) {
+      setSnapshot(deepClone(baseSnapshot));
+      return;
+    }
 
-    setSnapshot(base);
-
-    const interval = setInterval(() => {
-      setCiclo((prev) => prev + 1);
-
+    const intervalo = setInterval(() => {
       setSnapshot((prev: any) => {
-        if (!prev) return base;
+        if (!prev) return baseSnapshot;
 
         const actualizado = deepClone(prev);
 
         // 🩸 Simulación de ganancia de exp de vida
         if (actualizado.vida) {
-            actualizado.vida.exp += 0.5;
-            if (actualizado.vida.exp >= actualizado.vida.expMax) {
+          actualizado.vida.exp += 0.15;
+
+          // 📈 Subida automática de nivel de vida
+          if (actualizado.vida.exp >= actualizado.vida.maxExp) {
             actualizado.vida.exp = 0;
             actualizado.vida.nivel += 1;
-            }
-        }
-        
-
-        // 🔮 Simulación de ganancia de exp de alma
-        if(actualizado.alma) {
-            actualizado.alma.exp += 0.8;
-            if (actualizado.alma.exp >= actualizado.alma.expMax) {
-                actualizado.alma.exp = 0;
-                actualizado.alma.nivel += 1;
-            }
+            actualizado.vida.maxExp = Math.round(
+              actualizado.vida.maxExp * 1.1
+            ); // leve aumento de curva
+          }
         }
 
+        // 🌌 Simulación de exp del Alma (Job)
+        if (actualizado.alma) {
+          actualizado.alma.exp += 0.25;
 
-        // 🧠 Recalcular estadísticas derivadas
-        const { stats } = recalculateStats(actualizado);
-        actualizado.stats = stats;
+          // 📈 Subida automática del nivel del Alma
+          if (actualizado.alma.exp >= actualizado.alma.maxExp) {
+            actualizado.alma.exp = 0;
+            actualizado.alma.nivel += 1;
+            actualizado.alma.maxExp = Math.round(
+              actualizado.alma.maxExp * 1.2
+            );
+          }
+        }
+
+        // 🩹 Regeneración leve de HP y MP
+        if (actualizado.stats.hp < actualizado.stats.maxHp)
+          actualizado.stats.hp += 0.5;
+
+        if (actualizado.stats.mp < actualizado.stats.maxMp)
+          actualizado.stats.mp += 0.3;
 
         return actualizado;
       });
-    }, 500);
 
-    return () => clearInterval(interval);
-  }, []);
+      setCiclo((prev) => prev + 1);
+    }, 100);
 
-  return { snapshot, ciclo };
+    return () => clearInterval(intervalo);
+  }, [snapshot]);
+
+  return { snapshot, ciclo, diagnostico, setDiagnostico };
 }
