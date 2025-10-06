@@ -1,35 +1,29 @@
 
 // src/lib/training/recalculateStats.ts
-import { deepClone } from "../utils/deepCopy";
+import { deepCopy } from "../utils/deepCopy";
 import type { SimulationSnapshot } from "../simulation-types";
 
 export function recalculateStats(
   soul: SimulationSnapshot,
   cycle: number
 ): SimulationSnapshot {
-  const actualizado = deepClone(soul);
+  const actualizado = deepCopy(soul);
   actualizado.cycle = cycle;
 
-  // Asegurarse de que las propiedades existen antes de actualizarlas
-  if (!actualizado.vida) actualizado.vida = { hp: 0, maxHP: 100, exp: 0, nivel: 1 };
-  if (!actualizado.alma) actualizado.alma = { mp: 0, maxMP: 100, exp: 0, nivel: 1 };
-
+  // Simulación de regeneración y consumo
   actualizado.vida.hp = Math.min(
     actualizado.vida.maxHP,
-    actualizado.vida.hp + 0.5
+    actualizado.vida.hp + 0.2
+  );
+  actualizado.alma.mp = Math.max(
+    0,
+    actualizado.alma.mp - 0.1
   );
 
-  actualizado.alma.mp = Math.min(
-    actualizado.alma.maxMP,
-    actualizado.alma.mp + 0.3
-  );
+  if (!actualizado.vida.exp) actualizado.vida.exp = 0;
+  if (!actualizado.vida.expMax) actualizado.vida.expMax = 100;
+  actualizado.vida.exp = (actualizado.vida.exp + 0.5) % actualizado.vida.expMax;
 
-  if (actualizado.energia) {
-    actualizado.energia.valor = Math.min(
-      actualizado.energia.maxValor,
-      actualizado.energia.valor + 0.4
-    );
-  }
 
   return actualizado;
 }

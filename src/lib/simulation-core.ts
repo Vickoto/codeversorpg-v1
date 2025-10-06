@@ -1,7 +1,8 @@
+
 // src/lib/simulation-core.ts
 // ──────────────────────────────────────────────────────────────
 // Corazón del Crisol: maneja los pulsos de snapshot entre motor y HUD.
-// v3.0: Unificado para usar deepCopy, purgando la referencia a deepClone.
+// v3.1: Unificado para usar deepCopy, purgando la referencia a deepClone.
 
 import mitt from "mitt";
 import { deepCopy } from "@/lib/utils/deepCopy";
@@ -11,7 +12,7 @@ import type { SimulationSnapshot } from "./simulation-types";
 
 
 type SimulationEvents = {
-  snapshotUpdated: any;
+  snapshotUpdated: SimulationSnapshot;
   log: string; // Para eventos de diagnóstico
 };
 
@@ -26,7 +27,7 @@ export const init = (initialState: SimulationSnapshot) => {
 };
 
 // 🔵 Permite que componentes como el HUD escuchen los cambios
-export const onSnapshot = (callback: (data: any) => void) => {
+export const onSnapshot = (callback: (data: SimulationSnapshot) => void) => {
   emitter.on("snapshotUpdated", callback);
   return () => emitter.off("snapshotUpdated", callback);
 };
@@ -71,7 +72,7 @@ export const stop = () => {
 export const reset = () => {
     stop();
     init(mock_soul);
-    emitter.emit("snapshotUpdated", deepCopy(internalSnapshot));
+    emitter.emit("snapshotUpdated", deepCopy(internalSnapshot!));
 }
 
 export const simulationCore = {
