@@ -1,23 +1,17 @@
 "use client";
-
 import { useEffect, useState } from "react";
-import { simulationCore, getCurrentSnapshot, startCrisolPulse } from "@/lib/simulation-core";
+import { simulationCore } from "@/lib/simulation-core";
 
-// 🎛️ Hook principal del HUD — escucha el Corazón del Crisol
 export function useSimulation() {
-  const [snapshot, setSnapshot] = useState<any>(getCurrentSnapshot());
+  const [snapshot, setSnapshot] = useState<any>(simulationCore.getSnapshot());
 
   useEffect(() => {
-    const handleUpdate = (newSnapshot: any) => setSnapshot(newSnapshot);
+    const handleSnapshot = (newSnapshot: any) => {
+      setSnapshot({ ...newSnapshot });
+    };
 
-    // Conectarse al flujo del Crisol
-    simulationCore.on("snapshotUpdated", handleUpdate);
-
-    // Iniciar pulso si no está activo
-    startCrisolPulse();
-
-    // Limpieza al desconectarse
-    return () => simulationCore.off("snapshotUpdated", handleUpdate);
+    simulationCore.on("snapshotUpdated", handleSnapshot);
+    return () => simulationCore.off("snapshotUpdated", handleSnapshot);
   }, []);
 
   return snapshot;
