@@ -1,4 +1,3 @@
-
 "use client";
 
 import { motion } from "framer-motion";
@@ -104,6 +103,29 @@ function StatBar({
 }) {
   const percentage = Math.min((value / max) * 100, 100);
 
+  // Determinar estado visual
+  const isLow = percentage < 30;
+  const isMedium = percentage >= 30 && percentage < 70;
+  const isFull = percentage >= 90;
+
+  // Animación reactiva
+  const motionProps = {
+    animate: {
+      scale: isLow ? [1, 1.03, 1] : 1,
+      opacity: isLow ? [1, 0.7, 1] : 1,
+      boxShadow: isFull
+        ? `0 0 10px 2px rgba(255, 220, 40, 0.6)`
+        : isLow
+        ? `0 0 8px 2px rgba(255, 80, 80, 0.5)`
+        : "none",
+    },
+    transition: {
+      duration: isLow ? 1.2 : isFull ? 2 : 0.6,
+      repeat: isLow || isFull ? Infinity : 0,
+      ease: "easeInOut",
+    },
+  };
+
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-xs text-white/70">
@@ -112,11 +134,20 @@ function StatBar({
           {value.toFixed(1)} / {max}
         </span>
       </div>
-      <Progress
-        value={percentage}
-        className="h-2 bg-white/10 overflow-hidden"
-        style={{ "--progress-bg": color } as any}
-      />
+
+      <motion.div {...motionProps}>
+        <Progress
+          value={percentage}
+          className="h-2 bg-white/10 overflow-hidden rounded-full transition-all duration-300"
+          style={{
+            "--progress-bg": color,
+            filter:
+              isFull || isLow
+                ? "brightness(1.3) saturate(1.2)"
+                : "brightness(1)",
+          } as any}
+        />
+      </motion.div>
     </div>
   );
 }
