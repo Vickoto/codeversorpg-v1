@@ -1,49 +1,45 @@
-/**
- * ────────────────────────────────────────────────
- *  🧠 Codeverso - Bucle de Simulación del Crisol
- *  Archivo: src/hooks/useTrainingLoop.ts
- * ────────────────────────────────────────────────
- *  Controla el ritmo del entrenamiento y recalcula
- *  las estadísticas del personaje a intervalos regulares.
- *  Emite los snapshots al Corazón del Crisol.
- */
+// src/hooks/useTrainingLoop.ts
+// ──────────────────────────────────────────────────────────────
+// Hook principal del Crisol: ejecuta ciclos, recalcula stats reales
+// y los emite al Corazón del Crisol (simulation-core).
 
 "use client";
-
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useState, useRef } from "react";
+import { emitSnapshot } from "@/lib/simulation-core";
 import { recalculateStats } from "@/lib/training/recalculateStats";
-import { emitSnapshot, emitCycleTick } from "@/lib/simulation-core";
 import { deepClone } from "@/lib/utils/deepCopy";
-import { mock_soul } from "@/lib/data/test/mock_soul"; // ← personaje base de prueba
+import { mock_soul } from "@/lib/data/test/mock_soul";
 
-/**
- * Hook principal del ciclo de simulación.
- * No devuelve nada: el HUD escucha los eventos del Corazón.
- */
 export function useTrainingLoop() {
-  const cycleRef = useRef(0);
-  const soulRef = useRef(deepClone(mock_soul));
+  const [snapshot, setSnapshot] = useState<any>(deepClone(mock_soul));
+  const [cycle, setCycle] = useState(0);
+  const loopRef = useRef<NodeJS.Timeout | null>(null);
 
-  /** 🔄 Ejecuta un ciclo de simulación */
-  const runCycle = useCallback(() => {
-    const soul = soulRef.current;
-    const nextCycle = cycleRef.current + 1;
-
-    // 🧮 Recalcular estadísticas con el motor principal
-    const snapshot = recalculateStats(soul, nextCycle);
-
-    // 📤 Emitir los eventos del Crisol
-    emitSnapshot(snapshot);
-    emitCycleTick(nextCycle);
-
-    // 🔁 Actualizar contadores internos
-    cycleRef.current = nextCycle;
-    soulRef.current = deepClone(snapshot.character ?? soul);
-  }, []);
-
-  /** 🕒 Inicia el loop del Crisol */
   useEffect(() => {
-    const interval = setInterval(runCycle, 1000); // 1 ciclo por segundo
-    return () => clearInterval(interval);
-  }, [runCycle]);
+    if (!loopRef.current) {
+      loopRef.current = setInterval(() => {
+        setCycle((prev) => {
+          const next = prev + 1;
+
+          // 🧮 Recalcula estadísticas reales del personaje
+          const newSnapshot = recalculateStats(snapshot, next);
+
+          // ⚙️ Emite snapshot al Corazón del Crisol
+          emitSnapshot(newSnapshot, next);
+
+          // ♻️ Actualiza estado local
+          setSnapshot(deepClone(newSnapshot));
+
+          return next;
+        });
+      }, 1000); // 🔁 Intervalo de simulación (1 segundo)
+    }
+
+    return () => {
+      if (loopRef.current) clearInterval(loopRef.current);
+      loopRef.current = null;
+    };
+  }, [snapshot]);
+
+  return { snapshot, cycle };
 }
