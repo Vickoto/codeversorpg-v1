@@ -5,10 +5,13 @@ import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { useSimulation } from "@/hooks/useSimulation";
 import { SimulationLog } from "@/components/HUD/SimulationLog";
+import CrisolButton from "./CrisolButton";
 
 export function DiagnosticPanel() {
   const { snapshot, cycle } = useSimulation();
-  const [open, setOpen] = useState(true);
+  const [minimized, setMinimized] = useState(false);
+
+  const togglePanel = () => setMinimized((prev) => !prev);
 
   // Valores seguros aunque snapshot sea nulo
   const vidaPct =
@@ -49,7 +52,6 @@ export function DiagnosticPanel() {
     return { speed: 2, scale: 1.01, glow: "shadow-yellow-300" };
   }, [energiaPct]);
 
-  const togglePanel = () => setOpen((prev) => !prev);
 
   if (!snapshot) {
     return (
@@ -59,29 +61,23 @@ export function DiagnosticPanel() {
     );
   }
 
-  return (
-    <div className="relative text-xs text-white w-64">
-      {/* Si el panel está minimizado */}
-      {!open && (
-        <motion.button
-          onClick={togglePanel}
-          animate={{ scale: [1, 1.1, 1] }}
-          transition={{ duration: 1.8, repeat: Infinity }}
-          className="fixed bottom-4 right-4 z-50 w-12 h-12 flex items-center justify-center rounded-full bg-amber-400/30 border border-amber-300/30 shadow-lg hover:bg-amber-400/40"
-        >
-          <span className="text-amber-200 font-bold">☰</span>
-        </motion.button>
-      )}
+  if (minimized) {
+    return (
+      <div className="fixed bottom-6 right-6 z-50">
+        <CrisolButton onToggle={togglePanel} />
+      </div>
+    );
+  }
 
-      {/* Si el panel está abierto */}
-      {open && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.9 }}
-          transition={{ duration: 0.3 }}
-          className="bg-black/40 backdrop-blur-md rounded-2xl border border-white/10 overflow-hidden shadow-lg p-4 space-y-4 relative"
-        >
+  return (
+    <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.9 }}
+        transition={{ duration: 0.3 }}
+        className="relative text-xs text-white w-64"
+    >
+        <div className="bg-black/40 backdrop-blur-md rounded-2xl border border-white/10 overflow-hidden shadow-lg p-4 space-y-4 relative">
           <button
             onClick={togglePanel}
             className="absolute top-2 right-2 bg-white/10 hover:bg-white/20 text-white px-2 py-1 rounded-md text-[10px]"
@@ -96,7 +92,7 @@ export function DiagnosticPanel() {
           <div>
             <label className="text-red-300 text-xs">Vida</label>
             <motion.div
-              className="w-full h-3 bg-red-900/30 rounded-full overflow-hidden mt-1 border border-red-500/30"
+              className={`w-full h-3 bg-red-900/30 rounded-full overflow-hidden mt-1 border border-red-500/30`}
               animate={{ scale: [1, vidaPulse.scale, 1] }}
               transition={{ duration: vidaPulse.speed, repeat: Infinity }}
             >
@@ -114,7 +110,7 @@ export function DiagnosticPanel() {
           <div>
             <label className="text-blue-300 text-xs">Alma</label>
             <motion.div
-              className="w-full h-3 bg-blue-900/30 rounded-full overflow-hidden mt-1 border border-blue-500/30"
+              className={`w-full h-3 bg-blue-900/30 rounded-full overflow-hidden mt-1 border border-blue-500/30`}
               animate={{ scale: [1, almaPulse.scale, 1] }}
               transition={{ duration: almaPulse.speed, repeat: Infinity }}
             >
@@ -132,7 +128,7 @@ export function DiagnosticPanel() {
           <div>
             <label className="text-yellow-300 text-xs">Energía</label>
             <motion.div
-              className="w-full h-3 bg-yellow-900/30 rounded-full overflow-hidden mt-1 border border-yellow-500/30"
+              className={`w-full h-3 bg-yellow-900/30 rounded-full overflow-hidden mt-1 border border-yellow-500/30`}
               animate={{ scale: [1, energiaPulse.scale, 1] }}
               transition={{ duration: energiaPulse.speed, repeat: Infinity }}
             >
@@ -151,9 +147,8 @@ export function DiagnosticPanel() {
           <div className="pt-3 border-t border-white/10">
             <SimulationLog />
           </div>
-        </motion.div>
-      )}
-    </div>
+        </div>
+    </motion.div>
   );
 }
 

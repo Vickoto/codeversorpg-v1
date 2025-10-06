@@ -6,6 +6,7 @@
  *  Este módulo actúa como el núcleo central del Crisol.
  *  Emite latidos (snapshots) y mantiene un estado compartido.
  *  "Nada entra, nada sale": todo pasa a través del bus interno.
+ *  v2.0: Se unifican los nombres de las propiedades de estado (`hp` -> `current`, `mp` -> `current`).
  */
 
 import mitt from "mitt";
