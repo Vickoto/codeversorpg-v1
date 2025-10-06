@@ -1,45 +1,60 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useState } from "react";
 
-export function DiagnosticPanel({ snapshot, cycle, onClose }: any) {
+interface DiagnosticPanelProps {
+  snapshot: any;
+  cycle: number;
+  onClose: () => void;
+}
+
+export default function DiagnosticPanel({ snapshot, cycle, onClose }: DiagnosticPanelProps) {
+  const [expanded, setExpanded] = useState(false);
+
   if (!snapshot) return null;
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: 50 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 50 }}
-      transition={{ duration: 0.3 }}
-      className="absolute top-0 right-0 h-full w-[360px] bg-black/50 backdrop-blur-md text-green-300 font-mono border-l border-gray-700 shadow-2xl flex flex-col"
+      initial={{ x: 400, opacity: 0 }}
+      animate={{ x: 0, opacity: 1 }}
+      exit={{ x: 400, opacity: 0 }}
+      transition={{ type: "spring", stiffness: 80, damping: 15 }}
+      className="fixed top-0 right-0 h-full w-80 bg-zinc-900/80 backdrop-blur-xl border-l border-zinc-700 text-zinc-100 shadow-2xl z-50 p-4 overflow-y-auto"
     >
-      {/* Encabezado */}
-      <div className="flex justify-between items-center p-3 border-b border-gray-600 bg-gray-900/60">
-        <h2 className="text-lg font-bold text-green-400">🧩 Diagnóstico</h2>
+      <div className="flex justify-between items-center mb-3">
+        <h2 className="text-lg font-semibold text-amber-400">📊 Panel de Diagnóstico</h2>
         <button
           onClick={onClose}
-          className="text-gray-300 hover:text-red-400 transition-colors"
+          className="text-zinc-400 hover:text-red-400 transition"
         >
           ✕
         </button>
       </div>
 
-      {/* Cuerpo */}
-      <div className="p-4 overflow-y-auto text-sm space-y-3">
-        <div>
-          <span className="text-gray-400">Ciclo actual:</span> {cycle ?? 0}
-        </div>
-
-        <div className="border-t border-gray-700 pt-2">
-          <pre className="whitespace-pre-wrap break-words text-xs text-green-300">
-            {JSON.stringify(snapshot, null, 2)}
-          </pre>
-        </div>
+      <div className="text-sm space-y-2">
+        <p><span className="text-amber-300">Ciclo:</span> {cycle ?? "?"}</p>
+        <p><span className="text-amber-300">Nivel de Vida:</span> {snapshot?.vida?.nivel ?? "?"}</p>
+        <p><span className="text-amber-300">EXP Vida:</span> {snapshot?.vida?.exp?.toFixed(2) ?? 0}</p>
+        <p><span className="text-amber-300">Alma (Job) Lv:</span> {snapshot?.alma?.nivel ?? "?"}</p>
+        <p><span className="text-amber-300">EXP Alma:</span> {snapshot?.alma?.exp?.toFixed(2) ?? 0}</p>
+        <p><span className="text-amber-300">HP:</span> {(snapshot?.stats?.hp ?? 0).toFixed(1)} / {snapshot?.stats?.maxHp ?? 0}</p>
+        <p><span className="text-amber-300">MP:</span> {(snapshot?.stats?.mp ?? 0).toFixed(1)} / {snapshot?.stats?.maxMp ?? 0}</p>
       </div>
 
-      {/* Pie */}
-      <div className="mt-auto text-center text-xs text-gray-500 p-2 border-t border-gray-700 bg-gray-900/40">
-        Forja del Crisol • Diagnóstico Activo
+      <div className="mt-4">
+        <button
+          className="px-3 py-1 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-xs"
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? "Ocultar JSON" : "Ver snapshot completo"}
+        </button>
+
+        {expanded && (
+          <pre className="mt-2 bg-zinc-800/60 p-2 rounded-xl text-xs overflow-x-auto max-h-[40vh]">
+            {JSON.stringify(snapshot, null, 2)}
+          </pre>
+        )}
       </div>
     </motion.div>
   );
