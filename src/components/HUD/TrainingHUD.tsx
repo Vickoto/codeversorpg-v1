@@ -5,6 +5,11 @@ import { motion } from "framer-motion";
 import TrainingBar from "./TrainingBar";
 import { deepCopy } from "@/lib/utils/deepCopy";
 import mockSoulJson from "@/lib/data/test/mock_soul.json";
+import { roadmap as initialRoadmap, getProgressSummary, updateTaskState, type RoadmapTask } from "@/lib/simulation/meta/roadmap";
+import { Check, History, Loader } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ScrollArea } from "@/components/ui/scroll-area";
+
 
 type Snapshot = any;
 
@@ -16,6 +21,62 @@ function safeRead<T = any>(fn: () => T, fallback: T) {
     return fallback;
   }
 }
+
+const RoadmapPanel = () => {
+    const [tasks, setTasks] = useState<RoadmapTask[]>(initialRoadmap);
+    const [summary, setSummary] = useState(getProgressSummary());
+
+    const handleUpdateTask = (id: string, newState: 'completado' | 'en progreso' | 'pendiente') => {
+        const updatedTasks = updateTaskState(id, newState);
+        setTasks([...updatedTasks]); // Create a new array to trigger re-render
+        setSummary(getProgressSummary());
+    };
+
+    const stateIcons = {
+        'completado': <Check className="text-green-500" />,
+        'en progreso': <Loader className="text-yellow-500 animate-spin" />,
+        'pendiente': <History className="text-gray-500" />,
+    };
+
+    const isComplete = summary.porcentajeProgreso === 100;
+
+    return (
+        <div className={`col-span-1 bg-zinc-900/40 p-3 rounded-xl border border-zinc-700 ${isComplete ? 'bg-green-900/40 border-green-500/50' : ''}`}>
+             <h3 className="text-sm font-semibold text-zinc-200 mb-2 flex items-center gap-2">🜂 Estado del Proyecto</h3>
+             {isComplete ? (
+                 <div className="text-center py-8">
+                     <p className="text-2xl font-bold text-green-400">🌟 “La Forja ha cumplido su propósito. Fase completada.”</p>
+                 </div>
+             ) : (
+                <ScrollArea className="h-48">
+                    <div className="space-y-2 pr-4">
+                        {tasks.map(task => (
+                            <div key={task.id} className="flex items-center justify-between text-xs p-1 bg-black/20 rounded">
+                                <div className="flex items-center gap-2">
+                                    {stateIcons[task.estado]}
+                                    <span>{task.nombre}</span>
+                                </div>
+                                <div className="flex gap-1">
+                                    <Button size="icon" variant="ghost" className="size-5" onClick={() => handleUpdateTask(task.id, 'en progreso')} disabled={task.estado === 'en progreso'}>⚙️</Button>
+                                    <Button size="icon" variant="ghost" className="size-5" onClick={() => handleUpdateTask(task.id, 'completado')} disabled={task.estado === 'completado'}>✅</Button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </ScrollArea>
+             )}
+             <div className="mt-3">
+                 <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                     <span>Progreso Global</span>
+                     <span>{summary.tareasCompletadas} / {summary.totalTareas}</span>
+                 </div>
+                <TrainingBar label="" value={summary.porcentajeProgreso} max={100} color="bg-purple-500" small showNumbers={false} />
+                <p className="text-center text-xs mt-1 font-mono">{summary.summaryString}</p>
+             </div>
+        </div>
+    );
+};
+
 
 export default function TrainingHUD({ snapshot, onTick, tick }: { snapshot?: Snapshot, onTick: () => void, tick: number }) {
   // Use provided snapshot (from loop) or local cloned demo soul
@@ -117,7 +178,7 @@ export default function TrainingHUD({ snapshot, onTick, tick }: { snapshot?: Sna
         </div>
 
         {/* Body */}
-        <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Vital */}
           <div className="col-span-1 bg-zinc-900/40 p-3 rounded-xl border border-zinc-700">
             <h3 className="text-sm font-semibold text-zinc-200 mb-2">Vital</h3>
@@ -125,7 +186,7 @@ export default function TrainingHUD({ snapshot, onTick, tick }: { snapshot?: Sna
               <TrainingBar label="HP" value={hp} max={hpMax} color="bg-rose-500" />
               <TrainingBar label="Mana" value={mana} max={manaMax} color="bg-indigo-500" />
             </div>
-            <div className="mt-3 flex gap-2">
+             <div className="mt-3 flex gap-2">
               <button
                 onClick={() => setRunning((r) => !r)}
                 className={`px-3 py-1 rounded-xl ${running ? "bg-red-600" : "bg-green-600"}`}
@@ -140,30 +201,8 @@ export default function TrainingHUD({ snapshot, onTick, tick }: { snapshot?: Sna
               </button>
             </div>
           </div>
-
-          {/* Attributes */}
-          <div className="col-span-1 md:col-span-1 bg-zinc-900/40 p-3 rounded-xl border border-zinc-700">
-            <h3 className="text-sm font-semibold text-zinc-200 mb-2">Atributos</h3>
-            <div className="grid grid-cols-2 gap-2">
-              {Object.keys(attributes).length === 0 ? (
-                <div className="text-xs text-zinc-400 col-span-2">Sin atributos</div>
-              ) : (
-                Object.entries(attributes).map(([k, v]) => (
-                  <motion.div
-                    key={k}
-                    layout
-                    initial={{ opacity: 0.5 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.2 }}
-                    className="flex justify-between text-sm text-zinc-200"
-                  >
-                    <span className="capitalize">{k}</span>
-                    <span className="font-mono">{String(v)}</span>
-                  </motion.div>
-                ))
-              )}
-            </div>
-          </div>
+          
+          <RoadmapPanel />
 
           {/* Combat */}
           <div className="col-span-1 bg-zinc-900/40 p-3 rounded-xl border border-zinc-700">
