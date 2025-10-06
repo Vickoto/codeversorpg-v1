@@ -1,42 +1,36 @@
 // src/components/HUD/VitalBar.tsx
 "use client";
 import { motion } from "framer-motion";
+import { usePulse } from "@/hooks/usePulse";
 
-type VitalBarProps = {
+interface VitalBarProps {
   label: string;
-  percent: number;
-  color: string;
-  current: number;
+  value: number;
   max: number;
-};
+  color: string;
+}
 
-export default function VitalBar({ label, percent, color, current, max }: VitalBarProps) {
-  const isLow = percent < 30;
-  const pulseScale = isLow ? [1, 1.05, 1] : [1];
-  const glowOpacity = isLow ? [0.3, 1, 0.3] : [0];
+export default function VitalBar({ label, value, max, color }: VitalBarProps) {
+  const { intensity } = usePulse();
+  const pct = Math.min((value / max) * 100, 100);
+  const scale = 1 + 0.015 * intensity;
 
   return (
-    <div className="relative">
-      <div className="flex justify-between text-xs mb-1">
-        <span className={`text-${color}-300`}>{label}</span>
-        <span>{current.toFixed(1)} / {max.toFixed(1)}</span>
+    <div className="w-full mb-1">
+      <div className="flex justify-between text-xs text-gray-300">
+        <span>{label}</span>
+        <span>{Math.round(value)} / {Math.round(max)}</span>
       </div>
-      <div className={`w-full h-2 bg-${color}-900/30 rounded-full overflow-hidden relative border border-${color}-500/30`}>
+      <motion.div
+        animate={{ scale }}
+        transition={{ duration: 0.2, ease: "easeInOut" }}
+        className="w-full bg-gray-800 rounded-md h-3 overflow-hidden"
+      >
         <motion.div
-          className={`absolute inset-0 h-full bg-gradient-to-r from-${color}-600 to-${color}-400`}
-          style={{ width: `${percent}%`, boxShadow: `0 0 6px var(--glow-color)` }}
-           animate={{ 
-            width: `${percent}%`, 
-            scale: pulseScale,
-            '--glow-color': `hsl(var(--${color}-500) / ${glowOpacity})`
-           }}
-          transition={{
-            duration: 0.6,
-            repeat: isLow ? Infinity : 0,
-            ease: "easeInOut",
-          }}
+          style={{ width: `${pct}%` }}
+          className={`h-full ${color} shadow-inner`}
         />
-      </div>
+      </motion.div>
     </div>
   );
 }
