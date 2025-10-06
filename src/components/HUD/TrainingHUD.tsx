@@ -1,8 +1,9 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
+import DiagnosticPanel from "./DiagnosticPanel";
 import { AnimatePresence } from "framer-motion";
-import { DiagnosticPanel } from "./DiagnosticPanel";
 
 // ✅ Clon profundo local
 function deepClone(obj: any) {
@@ -13,23 +14,28 @@ function deepClone(obj: any) {
   }
 }
 
+// 🧱 Función de acceso seguro con conversión numérica
+function safeNum(obj: any, path: string, def: number = 0): number {
+  try {
+    const val = path.split(".").reduce((acc, key) => acc?.[key], obj);
+    const num = Number(val);
+    return isNaN(num) ? def : num;
+  } catch {
+    return def;
+  }
+}
+
 export function TrainingHUD({ externalSnapshot, cycle }: any) {
   const [local, setLocal] = useState<any>(null);
   const [diagnostico, setDiagnostico] = useState(false);
 
   useEffect(() => {
-    if (externalSnapshot) setLocal(deepClone(externalSnapshot));
+    if (externalSnapshot) {
+      setLocal(deepClone(externalSnapshot));
+    }
   }, [externalSnapshot]);
 
-  if (!local || !local.stats)
-    return (
-      <div className="text-center text-white">
-        <p>Cargando HUD...</p>
-      </div>
-    );
-
-  const safe = (obj: any, path: string, fallback = 0) =>
-    path.split(".").reduce((o, k) => (o && o[k] !== undefined ? o[k] : fallback), obj);
+  if (!local) return <div className="text-center">Cargando...</div>;
 
   const pct = (val: number, max: number) =>
     `${Math.min((val / (max || 1)) * 100, 100)}%`;
@@ -57,12 +63,16 @@ export function TrainingHUD({ externalSnapshot, cycle }: any) {
             <div
               className="h-full bg-red-500 transition-all duration-500"
               style={{
-                width: pct(safe(local, "stats.hp"), safe(local, "stats.maxHp")),
+                width: pct(
+                  safeNum(local, "stats.hp"),
+                  safeNum(local, "stats.maxHp")
+                ),
               }}
             ></div>
           </div>
           <div className="text-sm">
-            {safe(local, "stats.hp").toFixed(1)} / {safe(local, "stats.maxHp")}
+            {safeNum(local, "stats.hp").toFixed(1)} /{" "}
+            {safeNum(local, "stats.maxHp")}
           </div>
         </div>
 
@@ -73,12 +83,16 @@ export function TrainingHUD({ externalSnapshot, cycle }: any) {
             <div
               className="h-full bg-blue-500 transition-all duration-500"
               style={{
-                width: pct(safe(local, "stats.mp"), safe(local, "stats.maxMp")),
+                width: pct(
+                  safeNum(local, "stats.mp"),
+                  safeNum(local, "stats.maxMp")
+                ),
               }}
             ></div>
           </div>
           <div className="text-sm">
-            {safe(local, "stats.mp").toFixed(1)} / {safe(local, "stats.maxMp")}
+            {safeNum(local, "stats.mp").toFixed(1)} /{" "}
+            {safeNum(local, "stats.maxMp")}
           </div>
         </div>
 
@@ -89,44 +103,56 @@ export function TrainingHUD({ externalSnapshot, cycle }: any) {
             <div
               className="h-full bg-yellow-400 transition-all duration-500"
               style={{
-                width: pct(safe(local, "energia"), safe(local, "maxEnergia")),
+                width: pct(
+                  safeNum(local, "energia"),
+                  safeNum(local, "maxEnergia")
+                ),
               }}
             ></div>
           </div>
           <div className="text-sm">
-            {safe(local, "energia").toFixed(1)} / {safe(local, "maxEnergia")}
+            {safeNum(local, "energia").toFixed(1)} /{" "}
+            {safeNum(local, "maxEnergia")}
           </div>
         </div>
 
         {/* 💚 Nivel de Vida */}
         <div>
-          <div>Nivel de Vida: Lv. {safe(local, "vida.nivel", 1)}</div>
+          <div>Nivel de Vida: Lv. {safeNum(local, "vida.nivel")}</div>
           <div className="w-full bg-gray-700 h-3 rounded-xl overflow-hidden">
             <div
               className="h-full bg-green-500 transition-all duration-500"
               style={{
-                width: pct(safe(local, "vida.exp"), safe(local, "vida.maxExp")),
+                width: pct(
+                  safeNum(local, "vida.exp"),
+                  safeNum(local, "vida.maxExp")
+                ),
               }}
             ></div>
           </div>
           <div className="text-sm">
-            {safe(local, "vida.exp").toFixed(1)} / {safe(local, "vida.maxExp")}
+            {safeNum(local, "vida.exp").toFixed(1)} /{" "}
+            {safeNum(local, "vida.maxExp").toFixed(1)}
           </div>
         </div>
 
         {/* 💜 Alma (Job) */}
         <div>
-          <div>Alma (Job): Lv. {safe(local, "alma.nivel", 1)}</div>
+          <div>Alma (Job): Lv. {safeNum(local, "alma.nivel")}</div>
           <div className="w-full bg-gray-700 h-3 rounded-xl overflow-hidden">
             <div
               className="h-full bg-purple-500 transition-all duration-500"
               style={{
-                width: pct(safe(local, "alma.exp"), safe(local, "alma.maxExp")),
+                width: pct(
+                  safeNum(local, "alma.exp"),
+                  safeNum(local, "alma.maxExp")
+                ),
               }}
             ></div>
           </div>
           <div className="text-sm">
-            {safe(local, "alma.exp").toFixed(1)} / {safe(local, "alma.maxExp")}
+            {safeNum(local, "alma.exp").toFixed(1)} /{" "}
+            {safeNum(local, "alma.maxExp").toFixed(1)}
           </div>
         </div>
       </div>
