@@ -1,16 +1,26 @@
+
 "use client";
-import React, { useEffect, useState } from "react";
-import { deepClone } from "@/lib/utils/deepCopy";
+
+import { useEffect, useState } from "react";
+import DiagnosticPanel from "./DiagnosticPanel";
+import { AnimatePresence } from "framer-motion";
+
+// ✅ Clon profundo local (ya no se importa desde utils)
+function deepClone(obj: any) {
+  return JSON.parse(JSON.stringify(obj));
+}
 
 export default function TrainingHUD({ externalSnapshot, cycle }: any) {
   const [local, setLocal] = useState<any>(null);
   const [diagnostico, setDiagnostico] = useState(false);
 
   useEffect(() => {
-    if (externalSnapshot) setLocal(deepClone(externalSnapshot));
+    if (externalSnapshot) {
+      setLocal(deepClone(externalSnapshot));
+    }
   }, [externalSnapshot]);
 
-  if (!local) return <div className="text-gray-400">Cargando...</div>;
+  if (!local) return <div className="text-center">Cargando...</div>;
 
   const pct = (val: number, max: number) =>
     `${Math.min((val / max) * 100, 100)}%`;
@@ -35,10 +45,10 @@ export default function TrainingHUD({ externalSnapshot, cycle }: any) {
           <div className="w-full bg-gray-700 h-4 rounded-xl overflow-hidden">
             <div
               className="h-full bg-red-500 transition-all duration-500"
-              style={{ width: pct(local.hp, local.maxHp) }}
+              style={{ width: pct(local.stats.hp, local.stats.maxHp) }}
             ></div>
           </div>
-          <div className="text-sm">{local.hp.toFixed(1)} / {local.maxHp}</div>
+          <div className="text-sm">{local.stats.hp.toFixed(1)} / {local.stats.maxHp}</div>
         </div>
 
         {/* 🔵 MP */}
@@ -47,10 +57,10 @@ export default function TrainingHUD({ externalSnapshot, cycle }: any) {
           <div className="w-full bg-gray-700 h-4 rounded-xl overflow-hidden">
             <div
               className="h-full bg-blue-500 transition-all duration-500"
-              style={{ width: pct(local.mp, local.maxMp) }}
+              style={{ width: pct(local.stats.mp, local.stats.maxMp) }}
             ></div>
           </div>
-          <div className="text-sm">{local.mp.toFixed(1)} / {local.maxMp}</div>
+          <div className="text-sm">{local.stats.mp.toFixed(1)} / {local.stats.maxMp}</div>
         </div>
 
         {/* ⚡ Energía */}
@@ -94,20 +104,15 @@ export default function TrainingHUD({ externalSnapshot, cycle }: any) {
         </div>
       </div>
 
-      {/* 📊 Panel Diagnóstico */}
-      {diagnostico && (
-        <div className="absolute top-0 right-0 w-[340px] h-full bg-gray-900/80 backdrop-blur-lg border-l border-gray-700 p-4 overflow-y-auto text-sm">
-          <h3 className="text-lg font-semibold mb-2">📊 Diagnóstico del Crisol</h3>
-          <div className="text-gray-300 space-y-1">
-            <div><b>Ciclo:</b> {cycle}</div>
-            <div><b>HP:</b> {local.hp.toFixed(2)} / {local.maxHp}</div>
-            <div><b>MP:</b> {local.mp.toFixed(2)} / {local.maxMp}</div>
-            <div><b>Energía:</b> {local.energia.toFixed(2)} / {local.maxEnergia}</div>
-            <div><b>Vida:</b> Lv {local.vida?.nivel} ({local.vida?.exp.toFixed(2)} / {local.vida?.maxExp.toFixed(2)})</div>
-            <div><b>Alma:</b> Lv {local.alma?.nivel} ({local.alma?.exp.toFixed(2)} / {local.alma?.maxExp.toFixed(2)})</div>
-          </div>
-        </div>
-      )}
+       <AnimatePresence>
+        {diagnostico && (
+          <DiagnosticPanel
+            snapshot={local}
+            cycle={cycle}
+            onClose={() => setDiagnostico(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
