@@ -8,12 +8,11 @@
  *  visuales del HUD. Ahora se alimenta directamente
  *  desde el Corazón del Crisol (simulation-core) a
  *  través del hook useSimulation.
- *  v2.0: Se purga el contador de ciclo para evitar duplicados.
  */
 
 "use client";
 
-import { DiagnosticPanel } from "@/components/HUD/DiagnosticPanel";
+import DiagnosticPanel from "@/components/HUD/DiagnosticPanel";
 import { useSimulation } from "@/hooks/useSimulation";
 
 export function TrainingHUD() {

@@ -1,12 +1,11 @@
 
 "use client";
-
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { useSimulation } from "@/hooks/useSimulation";
 import CrisolButton from "./CrisolButton";
 
-export default function DiagnosticPanel() {
+function DiagnosticPanel() {
   const { snapshot, cycle } = useSimulation();
   const [minimized, setMinimized] = useState(false);
 
@@ -48,7 +47,7 @@ export default function DiagnosticPanel() {
       <div className="space-y-1 text-sm">
         <p>Nivel de Vida: {snapshot?.vida?.level ?? 1}</p>
         <p>EXP Vida: {snapshot?.vida?.exp?.toFixed(2) ?? 0} / {snapshot?.vida?.maxExp?.toFixed(2) ?? 0}</p>
-        <p>Alma Lv: {snapshot?.alma?.level ?? 1}</p>
+        <p>Alma Lv: {snapshot?.alma?.nivel ?? 1}</p>
         <p>EXP Alma: {snapshot?.alma?.exp?.toFixed(2) ?? 0} / {snapshot?.alma?.maxExp?.toFixed(2) ?? 0}</p>
         <p>HP: {snapshot?.vida?.current ?? 0} / {snapshot?.vida?.max ?? 0}</p>
         <p>MP: {snapshot?.alma?.current ?? 0} / {snapshot?.alma?.max ?? 0}</p>
@@ -57,3 +56,5 @@ export default function DiagnosticPanel() {
     </motion.div>
   );
 }
+
+export default DiagnosticPanel;

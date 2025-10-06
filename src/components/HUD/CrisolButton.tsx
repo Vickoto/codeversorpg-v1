@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { useSimulation } from "@/hooks/useSimulation";
 
-export default function CrisolButton({ onToggle }: { onToggle: () => void }) {
+function CrisolButton({ onToggle }: { onToggle: () => void }) {
   const { snapshot, cycle } = useSimulation();
   const vida = snapshot?.vida?.current ?? 0;
   const vidaMax = snapshot?.vida?.max ?? 100;
@@ -44,3 +44,5 @@ export default function CrisolButton({ onToggle }: { onToggle: () => void }) {
     </motion.button>
   );
 }
+
+export default CrisolButton;
