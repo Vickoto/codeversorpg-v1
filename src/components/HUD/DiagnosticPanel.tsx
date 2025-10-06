@@ -3,6 +3,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useSimulation } from "@/hooks/useSimulation";
 import CrisolButton from "./CrisolButton";
+import VitalBar from "./VitalBar";
+import SimulationLog from "./SimulationLog";
 
 export default function DiagnosticPanel() {
   const { snapshot, cycle } = useSimulation();
@@ -10,7 +12,10 @@ export default function DiagnosticPanel() {
 
   const togglePanel = () => setMinimized(!minimized);
 
-  // 🔹 Si está minimizado, solo muestra el botón del Crisol
+  const vidaPct = ((snapshot?.vida?.current ?? 0) / (snapshot?.vida?.max ?? 1)) * 100;
+  const almaPct = ((snapshot?.alma?.current ?? 0) / (snapshot?.alma?.max ?? 1)) * 100;
+  const energiaPct = ((snapshot?.energia?.current ?? 0) / (snapshot?.energia?.max ?? 1)) * 100;
+
   if (minimized) {
     return (
       <div className="fixed bottom-6 right-6 z-50">
@@ -19,7 +24,6 @@ export default function DiagnosticPanel() {
     );
   }
 
-  // 🔹 Panel expandido
   return (
     <motion.div
       className="fixed bottom-6 right-6 p-4 bg-black/60 text-white rounded-xl 
@@ -29,81 +33,27 @@ export default function DiagnosticPanel() {
       exit={{ opacity: 0, scale: 0.8 }}
       transition={{ duration: 0.3 }}
     >
-      {/* Header */}
       <div className="flex justify-between items-center mb-3">
         <h2 className="font-bold text-lg">📊 Panel de Diagnóstico</h2>
         <button
           onClick={togglePanel}
           className="text-white/60 hover:text-white transition"
         >
-          ✕
+          ⤢ Minimizar
         </button>
       </div>
 
-      {/* 🔁 Ciclo dentro del panel */}
       <p className="text-sm text-white/80 mb-3">Ciclo: {cycle}</p>
+      
+      <div className="space-y-3">
+        <VitalBar label="Vida" percent={vidaPct} color="red" current={snapshot?.vida?.current ?? 0} max={snapshot?.vida?.max ?? 0} />
+        <VitalBar label="Alma" percent={almaPct} color="blue" current={snapshot?.alma?.current ?? 0} max={snapshot?.alma?.max ?? 0} />
+        <VitalBar label="Energía" percent={energiaPct} color="amber" current={snapshot?.energia?.current ?? 0} max={snapshot?.energia?.max ?? 0} />
+      </div>
 
-      {/* Ejemplo de stats */}
-      <div className="space-y-1 text-sm">
-        <p>Nivel de Vida: {snapshot?.vida?.nivel ?? 1}</p>
-        <p>EXP Vida: {snapshot?.vida?.exp?.toFixed(2) ?? 0} / {snapshot?.vida?.maxExp?.toFixed(2) ?? 0}</p>
-        <p>Alma Lv: {snapshot?.alma?.nivel ?? 1}</p>
-        <p>EXP Alma: {snapshot?.alma?.exp?.toFixed(2) ?? 0} / {snapshot?.alma?.maxExp?.toFixed(2) ?? 0}</p>
-        <p>HP: {snapshot?.vida?.current ?? 0} / {snapshot?.vida?.max ?? 0}</p>
-        <p>MP: {snapshot?.alma?.current ?? 0} / {snapshot?.alma?.max ?? 0}</p>
-        <p>Energía: {snapshot?.energia?.current ?? 0} / {snapshot?.energia?.max ?? 0}</p>
+      <div className="pt-3 mt-3 border-t border-white/10">
+        <SimulationLog />
       </div>
     </motion.div>
-  );
-}
-
-// 🩸 Subcomponente de barra con animaciones dinámicas
-function Barra({
-  label,
-  percent,
-  color,
-}: {
-  label: string;
-  percent: number;
-  color: string;
-}) {
-  const isLow = percent < 30;
-  const pulseScale = isLow ? [1, 1.05, 1] : [1];
-  const glowOpacity = isLow ? [0.3, 1, 0.3] : [0];
-
-  return (
-    <div className="relative">
-      <div className="flex justify-between text-xs mb-1">
-        <span>{label}</span>
-        <span>{percent.toFixed(1)}%</span>
-      </div>
-
-      <div className="w-full h-2 bg-gray-700/50 rounded-full overflow-hidden relative">
-        <motion.div
-          className={`absolute inset-0 h-full bg-${color}-500`}
-          style={{ width: `${percent}%` }}
-          animate={{ width: `${percent}%`, scale: pulseScale }}
-          transition={{
-            duration: 0.6,
-            repeat: isLow ? Infinity : 0,
-            ease: "easeInOut",
-          }}
-        />
-
-        {/* Efecto de brillo solo si está bajo */}
-        {isLow && (
-          <motion.div
-            className={`absolute inset-0 h-full bg-${color}-300 blur-md`}
-            style={{ width: `${percent}%` }}
-            animate={{ opacity: glowOpacity }}
-            transition={{
-              duration: 1,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-        )}
-      </div>
-    </div>
   );
 }

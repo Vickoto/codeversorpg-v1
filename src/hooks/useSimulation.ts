@@ -10,11 +10,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { onSnapshot } from "@/lib/simulation-core";
+import { onSnapshot, type SimulationSnapshot } from "@/lib/simulation-core";
 
 export function useSimulation() {
   // Estado interno reactivo del snapshot y ciclo
-  const [snapshot, setSnapshot] = useState<any>(null);
+  const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(null);
   const [cycle, setCycle] = useState<number>(0);
 
   useEffect(() => {

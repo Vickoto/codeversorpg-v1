@@ -10,14 +10,38 @@
 
 import mitt from "mitt";
 
+export type SimulationSnapshot = {
+    cycle: number;
+    vida: {
+        nivel: number;
+        exp: number;
+        maxExp: number;
+        current: number;
+        max: number;
+    };
+    alma: {
+        nivel: number;
+        exp: number;
+        maxExp: number;
+        current: number;
+        max: number;
+    };
+    energia: {
+        current: number;
+        max: number;
+    };
+    character: any;
+};
+
+
 type SimulationEvents = {
-  snapshot: { snapshot: any; cycle: number };
+  snapshot: { snapshot: SimulationSnapshot; cycle: number };
 };
 
 const emitter = mitt<SimulationEvents>();
 
 // 🟢 Emite un nuevo snapshot a todos los subscriptores
-export const emitSnapshot = (snapshot: any, cycle: number) => {
+export const emitSnapshot = (snapshot: SimulationSnapshot, cycle: number) => {
   emitter.emit("snapshot", { snapshot, cycle });
 };
 
