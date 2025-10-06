@@ -1,35 +1,78 @@
 /**
- * @fileOverview El Corazón del Crisol.
- * Este papiro contiene el núcleo reactivo de nuestro universo de simulación.
- * Utiliza 'mitt' para crear un bus de eventos singleton, asegurando que todos los
- * componentes del Crisol escuchen el mismo latido.
+ * ────────────────────────────────────────────────
+ *  🔱 Codeverso - Corazón del Crisol de Pruebas
+ *  Archivo: src/lib/simulation-core.ts
+ * ────────────────────────────────────────────────
+ *  Este módulo actúa como el núcleo central del Crisol.
+ *  Emite latidos (snapshots) y mantiene un estado compartido.
+ *  "Nada entra, nada sale": todo pasa a través del bus interno.
  */
 
-import mitt from 'mitt';
-import { deepClone } from './utils/deepCopy';
+import mitt from "mitt";
+import { deepClone } from "./utils/deepCopy";
 
-// El emisor de eventos singleton.
-const simulationCore = mitt<{ snapshotUpdated: any }>();
-
-// El estado más reciente del universo, accesible globalmente (solo para lectura inicial).
-let currentSnapshot: any = null;
-
-/**
- * Emite una nueva versión del snapshot a todos los suscriptores.
- * @param snapshot El nuevo estado del universo de simulación.
- */
-export const emitSnapshot = (snapshot: any) => {
-  currentSnapshot = deepClone(snapshot);
-  simulationCore.emit("snapshotUpdated", currentSnapshot);
+/** ────────────────────────────────────────────────
+ * Tipos de eventos emitidos por el Corazón
+ * ──────────────────────────────────────────────── */
+export type SimulationEvents = {
+  snapshotUpdated: SimulationSnapshot;
+  cycleTick: number;
+  reset: void;
 };
 
-/**
- * Obtiene una copia del snapshot más reciente. Útil para la inicialización.
- * @returns Una copia profunda del snapshot actual.
- */
-export const getCurrentSnapshot = () => {
-    return deepClone(currentSnapshot);
+/** Tipo genérico del snapshot del Crisol */
+export interface SimulationSnapshot {
+  cycle: number;
+  vida: {
+    level: number;
+    exp: number;
+    maxExp: number;
+    hp: number;
+    maxHp: number;
+  };
+  alma: {
+    level: number;
+    exp: number;
+    maxExp: number;
+    mp: number;
+    maxMp: number;
+  };
+  energia?: {
+    value: number;
+    max: number;
+  };
+  [key: string]: any;
 }
 
-// Exportamos el núcleo para que los hooks puedan suscribirse y desuscribirse.
-export { simulationCore };
+/** ────────────────────────────────────────────────
+ *  Singleton del emisor de eventos
+ * ──────────────────────────────────────────────── */
+const emitter = mitt<SimulationEvents>();
+
+/** Último snapshot registrado (clon seguro) */
+let currentSnapshot: SimulationSnapshot | null = null;
+
+/** Emite un nuevo snapshot (profundamente clonado) */
+export function emitSnapshot(snapshot: SimulationSnapshot) {
+  currentSnapshot = deepClone(snapshot);
+  emitter.emit("snapshotUpdated", currentSnapshot);
+}
+
+/** Emite el número de ciclo actual */
+export function emitCycleTick(cycle: number) {
+  emitter.emit("cycleTick", cycle);
+}
+
+/** Devuelve el snapshot actual (sin riesgo de mutación) */
+export function getCurrentSnapshot(): SimulationSnapshot | null {
+  return currentSnapshot ? deepClone(currentSnapshot) : null;
+}
+
+/** Reinicia el estado interno del Corazón */
+export function resetSimulationCore() {
+  currentSnapshot = null;
+  emitter.emit("reset");
+}
+
+/** Exportación del emisor para suscripción desde los hooks */
+export const simulationCore = emitter;
