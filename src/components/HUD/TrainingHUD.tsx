@@ -1,3 +1,4 @@
+
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -16,7 +17,7 @@ function safeRead<T = any>(fn: () => T, fallback: T) {
   }
 }
 
-export default function TrainingHUD({ snapshot }: { snapshot?: Snapshot }) {
+export default function TrainingHUD({ snapshot, onTick, tick }: { snapshot?: Snapshot, onTick: () => void, tick: number }) {
   // Use provided snapshot (from loop) or local cloned demo soul
   const baseSnapshot = useMemo(() => {
     if (snapshot && typeof snapshot === "object") return snapshot;
@@ -132,7 +133,7 @@ export default function TrainingHUD({ snapshot }: { snapshot?: Snapshot }) {
                 {running ? "Pausar demo" : "Iniciar demo"}
               </button>
               <button
-                onClick={() => setLocal((s: any) => deepClone(baseSnapshot))}
+                onClick={() => setLocal((s: any) => deepCopy(baseSnapshot))}
                 className="px-3 py-1 bg-zinc-700 rounded-xl"
               >
                 Reset demo
@@ -194,7 +195,9 @@ export default function TrainingHUD({ snapshot }: { snapshot?: Snapshot }) {
         {/* Footer */}
         <div className="p-3 border-t border-zinc-700 flex items-center justify-between">
           <div className="text-xs text-zinc-400">Forja Viva — Crisol</div>
-          <div className="text-xs text-zinc-400">Tema: Oscuro Mágico</div>
+          <div className="text-xs text-zinc-400">
+             Ciclo del Crisol: <span className="text-emerald-400 font-mono">{tick}</span>
+          </div>
         </div>
       </div>
     </motion.div>
