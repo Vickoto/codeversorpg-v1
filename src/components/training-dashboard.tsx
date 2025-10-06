@@ -1,41 +1,41 @@
 "use client";
-import { useState } from "react";
-import { useTrainingLoop } from "@/hooks/useTrainingLoop";
-import mockSoul from "@/lib/data/test/mock_soul.json";
-import TrainingHUD from "@/components/HUD/TrainingHUD";
+
+import React from "react";
+import ControlPanel from "./HUD/ControlPanel";
 
 export default function TrainingDashboard() {
-  const [snapshot, setSnapshot] = useState<any>(mockSoul);
-  const { running, setRunning, tick, step, reset } = useTrainingLoop({
-    entity: mockSoul,
-    tickMs: 800,
-    onSnapshot: (snap) => setSnapshot(snap),
-  });
-
   return (
-    <div className="min-h-screen p-4 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-zinc-950 to-zinc-900">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-end gap-2 mb-4">
-          <button
-            className={`px-3 py-1 rounded-xl ${running ? "bg-red-600" : "bg-green-600"}`}
-            onClick={() => setRunning(!running)}
-          >
-            {running ? "Pausar" : "Iniciar"}
-          </button>
-          <button className="px-3 py-1 bg-blue-600 rounded-xl" onClick={step} disabled={running}>
-            Step
-          </button>
-          <button className="px-3 py-1 bg-gray-600 rounded-xl" onClick={() => reset()}>
-            Reset
-          </button>
+    <section className="w-full h-full flex flex-col items-center justify-center text-white bg-gradient-to-b from-zinc-900 to-black">
+      <ControlPanel />
+      {/* 🔹 Encabezado */}
+      <header className="w-full text-center py-6 border-b border-zinc-800">
+        <h1 className="text-4xl font-bold text-amber-400 drop-shadow-md">
+          ⚔️ Crisol de Pruebas
+        </h1>
+        <p className="text-zinc-400 text-sm mt-2">Versión base del panel de entrenamiento</p>
+      </header>
+
+      {/* 🔹 Cuerpo del panel */}
+      <main className="flex flex-col md:flex-row gap-6 mt-10 px-4 max-w-5xl w-full justify-center">
+        {/* Panel izquierdo */}
+        <div className="flex-1 bg-zinc-800/60 rounded-2xl p-4 shadow-md border border-zinc-700">
+          <h2 className="text-xl font-semibold mb-2 text-amber-300">Estadísticas</h2>
+          <p className="text-zinc-400 text-sm">Atributos básicos del maniquí (placeholder).</p>
         </div>
 
-        <TrainingHUD snapshot={snapshot} />
-
-        <div className="mt-4 text-xs text-zinc-400 text-right">
-          Ciclo: <span className="font-mono">{tick}</span>
+        {/* Panel derecho */}
+        <div className="flex-1 bg-zinc-800/60 rounded-2xl p-4 shadow-md border border-zinc-700">
+          <h2 className="text-xl font-semibold mb-2 text-amber-300">Diagnóstico</h2>
+          <p className="text-zinc-400 text-sm">
+            Aquí se mostrará el estado del Crisol y las métricas de entrenamiento.
+          </p>
         </div>
-      </div>
-    </div>
+      </main>
+
+      {/* 🔹 Pie */}
+      <footer className="mt-10 text-zinc-500 text-sm">
+        Motor del Crisol inactivo · Esperando activación del bucle
+      </footer>
+    </section>
   );
 }

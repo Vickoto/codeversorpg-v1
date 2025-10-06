@@ -1,16 +1,22 @@
 // src/lib/simulation-core.ts
 // ──────────────────────────────────────────────────────────────
 // Corazón del Crisol: maneja los pulsos de snapshot entre motor y HUD.
+// v2.0: Se añaden métodos de control de ciclo (start, stop, reset).
 
 import mitt from "mitt";
 import { deepCopy } from "./utils/deepCopy";
+import { mock_soul } from "./data/test/mock_soul";
+import { recalculateStats } from "./training/recalculateStats";
+
 
 type SimulationEvents = {
   snapshotUpdated: any;
+  log: string; // Para eventos de diagnóstico
 };
 
 const emitter = mitt<SimulationEvents>();
 let internalSnapshot: any = {};
+let loop: NodeJS.Timeout | null = null;
 
 // 🟢 Emite un nuevo snapshot a todos los subscriptores
 export const emitSnapshot = (snapshot: any) => {
@@ -32,20 +38,36 @@ export const getCurrentSnapshot = () => {
 // 🚀 Inicializa el estado del núcleo
 export const init = (initialState: any) => {
     internalSnapshot = deepCopy(initialState);
+    internalSnapshot.running = false;
 }
 
 // ⚙️ El motor real de actualización
 export const update = () => {
-    internalSnapshot.cycle = (internalSnapshot.cycle || 0) + 1;
-    
-    // Simulación: pequeñas variaciones
-    if (internalSnapshot.stats) {
-        internalSnapshot.stats.hp = Math.max(0, Math.min(internalSnapshot.stats.maxHp, internalSnapshot.stats.hp - Math.random() * 2 + 1));
-        internalSnapshot.stats.mp = Math.max(0, Math.min(internalSnapshot.stats.maxMp, internalSnapshot.stats.mp - Math.random() * 1.5 + 0.5));
-        internalSnapshot.stats.energy = Math.max(0, Math.min(internalSnapshot.stats.maxEnergy, internalSnapshot.stats.energy - Math.random() * 1 + 0.5));
-    }
+    internalSnapshot = recalculateStats(internalSnapshot, (internalSnapshot.cycle || 0) + 1);
+    emitSnapshot(internalSnapshot);
 }
 
+// --- Métodos de Control del Bucle ---
+export const start = () => {
+    if (loop) return; // Ya está corriendo
+    internalSnapshot.running = true;
+    loop = setInterval(update, 1200);
+}
+
+export const stop = () => {
+    if (loop) {
+        clearInterval(loop);
+        loop = null;
+    }
+    internalSnapshot.running = false;
+    emitSnapshot(internalSnapshot); // Notifica el estado de pausa
+}
+
+export const reset = () => {
+    stop();
+    init(mock_soul);
+    emitSnapshot(internalSnapshot);
+}
 
 export const simulationCore = {
     on: emitter.on,
@@ -54,4 +76,7 @@ export const simulationCore = {
     init,
     update,
     getSnapshot: getCurrentSnapshot,
+    start,
+    stop,
+    reset,
 };
