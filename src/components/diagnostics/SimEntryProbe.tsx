@@ -1,27 +1,22 @@
 "use client";
-import { useRouter } from "next/navigation";
+
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export default function SimEntryProbe() {
-  const router = useRouter();
-
-  const handleEnterSim = () => {
-    router.push("/training");
-  };
-
-  const handleTest = () => {
-    router.push("/test");
-  };
-
   return (
     <div className="flex flex-col items-center gap-4 p-6">
-      <Button onClick={handleEnterSim} className="bg-blue-600 hover:bg-blue-700">
-        Entrar a la Simulación
-      </Button>
+      <Link href="/training" className="w-full flex justify-center">
+        <Button className="bg-blue-600 hover:bg-blue-700 w-full">
+          Entrar a la Simulación
+        </Button>
+      </Link>
 
-      <Button onClick={handleTest} className="bg-green-600 hover:bg-green-700">
-        🚧 Ir a Prueba (Test)
-      </Button>
+      <Link href="/test" className="w-full flex justify-center">
+        <Button className="bg-green-600 hover:bg-green-700 w-full">
+          🚧 Ir a Prueba (Test)
+        </Button>
+      </Link>
     </div>
   );
 }
