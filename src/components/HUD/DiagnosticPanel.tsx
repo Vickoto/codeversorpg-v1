@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo } from "react";
@@ -10,19 +9,21 @@ export function DiagnosticPanel() {
   const { snapshot, cycle } = useSimulation();
   const [open, setOpen] = useState(true);
 
-  if (!snapshot) {
-      return (
-        <div className="p-4 rounded-2xl bg-black/30 text-center text-amber-200">
-          Cargando...
-          <p className="text-xs opacity-70">Ciclo: {cycle}</p>
-        </div>
-      );
-  }
+  // Valores seguros aunque snapshot sea nulo
+  const vidaPct =
+    snapshot?.vida && snapshot.vida.max > 0
+      ? (snapshot.vida.current / snapshot.vida.max) * 100
+      : 0;
 
-  const vidaPct = (snapshot.vida.current / snapshot.vida.max) * 100 || 0;
-  const almaPct = (snapshot.alma.current / snapshot.alma.max) * 100 || 0;
+  const almaPct =
+    snapshot?.alma && snapshot.alma.max > 0
+      ? (snapshot.alma.current / snapshot.alma.max) * 100
+      : 0;
+
   const energiaPct =
-    (snapshot.energia?.current / snapshot.energia?.max) * 100 || 0;
+    snapshot?.energia && snapshot.energia.max > 0
+      ? (snapshot.energia.current / snapshot.energia.max) * 100
+      : 0;
 
   // ─────────────────────────────
   // 🔴 Ritmos de pulso dinámico
@@ -47,10 +48,15 @@ export function DiagnosticPanel() {
     return { speed: 2, scale: 1.01, glow: "shadow-yellow-300" };
   }, [energiaPct]);
 
-  // ─────────────────────────────
-  // 🔘 Toggle panel
-  // ─────────────────────────────
   const togglePanel = () => setOpen((prev) => !prev);
+
+  if (!snapshot) {
+    return (
+      <div className="p-4 rounded-xl bg-black/40 text-amber-300 text-xs">
+        Sincronizando con el Crisol...
+      </div>
+    );
+  }
 
   return (
     <div className="relative bg-black/40 backdrop-blur-md rounded-2xl border border-white/10 text-xs text-white w-64 overflow-hidden shadow-lg">
@@ -131,4 +137,3 @@ export function DiagnosticPanel() {
     </div>
   );
 }
-
