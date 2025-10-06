@@ -1,33 +1,24 @@
-/**
- * ────────────────────────────────────────────────
- *  💫 Codeverso - Hook de Sincronización del Crisol
- *  Archivo: src/hooks/useSimulation.ts
- * ────────────────────────────────────────────────
- *  Escucha los latidos del Corazón del Crisol (simulation-core)
- *  y actualiza los snapshots para el HUD y los paneles.
- */
-
 "use client";
 
 import { useEffect, useState } from "react";
-import { onSnapshot, type SimulationSnapshot } from "@/lib/simulation-core";
+import { simulationCore, getCurrentSnapshot, startCrisolPulse } from "@/lib/simulation-core";
 
+// 🎛️ Hook principal del HUD — escucha el Corazón del Crisol
 export function useSimulation() {
-  // Estado interno reactivo del snapshot y ciclo
-  const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(null);
-  const [cycle, setCycle] = useState<number>(0);
+  const [snapshot, setSnapshot] = useState<any>(getCurrentSnapshot());
 
   useEffect(() => {
-    // ─────────────── Suscripción a eventos ───────────────
-    const unsubscribe = onSnapshot((data) => {
-        setSnapshot(data.snapshot);
-        setCycle(data.cycle);
-    });
+    const handleUpdate = (newSnapshot: any) => setSnapshot(newSnapshot);
 
-    // Limpieza al desmontar
-    return () => unsubscribe();
+    // Conectarse al flujo del Crisol
+    simulationCore.on("snapshotUpdated", handleUpdate);
+
+    // Iniciar pulso si no está activo
+    startCrisolPulse();
+
+    // Limpieza al desconectarse
+    return () => simulationCore.off("snapshotUpdated", handleUpdate);
   }, []);
 
-  // Devuelve los datos listos para el HUD o paneles
-  return { snapshot, cycle };
+  return snapshot;
 }
