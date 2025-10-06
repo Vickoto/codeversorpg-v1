@@ -1,12 +1,17 @@
+/**
+ * ────────────────────────────────────────────────
+ *  📊 Codeverso - Panel de Diagnóstico del Crisol
+ *  Archivo: src/components/HUD/DiagnosticPanel.tsx
+ * ────────────────────────────────────────────────
+ *  v3.0: Se integra el Mini Log Temporal (Pulso Visual).
+ */
 "use client";
 
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useSimulation } from "@/hooks/useSimulation";
-import { useState, useEffect } from "react";
-import { AnimatePresence } from "framer-motion";
-
+import { SimulationLog } from "@/components/HUD/SimulationLog";
 
 function CycleIndicator({ state }: { state: string }) {
   let label = "Reposo";
@@ -46,6 +51,7 @@ function CycleIndicator({ state }: { state: string }) {
   );
 }
 
+
 function StatBar({
   label,
   value,
@@ -59,9 +65,12 @@ function StatBar({
 }) {
   const percentage = Math.min((value / (max || 1)) * 100, 100);
 
+  // Determinar estado visual
   const isLow = percentage < 30;
+  const isMedium = percentage >= 30 && percentage < 70;
   const isFull = percentage >= 90;
 
+  // Animación reactiva
   const motionProps = {
     animate: {
       scale: isLow ? [1, 1.03, 1] : 1,
@@ -110,25 +119,26 @@ export default function DiagnosticPanel({ onClose }: { onClose: () => void }) {
   const { snapshot, cycle } = useSimulation();
 
   if (!snapshot) return null;
-
-  // 🧩 Normalización segura de datos
+  
+  const stats = snapshot;
+  
   const safe = (n: any, fallback = 0) =>
     typeof n === "number" && !isNaN(n) ? n : fallback;
 
-  const vida = snapshot.vida ?? snapshot.life ?? {};
-  const mana = snapshot.mana ?? {};
-  const energia = snapshot.energy ?? snapshot.energia ?? {};
-  const alma = snapshot.alma ?? snapshot.job ?? {};
+  const vida = stats.vida ?? stats.life ?? {};
+  const mana = stats.mana ?? {};
+  const energia = stats.energy ?? stats.energia ?? {};
+  const alma = stats.alma ?? stats.job ?? {};
 
-  const vidaActual = safe(vida.current);
-  const vidaMax = safe(vida.max, 100);
+  const vidaActual = safe(vida.hp);
+  const vidaMax = safe(vida.maxHp, 100);
   const expVida = safe(vida.exp);
   const maxExpVida = safe(vida.maxExp, 1);
 
-  const manaActual = safe(mana.current);
-  const manaMax = safe(mana.max, 100);
+  const manaActual = safe(mana.mp);
+  const manaMax = safe(mana.maxMp, 100);
 
-  const energiaActual = safe(energia.current);
+  const energiaActual = safe(energia.value);
   const energiaMax = safe(energia.max, 100);
 
   const nivelAlma = safe(alma.level, 1);
@@ -150,7 +160,7 @@ export default function DiagnosticPanel({ onClose }: { onClose: () => void }) {
                 <CardTitle className="text-lg font-semibold text-white/90">
                 📊 Panel de Diagnóstico
                 </CardTitle>
-                <CycleIndicator state={snapshot.state ?? snapshot.cycleState ?? "reposo"} />
+                <CycleIndicator state={stats.state ?? stats.cycleState ?? "reposo"} />
             </div>
             <p className="text-sm text-center text-white/50 mt-1">
                 Ciclo: {cycle ?? "?"}
@@ -158,12 +168,12 @@ export default function DiagnosticPanel({ onClose }: { onClose: () => void }) {
         </CardHeader>
         <CardContent className="space-y-4">
             <StatBar
-                label="Nivel de Vida"
+                label="HP"
                 value={vidaActual}
                 max={vidaMax}
-                color="bg-green-500"
+                color="bg-red-500"
             />
-             <StatBar
+            <StatBar
                 label="Maná"
                 value={manaActual}
                 max={manaMax}
@@ -175,18 +185,25 @@ export default function DiagnosticPanel({ onClose }: { onClose: () => void }) {
                 max={energiaMax}
                 color="bg-yellow-400"
             />
-            <div className="text-sm space-y-1 pt-2">
-                <p>Alma (Job) Lv: {nivelAlma}</p>
-                <p>
-                EXP Vida: {expVida.toFixed(2)} / {maxExpVida.toFixed(2)}
-                </p>
-                <p>
-                EXP Alma: {expAlma.toFixed(2)} / {maxExpAlma.toFixed(2)}
-                </p>
-            </div>
+             <StatBar
+                label="EXP Vida"
+                value={expVida}
+                max={maxExpVida}
+                color="bg-green-500"
+            />
+             <StatBar
+                label="EXP Alma"
+                value={expAlma}
+                max={maxExpAlma}
+                color="bg-purple-500"
+            />
         </CardContent>
       </Card>
       
+      <div className="my-4">
+        <SimulationLog />
+      </div>
+
       <details className="mt-6 bg-gray-800/50 rounded-xl p-3 border border-gray-700">
         <summary className="cursor-pointer text-sm font-semibold text-gray-300">
           Ver datos del snapshot
