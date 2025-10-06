@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -31,7 +30,7 @@ export default function TrainingHUD({ snapshot, onTick }: any) {
         {snapshot.statsDerivadas?.hpMax ?? 0}
       </p>
       <p className="text-zinc-400 mb-2">
-        Fuerza: {snapshot.atributos?.fuerza ?? 0}
+        Fuerza: {snapshot.attributes?.strength ?? 0}
       </p>
 
       <button

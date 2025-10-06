@@ -1,75 +1,90 @@
 "use client";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import StatBar from "@/components/HUD/StatBar";
+import TrainingBar from "./TrainingBar";
+import { deepCopy } from "@/lib/utils/deepCopy";
+import mockSoulJson from "@/lib/data/test/mock_soul.json";
 
 type Snapshot = any;
 
-function readHp(snapshot: Snapshot) {
-  return (
-    snapshot?.combatStats?.hpActual ??
-    snapshot?.derived?.hpActual ??
-    snapshot?.combatStats?.total?.hpActual ??
-    snapshot?.combatStats?.total?.hp ??
-    0
-  );
-}
-function readHpMax(snapshot: Snapshot) {
-  return (
-    snapshot?.combatStats?.hpMax ??
-    snapshot?.derived?.hpMax ??
-    snapshot?.combatStats?.total?.hpMax ??
-    snapshot?.combatStats?.total?.hpMax ??
-    100
-  );
-}
-function readMana(snapshot: Snapshot) {
-  return snapshot?.combatStats?.manaActual ?? snapshot?.derived?.manaActual ?? 0;
-}
-function readManaMax(snapshot: Snapshot) {
-  return snapshot?.combatStats?.manaMax ?? snapshot?.derived?.manaMax ?? 50;
-}
-function readCombatTotal(snapshot: Snapshot) {
-  // Prefer structured total if present; else attempt legacy places
-  return (
-    snapshot?.combatStats?.total ??
-    snapshot?.derived ??
-    snapshot?.combatStats ??
-    {}
-  );
-}
-function readAttributes(snapshot: Snapshot) {
-  return snapshot?.attributes ?? snapshot?.attributesDerivadas ?? {};
+function safeRead<T = any>(fn: () => T, fallback: T) {
+  try {
+    const v = fn();
+    return v === undefined ? fallback : v;
+  } catch {
+    return fallback;
+  }
 }
 
-export default function TrainingHUD({ snapshot }: { snapshot: Snapshot }) {
-  const name = snapshot?.name ?? "—";
-  const className = snapshot?.class ?? snapshot?.clase ?? snapshot?.metadata?.class ?? "Aventurero";
-  const level = snapshot?.level ?? snapshot?.lvl ?? 1;
-  const exp = snapshot?.exp ?? 0;
-  const expToNext = snapshot?.expToNext ?? 100;
-  const soul = snapshot?.soul ?? snapshot?.alma ?? 0;
+export default function TrainingHUD({ snapshot }: { snapshot?: Snapshot }) {
+  // Use provided snapshot (from loop) or local cloned demo soul
+  const baseSnapshot = useMemo(() => {
+    if (snapshot && typeof snapshot === "object") return snapshot;
+    // deep clone to avoid mutating the JSON file
+    return deepCopy(mockSoulJson);
+  }, [snapshot]);
 
-  const hp = readHp(snapshot);
-  const hpMax = readHpMax(snapshot);
-  const mana = readMana(snapshot);
-  const manaMax = readManaMax(snapshot);
+  // Local transient state for demo auto-gain (does NOT mutate file)
+  const [local, setLocal] = useState(() => deepCopy(baseSnapshot));
 
-  const combat = readCombatTotal(snapshot);
-  const attrs = readAttributes(snapshot);
+  useEffect(() => {
+    // if parent provides snapshot, mirror it; else keep local demo soul
+    if (snapshot && typeof snapshot === "object") {
+      setLocal(deepCopy(snapshot));
+      return;
+    }
+    setLocal((s) => deepCopy(baseSnapshot));
+  }, [snapshot, baseSnapshot]);
+
+  // Optional demo auto-progress (can be toggled here)
+  const [running, setRunning] = useState(false);
+  useEffect(() => {
+    if (!running) return;
+    const t = setInterval(() => {
+      setLocal((prev: any) => {
+        const next = deepCopy(prev);
+        // demo: gain small exp per tick without touching original file
+        next.exp = (next.exp ?? 0) + 4;
+        // level up loop
+        while (next.exp >= (next.expToNext ?? 100)) {
+          next.exp = next.exp - (next.expToNext ?? 100);
+          next.level = (next.level ?? 1) + 1;
+          next.expToNext = Math.round((next.expToNext ?? 100) * 1.15);
+          next.soul = (next.soul ?? 0) + 1;
+        }
+        return next;
+      });
+    }, 900);
+    return () => clearInterval(t);
+  }, [running]);
+
+  // Safe readers (many versions/locations handled)
+  const name = safeRead(() => local.name ?? local.nombre ?? "Maniquí", "Maniquí");
+  const className = safeRead(() => local.class ?? local.clase ?? local.metadata?.class ?? "Aventurero", "Aventurero");
+  const level = safeRead(() => Number(local.level ?? local.lvl ?? 1), 1);
+  const exp = safeRead(() => Number(local.exp ?? 0), 0);
+  const expToNext = safeRead(() => Number(local.expToNext ?? 100), 100);
+  const soul = safeRead(() => Number(local.soul ?? local.alma ?? 0), 0);
+
+  const hp = safeRead(() => Number(local.combatStats?.total?.attack ? 0 : local.combatStats?.hpActual ?? local.derived?.hpActual ?? 0), 0);
+  const hpMax = safeRead(() => Number(local.combatStats?.hpMax ?? local.derived?.hpMax ?? 100), 100);
+
+  const mana = safeRead(() => Number(local.combatStats?.manaActual ?? local.derived?.manaActual ?? 0), 0);
+  const manaMax = safeRead(() => Number(local.combatStats?.manaMax ?? local.derived?.manaMax ?? 50), 50);
+
+  const attributes = safeRead(() => local.attributes ?? local.attributesDerivadas ?? {}, {});
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-5xl mx-auto p-4"
     >
-      {/* Card */}
       <div className="bg-gradient-to-br from-zinc-900/90 to-zinc-800/80 border border-zinc-700 rounded-2xl shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 p-4 border-b border-zinc-700">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-700 flex items-center justify-center border border-zinc-600 shadow-inner">
-              {/* Rune / Icon placeholder */}
               <div className="text-2xl text-emerald-300 font-bold">✦</div>
             </div>
 
@@ -84,13 +99,15 @@ export default function TrainingHUD({ snapshot }: { snapshot: Snapshot }) {
             </div>
           </div>
 
-          {/* EXP + Soul area */}
+          {/* EXP + Soul */}
           <div className="w-full md:w-96">
             <div className="flex items-center justify-between text-xs text-zinc-300 mb-2">
               <span>Progreso</span>
-              <span className="font-mono">EXP {exp} / {expToNext}</span>
+              <span className="font-mono">EXP {Math.round(exp)} / {Math.round(expToNext)}</span>
             </div>
-            <StatBar label="Experiencia" value={exp} max={expToNext} colorClass="bg-sky-500" small />
+            <div className="mb-2">
+              <TrainingBar label="Experiencia" value={exp} max={expToNext} color="bg-sky-500" small />
+            </div>
             <div className="flex items-center justify-between mt-2 text-xs text-zinc-300">
               <span>Alma</span>
               <span className="font-mono">{soul}</span>
@@ -100,29 +117,43 @@ export default function TrainingHUD({ snapshot }: { snapshot: Snapshot }) {
 
         {/* Body */}
         <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Left: Vital bars */}
+          {/* Vital */}
           <div className="col-span-1 bg-zinc-900/40 p-3 rounded-xl border border-zinc-700">
             <h3 className="text-sm font-semibold text-zinc-200 mb-2">Vital</h3>
             <div className="space-y-3">
-              <StatBar label="HP" value={hp} max={hpMax} colorClass="bg-rose-500" />
-              <StatBar label="Mana" value={mana} max={manaMax} colorClass="bg-indigo-500" />
+              <TrainingBar label="HP" value={hp} max={hpMax} color="bg-rose-500" />
+              <TrainingBar label="Mana" value={mana} max={manaMax} color="bg-indigo-500" />
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={() => setRunning((r) => !r)}
+                className={`px-3 py-1 rounded-xl ${running ? "bg-red-600" : "bg-green-600"}`}
+              >
+                {running ? "Pausar demo" : "Iniciar demo"}
+              </button>
+              <button
+                onClick={() => setLocal((s: any) => deepClone(baseSnapshot))}
+                className="px-3 py-1 bg-zinc-700 rounded-xl"
+              >
+                Reset demo
+              </button>
             </div>
           </div>
 
-          {/* Center: Attributes */}
+          {/* Attributes */}
           <div className="col-span-1 md:col-span-1 bg-zinc-900/40 p-3 rounded-xl border border-zinc-700">
             <h3 className="text-sm font-semibold text-zinc-200 mb-2">Atributos</h3>
             <div className="grid grid-cols-2 gap-2">
-              {Object.entries(attrs).length === 0 ? (
+              {Object.keys(attributes).length === 0 ? (
                 <div className="text-xs text-zinc-400 col-span-2">Sin atributos</div>
               ) : (
-                Object.entries(attrs).map(([k, v]) => (
+                Object.entries(attributes).map(([k, v]) => (
                   <motion.div
                     key={k}
                     layout
                     initial={{ opacity: 0.5 }}
                     animate={{ opacity: 1 }}
-                    transition={{ duration: 0.25 }}
+                    transition={{ duration: 0.2 }}
                     className="flex justify-between text-sm text-zinc-200"
                   >
                     <span className="capitalize">{k}</span>
@@ -133,14 +164,14 @@ export default function TrainingHUD({ snapshot }: { snapshot: Snapshot }) {
             </div>
           </div>
 
-          {/* Right: Combat stats */}
+          {/* Combat */}
           <div className="col-span-1 bg-zinc-900/40 p-3 rounded-xl border border-zinc-700">
             <h3 className="text-sm font-semibold text-zinc-200 mb-2">Combate</h3>
             <div className="space-y-2">
-              {Object.entries(combat).length === 0 ? (
+              {Object.entries(safeRead(() => local.combatStats?.total ?? local.derived ?? local.combatStats ?? {}, {})).length === 0 ? (
                 <div className="text-xs text-zinc-400">Sin datos de combate</div>
               ) : (
-                Object.entries(combat).map(([k, v]) => (
+                Object.entries(safeRead(() => local.combatStats?.total ?? local.derived ?? local.combatStats ?? {}, {})).map(([k, v]) => (
                   <motion.div
                     key={k}
                     layout
