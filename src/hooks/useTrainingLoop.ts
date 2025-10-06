@@ -1,60 +1,61 @@
 "use client";
-import { useEffect, useState } from "react";
-import { mockSoulSnapshot } from "@/lib/data/test/mock_soul";
+import { useState, useEffect } from "react";
+import { recalculateStats } from "@/lib/stats";
 import { deepCopy } from "@/lib/utils/deepCopy";
+import { mockCharacter } from "@/lib/data/test/mock_character";
+import { mockSoulSnapshot as mockSoul } from "@/lib/data/test/mock_soul";
 
 export function useTrainingLoop() {
-  const [snapshot, setSnapshot] = useState<any>(mockSoulSnapshot);
-  const [tick, setTick] = useState(0);
-
-  const reset = () => {
-    setSnapshot(deepCopy(mockSoulSnapshot));
-    setTick(0);
-  };
-  
-  const step = () => {
-      setTick(t => t + 1);
-      setSnapshot((prev: any) => {
-        const next = deepCopy(prev);
-        // ... (lógica de actualización)
-        return next;
-      });
-  };
+  const [snapshot, setSnapshot] = useState<any>(null);
+  const [ciclo, setCiclo] = useState(0);
 
   useEffect(() => {
+    // 🧩 Fusionar alma y maniquí (mock)
+    const base = deepCopy({
+      ...mockCharacter,
+      alma: mockSoul,
+    });
+
+    setSnapshot(base);
+
     const interval = setInterval(() => {
-      setTick(t => t + 1);
+      setCiclo((prev) => prev + 1);
+
       setSnapshot((prev: any) => {
-        const next = deepCopy(prev);
+        if (!prev) return base;
 
-        // Regeneración de recursos
-        next.combat.hpActual = Math.min(next.combat.hpMax, next.combat.hpActual + 1);
-        next.combat.mpActual = Math.min(next.combat.mpMax, next.combat.mpActual + 0.5);
+        const actualizado = deepClone(prev);
 
-        // Ganancia de experiencia
-        next.experience.vidaExp += 0.2;
-        next.experience.almaExp += 0.5;
-
-        // Subida de Nivel de Vida
-        if (next.experience.vidaExp >= next.experience.vidaMax) {
-          next.levels.vida += 1;
-          next.experience.vidaExp = 0;
-          next.experience.vidaMax = Math.floor(next.experience.vidaMax * 1.2);
-        }
-
-        // Subida de Nivel de Alma (Job)
-        if (next.experience.almaExp >= next.experience.almaMax) {
-          next.levels.alma += 1;
-          next.experience.almaExp = 0;
-          next.experience.almaMax = Math.floor(next.experience.almaMax * 1.1);
+        // 🩸 Simulación de ganancia de exp de vida
+        if (actualizado.vida) {
+            actualizado.vida.exp += 0.5;
+            if (actualizado.vida.exp >= actualizado.vida.expMax) {
+            actualizado.vida.exp = 0;
+            actualizado.vida.nivel += 1;
+            }
         }
         
-        return next;
+
+        // 🔮 Simulación de ganancia de exp de alma
+        if(actualizado.alma) {
+            actualizado.alma.exp += 0.8;
+            if (actualizado.alma.exp >= actualizado.alma.expMax) {
+                actualizado.alma.exp = 0;
+                actualizado.alma.nivel += 1;
+            }
+        }
+
+
+        // 🧠 Recalcular estadísticas derivadas
+        const { stats } = recalculateStats(actualizado);
+        actualizado.stats = stats;
+
+        return actualizado;
       });
     }, 500);
 
     return () => clearInterval(interval);
   }, []);
 
-  return { snapshot, tick, step, reset, setRunning: () => {}, running: true };
+  return { snapshot, ciclo };
 }
