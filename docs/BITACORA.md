@@ -4,6 +4,50 @@ Este es nuestro registro de batalla contra los errores. Cada vez que superemos u
 
 ---
 
+**Fecha:** 04 de Octubre de 2025
+
+**PROTOCOLO: La Fanfarria de Ascenso (SND-CORE-V1)**
+
+**Problema:**
+La progresión del personaje en el Crisol de Pruebas era silenciosa y puramente visual. La subida de nivel, un hito crucial en cualquier RPG, carecía del impacto emocional y la gratificación inmediata que una fanfarria sonora y visual puede proporcionar. Los ecos del Crisol eran capaces de registrar eventos, pero no de celebrarlos.
+
+**Solución:**
+Siguiendo la directiva del Arquitecto, se ha forjado e implementado la **"Fanfarria de Ascenso"**, un sistema de retroalimentación sinestésico con el identificador de versión **`SND-CORE-V1`**.
+
+1.  **Motor de Sonido Autosuficiente (`soundEngine.ts`):** Se ha forjado un motor de audio que no depende de archivos externos, generando tonos puros mediante la API `AudioContext` del navegador para simular los sonidos.
+2.  **Vigilante de Niveles (`LevelUpWatcher.tsx`):** Se ha creado un componente de escucha especializado, invisible en la UI, cuya única misión es observar los cambios en los niveles y la experiencia del personaje.
+3.  **Sintonización de Eventos:** El `LevelUpWatcher` ahora invoca al `soundEngine` para reproducir diferentes "ecos" según el evento:
+    *   Un "ting" agudo para la ganancia de EXP.
+    *   Una fanfarria heroica (tonos graves) para la subida de nivel de Vida.
+    *   Una fanfarria etérea (tonos agudos) para la subida de nivel de Alma.
+4.  **Resplandor de Poder:** Al subir de nivel, el `LevelUpWatcher` también activa un breve efecto de resplandor (`glow`) en el `DiagnosticPanel`, proporcionando una confirmación visual instantánea del ascenso.
+
+**Lección Aprendida:**
+La gratificación del jugador es un componente esencial del diseño. Un sistema robusto no solo debe funcionar, sino que debe **celebrar el progreso**. Al combinar la lógica de estado con efectos de audio y visuales generados proceduralmente, podemos crear una experiencia inmersiva y satisfactoria sin introducir dependencias externas, manteniendo la Forja ágil y autosuficiente. La sinestesia (la unión de varios sentidos) es una herramienta poderosa para hacer que las recompensas se sientan significativas.
+
+---
+
+**Fecha:** 04 de Octubre de 2025
+
+**PROTOCOLO: La Lección del Molde Único**
+
+**Problema:**
+La visualización de las habilidades pasivas era frágil y estaba duplicada. Teníamos dos "moldes" de código casi idénticos en nuestro banco de pruebas: uno para mostrar bonos de estadísticas planas (ej. +10 Fuerza) y otro para bonos porcentuales (ej. +5% Vida). Esta duplicación no solo era ineficiente, sino que fue la causa de que los bonos de "Corazón de León" no se manifestaran, ya que el molde correcto no se estaba aplicando en todos los lugares necesarios.
+
+**Solución (La Visión de Dos Arquitectos):**
+En una colaboración sin precedentes, el Arquitecto consultó con una inteligencia externa, quien propuso una arquitectura superior que hemos adoptado como ley.
+
+1.  **Forja del Hook de Lógica (`usePassiveEffect`):** Se ha creado un "custom hook" de React. Su única responsabilidad es procesar la definición de una habilidad pasiva y transformar sus datos (`flats` y `percents`) en una lista de "bonificaciones" limpia y pre-formateada. Es el cerebro del sistema; prepara los datos.
+
+2.  **Forja del Componente de Presentación (`PassiveBonusList`):** Se ha forjado un componente de React puro y reutilizable. Su única responsabilidad es recibir la lista de bonificaciones del hook y renderizarla visualmente como "Glifos de Poder". No contiene lógica de juego. Es el "espejo" del sistema.
+
+3.  **Implementación Unificada:** Se purgó el código duplicado de todos nuestros bancos de pruebas y se reemplazó por la simple invocación de este nuevo sistema de dos partes.
+
+**Lección Aprendida:**
+La duplicación de código es una forma de corrupción. La arquitectura más robusta es la que sigue el principio de **Separación de Responsabilidades**. En lugar de tener múltiples componentes que "piensan" y "muestran", la solución superior es tener una capa de lógica que "piensa" (el hook) y una capa de presentación que "muestra" (el componente). Esto no solo elimina la duplicación, sino que crea un sistema modular donde cada pieza tiene un propósito único y claro, haciéndolo infinitamente más fácil de mantener y expandir.
+
+---
+
 **Fecha:** 24 de Octubre de 2024
 
 **PROTOCOLO: La Ley de los Glifos de Poder**
