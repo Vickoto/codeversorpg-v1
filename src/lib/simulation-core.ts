@@ -27,18 +27,18 @@ export interface SimulationSnapshot {
     level: number;
     exp: number;
     maxExp: number;
-    hp: number;
-    maxHp: number;
+    current: number;
+    max: number;
   };
   alma: {
     level: number;
     exp: number;
     maxExp: number;
-    mp: number;
-    maxMp: number;
+    current: number;
+    max: number;
   };
   energia?: {
-    value: number;
+    current: number;
     max: number;
   };
   [key: string]: any;

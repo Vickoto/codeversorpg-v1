@@ -8,18 +8,18 @@ export const mock_soul: SimulationSnapshot = {
     level: 1,
     exp: 0,
     maxExp: 100,
-    hp: 80,
-    maxHp: 100,
+    current: 80,
+    max: 100,
   },
   alma: {
     level: 1,
     exp: 0,
     maxExp: 120,
-    mp: 50,
-    maxMp: 50,
+    current: 50,
+    max: 50,
   },
   energia: {
-    value: 70,
+    current: 70,
     max: 100,
   },
   character: {
