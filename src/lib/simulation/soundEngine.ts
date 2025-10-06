@@ -1,57 +1,54 @@
-// 🔊 soundEngine.ts — Módulo interno de ecos del Crisol
-// No requiere internet ni librerías externas
-// Usa la API nativa de AudioContext (Web Audio API)
+// 🎧 soundEngine.ts
+// Simula sonidos usando AudioContext (no requiere archivos).
+// Cada tipo de evento tiene su tono e intensidad propios.
 
-type EchoType = "vida_dmg" | "vida_heal" | "alma" | "energia" | "exp";
+class SoundEngine {
+  private ctx: AudioContext | null = null;
 
-class CrisolAudioEngine {
-  private audioCtx: AudioContext | null = null;
-
-  constructor() {
-    if (typeof window !== "undefined") {
-      this.audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+  private ensureContext() {
+    if (typeof window === "undefined") return;
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
     }
   }
 
-  private playTone(freq: number, duration: number, type: OscillatorType = "sine", gain = 0.1) {
-    if (!this.audioCtx) return;
-    const ctx = this.audioCtx;
+  playTone(freq: number, duration = 0.4, type: OscillatorType = "sine") {
+    this.ensureContext();
+    if (!this.ctx) return;
+    const ctx = this.ctx!;
     const osc = ctx.createOscillator();
-    const gainNode = ctx.createGain();
+    const gain = ctx.createGain();
 
     osc.type = type;
-    osc.frequency.setValueAtTime(freq, ctx.currentTime);
-    gainNode.gain.setValueAtTime(gain, ctx.currentTime);
+    osc.frequency.value = freq;
 
-    osc.connect(gainNode);
-    gainNode.connect(ctx.destination);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
 
     osc.start();
     osc.stop(ctx.currentTime + duration);
   }
 
-  playEcho(type: EchoType) {
-    switch (type) {
-      case "vida_dmg":
-        this.playTone(120, 0.2, "sine", 0.15);
+  playEcho(event: string) {
+    switch (event) {
+      case "exp_gain":
+        this.playTone(880, 0.15, "triangle");
         break;
-      case "vida_heal":
-        this.playTone(300, 0.3, "triangle", 0.1);
-        this.playTone(400, 0.3, "triangle", 0.1);
+      case "levelup_vida":
+        this.playTone(440, 0.3, "square");
+        setTimeout(() => this.playTone(660, 0.3, "square"), 300);
+        setTimeout(() => this.playTone(880, 0.4, "triangle"), 600);
         break;
-      case "alma":
-        this.playTone(220, 0.25, "sine", 0.08);
-        break;
-      case "energia":
-        this.playTone(600, 0.15, "square", 0.1);
-        break;
-      case "exp":
-        this.playTone(800, 0.1, "triangle", 0.05);
-        this.playTone(1200, 0.1, "triangle", 0.05);
+      case "levelup_alma":
+        this.playTone(1200, 0.4, "sine");
+        setTimeout(() => this.playTone(1400, 0.4, "sine"), 400);
+        setTimeout(() => this.playTone(1600, 0.6, "sine"), 800);
         break;
     }
   }
 }
 
-// Singleton
-export const soundEngine = new CrisolAudioEngine();
+export const soundEngine = new SoundEngine();

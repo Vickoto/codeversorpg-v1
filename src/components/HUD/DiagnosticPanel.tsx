@@ -1,45 +1,49 @@
-
 "use client";
+
+import { useState, useMemo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { usePulse } from "@/hooks/usePulse";
 import VitalBar from "./VitalBar";
-import { useEffect, useRef } from "react";
 import { soundEngine } from "@/lib/simulation/soundEngine";
+import { LevelUpWatcher } from "@/components/HUD/LevelUpWatcher";
 
 export default function DiagnosticPanel({ snapshot }: any) {
   const { intensity, cycle } = usePulse();
+  const [glowColor, setGlowColor] = useState<string | null>(null);
 
-  const vida = snapshot?.stats?.vida ?? 0;
-  const mana = snapshot?.stats?.mana ?? 0;
-  const energia = snapshot?.stats?.energia ?? 0;
-  const vidaMax = snapshot?.stats?.vidaMax ?? 100;
-  const manaMax = snapshot?.stats?.manaMax ?? 100;
-  const energiaMax = snapshot?.stats?.energiaMax ?? 100;
+  const vida = snapshot?.vida?.current ?? 0;
+  const mana = snapshot?.alma?.current ?? 0;
+  const energia = snapshot?.energia?.current ?? 0;
+  const vidaMax = snapshot?.vida?.max ?? 100;
+  const manaMax = snapshot?.alma?.max ?? 100;
+  const energiaMax = snapshot?.energia?.max ?? 100;
+
   const expVida = snapshot?.vida?.exp ?? 0;
   const expAlma = snapshot?.alma?.exp ?? 0;
 
-  const prevExpVida = useRef(expVida);
-  const prevExpAlma = useRef(expAlma);
-
   useEffect(() => {
-    if (expVida !== prevExpVida.current || expAlma !== prevExpAlma.current) {
-      soundEngine.playEcho("exp");
-      prevExpVida.current = expVida;
-      prevExpAlma.current = expAlma;
+    if (glowColor) {
+      const timer = setTimeout(() => setGlowColor(null), 500); // Duración del resplandor
+      return () => clearTimeout(timer);
     }
-  }, [expVida, expAlma]);
-
-  if (!snapshot) return null;
-
+  }, [glowColor]);
+  
   return (
     <motion.div
       animate={{
         scale: 1 + 0.02 * intensity,
-        boxShadow: `0 0 ${4 + intensity * 10}px rgba(255,255,255,0.3)`
+        boxShadow: `0 0 ${4 + intensity * 10}px rgba(255,255,255,0.3), 0 0 15px ${glowColor ? glowColor : 'transparent'}`,
       }}
       transition={{ duration: 0.4, ease: "easeInOut" }}
       className="p-4 rounded-xl bg-black/60 backdrop-blur-md border border-gray-700 shadow-lg w-72"
     >
+        <LevelUpWatcher
+          levelVida={snapshot?.vida?.level ?? 1}
+          levelAlma={snapshot?.alma?.level ?? 1}
+          expVida={expVida}
+          expAlma={expAlma}
+          onGlow={setGlowColor}
+        />
       <h2 className="text-lg font-bold text-white mb-2 text-center">
         Diagnóstico del Crisol
       </h2>
