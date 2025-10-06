@@ -2,123 +2,121 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { useEffect, useState } from "react";
 
-export default function DiagnosticPanel({ snapshot, cycle, onClose }: any) {
-  if (!snapshot) return null;
+export default function DiagnosticPanel({ snapshot, cycle }: any) {
+  const [stats, setStats] = useState(snapshot ?? {});
 
-  const pct = (val: number, max: number) =>
-    `${Math.min((val / max) * 100, 100)}%`;
+  useEffect(() => {
+    if (snapshot) setStats(snapshot);
+  }, [snapshot]);
+
+  // 🧩 Normalización segura de datos
+  const safe = (n: any, fallback = 0) =>
+    typeof n === "number" && !isNaN(n) ? n : fallback;
+
+  const vida = stats.vida ?? stats.life ?? {};
+  const mana = stats.mana ?? {};
+  const energia = stats.energy ?? stats.energia ?? {};
+  const alma = stats.alma ?? stats.job ?? {};
+
+  const vidaActual = safe(vida.current);
+  const vidaMax = safe(vida.max, 100);
+  const expVida = safe(vida.exp);
+  const maxExpVida = safe(vida.maxExp, 1);
+
+  const manaActual = safe(mana.current);
+  const manaMax = safe(mana.max, 100);
+
+  const energiaActual = safe(energia.current);
+  const energiaMax = safe(energia.max, 100);
+
+  const nivelAlma = safe(alma.level, 1);
+  const expAlma = safe(alma.exp);
+  const maxExpAlma = safe(alma.maxExp, 1);
 
   return (
     <motion.div
-      initial={{ x: "100%", opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      exit={{ x: "100%", opacity: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className="fixed top-0 right-0 h-full w-[360px] bg-black/70 backdrop-blur-xl text-white p-6 shadow-2xl border-l border-gray-700 overflow-y-auto z-50"
+      className="fixed top-4 right-4 w-[320px] backdrop-blur-md bg-black/40 border border-white/10 rounded-2xl shadow-xl text-white p-3 z-50"
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
     >
-      {/* 🔘 Cierre */}
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold">📊 Panel de Diagnóstico</h2>
-        <button
-          onClick={onClose}
-          className="text-gray-400 hover:text-white text-2xl leading-none"
-        >
-          ✕
-        </button>
-      </div>
+      <Card className="bg-transparent border-none shadow-none">
+        <CardHeader>
+          <CardTitle className="text-lg font-semibold text-center text-white/90">
+            📊 Panel de Diagnóstico
+          </CardTitle>
+          <p className="text-sm text-center text-white/50">
+            Ciclo: {cycle ?? "?"}
+          </p>
+        </CardHeader>
 
-      {/* 🕒 Info general */}
-      <div className="text-sm mb-4">
-        <p>
-          <span className="font-semibold">Ciclo:</span>{" "}
-          {cycle ?? "?"}
-        </p>
-      </div>
+        <CardContent className="space-y-4">
+          <StatBar
+            label="Nivel de Vida"
+            value={vidaActual}
+            max={vidaMax}
+            color="bg-green-500"
+          />
 
-      {/* ❤️ Nivel de Vida */}
-      <div className="mb-4">
-        <p className="font-semibold text-green-400 mb-1">
-          Nivel de Vida: {snapshot.vida?.nivel}
-        </p>
-        <div className="w-full bg-gray-700 h-3 rounded-xl overflow-hidden mb-1">
-          <div
-            className="h-full bg-green-500 transition-all duration-500"
-            style={{ width: pct(snapshot.vida?.exp || 0, snapshot.vida?.maxExp || 1) }}
-          ></div>
-        </div>
-        <p className="text-xs">
-          EXP Vida: {snapshot.vida?.exp.toFixed(2)} / {snapshot.vida?.maxExp.toFixed(2)}
-        </p>
-      </div>
+          <StatBar
+            label="Maná"
+            value={manaActual}
+            max={manaMax}
+            color="bg-blue-500"
+          />
 
-      {/* 💜 Alma */}
-      <div className="mb-4">
-        <p className="font-semibold text-purple-400 mb-1">
-          Alma (Job) Lv: {snapshot.alma?.nivel}
-        </p>
-        <div className="w-full bg-gray-700 h-3 rounded-xl overflow-hidden mb-1">
-          <div
-            className="h-full bg-purple-500 transition-all duration-500"
-            style={{ width: pct(snapshot.alma?.exp || 0, snapshot.alma?.maxExp || 1) }}
-          ></div>
-        </div>
-        <p className="text-xs">
-          EXP Alma: {snapshot.alma?.exp.toFixed(2)} / {snapshot.alma?.maxExp.toFixed(2)}
-        </p>
-      </div>
+          <StatBar
+            label="Energía"
+            value={energiaActual}
+            max={energiaMax}
+            color="bg-yellow-400"
+          />
 
-      {/* ❤️ HP */}
-      <div className="mb-4">
-        <p className="font-semibold text-red-400 mb-1">HP</p>
-        <div className="w-full bg-gray-700 h-3 rounded-xl overflow-hidden mb-1">
-          <div
-            className="h-full bg-red-500 transition-all duration-500"
-            style={{ width: pct(snapshot.stats?.hp || 0, snapshot.stats?.maxHp || 1) }}
-          ></div>
-        </div>
-        <p className="text-xs">
-          {snapshot.stats?.hp.toFixed(1)} / {snapshot.stats?.maxHp}
-        </p>
-      </div>
-
-      {/* 🔵 MP */}
-      <div className="mb-4">
-        <p className="font-semibold text-blue-400 mb-1">MP</p>
-        <div className="w-full bg-gray-700 h-3 rounded-xl overflow-hidden mb-1">
-          <div
-            className="h-full bg-blue-500 transition-all duration-500"
-            style={{ width: pct(snapshot.stats?.mp || 0, snapshot.stats?.maxMp || 1) }}
-          ></div>
-        </div>
-        <p className="text-xs">
-          {snapshot.stats?.mp.toFixed(1)} / {snapshot.stats?.maxMp}
-        </p>
-      </div>
-
-      {/* ⚡ Energía */}
-      <div className="mb-4">
-        <p className="font-semibold text-yellow-400 mb-1">Energía</p>
-        <div className="w-full bg-gray-700 h-3 rounded-xl overflow-hidden mb-1">
-          <div
-            className="h-full bg-yellow-400 transition-all duration-500"
-            style={{ width: pct(snapshot.energia || 0, snapshot.maxEnergia || 1) }}
-          ></div>
-        </div>
-        <p className="text-xs">
-          {snapshot.energia?.toFixed(1)} / {snapshot.maxEnergia}
-        </p>
-      </div>
-
-      {/* 📦 Datos Crudos */}
-      <details className="mt-6 bg-gray-800/50 rounded-xl p-3 border border-gray-700">
-        <summary className="cursor-pointer text-sm font-semibold text-gray-300">
-          Ver datos del snapshot
-        </summary>
-        <pre className="text-xs text-gray-400 mt-2 whitespace-pre-wrap">
-          {JSON.stringify(snapshot, null, 2)}
-        </pre>
-      </details>
+          <div className="text-sm space-y-1 pt-2">
+            <p>Alma (Job) Lv: {nivelAlma}</p>
+            <p>
+              EXP Vida: {expVida.toFixed(2)} / {maxExpVida.toFixed(2)}
+            </p>
+            <p>
+              EXP Alma: {expAlma.toFixed(2)} / {maxExpAlma.toFixed(2)}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
     </motion.div>
+  );
+}
+
+function StatBar({
+  label,
+  value,
+  max,
+  color,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  color: string;
+}) {
+  const percentage = Math.min((value / max) * 100, 100);
+
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between text-xs text-white/70">
+        <span>{label}</span>
+        <span>
+          {value.toFixed(1)} / {max}
+        </span>
+      </div>
+      <Progress
+        value={percentage}
+        className="h-2 bg-white/10 overflow-hidden"
+        style={{ "--progress-bg": color } as any}
+      />
+    </div>
   );
 }
