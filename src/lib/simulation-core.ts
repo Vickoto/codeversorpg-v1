@@ -1,40 +1,86 @@
-
-// src/lib/simulation-core.ts
-// ──────────────────────────────────────────────────────────────
-// Corazón del Crisol: maneja los pulsos de snapshot entre motor y HUD.
-// v15.5: Re-forjado a un sistema de funciones puras para máxima estabilidad.
-
+/**
+ * @fileOverview Corazón del Crisol (v15.9 - Núcleo Unificado).
+ * Restaura el núcleo de simulación con un diseño funcional y seguro,
+ * exportando un único objeto que agrupa todas las funciones.
+ */
 import { deepCopy } from "@/lib/utils/deepCopy";
-import { SimulationSnapshot } from "./simulation-types";
+import type { SimulationSnapshot } from "./simulation-types";
 import { mock_soul } from "./data/test/mock_soul";
 
-// 🧠 Estado interno del Crisol (nunca se exporta directamente)
 let internalSnapshot: SimulationSnapshot | null = null;
+let listeners: ((snapshot: SimulationSnapshot | null) => void)[] = [];
 
-// 🚀 Inicializa el núcleo con un estado base
-export function init(initialState: SimulationSnapshot) {
-  internalSnapshot = deepCopy(initialState);
-  if (internalSnapshot) {
-    internalSnapshot.running = false;
+function emitChange() {
+  for (const listener of listeners) {
+    listener(getSnapshot());
   }
 }
 
-// 🪞 Devuelve una copia segura del estado actual
-export function getSnapshot(): SimulationSnapshot | null {
+// 🧠 Inicializa el estado del núcleo
+function init(initialState: SimulationSnapshot) {
+  internalSnapshot = deepCopy(initialState);
+  if (internalSnapshot) {
+      internalSnapshot.running = false;
+  }
+  emitChange();
+}
+
+// 🔄 Actualiza el snapshot interno
+function updateSnapshot(newSnapshot: SimulationSnapshot) {
+  if (!internalSnapshot) return;
+  internalSnapshot = deepCopy(newSnapshot);
+  emitChange();
+}
+
+// 📤 Obtiene el snapshot actual
+function getSnapshot(): SimulationSnapshot | null {
   if (!internalSnapshot) return null;
   return deepCopy(internalSnapshot);
 }
 
-// 🧩 Actualiza el estado del Crisol con una nueva versión
-export function updateSnapshot(newSnapshot: SimulationSnapshot) {
-  if (!internalSnapshot) return;
-  internalSnapshot = deepCopy(newSnapshot);
-}
-
 // 🔁 Reinicia el estado del Crisol
-export function reset() {
+function reset() {
   internalSnapshot = deepCopy(mock_soul);
    if (internalSnapshot) {
-    internalSnapshot.running = false;
+      internalSnapshot.running = false;
   }
+  emitChange();
 }
+
+function start() {
+    if (internalSnapshot) internalSnapshot.running = true;
+    emitChange();
+}
+
+function stop() {
+    if (internalSnapshot) internalSnapshot.running = false;
+    emitChange();
+}
+
+
+function on(event: 'snapshotUpdated', callback: (snapshot: SimulationSnapshot | null) => void) {
+    listeners.push(callback);
+}
+
+function off(event: 'snapshotUpdated', callback: (snapshot: SimulationSnapshot | null) => void) {
+    listeners = listeners.filter(l => l !== callback);
+}
+
+function emit(event: 'log', message: string) {
+    console.log(message);
+    // En el futuro, podría integrarse con un panel de diagnóstico.
+}
+
+
+// ⚙️ Exporta un único núcleo de simulación
+export const simulationCore = {
+  init,
+  updateSnapshot,
+  getSnapshot,
+  reset,
+  start,
+  stop,
+  on,
+  off,
+  emit,
+};

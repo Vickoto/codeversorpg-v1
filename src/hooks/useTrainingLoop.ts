@@ -3,39 +3,55 @@
 import { useEffect, useRef, useState } from "react";
 import { deepCopy } from "@/lib/utils/deepCopy";
 import { mock_soul } from "@/lib/data/test/mock_soul";
-import { init, getSnapshot, updateSnapshot } from "@/lib/simulation-core";
+import { simulationCore } from "@/lib/simulation-core";
 import { recalculateStats } from "@/lib/training/recalculateStats";
-import { SimulationSnapshot } from "@/lib/simulation-types";
+import type { SimulationSnapshot } from "@/lib/simulation-types";
 
 // 🩺 Hook del Pulso Vital del Crisol
 export function useTrainingLoop() {
-  const [snapshot, setSnapshot] = useState<SimulationSnapshot>(deepCopy(mock_soul));
+  const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(() => deepCopy(mock_soul));
   const loopRef = useRef<NodeJS.Timeout | null>(null);
-  const [cycle, setCycle] = useState(0);
+  const cycleRef = useRef(0);
 
   useEffect(() => {
     // 🧬 Inicializa el Núcleo del Crisol con el Alma base
-    init(snapshot);
+    simulationCore.init(snapshot!);
 
-    // 💓 Pulso Vital — actualiza cada 500 ms
+    // 💓 Pulso Vital — recalcula cada 500 ms
     loopRef.current = setInterval(() => {
-      const current = getSnapshot();
-
-      if (!current) return;
+      const current = simulationCore.getSnapshot();
+      if (!current || !current.running) return;
 
       // ⚙️ Recalcula estadísticas
-      const updated = recalculateStats(current, cycle + 1);
+      cycleRef.current += 1;
+      const updated = recalculateStats(current, cycleRef.current);
 
       // 🔄 Sincroniza núcleo y HUD
-      updateSnapshot(updated);
-      setSnapshot(deepCopy(updated));
-      setCycle((prev) => prev + 1);
+      simulationCore.updateSnapshot(updated);
     }, 500);
 
     return () => {
       if (loopRef.current) clearInterval(loopRef.current);
     };
-  }, []); // El array de dependencias vacío es crucial aquí
+  }, []); // Dependencia vacía para que se ejecute solo una vez
 
-  return { snapshot, cycle };
+  return useSimulation();
+}
+
+function useSimulation() {
+  const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(() => simulationCore.getSnapshot());
+
+  useEffect(() => {
+    const handleSnapshot = (newSnapshot: SimulationSnapshot | null) => {
+      setSnapshot(newSnapshot);
+    };
+
+    simulationCore.on("snapshotUpdated", handleSnapshot);
+    
+    handleSnapshot(simulationCore.getSnapshot());
+
+    return () => simulationCore.off("snapshotUpdated", handleSnapshot);
+  }, []);
+
+  return snapshot;
 }

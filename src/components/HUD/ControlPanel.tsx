@@ -1,15 +1,17 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { soundEngine } from "@/lib/simulation/soundEngine";
-import { simulationCore } from "@/lib/simulation-core"; // ajustar ruta si tu core está en otro lugar
+import { simulationCore } from "@/lib/simulation-core";
 import { useSimulation } from "@/hooks/useSimulation";
 
 export default function ControlPanel() {
   const [open, setOpen] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState<boolean>(() => {
     try {
+      if (typeof window === 'undefined') return true;
       const v = localStorage.getItem("crisol_audio");
       return v === null ? true : v === "true";
     } catch {
@@ -18,6 +20,7 @@ export default function ControlPanel() {
   });
   const [hudScale, setHudScale] = useState<number>(() => {
     try {
+      if (typeof window === 'undefined') return 1;
       const v = localStorage.getItem("crisol_hud_scale");
       return v ? Number(v) : 1;
     } catch {
@@ -26,6 +29,7 @@ export default function ControlPanel() {
   });
   const [themeDark, setThemeDark] = useState<boolean>(() => {
     try {
+      if (typeof window === 'undefined') return true;
       const v = localStorage.getItem("crisol_theme_dark");
       return v === null ? true : v === "true";
     } catch {
@@ -35,9 +39,10 @@ export default function ControlPanel() {
   const [showSystem, setShowSystem] = useState(true);
 
   const ref = useRef<HTMLDivElement | null>(null);
-  const snapshot = useSimulation() as any;
+  const snapshot = useSimulation();
   const cycle = snapshot?.cycle ?? 0;
   const isSimRunning = snapshot?.running ?? true;
+
 
   // FPS estimate
   const [fps, setFps] = useState(60);
@@ -71,10 +76,7 @@ export default function ControlPanel() {
     soundEngine.setEnabled(audioEnabled);
     // notify diagnostic log via simulationCore emitter if desired
     try {
-      simulationCore?.emit?.("snapshotUpdated", {
-          ...simulationCore.getSnapshot(),
-          log: `[Audio] ${audioEnabled ? "Ecos activados." : "Ecos desactivados."}`
-      });
+      simulationCore?.emit?.("log", `[Audio] ${audioEnabled ? "Ecos activados." : "Ecos desactivados."}`);
     } catch {}
   }, [audioEnabled, hudScale, themeDark]);
 
@@ -91,11 +93,11 @@ export default function ControlPanel() {
   // Pause/Resume simulation
   function toggleSimulation() {
     if (!simulationCore) return;
-    const core = simulationCore as any;
-    if (core.getSnapshot()?.running === false) {
-      core.start?.();
+    const running = simulationCore.getSnapshot()?.running ?? true;
+    if (running) {
+        simulationCore.stop?.();
     } else {
-      core.stop?.();
+        simulationCore.start?.();
     }
   }
 
@@ -197,7 +199,7 @@ export default function ControlPanel() {
                    {isSimRunning ? 'Pausar' : 'Reanudar'}
                   </button>
                   <button
-                    onClick={() => (simulationCore as any).reset?.()}
+                    onClick={() => simulationCore.reset?.()}
                     className="px-2 py-1 bg-slate-700/40 rounded-md text-xs"
                   >
                     Reiniciar
