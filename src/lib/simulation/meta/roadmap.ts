@@ -2,6 +2,7 @@
  * @fileOverview El Papiro del Camino del Codeverso.
  * Contiene la hoja de ruta maestra del proyecto, con un sistema de estado dinámico
  * para rastrear nuestro progreso.
+ * v2.0: Se añaden las funciones de gestión `updateTaskState` y `getRoadmapSummary`.
  */
 
 export type TaskState = 'pendiente' | 'en progreso' | 'completado';
@@ -228,31 +229,46 @@ export let roadmap: RoadmapTask[] = [
 ];
 
 /**
- * Actualiza el estado de una tarea en la hoja de ruta.
+ * Actualiza el estado de una tarea en la hoja de ruta y muestra el progreso.
  * @param id - El ID de la tarea a actualizar.
  * @param nuevoEstado - El nuevo estado de la tarea.
+ * @returns El roadmap actualizado.
  */
-export function updateTaskState(id: string, nuevoEstado: TaskState) {
+export function updateTaskState(id: string, nuevoEstado: TaskState): RoadmapTask[] {
   const taskIndex = roadmap.findIndex(task => task.id === id);
   if (taskIndex > -1) {
     roadmap[taskIndex].estado = nuevoEstado;
-    console.log(`Estado de la tarea "${roadmap[taskIndex].nombre}" actualizado a: ${nuevoEstado}`);
+    console.log(`[Forja] Estado de la tarea "${roadmap[taskIndex].nombre}" actualizado a: ${nuevoEstado}`);
+    
+    // Imprimir el resumen después de cada actualización
+    const summary = getProgressSummary();
+    console.log(`[Forja] ${summary.summaryString}`);
+
   } else {
-    console.warn(`No se encontró la tarea con ID: ${id}`);
+    console.warn(`[Forja] No se encontró la tarea con ID: ${id}`);
   }
+  return roadmap;
 }
 
 /**
  * Devuelve un resumen del progreso actual del proyecto.
  */
-export function getRoadmapSummary() {
+export function getProgressSummary() {
   const totalTareas = roadmap.length;
   const tareasCompletadas = roadmap.filter(task => task.estado === 'completado').length;
-  const porcentajeProgreso = totalTareas > 0 ? (tareasCompletadas / totalTareas) * 100 : 0;
+  const porcentajeProgreso = totalTareas > 0 ? Math.round((tareasCompletadas / totalTareas) * 100) : 0;
+
+  const barLength = 20;
+  const filledLength = Math.round(barLength * (porcentajeProgreso / 100));
+  const emptyLength = barLength - filledLength;
+  const visualBar = `[${'#'.repeat(filledLength)}${'-'.repeat(emptyLength)}]`;
+
+  const summaryString = `Progreso global: ${visualBar} ${porcentajeProgreso}% (${tareasCompletadas}/${totalTareas} completadas)`;
 
   return {
     totalTareas,
     tareasCompletadas,
-    porcentajeProgreso: Math.round(porcentajeProgreso),
+    porcentajeProgreso,
+    summaryString
   };
 }
