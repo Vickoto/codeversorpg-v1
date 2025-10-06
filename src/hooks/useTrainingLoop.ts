@@ -1,10 +1,12 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { baseSnapshot } from "@/lib/data/test/baseSnapshot";
-import { deepClone } from "@/lib/utils/deepCopy";
 
+// ✅ Clon profundo local (ya no se importa nada)
+function deepClone(obj: any) {
+  return JSON.parse(JSON.stringify(obj));
+}
 
 // 🎯 Hook principal del ciclo de entrenamiento (Crisol)
 export function useTrainingLoop() {
@@ -32,9 +34,7 @@ export function useTrainingLoop() {
           if (actualizado.vida.exp >= actualizado.vida.maxExp) {
             actualizado.vida.exp = 0;
             actualizado.vida.nivel += 1;
-            actualizado.vida.maxExp = Math.round(
-              actualizado.vida.maxExp * 1.1
-            ); // leve aumento de curva
+            actualizado.vida.maxExp = Math.round(actualizado.vida.maxExp * 1.1);
           }
         }
 
@@ -46,16 +46,13 @@ export function useTrainingLoop() {
           if (actualizado.alma.exp >= actualizado.alma.maxExp) {
             actualizado.alma.exp = 0;
             actualizado.alma.nivel += 1;
-            actualizado.alma.maxExp = Math.round(
-              actualizado.alma.maxExp * 1.2
-            );
+            actualizado.alma.maxExp = Math.round(actualizado.alma.maxExp * 1.2);
           }
         }
 
         // 🩹 Regeneración leve de HP y MP
         if (actualizado.stats.hp < actualizado.stats.maxHp)
           actualizado.stats.hp += 0.5;
-
         if (actualizado.stats.mp < actualizado.stats.maxMp)
           actualizado.stats.mp += 0.3;
 
