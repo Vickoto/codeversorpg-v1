@@ -1,67 +1,38 @@
-/**
- * ────────────────────────────────────────────────
- *  🌌 Codeverso - Mini Log Temporal del Crisol
- *  Archivo: src/components/HUD/SimulationLog.tsx
- * ────────────────────────────────────────────────
- *  Muestra los últimos snapshots emitidos, simulando
- *  el pulso vital del Crisol. Animado y translúcido.
- */
-
 "use client";
-
 import { useEffect, useState } from "react";
-import { simulationCore } from "@/lib/simulation-core";
-import { motion, AnimatePresence } from "framer-motion";
+import { onSnapshot } from "@/lib/simulation-core";
 
-interface LogEntry {
-  id: number;
-  cycle: number;
-  message: string;
-  timestamp: string;
-}
-
-export function SimulationLog() {
-  const [entries, setEntries] = useState<LogEntry[]>([]);
+export default function SimulationLog() {
+  const [logs, setLogs] = useState<string[]>([]);
 
   useEffect(() => {
-    const handleSnapshot = (snapshot: any) => {
-      const entry: LogEntry = {
-        id: Date.now(),
-        cycle: snapshot.cycle,
-        message: `⚡ Ciclo ${snapshot.cycle} → HP ${snapshot.vida?.hp?.toFixed?.(1) ?? "?"} / MP ${snapshot.alma?.mp?.toFixed?.(1) ?? "?"}`,
-        timestamp: new Date().toLocaleTimeString(),
-      };
+    // 🟢 Escucha los snapshots reales del Corazón del Crisol
+    const unsubscribe = onSnapshot(({ snapshot, cycle }) => {
+      const vida = snapshot?.hp?.actual?.toFixed?.(1) ?? "—";
+      const mp = snapshot?.mp?.actual?.toFixed?.(1) ?? "—";
+      const energia = snapshot?.energia?.actual?.toFixed?.(1) ?? "—";
 
-      setEntries(prev => {
-        const next = [...prev, entry];
-        return next.slice(-10); // mantener últimos 10
-      });
+      setLogs((prev) => [
+        `[Ciclo ${cycle}] HP:${vida} MP:${mp} EN:${energia}`,
+        ...prev.slice(0, 9), // 🔹 Mantiene últimos 10 eventos
+      ]);
+    });
+
+    return () => {
+      unsubscribe(); // 🧹 Limpieza segura
     };
-
-    simulationCore.on("snapshotUpdated", handleSnapshot);
-    return () => simulationCore.off("snapshotUpdated", handleSnapshot);
   }, []);
 
   return (
-    <div className="w-full bg-black/30 rounded-2xl p-2 text-xs font-mono text-green-300 overflow-hidden">
-      <p className="text-center text-amber-400 mb-1">🜂 Registro del Crisol</p>
-      <div className="flex flex-col gap-1 max-h-32 overflow-y-auto">
-        <AnimatePresence>
-          {entries.map(entry => (
-            <motion.div
-              key={entry.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3 }}
-              className="bg-black/40 px-2 py-1 rounded-lg border border-amber-700/30 shadow-sm"
-            >
-              <span className="text-amber-200">{entry.timestamp}</span>{" "}
-              <span className="text-emerald-400">{entry.message}</span>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
+    <div className="mt-4 p-2 bg-black/40 rounded-lg text-xs text-white/80 border border-white/10 max-h-40 overflow-y-auto">
+      <p className="text-[10px] uppercase tracking-wider mb-1 text-white/50">
+        Registro del Crisol
+      </p>
+      {logs.length > 0 ? (
+        logs.map((line, i) => <p key={i}>{line}</p>)
+      ) : (
+        <p className="text-white/40 italic">Sin actividad registrada…</p>
+      )}
     </div>
   );
 }
