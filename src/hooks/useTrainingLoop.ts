@@ -1,25 +1,30 @@
 
-import { useState, useEffect } from "react";
-import { recalculateStats } from "@/lib/stats";
-import { mockSoul } from "@/lib/data/test/mock_soul";
+"use client";
+import { useEffect, useState } from "react";
+import { mockSoulSnapshot } from "@/lib/data/test/mock_soul";
 
 export function useTrainingLoop() {
-  const [snapshot, setSnapshot] = useState<any | null>(null);
-  const [tick, setTick] = useState(0);
+  const [snapshot, setSnapshot] = useState<any>(mockSoulSnapshot);
 
   useEffect(() => {
-    const soul = mockSoul();
-    const recalculated = recalculateStats(soul);
-    setSnapshot(recalculated);
-    console.log("🔮 HUD conectado al alma del Maniquí");
+    const interval = setInterval(() => {
+      setSnapshot((prev: any) => {
+        // 🧠 Simulación simple: regeneración lenta de HP y MP
+        const hp = Math.min(prev.combat.hpActual + 1, prev.combat.hpMax);
+        const mp = Math.min(prev.combat.mpActual + 0.5, prev.combat.mpMax);
+        const almaExp = (prev.experience.almaExp + 0.3) % prev.experience.almaMax;
+
+        return {
+          ...prev,
+          timestamp: Date.now(),
+          combat: { ...prev.combat, hpActual: hp, mpActual: mp },
+          experience: { ...prev.experience, almaExp },
+        };
+      });
+    }, 500);
+
+    return () => clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-        setTick(prev => prev + 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [])
-
-  return { snapshot, tick };
+  return { snapshot };
 }
