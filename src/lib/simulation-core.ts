@@ -1,52 +1,42 @@
-/**
- * ────────────────────────────────────────────────
- *  🔱 Codeverso - Corazón del Crisol de Pruebas
- *  Archivo: src/lib/simulation-core.ts
- * ────────────────────────────────────────────────
- *  Este módulo actúa como el núcleo central del Crisol.
- *  Emite latidos (snapshots) y mantiene un estado compartido.
- *  "Nada entra, nada sale": todo pasa a través del bus interno.
- */
-
 import mitt from "mitt";
+import { deepCopy } from "./utils/deepCopy";
 
-export type SimulationSnapshot = {
-    cycle: number;
-    vida: {
-        nivel: number;
-        exp: number;
-        maxExp: number;
-        current: number;
-        max: number;
-    };
-    alma: {
-        nivel: number;
-        exp: number;
-        maxExp: number;
-        current: number;
-        max: number;
-    };
-    energia: {
-        current: number;
-        max: number;
-    };
-    character: any;
+// 🧠 Emisor de eventos del Crisol
+export const simulationCore = mitt<{
+  snapshotUpdated: any;
+}>();
+
+// 📦 Estado interno del Crisol
+let internalSnapshot: any = {
+  cycle: 0,
+  stats: {
+    hp: 100,
+    mp: 80,
+    energy: 50,
+    maxHp: 100,
+    maxMp: 100,
+    maxEnergy: 100,
+    expHp: 0,
+    expMp: 0,
+    expEnergy: 0,
+  },
 };
 
+// 🔁 Pulso vital del Crisol
+export function startCrisolPulse() {
+  setInterval(() => {
+    internalSnapshot.cycle++;
+    // Simulación: pequeñas variaciones
+    internalSnapshot.stats.hp = Math.max(0, Math.min(100, internalSnapshot.stats.hp - Math.random() * 2 + 1));
+    internalSnapshot.stats.mp = Math.max(0, Math.min(100, internalSnapshot.stats.mp - Math.random() * 1.5 + 0.5));
+    internalSnapshot.stats.energy = Math.max(0, Math.min(100, internalSnapshot.stats.energy - Math.random() * 1 + 0.5));
 
-type SimulationEvents = {
-  snapshot: { snapshot: SimulationSnapshot; cycle: number };
-};
+    // Emitir nuevo estado
+    simulationCore.emit("snapshotUpdated", deepCopy(internalSnapshot));
+  }, 1200);
+}
 
-const emitter = mitt<SimulationEvents>();
-
-// 🟢 Emite un nuevo snapshot a todos los subscriptores
-export const emitSnapshot = (snapshot: SimulationSnapshot, cycle: number) => {
-  emitter.emit("snapshot", { snapshot, cycle });
-};
-
-// 🔵 Permite que componentes como el HUD escuchen los cambios
-export const onSnapshot = (callback: (data: SimulationEvents["snapshot"]) => void) => {
-  emitter.on("snapshot", callback);
-  return () => emitter.off("snapshot", callback);
-};
+// 🪄 Método de acceso a snapshot actual
+export function getCurrentSnapshot() {
+  return deepCopy(internalSnapshot);
+}
