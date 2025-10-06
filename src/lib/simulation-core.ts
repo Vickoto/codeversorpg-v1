@@ -1,11 +1,10 @@
-
 // src/lib/simulation-core.ts
 // ──────────────────────────────────────────────────────────────
 // Corazón del Crisol: maneja los pulsos de snapshot entre motor y HUD.
-// v2.0: Se añaden métodos de control de ciclo (start, stop, reset).
+// v3.0: Unificado para usar deepCopy, purgando la referencia a deepClone.
 
 import mitt from "mitt";
-import { deepClone } from "./utils/deepCopy";
+import { deepCopy } from "@/lib/utils/deepCopy";
 import { mock_soul } from "./data/test/mock_soul";
 import { recalculateStats } from "./training/recalculateStats";
 import type { SimulationSnapshot } from "./simulation-types";
@@ -20,10 +19,10 @@ const emitter = mitt<SimulationEvents>();
 let internalSnapshot: SimulationSnapshot | null = null;
 let loop: NodeJS.Timeout | null = null;
 
-// 🟢 Emite un nuevo snapshot a todos los subscriptores
-export const emitSnapshot = (snapshot: SimulationSnapshot | null) => {
-  internalSnapshot = snapshot;
-  emitter.emit("snapshotUpdated", deepClone(internalSnapshot));
+// 🚀 Inicializa el estado del núcleo
+export const init = (initialState: SimulationSnapshot) => {
+  internalSnapshot = deepCopy(initialState);
+  if (internalSnapshot) internalSnapshot.running = false;
 };
 
 // 🔵 Permite que componentes como el HUD escuchen los cambios
@@ -33,21 +32,22 @@ export const onSnapshot = (callback: (data: any) => void) => {
 };
 
 // 🪄 Método de acceso a snapshot actual
-export const getCurrentSnapshot = (): SimulationSnapshot | null => {
-    return deepClone(internalSnapshot);
+export const getSnapshot = (): SimulationSnapshot | null => {
+    return internalSnapshot ? deepCopy(internalSnapshot) : null;
 }
 
-// 🚀 Inicializa el estado del núcleo
-export const init = (initialState: SimulationSnapshot) => {
-    internalSnapshot = deepClone(initialState);
-    internalSnapshot.running = false;
-}
+// 🧠 Actualiza el estado interno con una copia profunda
+export const updateSnapshot = (newState: SimulationSnapshot) => {
+  internalSnapshot = deepCopy(newState);
+  emitter.emit("snapshotUpdated", deepCopy(internalSnapshot));
+};
+
 
 // ⚙️ El motor real de actualización
 export const update = () => {
     if (!internalSnapshot) return;
     internalSnapshot = recalculateStats(internalSnapshot, (internalSnapshot.cycle || 0) + 1);
-    emitSnapshot(internalSnapshot);
+    emitter.emit("snapshotUpdated", deepCopy(internalSnapshot));
 }
 
 // --- Métodos de Control del Bucle ---
@@ -64,14 +64,14 @@ export const stop = () => {
     }
     if (internalSnapshot) {
         internalSnapshot.running = false;
-        emitSnapshot(internalSnapshot); // Notifica el estado de pausa
+        emitter.emit("snapshotUpdated", deepCopy(internalSnapshot)); // Notifica el estado de pausa
     }
 }
 
 export const reset = () => {
     stop();
     init(mock_soul);
-    emitSnapshot(internalSnapshot);
+    emitter.emit("snapshotUpdated", deepCopy(internalSnapshot));
 }
 
 export const simulationCore = {
@@ -80,7 +80,7 @@ export const simulationCore = {
     emit: emitter.emit,
     init,
     update,
-    getSnapshot: getCurrentSnapshot,
+    getSnapshot,
     start,
     stop,
     reset,

@@ -6,20 +6,21 @@ import { mock_soul } from "@/lib/data/test/mock_soul";
 
 export function useTrainingLoop() {
   const [snapshot, setSnapshot] = useState<any>(deepCopy(mock_soul));
-  const loopRef = useRef<NodeJS.Timeout | null>(null);
   const [cycle, setCycle] = useState(0);
 
   useEffect(() => {
     simulationCore.init(snapshot);
 
-    loopRef.current = setInterval(() => {
-      simulationCore.update();
-      setSnapshot(deepCopy(simulationCore.getSnapshot()));
-      setCycle((c) => c + 1);
-    }, 1000);
+    const handleUpdate = (newSnapshot: any) => {
+      setSnapshot(newSnapshot);
+      setCycle(newSnapshot.cycle || 0);
+    }
+    
+    simulationCore.on('snapshotUpdated', handleUpdate);
 
     return () => {
-      if (loopRef.current) clearInterval(loopRef.current);
+      simulationCore.stop();
+      simulationCore.off('snapshotUpdated', handleUpdate);
     };
   }, []);
 
