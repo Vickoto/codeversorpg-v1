@@ -1,25 +1,27 @@
+/**
+ * @fileoverview Alma de Pruebas del Crisol (v15.6)
+ * Fuente base para simulación y diagnóstico visual.
+ * Cada campo refleja el estado inicial del Maniquí de Pruebas.
+ */
 
-// src/lib/data/test/mock_soul.ts
 import type { SimulationSnapshot } from '@/lib/simulation-types';
 
 export const mock_soul: SimulationSnapshot = {
   cycle: 0,
   vida: {
-    hp: 60.5,
+    hp: 100,
     maxHP: 100,
     exp: 12.6,
-    expMax: 100,
     nivel: 1,
   },
   alma: {
-    mp: 36.3,
+    mp: 100,
     maxMP: 100,
-    exp: 0,
-    expMax: 100,
+    exp: 8.4,
     nivel: 1,
   },
   energia: {
-    valor: 45,
+    valor: 100,
     maxValor: 100,
   },
   running: false,

@@ -1,14 +1,19 @@
+
 "use client";
+
 import DiagnosticPanel from "@/components/HUD/DiagnosticPanel";
 import { useTrainingLoop } from "@/hooks/useTrainingLoop";
+import ControlPanel from "@/components/HUD/ControlPanel";
 
+// 🌐 Página principal del Crisol de Pruebas
 export default function TrainingPage() {
-  useTrainingLoop();
+  const { snapshot, cycle } = useTrainingLoop();
 
   return (
-    <div className="relative min-h-screen bg-gray-950 text-white flex items-center justify-center">
-      <h1 className="text-2xl font-bold">Crisol de Pruebas — Simulación Activa</h1>
-      <DiagnosticPanel />
-    </div>
+    <main className="flex flex-col items-center justify-center min-h-screen bg-neutral-900 text-white">
+      <ControlPanel />
+      <DiagnosticPanel snapshot={snapshot} cycle={cycle} />
+    </main>
   );
 }
+

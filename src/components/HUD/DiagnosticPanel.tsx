@@ -1,24 +1,15 @@
+
 "use client";
 
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { usePulse } from "@/hooks/usePulse";
-import VitalBar from "./VitalBar";
 import { LevelUpWatcher } from "@/components/HUD/LevelUpWatcher";
-import { useState, useEffect } from "react";
+import VitalBar from "./VitalBar";
 
-export default function DiagnosticPanel({ snapshot }: any) {
-  const { intensity, cycle } = usePulse();
+// 🎛️ Panel de Diagnóstico del Crisol v15.6
+export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any, cycle: number }) {
+  const [expanded, setExpanded] = useState(false);
   const [glowColor, setGlowColor] = useState<string | null>(null);
-
-  const vida = snapshot?.vida?.current ?? 0;
-  const mana = snapshot?.alma?.current ?? 0;
-  const energia = snapshot?.energia?.current ?? 0;
-  const vidaMax = snapshot?.vida?.max ?? 100;
-  const manaMax = snapshot?.alma?.max ?? 100;
-  const energiaMax = snapshot?.energia?.max ?? 100;
-
-  const expVida = snapshot?.vida?.exp ?? 0;
-  const expAlma = snapshot?.alma?.exp ?? 0;
 
   useEffect(() => {
     if (glowColor) {
@@ -26,41 +17,53 @@ export default function DiagnosticPanel({ snapshot }: any) {
       return () => clearTimeout(timer);
     }
   }, [glowColor]);
-  
+
+  if (!snapshot) return null;
+
+  const { vida, alma, energia } = snapshot;
+
   return (
     <motion.div
       animate={{
-        scale: 1 + 0.02 * intensity,
-        boxShadow: `0 0 ${4 + intensity * 10}px rgba(255,255,255,0.3), 0 0 15px ${glowColor ? glowColor : 'transparent'}`,
+        boxShadow: `0 0 15px ${glowColor ? glowColor : 'transparent'}`,
       }}
       transition={{ duration: 0.4, ease: "easeInOut" }}
-      className="p-4 rounded-xl bg-black/60 backdrop-blur-md border border-gray-700 shadow-lg w-72"
+      className={`p-4 bg-neutral-800 rounded-2xl shadow-md w-80 border border-gray-700 ${
+        glowColor ? `ring-2 ring-offset-2 ring-offset-neutral-800 ring-${glowColor}-400` : ""
+      }`}
     >
-        <LevelUpWatcher
-          levelVida={snapshot?.vida?.level ?? 1}
-          levelAlma={snapshot?.alma?.level ?? 1}
-          expVida={expVida}
-          expAlma={expAlma}
-          onGlow={setGlowColor}
-        />
-      <h2 className="text-lg font-bold text-white mb-2 text-center">
-        Diagnóstico del Crisol
-      </h2>
+      <LevelUpWatcher
+        levelVida={vida?.nivel ?? 1}
+        levelAlma={alma?.nivel ?? 1}
+        expVida={vida?.exp ?? 0}
+        expAlma={alma?.exp ?? 0}
+        onGlow={setGlowColor}
+      />
+      <div className="flex justify-between items-center mb-2">
+        <h2 className="text-lg font-bold">📊 Diagnóstico del Crisol</h2>
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="px-2 py-1 bg-neutral-700 rounded-md hover:bg-neutral-600 transition"
+        >
+          {expanded ? "✕" : "⚙️"}
+        </button>
+      </div>
 
-      <VitalBar label="Vida" value={vida} max={vidaMax} color="bg-red-500" />
-      {manaMax > 0 && (
-        <VitalBar label="Alma" value={mana} max={manaMax} color="bg-blue-500" />
-      )}
-      {energiaMax > 0 && (
-        <VitalBar label="Energía" value={energia} max={energiaMax} color="bg-yellow-400" />
-      )}
-       <div className="text-xs text-gray-400 mt-3">
-            <div>EXP Vida: {expVida.toFixed(1)}</div>
-            <div>EXP Alma: {expAlma.toFixed(1)}</div>
+      <div className="space-y-2 text-sm">
+        <p>🔁 Ciclo: {cycle}</p>
+        {vida && <VitalBar label="Vida" value={vida.hp} max={vida.maxHP} color="bg-red-500" />}
+        {alma && <VitalBar label="Alma" value={alma.mp} max={alma.maxMP} color="bg-blue-500" />}
+        {energia && <VitalBar label="Energía" value={energia.valor} max={energia.maxValor} color="bg-yellow-400" />}
       </div>
-      <div className="text-xs text-gray-500 mt-2 text-center">
-            Ciclo {cycle ?? "?"}
-      </div>
+
+      {expanded && (
+        <div className="mt-3 border-t border-neutral-600 pt-2 space-y-1 text-sm">
+          <p>🧬 Nivel de Vida: {vida?.nivel}</p>
+          <p>✨ EXP Vida: {vida?.exp?.toFixed(1)} / {vida?.expMax}</p>
+          <p>🔮 Nivel de Alma: {alma?.nivel}</p>
+          <p>✨ EXP Alma: {alma?.exp?.toFixed(1)} / {alma?.expMax}</p>
+        </div>
+      )}
     </motion.div>
   );
 }
