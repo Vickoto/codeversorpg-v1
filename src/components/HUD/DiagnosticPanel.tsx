@@ -1,9 +1,49 @@
+
 "use client";
 
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useEffect, useState } from "react";
+
+function CycleIndicator({ state }: { state: string }) {
+  let label = "Reposo";
+  let color = "text-green-400";
+  let emoji = "🟢";
+
+  switch (state?.toLowerCase()) {
+    case "recalculating":
+    case "recalculando":
+      label = "Recalculando";
+      color = "text-orange-400";
+      emoji = "🟠";
+      break;
+    case "training":
+    case "entrenando":
+      label = "Entrenando";
+      color = "text-blue-400";
+      emoji = "🔵";
+      break;
+    case "error":
+    case "broken":
+      label = "Error";
+      color = "text-red-400";
+      emoji = "🔴";
+      break;
+  }
+
+  return (
+    <motion.div
+      className={`flex items-center gap-1 text-xs ${color}`}
+      animate={{ opacity: [0.6, 1, 0.6] }}
+      transition={{ duration: 2, repeat: Infinity }}
+    >
+      <span>{emoji}</span>
+      <span className="font-medium">{label}</span>
+    </motion.div>
+  );
+}
+
 
 export default function DiagnosticPanel({ snapshot, cycle }: any) {
   const [stats, setStats] = useState(snapshot ?? {});
@@ -45,10 +85,16 @@ export default function DiagnosticPanel({ snapshot, cycle }: any) {
     >
       <Card className="bg-transparent border-none shadow-none">
         <CardHeader>
-          <CardTitle className="text-lg font-semibold text-center text-white/90">
-            📊 Panel de Diagnóstico
-          </CardTitle>
-          <p className="text-sm text-center text-white/50">
+          <div className="flex justify-between items-center">
+            <CardTitle className="text-lg font-semibold text-white/90">
+              📊 Panel de Diagnóstico
+            </CardTitle>
+
+            {/* Indicador de estado del ciclo */}
+            <CycleIndicator state={stats.state ?? stats.cycleState ?? "reposo"} />
+          </div>
+
+          <p className="text-sm text-center text-white/50 mt-1">
             Ciclo: {cycle ?? "?"}
           </p>
         </CardHeader>
