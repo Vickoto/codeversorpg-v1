@@ -1,8 +1,7 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
-import DiagnosticPanel from "./DiagnosticPanel";
+import { DiagnosticPanel } from "./DiagnosticPanel";
 import { AnimatePresence } from "framer-motion";
 
 // ✅ Clon profundo local (ya no se importa desde utils)
@@ -10,7 +9,7 @@ function deepClone(obj: any) {
   return JSON.parse(JSON.stringify(obj));
 }
 
-export default function TrainingHUD({ externalSnapshot, cycle }: any) {
+export function TrainingHUD({ externalSnapshot, cycle }: any) {
   const [local, setLocal] = useState<any>(null);
   const [diagnostico, setDiagnostico] = useState(false);
 
