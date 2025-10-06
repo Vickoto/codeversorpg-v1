@@ -1,32 +1,56 @@
 /**
- * @fileOverview El Oído del Arquitecto.
- * Este hook se suscribe al Corazón del Crisol (`simulationCore`) y provee
- * el estado más reciente del universo de simulación a cualquier componente que lo necesite.
+ * ────────────────────────────────────────────────
+ *  💫 Codeverso - Hook de Sincronización del Crisol
+ *  Archivo: src/hooks/useSimulation.ts
+ * ────────────────────────────────────────────────
+ *  Escucha los latidos del Corazón del Crisol (simulation-core)
+ *  y actualiza los snapshots para el HUD y los paneles.
  */
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { simulationCore, getCurrentSnapshot } from "@/lib/simulation-core";
+import type { SimulationSnapshot } from "@/lib/simulation-core";
 
 export function useSimulation() {
-  const [snapshot, setSnapshot] = useState<any>(() => getCurrentSnapshot());
+  // Estado interno reactivo del snapshot y ciclo
+  const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(null);
   const [cycle, setCycle] = useState<number>(0);
 
   useEffect(() => {
-    // 🔗 La función que reacciona al latido del Corazón.
-    function handleSnapshot(snap: any) {
-      setSnapshot(snap);
-      setCycle((c) => c + 1);
+    // Inicializar con el último snapshot conocido (si existe)
+    const initial = getCurrentSnapshot();
+    if (initial) {
+      setSnapshot(initial);
+      setCycle(initial.cycle ?? 0);
     }
 
-    // Nos suscribimos al evento 'snapshotUpdated'.
-    simulationCore.on("snapshotUpdated", handleSnapshot);
+    // ─────────────── Suscripción a eventos ───────────────
+    const handleSnapshot = (newSnapshot: SimulationSnapshot) => {
+      setSnapshot(newSnapshot);
+      setCycle(newSnapshot.cycle ?? cycle + 1);
+    };
 
-    // 🧹 Limpieza al desmontar: nos desuscribimos para evitar fugas de memoria.
+    const handleCycleTick = (newCycle: number) => setCycle(newCycle);
+
+    const handleReset = () => {
+      setSnapshot(null);
+      setCycle(0);
+    };
+
+    simulationCore.on("snapshotUpdated", handleSnapshot);
+    simulationCore.on("cycleTick", handleCycleTick);
+    simulationCore.on("reset", handleReset);
+
+    // Limpieza al desmontar
     return () => {
       simulationCore.off("snapshotUpdated", handleSnapshot);
+      simulationCore.off("cycleTick", handleCycleTick);
+      simulationCore.off("reset", handleReset);
     };
   }, []);
 
+  // Devuelve los datos listos para el HUD o paneles
   return { snapshot, cycle };
 }
