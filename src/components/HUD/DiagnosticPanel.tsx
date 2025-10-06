@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from "react";
@@ -59,17 +60,35 @@ export function DiagnosticPanel() {
   }
 
   return (
-    <div className="relative bg-black/40 backdrop-blur-md rounded-2xl border border-white/10 text-xs text-white w-64 overflow-hidden shadow-lg">
-      <button
-        onClick={togglePanel}
-        className="absolute top-2 right-2 bg-white/10 hover:bg-white/20 text-white px-2 py-1 rounded-md text-[10px]"
-      >
-        {open ? "✕ Cerrar" : "☰ Diagnóstico"}
-      </button>
+    <div className="relative text-xs text-white w-64">
+      {/* Si el panel está minimizado */}
+      {!open && (
+        <motion.button
+          onClick={togglePanel}
+          animate={{ scale: [1, 1.1, 1] }}
+          transition={{ duration: 1.8, repeat: Infinity }}
+          className="fixed bottom-4 right-4 z-50 w-12 h-12 flex items-center justify-center rounded-full bg-amber-400/30 border border-amber-300/30 shadow-lg hover:bg-amber-400/40"
+        >
+          <span className="text-amber-200 font-bold">☰</span>
+        </motion.button>
+      )}
 
-      {/* Contenido interno */}
+      {/* Si el panel está abierto */}
       {open && (
-        <div className="p-4 pt-6 space-y-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.9 }}
+          transition={{ duration: 0.3 }}
+          className="bg-black/40 backdrop-blur-md rounded-2xl border border-white/10 overflow-hidden shadow-lg p-4 space-y-4 relative"
+        >
+          <button
+            onClick={togglePanel}
+            className="absolute top-2 right-2 bg-white/10 hover:bg-white/20 text-white px-2 py-1 rounded-md text-[10px]"
+          >
+            Minimizar
+          </button>
+
           <p className="text-amber-300 font-semibold">📊 Panel de Diagnóstico</p>
           <p className="text-xs opacity-75">Ciclo: {cycle}</p>
 
@@ -77,7 +96,7 @@ export function DiagnosticPanel() {
           <div>
             <label className="text-red-300 text-xs">Vida</label>
             <motion.div
-              className={`w-full h-3 bg-red-900/30 rounded-full overflow-hidden mt-1 border border-red-500/30`}
+              className="w-full h-3 bg-red-900/30 rounded-full overflow-hidden mt-1 border border-red-500/30"
               animate={{ scale: [1, vidaPulse.scale, 1] }}
               transition={{ duration: vidaPulse.speed, repeat: Infinity }}
             >
@@ -95,7 +114,7 @@ export function DiagnosticPanel() {
           <div>
             <label className="text-blue-300 text-xs">Alma</label>
             <motion.div
-              className={`w-full h-3 bg-blue-900/30 rounded-full overflow-hidden mt-1 border border-blue-500/30`}
+              className="w-full h-3 bg-blue-900/30 rounded-full overflow-hidden mt-1 border border-blue-500/30"
               animate={{ scale: [1, almaPulse.scale, 1] }}
               transition={{ duration: almaPulse.speed, repeat: Infinity }}
             >
@@ -113,7 +132,7 @@ export function DiagnosticPanel() {
           <div>
             <label className="text-yellow-300 text-xs">Energía</label>
             <motion.div
-              className={`w-full h-3 bg-yellow-900/30 rounded-full overflow-hidden mt-1 border border-yellow-500/30`}
+              className="w-full h-3 bg-yellow-900/30 rounded-full overflow-hidden mt-1 border border-yellow-500/30"
               animate={{ scale: [1, energiaPulse.scale, 1] }}
               transition={{ duration: energiaPulse.speed, repeat: Infinity }}
             >
@@ -132,8 +151,9 @@ export function DiagnosticPanel() {
           <div className="pt-3 border-t border-white/10">
             <SimulationLog />
           </div>
-        </div>
+        </motion.div>
       )}
     </div>
   );
 }
+
