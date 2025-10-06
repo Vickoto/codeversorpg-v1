@@ -8,7 +8,11 @@ class SoundEngine {
   private ensureContext() {
     if (typeof window === "undefined") return;
     if (!this.ctx) {
-      this.ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      try {
+        this.ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      } catch (e) {
+        console.error("Error creating AudioContext:", e);
+      }
     }
   }
 
@@ -62,14 +66,11 @@ class SoundEngine {
 
     try {
       if (!state && this.ctx.state !== 'suspended') {
-        // suspend audio context to release resources
         await this.ctx.suspend();
       } else if (state && this.ctx.state === 'suspended') {
-        // resume if previously suspended
         await this.ctx.resume();
       }
     } catch (e) {
-      // ignore on browsers that don't fully support suspend/resume
       console.warn("soundEngine.setEnabled error:", e);
     }
   }
