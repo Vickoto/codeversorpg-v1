@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import LevelUpWatcher from "./LevelUpWatcher";
 import VitalBar from "./VitalBar";
@@ -102,19 +102,23 @@ export default function DiagnosticPanel({ snapshot, cycle }: Props) {
           </div>
 
           <div className="space-y-2">
-            <VitalBar label="Vida" value={vida.hp ?? 0} max={vida.maxHP ?? 100} color="bg-red-500" />
-            <VitalBar label="Alma" value={alma.mp ?? 0} max={alma.maxMP ?? 100} color="bg-blue-500" />
-            <VitalBar label="Energía" value={energia.valor ?? 0} max={energia.maxValor ?? 100} color="bg-yellow-400" />
+            {vida && (
+              <>
+                <VitalBar label="Vida" value={vida.hp} max={vida.maxHP} color="bg-red-500" />
+                <VitalBar label={`EXP Vida (Nivel ${vida.nivel})`} value={vida.exp} max={vida.expMax} color="bg-green-400" showPercent={false} />
+              </>
+            )}
+
+            {alma && (
+              <>
+                <VitalBar label="Alma" value={alma.mp} max={alma.maxMP} color="bg-blue-500" />
+                <VitalBar label={`EXP Alma (Nivel ${alma.nivel})`} value={alma.exp} max={alma.expMax} color="bg-purple-400" showPercent={false} />
+              </>
+            )}
+
+            {energia && <VitalBar label="Energía" value={energia.valor} max={energia.maxValor} color="bg-yellow-400" />}
           </div>
 
-          {expanded && (
-            <div className="mt-3 border-t border-neutral-600 pt-2 space-y-1 text-sm text-neutral-200">
-              <div>🧬 Nivel de Vida: <span className="font-medium">{vida.nivel}</span></div>
-              <div>✨ EXP Vida: <span className="font-medium">{(vida.exp ?? 0).toFixed(1)} / {vida.expMax ?? "-"}</span></div>
-              <div>🔮 Nivel de Alma: <span className="font-medium">{alma.nivel}</span></div>
-              <div>✨ EXP Alma: <span className="font-medium">{(alma.exp ?? 0).toFixed(1)} / {alma.expMax ?? "-"}</span></div>
-            </div>
-          )}
         </div>
       </motion.div>
     </AnimatePresence>
