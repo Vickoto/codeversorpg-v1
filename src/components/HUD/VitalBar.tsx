@@ -23,7 +23,7 @@ export default function VitalBar({
   const [triggerSpark, setTriggerSpark] = useState(false);
 
   useEffect(() => {
-    if (value > prevValue && showParticles) {
+    if (showParticles && value > prevValue) {
       setTriggerSpark(true);
       setTimeout(() => setTriggerSpark(false), 1500);
     }
@@ -37,38 +37,42 @@ export default function VitalBar({
       ? "bg-green-500"
       : color === "blue"
       ? "bg-blue-500"
-      : color === "cyan"
-      ? "bg-yellow-400" // EXP Vida dorada
+      : color === "yellow"
+      ? "bg-yellow-400"
       : color === "violet"
-      ? "bg-violet-400" // EXP Alma
+      ? "bg-violet-400"
       : "bg-gray-400";
+
+  const particleColor =
+    color === "yellow"
+      ? "bg-yellow-200 shadow-yellow-400/80"
+      : color === "violet"
+      ? "bg-violet-300 shadow-violet-500/80"
+      : "";
 
   return (
     <div className="mb-3 relative">
       <p className="text-xs mb-1">{label}</p>
       <div className="relative h-4 bg-zinc-800 rounded-full overflow-hidden">
-        {/* Barra principal */}
         <motion.div
           className={`h-full ${barColor}`}
           animate={{ width: `${percent}%` }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         />
 
-        {/* Partículas solo para EXP */}
-        {showParticles && (
+        {showParticles && triggerSpark && particleColor && (
           <motion.div
-            className="absolute top-0 left-0 w-full h-full pointer-events-none"
-            animate={{ opacity: [0.3, 0.7, 0.3], scale: [1, 1.03, 1] }}
-            transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute top-0 left-0 h-full w-full pointer-events-none"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{
+              opacity: [0.3, 0.9, 0.3],
+              x: ["0%", "98%", "0%"],
+              scale: [1, 1.05, 1],
+            }}
+            transition={{ duration: 1.2, ease: "easeInOut" }}
           >
             <div
-              className={`absolute left-0 top-0 h-full w-1 rounded-r-full blur-sm ${
-                color === "cyan"
-                  ? "bg-yellow-300 shadow-yellow-500/50"
-                  : color === "violet"
-                  ? "bg-violet-300 shadow-violet-500/50"
-                  : ""
-              }`}
+              className={`h-full w-2 ${particleColor} blur-sm rounded-r-full`}
             />
           </motion.div>
         )}
