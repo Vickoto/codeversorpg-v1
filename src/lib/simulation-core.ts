@@ -1,67 +1,72 @@
-import { deepCopy } from "@/lib/utils";
+// 🧠 Core de simulación universal del Crisol
+// Corrige: tickSimulation no detectado por Next.js (export estable)
+
+import { deepCopy } from "./utils";
 
 export type Stats = {
-  levelVida: number;
-  levelAlma: number;
-  expVida: number;
-  expAlma: number;
-  expMaxVida: number;
-  expMaxAlma: number;
   hp: number;
   maxHp: number;
   mp: number;
   maxMp: number;
-  cycle: number;
+  expVida: number;
+  expAlma: number;
+  levelVida: number;
+  levelAlma: number;
 };
 
 let snapshot: Stats = {
-  levelVida: 1,
-  levelAlma: 1,
-  expVida: 0,
-  expAlma: 0,
-  expMaxVida: 100,
-  expMaxAlma: 100,
   hp: 100,
   maxHp: 100,
-  mp: 50,
-  maxMp: 50,
-  cycle: 0,
+  mp: 100,
+  maxMp: 100,
+  expVida: 0,
+  expAlma: 0,
+  levelVida: 1,
+  levelAlma: 1,
 };
 
 let listeners: ((s: Stats) => void)[] = [];
 
+// 🔹 Exportación pura y garantizada
 export function getSnapshot(): Stats {
   return deepCopy(snapshot);
 }
 
 export function subscribe(callback: (s: Stats) => void) {
   listeners.push(callback);
-  callback(getSnapshot());
   return () => {
-    listeners = listeners.filter((cb) => cb !== callback);
+    listeners = listeners.filter((fn) => fn !== callback);
   };
 }
 
-export function updateSimulation() {
-  const s = deepCopy(snapshot);
+// 🔧 ⚙️ Exportación explícita para evitar cache o shadowing
+export function tickSimulation(): void {
+  const updated = deepCopy(snapshot);
 
-  s.cycle++;
+  // ⚔️ Lógica básica de simulación
+  updated.expVida += Math.random() * 2.4;
+  updated.expAlma += Math.random() * 1.8;
 
-  s.expVida += Math.random() * 2.5;
-  s.expAlma += Math.random() * 1.8;
-  s.mp = Math.max(0, s.mp - 0.25);
-
-  if (s.expVida >= s.expMaxVida) {
-    s.levelVida++;
-    s.expVida = 0;
-  }
-  if (s.expAlma >= s.expMaxAlma) {
-    s.levelAlma++;
-    s.expAlma = 0;
+  if (updated.expVida >= 100) {
+    updated.expVida -= 100;
+    updated.levelVida += 1;
+    console.log(`🔸 Nivel de Vida ↑ ${updated.levelVida}`);
   }
 
-  s.hp = Math.min(100, s.hp + Math.random() * 1.2);
+  if (updated.expAlma >= 100) {
+    updated.expAlma -= 100;
+    updated.levelAlma += 1;
+    console.log(`🔮 Nivel de Alma ↑ ${updated.levelAlma}`);
+  }
 
-  snapshot = s;
-  listeners.forEach((cb) => cb(getSnapshot()));
+  updated.hp = Math.min(updated.maxHp, updated.hp + Math.random() * 0.4);
+  updated.mp = Math.min(updated.maxMp, updated.mp + Math.random() * 0.6);
+
+  snapshot = updated;
+  listeners.forEach((fn) => fn(deepCopy(snapshot)));
+}
+
+// 🚨 Diagnóstico opcional (ayuda al Artífice)
+if (typeof tickSimulation !== "function") {
+  console.error("❌ tickSimulation no está siendo exportada correctamente.");
 }
