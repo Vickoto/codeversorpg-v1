@@ -1,71 +1,74 @@
 "use client";
-import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
-interface LevelUpEffectProps {
+export default function LevelUpEffect({
+  trigger,
+  color = "#00ffff",
+}: {
   trigger: boolean;
   color?: string;
-}
-
-export default function LevelUpEffect({ trigger, color = "#00ffcc" }: LevelUpEffectProps) {
-  const [active, setActive] = useState(false);
-
-  useEffect(() => {
-    if (trigger) {
-      setActive(true);
-      const timeout = setTimeout(() => setActive(false), 1200);
-      return () => clearTimeout(timeout);
-    }
-  }, [trigger]);
-
-  if (!active) return null;
-
-  const particles = Array.from({ length: 14 });
-
+}) {
   return (
-    <motion.div
-      className="absolute inset-0 pointer-events-none"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: [0, 1, 1, 0] }}
-      transition={{ duration: 1.2 }}
-    >
-      {/* 💫 Pulso de luz */}
-      <motion.div
-        className="absolute inset-0 rounded-xl"
-        style={{ background: `${color}33`, filter: "blur(6px)" }}
-        initial={{ scale: 0.9, opacity: 0.5 }}
-        animate={{ scale: [0.9, 1.2, 1], opacity: [0.5, 1, 0] }}
-        transition={{ duration: 1.2 }}
-      />
+    <AnimatePresence>
+      {trigger && (
+        <>
+          {/* Brillo circular expansivo */}
+          <motion.div
+            key="glow"
+            initial={{ scale: 0, opacity: 1 }}
+            animate={{ scale: 4, opacity: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              width: 100,
+              height: 100,
+              borderRadius: "50%",
+              background: color,
+              filter: "blur(20px)",
+              transform: "translate(-50%, -50%)",
+              pointerEvents: "none",
+            }}
+          />
 
-      {/* ✨ Partículas flotantes */}
-      {particles.map((_, i) => (
-        <motion.span
-          key={i}
-          className="absolute rounded-full"
-          style={{
-            width: "4px",
-            height: "4px",
-            background: color,
-            left: "50%",
-            top: "50%",
-            transformOrigin: "center",
-          }}
-          initial={{
-            opacity: 1,
-            scale: 0.8,
-            x: 0,
-            y: 0,
-          }}
-          animate={{
-            opacity: 0,
-            scale: 1.2,
-            x: (Math.random() - 0.5) * 160,
-            y: (Math.random() - 0.5) * 80,
-          }}
-          transition={{ duration: 1.2, ease: "easeOut" }}
-        />
-      ))}
-    </motion.div>
+          {/* Partículas flotantes */}
+          {Array.from({ length: 8 }).map((_, i) => (
+            <motion.div
+              key={`spark-${i}`}
+              initial={{
+                opacity: 1,
+                scale: 1,
+                x: 0,
+                y: 0,
+                rotate: 0,
+              }}
+              animate={{
+                opacity: 0,
+                scale: 0.3,
+                x: (Math.random() - 0.5) * 200,
+                y: (Math.random() - 0.5) * 200,
+                rotate: Math.random() * 360,
+              }}
+              transition={{
+                duration: 0.8,
+                ease: "easeOut",
+              }}
+              style={{
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                width: 6,
+                height: 6,
+                background: color,
+                borderRadius: "50%",
+                filter: "drop-shadow(0 0 4px white)",
+              }}
+            />
+          ))}
+        </>
+      )}
+    </AnimatePresence>
   );
 }
