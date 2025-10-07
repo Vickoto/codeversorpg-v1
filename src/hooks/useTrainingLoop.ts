@@ -1,8 +1,6 @@
 "use client";
-
 import { useEffect, useState } from "react";
-import { getSnapshot, subscribe, tickSimulation } from "@/lib/simulation-core";
-import type { Stats } from "@/lib/simulation-core";
+import { getSnapshot, subscribe, tickSimulation, type Stats } from "@/lib/simulation-core";
 
 export function useTrainingLoop() {
   const [snapshot, setSnapshot] = useState<Stats | null>(() => {
@@ -15,18 +13,15 @@ export function useTrainingLoop() {
   const [cycle, setCycle] = useState<number>(0);
 
   useEffect(() => {
-    const unsub = subscribe((s) => {
-      setSnapshot(s);
-      setCycle(c => c + 1);
-    });
-
-    const loop = setInterval(() => {
+    const unsub = subscribe(setSnapshot);
+    const interval = setInterval(() => {
       tickSimulation();
-    }, 1200);
+      setCycle((c) => c + 1);
+    }, 1000);
 
     return () => {
-      clearInterval(loop);
       unsub();
+      clearInterval(interval);
     };
   }, []);
 

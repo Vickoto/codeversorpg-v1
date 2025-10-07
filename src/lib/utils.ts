@@ -1,12 +1,32 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-// 🔧 Fusión de clases Tailwind
+/**
+ * 🔹 Fusiona clases Tailwind de forma segura.
+ */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-// 🧬 Clon profundo seguro
+/**
+ * 🔹 deepCopy
+ * Clona profundamente cualquier objeto o arreglo,
+ * preservando la regla sagrada “Nada entra, nada sale”.
+ */
 export function deepCopy<T>(obj: T): T {
-  return JSON.parse(JSON.stringify(obj));
+  if (obj === null || typeof obj !== "object") return obj;
+
+  // Si es un arreglo, clonamos elemento por elemento
+  if (Array.isArray(obj)) {
+    return obj.map((item) => deepCopy(item)) as T;
+  }
+
+  // Si es un objeto, clonamos cada propiedad
+  const cloned: any = {};
+  for (const key in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+      cloned[key] = deepCopy((obj as any)[key]);
+    }
+  }
+  return cloned;
 }

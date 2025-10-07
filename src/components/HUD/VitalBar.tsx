@@ -19,49 +19,51 @@ export default function VitalBar({
   showPercent = true,
   showParticles = false,
 }: Props) {
-  const percent = Math.min(100, Math.max(0, (value / max) * 100));
+  const percent = Math.min(100, Math.max(0, (max === 0 ? 0 : (value / max) * 100)));
+
+  // 🎨 Colores dinámicos
   const barColor =
-    color === "green"
+    label.includes("EXP Vida")
+      ? "bg-gradient-to-r from-yellow-400 to-amber-500 shadow-yellow-500/50"
+      : label.includes("EXP Alma")
+      ? "bg-gradient-to-r from-violet-400 to-fuchsia-500 shadow-violet-500/50"
+      : color === "green"
       ? "bg-green-500"
       : color === "blue"
       ? "bg-blue-500"
-      : color === "cyan"
-      ? "bg-cyan-400"
-      : color === "violet"
-      ? "bg-violet-400"
       : "bg-gray-400";
+
+  const enableParticles = showParticles || label.includes("EXP");
 
   return (
     <div className="mb-3 relative">
       <p className="text-xs mb-1">{label}</p>
-      <div className="relative h-4 bg-zinc-800 rounded-full overflow-hidden">
-        {/* Barra principal */}
+      <div className="relative h-4 bg-zinc-800 rounded-full overflow-hidden shadow-inner">
         <motion.div
+          key={percent.toFixed(1)}
           className={`h-full ${barColor}`}
           animate={{ width: `${percent}%` }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
         />
-
-        {/* ✨ Partículas solo si es una barra de experiencia */}
-        {showParticles && (
+        {enableParticles && (
           <motion.div
             className="absolute top-0 left-0 w-full h-full pointer-events-none"
             animate={{
-              opacity: [0.3, 0.7, 0.3],
-              scale: [1, 1.03, 1],
+              opacity: [0.3, 0.8, 0.3],
+              scale: [1, 1.04, 1],
             }}
             transition={{
-              duration: 1.5,
+              duration: 1.6,
               repeat: Infinity,
               ease: "easeInOut",
             }}
           >
             <div
               className={`absolute left-0 top-0 h-full w-1 ${
-                color === "cyan"
-                  ? "bg-cyan-300 shadow-cyan-500/50"
-                  : color === "violet"
-                  ? "bg-violet-300 shadow-violet-500/50"
+                label.includes("EXP Vida")
+                  ? "bg-yellow-300 shadow-yellow-500/60"
+                  : label.includes("EXP Alma")
+                  ? "bg-violet-300 shadow-violet-500/60"
                   : ""
               } rounded-r-full blur-sm`}
             />

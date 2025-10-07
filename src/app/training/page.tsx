@@ -8,7 +8,7 @@ export default function TrainingPage() {
 
   if (!snapshot) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-black text-white">
+      <div className="flex items-center justify-center min-h-screen text-white">
         Cargando simulación...
       </div>
     );
