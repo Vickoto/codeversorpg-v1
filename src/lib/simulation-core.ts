@@ -2,23 +2,27 @@ import { deepCopy } from "@/lib/utils";
 
 export type Stats = {
   hp: number;
+  maxHp: number;
   mp: number;
-  expLife: number;
-  expJob: number;
-  levelLife: number;
-  levelJob: number;
+  maxMp: number;
+  expVida: number;
+  expAlma: number;
+  levelVida: number;
+  levelAlma: number;
 };
 
 let snapshot: Stats = {
   hp: 100,
+  maxHp: 100,
   mp: 100,
-  expLife: 0,
-  expJob: 0,
-  levelLife: 1,
-  levelJob: 1,
+  maxMp: 100,
+  expVida: 0,
+  expAlma: 0,
+  levelVida: 1,
+  levelAlma: 1,
 };
 
-const listeners: ((s: Stats) => void)[] = [];
+let listeners: ((s: Stats) => void)[] = [];
 
 export function getSnapshot(): Stats {
   return deepCopy(snapshot);
@@ -27,26 +31,31 @@ export function getSnapshot(): Stats {
 export function subscribe(callback: (s: Stats) => void) {
   listeners.push(callback);
   return () => {
-    const i = listeners.indexOf(callback);
-    if (i !== -1) listeners.splice(i, 1);
+    listeners = listeners.filter((fn) => fn !== callback);
   };
 }
 
 export function tickSimulation() {
-  const gainLife = Math.random() * 2;
-  const gainJob = Math.random() * 1.2;
+  const updated = deepCopy(snapshot);
 
-  snapshot.expLife += gainLife;
-  snapshot.expJob += gainJob;
+  // ⚙️ Progresión de experiencia
+  updated.expVida += Math.random() * 2.4;
+  updated.expAlma += Math.random() * 1.8;
 
-  if (snapshot.expLife >= 100) {
-    snapshot.expLife = 0;
-    snapshot.levelLife += 1;
+  // 🌟 Subida de nivel automática
+  if (updated.expVida >= 100) {
+    updated.expVida -= 100;
+    updated.levelVida += 1;
   }
-  if (snapshot.expJob >= 100) {
-    snapshot.expJob = 0;
-    snapshot.levelJob += 1;
+  if (updated.expAlma >= 100) {
+    updated.expAlma -= 100;
+    updated.levelAlma += 1;
   }
 
-  listeners.forEach((cb) => cb(getSnapshot()));
+  // 🔋 Simulación simple de recursos
+  updated.hp = Math.min(updated.maxHp, updated.hp + Math.random() * 0.4);
+  updated.mp = Math.min(updated.maxMp, updated.mp + Math.random() * 0.6);
+
+  snapshot = updated;
+  listeners.forEach((fn) => fn(deepCopy(snapshot)));
 }

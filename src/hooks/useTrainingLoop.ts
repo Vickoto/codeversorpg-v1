@@ -1,28 +1,29 @@
 "use client";
 import { useEffect, useState } from "react";
-import { getSnapshot, subscribe, tickSimulation, type Stats } from "@/lib/simulation-core";
+import { subscribe, tickSimulation } from "@/lib/simulation-core";
+import { useMockSimulation } from "@/lib/simulation/mock_soul";
 
 export function useTrainingLoop() {
-  const [snapshot, setSnapshot] = useState<Stats | null>(() => {
-    try {
-      return getSnapshot();
-    } catch {
-      return null;
-    }
-  });
-  const [cycle, setCycle] = useState<number>(0);
+  const [snapshot, setSnapshot] = useState<any>(null);
+  const [cycle, setCycle] = useState(0);
+
+  // 🔹 Si no hay motor real, usar el mock
+  useMockSimulation(setSnapshot);
 
   useEffect(() => {
-    const unsub = subscribe(setSnapshot);
-    const interval = setInterval(() => {
-      tickSimulation();
-      setCycle((c) => c + 1);
-    }, 1000);
-
-    return () => {
-      unsub();
-      clearInterval(interval);
-    };
+    try {
+      const unsub = subscribe(setSnapshot);
+      const interval = setInterval(() => {
+        tickSimulation();
+        setCycle((c) => c + 1);
+      }, 1000);
+      return () => {
+        clearInterval(interval);
+        unsub();
+      };
+    } catch {
+      console.warn("Usando modo de simulación mock");
+    }
   }, []);
 
   return { snapshot, cycle };

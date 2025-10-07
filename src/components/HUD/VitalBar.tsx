@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 type Props = {
@@ -19,53 +19,60 @@ export default function VitalBar({
   showPercent = true,
   showParticles = false,
 }: Props) {
-  const percent = Math.min(100, Math.max(0, (max === 0 ? 0 : (value / max) * 100)));
+  const [prevValue, setPrevValue] = useState(value);
+  const [triggerSpark, setTriggerSpark] = useState(false);
 
-  // 🎨 Colores dinámicos
+  useEffect(() => {
+    if (value > prevValue && showParticles) {
+      setTriggerSpark(true);
+      setTimeout(() => setTriggerSpark(false), 1500);
+    }
+    setPrevValue(value);
+  }, [value, prevValue, showParticles]);
+
+  const percent = Math.min(100, Math.max(0, (value / max) * 100));
   const barColor =
-    label.includes("EXP Vida")
-      ? "bg-gradient-to-r from-yellow-400 to-amber-500 shadow-yellow-500/50"
-      : label.includes("EXP Alma")
-      ? "bg-gradient-to-r from-violet-400 to-fuchsia-500 shadow-violet-500/50"
-      : color === "green"
+    color === "green"
       ? "bg-green-500"
       : color === "blue"
       ? "bg-blue-500"
+      : color === "cyan"
+      ? "bg-cyan-400"
+      : color === "violet"
+      ? "bg-violet-400"
+      : color === "yellow"
+      ? "bg-yellow-400"
       : "bg-gray-400";
 
-  const enableParticles = showParticles || label.includes("EXP");
+  const sparkleColor =
+    color === "cyan"
+      ? "bg-cyan-300 shadow-cyan-400/80"
+      : color === "violet"
+      ? "bg-violet-300 shadow-violet-400/80"
+      : color === "yellow"
+      ? "bg-yellow-300 shadow-yellow-400/80"
+      : "";
 
   return (
     <div className="mb-3 relative">
       <p className="text-xs mb-1">{label}</p>
-      <div className="relative h-4 bg-zinc-800 rounded-full overflow-hidden shadow-inner">
+      <div className="relative h-4 bg-zinc-800 rounded-full overflow-hidden">
         <motion.div
-          key={percent.toFixed(1)}
           className={`h-full ${barColor}`}
           animate={{ width: `${percent}%` }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
         />
-        {enableParticles && (
+
+        {/* ✨ Efecto chispas SOLO cuando sube EXP */}
+        {triggerSpark && (
           <motion.div
             className="absolute top-0 left-0 w-full h-full pointer-events-none"
-            animate={{
-              opacity: [0.3, 0.8, 0.3],
-              scale: [1, 1.04, 1],
-            }}
-            transition={{
-              duration: 1.6,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: [0.3, 0.8, 0], scale: [1, 1.1, 1] }}
+            transition={{ duration: 1.5, ease: "easeInOut" }}
           >
             <div
-              className={`absolute left-0 top-0 h-full w-1 ${
-                label.includes("EXP Vida")
-                  ? "bg-yellow-300 shadow-yellow-500/60"
-                  : label.includes("EXP Alma")
-                  ? "bg-violet-300 shadow-violet-500/60"
-                  : ""
-              } rounded-r-full blur-sm`}
+              className={`absolute left-0 top-0 h-full w-2 ${sparkleColor} rounded-r-full blur-sm`}
             />
           </motion.div>
         )}

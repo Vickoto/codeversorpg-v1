@@ -51,10 +51,12 @@ export default function LevelUpWatcher({
     if (levelVida > last.current.levelVida) {
       onGlow?.("#facc15");
       onLevel?.("vida");
+      playLevelUpSound("vida");
     }
     if (levelAlma > last.current.levelAlma) {
       onGlow?.("#c084fc");
       onLevel?.("alma");
+      playLevelUpSound("alma");
     }
     last.current = { levelVida, levelAlma };
   }, [levelVida, levelAlma, onGlow, onLevel]);
