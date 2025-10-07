@@ -1,5 +1,4 @@
 "use client";
-
 import React from "react";
 import { motion } from "framer-motion";
 
@@ -9,25 +8,72 @@ type Props = {
   max: number;
   color?: string;
   showPercent?: boolean;
+  showParticles?: boolean;
 };
 
-export default function VitalBar({ label, value, max, color = "bg-green-500", showPercent = true }: Props) {
-  const percent = Math.max(0, Math.min(100, (max === 0 ? 0 : (value / max) * 100)));
+export default function VitalBar({
+  label,
+  value,
+  max,
+  color = "green",
+  showPercent = true,
+  showParticles = false,
+}: Props) {
+  const percent = Math.min(100, Math.max(0, (value / max) * 100));
+  const barColor =
+    color === "green"
+      ? "bg-green-500"
+      : color === "blue"
+      ? "bg-blue-500"
+      : color === "cyan"
+      ? "bg-cyan-400"
+      : color === "violet"
+      ? "bg-violet-400"
+      : "bg-gray-400";
 
   return (
-    <div className="w-full">
-      <div className="flex justify-between text-xs mb-1 text-gray-300">
-        <span>{label}</span>
-        {showPercent && <span>{percent.toFixed(1)}%</span>}
-      </div>
-      <div className="relative w-full h-4 bg-neutral-700 rounded-full overflow-hidden">
+    <div className="mb-3 relative">
+      <p className="text-xs mb-1">{label}</p>
+      <div className="relative h-4 bg-zinc-800 rounded-full overflow-hidden">
+        {/* Barra principal */}
         <motion.div
-          className={`absolute h-full ${color}`}
-          initial={{ width: 0 }}
+          className={`h-full ${barColor}`}
           animate={{ width: `${percent}%` }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
         />
+
+        {/* ✨ Partículas solo si es una barra de experiencia */}
+        {showParticles && (
+          <motion.div
+            className="absolute top-0 left-0 w-full h-full pointer-events-none"
+            animate={{
+              opacity: [0.3, 0.7, 0.3],
+              scale: [1, 1.03, 1],
+            }}
+            transition={{
+              duration: 1.5,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+          >
+            <div
+              className={`absolute left-0 top-0 h-full w-1 ${
+                color === "cyan"
+                  ? "bg-cyan-300 shadow-cyan-500/50"
+                  : color === "violet"
+                  ? "bg-violet-300 shadow-violet-500/50"
+                  : ""
+              } rounded-r-full blur-sm`}
+            />
+          </motion.div>
+        )}
       </div>
+
+      {showPercent && (
+        <p className="text-right text-[10px] text-zinc-400 mt-0.5">
+          {percent.toFixed(1)}%
+        </p>
+      )}
     </div>
   );
 }

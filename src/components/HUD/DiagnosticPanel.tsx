@@ -54,13 +54,11 @@ export default function DiagnosticPanel({ snapshot, cycle }: Props) {
       <p className="text-sm mb-2 text-gray-400">Ciclo: {cycle}</p>
 
       <div className="relative mb-4">
-        <VitalBar label="HP" value={snapshot.hp} max={snapshot.maxHp} color="bg-green-500" />
-        <EnergyParticles color="#4ade80" />
+        <VitalBar label="HP" value={snapshot.hp} max={snapshot.maxHp} color="green" />
       </div>
 
       <div className="relative mb-4">
-        <VitalBar label="MP" value={snapshot.mp} max={snapshot.maxMp} color="bg-blue-500" />
-        <EnergyParticles color="#60a5fa" />
+        <VitalBar label="MP" value={snapshot.mp} max={snapshot.maxMp} color="blue" />
       </div>
 
       <div className="relative mb-4">
@@ -68,9 +66,9 @@ export default function DiagnosticPanel({ snapshot, cycle }: Props) {
           label={`EXP Vida (Lv ${snapshot.levelVida ?? 1})`}
           value={snapshot.expVida ?? 0}
           max={100}
-          color="bg-yellow-400"
+          color="cyan"
+          showParticles
         />
-        <EnergyParticles color="#facc15" />
       </div>
 
       <div className="relative mb-2">
@@ -78,9 +76,9 @@ export default function DiagnosticPanel({ snapshot, cycle }: Props) {
           label={`EXP Alma (Lv ${snapshot.levelAlma ?? 1})`}
           value={snapshot.expAlma ?? 0}
           max={100}
-          color="bg-purple-500"
+          color="violet"
+          showParticles
         />
-        <EnergyParticles color="#c084fc" />
       </div>
 
       <LevelUpWatcher

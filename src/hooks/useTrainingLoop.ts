@@ -2,20 +2,31 @@
 
 import { useEffect, useState } from "react";
 import { getSnapshot, subscribe, tickSimulation } from "@/lib/simulation-core";
+import type { Stats } from "@/lib/simulation-core";
 
 export function useTrainingLoop() {
-  const [snapshot, setSnapshot] = useState(getSnapshot());
-  const [cycle, setCycle] = useState(0);
+  const [snapshot, setSnapshot] = useState<Stats | null>(() => {
+    try {
+      return getSnapshot();
+    } catch {
+      return null;
+    }
+  });
+  const [cycle, setCycle] = useState<number>(0);
 
   useEffect(() => {
-    const unsub = subscribe(setSnapshot);
-    const interval = setInterval(() => {
+    const unsub = subscribe((s) => {
+      setSnapshot(s);
+      setCycle(c => c + 1);
+    });
+
+    const loop = setInterval(() => {
       tickSimulation();
-      setCycle((c) => c + 1);
-    }, 1000);
+    }, 1200);
+
     return () => {
+      clearInterval(loop);
       unsub();
-      clearInterval(interval);
     };
   }, []);
 
