@@ -1,4 +1,5 @@
 "use client";
+
 import React from "react";
 import { motion } from "framer-motion";
 
@@ -11,21 +12,20 @@ type Props = {
 };
 
 export default function VitalBar({ label, value, max, color = "bg-green-500", showPercent = true }: Props) {
-  const percent = Math.min(100, Math.max(0, (max === 0 ? 0 : (value / max) * 100)));
+  const percent = Math.max(0, Math.min(100, (max === 0 ? 0 : (value / max) * 100)));
 
   return (
-    <div className="flex flex-col gap-1 w-full">
-      <div className="flex justify-between text-xs text-gray-300">
-        <span className="uppercase">{label}</span>
-        {showPercent ? <span className="font-mono text-[11px]">{value.toFixed(1)} / {max}</span> : null}
+    <div className="w-full">
+      <div className="flex justify-between text-xs mb-1 text-gray-300">
+        <span>{label}</span>
+        {showPercent && <span>{percent.toFixed(1)}%</span>}
       </div>
-
-      <div className="w-full h-3 bg-gray-800 rounded-lg overflow-hidden relative">
+      <div className="relative w-full h-4 bg-neutral-700 rounded-full overflow-hidden">
         <motion.div
-          className={`${color} h-full`}
+          className={`absolute h-full ${color}`}
           initial={{ width: 0 }}
           animate={{ width: `${percent}%` }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
         />
       </div>
     </div>

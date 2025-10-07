@@ -1,78 +1,86 @@
 "use client";
-import React, { useState, useEffect, useMemo } from "react";
+
+import React, { useEffect, useState, useMemo } from "react";
 import VitalBar from "./VitalBar";
 import LevelUpWatcher from "./LevelUpWatcher";
-import { getCurrentDate } from "@/lib/utils";
+import { motion } from "framer-motion";
 
-export default function DiagnosticPanel({ snapshot }: { snapshot: any }) {
+type Props = {
+  snapshot: any;
+  cycle: number;
+};
+
+export default function DiagnosticPanel({ snapshot, cycle }: Props) {
   const [glowColor, setGlowColor] = useState<string | null>(null);
-  const [logs, setLogs] = useState<string[]>([]);
-  const [showLogPanel, setShowLogPanel] = useState(false);
-
-  const addLog = (entry: string) => {
-    setLogs((prev) => [entry, ...prev].slice(0, 8));
-  };
-
-  useEffect(() => {
-    if (!snapshot) return;
-    if (snapshot.expVida === 0 && snapshot.levelVida > 1) {
-      addLog(`🩸 Vida +${snapshot.levelVida} — ${getCurrentDate()}`);
-    }
-    if (snapshot.expAlma === 0 && snapshot.levelAlma > 1) {
-      addLog(`🔮 Alma +${snapshot.levelAlma} — ${getCurrentDate()}`);
-    }
-  }, [snapshot?.levelVida, snapshot?.levelAlma]);
 
   const glowStyle = useMemo(() => {
     if (!glowColor) return {};
     return {
-      boxShadow: `0 0 12px ${glowColor}, inset 0 0 6px ${glowColor}`,
-      transition: "box-shadow 0.6s ease",
+      boxShadow: `0 0 18px ${glowColor}, inset 0 0 10px ${glowColor}`,
+      transition: "box-shadow 0.4s ease-in-out",
     };
   }, [glowColor]);
 
-  if (!snapshot) return null;
+  const Particle = ({ color }: { color: string }) => (
+    <motion.span
+      className="absolute w-1 h-1 rounded-full"
+      style={{
+        backgroundColor: color,
+        top: `${Math.random() * 100}%`,
+        left: `${Math.random() * 5}%`,
+        filter: "blur(1px)",
+      }}
+      animate={{ x: [0, 150], y: [0, -30], opacity: [1, 0] }}
+      transition={{ duration: 1.2 + Math.random() * 0.6, ease: "easeOut", repeat: Infinity }}
+    />
+  );
+
+  const EnergyParticles = ({ color }: { color: string }) => (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {Array.from({ length: 8 }).map((_, i) => (
+        <Particle key={i} color={color} />
+      ))}
+    </div>
+  );
 
   return (
-    <div className="fixed top-6 right-6 z-50" style={{ width: 320 }}>
-      <div
-        id="diagnostic-panel"
-        className="p-4 rounded-2xl bg-zinc-900/85 border border-zinc-700 text-white shadow-xl"
-        style={glowStyle}
-      >
-        <div className="flex justify-between items-center mb-3">
-          <h3 className="text-base font-semibold">📊 Diagnóstico</h3>
-          <button
-            onClick={() => setShowLogPanel((s) => !s)}
-            className="text-sm px-2 py-1 bg-zinc-800/60 rounded"
-            aria-label="Toggle bitácora"
-          >
-            📜
-          </button>
-        </div>
+    <div
+      className="relative p-4 bg-neutral-900/80 text-white rounded-2xl shadow-lg w-[420px]"
+      style={glowStyle}
+    >
+      <h2 className="text-center text-lg font-semibold mb-3 text-amber-400">
+        Panel de Diagnóstico ⚙️
+      </h2>
+      <p className="text-sm mb-2 text-gray-400">Ciclo: {cycle}</p>
 
-        <div className="space-y-2">
-          <VitalBar label="HP" value={snapshot.hp} max={100} color="bg-red-500" />
-          <VitalBar label="MP" value={snapshot.mp} max={100} color="bg-blue-500" />
-          <VitalBar label="EXP Vida" value={snapshot.expVida} max={snapshot.expMaxVida ?? 100} color="bg-green-500" />
-          <VitalBar label="EXP Alma" value={snapshot.expAlma} max={snapshot.expMaxAlma ?? 100} color="bg-purple-500" />
-        </div>
+      <div className="relative mb-4">
+        <VitalBar label="HP" value={snapshot.hp} max={snapshot.maxHp} color="bg-green-500" />
+        <EnergyParticles color="#4ade80" />
+      </div>
 
-        <div className="text-xs text-zinc-400 mt-3 text-center">Ciclo: {snapshot.cycle}</div>
+      <div className="relative mb-4">
+        <VitalBar label="MP" value={snapshot.mp} max={snapshot.maxMp} color="bg-blue-500" />
+        <EnergyParticles color="#60a5fa" />
+      </div>
 
-        {showLogPanel && (
-          <div className="mt-3 border-t border-zinc-700 pt-2 text-[12px] text-zinc-300 max-h-40 overflow-y-auto">
-            {logs.length === 0 ? (
-              <div className="text-zinc-500">Sin eventos relevantes</div>
-            ) : (
-              logs.map((l, i) => (
-                <div key={i} className="py-1 border-b border-zinc-800 last:border-b-0">
-                  {l}
-                </div>
-              ))
-            )}
-          </div>
-        )}
+      <div className="relative mb-4">
+        <VitalBar
+          label={`EXP Vida (Lv ${snapshot.levelVida ?? 1})`}
+          value={snapshot.expVida ?? 0}
+          max={100}
+          color="bg-yellow-400"
+        />
+        <EnergyParticles color="#facc15" />
+      </div>
+
+      <div className="relative mb-2">
+        <VitalBar
+          label={`EXP Alma (Lv ${snapshot.levelAlma ?? 1})`}
+          value={snapshot.expAlma ?? 0}
+          max={100}
+          color="bg-purple-500"
+        />
+        <EnergyParticles color="#c084fc" />
       </div>
 
       <LevelUpWatcher
@@ -80,10 +88,7 @@ export default function DiagnosticPanel({ snapshot }: { snapshot: any }) {
         levelAlma={snapshot.levelAlma}
         expVida={snapshot.expVida}
         expAlma={snapshot.expAlma}
-        onGlow={(color) => {
-          setGlowColor(color);
-          setTimeout(() => setGlowColor(null), 1100);
-        }}
+        onGlow={setGlowColor}
       />
     </div>
   );

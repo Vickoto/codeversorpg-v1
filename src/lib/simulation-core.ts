@@ -8,7 +8,9 @@ export type Stats = {
   expMaxVida: number;
   expMaxAlma: number;
   hp: number;
+  maxHp: number;
   mp: number;
+  maxMp: number;
   cycle: number;
 };
 
@@ -20,7 +22,9 @@ let snapshot: Stats = {
   expMaxVida: 100,
   expMaxAlma: 100,
   hp: 100,
-  mp: 100,
+  maxHp: 100,
+  mp: 50,
+  maxMp: 50,
   cycle: 0,
 };
 
