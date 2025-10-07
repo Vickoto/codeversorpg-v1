@@ -1,86 +1,83 @@
-/**
- * @fileOverview Corazón del Crisol (v15.9 - Núcleo Unificado).
- * Restaura el núcleo de simulación con un diseño funcional y seguro,
- * exportando un único objeto que agrupa todas las funciones.
- */
-import { deepCopy } from "@/lib/utils/deepCopy";
-import type { SimulationSnapshot } from "./simulation-types";
-import { mock_soul } from "./data/test/mock_soul";
 
-let internalSnapshot: SimulationSnapshot | null = null;
-let listeners: ((snapshot: SimulationSnapshot | null) => void)[] = [];
+"use client";
 
-function emitChange() {
-  for (const listener of listeners) {
-    listener(getSnapshot());
-  }
-}
+import { deepCopy } from "@/lib/utils";
 
-// 🧠 Inicializa el estado del núcleo
-function init(initialState: SimulationSnapshot) {
-  internalSnapshot = deepCopy(initialState);
-  if (internalSnapshot) {
-      internalSnapshot.running = false;
-  }
-  emitChange();
-}
-
-// 🔄 Actualiza el snapshot interno
-function updateSnapshot(newSnapshot: SimulationSnapshot) {
-  if (!internalSnapshot) return;
-  internalSnapshot = deepCopy(newSnapshot);
-  emitChange();
-}
-
-// 📤 Obtiene el snapshot actual
-function getSnapshot(): SimulationSnapshot | null {
-  if (!internalSnapshot) return null;
-  return deepCopy(internalSnapshot);
-}
-
-// 🔁 Reinicia el estado del Crisol
-function reset() {
-  internalSnapshot = deepCopy(mock_soul);
-   if (internalSnapshot) {
-      internalSnapshot.running = false;
-  }
-  emitChange();
-}
-
-function start() {
-    if (internalSnapshot) internalSnapshot.running = true;
-    emitChange();
-}
-
-function stop() {
-    if (internalSnapshot) internalSnapshot.running = false;
-    emitChange();
-}
-
-
-function on(event: 'snapshotUpdated', callback: (snapshot: SimulationSnapshot | null) => void) {
-    listeners.push(callback);
-}
-
-function off(event: 'snapshotUpdated', callback: (snapshot: SimulationSnapshot | null) => void) {
-    listeners = listeners.filter(l => l !== callback);
-}
-
-function emit(event: 'log', message: string) {
-    console.log(message);
-    // En el futuro, podría integrarse con un panel de diagnóstico.
-}
-
-
-// ⚙️ Exporta un único núcleo de simulación
-export const simulationCore = {
-  init,
-  updateSnapshot,
-  getSnapshot,
-  reset,
-  start,
-  stop,
-  on,
-  off,
-  emit,
+type Stats = {
+  levelVida: number;
+  levelAlma: number;
+  expVida: number;
+  expAlma: number;
+  expMaxVida: number;
+  expMaxAlma: number;
+  hp: number;
+  maxHp: number;
+  mp: number;
+  maxMp: number;
 };
+
+let snapshot: Stats = {
+  levelVida: 1,
+  levelAlma: 1,
+  expVida: 0,
+  expAlma: 0,
+  expMaxVida: 100,
+  expMaxAlma: 100,
+  hp: 100,
+  maxHp: 100,
+  mp: 50,
+  maxMp: 50,
+};
+
+// 🧠 Suscriptores del motor
+const listeners = new Set<(s: Stats) => void>();
+
+export function getSnapshot(): Stats {
+  return deepCopy(snapshot);
+}
+
+export function subscribe(callback: (s: Stats) => void) {
+  listeners.add(callback);
+  callback(getSnapshot());
+  return () => listeners.delete(callback);
+}
+
+// 💓 Ciclo principal del Crisol
+let isLoopRunning = false;
+export function startSimulationLoop() {
+  if (isLoopRunning) return;
+  isLoopRunning = true;
+
+  setInterval(() => {
+    const updated = deepCopy(snapshot);
+
+    // 🔄 EXP progresiva
+    updated.expVida += Math.random() * 2.5;
+    updated.expAlma += Math.random() * 2.0;
+
+    // ⬆️ Subida de nivel
+    if (updated.expVida >= updated.expMaxVida) {
+      updated.levelVida++;
+      updated.expVida = 0;
+      console.log("✨ Nivel de Vida aumentado:", updated.levelVida);
+    }
+
+    if (updated.expAlma >= updated.expMaxAlma) {
+      updated.levelAlma++;
+      updated.expAlma = 0;
+      console.log("🌌 Nivel de Alma aumentado:", updated.levelAlma);
+    }
+
+    // ♻️ Regeneración natural
+    updated.hp = Math.min(updated.maxHp, updated.hp + Math.random() * 1.5);
+    updated.mp = Math.min(updated.maxMp, updated.mp + Math.random() * 1.2);
+
+    snapshot = updated;
+    for (const l of listeners) l(getSnapshot());
+  }, 1000);
+}
+
+// ⚙️ Auto-inicio del motor
+if (typeof window !== 'undefined') {
+    startSimulationLoop();
+}

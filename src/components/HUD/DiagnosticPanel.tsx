@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Volume2 } from "lucide-react";
 import VitalBar from "./VitalBar";
@@ -56,6 +57,10 @@ export default function DiagnosticPanel() {
     };
   }, []);
 
+  if (!stats) {
+     return <div className="text-white">Cargando simulación...</div>
+  }
+
   return (
     <div className="fixed bottom-4 right-4 z-50">
       {/* 🔊 Botón sonido */}
@@ -92,8 +97,8 @@ export default function DiagnosticPanel() {
 
             {/* Barras principales */}
             <VitalBar label="Vida" value={stats.hp} max={stats.maxHp} color="bg-red-500" />
-            <VitalBar label="Energía" value={stats.mp} max={stats.maxMp} color="bg-blue-500" />
-
+            <VitalBar label="Alma" value={stats.mp} max={stats.maxMp} color="bg-blue-500" />
+            
             {/* Barras de experiencia */}
             <VitalBar
               label={`EXP Vida Lv.${stats.levelVida}`}
