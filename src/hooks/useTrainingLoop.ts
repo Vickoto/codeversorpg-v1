@@ -10,13 +10,10 @@ export function useTrainingLoop() {
     const unsub = subscribe(setSnapshot);
     const interval = setInterval(() => {
       tickSimulation();
-      setCycle((c) => c + 1);
+      setCycle(c => c + 1);
     }, 1000);
 
-    return () => {
-      unsub();
-      clearInterval(interval);
-    };
+    return () => { unsub(); clearInterval(interval); };
   }, []);
 
   return { snapshot, cycle };
