@@ -1,28 +1,40 @@
-
 "use client";
 import { useState, useEffect } from "react";
 import { deepCopy } from "@/lib/utils/deepCopy";
 import { simulationCore } from "@/lib/simulation-core";
 
 export function useTrainingLoop() {
-  const [snapshot, setSnapshot] = useState<any>(simulationCore.getSnapshot());
+  const [snapshot, setSnapshot] = useState<any>(() => {
+    const base = simulationCore.getSnapshot();
+    return base ?? {
+      levelVida: 1,
+      levelAlma: 1,
+      expVida: 0,
+      expAlma: 0,
+      vida: 100,
+      energia: 100,
+    };
+  });
   const [cycle, setCycle] = useState(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const updated = deepCopy(snapshot);
+      const updated = deepCopy(snapshot ?? {});
 
-      // 🔄 Simulación progresiva de experiencia
-      updated.expVida = (updated.expVida ?? 0) + Math.random() * 2.5;
-      updated.expAlma = (updated.expAlma ?? 0) + Math.random() * 1.8;
+      if (!updated.levelVida) updated.levelVida = 1;
+      if (!updated.levelAlma) updated.levelAlma = 1;
+      if (updated.expVida == null) updated.expVida = 0;
+      if (updated.expAlma == null) updated.expAlma = 0;
 
-      // Subidas de nivel automáticas
+      updated.expVida += Math.random() * 2.5;
+      updated.expAlma += Math.random() * 1.8;
+
       if (updated.expVida >= 100) {
-        updated.levelVida = (updated.levelVida ?? 1) + 1;
+        updated.levelVida++;
         updated.expVida = 0;
       }
       if (updated.expAlma >= 100) {
-        updated.levelAlma = (updated.levelAlma ?? 1) + 1;
+        updated.levelAlma++;
         updated.expAlma = 0;
       }
 
