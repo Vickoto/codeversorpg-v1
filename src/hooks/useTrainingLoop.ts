@@ -1,50 +1,61 @@
 "use client";
-import { useState, useEffect } from "react";
-import { deepCopy } from "@/lib/utils";
-import { simulationCore } from "@/lib/simulation-core";
+
+import { useEffect, useRef, useState } from "react";
+import { deepCopy as safeCopy } from "@/lib/utils";
+
+// 🧬 Copia segura
+const deepCopy =
+  typeof safeCopy === "function"
+    ? safeCopy
+    : (obj: any) => JSON.parse(JSON.stringify(obj));
 
 export function useTrainingLoop() {
-  const [snapshot, setSnapshot] = useState<any>(() => {
-    const base = simulationCore.getSnapshot();
-    return base ?? {
-      levelVida: 1,
-      levelAlma: 1,
-      expVida: 0,
-      expAlma: 0,
-      vida: 100,
-      energia: 100,
-    };
+  const [stats, setStats] = useState<any>({
+    levelVida: 1,
+    levelAlma: 1,
+    expVida: 0,
+    expAlma: 0,
+    expMaxVida: 100,
+    expMaxAlma: 100,
+    hp: 100,
+    maxHp: 100,
+    mp: 50,
+    maxMp: 50,
   });
-  const [cycle, setCycle] = useState(0);
+
+  const snapshotRef = useRef(stats);
+  useEffect(() => {
+    snapshotRef.current = stats;
+  }, [stats]);
 
   useEffect(() => {
     const interval = setInterval(() => {
+      const snapshot = snapshotRef.current;
       const updated = deepCopy(snapshot ?? {});
 
-      if (!updated.levelVida) updated.levelVida = 1;
-      if (!updated.levelAlma) updated.levelAlma = 1;
-      if (updated.expVida == null) updated.expVida = 0;
-      if (updated.expAlma == null) updated.expAlma = 0;
+      // 🔄 Simulación de EXP progresiva
+      updated.expVida = (updated.expVida ?? 0) + Math.random() * 3.2;
+      updated.expAlma = (updated.expAlma ?? 0) + Math.random() * 2.1;
 
-      updated.expVida += Math.random() * 2.5;
-      updated.expAlma += Math.random() * 1.8;
-
-      if (updated.expVida >= 100) {
+      // ⬆️ Subida de nivel automática
+      if (updated.expVida >= updated.expMaxVida) {
         updated.levelVida++;
         updated.expVida = 0;
       }
-      if (updated.expAlma >= 100) {
+      if (updated.expAlma >= updated.expMaxAlma) {
         updated.levelAlma++;
         updated.expAlma = 0;
       }
 
-      simulationCore.updateSnapshot(updated);
-      setSnapshot(updated);
-      setCycle((c) => c + 1);
-    }, 1800);
+      // ⚡ Regeneración ligera
+      updated.hp = Math.min(updated.maxHp, updated.hp + Math.random() * 1.5);
+      updated.mp = Math.min(updated.maxMp, updated.mp + Math.random() * 1.2);
+
+      setStats(updated);
+    }, 1000);
 
     return () => clearInterval(interval);
-  }, [snapshot]);
+  }, []);
 
-  return { snapshot, cycle };
+  return { stats };
 }

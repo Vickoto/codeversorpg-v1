@@ -2,121 +2,141 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Volume2 } from "lucide-react";
 import VitalBar from "./VitalBar";
 import LevelUpWatcher from "./LevelUpWatcher";
 import { useTrainingLoop } from "@/hooks/useTrainingLoop";
 
 export default function DiagnosticPanel() {
-  const { snapshot, cycle } = useTrainingLoop();
+  const { stats } = useTrainingLoop();
   const [visible, setVisible] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [glowColor, setGlowColor] = useState<string | null>(null);
-  const [expGain, setExpGain] = useState<{ vida: number; alma: number } | null>(null);
-  const [showExpPopup, setShowExpPopup] = useState(false);
 
-  if (!snapshot) return null;
-
-  const {
-    vida = 100,
-    energia = 100,
-    expVida = 0,
-    expAlma = 0,
-    levelVida = 1,
-    levelAlma = 1,
-  } = snapshot;
-
-  const handleGlow = (color: string) => {
-    setGlowColor(color);
-    setTimeout(() => setGlowColor(null), 1200);
+  // 🎵 Inicialización de sonido 8-bit
+  const playSound = (frequency: number, duration = 150) => {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "square";
+      oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + duration / 1000);
+    } catch {
+      /* ignore */
+    }
   };
 
-  useEffect(() => {
-    const gain = {
-      vida: (Math.random() * 2.5).toFixed(1),
-      alma: (Math.random() * 1.8).toFixed(1),
-    };
-    setExpGain({ vida: parseFloat(gain.vida), alma: parseFloat(gain.alma) });
-    setShowExpPopup(true);
-    const t = setTimeout(() => setShowExpPopup(false), 1200);
-    return () => clearTimeout(t);
-  }, [cycle]);
-
-  const playBeep = (freq = 220, duration = 200) => {
-    const audio = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.type = "square";
-    osc.frequency.value = freq;
-    osc.connect(gain);
-    gain.connect(audio.destination);
-    osc.start();
-    gain.gain.setValueAtTime(0.2, audio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duration / 1000);
-    osc.stop(audio.currentTime + duration / 1000);
-  };
-
+  // 💡 Efecto Glow dinámico
   const glowStyle = useMemo(() => {
     if (!glowColor) return {};
-    return { boxShadow: `0 0 20px ${glowColor}, inset 0 0 10px ${glowColor}` };
+    return {
+      boxShadow: `0 0 18px ${glowColor}, inset 0 0 10px ${glowColor}`,
+    };
   }, [glowColor]);
 
+  // 📱 Ocultar si se hace click/tap fuera
   useEffect(() => {
-    const handler = () => setVisible(false);
-    document.addEventListener("click", handler);
-    return () => document.removeEventListener("click", handler);
+    const handleClick = (e: MouseEvent | TouchEvent) => {
+      const panel = document.getElementById("diagnostic-panel");
+      if (panel && !panel.contains(e.target as Node)) {
+        setVisible(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("touchstart", handleClick);
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("touchstart", handleClick);
+    };
   }, []);
 
-  if (!visible) return null;
-
   return (
-    <motion.div
-      className="fixed bottom-6 right-6 w-80 bg-zinc-900/90 backdrop-blur-md rounded-2xl border border-zinc-700 p-4 text-white shadow-lg"
-      style={glowStyle}
-      animate={{ opacity: 1, scale: 1 }}
-      initial={{ opacity: 0, scale: 0.9 }}
-    >
-      <h2 className="text-lg font-bold mb-3 text-center">📊 Diagnóstico del Crisol</h2>
+    <div className="fixed bottom-4 right-4 z-50">
+      {/* 🔊 Botón sonido */}
+      <button
+        onClick={() => setSoundEnabled(!soundEnabled)}
+        className="absolute -top-8 right-2 bg-gray-800 text-white p-1.5 rounded-full hover:bg-gray-700 transition"
+      >
+        <Volume2 className={`w-5 h-5 ${soundEnabled ? "text-green-400" : "text-gray-500"}`} />
+      </button>
 
-      <VitalBar label="Vida" value={vida} max={100} color="bg-red-500" />
-      <VitalBar label="Energía" value={energia} max={100} color="bg-yellow-400" />
-
-      <div className="mt-3">
-        <VitalBar label={`EXP Vida Lv.${levelVida}`} value={expVida} max={100} color="bg-green-500" />
-        <VitalBar label={`EXP Alma Lv.${levelAlma}`} value={expAlma} max={100} color="bg-indigo-500" />
-      </div>
-
+      {/* 🧩 Panel de Diagnóstico */}
       <AnimatePresence>
-        {showExpPopup && expGain && (
+        {visible && (
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: -10 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="absolute bottom-24 left-1/2 -translate-x-1/2 bg-zinc-800/80 text-xs px-3 py-1 rounded-lg border border-zinc-700"
+            id="diagnostic-panel"
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 40 }}
+            transition={{ duration: 0.3 }}
+            style={glowStyle}
+            className="w-64 bg-gray-900/90 rounded-2xl p-4 text-sm text-white border border-gray-700 shadow-xl backdrop-blur-md"
           >
-            +{expGain.vida} EXP Vida / +{expGain.alma} EXP Alma
+            <div className="flex justify-between items-center mb-2">
+              <h2 className="text-base font-bold">📊 Diagnóstico del Crisol</h2>
+              <button
+                onClick={() => setVisible(false)}
+                className="text-gray-400 hover:text-red-400 transition"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-gray-400 mb-2">🔁 Ciclo: {Math.floor(Math.random() * 100)}</p>
+
+            {/* Barras principales */}
+            <VitalBar label="Vida" value={stats.hp} max={stats.maxHp} color="bg-red-500" />
+            <VitalBar label="Energía" value={stats.mp} max={stats.maxMp} color="bg-blue-500" />
+
+            {/* Barras de experiencia */}
+            <VitalBar
+              label={`EXP Vida Lv.${stats.levelVida}`}
+              value={stats.expVida}
+              max={stats.expMaxVida}
+              color="bg-green-400"
+            />
+            <VitalBar
+              label={`EXP Alma Lv.${stats.levelAlma}`}
+              value={stats.expAlma}
+              max={stats.expMaxAlma}
+              color="bg-purple-400"
+            />
+
+            {/* Glow + Sonidos */}
+            <LevelUpWatcher
+              levelVida={stats.levelVida}
+              levelAlma={stats.levelAlma}
+              expVida={stats.expVida}
+              expAlma={stats.expAlma}
+              onGlow={(color) => {
+                setGlowColor(color);
+                playSound(color === "green" ? 880 : 660, 250);
+                setTimeout(() => setGlowColor(null), 400);
+              }}
+              onLevel={(which) => {
+                if (which === "vida") playSound(1040, 300);
+                if (which === "alma") playSound(760, 300);
+              }}
+            />
           </motion.div>
         )}
       </AnimatePresence>
 
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          playBeep(440, 150);
-        }}
-        className="absolute top-2 right-2 text-sm bg-zinc-700/60 hover:bg-zinc-600 rounded-lg px-2 py-1"
-      >
-        🔊
-      </button>
-
-      <LevelUpWatcher
-        levelVida={levelVida}
-        levelAlma={levelAlma}
-        expVida={expVida}
-        expAlma={expAlma}
-        onGlow={(color) => {
-          handleGlow(color);
-          playBeep(880, 250);
-        }}
-      />
-    </motion.div>
+      {/* 🔘 Botón flotante para volver a mostrar */}
+      {!visible && (
+        <button
+          onClick={() => setVisible(true)}
+          className="mt-2 bg-gray-800/80 hover:bg-gray-700 text-white px-3 py-1 rounded-lg border border-gray-700 text-xs transition"
+        >
+          Mostrar Panel
+        </button>
+      )}
+    </div>
   );
 }
