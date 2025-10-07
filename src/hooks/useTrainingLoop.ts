@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import { getSnapshot, subscribe, tickSimulation } from "@/lib/simulation/core";
-import { useMockSimulation } from "@/lib/simulation/mock_soul";
 
 export function useTrainingLoop() {
   const [snapshot, setSnapshot] = useState(getSnapshot());

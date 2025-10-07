@@ -70,7 +70,9 @@ export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any, cy
           />
         </div>
 
-        <div className="text-xs text-zinc-400 mt-3 text-center">Ciclo: {cycle}</div>
+        <div className="text-xs text-zinc-400 mt-3 text-center">
+          Ciclo: {cycle}
+        </div>
 
         {showLogPanel && (
           <div className="mt-3 border-t border-zinc-700 pt-2 text-[12px] text-zinc-300 max-h-40 overflow-y-auto">
@@ -90,12 +92,11 @@ export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any, cy
       <LevelUpWatcher
         levelVida={snapshot.levelVida}
         levelAlma={snapshot.levelAlma}
+        expVida={snapshot.expVida}
+        expAlma={snapshot.expAlma}
         onGlow={(color) => {
           setGlowColor(color);
           setTimeout(() => setGlowColor(null), 1100);
-        }}
-        onLevel={(type) => {
-           addLog(`🌟 NIVEL ${type.toUpperCase()}! 🌟`);
         }}
       />
     </div>

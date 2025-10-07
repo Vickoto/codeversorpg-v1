@@ -31,21 +31,20 @@ export default function VitalBar({
   }, [value, prevValue, showParticles]);
 
   const percent = Math.min(100, Math.max(0, (value / max) * 100));
-
   const barColor =
     color === "green"
       ? "bg-green-500"
       : color === "blue"
       ? "bg-blue-500"
-      : color === "yellow"
-      ? "bg-yellow-400"
+      : color === "cyan"
+      ? "bg-cyan-400"
       : color === "violet"
       ? "bg-violet-400"
       : "bg-gray-400";
 
   const particleColor =
-    color === "yellow"
-      ? "bg-yellow-200 shadow-yellow-400/80"
+    color === "cyan"
+      ? "bg-cyan-300 shadow-cyan-400/80"
       : color === "violet"
       ? "bg-violet-300 shadow-violet-500/80"
       : "";
