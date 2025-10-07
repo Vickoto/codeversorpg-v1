@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { subscribe, tickSimulation } from "@/lib/simulation-core";
+import { getSnapshot, subscribe, tickSimulation } from "@/lib/simulation/core";
 import { useMockSimulation } from "@/lib/simulation/mock_soul";
 
 export function useTrainingLoop() {

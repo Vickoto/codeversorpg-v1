@@ -1,59 +1,45 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { getSnapshot, subscribe } from "@/lib/simulation/core";
 import VitalBar from "./VitalBar";
+import { getSnapshot, subscribe, tickSimulation, Stats } from "@/lib/simulation/core";
 
 export default function DiagnosticPanel() {
-  const [snapshot, setSnapshot] = useState(getSnapshot());
+  const [snapshot, setSnapshot] = useState<Stats | null>(null);
   const [cycle, setCycle] = useState(0);
-  const [showExpEffect, setShowExpEffect] = useState(false);
 
   useEffect(() => {
+    setSnapshot(getSnapshot());
     const unsub = subscribe(setSnapshot);
-
     const interval = setInterval(() => {
+      tickSimulation();
       setCycle((c) => c + 1);
     }, 1000);
-
-    // 🔥 Escucha evento "expGain" emitido por el núcleo del simulador
-    const handleExpGain = (e: any) => {
-      if (e.detail.vida > 0 || e.detail.alma > 0) {
-        setShowExpEffect(true);
-        setTimeout(() => setShowExpEffect(false), 600);
-      }
-    };
-
-    document.addEventListener("expGain", handleExpGain);
-
     return () => {
       unsub();
       clearInterval(interval);
-      document.removeEventListener("expGain", handleExpGain);
     };
   }, []);
 
+  if (!snapshot) return <div>Cargando simulación...</div>;
+
   return (
-    <div className="p-3 bg-zinc-900/80 rounded-xl text-zinc-100 shadow-lg">
-      <h2 className="text-sm font-bold mb-2">📊 Panel de Diagnóstico</h2>
+    <div className="bg-black text-white p-4 rounded-md w-48">
       <p className="text-xs mb-2">Ciclo: {cycle}</p>
-
-      <VitalBar label="HP" value={snapshot.HP.current} max={snapshot.HP.max} color="green" />
-      <VitalBar label="MP" value={snapshot.MP.current} max={snapshot.MP.max} color="blue" />
-
+      <VitalBar label="HP" value={snapshot.hp} max={snapshot.maxHp} color="green" />
+      <VitalBar label="MP" value={snapshot.mp} max={snapshot.maxMp} color="blue" />
       <VitalBar
-        label={`EXP Vida (Lv ${snapshot.EXP_Life.level})`}
-        value={snapshot.EXP_Life.current}
+        label={`EXP Vida (Lv ${snapshot.levelVida})`}
+        value={snapshot.expVida}
         max={100}
-        color="yellow"
-        showParticles={showExpEffect}
+        color="cyan"
+        showParticles={true}
       />
-
       <VitalBar
-        label={`EXP Alma (Lv ${snapshot.EXP_Job.level})`}
-        value={snapshot.EXP_Job.current}
+        label={`EXP Alma (Lv ${snapshot.levelAlma})`}
+        value={snapshot.expAlma}
         max={100}
         color="violet"
-        showParticles={showExpEffect}
+        showParticles={true}
       />
     </div>
   );
