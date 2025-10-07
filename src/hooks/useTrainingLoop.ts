@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { deepCopy } from "@/lib/utils/deepCopy";
+import { deepCopy } from "@/lib/utils";
 import { simulationCore } from "@/lib/simulation-core";
 
 export function useTrainingLoop() {
