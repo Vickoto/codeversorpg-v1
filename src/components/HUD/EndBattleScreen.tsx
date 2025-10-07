@@ -1,8 +1,8 @@
-
 'use client';
 
 import React from "react";
 import { motion } from "framer-motion";
+import { Button } from "../ui/button";
 
 interface EndBattleScreenProps {
   show: boolean;
@@ -36,12 +36,12 @@ export default function EndBattleScreen({
           {levelUpAlma && <div className="text-lg text-violet-300 font-bold animate-pulse">¡Nivel Alma Subido!</div>}
         </div>
 
-        <button
+        <Button
           className="mt-6 w-full bg-green-500 hover:bg-green-600 py-2 rounded-xl font-semibold"
           onClick={onClose}
         >
           Continuar
-        </button>
+        </Button>
       </motion.div>
     </div>
   );
