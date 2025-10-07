@@ -1,147 +1,90 @@
-
 "use client";
-
-import { useState, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Volume2 } from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
 import VitalBar from "./VitalBar";
 import LevelUpWatcher from "./LevelUpWatcher";
-import { useTrainingLoop } from "@/hooks/useTrainingLoop";
+import { getCurrentDate } from "@/lib/utils";
 
-export default function DiagnosticPanel() {
-  const { stats } = useTrainingLoop();
-  const [visible, setVisible] = useState(true);
-  const [soundEnabled, setSoundEnabled] = useState(true);
+export default function DiagnosticPanel({ snapshot }: { snapshot: any }) {
   const [glowColor, setGlowColor] = useState<string | null>(null);
+  const [logs, setLogs] = useState<string[]>([]);
+  const [showLogPanel, setShowLogPanel] = useState(false);
 
-  // 🎵 Inicialización de sonido 8-bit
-  const playSound = (frequency: number, duration = 150) => {
-    if (!soundEnabled) return;
-    try {
-      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const oscillator = ctx.createOscillator();
-      const gain = ctx.createGain();
-      oscillator.type = "square";
-      oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
-      gain.gain.setValueAtTime(0.1, ctx.currentTime);
-      oscillator.connect(gain);
-      gain.connect(ctx.destination);
-      oscillator.start();
-      oscillator.stop(ctx.currentTime + duration / 1000);
-    } catch {
-      /* ignore */
-    }
+  const addLog = (entry: string) => {
+    setLogs((prev) => [entry, ...prev].slice(0, 8));
   };
 
-  // 💡 Efecto Glow dinámico
+  useEffect(() => {
+    if (!snapshot) return;
+    if (snapshot.expVida === 0 && snapshot.levelVida > 1) {
+      addLog(`🩸 Vida +${snapshot.levelVida} — ${getCurrentDate()}`);
+    }
+    if (snapshot.expAlma === 0 && snapshot.levelAlma > 1) {
+      addLog(`🔮 Alma +${snapshot.levelAlma} — ${getCurrentDate()}`);
+    }
+  }, [snapshot?.levelVida, snapshot?.levelAlma]);
+
   const glowStyle = useMemo(() => {
     if (!glowColor) return {};
     return {
-      boxShadow: `0 0 18px ${glowColor}, inset 0 0 10px ${glowColor}`,
+      boxShadow: `0 0 12px ${glowColor}, inset 0 0 6px ${glowColor}`,
+      transition: "box-shadow 0.6s ease",
     };
   }, [glowColor]);
 
-  // 📱 Ocultar si se hace click/tap fuera
-  useEffect(() => {
-    const handleClick = (e: MouseEvent | TouchEvent) => {
-      const panel = document.getElementById("diagnostic-panel");
-      if (panel && !panel.contains(e.target as Node)) {
-        setVisible(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClick);
-    document.addEventListener("touchstart", handleClick);
-    return () => {
-      document.removeEventListener("mousedown", handleClick);
-      document.removeEventListener("touchstart", handleClick);
-    };
-  }, []);
-
-  if (!stats) {
-     return <div className="text-white">Cargando simulación...</div>
-  }
+  if (!snapshot) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
-      {/* 🔊 Botón sonido */}
-      <button
-        onClick={() => setSoundEnabled(!soundEnabled)}
-        className="absolute -top-8 right-2 bg-gray-800 text-white p-1.5 rounded-full hover:bg-gray-700 transition"
+    <div className="fixed top-6 right-6 z-50" style={{ width: 320 }}>
+      <div
+        id="diagnostic-panel"
+        className="p-4 rounded-2xl bg-zinc-900/85 border border-zinc-700 text-white shadow-xl"
+        style={glowStyle}
       >
-        <Volume2 className={`w-5 h-5 ${soundEnabled ? "text-green-400" : "text-gray-500"}`} />
-      </button>
-
-      {/* 🧩 Panel de Diagnóstico */}
-      <AnimatePresence>
-        {visible && (
-          <motion.div
-            id="diagnostic-panel"
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 40 }}
-            transition={{ duration: 0.3 }}
-            style={glowStyle}
-            className="w-64 bg-gray-900/90 rounded-2xl p-4 text-sm text-white border border-gray-700 shadow-xl backdrop-blur-md"
+        <div className="flex justify-between items-center mb-3">
+          <h3 className="text-base font-semibold">📊 Diagnóstico</h3>
+          <button
+            onClick={() => setShowLogPanel((s) => !s)}
+            className="text-sm px-2 py-1 bg-zinc-800/60 rounded"
+            aria-label="Toggle bitácora"
           >
-            <div className="flex justify-between items-center mb-2">
-              <h2 className="text-base font-bold">📊 Diagnóstico del Crisol</h2>
-              <button
-                onClick={() => setVisible(false)}
-                className="text-gray-400 hover:text-red-400 transition"
-              >
-                ✕
-              </button>
-            </div>
+            📜
+          </button>
+        </div>
 
-            <p className="text-xs text-gray-400 mb-2">🔁 Ciclo: {Math.floor(Math.random() * 100)}</p>
+        <div className="space-y-2">
+          <VitalBar label="HP" value={snapshot.hp} max={100} color="bg-red-500" />
+          <VitalBar label="MP" value={snapshot.mp} max={100} color="bg-blue-500" />
+          <VitalBar label="EXP Vida" value={snapshot.expVida} max={snapshot.expMaxVida ?? 100} color="bg-green-500" />
+          <VitalBar label="EXP Alma" value={snapshot.expAlma} max={snapshot.expMaxAlma ?? 100} color="bg-purple-500" />
+        </div>
 
-            {/* Barras principales */}
-            <VitalBar label="Vida" value={stats.hp} max={stats.maxHp} color="bg-red-500" />
-            <VitalBar label="Alma" value={stats.mp} max={stats.maxMp} color="bg-blue-500" />
-            
-            {/* Barras de experiencia */}
-            <VitalBar
-              label={`EXP Vida Lv.${stats.levelVida}`}
-              value={stats.expVida}
-              max={stats.expMaxVida}
-              color="bg-green-400"
-            />
-            <VitalBar
-              label={`EXP Alma Lv.${stats.levelAlma}`}
-              value={stats.expAlma}
-              max={stats.expMaxAlma}
-              color="bg-purple-400"
-            />
+        <div className="text-xs text-zinc-400 mt-3 text-center">Ciclo: {snapshot.cycle}</div>
 
-            {/* Glow + Sonidos */}
-            <LevelUpWatcher
-              levelVida={stats.levelVida}
-              levelAlma={stats.levelAlma}
-              expVida={stats.expVida}
-              expAlma={stats.expAlma}
-              onGlow={(color) => {
-                setGlowColor(color);
-                playSound(color === "green" ? 880 : 660, 250);
-                setTimeout(() => setGlowColor(null), 400);
-              }}
-              onLevel={(which) => {
-                if (which === "vida") playSound(1040, 300);
-                if (which === "alma") playSound(760, 300);
-              }}
-            />
-          </motion.div>
+        {showLogPanel && (
+          <div className="mt-3 border-t border-zinc-700 pt-2 text-[12px] text-zinc-300 max-h-40 overflow-y-auto">
+            {logs.length === 0 ? (
+              <div className="text-zinc-500">Sin eventos relevantes</div>
+            ) : (
+              logs.map((l, i) => (
+                <div key={i} className="py-1 border-b border-zinc-800 last:border-b-0">
+                  {l}
+                </div>
+              ))
+            )}
+          </div>
         )}
-      </AnimatePresence>
+      </div>
 
-      {/* 🔘 Botón flotante para volver a mostrar */}
-      {!visible && (
-        <button
-          onClick={() => setVisible(true)}
-          className="mt-2 bg-gray-800/80 hover:bg-gray-700 text-white px-3 py-1 rounded-lg border border-gray-700 text-xs transition"
-        >
-          Mostrar Panel
-        </button>
-      )}
+      <LevelUpWatcher
+        levelVida={snapshot.levelVida}
+        levelAlma={snapshot.levelAlma}
+        expVida={snapshot.expVida}
+        expAlma={snapshot.expAlma}
+        onGlow={(color) => {
+          setGlowColor(color);
+          setTimeout(() => setGlowColor(null), 1100);
+        }}
+      />
     </div>
   );
 }

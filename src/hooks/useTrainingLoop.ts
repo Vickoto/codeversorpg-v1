@@ -1,21 +1,31 @@
-
 "use client";
-
 import { useEffect, useState } from "react";
-import { getSnapshot, subscribe } from "@/lib/simulation-core";
-import type { SimulationSnapshot } from "@/lib/simulation-types";
-
+import { getSnapshot, subscribe, updateSimulation, type Stats } from "@/lib/simulation-core";
 
 export function useTrainingLoop() {
-  const [snapshot, setSnapshot] = useState<any>(() => getSnapshot());
-  const [cycle, setCycle] = useState(0);
+  const [snapshot, setSnapshot] = useState<Stats | null>(() => {
+    try {
+      return getSnapshot();
+    } catch {
+      return null;
+    }
+  });
+  const [cycle, setCycle] = useState<number>(snapshot?.cycle ?? 0);
 
   useEffect(() => {
-    const unsub = subscribe((newSnapshot) => {
-        setSnapshot(newSnapshot);
-        setCycle(c => c + 1);
+    const unsub = subscribe((s) => {
+      setSnapshot(s);
+      setCycle(s.cycle);
     });
-    return () => unsub();
+
+    const loop = setInterval(() => {
+      updateSimulation();
+    }, 1200);
+
+    return () => {
+      clearInterval(loop);
+      unsub();
+    };
   }, []);
 
   return { snapshot, cycle };

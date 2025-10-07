@@ -1,28 +1,30 @@
-
 "use client";
 import { useEffect, useRef } from "react";
 
 function playLevelUpSound(type: "vida" | "alma") {
-  const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-  const o = ctx.createOscillator();
-  const g = ctx.createGain();
-  o.connect(g);
-  g.connect(ctx.destination);
+  try {
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.type = "square";
 
-  o.type = "square";
+    if (type === "vida") {
+      o.frequency.setValueAtTime(440, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.28);
+    } else {
+      o.frequency.setValueAtTime(330, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.28);
+    }
 
-  if (type === "vida") {
-    o.frequency.setValueAtTime(330, ctx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.3);
-  } else {
-    o.frequency.setValueAtTime(220, ctx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.3);
+    g.gain.setValueAtTime(0.18, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    o.start();
+    o.stop(ctx.currentTime + 0.45);
+  } catch {
+    // silent fail on older browsers
   }
-
-  g.gain.setValueAtTime(0.2, ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-  o.start();
-  o.stop(ctx.currentTime + 0.4);
 }
 
 type Props = {
@@ -31,6 +33,7 @@ type Props = {
   expVida?: number;
   expAlma?: number;
   onGlow?: (color: string) => void;
+  onLevel?: (which: "vida" | "alma") => void;
 };
 
 export default function LevelUpWatcher({
@@ -39,6 +42,7 @@ export default function LevelUpWatcher({
   expVida = 0,
   expAlma = 0,
   onGlow,
+  onLevel,
 }: Props) {
   const last = useRef({ levelVida, levelAlma, expVida, expAlma });
 
@@ -46,17 +50,19 @@ export default function LevelUpWatcher({
     const prev = last.current;
 
     if (levelVida > prev.levelVida) {
+      onGlow?.("rgba(0,200,120,0.9)");
       playLevelUpSound("vida");
-      onGlow?.("rgba(0,255,128,0.8)");
+      onLevel?.("vida");
     }
 
     if (levelAlma > prev.levelAlma) {
+      onGlow?.("rgba(100,150,255,0.95)");
       playLevelUpSound("alma");
-      onGlow?.("rgba(120,150,255,0.9)");
+      onLevel?.("alma");
     }
 
     last.current = { levelVida, levelAlma, expVida, expAlma };
-  }, [levelVida, levelAlma, expVida, expAlma, onGlow]);
+  }, [levelVida, levelAlma, expVida, expAlma, onGlow, onLevel]);
 
   return null;
 }

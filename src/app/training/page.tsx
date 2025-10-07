@@ -1,15 +1,13 @@
-
 "use client";
-
-import { DiagnosticPanel } from "@/components/HUD/DiagnosticPanel";
+import DiagnosticPanel from "@/components/HUD/DiagnosticPanel";
 import { useTrainingLoop } from "@/hooks/useTrainingLoop";
 
 export default function TrainingPage() {
-  const { snapshot, cycle } = useTrainingLoop();
-  
+  const { snapshot } = useTrainingLoop();
+
   if (!snapshot) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex min-h-screen items-center justify-center bg-black text-white">
         Cargando simulación...
       </div>
     );
@@ -17,7 +15,7 @@ export default function TrainingPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-black">
-      <DiagnosticPanel snapshot={snapshot} cycle={cycle} />
+      <DiagnosticPanel snapshot={snapshot} />
     </main>
   );
 }
