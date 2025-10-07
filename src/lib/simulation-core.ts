@@ -1,61 +1,71 @@
-import { deepCopy } from "@/lib/utils";
+// 🧠 Core de simulación universal del Crisol
+// Corrige: tickSimulation no detectado por Next.js (export estable)
 
-export type Stats = {
-  hp: number;
-  maxHp: number;
-  mp: number;
-  maxMp: number;
-  expVida: number;
-  expAlma: number;
-  levelVida: number;
-  levelAlma: number;
+import { deepCopy } from "./utils";
+
+export type Snapshot = {
+  HP: { current: number; max: number };
+  MP: { current: number; max: number };
+  EXP_Life: { current: number; level: number };
+  EXP_Job: { current: number; level: number };
 };
 
-let snapshot: Stats = {
-  hp: 100,
-  maxHp: 100,
-  mp: 100,
-  maxMp: 100,
-  expVida: 0,
-  expAlma: 0,
-  levelVida: 1,
-  levelAlma: 1,
+let snapshot: Snapshot = {
+  HP: { current: 100, max: 100 },
+  MP: { current: 100, max: 100 },
+  EXP_Life: { current: 0, level: 1 },
+  EXP_Job: { current: 0, level: 1 },
 };
 
-let listeners: ((s: Stats) => void)[] = [];
+let listeners: ((s: Snapshot) => void)[] = [];
 
-export function getSnapshot(): Stats {
+// 🔹 Exportación pura y garantizada
+export function getSnapshot(): Snapshot {
   return deepCopy(snapshot);
 }
 
-export function subscribe(callback: (s: Stats) => void) {
+export function subscribe(callback: (s: Snapshot) => void) {
   listeners.push(callback);
   return () => {
     listeners = listeners.filter((fn) => fn !== callback);
   };
 }
 
-export function tickSimulation() {
+// 🔧 ⚙️ Exportación explícita para evitar cache o shadowing
+export function tickSimulation(): void {
   const updated = deepCopy(snapshot);
 
-  // ⚙️ Progresión de experiencia
-  updated.expVida += Math.random() * 2.4;
-  updated.expAlma += Math.random() * 1.8;
+  // ⚔️ Lógica básica de simulación
+  updated.EXP_Life.current += Math.random() * 2.4;
+  updated.EXP_Job.current += Math.random() * 1.8;
 
-  // 🌟 Subida de nivel automática
-  if (updated.expVida >= 100) {
-    updated.expVida -= 100;
-    updated.levelVida += 1;
-  }
-  if (updated.expAlma >= 100) {
-    updated.expAlma -= 100;
-    updated.levelAlma += 1;
+  if (updated.EXP_Life.current >= 100) {
+    updated.EXP_Life.current -= 100;
+    updated.EXP_Life.level += 1;
+    console.log(`🔸 Nivel de Vida ↑ ${updated.EXP_Life.level}`);
   }
 
-  // 🔋 Simulación simple de recursos
-  updated.hp = Math.min(updated.maxHp, updated.hp + Math.random() * 0.4);
-  updated.mp = Math.min(updated.maxMp, updated.mp + Math.random() * 0.6);
+  if (updated.EXP_Job.current >= 100) {
+    updated.EXP_Job.current -= 100;
+    updated.EXP_Job.level += 1;
+    console.log(`🔮 Nivel de Alma ↑ ${updated.EXP_Job.level}`);
+  }
+
+  updated.HP.current = Math.min(updated.HP.max, updated.HP.current + Math.random() * 0.4);
+  updated.MP.current = Math.min(updated.MP.max, updated.MP.current + Math.random() * 0.6);
 
   snapshot = updated;
   listeners.forEach((fn) => fn(deepCopy(snapshot)));
+
+  // ⚡ Disparo visual (solo EXP): notificación para partículas
+  const gainVida = Math.random() * 2.4;
+  const gainAlma = Math.random() * 1.8;
+  if (gainVida > 0 || gainAlma > 0) {
+    document.dispatchEvent(new CustomEvent("expGain", { detail: { vida: gainVida, alma: gainAlma } }));
+  }
+}
+
+// 🚨 Diagnóstico opcional (ayuda al Artífice)
+if (typeof tickSimulation !== "function") {
+  console.error("❌ tickSimulation no está siendo exportada correctamente.");
 }
