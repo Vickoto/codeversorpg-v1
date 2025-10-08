@@ -1,4 +1,3 @@
-
 "use client";
 import { useState, useEffect, useRef } from "react";
 
@@ -85,7 +84,25 @@ export default function BattleArenaFinalDarkGlow() {
     });
 
     setTimeout(() => {
-      if (enemies.every((e) => e.hp <= 0)) setVictory(true);
+      const allEnemiesDefeated = enemies.every((e) => {
+        const targetInNewState = enemies.find(ne => ne.id === e.id);
+        const hp = targetInNewState ? targetInNewState.hp : e.hp;
+        // Check if damage has been applied in this turn
+        const dealtDamage = targets.find(t => t.id === e.id);
+        if (dealtDamage) {
+            let value = 0;
+            switch (type) {
+                case "physical": value = Math.floor(Math.random() * 20) + 5; break;
+                case "magic": value = Math.floor(Math.random() * 25) + 10; break;
+                case "heal": value = Math.floor(Math.random() * 15) + 5; break;
+            }
+            return (hp-value) <= 0;
+        }
+        return hp <= 0;
+      });
+      if(allEnemiesDefeated) {
+          setVictory(true)
+      };
     }, 50);
 
     setMenuVisible(false);
@@ -108,7 +125,7 @@ export default function BattleArenaFinalDarkGlow() {
 
       {!victory && (
         <div className="battle-field relative flex flex-col w-full h-full">
-          {/* Enemigos arriba móvil / derecha PC */}
+          {/* Enemigos arriba en móvil, derecha en PC */}
           <div className="enemies flex justify-center gap-2 sm:flex-col sm:w-1/4 sm:order-1 sm:justify-start sm:items-end">
             {enemies.map((enemy) => (
               <div
@@ -131,7 +148,7 @@ export default function BattleArenaFinalDarkGlow() {
 
           <div className="battle-center flex-1"></div>
 
-          {/* Héroes abajo móvil / izquierda PC */}
+          {/* Héroes abajo en móvil, izquierda en PC */}
           <div className="heroes flex justify-center gap-2 sm:flex-col sm:w-1/4 sm:order-2 sm:justify-start sm:items-start">
             {heroes.map((hero) => (
               <div
