@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import VitalBar from "../HUD/VitalBar";
-import LevelUpEffect from "@/hooks/useLevelUpEffect";
+import { LevelUpEffect } from "@/hooks/useLevelUpEffect";
 import { playFanfare } from "@/lib/audio/fanfare";
 
 interface RewardData {
