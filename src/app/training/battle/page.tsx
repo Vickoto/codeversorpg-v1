@@ -26,6 +26,15 @@ export default function BattleArenaFinalDarkGlow() {
   const [victory, setVictory] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  // Detectar si es móvil
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 640);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
   // Click fuera del menú contextual
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -38,7 +47,6 @@ export default function BattleArenaFinalDarkGlow() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [menuVisible]);
 
-  // Función de ataque / AOE
   const attack = (heroId: number, type: "physical" | "magic" | "heal", aoe: boolean = false) => {
     if (victory) return;
 
@@ -70,7 +78,7 @@ export default function BattleArenaFinalDarkGlow() {
         {
           id: floatId,
           value,
-          type: type === "heal" ? "heal" : (type === "magic" ? "magic" : "damage"),
+          type: type === "heal" ? "heal" : type === "magic" ? "magic" : "damage",
           x: rect ? rect.left + rect.width / 2 : 100,
           y: rect ? rect.top + rect.height / 2 : 100,
         },
@@ -106,9 +114,11 @@ export default function BattleArenaFinalDarkGlow() {
       <h2 className="text-xl mb-4 text-center">BattleArena – Dark Glow</h2>
 
       {!victory && (
-        <div className="battle-field relative flex flex-col w-full h-[calc(100vh-100px)]"> {/* Ajuste de altura */}
-          {/* Enemigos arriba en móvil, derecha en PC */}
-          <div className="enemies flex justify-center gap-4 sm:flex-col sm:w-1/4 sm:order-1 sm:justify-start sm:items-end">
+        <div className={`battle-field relative w-full h-[calc(100vh-100px)] flex ${isMobile ? 'flex-col justify-between' : 'flex-row justify-between'}`}>
+          {/* Enemigos */}
+          <div
+            className={`enemies flex gap-4 ${isMobile ? "justify-center order-1" : "flex-col w-1/4 justify-start items-end"}`}
+          >
             {enemies.map((enemy) => (
               <div
                 key={enemy.id}
@@ -130,8 +140,10 @@ export default function BattleArenaFinalDarkGlow() {
 
           <div className="battle-center flex-1"></div>
 
-          {/* Héroes abajo en móvil, izquierda en PC */}
-          <div className="heroes flex justify-center gap-4 sm:flex-col sm:w-1/4 sm:order-2 sm:justify-start sm:items-start">
+          {/* Héroes */}
+          <div
+            className={`heroes flex gap-4 ${isMobile ? "justify-center order-2" : "flex-col w-1/4 justify-start items-start"}`}
+          >
             {heroes.map((hero) => (
               <div
                 key={hero.id}
@@ -171,7 +183,6 @@ export default function BattleArenaFinalDarkGlow() {
         </div>
       )}
 
-      {/* Números flotantes */}
       {floats.map((f) => (
         <div
           key={f.id}
@@ -189,18 +200,6 @@ export default function BattleArenaFinalDarkGlow() {
         .float-damage { color: #aa1111; text-shadow: 0 0 5px #ff5555, 0 0 10px #cc3333, 0 0 15px #aa1111; font-weight: bold; animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate; }
         .float-magic { color: #5511aa; text-shadow: 0 0 5px #8855ff, 0 0 10px #7733cc, 0 0 15px #5511aa; font-weight: bold; animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate; }
         .float-heal { color: #11aa11; text-shadow: 0 0 5px #55ff55, 0 0 10px #33cc33, 0 0 15px #11aa11; font-weight: bold; animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate; }
-
-        @media (max-width: 640px) {
-          .battle-field { flex-direction: column; justify-content: space-between; height: 100%; }
-          .enemies { order: 1; }
-          .heroes { order: 2; }
-        }
-
-        @media (min-width: 641px) {
-          .battle-field { flex-direction: row; justify-content: space-between; height: 100%; }
-          .enemies { flex-direction: column; gap: 1rem; }
-          .heroes { flex-direction: column; gap: 1rem; }
-        }
       `}</style>
     </div>
   );
