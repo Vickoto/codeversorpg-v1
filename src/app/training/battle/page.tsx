@@ -6,7 +6,7 @@ type Hero = { id: number; name: string; hp: number; mp: number; exp: number; lev
 type Enemy = { id: number; name: string; hp: number; mp?: number; exp?: number; level?: number };
 type FloatNumber = { id: number; value: number; type: "damage" | "magic" | "heal"; x: number; y: number };
 
-export default function BattleArenaFinalEnhanced() {
+export default function BattleArenaFinalDarkGlow() {
   const [heroes, setHeroes] = useState<Hero[]>([
     { id: 1, name: "Hero 1", hp: 100, mp: 50, exp: 0, level: 1 },
     { id: 2, name: "Hero 2", hp: 120, mp: 30, exp: 0, level: 1 },
@@ -27,6 +27,7 @@ export default function BattleArenaFinalEnhanced() {
   const [victory, setVictory] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  // Click fuera del menú contextual
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (menuVisible && menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -38,6 +39,7 @@ export default function BattleArenaFinalEnhanced() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [menuVisible]);
 
+  // Función de ataque / AOE
   const attack = (heroId: number, type: "physical" | "magic" | "heal", aoe: boolean = false) => {
     if (victory) return;
 
@@ -63,7 +65,7 @@ export default function BattleArenaFinalEnhanced() {
 
       const enemyElement = document.getElementById(`enemy-${target.id}`);
       const rect = enemyElement?.getBoundingClientRect();
-      const floatId = Date.now() + Math.random(); // ID único
+      const floatId = Date.now() + Math.random();
       setFloats((prev) => [
         ...prev,
         {
@@ -77,7 +79,7 @@ export default function BattleArenaFinalEnhanced() {
 
       setTimeout(() => {
         setFloats((prev) => prev.filter((f) => f.id !== floatId));
-      }, 1000);
+      }, 1500); // animación más lenta para notar el daño
 
       if (type !== "heal") setExpGain((prev) => prev + Math.floor(Math.random() * 10) + 5);
     });
@@ -102,7 +104,7 @@ export default function BattleArenaFinalEnhanced() {
 
   return (
     <div className="battle-arena p-2 bg-gray-900 text-white min-h-screen flex flex-col items-center justify-between">
-      <h2 className="text-xl mb-4 text-center">BattleArena – Reluciente & Separado</h2>
+      <h2 className="text-xl mb-4 text-center">BattleArena – Dark Glow</h2>
 
       {!victory && (
         <div className="battle-field relative flex flex-col w-full h-full">
@@ -187,9 +189,9 @@ export default function BattleArenaFinalEnhanced() {
         @keyframes floatUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-50px); opacity: 0; } }
         @keyframes glow { 0% { text-shadow: 0 0 5px #fff, 0 0 10px currentColor; } 100% { text-shadow: 0 0 15px #fff, 0 0 20px currentColor; } }
 
-        .float-damage { color: #ff5555; text-shadow: 0 0 5px #ffaaaa, 0 0 10px #ff7777, 0 0 15px #ff3333; font-weight: bold; animation: floatUp 1s ease-out, glow 1s ease-in-out infinite alternate; }
-        .float-magic { color: #7f5fff; text-shadow: 0 0 5px #bfaaff, 0 0 10px #9f77ff, 0 0 15px #7f33ff; font-weight: bold; animation: floatUp 1s ease-out, glow 1s ease-in-out infinite alternate; }
-        .float-heal { color: #55ff55; text-shadow: 0 0 5px #aaffaa, 0 0 10px #77ff77, 0 0 15px #33ff33; font-weight: bold; animation: floatUp 1s ease-out, glow 1s ease-in-out infinite alternate; }
+        .float-damage { color: #aa1111; text-shadow: 0 0 5px #ff5555, 0 0 10px #cc3333, 0 0 15px #aa1111; font-weight: bold; animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate; }
+        .float-magic { color: #5511aa; text-shadow: 0 0 5px #8855ff, 0 0 10px #7733cc, 0 0 15px #5511aa; font-weight: bold; animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate; }
+        .float-heal { color: #11aa11; text-shadow: 0 0 5px #55ff55, 0 0 10px #33cc33, 0 0 15px #11aa11; font-weight: bold; animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate; }
 
         @media (max-width: 640px) {
           .battle-field { flex-direction: column; justify-content: space-between; height: 100%; }
