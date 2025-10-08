@@ -110,8 +110,7 @@ export default function VictoryScreen({
                 animate={{ scale: [1, 1.4, 1], rotate: [0, 10, -10, 0] }}
                 transition={{ duration: 1 }}
               >
-                📘
-                <span className="text-cyan-300 font-semibold">+{animatedCodex}</span>
+                📘 <span className="text-cyan-300 font-semibold">+{animatedCodex}</span>
               </motion.div>
               <motion.div
                 className="flex items-center gap-2"
@@ -122,7 +121,7 @@ export default function VictoryScreen({
               </motion.div>
             </div>
 
-            {/* Barras de EXP con chispas y LevelUpEffect */}
+            {/* Barras de EXP */}
             <div className="space-y-2 mt-4 relative">
               <VitalBar
                 label={`EXP Vida (Lv ${rewards.prevLevelVida} → ${rewards.newLevelVida})`}
