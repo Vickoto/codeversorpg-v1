@@ -9,6 +9,15 @@ interface VitalBarProps {
   showParticles?: boolean;
 }
 
+interface Spark {
+  id: number;
+  x: number;
+  y: number;
+  rotation: number;
+  scale: number;
+  opacity: number;
+}
+
 export default function VitalBar({
   label,
   value,
@@ -17,12 +26,24 @@ export default function VitalBar({
   showParticles = false,
 }: VitalBarProps) {
   const [prevValue, setPrevValue] = useState(value);
-  const [triggerSpark, setTriggerSpark] = useState(false);
+  const [sparks, setSparks] = useState<Spark[]>([]);
 
   useEffect(() => {
     if (value > prevValue && showParticles) {
-      setTriggerSpark(true);
-      setTimeout(() => setTriggerSpark(false), 500); // duración chispa
+      // Generar varias chispas al crecer la barra
+      const newSparks: Spark[] = Array.from({ length: 6 }).map((_, i) => ({
+        id: Date.now() + i,
+        x: 0,
+        y: 0,
+        rotation: Math.random() * 360,
+        scale: 1 + Math.random() * 0.5,
+        opacity: 1,
+      }));
+      setSparks(newSparks);
+
+      // Limpiar chispas después de 0.6s
+      const timeout = setTimeout(() => setSparks([]), 600);
+      return () => clearTimeout(timeout);
     }
     setPrevValue(value);
   }, [value, prevValue, showParticles]);
@@ -47,8 +68,8 @@ export default function VitalBar({
       : color === "violet"
       ? "bg-violet-300 shadow-violet-500/80"
       : color === "gold"
-      ? "bg-yellow-300 shadow-yellow-400/80"
-      : "";
+      ? "bg-yellow-300 shadow-yellow-500/80"
+      : "bg-white";
 
   return (
     <div className="mb-3 relative">
@@ -61,20 +82,25 @@ export default function VitalBar({
           transition={{ duration: 0.5, ease: "easeOut" }}
         />
 
-        {/* Partículas en la punta derecha */}
-        {triggerSpark && showParticles && (
+        {/* Chispas dinámicas en la punta derecha */}
+        {sparks.map((spark) => (
           <motion.div
-            className="absolute top-0 h-full pointer-events-none flex items-center"
+            key={spark.id}
+            className={`absolute top-0 h-1 w-1 rounded-full ${sparkColor} pointer-events-none`}
             style={{ left: `${percent}%` }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0.3, 0.9, 0.3], x: [0, 6, -4], scale: [1, 1.2, 1] }}
-            transition={{ duration: 0.5, ease: "easeInOut" }}
-          >
-            <div className={`h-full w-2 ${sparkColor} blur-sm rounded-r-full`} />
-          </motion.div>
-        )}
+            initial={{ x: 0, y: 0, scale: 1, opacity: 1, rotate: spark.rotation }}
+            animate={{
+              x: [0, (Math.random() - 0.5) * 20],
+              y: [0, -10 - Math.random() * 10],
+              scale: [spark.scale, 0.3],
+              opacity: [1, 0],
+              rotate: [spark.rotation, spark.rotation + 360],
+            }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+          />
+        ))}
       </div>
-      <p className="text-right text-[10px] text-muted-foreground mt-0.5">{percent.toFixed(1)}%</p>
+      <p className="text-right text-[10px] text-zinc-400 mt-0.5">{percent.toFixed(1)}%</p>
     </div>
   );
 }
