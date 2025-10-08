@@ -1,9 +1,10 @@
+
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
-import { useLevelUpEffect } from "@/hooks/useLevelUpEffect";
+import { useLevelUpEffect } from "@/hooks/useLevelUpEffect.tsx";
 
 export default function EndBattleScreen({ show, rewards, onClose }: { show: boolean, rewards: any, onClose: () => void }) {
   const [displayExpVida, setDisplayExpVida] = useState(0);
@@ -90,6 +91,7 @@ export default function EndBattleScreen({ show, rewards, onClose }: { show: bool
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 120, damping: 12 }}
           >
+            {/* ✨ Efectos de Level Up */}
             {useLevelUpEffect({ trigger: levelUpVida, color: "#facc15" })}
             {useLevelUpEffect({ trigger: levelUpAlma, color: "#a855f7" })}
 
