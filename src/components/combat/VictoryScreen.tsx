@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -28,25 +27,50 @@ export default function VictoryScreen({
   onComplete?: () => void;
 }) {
   const [internalVisible, setInternalVisible] = useState(visible);
-  const [showParticlesCodex, setShowParticlesCodex] = useState(false);
-  const [showParticlesItem, setShowParticlesItem] = useState(false);
+  const [expVidaAnim, setExpVidaAnim] = useState(0);
+  const [expAlmaAnim, setExpAlmaAnim] = useState(0);
+  const [sparkVida, setSparkVida] = useState(false);
+  const [sparkAlma, setSparkAlma] = useState(false);
 
   useEffect(() => {
     if (!visible) return;
     setInternalVisible(true);
-    setShowParticlesCodex(true);
-    setShowParticlesItem(true);
 
+    // Animar EXP Vida con chispas
+    let vida = 0;
+    const vidaInterval = setInterval(() => {
+      vida += 2;
+      if (vida >= rewards.expVida) {
+        vida = rewards.expVida;
+        clearInterval(vidaInterval);
+      }
+      setExpVidaAnim(vida);
+      setSparkVida(true);
+      setTimeout(() => setSparkVida(false), 100);
+    }, 20);
+
+    // Animar EXP Alma con chispas
+    let alma = 0;
+    const almaInterval = setInterval(() => {
+      alma += 2;
+      if (alma >= rewards.expAlma) {
+        alma = rewards.expAlma;
+        clearInterval(almaInterval);
+      }
+      setExpAlmaAnim(alma);
+      setSparkAlma(true);
+      setTimeout(() => setSparkAlma(false), 100);
+    }, 20);
+
+    // Fanfarria si hay subida de nivel
     if (rewards.newLevelVida > rewards.prevLevelVida || rewards.newLevelAlma > rewards.prevLevelAlma) {
       playFanfare("levelup");
     }
 
-    const timeout = setTimeout(() => {
-      setShowParticlesCodex(false);
-      setShowParticlesItem(false);
-    }, 1800);
-
-    return () => clearTimeout(timeout);
+    return () => {
+      clearInterval(vidaInterval);
+      clearInterval(almaInterval);
+    };
   }, [visible, rewards]);
 
   if (!internalVisible) return null;
@@ -63,14 +87,10 @@ export default function VictoryScreen({
         >
           <motion.div
             className="bg-zinc-900/90 text-white p-6 rounded-2xl border border-zinc-700 shadow-2xl w-[400px] text-center relative overflow-hidden"
-            initial={{ scale: 0.5, opacity: 0, boxShadow: "0 0 0px #fff" }}
-            animate={{
-              scale: 1,
-              opacity: 1,
-              boxShadow: "0 0 24px #facc15, 0 0 48px #facc15 inset",
-            }}
-            exit={{ scale: 0.7, opacity: 0, boxShadow: "0 0 0px #fff" }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.7, opacity: 0 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
           >
             <h2 className="text-2xl font-bold text-yellow-300 mb-2 animate-pulse">
               🎖️ ¡Victoria!
@@ -79,11 +99,11 @@ export default function VictoryScreen({
               El Crisol emite una resonancia de triunfo...
             </p>
 
-            {/* Recompensas con partículas */}
+            {/* Recompensas */}
             <div className="text-sm text-zinc-400 mb-2 space-y-2 flex flex-col items-center">
               <motion.div
                 className="flex items-center gap-2"
-                animate={showParticlesCodex ? { scale: [1, 1.4, 1], rotate: [0, 10, -10, 0] } : {}}
+                animate={true ? { scale: [1, 1.4, 1], rotate: [0, 10, -10, 0] } : {}}
                 transition={{ duration: 1 }}
               >
                 📘
@@ -91,35 +111,33 @@ export default function VictoryScreen({
               </motion.div>
               <motion.div
                 className="flex items-center gap-2"
-                animate={showParticlesItem ? { scale: [1, 1.3, 1], rotate: [0, -10, 10, 0] } : {}}
+                animate={true ? { scale: [1, 1.3, 1], rotate: [0, -10, 10, 0] } : {}}
                 transition={{ duration: 1 }}
               >
                 {rewards.itemIcon || "🗡️"} <span className="text-violet-300">{rewards.item}</span>
               </motion.div>
             </div>
 
-            {/* Barras de EXP con LevelUpEffect */}
+            {/* Barras de EXP con LevelUpEffect y chispas */}
             <div className="space-y-2 mt-4 relative">
-              {/* EXP Vida dorada */}
               <VitalBar
                 label={`EXP Vida (Lv ${rewards.prevLevelVida} → ${rewards.newLevelVida})`}
-                value={rewards.expVida}
+                value={expVidaAnim}
                 max={100}
                 color="gold"
-                showParticles={true}
+                showParticles={sparkVida}
               />
               <LevelUpEffect
                 active={rewards.newLevelVida > rewards.prevLevelVida}
                 color="#facc15"
               />
 
-              {/* EXP Alma violeta */}
               <VitalBar
                 label={`EXP Alma (Lv ${rewards.prevLevelAlma} → ${rewards.newLevelAlma})`}
-                value={rewards.expAlma}
+                value={expAlmaAnim}
                 max={100}
                 color="violet"
-                showParticles={true}
+                showParticles={sparkAlma}
               />
               <LevelUpEffect
                 active={rewards.newLevelAlma > rewards.prevLevelAlma}
