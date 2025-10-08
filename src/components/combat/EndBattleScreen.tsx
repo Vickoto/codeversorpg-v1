@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
+import { useLevelUpEffect } from "@/hooks/useLevelUpEffect";
 
 export default function EndBattleScreen({ show, rewards, onClose }: { show: boolean, rewards: any, onClose: () => void }) {
   const [displayExpVida, setDisplayExpVida] = useState(0);
@@ -89,6 +90,9 @@ export default function EndBattleScreen({ show, rewards, onClose }: { show: bool
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 120, damping: 12 }}
           >
+            {useLevelUpEffect({ trigger: levelUpVida, color: "#facc15" })}
+            {useLevelUpEffect({ trigger: levelUpAlma, color: "#a855f7" })}
+
             <h2 className="text-2xl font-bold mb-4 text-yellow-200">
               ¡Victoria!
             </h2>
