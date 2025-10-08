@@ -68,7 +68,7 @@ export default function VitalBar({
       : color === "violet"
       ? "bg-violet-300 shadow-violet-500/80"
       : color === "gold"
-      ? "bg-yellow-300 shadow-yellow-500/80"
+      ? "bg-yellow-300 shadow-yellow-400/80"
       : "bg-white";
 
   return (
@@ -82,16 +82,16 @@ export default function VitalBar({
           transition={{ duration: 0.5, ease: "easeOut" }}
         />
 
-        {/* Chispas dinámicas en la punta derecha */}
+        {/* Chispas dinámicas saliendo desde abajo */}
         {sparks.map((spark) => (
           <motion.div
             key={spark.id}
-            className={`absolute top-0 h-1 w-1 rounded-full ${sparkColor} pointer-events-none`}
+            className={`absolute bottom-0 h-1 w-1 rounded-full ${sparkColor} pointer-events-none`}
             style={{ left: `${percent}%` }}
             initial={{ x: 0, y: 0, scale: 1, opacity: 1, rotate: spark.rotation }}
             animate={{
               x: [0, (Math.random() - 0.5) * 20],
-              y: [0, -10 - Math.random() * 10],
+              y: [0, -15 - Math.random() * 15], // suben hacia arriba
               scale: [spark.scale, 0.3],
               opacity: [1, 0],
               rotate: [spark.rotation, spark.rotation + 360],
