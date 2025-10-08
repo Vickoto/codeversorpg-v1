@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { playFanfare } from "@/lib/audio/fanfare";
+import { useLevelUpSound, LevelUpEffect } from "@/hooks/useLevelUpEffect";
 import VitalBar from "../HUD/VitalBar";
 import { Button } from "../ui/button";
 
@@ -10,7 +10,7 @@ interface RewardData {
   expAlma: number;
   codex: number;
   item: string;
-  itemIcon?: string; // emoji o ruta de ícono
+  itemIcon?: string;
   prevLevelVida: number;
   newLevelVida: number;
   prevLevelAlma: number;
@@ -29,61 +29,62 @@ export default function VictoryScreen({
   const [internalVisible, setInternalVisible] = useState(visible);
   const [expVida, setExpVida] = useState(0);
   const [expAlma, setExpAlma] = useState(0);
-  const [levelUpVidaPlayed, setLevelUpVidaPlayed] = useState(false);
-  const [levelUpAlmaPlayed, setLevelUpAlmaPlayed] = useState(false);
+  const [levelUpVida, setLevelUpVida] = useState(false);
+  const [levelUpAlma, setLevelUpAlma] = useState(false);
+
+  // 🎵 Hooks para gestionar el sonido de subida de nivel
+  useLevelUpSound(levelUpVida);
+  useLevelUpSound(levelUpAlma);
 
   useEffect(() => {
     if (visible) {
-        setInternalVisible(true);
-        setExpVida(0);
-        setExpAlma(0);
-        setLevelUpVidaPlayed(false);
-        setLevelUpAlmaPlayed(false);
+      setInternalVisible(true);
+      setExpVida(0);
+      setExpAlma(0);
+      setLevelUpVida(false);
+      setLevelUpAlma(false);
 
-        const step = 2; // velocidad de llenado
-        const interval = setInterval(() => {
-            let updated = false;
-
-            setExpVida(prev => {
-                if (prev >= rewards.expVida) return prev;
-                updated = true;
-                const next = Math.min(prev + step, rewards.expVida);
-                if (
-                    next === rewards.expVida &&
-                    rewards.newLevelVida > rewards.prevLevelVida &&
-                    !levelUpVidaPlayed
-                ) {
-                    playFanfare("levelup");
-                    setLevelUpVidaPlayed(true);
-                }
-                return next;
-            });
-
-            setExpAlma(prev => {
-                if (prev >= rewards.expAlma) return prev;
-                updated = true;
-                const next = Math.min(prev + step, rewards.expAlma);
-                if (
-                    next === rewards.expAlma &&
-                    rewards.newLevelAlma > rewards.prevLevelAlma &&
-                    !levelUpAlmaPlayed
-                ) {
-                    playFanfare("levelup");
-                    setLevelUpAlmaPlayed(true);
-                }
-                return next;
-            });
-
-            if (!updated) {
-                clearInterval(interval);
+      const step = 2; // velocidad de llenado
+      const interval = setInterval(() => {
+        let vidaDone = false;
+        let almaDone = false;
+        
+        setExpVida(prev => {
+            if (prev >= rewards.expVida) {
+                vidaDone = true;
+                return prev;
             }
-        }, 50);
+            const next = Math.min(prev + step, rewards.expVida);
+            if (next === rewards.expVida && rewards.newLevelVida > rewards.prevLevelVida && !levelUpVida) {
+                setLevelUpVida(true);
+            }
+            return next;
+        });
 
-        return () => clearInterval(interval);
+        setExpAlma(prev => {
+            if (prev >= rewards.expAlma) {
+                almaDone = true;
+                return prev;
+            }
+            const next = Math.min(prev + step, rewards.expAlma);
+             if (next === rewards.expAlma && rewards.newLevelAlma > rewards.prevLevelAlma && !levelUpAlma) {
+                setLevelUpAlma(true);
+            }
+            return next;
+        });
+
+        if (vidaDone && almaDone) {
+            clearInterval(interval);
+        }
+
+      }, 50);
+
+      return () => clearInterval(interval);
     } else {
         setInternalVisible(false);
     }
-  }, [visible, rewards, levelUpVidaPlayed, levelUpAlmaPlayed]);
+  }, [visible, rewards]);
+
 
   if (!internalVisible) return null;
 
@@ -142,10 +143,15 @@ export default function VictoryScreen({
                 showParticles={true}
               />
             </div>
+            
+            {/* ✨ Efectos visuales de Level Up */}
+            <LevelUpEffect active={levelUpVida} color="#facc15" />
+            <LevelUpEffect active={levelUpAlma} color="#a855f7" />
+
 
             {/* Botón Continuar */}
             <div className="mt-4">
-              <Button
+               <Button
                 onClick={() => {
                   setInternalVisible(false);
                   if (onComplete) onComplete();
