@@ -70,7 +70,7 @@ export default function BattleArenaFinalDarkGlow() {
         {
           id: floatId,
           value,
-          type: type === "physical" ? "damage" : (type === "magic" ? "magic" : "heal"),
+          type: type === "heal" ? "heal" : (type === "magic" ? "magic" : "damage"),
           x: rect ? rect.left + rect.width / 2 : 100,
           y: rect ? rect.top + rect.height / 2 : 100,
         },
@@ -78,31 +78,13 @@ export default function BattleArenaFinalDarkGlow() {
 
       setTimeout(() => {
         setFloats((prev) => prev.filter((f) => f.id !== floatId));
-      }, 1500); // animación más lenta para notar el daño
+      }, 1500);
 
       if (type !== "heal") setExpGain((prev) => prev + Math.floor(Math.random() * 10) + 5);
     });
 
     setTimeout(() => {
-      const allEnemiesDefeated = enemies.every((e) => {
-        const targetInNewState = enemies.find(ne => ne.id === e.id);
-        const hp = targetInNewState ? targetInNewState.hp : e.hp;
-        // Check if damage has been applied in this turn
-        const dealtDamage = targets.find(t => t.id === e.id);
-        if (dealtDamage) {
-            let value = 0;
-            switch (type) {
-                case "physical": value = Math.floor(Math.random() * 20) + 5; break;
-                case "magic": value = Math.floor(Math.random() * 25) + 10; break;
-                case "heal": value = Math.floor(Math.random() * 15) + 5; break;
-            }
-            return (hp-value) <= 0;
-        }
-        return hp <= 0;
-      });
-      if(allEnemiesDefeated) {
-          setVictory(true)
-      };
+      if (enemies.every((e) => e.hp <= 0)) setVictory(true);
     }, 50);
 
     setMenuVisible(false);
@@ -124,9 +106,9 @@ export default function BattleArenaFinalDarkGlow() {
       <h2 className="text-xl mb-4 text-center">BattleArena – Dark Glow</h2>
 
       {!victory && (
-        <div className="battle-field relative flex flex-col w-full h-full">
+        <div className="battle-field relative flex flex-col w-full h-[calc(100vh-100px)]"> {/* Ajuste de altura */}
           {/* Enemigos arriba en móvil, derecha en PC */}
-          <div className="enemies flex justify-center gap-2 sm:flex-col sm:w-1/4 sm:order-1 sm:justify-start sm:items-end">
+          <div className="enemies flex justify-center gap-4 sm:flex-col sm:w-1/4 sm:order-1 sm:justify-start sm:items-end">
             {enemies.map((enemy) => (
               <div
                 key={enemy.id}
@@ -149,7 +131,7 @@ export default function BattleArenaFinalDarkGlow() {
           <div className="battle-center flex-1"></div>
 
           {/* Héroes abajo en móvil, izquierda en PC */}
-          <div className="heroes flex justify-center gap-2 sm:flex-col sm:w-1/4 sm:order-2 sm:justify-start sm:items-start">
+          <div className="heroes flex justify-center gap-4 sm:flex-col sm:w-1/4 sm:order-2 sm:justify-start sm:items-start">
             {heroes.map((hero) => (
               <div
                 key={hero.id}
@@ -193,9 +175,7 @@ export default function BattleArenaFinalDarkGlow() {
       {floats.map((f) => (
         <div
           key={f.id}
-          className={`absolute ${
-            f.type === "damage" ? "float-damage" : f.type === "magic" ? "float-magic" : "float-heal"
-          }`}
+          className={`absolute ${f.type === "damage" ? "float-damage" : f.type === "magic" ? "float-magic" : "float-heal"}`}
           style={{ left: f.x, top: f.y }}
         >
           {f.type === "heal" ? `+${f.value}` : f.value}
