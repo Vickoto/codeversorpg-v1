@@ -1,10 +1,22 @@
 
 'use client';
 
-import { RpgDashboard } from '@/components/rpg-dashboard';
+// Este archivo ha sido purgado. La nueva ruta para la simulación de batalla
+// es ahora /training/battle, la cual renderiza el componente TrainingDashboard en modo 'arena'.
+// Esto centraliza la lógica de simulación y prepara el terreno para el nuevo sistema de combate.
 
-export default function BattlePage() {
-  // Esta página ahora renderiza el RpgDashboard en modo batalla de entrenamiento
-  // La lógica para crear y manejar la batalla contra el Maniquí está dentro de RpgDashboard.
-  return <RpgDashboard view="battle" />;
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+
+export default function DeprecatedBattlePage() {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace('/training/battle');
+  }, [router]);
+
+  return (
+    <div className="flex min-h-screen items-center justify-center">
+      <p>Redirigiendo a la nueva arena de simulación...</p>
+    </div>
+  );
 }
