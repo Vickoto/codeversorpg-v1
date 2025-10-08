@@ -18,12 +18,12 @@ export default function BattleArenaTest() {
 
   const [selectedEnemy, setSelectedEnemy] = useState<number | null>(null);
   const [floats, setFloats] = useState<FloatNumber[]>([]);
+  const [expGain, setExpGain] = useState<number>(0);
+  const [victory, setVictory] = useState<boolean>(false);
   let floatIdCounter = 0;
 
-  const [expGain, setExpGain] = useState<number>(0);
-
   const attack = (heroId: number, type: "physical" | "magic" | "heal") => {
-    if (!selectedEnemy) return;
+    if (!selectedEnemy || victory) return;
 
     let value = 0;
     switch (type) {
@@ -32,6 +32,7 @@ export default function BattleArenaTest() {
       case "heal": value = Math.floor(Math.random() * 15) + 5; break;
     }
 
+    // Aplicar efecto
     setEnemies((prev) =>
       prev.map((e) =>
         e.id === selectedEnemy
@@ -40,10 +41,9 @@ export default function BattleArenaTest() {
       )
     );
 
+    // Números flotantes
     const enemyElement = document.getElementById(`enemy-${selectedEnemy}`);
     const rect = enemyElement?.getBoundingClientRect();
-
-    // Número flotante
     setFloats((prev) => [
       ...prev,
       {
@@ -55,75 +55,92 @@ export default function BattleArenaTest() {
       },
     ]);
 
-    // EXP gain placeholder
-    if (type !== "heal") {
-      setExpGain((prev) => prev + Math.floor(Math.random() * 10) + 5);
-    }
+    if (type !== "heal") setExpGain((prev) => prev + Math.floor(Math.random() * 10) + 5);
 
-    // Eliminar número flotante
     setTimeout(() => {
       setFloats((prev) => prev.filter((f) => f.id !== floatIdCounter - 1));
     }, 1000);
+
+    // Verificar victoria
+    setTimeout(() => {
+      if (enemies.every((e) => e.hp <= 0)) setVictory(true);
+    }, 100);
+  };
+
+  const continueBattle = () => {
+    // Reiniciar ventana de prueba o cerrar VictoryScreen
+    setVictory(false);
+    setEnemies([
+      { id: 1, name: "Enemy 1", hp: 80 },
+      { id: 2, name: "Enemy 2", hp: 60 },
+    ]);
+    setExpGain(0);
   };
 
   return (
     <div className="battle-arena p-4 bg-gray-900 text-white min-h-screen relative">
-      <h2 className="text-xl mb-4">BattleArena – Ventana de prueba con EXP y partículas</h2>
+      <h2 className="text-xl mb-4">BattleArena – Prueba Completa</h2>
 
-      {/* Héroes */}
-      <div className="heroes flex gap-4 mb-6">
-        {heroes.map((hero) => (
-          <div key={hero.id} className="hero p-2 bg-gray-800 rounded relative">
-            <div className="hero-name">{hero.name} (Lv {hero.level})</div>
-            <div className="hero-stats mt-2">
-              <div>HP: {hero.hp}</div>
-              <div>MP: {hero.mp}</div>
-              <div>EXP: {hero.exp} / 100</div>
-            </div>
-            <div className="mt-2 flex gap-2">
-              <button onClick={() => attack(hero.id, "physical")} className="bg-red-500 px-2 rounded">Ataque</button>
-              <button onClick={() => attack(hero.id, "magic")} className="bg-blue-500 px-2 rounded">Magia</button>
-              <button onClick={() => attack(hero.id, "heal")} className="bg-green-500 px-2 rounded">Cura</button>
-            </div>
+      {!victory && (
+        <>
+          {/* Héroes */}
+          <div className="heroes flex gap-4 mb-6">
+            {heroes.map((hero) => (
+              <div key={hero.id} className="hero p-2 bg-gray-800 rounded relative">
+                <div className="hero-name">{hero.name} (Lv {hero.level})</div>
+                <div className="hero-stats mt-2">
+                  <div>HP: {hero.hp}</div>
+                  <div>MP: {hero.mp}</div>
+                  <div>EXP: {hero.exp} / 100</div>
+                </div>
+                <div className="mt-2 flex gap-2">
+                  <button onClick={() => attack(hero.id, "physical")} className="bg-red-500 px-2 rounded">Ataque</button>
+                  <button onClick={() => attack(hero.id, "magic")} className="bg-blue-500 px-2 rounded">Magia</button>
+                  <button onClick={() => attack(hero.id, "heal")} className="bg-green-500 px-2 rounded">Cura</button>
+                </div>
 
-            {/* Barra EXP animada */}
-            <div className="exp-bar mt-2 w-full bg-gray-700 h-2 rounded overflow-hidden relative">
+                <div className="exp-bar mt-2 w-full bg-gray-700 h-2 rounded overflow-hidden relative">
+                  <div className="bg-yellow-400 h-2" style={{ width: `${(expGain % 100)}%`, transition: "width 0.5s" }}></div>
+                  <div className="absolute h-2 w-1 bg-white animate-spark" style={{ left: `${(expGain % 100)}%` }}></div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Enemigos */}
+          <div className="enemies flex gap-4">
+            {enemies.map((enemy) => (
               <div
-                className="bg-yellow-400 h-2"
-                style={{ width: `${(expGain % 100)}%`, transition: "width 0.5s" }}
-              ></div>
-              {/* Chispas de EXP */}
-              <div className="absolute h-2 w-1 bg-white animate-spark" style={{ left: `${(expGain % 100)}%` }}></div>
-            </div>
+                key={enemy.id}
+                id={`enemy-${enemy.id}`}
+                className={`enemy p-2 rounded cursor-pointer ${
+                  selectedEnemy === enemy.id ? "bg-red-700" : "bg-gray-800"
+                }`}
+                onClick={() => setSelectedEnemy(enemy.id)}
+              >
+                <div className="enemy-name">{enemy.name}</div>
+                <div className="enemy-hp">{enemy.hp}</div>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      {/* Enemigos */}
-      <div className="enemies flex gap-4">
-        {enemies.map((enemy) => (
-          <div
-            key={enemy.id}
-            id={`enemy-${enemy.id}`}
-            className={`enemy p-2 rounded cursor-pointer ${
-              selectedEnemy === enemy.id ? "bg-red-700" : "bg-gray-800"
-            }`}
-            onClick={() => setSelectedEnemy(enemy.id)}
-          >
-            <div className="enemy-name">{enemy.name}</div>
-            <div className="enemy-hp">HP: {enemy.hp}</div>
-          </div>
-        ))}
-      </div>
+          {selectedEnemy && <div className="mt-4">Objetivo seleccionado: {enemies.find((e) => e.id === selectedEnemy)?.name}</div>}
+        </>
+      )}
 
-      {/* Objetivo seleccionado */}
-      {selectedEnemy && (
-        <div className="mt-4">
-          Objetivo seleccionado: {enemies.find((e) => e.id === selectedEnemy)?.name}
+      {/* VictoryScreen */}
+      {victory && (
+        <div className="victory-screen absolute top-0 left-0 w-full h-full bg-black bg-opacity-80 flex flex-col items-center justify-center text-white">
+          <h2 className="text-3xl mb-4">¡Victoria!</h2>
+          <div className="mb-2">EXP ganada: {expGain}</div>
+          {heroes.map((hero) => (
+            <div key={hero.id}>Nivel previo: {hero.level} → Nuevo Nivel: {hero.level + 1}</div>
+          ))}
+          <button onClick={continueBattle} className="mt-4 bg-green-500 px-4 py-2 rounded">Continuar</button>
         </div>
       )}
 
-      {/* Números flotantes y partículas */}
+      {/* Números flotantes */}
       {floats.map((f) => (
         <div
           key={f.id}
@@ -145,15 +162,11 @@ export default function BattleArenaTest() {
           0% { transform: translateY(0); opacity: 1; }
           100% { transform: translateY(-50px); opacity: 0; }
         }
-
         @keyframes spark {
           0%, 100% { opacity: 0; transform: translateY(0); }
           50% { opacity: 1; transform: translateY(-3px); }
         }
-
-        .animate-spark {
-          animation: spark 0.5s infinite;
-        }
+        .animate-spark { animation: spark 0.5s infinite; }
       `}</style>
     </div>
   );
