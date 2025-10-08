@@ -1,9 +1,9 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLevelUpSound, LevelUpEffect } from "@/hooks/useLevelUpEffect";
 import VitalBar from "../HUD/VitalBar";
-import { Button } from "../ui/button";
+import { LevelUpEffect } from "@/hooks/useLevelUpEffect.tsx";
+import { playFanfare } from "@/lib/audio/fanfare";
 
 interface RewardData {
   expVida: number;
@@ -27,64 +27,28 @@ export default function VictoryScreen({
   onComplete?: () => void;
 }) {
   const [internalVisible, setInternalVisible] = useState(visible);
-  const [expVida, setExpVida] = useState(0);
-  const [expAlma, setExpAlma] = useState(0);
-  const [levelUpVida, setLevelUpVida] = useState(false);
-  const [levelUpAlma, setLevelUpAlma] = useState(false);
-
-  // 🎵 Hooks para gestionar el sonido de subida de nivel
-  useLevelUpSound(levelUpVida);
-  useLevelUpSound(levelUpAlma);
+  const [showParticlesCodex, setShowParticlesCodex] = useState(false);
+  const [showParticlesItem, setShowParticlesItem] = useState(false);
 
   useEffect(() => {
-    if (visible) {
-      setInternalVisible(true);
-      setExpVida(0);
-      setExpAlma(0);
-      setLevelUpVida(false);
-      setLevelUpAlma(false);
+    if (!visible) return;
+    setInternalVisible(true);
+    setShowParticlesCodex(true);
+    setShowParticlesItem(true);
 
-      const step = 2; // velocidad de llenado
-      const interval = setInterval(() => {
-        let vidaDone = false;
-        let almaDone = false;
-        
-        setExpVida(prev => {
-            if (prev >= rewards.expVida) {
-                vidaDone = true;
-                return prev;
-            }
-            const next = Math.min(prev + step, rewards.expVida);
-            if (next === rewards.expVida && rewards.newLevelVida > rewards.prevLevelVida && !levelUpVida) {
-                setLevelUpVida(true);
-            }
-            return next;
-        });
-
-        setExpAlma(prev => {
-            if (prev >= rewards.expAlma) {
-                almaDone = true;
-                return prev;
-            }
-            const next = Math.min(prev + step, rewards.expAlma);
-             if (next === rewards.expAlma && rewards.newLevelAlma > rewards.prevLevelAlma && !levelUpAlma) {
-                setLevelUpAlma(true);
-            }
-            return next;
-        });
-
-        if (vidaDone && almaDone) {
-            clearInterval(interval);
-        }
-
-      }, 50);
-
-      return () => clearInterval(interval);
-    } else {
-        setInternalVisible(false);
+    // Reproducir fanfarria solo si sube de nivel
+    if (rewards.newLevelVida > rewards.prevLevelVida || rewards.newLevelAlma > rewards.prevLevelAlma) {
+      playFanfare("levelup");
     }
-  }, [visible, rewards]);
 
+    // Quitar partículas después de animación
+    const timeout = setTimeout(() => {
+      setShowParticlesCodex(false);
+      setShowParticlesItem(false);
+    }, 1800);
+
+    return () => clearTimeout(timeout);
+  }, [visible, rewards]);
 
   if (!internalVisible) return null;
 
@@ -112,46 +76,55 @@ export default function VictoryScreen({
               El Crisol emite una resonancia de triunfo...
             </p>
 
-            {/* Recompensas con iconos */}
-            <div className="text-sm text-zinc-400 mb-2 space-y-1">
-              <p>
-                📘 Codex obtenidos:{" "}
-                <span className="text-cyan-300 font-semibold">
-                  +{rewards.codex}
-                </span>
-              </p>
-              <p>
-                {rewards.itemIcon || "🗡️"} Objeto adquirido:{" "}
-                <span className="text-violet-300">{rewards.item}</span>
-              </p>
+            {/* Recompensas con partículas */}
+            <div className="text-sm text-zinc-400 mb-2 space-y-2 flex flex-col items-center">
+              <motion.div
+                className="flex items-center gap-2"
+                animate={showParticlesCodex ? { scale: [1, 1.4, 1], rotate: [0, 10, -10, 0] } : {}}
+                transition={{ duration: 1 }}
+              >
+                📘
+                <span className="text-cyan-300 font-semibold">+{rewards.codex}</span>
+              </motion.div>
+              <motion.div
+                className="flex items-center gap-2"
+                animate={showParticlesItem ? { scale: [1, 1.3, 1], rotate: [0, -10, 10, 0] } : {}}
+                transition={{ duration: 1 }}
+              >
+                {rewards.itemIcon || "🗡️"} <span className="text-violet-300">{rewards.item}</span>
+              </motion.div>
             </div>
 
-            {/* Barras de EXP animadas */}
-            <div className="space-y-2 mt-4">
+            {/* Barras de EXP con LevelUpEffect */}
+            <div className="space-y-2 mt-4 relative">
               <VitalBar
                 label={`EXP Vida (Lv ${rewards.prevLevelVida} → ${rewards.newLevelVida})`}
-                value={expVida}
+                value={rewards.expVida}
                 max={100}
                 color="cyan"
                 showParticles={true}
               />
+              <LevelUpEffect
+                active={rewards.newLevelVida > rewards.prevLevelVida}
+                color="#0ff"
+              />
+
               <VitalBar
                 label={`EXP Alma (Lv ${rewards.prevLevelAlma} → ${rewards.newLevelAlma})`}
-                value={expAlma}
+                value={rewards.expAlma}
                 max={100}
                 color="violet"
                 showParticles={true}
               />
+              <LevelUpEffect
+                active={rewards.newLevelAlma > rewards.prevLevelAlma}
+                color="#d8b4fe"
+              />
             </div>
-            
-            {/* ✨ Efectos visuales de Level Up */}
-            <LevelUpEffect active={levelUpVida} color="#facc15" />
-            <LevelUpEffect active={levelUpAlma} color="#a855f7" />
-
 
             {/* Botón Continuar */}
             <div className="mt-4">
-               <Button
+              <button
                 onClick={() => {
                   setInternalVisible(false);
                   if (onComplete) onComplete();
@@ -159,7 +132,7 @@ export default function VictoryScreen({
                 className="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-lg text-sm"
               >
                 Continuar
-              </Button>
+              </button>
             </div>
           </motion.div>
         </motion.div>
