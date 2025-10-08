@@ -1,4 +1,3 @@
-
 "use client";
 import { useState, useEffect, useRef } from "react";
 
@@ -25,7 +24,6 @@ export default function BattleArenaFinal() {
   const [floats, setFloats] = useState<FloatNumber[]>([]);
   const [expGain, setExpGain] = useState<number>(0);
   const [victory, setVictory] = useState(false);
-  let floatIdCounter = 0;
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Click fuera del menú contextual
@@ -54,8 +52,7 @@ export default function BattleArenaFinal() {
 
     if (targets.length === 0 && !aoe) return;
 
-
-    const newEnemies = [...enemies];
+    let newEnemies = [...enemies];
 
     targets.forEach((target) => {
       let value = 0;
@@ -65,30 +62,28 @@ export default function BattleArenaFinal() {
         case "heal": value = Math.floor(Math.random() * 15) + 5; break;
       }
 
-      const enemyIndex = newEnemies.findIndex(e => e.id === target.id);
-      if (enemyIndex !== -1) {
-          newEnemies[enemyIndex] = {
-              ...newEnemies[enemyIndex],
-              hp: type === "heal" ? newEnemies[enemyIndex].hp + value : Math.max(newEnemies[enemyIndex].hp - value, 0)
-          };
-      }
-
-
+      newEnemies = newEnemies.map((e) =>
+        e.id === target.id
+          ? { ...e, hp: type === "heal" ? e.hp + value : Math.max(e.hp - value, 0) }
+          : e
+      );
+      
       const enemyElement = document.getElementById(`enemy-${target.id}`);
       const rect = enemyElement?.getBoundingClientRect();
+      const floatId = Date.now() + Math.random();
       setFloats((prev) => [
         ...prev,
         {
-          id: floatIdCounter++,
+          id: floatId,
           value,
-          type: type === "physical" ? "damage" : type === "magic" ? "magic" : "heal",
+          type: type === "physical" ? "damage" : type === "magic" : "heal",
           x: rect ? rect.left + rect.width / 2 : 100,
           y: rect ? rect.top + rect.height / 2 : 100,
         },
       ]);
 
       setTimeout(() => {
-        setFloats((prev) => prev.filter((f) => f.id !== floatIdCounter - 1));
+        setFloats((prev) => prev.filter((f) => f.id !== floatId));
       }, 1000);
 
       if (type !== "heal") setExpGain((prev) => prev + Math.floor(Math.random() * 10) + 5);
@@ -97,9 +92,9 @@ export default function BattleArenaFinal() {
     setEnemies(newEnemies);
 
     if (newEnemies.every((e) => e.hp <= 0)) {
-        setTimeout(() => setVictory(true), 500);
+      setVictory(true);
     }
-    
+
     // Cierra menú contextual después de acción
     setMenuVisible(false);
     setActiveHeroId(null);
@@ -120,9 +115,9 @@ export default function BattleArenaFinal() {
       <h2 className="text-xl my-4 text-center">BattleArena – Final Responsive</h2>
 
       {!victory && (
-        <div className="battle-field relative flex flex-col sm:flex-row w-full flex-grow justify-between">
+        <div className="battle-field relative flex flex-col w-full flex-grow justify-between sm:flex-row sm:justify-between">
           {/* Héroes */}
-          <div className="heroes flex flex-row justify-center sm:flex-col gap-2 w-full sm:w-1/4 order-2 sm:order-1 p-2">
+          <div className="heroes flex flex-row justify-center gap-2 w-full sm:flex-col sm:w-1/4 order-2 sm:order-1 p-2">
             {heroes.map((hero) => (
               <div
                 key={hero.id}
@@ -150,7 +145,7 @@ export default function BattleArenaFinal() {
           </div>
 
           {/* Enemigos */}
-          <div className="enemies flex flex-row justify-center sm:flex-col gap-2 w-full sm:w-1/4 order-1 sm:order-2 p-2">
+          <div className="enemies flex flex-row justify-center gap-2 w-full sm:flex-col sm:w-1/4 order-1 sm:order-2 p-2">
             {enemies.map((enemy) => (
               <div
                 key={enemy.id}
