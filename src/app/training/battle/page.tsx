@@ -7,7 +7,7 @@ type Enemy = { id: number; name: string; hp: number };
 
 type FloatNumber = { id: number; value: number; type: "damage" | "magic" | "heal"; x: number; y: number };
 
-export default function BattleArena() {
+export default function BattleArenaTest() {
   // ✅ Héroes de prueba
   const [heroes, setHeroes] = useState<Hero[]>([
     { id: 1, name: "Hero 1", hp: 100, mp: 50, exp: 0 },
@@ -20,7 +20,7 @@ export default function BattleArena() {
     { id: 2, name: "Enemy 2", hp: 60 },
   ]);
 
-  // Estado de selección de objetivo
+  // Selección de objetivo
   const [selectedEnemy, setSelectedEnemy] = useState<number | null>(null);
 
   // Números flotantes
@@ -33,15 +33,9 @@ export default function BattleArena() {
 
     let value = 0;
     switch (type) {
-      case "physical":
-        value = Math.floor(Math.random() * 20) + 5;
-        break;
-      case "magic":
-        value = Math.floor(Math.random() * 25) + 10;
-        break;
-      case "heal":
-        value = Math.floor(Math.random() * 15) + 5;
-        break;
+      case "physical": value = Math.floor(Math.random() * 20) + 5; break;
+      case "magic": value = Math.floor(Math.random() * 25) + 10; break;
+      case "heal": value = Math.floor(Math.random() * 15) + 5; break;
     }
 
     // Aplicar efecto
@@ -55,14 +49,14 @@ export default function BattleArena() {
 
     // Crear número flotante
     const enemyElement = document.getElementById(`enemy-${selectedEnemy}`);
-    let rect = enemyElement?.getBoundingClientRect();
+    const rect = enemyElement?.getBoundingClientRect();
     setFloats((prev) => [
       ...prev,
       {
         id: floatIdCounter++,
         value,
         type: type === "physical" ? "damage" : type === "magic" ? "magic" : "heal",
-        x: rect ? rect.left + rect.width / 2 : 100,
+        x: rect ? rect.left : 100,
         y: rect ? rect.top : 100,
       },
     ]);
@@ -75,7 +69,7 @@ export default function BattleArena() {
 
   return (
     <div className="battle-arena p-4 bg-gray-900 text-white min-h-screen">
-      <h2 className="text-xl mb-4">BattleArena – Ventana de prueba con Skills</h2>
+      <h2 className="text-xl mb-4">BattleArena – Ventana de prueba</h2>
 
       {/* Héroes */}
       <div className="heroes flex gap-4 mb-6">
@@ -87,17 +81,11 @@ export default function BattleArena() {
               <div>MP: {hero.mp}</div>
               <div>EXP: {hero.exp}</div>
             </div>
-            {/* Botones de skills de prueba */}
+            {/* Botones de skills */}
             <div className="mt-2 flex gap-2">
-              <button onClick={() => attack(hero.id, "physical")} className="bg-red-500 px-2 rounded">
-                Ataque
-              </button>
-              <button onClick={() => attack(hero.id, "magic")} className="bg-blue-500 px-2 rounded">
-                Magia
-              </button>
-              <button onClick={() => attack(hero.id, "heal")} className="bg-green-500 px-2 rounded">
-                Cura
-              </button>
+              <button onClick={() => attack(hero.id, "physical")} className="bg-red-500 px-2 rounded">Ataque</button>
+              <button onClick={() => attack(hero.id, "magic")} className="bg-blue-500 px-2 rounded">Magia</button>
+              <button onClick={() => attack(hero.id, "heal")} className="bg-green-500 px-2 rounded">Cura</button>
             </div>
           </div>
         ))}
@@ -138,7 +126,6 @@ export default function BattleArena() {
             left: f.x,
             top: f.y,
             animation: "floatUp 1s ease-out",
-            transform: 'translateX(-50%)',
           }}
         >
           {f.type === "heal" ? `+${f.value}` : f.value}
@@ -147,14 +134,8 @@ export default function BattleArena() {
 
       <style jsx>{`
         @keyframes floatUp {
-          0% {
-            transform: translate(-50%, 0);
-            opacity: 1;
-          }
-          100% {
-            transform: translate(-50%, -50px);
-            opacity: 0;
-          }
+          0% { transform: translateY(0); opacity: 1; }
+          100% { transform: translateY(-50px); opacity: 0; }
         }
       `}</style>
     </div>
