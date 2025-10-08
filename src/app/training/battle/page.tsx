@@ -1,3 +1,4 @@
+
 "use client";
 import { useState, useEffect, useRef } from "react";
 
@@ -47,6 +48,7 @@ export default function BattleArenaFinalDarkGlow() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [menuVisible]);
 
+  // Función de ataque / AOE
   const attack = (heroId: number, type: "physical" | "magic" | "heal", aoe: boolean = false) => {
     if (victory) return;
 
@@ -78,7 +80,7 @@ export default function BattleArenaFinalDarkGlow() {
         {
           id: floatId,
           value,
-          type: type === "heal" ? "heal" : type === "magic" ? "magic" : "damage",
+          type: type === "heal" ? "heal" : (type === "magic" ? "magic" : "damage"),
           x: rect ? rect.left + rect.width / 2 : 100,
           y: rect ? rect.top + rect.height / 2 : 100,
         },
@@ -114,11 +116,9 @@ export default function BattleArenaFinalDarkGlow() {
       <h2 className="text-xl mb-4 text-center">BattleArena – Dark Glow</h2>
 
       {!victory && (
-        <div className={`battle-field relative w-full h-[calc(100vh-100px)] flex ${isMobile ? 'flex-col justify-between' : 'flex-row justify-between'}`}>
+        <div className={`battle-field relative flex ${isMobile ? "flex-col justify-between" : "flex-row justify-between"} w-full h-[calc(100vh-100px)]`}>
           {/* Enemigos */}
-          <div
-            className={`enemies flex gap-4 ${isMobile ? "justify-center order-1" : "flex-col w-1/4 justify-start items-end"}`}
-          >
+          <div className="enemies flex gap-4 justify-center sm:flex-col sm:w-1/4">
             {enemies.map((enemy) => (
               <div
                 key={enemy.id}
@@ -141,9 +141,7 @@ export default function BattleArenaFinalDarkGlow() {
           <div className="battle-center flex-1"></div>
 
           {/* Héroes */}
-          <div
-            className={`heroes flex gap-4 ${isMobile ? "justify-center order-2" : "flex-col w-1/4 justify-start items-start"}`}
-          >
+          <div className="heroes flex gap-4 justify-center sm:flex-col sm:w-1/4">
             {heroes.map((hero) => (
               <div
                 key={hero.id}
