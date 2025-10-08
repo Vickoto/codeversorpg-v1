@@ -82,4 +82,17 @@ body {
   .text-glow-accent {
     text-shadow: 0 0 8px hsl(var(--accent) / 0.8);
   }
+  .animate-float {
+    animation: float-up 1.5s ease-out forwards;
+  }
+  @keyframes float-up {
+    from {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateY(-80px);
+      opacity: 0;
+    }
+  }
 }
