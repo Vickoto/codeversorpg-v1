@@ -1,7 +1,5 @@
-
 /**
  * @fileoverview Define los tipos para los efectos visuales de combate.
- * v2.0: Se añade la propiedad `position` para el anclaje dinámico.
  */
 
 export enum EffectType {
