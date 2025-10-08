@@ -1,9 +1,7 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { playFanfare } from "@/lib/audio/fanfare"; 
-// Si no existe, descomenta temporalmente:
-// export function playFanfare(type: string) { console.log(`🎶 ${type}`); }
 
 // 🎵 Hook solo para reproducir el sonido de Level Up
 export function useLevelUpSound(trigger: boolean) {

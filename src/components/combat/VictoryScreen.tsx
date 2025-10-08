@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -38,11 +37,12 @@ export default function VictoryScreen({
 
   useEffect(() => {
     if (!visible) {
-      setInternalVisible(false);
-      return;
+        setInternalVisible(false);
+        return;
     };
     setInternalVisible(true);
 
+    // Animar EXP Vida con chispas
     let vida = 0;
     const vidaInterval = setInterval(() => {
       vida += 2;
@@ -55,6 +55,7 @@ export default function VictoryScreen({
       setTimeout(() => setSparkVida(false), 100);
     }, 20);
 
+    // Animar EXP Alma con chispas
     let alma = 0;
     const almaInterval = setInterval(() => {
       alma += 2;
@@ -67,6 +68,7 @@ export default function VictoryScreen({
       setTimeout(() => setSparkAlma(false), 100);
     }, 20);
 
+    // Fanfarria si hay subida de nivel
     if (rewards.newLevelVida > rewards.prevLevelVida || rewards.newLevelAlma > rewards.prevLevelAlma) {
       playFanfare("levelup");
     }

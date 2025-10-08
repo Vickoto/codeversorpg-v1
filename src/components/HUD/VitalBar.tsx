@@ -68,7 +68,7 @@ export default function VitalBar({
       : color === "violet"
       ? "bg-violet-300 shadow-violet-500/80"
       : color === "gold"
-      ? "bg-yellow-300 shadow-yellow-400/80"
+      ? "bg-yellow-300 shadow-yellow-500/80"
       : "bg-white";
 
   return (

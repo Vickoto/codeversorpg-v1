@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import VitalBar from "./VitalBar";
-import LevelUpWatcher from "./LevelUpWatcher";
+import { LevelUpEffect } from "@/hooks/useLevelUpEffect";
 import { getCurrentDate } from "@/lib/utils";
 import VictoryScreen from "@/components/combat/VictoryScreen";
 import { Button } from "../ui/button";
@@ -76,11 +76,8 @@ export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any; cy
           )}
         </div>
 
-        <LevelUpWatcher
-          levelVida={snapshot.levelVida}
-          levelAlma={snapshot.levelAlma}
-          expVida={snapshot.expVida}
-          expAlma={snapshot.expAlma}
+        <LevelUpEffect
+          active={snapshot.levelVida > (snapshot.prevLevelVida || 1) || snapshot.levelAlma > (snapshot.prevLevelAlma || 1)}
           onGlow={(color) => {
             setGlowColor(color);
             setTimeout(() => setGlowColor(null), 1100);
