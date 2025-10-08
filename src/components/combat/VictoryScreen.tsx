@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import VitalBar from "../HUD/VitalBar";
-import { LevelUpEffect } from "@/hooks/useLevelUpEffect.tsx";
+import LevelUpEffect from "@/hooks/useLevelUpEffect";
 import { playFanfare } from "@/lib/audio/fanfare";
 
 interface RewardData {
@@ -99,18 +99,20 @@ export default function VictoryScreen({
 
             {/* Barras de EXP con LevelUpEffect */}
             <div className="space-y-2 mt-4 relative">
+              {/* EXP Vida dorada */}
               <VitalBar
                 label={`EXP Vida (Lv ${rewards.prevLevelVida} → ${rewards.newLevelVida})`}
                 value={rewards.expVida}
                 max={100}
-                color="cyan"
+                color="gold"       // <- cambio dorado
                 showParticles={true}
               />
               <LevelUpEffect
                 active={rewards.newLevelVida > rewards.prevLevelVida}
-                color="#0ff"
+                color="#facc15"    // <- glow dorado
               />
 
+              {/* EXP Alma mantiene violeta */}
               <VitalBar
                 label={`EXP Alma (Lv ${rewards.prevLevelAlma} → ${rewards.newLevelAlma})`}
                 value={rewards.expAlma}
