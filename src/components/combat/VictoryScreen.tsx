@@ -36,12 +36,10 @@ export default function VictoryScreen({
     setShowParticlesCodex(true);
     setShowParticlesItem(true);
 
-    // Reproducir fanfarria solo si sube de nivel
     if (rewards.newLevelVida > rewards.prevLevelVida || rewards.newLevelAlma > rewards.prevLevelAlma) {
       playFanfare("levelup");
     }
 
-    // Quitar partículas después de animación
     const timeout = setTimeout(() => {
       setShowParticlesCodex(false);
       setShowParticlesItem(false);
@@ -64,10 +62,14 @@ export default function VictoryScreen({
         >
           <motion.div
             className="bg-zinc-900/90 text-white p-6 rounded-2xl border border-zinc-700 shadow-2xl w-[400px] text-center relative overflow-hidden"
-            initial={{ scale: 0.7, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.8, opacity: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
+            initial={{ scale: 0.5, opacity: 0, boxShadow: "0 0 0px #fff" }}
+            animate={{
+              scale: 1,
+              opacity: 1,
+              boxShadow: "0 0 24px #facc15, 0 0 48px #facc15 inset",
+            }}
+            exit={{ scale: 0.7, opacity: 0, boxShadow: "0 0 0px #fff" }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
           >
             <h2 className="text-2xl font-bold text-yellow-300 mb-2 animate-pulse">
               🎖️ ¡Victoria!
