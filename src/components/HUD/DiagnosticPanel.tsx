@@ -3,7 +3,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import VitalBar from "./VitalBar";
 import LevelUpWatcher from "./LevelUpWatcher";
 import { getCurrentDate } from "@/lib/utils";
-import EndBattleScreen from "@/components/combat/EndBattleScreen";
+import VictoryScreen from "@/components/combat/VictoryScreen";
 import { Button } from "../ui/button";
 import { mockRewards } from "@/lib/data/mock_rewards";
 
@@ -12,7 +12,7 @@ export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any; cy
   const [logs, setLogs] = useState<string[]>([]);
   const [showLogPanel, setShowLogPanel] = useState(false);
 
-  const [showEndBattle, setShowEndBattle] = useState(false);
+  const [showVictory, setShowVictory] = useState(false);
 
   const addLog = (entry: string) => setLogs(prev => [entry, ...prev].slice(0, 8));
 
@@ -61,8 +61,8 @@ export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any; cy
 
           <div className="text-xs text-zinc-400 mt-3 text-center">Ciclo: {cycle}</div>
           
-          <Button className="w-full mt-2" size="sm" variant="secondary" onClick={() => setShowEndBattle(true)}>
-            Simular Fin de Batalla
+          <Button className="w-full mt-2" size="sm" variant="secondary" onClick={() => setShowVictory(true)}>
+            Simular Victoria
           </Button>
 
           {showLogPanel && (
@@ -88,10 +88,10 @@ export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any; cy
         />
       </div>
 
-      <EndBattleScreen
-        show={showEndBattle}
+      <VictoryScreen
+        visible={showVictory}
         rewards={mockRewards}
-        onClose={() => setShowEndBattle(false)}
+        onComplete={() => setShowVictory(false)}
       />
     </>
   );
