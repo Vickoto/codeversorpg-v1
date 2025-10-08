@@ -25,6 +25,9 @@ export default function BattleArenaTest() {
   const attack = (heroId: number, type: "physical" | "magic" | "heal") => {
     if (!selectedEnemy || victory) return;
 
+    const target = enemies.find((e) => e.id === selectedEnemy);
+    if (!target || target.hp <= 0) return; // Evitar atacar enemigos muertos
+
     let value = 0;
     switch (type) {
       case "physical": value = Math.floor(Math.random() * 20) + 5; break;
@@ -32,16 +35,15 @@ export default function BattleArenaTest() {
       case "heal": value = Math.floor(Math.random() * 15) + 5; break;
     }
 
-    // Aplicar efecto
-    setEnemies((prev) =>
-      prev.map((e) =>
-        e.id === selectedEnemy
-          ? { ...e, hp: type === "heal" ? e.hp + value : e.hp - value }
-          : e
-      )
+    // Aplicar daño y limitar HP a 0
+    const newEnemies = enemies.map((e) =>
+      e.id === selectedEnemy
+        ? { ...e, hp: type === "heal" ? e.hp + value : Math.max(e.hp - value, 0) }
+        : e
     );
+    setEnemies(newEnemies);
 
-    // Números flotantes
+    // Crear número flotante
     const enemyElement = document.getElementById(`enemy-${selectedEnemy}`);
     const rect = enemyElement?.getBoundingClientRect();
     setFloats((prev) => [
@@ -54,17 +56,17 @@ export default function BattleArenaTest() {
         y: rect ? rect.top : 100,
       },
     ]);
-
-    if (type !== "heal") setExpGain((prev) => prev + Math.floor(Math.random() * 10) + 5);
-
     setTimeout(() => {
       setFloats((prev) => prev.filter((f) => f.id !== floatIdCounter - 1));
     }, 1000);
 
-    // Verificar victoria
-    setTimeout(() => {
-      if (enemies.every((e) => e.hp <= 0)) setVictory(true);
-    }, 100);
+    // EXP gain placeholder
+    if (type !== "heal") setExpGain((prev) => prev + Math.floor(Math.random() * 10) + 5);
+
+    // Verificar victoria correctamente: todos los enemigos
+    if (newEnemies.every((e) => e.hp <= 0)) {
+      setVictory(true);
+    }
   };
 
   const continueBattle = () => {
@@ -119,7 +121,7 @@ export default function BattleArenaTest() {
                 onClick={() => setSelectedEnemy(enemy.id)}
               >
                 <div className="enemy-name">{enemy.name}</div>
-                <div className="enemy-hp">{enemy.hp}</div>
+                <div className="enemy-hp">HP: {enemy.hp}</div>
               </div>
             ))}
           </div>
