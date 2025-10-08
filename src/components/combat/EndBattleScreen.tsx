@@ -4,7 +4,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
-import { useLevelUpEffect } from "@/hooks/useLevelUpEffect.tsx";
+import { useLevelUpSound, LevelUpEffect } from "@/hooks/useLevelUpEffect";
 
 export default function EndBattleScreen({ show, rewards, onClose }: { show: boolean, rewards: any, onClose: () => void }) {
   const [displayExpVida, setDisplayExpVida] = useState(0);
@@ -21,6 +21,11 @@ export default function EndBattleScreen({ show, rewards, onClose }: { show: bool
 
   const prevAlma = rewards?.prevLevels?.alma ?? 1;
   const newAlma = rewards?.newLevels?.alma ?? prevAlma;
+
+  // 🔊 Sonido de Level Up (mantiene la regla de hooks)
+  useLevelUpSound(levelUpVida);
+  useLevelUpSound(levelUpAlma);
+
 
   // Animar conteo de EXP
   useEffect(() => {
@@ -91,10 +96,6 @@ export default function EndBattleScreen({ show, rewards, onClose }: { show: bool
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 120, damping: 12 }}
           >
-            {/* ✨ Efectos de Level Up */}
-            {useLevelUpEffect({ trigger: levelUpVida, color: "#facc15" })}
-            {useLevelUpEffect({ trigger: levelUpAlma, color: "#a855f7" })}
-
             <h2 className="text-2xl font-bold mb-4 text-yellow-200">
               ¡Victoria!
             </h2>
@@ -189,6 +190,11 @@ export default function EndBattleScreen({ show, rewards, onClose }: { show: bool
             </div>
             
             <Button className="mt-8 w-full" onClick={onClose}>Continuar</Button>
+
+            {/* ✨ Efectos visuales de Level Up */}
+            <LevelUpEffect active={levelUpVida} color="#facc15" />
+            <LevelUpEffect active={levelUpAlma} color="#a855f7" />
+
 
             {/* Partículas */}
             {particles.map((p: any) => (
