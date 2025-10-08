@@ -1,7 +1,7 @@
-
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { playFanfare } from "@/lib/audio/fanfare";
 import VitalBar from "../HUD/VitalBar";
 import { Button } from "../ui/button";
 
@@ -10,6 +10,7 @@ interface RewardData {
   expAlma: number;
   codex: number;
   item: string;
+  itemIcon?: string; // emoji o ruta de ícono
   prevLevelVida: number;
   newLevelVida: number;
   prevLevelAlma: number;
@@ -25,11 +26,68 @@ export default function VictoryScreen({
   rewards: RewardData;
   onComplete?: () => void;
 }) {
-  if (!visible) return null;
+  const [internalVisible, setInternalVisible] = useState(visible);
+  const [expVida, setExpVida] = useState(0);
+  const [expAlma, setExpAlma] = useState(0);
+  const [levelUpPlayed, setLevelUpPlayed] = useState(false);
+
+  useEffect(() => {
+    if (visible) {
+        setInternalVisible(true);
+        setExpVida(0);
+        setExpAlma(0);
+        setLevelUpPlayed(false);
+
+        const step = 2; // velocidad de llenado
+        const interval = setInterval(() => {
+            let updated = false;
+
+            setExpVida(prev => {
+                if (prev >= rewards.expVida) return prev;
+                updated = true;
+                const next = Math.min(prev + step, rewards.expVida);
+                if (
+                    next === rewards.expVida &&
+                    rewards.newLevelVida > rewards.prevLevelVida &&
+                    !levelUpPlayed
+                ) {
+                    playFanfare("levelup");
+                    setLevelUpPlayed(true);
+                }
+                return next;
+            });
+
+            setExpAlma(prev => {
+                if (prev >= rewards.expAlma) return prev;
+                updated = true;
+                const next = Math.min(prev + step, rewards.expAlma);
+                if (
+                    next === rewards.expAlma &&
+                    rewards.newLevelAlma > rewards.prevLevelAlma &&
+                    !levelUpPlayed
+                ) {
+                    playFanfare("levelup");
+                    setLevelUpPlayed(true); // Se usa la misma bandera para evitar doble sonido
+                }
+                return next;
+            });
+
+            if (!updated) {
+                clearInterval(interval);
+            }
+        }, 50);
+
+        return () => clearInterval(interval);
+    } else {
+        setInternalVisible(false);
+    }
+  }, [visible, rewards, levelUpPlayed]);
+
+  if (!internalVisible) return null;
 
   return (
     <AnimatePresence>
-      {visible && (
+      {internalVisible && (
         <motion.div
           key="victory-screen"
           className="fixed inset-0 bg-black/80 flex items-center justify-center z-[1000]"
@@ -51,41 +109,43 @@ export default function VictoryScreen({
               El Crisol emite una resonancia de triunfo...
             </p>
 
-            {/* ✨ Mostrar recompensas y barras de EXP directamente */}
-            <div className="text-sm text-zinc-400 mb-2">
+            {/* Recompensas con iconos */}
+            <div className="text-sm text-zinc-400 mb-2 space-y-1">
               <p>
-                Codex obtenidos:{" "}
+                📘 Codex obtenidos:{" "}
                 <span className="text-cyan-300 font-semibold">
                   +{rewards.codex}
                 </span>
               </p>
               <p>
-                Objeto adquirido:{" "}
+                {rewards.itemIcon || "🗡️"} Objeto adquirido:{" "}
                 <span className="text-violet-300">{rewards.item}</span>
               </p>
             </div>
 
+            {/* Barras de EXP animadas */}
             <div className="space-y-2 mt-4">
               <VitalBar
                 label={`EXP Vida (Lv ${rewards.prevLevelVida} → ${rewards.newLevelVida})`}
-                value={rewards.expVida}
+                value={expVida}
                 max={100}
                 color="cyan"
                 showParticles={true}
               />
               <VitalBar
                 label={`EXP Alma (Lv ${rewards.prevLevelAlma} → ${rewards.newLevelAlma})`}
-                value={rewards.expAlma}
+                value={expAlma}
                 max={100}
                 color="violet"
                 showParticles={true}
               />
             </div>
 
-            {/* 🔘 Botón manual de continuar */}
+            {/* Botón Continuar */}
             <div className="mt-4">
               <Button
                 onClick={() => {
+                  setInternalVisible(false);
                   if (onComplete) onComplete();
                 }}
                 className="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-lg text-sm"

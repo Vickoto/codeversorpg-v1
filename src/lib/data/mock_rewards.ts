@@ -3,6 +3,7 @@ export const mockRewards = {
   expAlma: 85,
   codex: 200,
   item: "Daga de Novato",
+  itemIcon: "🗡️",
   prevLevelVida: 1,
   newLevelVida: 2,
   prevLevelAlma: 1,
