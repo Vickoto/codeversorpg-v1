@@ -90,7 +90,7 @@ export default function VictoryScreen({
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.7, opacity: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
           >
             <h2 className="text-2xl font-bold text-yellow-300 mb-2 animate-pulse">
               🎖️ ¡Victoria!
@@ -103,7 +103,7 @@ export default function VictoryScreen({
             <div className="text-sm text-zinc-400 mb-2 space-y-2 flex flex-col items-center">
               <motion.div
                 className="flex items-center gap-2"
-                animate={true ? { scale: [1, 1.4, 1], rotate: [0, 10, -10, 0] } : {}}
+                animate={{ scale: [1, 1.4, 1], rotate: [0, 10, -10, 0] }}
                 transition={{ duration: 1 }}
               >
                 📘
@@ -111,14 +111,14 @@ export default function VictoryScreen({
               </motion.div>
               <motion.div
                 className="flex items-center gap-2"
-                animate={true ? { scale: [1, 1.3, 1], rotate: [0, -10, 10, 0] } : {}}
+                animate={{ scale: [1, 1.3, 1], rotate: [0, -10, 10, 0] }}
                 transition={{ duration: 1 }}
               >
                 {rewards.itemIcon || "🗡️"} <span className="text-violet-300">{rewards.item}</span>
               </motion.div>
             </div>
 
-            {/* Barras de EXP con LevelUpEffect y chispas */}
+            {/* Barras de EXP con chispas y LevelUpEffect */}
             <div className="space-y-2 mt-4 relative">
               <VitalBar
                 label={`EXP Vida (Lv ${rewards.prevLevelVida} → ${rewards.newLevelVida})`}
