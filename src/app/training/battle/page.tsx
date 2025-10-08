@@ -1,3 +1,4 @@
+
 "use client";
 import { useState, useEffect, useRef } from "react";
 
@@ -50,10 +51,6 @@ export default function BattleArenaFinal() {
       ? enemies.filter((e) => e.hp > 0)
       : enemies.filter((e) => e.id === selectedEnemy && e.hp > 0);
 
-    if (targets.length === 0 && !aoe) return;
-
-    let newEnemies = [...enemies];
-
     targets.forEach((target) => {
       let value = 0;
       switch (type) {
@@ -62,21 +59,23 @@ export default function BattleArenaFinal() {
         case "heal": value = Math.floor(Math.random() * 15) + 5; break;
       }
 
-      newEnemies = newEnemies.map((e) =>
-        e.id === target.id
-          ? { ...e, hp: type === "heal" ? e.hp + value : Math.max(e.hp - value, 0) }
-          : e
+      setEnemies((prev) =>
+        prev.map((e) =>
+          e.id === target.id
+            ? { ...e, hp: type === "heal" ? e.hp + value : Math.max(e.hp - value, 0) }
+            : e
+        )
       );
-      
+
       const enemyElement = document.getElementById(`enemy-${target.id}`);
       const rect = enemyElement?.getBoundingClientRect();
-      const floatId = Date.now() + Math.random();
+      const floatId = Date.now() + Math.random(); // ID único
       setFloats((prev) => [
         ...prev,
         {
           id: floatId,
           value,
-          type: type === "physical" ? "damage" : type === "magic" : "heal",
+          type: type === "physical" ? "damage" : (type === "magic" ? "magic" : "heal"),
           x: rect ? rect.left + rect.width / 2 : 100,
           y: rect ? rect.top + rect.height / 2 : 100,
         },
@@ -89,11 +88,9 @@ export default function BattleArenaFinal() {
       if (type !== "heal") setExpGain((prev) => prev + Math.floor(Math.random() * 10) + 5);
     });
 
-    setEnemies(newEnemies);
-
-    if (newEnemies.every((e) => e.hp <= 0)) {
-      setVictory(true);
-    }
+    setTimeout(() => {
+      if (enemies.every((e) => e.hp <= 0)) setVictory(true);
+    }, 50);
 
     // Cierra menú contextual después de acción
     setMenuVisible(false);
@@ -111,13 +108,13 @@ export default function BattleArenaFinal() {
   };
 
   return (
-    <div className="battle-arena p-2 bg-gray-900 text-white min-h-screen flex flex-col items-center">
-      <h2 className="text-xl my-4 text-center">BattleArena – Final Responsive</h2>
+    <div className="battle-arena p-2 bg-gray-900 text-white min-h-screen flex flex-col items-center justify-between">
+      <h2 className="text-xl mb-4 text-center">BattleArena – Final Responsive</h2>
 
       {!victory && (
-        <div className="battle-field relative flex flex-col w-full flex-grow justify-between sm:flex-row sm:justify-between">
-          {/* Héroes */}
-          <div className="heroes flex flex-row justify-center gap-2 w-full sm:flex-col sm:w-1/4 order-2 sm:order-1 p-2">
+        <div className="battle-field relative flex flex-col w-full h-full sm:flex-row sm:justify-between">
+          {/* Héroes a la izquierda en PC, abajo en móvil */}
+          <div className="heroes flex flex-row justify-center flex-wrap gap-2 w-full sm:flex-col sm:w-1/4 order-2 sm:order-1">
             {heroes.map((hero) => (
               <div
                 key={hero.id}
@@ -131,8 +128,9 @@ export default function BattleArenaFinal() {
                   <div>EXP: {hero.exp}/100</div>
                 </div>
 
+                {/* Menú modal contextual */}
                 {menuVisible && activeHeroId === hero.id && (
-                  <div ref={menuRef} className="absolute z-50 bottom-full sm:bottom-auto sm:top-0 left-0 sm:left-full ml-1 mb-1 sm:mb-0 p-1 bg-gray-700 rounded shadow-md flex flex-col gap-1 text-xs">
+                  <div ref={menuRef} className="absolute z-50 top-0 left-full ml-1 p-1 bg-gray-700 rounded shadow-md flex flex-col gap-1 text-xs">
                     <button onClick={() => attack(hero.id, "physical")}>Ataque</button>
                     <button onClick={() => attack(hero.id, "magic", true)}>Magia AOE</button>
                     <button onClick={() => attack(hero.id, "heal")}>Cura</button>
@@ -144,8 +142,11 @@ export default function BattleArenaFinal() {
             ))}
           </div>
 
-          {/* Enemigos */}
-          <div className="enemies flex flex-row justify-center gap-2 w-full sm:flex-col sm:w-1/4 order-1 sm:order-2 p-2">
+          {/* Espacio central limpio */}
+          <div className="battle-center flex-1"></div>
+
+          {/* Enemigos a la derecha en PC, arriba en móvil */}
+          <div className="enemies flex flex-row justify-center flex-wrap gap-2 w-full sm:flex-col sm:w-1/4 sm:order-2">
             {enemies.map((enemy) => (
               <div
                 key={enemy.id}
@@ -159,6 +160,7 @@ export default function BattleArenaFinal() {
                 <div className="enemy-stats text-xs mt-1">
                   <div>HP: {enemy.hp}</div>
                   <div>MP: {enemy.mp ?? 0}</div>
+                  <div>EXP: {enemy.exp ?? 0}</div>
                 </div>
               </div>
             ))}
@@ -195,7 +197,15 @@ export default function BattleArenaFinal() {
       ))}
 
       <style jsx>{`
-        @keyframes floatUp { 0% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, -60px); opacity: 0; } }
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-50px); opacity: 0; } }
+        @keyframes spark { 0%, 100% { opacity: 0; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+        .animate-spark { animation: spark 0.5s infinite; }
+
+        @media (max-width: 640px) {
+          .battle-field { flex-direction: column; }
+          .enemies { order: 1; }
+          .heroes { order: 2; }
+        }
       `}</style>
     </div>
   );
