@@ -1,10 +1,10 @@
-// 🎵 fanfare.ts — versión temporal 8-bit (placeholder)
-// Sustituible por el Artífice más adelante
+// 🎵 fanfare.ts — versión 8-bit v2.0
+// Se añade el sonido de 'coin'.
 
 let audioCtx: AudioContext | null = null;
 
-export function playFanfare(type: "levelup" | "victory" = "levelup") {
-  if (typeof window === "undefined") return; // Evita errores en SSR
+export function playFanfare(type: "levelup" | "victory" | "coin" = "levelup") {
+  if (typeof window === "undefined") return;
   if (!audioCtx || audioCtx.state === 'closed') {
     try {
       audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -14,18 +14,17 @@ export function playFanfare(type: "levelup" | "victory" = "levelup") {
     }
   }
 
-
   const now = audioCtx.currentTime;
 
-  // Función generadora de nota 8-bit
-  const playNote = (freq: number, duration: number, offset: number, type: OscillatorType = "square") => {
+  const playNote = (freq: number, duration: number, offset: number, type: OscillatorType = "square", volume = 0.15) => {
     if (!audioCtx) return;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
 
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now + offset);
-    gain.gain.setValueAtTime(0.15, now + offset);
+    gain.gain.setValueAtTime(0, now + offset);
+    gain.gain.linearRampToValueAtTime(volume, now + offset + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.001, now + offset + duration);
 
     osc.connect(gain);
@@ -36,16 +35,17 @@ export function playFanfare(type: "levelup" | "victory" = "levelup") {
   };
 
   if (type === "levelup") {
-    // Secuencia rápida tipo Zelda / FF victory
-    const sequence = [523, 659, 784, 1046, 784, 1046]; // C5-E5-G5-C6
+    const sequence = [523, 659, 784, 1046, 784, 1046];
     sequence.forEach((f, i) => playNote(f, 0.12, i * 0.1));
   }
 
   if (type === "victory") {
-    // Secuencia más larga de celebración
     const sequence = [392, 523, 659, 784, 988, 784, 659, 523];
     sequence.forEach((f, i) => playNote(f, 0.18, i * 0.15));
   }
 
-  console.log(`🎶 fanfarria reproducida: ${type}`);
+  if (type === "coin") {
+    playNote(1046, 0.1, 0, 'sine', 0.1);
+    playNote(1396, 0.1, 0.05, 'sine', 0.08);
+  }
 }

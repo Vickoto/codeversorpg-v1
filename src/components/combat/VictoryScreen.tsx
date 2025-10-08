@@ -1,9 +1,11 @@
+
 "use client";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import VitalBar from "../HUD/VitalBar";
 import { LevelUpEffect } from "@/hooks/useLevelUpEffect";
 import { playFanfare } from "@/lib/audio/fanfare";
+import { useAnimatedCounter } from "@/hooks/useAnimatedCounter";
 
 interface RewardData {
   expVida: number;
@@ -32,11 +34,15 @@ export default function VictoryScreen({
   const [sparkVida, setSparkVida] = useState(false);
   const [sparkAlma, setSparkAlma] = useState(false);
 
+  const animatedCodex = useAnimatedCounter(visible ? rewards.codex : 0, "coin");
+
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      setInternalVisible(false);
+      return;
+    };
     setInternalVisible(true);
 
-    // Animar EXP Vida con chispas
     let vida = 0;
     const vidaInterval = setInterval(() => {
       vida += 2;
@@ -49,7 +55,6 @@ export default function VictoryScreen({
       setTimeout(() => setSparkVida(false), 100);
     }, 20);
 
-    // Animar EXP Alma con chispas
     let alma = 0;
     const almaInterval = setInterval(() => {
       alma += 2;
@@ -62,7 +67,6 @@ export default function VictoryScreen({
       setTimeout(() => setSparkAlma(false), 100);
     }, 20);
 
-    // Fanfarria si hay subida de nivel
     if (rewards.newLevelVida > rewards.prevLevelVida || rewards.newLevelAlma > rewards.prevLevelAlma) {
       playFanfare("levelup");
     }
@@ -107,7 +111,7 @@ export default function VictoryScreen({
                 transition={{ duration: 1 }}
               >
                 📘
-                <span className="text-cyan-300 font-semibold">+{rewards.codex}</span>
+                <span className="text-cyan-300 font-semibold">+{animatedCodex}</span>
               </motion.div>
               <motion.div
                 className="flex items-center gap-2"
