@@ -17,6 +17,13 @@ export default function Home() {
       </button>
 
       <button
+        onClick={() => router.push("/training/battle")}
+        className="px-6 py-3 bg-red-700 hover:bg-red-800 rounded-2xl transition"
+      >
+        Entrar a la Arena de Batalla (Habitación del Tiempo)
+      </button>
+
+      <button
         onClick={() => router.push("/test")}
         className="px-6 py-3 bg-green-600 hover:bg-green-700 rounded-2xl transition"
       >
