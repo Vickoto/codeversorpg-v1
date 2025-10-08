@@ -1,11 +1,11 @@
-
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import VitalBar from "./VitalBar";
 import LevelUpWatcher from "./LevelUpWatcher";
 import { getCurrentDate } from "@/lib/utils";
-import EndBattleScreen from "./EndBattleScreen"; // Importación del nuevo componente
+import EndBattleScreen from "@/components/combat/EndBattleScreen"; // Ruta corregida
 import { Button } from "../ui/button";
+import { mockRewards } from "@/lib/data/mock_rewards";
 
 export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any; cycle: number }) {
   const [glowColor, setGlowColor] = useState<string | null>(null);
@@ -13,24 +13,8 @@ export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any; cy
   const [showLogPanel, setShowLogPanel] = useState(false);
 
   const [showEndBattle, setShowEndBattle] = useState(false);
-  const [expGained, setExpGained] = useState({ vida: 0, alma: 0 });
-  const [levelUps, setLevelUps] = useState({ vida: false, alma: false });
-  const [loot, setLoot] = useState<{ codex: number; items: { name: string; icon: string; }[] } | undefined>(undefined);
 
   const addLog = (entry: string) => setLogs(prev => [entry, ...prev].slice(0, 8));
-
-  const openEndBattleScreen = (vidaGained: number, almaGained: number, vidaLevelUp: boolean, almaLevelUp: boolean) => {
-    setExpGained({ vida: vidaGained, alma: almaGained });
-    setLevelUps({ vida: vidaLevelUp, alma: almaLevelUp });
-    setLoot({
-        codex: 200,
-        items: [
-            { name: "Daga de Novato", icon: "🗡️" },
-            { name: "Poción", icon: "🧪" }
-        ]
-    });
-    setShowEndBattle(true);
-  };
 
   useEffect(() => {
     if (!snapshot) return;
@@ -51,7 +35,7 @@ export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any; cy
 
   return (
     <>
-      <div className="fixed top-6 right-6 z-50" style={{ width: 320 }}>
+      <div className="fixed top-6 right-6 z-40" style={{ width: 320 }}>
         <div
           id="diagnostic-panel"
           className="p-4 rounded-2xl bg-zinc-900/85 border border-zinc-700 text-white shadow-xl"
@@ -77,7 +61,7 @@ export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any; cy
 
           <div className="text-xs text-zinc-400 mt-3 text-center">Ciclo: {cycle}</div>
           
-          <Button className="w-full mt-2" size="sm" variant="secondary" onClick={() => openEndBattleScreen(120, 80, snapshot.levelVida > 1, false)}>
+          <Button className="w-full mt-2" size="sm" variant="secondary" onClick={() => setShowEndBattle(true)}>
             Simular Fin de Batalla
           </Button>
 
@@ -106,11 +90,7 @@ export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any; cy
 
       <EndBattleScreen
         show={showEndBattle}
-        expVidaGained={expGained.vida}
-        expAlmaGained={expGained.alma}
-        levelUpVida={levelUps.vida}
-        levelUpAlma={levelUps.alma}
-        loot={loot}
+        rewards={mockRewards}
         onClose={() => setShowEndBattle(false)}
       />
     </>
