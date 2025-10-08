@@ -1,5 +1,7 @@
+
 /**
  * @fileoverview Define los tipos para los efectos visuales de combate.
+ * v2.0: Se añade la propiedad `position` para el anclaje dinámico.
  */
 
 export enum EffectType {
@@ -17,8 +19,5 @@ export interface Effect {
   type: EffectType;
   source: string;    // nombre de habilidad
   crit?: boolean;    // opcional, para crítico
-}
-
-export interface FloatingEffect extends Effect {
   position: { x: number; y: number };
 }

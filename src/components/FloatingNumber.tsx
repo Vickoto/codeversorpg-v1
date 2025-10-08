@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Effect, EffectType } from "@/lib/types/effects";
@@ -5,8 +6,8 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface Props {
-  effect: Effect;
-  onAnimationComplete: () => void;
+  effect: Omit<Effect, 'id'>;
+  onAnimationComplete?: () => void;
 }
 
 export default function FloatingNumber({ effect, onAnimationComplete }: Props) {
@@ -33,6 +34,7 @@ export default function FloatingNumber({ effect, onAnimationComplete }: Props) {
         colorClass,
         critClass
       )}
+       style={{ left: effect.position.x, top: effect.position.y, transform: 'translateX(-50%)' }}
     >
       {displayText}
     </motion.span>

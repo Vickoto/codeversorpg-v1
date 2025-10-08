@@ -1,21 +1,14 @@
+
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useState, useEffect, useRef } from "react";
 import FloatingNumber from "@/components/FloatingNumber";
+import { Effect, EffectType } from "@/lib/types/effects";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { createEffect } from "@/lib/utils/effects";
-import type { FloatingEffect, Effect, EffectType } from "@/lib/types/effects";
+
 
 type Hero = { id: number; name: string; hp: number; maxHp: number; mp: number; exp: number; level: number };
 type Enemy = { id: number; name: string; hp: number; maxHp: number; mp?: number; exp?: number; level?: number };
-type ActiveEffect = {
-  id: string;
-  targetType: "enemy" | "hero";
-  targetId: number;
-  kind: "dot" | "hot";
-  power: number; 
-  ticksLeft: number;
-  sourceSpellId: string;
-};
 
 export default function BattleArenaFinalDarkGlow() {
   const [heroes, setHeroes] = useState<Hero[]>([
@@ -29,76 +22,51 @@ export default function BattleArenaFinalDarkGlow() {
     { id: 2, name: "Enemy 2", hp: 60, maxHp: 60 },
     { id: 3, name: "Enemy 3", hp: 70, maxHp: 70 },
   ]);
-
-  const [selectedEnemy, setSelectedEnemy] = useState<number | null>(null);
-  const [activeHeroId, setActiveHeroId] = useState<number | null>(null);
-  const [menuVisible, setMenuVisible] = useState(false);
-  const [floatingEffects, setFloatingEffects] = useState<FloatingEffect[]>([]);
-  const [activeEffects, setActiveEffects] = useState<ActiveEffect[]>([]);
+  
+  const [floatingEffects, setFloatingEffects] = useState<Omit<Effect, 'id'>[]>([]);
+  const arenaRef = useRef<HTMLDivElement>(null);
+  const targetRefs = useRef<Map<string, HTMLDivElement | null>>(new Map());
+  const isMobile = useIsMobile();
+  
   const [expGain, setExpGain] = useState(0);
   const [victory, setVictory] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const isMobile = useIsMobile();
 
-  // Helper para añadir efectos flotantes
-  const showFloatingEffect = (targetId: string, effect: Omit<Effect, 'id'>) => {
-    const targetElement = document.getElementById(targetId);
-    if (!targetElement) return;
+  // Función para disparar efecto, ahora usa el ID del objetivo
+  const triggerEffect = (targetId: string, value: number, type: EffectType, crit = false) => {
+    const targetElement = targetRefs.current.get(targetId);
+    const arenaElement = arenaRef.current;
+    if (!targetElement || !arenaElement) return;
 
-    const rect = targetElement.getBoundingClientRect();
-    const newEffect: FloatingEffect = {
-      ...effect,
-      id: `${Date.now()}-${Math.random()}`,
-      position: {
-        x: rect.left + rect.width / 2 - 20, // Centrado
-        y: rect.top,
-      },
-    };
-    setFloatingEffects(prev => [...prev, newEffect]);
+    const targetRect = targetElement.getBoundingClientRect();
+    const arenaRect = arenaElement.getBoundingClientRect();
+    
+    const x = targetRect.left + targetRect.width / 2 - arenaRect.left;
+    const y = targetRect.top + targetRect.height / 2 - arenaRect.top;
+
+    const effect = createEffect(value, type, "Spell", crit);
+
+    setFloatingEffects(prev => [...prev, { ...effect, position: { x, y } }]);
   };
   
-  const handleAnimationComplete = (id: string) => {
-    setFloatingEffects(prev => prev.filter(effect => effect.id !== id));
+  const handleAttack = () => {
+    triggerEffect('enemy-2', 120, EffectType.DAMAGE, true);
+    triggerEffect('hero-1', 50, EffectType.HOT, false);
   };
-  
-  // Lógica para DOT y HOT
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveEffects(prevEffects => {
-        const remainingEffects: ActiveEffect[] = [];
-        prevEffects.forEach(effect => {
-          if (effect.ticksLeft > 0) {
-            if (effect.kind === 'dot') {
-              setEnemies(prevEnemies => prevEnemies.map(e => e.id === effect.targetId ? { ...e, hp: Math.max(0, e.hp - effect.power) } : e));
-              showFloatingEffect(`enemy-${effect.targetId}`, createEffect(effect.power, "dot", effect.sourceSpellId));
-            } else if (effect.kind === 'hot') {
-              setHeroes(prevHeroes => prevHeroes.map(h => h.id === effect.targetId ? { ...h, hp: Math.min(h.maxHp, h.hp + effect.power) } : h));
-              showFloatingEffect(`hero-${effect.targetId}`, createEffect(effect.power, "hot", effect.sourceSpellId));
-            }
-            remainingEffects.push({ ...effect, ticksLeft: effect.ticksLeft - 1 });
-          }
-        });
-        return remainingEffects;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
-  const attack = (heroId: number, type: "physical" | "magic" | "heal" | "dot" | "hot", aoe: boolean = false) => {
-    // Lógica de ataque y curación
-  };
-  
+
   return (
-    <div className="battle-arena p-2 bg-gray-900 text-white min-h-screen flex flex-col items-center">
-       <h2 className="text-xl mb-3 text-center">BattleArena – Efectos Flotantes</h2>
+    <div ref={arenaRef} className={`arena-container relative overflow-visible flex flex-col items-center justify-between min-h-screen bg-gray-900 text-white p-2`}>
+      <h2 className="text-xl mb-3 text-center">BattleArena – Efectos Flotantes</h2>
 
-      <div className={`battle-field relative flex ${isMobile ? "flex-col justify-between" : "flex-row justify-between"} w-full h-[calc(100vh-100px)]`}>
-          <div className="enemies flex gap-4 justify-center">
-            {enemies.map((enemy) => (
+      <div className={`battle-field relative flex w-full flex-grow ${isMobile ? "flex-col justify-between" : "flex-row justify-between"}`}>
+          {/* Enemigos */}
+          <div className={`enemies flex gap-4 ${isMobile ? "justify-center order-1" : "flex-col w-1/4 justify-start items-end"}`}>
+            {enemies.map(enemy => (
               <div
                 key={enemy.id}
                 id={`enemy-${enemy.id}`}
-                className={`enemy p-2 rounded w-20 sm:w-full text-center cursor-pointer bg-gray-800 ${selectedEnemy === enemy.id ? "selected" : ""}`}
+                ref={el => targetRefs.current.set(`enemy-${enemy.id}`, el)}
+                className={`enemy p-2 rounded w-20 sm:w-full text-center cursor-pointer bg-gray-800`}
               >
                 <div className="enemy-name text-xs">{enemy.name}</div>
                 <div className="enemy-stats text-xs mt-1">
@@ -107,12 +75,16 @@ export default function BattleArenaFinalDarkGlow() {
               </div>
             ))}
           </div>
+
           <div className="battle-center flex-1"></div>
-          <div className="heroes flex gap-4 justify-center">
+
+          {/* Héroes */}
+          <div className={`heroes flex gap-4 ${isMobile ? "justify-center order-2" : "flex-col w-1/4 justify-start items-start"}`}>
             {heroes.map((hero) => (
               <div
                 key={hero.id}
                 id={`hero-${hero.id}`}
+                ref={el => targetRefs.current.set(`hero-${hero.id}`, el)}
                 className="hero relative p-2 bg-gray-800 rounded w-20 sm:w-full cursor-pointer"
               >
                 <div className="hero-name text-center text-xs">{hero.name} (Lv {hero.level})</div>
@@ -123,17 +95,25 @@ export default function BattleArenaFinalDarkGlow() {
               </div>
             ))}
           </div>
-        </div>
-
-        {floatingEffects.map((effect) => (
-          <div key={effect.id} style={{ position: 'fixed', left: effect.position.x, top: effect.position.y, zIndex: 100 }}>
-             <FloatingNumber effect={effect} onAnimationComplete={() => handleAnimationComplete(effect.id)} />
-          </div>
-        ))}
+      </div>
       
+      <button onClick={handleAttack} className="my-4 bg-blue-600 px-4 py-2 rounded">Disparar Efecto de Prueba</button>
+
+      {/* Renderizar efectos flotantes */}
+      {floatingEffects.map((effect, index) => (
+        <FloatingNumber key={index} effect={effect} />
+      ))}
+
+      {/* Estilos para los números flotantes y glows */}
       <style jsx>{`
-        .enemy.selected { box-shadow: 0 0 8px 3px #ff4444; }
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-70px); opacity: 0; } }
+        @keyframes glow { 0% { text-shadow: 0 0 5px #fff, 0 0 10px currentColor; } 100% { text-shadow: 0 0 15px #fff, 0 0 20px currentColor; } }
+
+        .float-damage { color: #aa1111; text-shadow: 0 0 5px #ff5555, 0 0 10px #cc3333, 0 0 15px #aa1111; font-weight: bold; animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate; }
+        .float-magic { color: #5511aa; text-shadow: 0 0 5px #8855ff, 0 0 10px #7733cc, 0 0 15px #5511aa; font-weight: bold; animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate; }
+        .float-heal { color: #11aa11; text-shadow: 0 0 5px #55ff55, 0 0 10px #33cc33, 0 0 15px #11aa11; font-weight: bold; animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate; }
       `}</style>
     </div>
   );
 }
+
