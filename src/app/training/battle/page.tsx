@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import FloatingNumber from "@/components/FloatingNumber";
 import { createEffect } from "@/lib/utils/effects";
