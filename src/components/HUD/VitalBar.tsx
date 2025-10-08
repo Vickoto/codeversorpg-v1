@@ -57,17 +57,21 @@ export default function VitalBar({
       ? "bg-green-500"
       : color === "blue"
       ? "bg-blue-500"
-      : color === "cyan" // EXP Vida
-      ? "bg-gradient-to-r from-yellow-400 to-amber-500"
-      : color === "violet" // EXP Alma
+      : color === "cyan"
+      ? "bg-cyan-400"
+      : color === "violet"
       ? "bg-violet-400"
+      : color === "gold"
+      ? "bg-yellow-400"
       : "bg-gray-400";
       
   const particleBaseColor =
     color === "cyan"
-      ? "#fef08a" // Tono dorado claro para partículas
+      ? "#0ff" 
       : color === "violet"
       ? "#c084fc"
+      : color === "gold"
+      ? "#facc15" 
       : "#facc15";
 
   return (
