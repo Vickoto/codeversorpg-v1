@@ -29,14 +29,16 @@ export default function VictoryScreen({
   const [internalVisible, setInternalVisible] = useState(visible);
   const [expVida, setExpVida] = useState(0);
   const [expAlma, setExpAlma] = useState(0);
-  const [levelUpPlayed, setLevelUpPlayed] = useState(false);
+  const [levelUpVidaPlayed, setLevelUpVidaPlayed] = useState(false);
+  const [levelUpAlmaPlayed, setLevelUpAlmaPlayed] = useState(false);
 
   useEffect(() => {
     if (visible) {
         setInternalVisible(true);
         setExpVida(0);
         setExpAlma(0);
-        setLevelUpPlayed(false);
+        setLevelUpVidaPlayed(false);
+        setLevelUpAlmaPlayed(false);
 
         const step = 2; // velocidad de llenado
         const interval = setInterval(() => {
@@ -49,10 +51,10 @@ export default function VictoryScreen({
                 if (
                     next === rewards.expVida &&
                     rewards.newLevelVida > rewards.prevLevelVida &&
-                    !levelUpPlayed
+                    !levelUpVidaPlayed
                 ) {
                     playFanfare("levelup");
-                    setLevelUpPlayed(true);
+                    setLevelUpVidaPlayed(true);
                 }
                 return next;
             });
@@ -64,10 +66,10 @@ export default function VictoryScreen({
                 if (
                     next === rewards.expAlma &&
                     rewards.newLevelAlma > rewards.prevLevelAlma &&
-                    !levelUpPlayed
+                    !levelUpAlmaPlayed
                 ) {
                     playFanfare("levelup");
-                    setLevelUpPlayed(true); // Se usa la misma bandera para evitar doble sonido
+                    setLevelUpAlmaPlayed(true);
                 }
                 return next;
             });
@@ -81,7 +83,7 @@ export default function VictoryScreen({
     } else {
         setInternalVisible(false);
     }
-  }, [visible, rewards, levelUpPlayed]);
+  }, [visible, rewards, levelUpVidaPlayed, levelUpAlmaPlayed]);
 
   if (!internalVisible) return null;
 
