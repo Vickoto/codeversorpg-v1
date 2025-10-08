@@ -55,7 +55,7 @@ export default function DiagnosticPanel({ snapshot, cycle }: { snapshot: any; cy
           <div className="space-y-2">
             <VitalBar label="HP" value={snapshot.hp} max={snapshot.maxHp} color="green" />
             <VitalBar label="MP" value={snapshot.mp} max={snapshot.maxMp} color="blue" />
-            <VitalBar label={`EXP Vida (Lv ${snapshot.levelVida})`} value={snapshot.expVida} max={100} color="cyan" showParticles={true} />
+            <VitalBar label={`EXP Vida (Lv ${snapshot.levelVida})`} value={snapshot.expVida} max={100} color="gold" showParticles={true} />
             <VitalBar label={`EXP Alma (Lv ${snapshot.levelAlma})`} value={snapshot.expAlma} max={100} color="violet" showParticles={true} />
           </div>
 
