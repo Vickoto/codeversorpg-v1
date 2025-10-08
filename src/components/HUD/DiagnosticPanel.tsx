@@ -3,7 +3,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import VitalBar from "./VitalBar";
 import LevelUpWatcher from "./LevelUpWatcher";
 import { getCurrentDate } from "@/lib/utils";
-import EndBattleScreen from "@/components/combat/EndBattleScreen"; // Ruta corregida
+import EndBattleScreen from "@/components/combat/EndBattleScreen";
 import { Button } from "../ui/button";
 import { mockRewards } from "@/lib/data/mock_rewards";
 

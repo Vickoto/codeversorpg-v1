@@ -13,27 +13,30 @@ export default function EndBattleScreen({ show, rewards, onClose }: { show: bool
 
   const expVidaGained = rewards?.expVida ?? 0;
   const expAlmaGained = rewards?.expAlma ?? 0;
+  
+  const prevVida = rewards?.prevLevels?.vida ?? 1;
+  const newVida = rewards?.newLevels?.vida ?? prevVida;
+
+  const prevAlma = rewards?.prevLevels?.alma ?? 1;
+  const newAlma = rewards?.newLevels?.alma ?? prevAlma;
 
   // Animar conteo de EXP
   useEffect(() => {
     if (show) {
       let vida = 0, alma = 0;
       const interval = setInterval(() => {
-        const vidaIncrement = Math.ceil(expVidaGained / 30);
-        const almaIncrement = Math.ceil(expAlmaGained / 30);
-
         let vidaDone = false;
         let almaDone = false;
 
         if (vida < expVidaGained) {
-          vida += vidaIncrement;
+          vida += Math.ceil(expVidaGained / 30);
           setDisplayExpVida(Math.min(vida, expVidaGained));
         } else {
           vidaDone = true;
         }
         
         if (alma < expAlmaGained) {
-          alma += almaIncrement;
+          alma += Math.ceil(expAlmaGained / 30);
           setDisplayExpAlma(Math.min(alma, expAlmaGained));
         } else {
           almaDone = true;
@@ -41,8 +44,8 @@ export default function EndBattleScreen({ show, rewards, onClose }: { show: bool
 
         if (vidaDone && almaDone) {
           clearInterval(interval);
-          if (rewards?.levelUpVida) setLevelUpVida(true);
-          if (rewards?.levelUpAlma) setLevelUpAlma(true);
+          if (newVida > prevVida) setLevelUpVida(true);
+          if (newAlma > prevAlma) setLevelUpAlma(true);
         }
       }, 50);
       return () => clearInterval(interval);
@@ -52,12 +55,12 @@ export default function EndBattleScreen({ show, rewards, onClose }: { show: bool
         setLevelUpAlma(false);
         setLevelUpVida(false);
     }
-  }, [show, expVidaGained, expAlmaGained, rewards]);
+  }, [show, expVidaGained, expAlmaGained, newVida, prevVida, newAlma, prevAlma]);
 
   // Generar partículas de Level Up
   useEffect(() => {
     if (show && (levelUpVida || levelUpAlma)) {
-      const newParticles = Array.from({ length: 16 }, (_, i) => ({
+      const newParticles = Array.from({ length: 20 }, (_, i) => ({
         id: Date.now() + i,
         x: Math.random() * 90 + 5,
         y: Math.random() * 20 + 40,
@@ -68,6 +71,8 @@ export default function EndBattleScreen({ show, rewards, onClose }: { show: bool
       return () => clearTimeout(timer);
     }
   }, [levelUpVida, levelUpAlma, show]);
+
+  if (!show) return null;
 
   return (
     <AnimatePresence>
@@ -99,19 +104,24 @@ export default function EndBattleScreen({ show, rewards, onClose }: { show: bool
                   <motion.div
                     className="h-full bg-gradient-to-r from-yellow-500 to-amber-300"
                     initial={{ width: 0 }}
-                    animate={{ width: `${Math.min((displayExpVida / (expVidaGained || 1)) * 100, 100)}%` }}
+                    animate={{
+                      width: `${Math.min((displayExpVida / (expVidaGained || 1)) * 100, 100)}%`,
+                    }}
                     transition={{ duration: 1 }}
                   />
                 </div>
 
                 {levelUpVida && (
                   <motion.div
-                    className="absolute -top-6 left-1/2 -translate-x-1/2 text-yellow-300 font-bold text-lg drop-shadow-lg"
+                    className="absolute -top-10 left-1/2 -translate-x-1/2 text-yellow-300 font-bold text-lg drop-shadow-lg"
                     initial={{ scale: 0 }}
-                    animate={{ scale: [1.5, 1, 1.2, 1], opacity: [0, 1, 1, 0] }}
-                    transition={{ duration: 1.2 }}
+                    animate={{
+                      scale: [1.5, 1, 1.2, 1],
+                      opacity: [0, 1, 1, 0],
+                    }}
+                    transition={{ duration: 1.5 }}
                   >
-                    ¡Nivel Vida Subido!
+                    Vida ↑ Nivel {prevVida} → {newVida}
                   </motion.div>
                 )}
               </div>
@@ -125,19 +135,24 @@ export default function EndBattleScreen({ show, rewards, onClose }: { show: bool
                   <motion.div
                     className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-400"
                     initial={{ width: 0 }}
-                    animate={{ width: `${Math.min((displayExpAlma / (expAlmaGained || 1)) * 100, 100)}%` }}
+                    animate={{
+                      width: `${Math.min((displayExpAlma / (expAlmaGained || 1)) * 100, 100)}%`,
+                    }}
                     transition={{ duration: 1 }}
                   />
                 </div>
 
                 {levelUpAlma && (
                   <motion.div
-                    className="absolute -top-6 left-1/2 -translate-x-1/2 text-violet-300 font-bold text-lg drop-shadow-lg"
+                    className="absolute -top-10 left-1/2 -translate-x-1/2 text-violet-300 font-bold text-lg drop-shadow-lg"
                     initial={{ scale: 0 }}
-                    animate={{ scale: [1.5, 1, 1.2, 1], opacity: [0, 1, 1, 0] }}
-                    transition={{ duration: 1.2 }}
+                    animate={{
+                      scale: [1.5, 1, 1.2, 1],
+                      opacity: [0, 1, 1, 0],
+                    }}
+                    transition={{ duration: 1.5 }}
                   >
-                    ¡Nivel Alma Subido!
+                    Alma ↑ Nivel {prevAlma} → {newAlma}
                   </motion.div>
                 )}
               </div>
@@ -166,15 +181,19 @@ export default function EndBattleScreen({ show, rewards, onClose }: { show: bool
                 </motion.p>
               ))}
             </div>
-
+            
             <Button className="mt-8 w-full" onClick={onClose}>Continuar</Button>
 
             {/* Partículas */}
-            {particles.map(p => (
+            {particles.map((p: any) => (
               <motion.div
                 key={p.id}
                 className="absolute w-2 h-2 rounded-full blur-sm"
-                style={{ backgroundColor: p.color, left: `${p.x}%`, top: `${p.y}%` }}
+                style={{
+                  backgroundColor: p.color,
+                  left: `${p.x}%`,
+                  top: `${p.y}%`,
+                }}
                 initial={{ opacity: 1, scale: 1 }}
                 animate={{ y: -30, opacity: 0, scale: 0.3 }}
                 transition={{ duration: 1, ease: "easeOut" }}
