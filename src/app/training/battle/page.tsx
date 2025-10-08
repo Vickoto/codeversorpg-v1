@@ -1,33 +1,27 @@
 "use client";
 import { useState } from "react";
 
-// Tipos básicos
-type Hero = { id: number; name: string; hp: number; mp: number; exp: number };
+type Hero = { id: number; name: string; hp: number; mp: number; exp: number; level: number };
 type Enemy = { id: number; name: string; hp: number };
-
 type FloatNumber = { id: number; value: number; type: "damage" | "magic" | "heal"; x: number; y: number };
 
 export default function BattleArenaTest() {
-  // ✅ Héroes de prueba
   const [heroes, setHeroes] = useState<Hero[]>([
-    { id: 1, name: "Hero 1", hp: 100, mp: 50, exp: 0 },
-    { id: 2, name: "Hero 2", hp: 120, mp: 30, exp: 0 },
+    { id: 1, name: "Hero 1", hp: 100, mp: 50, exp: 0, level: 1 },
+    { id: 2, name: "Hero 2", hp: 120, mp: 30, exp: 0, level: 1 },
   ]);
 
-  // ✅ Enemigos de prueba
   const [enemies, setEnemies] = useState<Enemy[]>([
     { id: 1, name: "Enemy 1", hp: 80 },
     { id: 2, name: "Enemy 2", hp: 60 },
   ]);
 
-  // Selección de objetivo
   const [selectedEnemy, setSelectedEnemy] = useState<number | null>(null);
-
-  // Números flotantes
   const [floats, setFloats] = useState<FloatNumber[]>([]);
   let floatIdCounter = 0;
 
-  // Función de ataque de prueba
+  const [expGain, setExpGain] = useState<number>(0);
+
   const attack = (heroId: number, type: "physical" | "magic" | "heal") => {
     if (!selectedEnemy) return;
 
@@ -38,7 +32,6 @@ export default function BattleArenaTest() {
       case "heal": value = Math.floor(Math.random() * 15) + 5; break;
     }
 
-    // Aplicar efecto
     setEnemies((prev) =>
       prev.map((e) =>
         e.id === selectedEnemy
@@ -47,9 +40,10 @@ export default function BattleArenaTest() {
       )
     );
 
-    // Crear número flotante
     const enemyElement = document.getElementById(`enemy-${selectedEnemy}`);
     const rect = enemyElement?.getBoundingClientRect();
+
+    // Número flotante
     setFloats((prev) => [
       ...prev,
       {
@@ -61,31 +55,45 @@ export default function BattleArenaTest() {
       },
     ]);
 
-    // Eliminar número flotante tras animación
+    // EXP gain placeholder
+    if (type !== "heal") {
+      setExpGain((prev) => prev + Math.floor(Math.random() * 10) + 5);
+    }
+
+    // Eliminar número flotante
     setTimeout(() => {
       setFloats((prev) => prev.filter((f) => f.id !== floatIdCounter - 1));
     }, 1000);
   };
 
   return (
-    <div className="battle-arena p-4 bg-gray-900 text-white min-h-screen">
-      <h2 className="text-xl mb-4">BattleArena – Ventana de prueba</h2>
+    <div className="battle-arena p-4 bg-gray-900 text-white min-h-screen relative">
+      <h2 className="text-xl mb-4">BattleArena – Ventana de prueba con EXP y partículas</h2>
 
       {/* Héroes */}
       <div className="heroes flex gap-4 mb-6">
         {heroes.map((hero) => (
-          <div key={hero.id} className="hero p-2 bg-gray-800 rounded">
-            <div className="hero-name">{hero.name}</div>
+          <div key={hero.id} className="hero p-2 bg-gray-800 rounded relative">
+            <div className="hero-name">{hero.name} (Lv {hero.level})</div>
             <div className="hero-stats mt-2">
               <div>HP: {hero.hp}</div>
               <div>MP: {hero.mp}</div>
-              <div>EXP: {hero.exp}</div>
+              <div>EXP: {hero.exp} / 100</div>
             </div>
-            {/* Botones de skills */}
             <div className="mt-2 flex gap-2">
               <button onClick={() => attack(hero.id, "physical")} className="bg-red-500 px-2 rounded">Ataque</button>
               <button onClick={() => attack(hero.id, "magic")} className="bg-blue-500 px-2 rounded">Magia</button>
               <button onClick={() => attack(hero.id, "heal")} className="bg-green-500 px-2 rounded">Cura</button>
+            </div>
+
+            {/* Barra EXP animada */}
+            <div className="exp-bar mt-2 w-full bg-gray-700 h-2 rounded overflow-hidden relative">
+              <div
+                className="bg-yellow-400 h-2"
+                style={{ width: `${(expGain % 100)}%`, transition: "width 0.5s" }}
+              ></div>
+              {/* Chispas de EXP */}
+              <div className="absolute h-2 w-1 bg-white animate-spark" style={{ left: `${(expGain % 100)}%` }}></div>
             </div>
           </div>
         ))}
@@ -108,14 +116,14 @@ export default function BattleArenaTest() {
         ))}
       </div>
 
-      {/* Estado de selección */}
+      {/* Objetivo seleccionado */}
       {selectedEnemy && (
         <div className="mt-4">
           Objetivo seleccionado: {enemies.find((e) => e.id === selectedEnemy)?.name}
         </div>
       )}
 
-      {/* Números flotantes */}
+      {/* Números flotantes y partículas */}
       {floats.map((f) => (
         <div
           key={f.id}
@@ -136,6 +144,15 @@ export default function BattleArenaTest() {
         @keyframes floatUp {
           0% { transform: translateY(0); opacity: 1; }
           100% { transform: translateY(-50px); opacity: 0; }
+        }
+
+        @keyframes spark {
+          0%, 100% { opacity: 0; transform: translateY(0); }
+          50% { opacity: 1; transform: translateY(-3px); }
+        }
+
+        .animate-spark {
+          animation: spark 0.5s infinite;
         }
       `}</style>
     </div>
