@@ -1,4 +1,3 @@
-
 "use client";
 import { useState, useEffect, useRef } from "react";
 
@@ -118,13 +117,16 @@ export default function BattleArenaFinalDarkGlow() {
 
       {!victory && (
         <div className={`battle-field relative flex ${isMobile ? "flex-col justify-between" : "flex-row justify-between"} w-full h-[calc(100vh-100px)]`}>
-          <div className="enemies flex gap-4 justify-center">
+          {/* Enemigos */}
+          <div
+            className={`enemies flex gap-4 ${isMobile ? "justify-center" : "flex-col sm:w-1/4 sm:justify-start sm:items-end"}`}
+          >
             {enemies.map((enemy) => (
               <div
                 key={enemy.id}
                 id={`enemy-${enemy.id}`}
-                className={`enemy p-2 rounded w-20 sm:w-full text-center cursor-pointer ${
-                  selectedEnemy === enemy.id ? "bg-red-700" : "bg-gray-800"
+                className={`enemy p-2 rounded w-20 sm:w-full text-center cursor-pointer bg-gray-800 ${
+                  selectedEnemy === enemy.id ? "selected" : ""
                 }`}
                 onClick={() => setSelectedEnemy(enemy.id)}
               >
@@ -140,7 +142,10 @@ export default function BattleArenaFinalDarkGlow() {
 
           <div className="battle-center flex-1"></div>
 
-          <div className="heroes flex gap-4 justify-center">
+          {/* Héroes */}
+          <div
+            className={`heroes flex gap-4 ${isMobile ? "justify-center" : "flex-col sm:w-1/4 sm:justify-start sm:items-start"}`}
+          >
             {heroes.map((hero) => (
               <div
                 key={hero.id}
@@ -191,36 +196,20 @@ export default function BattleArenaFinalDarkGlow() {
       ))}
 
       <style jsx>{`
-        @keyframes floatUp { 
-          0% { transform: translateY(0); opacity: 1; } 
-          100% { transform: translateY(-70px); opacity: 0; } 
-        }
-        @keyframes glow { 
-          0% { text-shadow: 0 0 5px #fff, 0 0 10px currentColor; } 
-          100% { text-shadow: 0 0 15px #fff, 0 0 20px currentColor; } 
-        }
-        
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-70px); opacity: 0; } }
+        @keyframes glow { 0% { text-shadow: 0 0 5px #fff, 0 0 10px currentColor; } 100% { text-shadow: 0 0 15px #fff, 0 0 20px currentColor; } }
+
         .float-damage, .float-magic, .float-heal {
             font-size: 1.2rem;
         }
 
-        .float-damage { 
-            color: #880000;
-            text-shadow: 0 0 8px #ff5555, 0 0 12px #cc3333, 0 0 16px #aa1111; 
-            font-weight: bold; 
-            animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate;
-        }
-        .float-magic { 
-            color: #330066;
-            text-shadow: 0 0 8px #8855ff, 0 0 12px #7733cc, 0 0 16px #5511aa; 
-            font-weight: bold; 
-            animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate;
-        }
-        .float-heal { 
-            color: #006600;
-            text-shadow: 0 0 8px #55ff55, 0 0 12px #33cc33, 0 0 16px #11aa11; 
-            font-weight: bold; 
-            animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate;
+        .float-damage { color: #880000; text-shadow: 0 0 8px #ff5555, 0 0 12px #cc3333, 0 0 16px #aa1111; font-weight: bold; animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate; }
+        .float-magic { color: #330066; text-shadow: 0 0 8px #8855ff, 0 0 12px #7733cc, 0 0 16px #5511aa; font-weight: bold; animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate; }
+        .float-heal { color: #006600; text-shadow: 0 0 8px #55ff55, 0 0 12px #33cc33, 0 0 16px #11aa11; font-weight: bold; animation: floatUp 1.5s ease-out, glow 1.5s ease-in-out infinite alternate; }
+        
+        .enemy.selected {
+          box-shadow: 0 0 8px 3px #ff4444;
+          transition: box-shadow 0.3s ease-in-out;
         }
       `}</style>
     </div>
