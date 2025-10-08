@@ -1,51 +1,32 @@
-
 "use client";
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
-type Particle = {
-  id: number;
-  x: number;
-  y: number;
-  size: number;
-  initialRotation: number;
-  endRotation: number;
-};
-
-type Props = {
+interface VitalBarProps {
   label: string;
   value: number;
   max: number;
-  color?: string;
-  showPercent?: boolean;
+  color?: "green" | "blue" | "cyan" | "violet" | "gold";
   showParticles?: boolean;
-};
+}
 
 export default function VitalBar({
   label,
   value,
   max,
   color = "green",
-  showPercent = true,
   showParticles = false,
-}: Props) {
+}: VitalBarProps) {
   const [prevValue, setPrevValue] = useState(value);
-  const [particles, setParticles] = useState<Particle[]>([]);
+  const [sparks, setSparks] = useState<number[]>([]);
 
   useEffect(() => {
-    if (showParticles && value > prevValue) {
-      const spawnParticles = () => {
-        const newParticles = Array.from({ length: 5 }, (_, i) => ({
-          id: Date.now() + i,
-          x: Math.random() * 100,
-          y: Math.random() * 20 - 10,
-          size: 1 + Math.random() * 2,
-          initialRotation: Math.random() * 360,
-          endRotation: Math.random() * 720,
-        }));
-        setParticles((prev) => [...prev, ...newParticles].slice(-25));
-      };
-      spawnParticles();
+    if (value > prevValue && showParticles) {
+      // Crear varias partículas cada vez que sube
+      const newSparks = Array.from({ length: 5 }, () => Math.random());
+      setSparks(newSparks);
+      const timer = setTimeout(() => setSparks([]), 400);
+      return () => clearTimeout(timer);
     }
     setPrevValue(value);
   }, [value, prevValue, showParticles]);
@@ -53,64 +34,43 @@ export default function VitalBar({
   const percent = Math.min(100, Math.max(0, (value / max) * 100));
 
   const barColor =
-    color === "green"
-      ? "bg-green-500"
-      : color === "blue"
-      ? "bg-blue-500"
-      : color === "cyan"
-      ? "bg-cyan-400"
-      : color === "violet"
-      ? "bg-violet-400"
-      : color === "gold"
-      ? "bg-yellow-400"
-      : "bg-gray-400";
-      
-  const particleBaseColor =
-    color === "cyan"
-      ? "#0ff" 
-      : color === "violet"
-      ? "#c084fc"
-      : color === "gold"
-      ? "#facc15" 
-      : "#facc15";
+    color === "green" ? "bg-green-500" :
+    color === "blue" ? "bg-blue-500" :
+    color === "cyan" ? "bg-cyan-400" :
+    color === "violet" ? "bg-violet-400" :
+    color === "gold" ? "bg-yellow-400" :
+    "bg-gray-400";
+
+  const sparkleColor =
+    color === "cyan" ? "bg-cyan-300 shadow-cyan-400/80" :
+    color === "violet" ? "bg-violet-300 shadow-violet-500/80" :
+    color === "gold" ? "bg-yellow-300 shadow-yellow-500/80" :
+    "";
 
   return (
     <div className="mb-3 relative">
       <p className="text-xs mb-1">{label}</p>
       <div className="relative h-4 bg-zinc-800 rounded-full overflow-hidden">
+        {/* Barra principal */}
         <motion.div
           className={`h-full ${barColor}`}
           animate={{ width: `${percent}%` }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         />
-        
-        <div className="absolute inset-0 pointer-events-none">
-          {particles.map(p => (
-            <motion.div
-              key={p.id}
-              className="absolute text-2xl"
-              style={{
-                left: `${p.x}%`,
-                top: `${p.y + 8}px`,
-                color: particleBaseColor,
-                textShadow: `0 0 8px ${particleBaseColor}`
-              }}
-              initial={{ opacity: 1, scale: p.size / 2, rotate: p.initialRotation }}
-              animate={{ y: p.y - 30, opacity: 0, scale: 0.5, rotate: p.endRotation }}
-              transition={{ duration: 1.2, ease: "easeOut" }}
-              onAnimationComplete={() => setParticles(prev => prev.filter(pt => pt.id !== p.id))}
-            >
-              ✦
-            </motion.div>
-          ))}
-        </div>
-      </div>
 
-      {showPercent && (
-        <p className="text-right text-[10px] text-zinc-400 mt-0.5">
-          {percent.toFixed(1)}%
-        </p>
-      )}
+        {/* Partículas tipo estrella */}
+        {sparks.map((s, idx) => (
+          <motion.div
+            key={idx}
+            className={`absolute top-0 h-1 w-1 rounded-full ${sparkleColor}`}
+            style={{ left: `${s * percent}%` }}
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: [0, 1, 0], scale: [1, 1.5, 0.5] }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+          />
+        ))}
+      </div>
+      <p className="text-right text-[10px] text-zinc-400 mt-0.5">{percent.toFixed(1)}%</p>
     </div>
   );
 }
