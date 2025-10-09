@@ -19,21 +19,21 @@ export default function BattleArenaPage() {
   const warriorRef = useRef<HTMLDivElement>(null);
   const monsterRef = useRef<HTMLDivElement>(null);
 
+  // 🔹 Datos de personajes
+  const [heroes, setHeroes] = useState([
+    { id: "mage", emoji: "🧙‍♂️", name: "Mago", role: "Hechicero", hp: 100, maxHp: 100, mp: 80, maxMp: 80 },
+    { id: "warrior", emoji: "⚔️", name: "Guerrero", role: "Combatiente", hp: 120, maxHp: 120, energy: 60, maxEnergy: 60 },
+  ]);
+  const [enemies, setEnemies] = useState([
+    { id: "monster", emoji: "👹", name: "Bestia", role: "Enemigo", hp: 150, maxHp: 150 },
+  ]);
+
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
-  
-  // 🔹 Datos de personajes
-  const heroes = [
-    { id: "mage", emoji: "🧙‍♂️", name: "Mago", role: "Hechicero", hp: 100, maxHp: 100, mp: 80, maxMp: 80 },
-    { id: "warrior", emoji: "⚔️", name: "Guerrero", role: "Combatiente", hp: 120, maxHp: 120, energy: 60, maxEnergy: 60 },
-  ];
-  const enemies = [
-    { id: "monster", emoji: "👹", name: "Bestia", role: "Enemigo", hp: 150, maxHp: 150 },
-  ];
 
   // 🔹 Función para efectos visuales
   const triggerEffect = (newEffect: Omit<Effect, "id" | "position">, targetRef: React.RefObject<HTMLDivElement>) => {
@@ -57,22 +57,24 @@ export default function BattleArenaPage() {
   const handleSkill = (skillId: string) => {
     if (!selectedId) return;
 
+    let casterRef: React.RefObject<HTMLDivElement> | null = null;
     let targetRef: React.RefObject<HTMLDivElement> | null = null;
+
+    if (selectedId === "mage") casterRef = mageRef;
+    if (selectedId === "warrior") casterRef = warriorRef;
+
+    if (skillId === "fireball") targetRef = monsterRef;
+    if (skillId === "heal") targetRef = selectedId === "mage" ? mageRef : warriorRef;
     
-    if (skillId === "fireball") {
-        targetRef = monsterRef;
-        triggerEffect({ value: 100, type: EffectType.DAMAGE, source: "Fireball"}, targetRef);
-    }
-    if (skillId === "heal") {
-        const casterRef = selectedId === 'mage' ? mageRef : warriorRef;
-        targetRef = casterRef;
-        triggerEffect({ value: 60, type: EffectType.HEAL, source: "Heal" }, targetRef);
-    }
-    
+    if (!targetRef) return;
+
+    if (skillId === "fireball")
+      triggerEffect({ value: 100, type: EffectType.DAMAGE, source: "Fireball"}, targetRef);
+    if (skillId === "heal")
+      triggerEffect({ value: 60, type: EffectType.HEAL, source: "Heal" }, targetRef);
+
     setSkillsVisible(false);
   };
-
-  const selectedHero = heroes.find(h => h.id === selectedId);
 
   return (
     <div className="arena-container relative w-full h-screen bg-gray-900 text-white overflow-hidden">
@@ -87,23 +89,23 @@ export default function BattleArenaPage() {
       </div>
 
       {/* 🔹 Enemigo */}
-      <div ref={monsterRef} onClick={() => setSelectedId("monster")} className="absolute right-[20%] top-[25%] text-8xl z-20">
+      <div ref={monsterRef} className="absolute right-[20%] top-[25%] text-8xl z-20">
       </div>
 
       {/* 🔹 HUD de estadísticas */}
       <StatsHUD heroes={heroes} enemies={enemies} selectedId={selectedId} onSelect={setSelectedId} isMobile={isMobile} />
 
       {/* 🔹 Botón de habilidades */}
-      <div className="absolute bottom-40 left-1/2 -translate-x-1/2 z-30">
-        <button onClick={() => { if(selectedHero) setSkillsVisible(true) }} disabled={!selectedHero} className="bg-slate-700 disabled:bg-slate-800/50 px-4 py-2 rounded-lg">
-          Habilidades de {selectedHero?.name || '...'}
+      <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-30">
+        <button onClick={() => { if(selectedId) setSkillsVisible(true) }} disabled={!selectedId} className="bg-slate-700 disabled:bg-slate-800/50 px-4 py-2 rounded-lg">
+          Habilidades de {selectedId ? heroes.find(h => h.id === selectedId)?.name || '...' : '...'}
         </button>
       </div>
 
       {/* 🔹 Ventana de habilidades */}
       <SkillsWindow
         visible={skillsVisible}
-        characterName={selectedHero?.name || ""}
+        characterName={selectedId ? heroes.find(h => h.id === selectedId)?.name || "" : ""}
         skills={[
           { id: "fireball", name: "Bola de Fuego", emoji: "🔥", onClick: () => handleSkill("fireball") },
           { id: "heal", name: "Curar", emoji: "💚", onClick: () => handleSkill("heal") },
