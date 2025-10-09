@@ -1,6 +1,6 @@
 
 'use client';
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import clsx from "clsx";
 import FloatingNumber from "@/components/FloatingNumber";
 import BattleResultModal from "@/components/BattleResultModal";
@@ -17,7 +17,7 @@ export type Character = {
   energy?: number;
   maxEnergy?: number;
   levelLife: number;
-  levelJob: number;
+  levelJob?: number;
   skills: Skill[];
 };
 
@@ -53,12 +53,13 @@ export default function BattleArenaPage() {
         { id: "shield", name: "Defensa", emoji: "🛡️", heal: 30, cost: 5 },
       ] },
   ]);
+
   const [enemies, setEnemies] = useState<Character[]>([
-    { id: "monster", emoji: "👹", name: "Bestia", role: "Enemigo", hp: 150, maxHp: 150, levelLife: 1, levelJob: 5, skills: [] },
+    { id: "monster", emoji: "👹", name: "Bestia", role: "Enemigo", hp: 150, maxHp: 150, levelLife: 1, skills: [] },
   ]);
 
   const [floatingEffects, setFloatingEffects] = useState<Effect[]>([]);
-  const [selectedId, setSelectedId] = useState<string>();
+  const [activeTurnId, setActiveTurnId] = useState<string>(heroes[0].id); // Primer héroe
   const [actionView, setActionView] = useState<"main" | "skills" | "items">("main");
   const [battleState, setBattleState] = useState<"running" | "victory" | "defeat">("running");
 
@@ -87,13 +88,13 @@ export default function BattleArenaPage() {
   };
 
   const handleSkill = (skillId: string) => {
-    if (!selectedId) return;
-    const hero = heroes.find(h => h.id === selectedId);
+    const hero = heroes.find(h => h.id === activeTurnId);
     if (!hero) return;
     const skill = hero.skills.find(s => s.id === skillId);
     if (!skill) return;
 
-    const targetRef = enemyRefs.current[enemies[0].id]; // Ejemplo: primer enemigo
+    // Ejemplo: aplicar al primer enemigo
+    const targetRef = enemyRefs.current[enemies[0].id];
     const pos = getPositionRelativeToTarget(targetRef);
 
     triggerEffect({
@@ -117,10 +118,10 @@ export default function BattleArenaPage() {
           <div key={hero.id} ref={el => heroRefs.current[hero.id] = el} className="flex flex-col items-center">
             <div className="text-center">{hero.name} (Lvl {hero.levelLife}/{hero.levelJob})</div>
             <div style={{ fontSize: `${getAvatarSize(heroes)}px` }}>{hero.emoji}</div>
-            <div className="flex flex-col items-center text-sm mt-1">
-              <div>HP {hero.hp}/{hero.maxHp}</div>
-              {hero.mp !== undefined && <div>MP {hero.mp}/{hero.maxMp}</div>}
-              {hero.energy !== undefined && <div>EN {hero.energy}/{hero.maxEnergy}</div>}
+            <div className="flex flex-col items-center text-sm mt-1 w-20">
+              <div className="bg-red-600 h-2 w-full rounded" style={{ width: `${(hero.hp / hero.maxHp) * 100}%` }} />
+              {hero.mp !== undefined && <div className="bg-blue-600 h-2 w-full rounded mt-1" style={{ width: `${(hero.mp / hero.maxMp) * 100}%` }} />}
+              {hero.energy !== undefined && <div className="bg-yellow-500 h-2 w-full rounded mt-1" style={{ width: `${(hero.energy / hero.maxEnergy) * 100}%` }} />}
             </div>
           </div>
         ))}
@@ -130,10 +131,10 @@ export default function BattleArenaPage() {
       <div className="absolute right-5 top-20 flex flex-col gap-4">
         {enemies.map(enemy => (
           <div key={enemy.id} ref={el => enemyRefs.current[enemy.id] = el} className="flex flex-col items-center">
-            <div className="text-center">{enemy.name} (Lvl {enemy.levelLife}/{enemy.levelJob})</div>
+            <div className="text-center">{enemy.name} (Lvl {enemy.levelLife})</div>
             <div style={{ fontSize: `${getAvatarSize(enemies)}px` }}>{enemy.emoji}</div>
-            <div className="flex flex-col items-center text-sm mt-1">
-              <div>HP {enemy.hp}/{enemy.maxHp}</div>
+            <div className="flex flex-col items-center text-sm mt-1 w-20">
+              <div className="bg-red-600 h-2 w-full rounded" style={{ width: `${(enemy.hp / enemy.maxHp) * 100}%` }} />
             </div>
           </div>
         ))}
@@ -145,14 +146,14 @@ export default function BattleArenaPage() {
           <div className="flex justify-around bg-slate-700 p-2 rounded-lg">
             <button>Atacar</button>
             <button onClick={() => setActionView("skills")}>Habilidades</button>
-            <button onClick={() => setActionView("items")}>Objetos</button>
+            <button>Objetos</button>
             <button>Huida</button>
           </div>
         )}
-        {actionView === "skills" && selectedId && (
+        {actionView === "skills" && (
           <div className="flex flex-col bg-slate-800 p-2 rounded-lg max-h-40 overflow-y-auto">
             <button className="self-start mb-2" onClick={() => setActionView("main")}>← Volver</button>
-            {heroes.find(h => h.id === selectedId)?.skills.map(skill => (
+            {heroes.find(h => h.id === activeTurnId)?.skills.map(skill => (
               <div key={skill.id} className="flex justify-between p-1 hover:bg-slate-700 rounded" onClick={() => handleSkill(skill.id)}>
                 <span>{skill.emoji} {skill.name}</span>
                 <span>{skill.damage ? `Daña ${skill.damage}` : `Cura ${skill.heal}`} | Coste {skill.cost}</span>
@@ -175,7 +176,6 @@ export default function BattleArenaPage() {
         onRetry={() => setBattleState("running")}
         onExit={() => console.log("Salir de la arena")}
       />
-
     </div>
   );
 }

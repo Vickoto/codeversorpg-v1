@@ -15,9 +15,24 @@ export default function FloatingNumber({ effect }: { effect: Effect }) {
 
   return (
     <>
-      <motion.div
+      <style jsx>{`
+        @keyframes floatUp {
+          0% {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
+          100% {
+            opacity: 0;
+            transform: translate(-50%, -80px);
+          }
+        }
+        .animate-float-up {
+          animation: floatUp 1.5s ease-out forwards;
+        }
+      `}</style>
+      <div
         className={clsx(
-          "absolute text-xl font-bold transition-all duration-1000 ease-out pointer-events-none",
+          "absolute text-xl font-bold transition-all duration-1000 ease-out pointer-events-none animate-float-up",
           colorClass
         )}
         style={{
@@ -25,12 +40,9 @@ export default function FloatingNumber({ effect }: { effect: Effect }) {
           top: effect.position.y,
           transform: "translate(-50%, -50%)",
         }}
-        initial={{ y: 0, opacity: 1 }}
-        animate={{ y: -80, opacity: 0 }}
-        transition={{ duration: 1.5, ease: "easeOut" }}
       >
-        {effect.type === "DAMAGE" ? effect.value : `+${effect.value}`}
-      </motion.div>
+        {effect.type === "damage" ? effect.value : `+${effect.value}`}
+      </div>
     </>
   );
 }
