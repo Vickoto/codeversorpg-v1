@@ -1,11 +1,25 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import clsx from "clsx";
-import FloatingNumber from "@/components/FloatingNumber";
+import CharacterCard from "@/components/CharacterCard";
 import StatsHUD from "@/components/StatsHUD";
 import SkillsWindow from "@/components/SkillsWindow";
 import BattleResultModal from "@/components/BattleResultModal";
+import FloatingNumber from "@/components/FloatingNumber";
 import { Effect, EffectType } from "@/lib/types/effects";
+
+interface Character {
+  id: string;
+  emoji: string;
+  name: string;
+  role: string;
+  hp: number;
+  maxHp: number;
+  mp?: number;
+  maxMp?: number;
+  energy?: number;
+  maxEnergy?: number;
+}
 
 export default function BattleArenaPage() {
   const [floatingEffects, setFloatingEffects] = useState<Effect[]>([]);
@@ -14,28 +28,23 @@ export default function BattleArenaPage() {
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [skillsVisible, setSkillsVisible] = useState(false);
 
-  // 🔹 Refs de personajes para calcular posición de efectos
-  const mageRef = useRef<HTMLDivElement>(null);
-  const warriorRef = useRef<HTMLDivElement>(null);
-  const monsterRef = useRef<HTMLDivElement>(null);
-
-  // 🔹 Datos de personajes
-  const [heroes, setHeroes] = useState([
+  const [heroes, setHeroes] = useState<Character[]>([
     { id: "mage", emoji: "🧙‍♂️", name: "Mago", role: "Hechicero", hp: 100, maxHp: 100, mp: 80, maxMp: 80 },
     { id: "warrior", emoji: "⚔️", name: "Guerrero", role: "Combatiente", hp: 120, maxHp: 120, energy: 60, maxEnergy: 60 },
   ]);
-  const [enemies, setEnemies] = useState([
+
+  const [enemies, setEnemies] = useState<Character[]>([
     { id: "monster", emoji: "👹", name: "Bestia", role: "Enemigo", hp: 150, maxHp: 150 },
   ]);
 
+  // Detectar tamaño de pantalla
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // 🔹 Función para efectos visuales
   const triggerEffect = (newEffect: Omit<Effect, "id" | "position">, targetRef: React.RefObject<HTMLDivElement>) => {
     if (!targetRef.current) return;
     
@@ -53,26 +62,14 @@ export default function BattleArenaPage() {
     setTimeout(() => setFloatingEffects(prev => prev.filter(e => e.id !== effectWithId.id)), 1500);
   };
 
-  // 🔹 Manejo de habilidades
   const handleSkill = (skillId: string) => {
     if (!selectedId) return;
+    const targetHero = heroes.find(h => h.id === selectedId);
+    if (!targetHero) return;
 
-    let casterRef: React.RefObject<HTMLDivElement> | null = null;
-    let targetRef: React.RefObject<HTMLDivElement> | null = null;
-
-    if (selectedId === "mage") casterRef = mageRef;
-    if (selectedId === "warrior") casterRef = warriorRef;
-
-    if (skillId === "fireball") targetRef = monsterRef;
-    if (skillId === "heal") targetRef = selectedId === "mage" ? mageRef : warriorRef;
-    
-    if (!targetRef) return;
-
-    if (skillId === "fireball")
-      triggerEffect({ value: 100, type: EffectType.DAMAGE, source: "Fireball"}, targetRef);
-    if (skillId === "heal")
-      triggerEffect({ value: 60, type: EffectType.HEAL, source: "Heal" }, targetRef);
-
+    const position = { x: targetHero ? 200 : 100, y: 300 }; // placeholder, puede ajustarse dinámicamente
+    if (skillId === "fireball") triggerEffect({ value: 100, type: EffectType.DAMAGE, source: "Fireball", crit: true}, null as any);
+    if (skillId === "heal") triggerEffect({ value: 60, type: EffectType.HEAL, source: "Heal" }, null as any);
     setSkillsVisible(false);
   };
 
@@ -80,29 +77,54 @@ export default function BattleArenaPage() {
     <div className="arena-container relative w-full h-screen bg-gray-900 text-white overflow-hidden">
       <div className="absolute inset-0 bg-[url('/sprites/training_arena_sim.jpg')] bg-cover bg-center opacity-50" />
 
-      {/* 🔹 Héroes */}
-      <div ref={mageRef} onClick={() => setSelectedId("mage")}
-        className="absolute left-[15%] bottom-[25%] cursor-pointer text-6xl z-20">
-      </div>
-      <div ref={warriorRef} onClick={() => setSelectedId("warrior")}
-        className="absolute left-[30%] bottom-[25%] cursor-pointer text-6xl z-20">
+      {/* Renderizado de héroes */}
+      {heroes.map((hero, index) => {
+        const topPosition = isMobile
+          ? `${20 + index * 25}%` // escala vertical en móvil
+          : `${20 + index * 15}%`; // escala PC
+        return (
+          <div
+            key={hero.id}
+            className={clsx(
+              "absolute cursor-pointer text-6xl z-10",
+              isMobile ? "left-5" : "left-[15%]"
+            )}
+            style={{ top: topPosition }}
+            onClick={() => setSelectedId(hero.id)}
+          >
+            {hero.emoji}
+          </div>
+        );
+      })}
+
+      {/* Renderizado de enemigos */}
+      {enemies.map((enemy, index) => {
+        const topPosition = isMobile
+          ? `${20 + index * 25}%`
+          : `${20 + index * 15}%`;
+        return (
+          <div
+            key={enemy.id}
+            className={clsx(
+              "absolute text-8xl z-10",
+              isMobile ? "right-5" : "right-[15%]"
+            )}
+            style={{ top: topPosition }}
+          >
+            {enemy.emoji}
+          </div>
+        );
+      })}
+
+      {/* Cuadro de acciones */}
+      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-40 flex flex-col gap-2">
+        <button className="bg-red-600 px-4 py-2 rounded-lg shadow-lg">Atacar</button>
+        <button onClick={() => setSkillsVisible(true)} className="bg-slate-700 px-4 py-2 rounded-lg shadow-lg">Habilidades</button>
+        <button className="bg-green-600 px-4 py-2 rounded-lg shadow-lg">Objetos</button>
+        <button className="bg-yellow-600 px-4 py-2 rounded-lg shadow-lg">Huida</button>
       </div>
 
-      {/* 🔹 Enemigo */}
-      <div ref={monsterRef} className="absolute right-[20%] top-[25%] text-8xl z-20">
-      </div>
-
-      {/* 🔹 HUD de estadísticas */}
-      <StatsHUD heroes={heroes} enemies={enemies} selectedId={selectedId} onSelect={setSelectedId} isMobile={isMobile} />
-
-      {/* 🔹 Botón de habilidades */}
-      <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-30">
-        <button onClick={() => { if(selectedId) setSkillsVisible(true) }} disabled={!selectedId} className="bg-slate-700 disabled:bg-slate-800/50 px-4 py-2 rounded-lg">
-          Habilidades de {selectedId ? heroes.find(h => h.id === selectedId)?.name || '...' : '...'}
-        </button>
-      </div>
-
-      {/* 🔹 Ventana de habilidades */}
+      {/* Ventana de habilidades */}
       <SkillsWindow
         visible={skillsVisible}
         characterName={selectedId ? heroes.find(h => h.id === selectedId)?.name || "" : ""}
@@ -113,14 +135,14 @@ export default function BattleArenaPage() {
         onClose={() => setSkillsVisible(false)}
       />
 
-      {/* 🔹 Modal de resultado */}
+      {/* Modal de resultado */}
       <BattleResultModal
         state={battleState}
         onRetry={() => setBattleState("running")}
         onExit={() => console.log("Salir de la arena")}
       />
 
-      {/* 🔹 Efectos visuales */}
+      {/* Capa de números flotantes */}
       <div className="floating-layer pointer-events-none absolute inset-0 z-50">
         {floatingEffects.map(effect => (
           <FloatingNumber key={effect.id} effect={effect} />
