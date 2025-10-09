@@ -90,7 +90,7 @@ export default function BattleArenaPage() {
   };
 
   // Floating effects helper (local, con @keyframes en JSX)
-  const triggerFloating = (value: number, type: EffectType, source: string | undefined, pos: { x: number; y: number }) => {
+  const triggerEffect = (value: number, type: EffectType, source: string | undefined, pos: { x: number; y: number }) => {
     const id = crypto.randomUUID();
     setFloatingEffects(prev => [...prev, { id, value, type, source, position: pos }]);
     setTimeout(() => setFloatingEffects(prev => prev.filter(f => f.id !== id)), 1400);
@@ -106,51 +106,61 @@ export default function BattleArenaPage() {
     setHeroes(prev => prev.map(h => h.id === heroId ? { ...h, hp: Math.min(h.maxHp, h.hp + heal) } : h));
   };
 
-  // Manejador de ataque básico (botón Atacar)
+  const DAMAGE_VALUE = 10; // Daño plano
+
+  // Función simple para avanzar el turno
+  const nextTurn = () => {
+    const allCharacters = [...heroes, ...enemies];
+    const aliveCharacters = allCharacters.filter(c => c.hp > 0);
+    if (aliveCharacters.length === 0) return;
+
+    const currentIndex = aliveCharacters.findIndex(c => c.id === activeTurnId);
+    const nextIndex = (currentIndex + 1) % aliveCharacters.length;
+    setActiveTurnId(aliveCharacters[nextIndex].id);
+  };
+
+  // Manejo de ataque
   const handleAttack = () => {
-    if (!selectedAttackerId) return;
-    if (!selectedTargetId) {
-      // indicar al usuario que seleccione target (por ahora consola)
-      console.warn("Selecciona un objetivo para atacar.");
-      return;
+    const attacker = heroes.find(h => h.id === activeTurnId);
+    if (!attacker) return;
+
+    let target: Character | undefined;
+    if (enemies.length === 1) {
+      target = enemies[0];
+      setSelectedTargetId(target.id);
+    } else if (selectedTargetId) {
+      target = enemies.find(e => e.id === selectedTargetId);
+    } else {
+      console.warn("Por favor, selecciona un objetivo enemigo.");
+      return; // Esperar selección si hay varios enemigos
     }
 
-    // Aseguramos que target sea enemigo
-    const enemy = enemies.find(e => e.id === selectedTargetId);
-    if (!enemy) {
-      console.warn("El objetivo seleccionado no es un enemigo.");
-      return;
-    }
+    if (!target) return;
 
-    // Calcula daño base simple (podríamos extender con stats)
-    const baseDamage = 20;
-
-    // Trigger visual
-    const targetRef = enemyRefs.current[enemy.id];
+    const targetRef = enemyRefs.current[target.id];
     const pos = getPositionRelativeToTarget(targetRef);
-    triggerFloating(baseDamage, "DAMAGE", "Ataque", pos);
+    triggerEffect(
+      DAMAGE_VALUE,
+      "DAMAGE",
+      attacker.name,
+      pos,
+    );
 
-    // Aplicar daño
-    applyDamageToEnemy(enemy.id, baseDamage);
+    applyDamageToEnemy(target.id, DAMAGE_VALUE);
 
-    // cerrar selección / volver a main
     setSelectedTargetId(null);
-    setActionView("main");
-
-    // (Opcional) avanzar turno: aquí solo mantenemos la misma lógica de controlador
-    // setActiveTurnId( nextId );
+    nextTurn();
   };
 
   // Manejador de skill (ahora recibe skillId y usa selectedTargetId)
   const handleSkill = (skillId: string) => {
-    const hero = heroes.find(h => h.id === selectedAttackerId || h.id === activeTurnId);
+    const hero = heroes.find(h => h.id === activeTurnId);
     if (!hero) return;
     const skill = hero.skills.find(s => s.id === skillId);
     if (!skill) return;
 
     // Determinar target: si cura -> target debe ser héroe; si daña -> enemigo
     if (skill.heal) {
-      // target seleccionado debe ser un héroe
       const targetHeroId = selectedTargetId || hero.id; // si no eligió, cura al emisor por defecto
       const targetHero = heroes.find(h => h.id === targetHeroId);
       if (!targetHero) {
@@ -158,30 +168,36 @@ export default function BattleArenaPage() {
         return;
       }
       const pos = getPositionRelativeToTarget(heroRefs.current[targetHero.id]);
-      triggerFloating(skill.heal, "HEAL", skill.name, pos);
+      triggerEffect(skill.heal, "HEAL", skill.name, pos);
       applyHealToHero(targetHero.id, skill.heal);
     } else if (skill.damage) {
-      // target seleccionado debe ser un enemigo
-      const targetEnemyId = selectedTargetId || enemies[0]?.id;
+      const targetEnemyId = selectedTargetId || (enemies.length > 0 ? enemies[0].id : null);
+      if (!targetEnemyId) {
+        console.warn("No hay enemigos a los que atacar.");
+        return;
+      }
       const targetEnemy = enemies.find(e => e.id === targetEnemyId);
       if (!targetEnemy) {
-        console.warn("Selecciona un enemigo para atacar con la skill.");
+        console.warn("El objetivo seleccionado no es un enemigo válido.");
         return;
       }
       const pos = getPositionRelativeToTarget(enemyRefs.current[targetEnemy.id]);
-      triggerFloating(skill.damage, "DAMAGE", skill.name, pos);
+      triggerEffect(skill.damage, "DAMAGE", skill.name, pos);
       applyDamageToEnemy(targetEnemy.id, skill.damage);
     }
 
-    // Cerrar la vista de habilidades y limpiar selección
+    // Cerrar la vista de habilidades, limpiar selección y avanzar turno
     setActionView("main");
     setSelectedTargetId(null);
+    nextTurn();
   };
 
   // Helpers UI: seleccionar atacante / target desde click
   const onSelectAttacker = (id: string) => {
-    setSelectedAttackerId(id);
-    setActiveTurnId(id); // opcional: sincronizar turno con selección
+    // Permitir seleccionar solo si es el turno de ese personaje
+    if (id === activeTurnId) {
+       setSelectedAttackerId(id);
+    }
   };
 
   const onSelectTargetEnemy = (id: string) => {
@@ -210,7 +226,7 @@ export default function BattleArenaPage() {
           pointer-events: none;
         }
         .turn-active {
-          box-shadow: 0 0 0 3px rgba(96,165,250,0.15), 0 4px 12px rgba(0,0,0,0.6);
+          box-shadow: 0 0 0 3px rgba(96,165,250,0.5), 0 4px 12px rgba(0,0,0,0.6);
           border-radius: 8px;
         }
         .selected {
@@ -225,13 +241,13 @@ export default function BattleArenaPage() {
       <div className="absolute left-5 top-20 flex flex-col gap-4">
         {heroes.map(hero => {
           const isActive = hero.id === activeTurnId;
-          const isSelected = hero.id === selectedAttackerId;
+          const isSelected = hero.id === selectedTargetId;
           return (
             <div
               key={hero.id}
               ref={el => heroRefs.current[hero.id] = el}
               className={clsx("flex flex-col items-center p-1 cursor-pointer", { "turn-active": isActive, "selected": isSelected })}
-              onClick={() => onSelectAttacker(hero.id)}
+              onClick={() => onSelectTargetHero(hero.id)}
             >
               <div className="text-center">{hero.name} (Lvl {hero.levelLife}/{hero.levelJob})</div>
               <div style={{ fontSize: `${getAvatarSize(heroes)}px` }}>{hero.emoji}</div>
@@ -270,18 +286,16 @@ export default function BattleArenaPage() {
       <div className="absolute bottom-5 left-1/2 -translate-x-1/2 w-full max-w-md">
         {actionView === "main" && (
           <div className="flex justify-around bg-slate-700 p-2 rounded-lg">
-            <button onClick={() => { setActionView("main"); /* dejar */ }}>Atacar</button>
+            <button onClick={handleAttack}>Atacar</button>
             <button onClick={() => setActionView("skills")}>Habilidades</button>
             <button onClick={() => setActionView("items")}>Objetos</button>
             <button onClick={() => { console.log("Intentar huir"); }}>Huida</button>
-            <button onClick={handleAttack}>Ejecutar Ataque</button>
-            {/* Nota: "Ejecutar Ataque" usa selectedTargetId y selectedAttackerId */}
           </div>
         )}
         {actionView === "skills" && (
           <div className="flex flex-col bg-slate-800 p-2 rounded-lg max-h-40 overflow-y-auto">
             <button className="self-start mb-2" onClick={() => setActionView("main")}>← Volver</button>
-            {(heroes.find(h => h.id === selectedAttackerId || h.id === activeTurnId)?.skills || []).map(skill => (
+            {(heroes.find(h => h.id === activeTurnId)?.skills || []).map(skill => (
               <div
                 key={skill.id}
                 className="flex justify-between p-1 hover:bg-slate-700 rounded cursor-pointer"
