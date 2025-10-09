@@ -1,209 +1,72 @@
-
 "use client";
-import React, { useState, useRef, useEffect } from "react";
-import clsx from "clsx";
+import { useState, useRef } from "react";
+import StatsHUD from "@/components/StatsHUD";
+import SkillsWindow from "@/components/SkillsWindow";
+import BattleResultModal from "@/components/BattleResultModal";
+import FloatingNumber from "@/components/FloatingNumber";
+import { Effect, EffectType } from "@/lib/types/effects";
 
-type EffectType = "damage" | "heal" | "buff" | "debuff" | "dot" | "hot";
-interface Effect {
-  id: number;
-  value: number;
-  type: EffectType;
-  position: { x: number; y: number };
-}
+export default function BattleArenaPage() {
+  const [floatingEffects, setFloatingEffects] = useState<Effect[]>([]);
+  const [battleState, setBattleState] = useState<"running" | "victory" | "defeat">("running");
+  const [isMobile] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | undefined>();
+  const [skillsVisible, setSkillsVisible] = useState(false);
 
-export default function BattleArenaFinalDarkGlow() {
-  const [isMobile, setIsMobile] = useState(false);
-  const [effects, setEffects] = useState<Effect[]>([]);
-  const [selectedTarget, setSelectedTarget] = useState<HTMLElement | null>(null);
+  // personajes
+  const [heroes, setHeroes] = useState([
+    { id: "mage", emoji: "🧙‍♂️", name: "Mago", role: "Hechicero", hp: 100, maxHp: 100, mp: 80, maxMp: 80 },
+    { id: "warrior", emoji: "⚔️", name: "Guerrero", role: "Combatiente", hp: 120, maxHp: 120, energy: 60, maxEnergy: 60 },
+  ]);
+  const [enemies, setEnemies] = useState([
+    { id: "monster", emoji: "👹", name: "Bestia", role: "Enemigo", hp: 150, maxHp: 150 },
+  ]);
 
-  const arenaRef = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLDivElement>(null);
-  const allyRef = useRef<HTMLDivElement>(null);
-  const monster1Ref = useRef<HTMLDivElement>(null);
-  const monster2Ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
-  const triggerEffect = (value: number, type: EffectType, target: HTMLElement | null) => {
-    if (!arenaRef.current || !target) return;
-    const arenaRect = arenaRef.current.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
-    const pos = {
-      x: targetRect.left - arenaRect.left + targetRect.width / 2,
-      y: targetRect.top - arenaRect.top,
-    };
-    const id = Date.now();
-    const newEffect: Effect = { id, value, type, position: pos };
-    setEffects((prev) => [...prev, newEffect]);
-    setTimeout(() => setEffects((prev) => prev.filter((e) => e.id !== id)), 1500);
+  const triggerEffect = (newEffect: Omit<Effect, "id">) => {
+    const effectWithId = { ...newEffect, id: crypto.randomUUID() };
+    setFloatingEffects(prev => [...prev, effectWithId]);
+    setTimeout(() => setFloatingEffects(prev => prev.filter(e => e.id !== effectWithId.id)), 1500);
   };
 
-  const handleAttack = () => {
-    if (selectedTarget) triggerEffect(-Math.floor(Math.random() * 100 + 50), "damage", selectedTarget);
+  const handleSkill = (skillId: string) => {
+    if (!selectedId) return;
+    // This is placeholder logic. A real implementation would get the target ref.
+    if (skillId === "fireball") triggerEffect({ value: 100, type: EffectType.DAMAGE, source: "Fireball", position: { x: 500, y: 300 } });
+    if (skillId === "heal") triggerEffect({ value: 60, type: EffectType.HEAL, source: "Heal", position: { x: 300, y: 400 } });
+    setSkillsVisible(false);
   };
-  const handleHeal = () => {
-    if (selectedTarget) triggerEffect(Math.floor(Math.random() * 80 + 30), "heal", selectedTarget);
-  };
-
-  const FloatingNumber = ({ effect }: { effect: Effect }) => (
-    <div
-      className={clsx(
-        "absolute text-xl font-bold transition-all duration-1000 ease-out pointer-events-none",
-        effect.type === "damage" && "text-red-400 drop-shadow-[0_0_8px_#ff0000]",
-        effect.type === "heal" && "text-green-400 drop-shadow-[0_0_8px_#00ff66]",
-        effect.type === "buff" && "text-blue-400 drop-shadow-[0_0_8px_#00ccff]",
-        effect.type === "debuff" && "text-purple-400 drop-shadow-[0_0_8px_#aa00ff]"
-      )}
-      style={{
-        left: effect.position.x,
-        top: effect.position.y,
-        transform: "translate(-50%, -50%)",
-        animation: "floatUp 1.5s ease-out forwards",
-      }}
-    >
-      {effect.type === "damage" ? effect.value : `+${effect.value}`}
-    </div>
-  );
 
   return (
-    <div
-      ref={arenaRef}
-      className="relative w-full h-screen bg-gradient-to-b from-gray-900 to-black overflow-hidden flex flex-col items-center justify-center"
-    >
-      {/* FONDO */}
-      <div className="absolute inset-0 bg-[url('/sprites/training_arena_sim.jpg')] bg-cover bg-center opacity-30" />
+    <div className="arena-container relative w-full h-screen bg-gray-900 text-white overflow-hidden">
+      <div className="absolute inset-0 bg-[url('/sprites/training_arena_sim.jpg')] bg-cover bg-center opacity-50" />
 
-      {/* MONSTRUOS ARRIBA */}
-      <div className="flex gap-12 absolute top-24">
-        <div
-          ref={monster1Ref}
-          onClick={() => !isMobile && setSelectedTarget(monster1Ref.current)}
-          className={clsx(
-            "cursor-pointer text-6xl transition-all",
-            selectedTarget === monster1Ref.current && "drop-shadow-[0_0_10px_#ff3333]"
-          )}
-        >
-          👹
-        </div>
-        <div
-          ref={monster2Ref}
-          onClick={() => !isMobile && setSelectedTarget(monster2Ref.current)}
-          className={clsx(
-            "cursor-pointer text-6xl transition-all",
-            selectedTarget === monster2Ref.current && "drop-shadow-[0_0_10px_#ff3333]"
-          )}
-        >
-          🐉
-        </div>
+      <StatsHUD heroes={heroes} enemies={enemies} selectedId={selectedId} onSelect={id => setSelectedId(id)} isMobile={isMobile} />
+
+      <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-40">
+        <button onClick={() => setSkillsVisible(true)} className="bg-slate-700 px-4 py-2 rounded-lg">Mostrar Habilidades</button>
       </div>
 
-      {/* HÉROES ABAJO */}
-      <div className="flex gap-12 absolute bottom-24">
-        <div
-          ref={heroRef}
-          onClick={() => !isMobile && setSelectedTarget(heroRef.current)}
-          className={clsx(
-            "cursor-pointer text-6xl transition-all",
-            selectedTarget === heroRef.current && "drop-shadow-[0_0_10px_#00ff66]"
-          )}
-        >
-          🧙‍♂️
-        </div>
-        <div
-          ref={allyRef}
-          onClick={() => !isMobile && setSelectedTarget(allyRef.current)}
-          className={clsx(
-            "cursor-pointer text-6xl transition-all",
-            selectedTarget === allyRef.current && "drop-shadow-[0_0_10px_#00ff66]"
-          )}
-        >
-          🧝‍♂️
-        </div>
-      </div>
+      <SkillsWindow
+        visible={skillsVisible}
+        characterName={selectedId ? heroes.find(h => h.id === selectedId)?.name || "" : ""}
+        skills={[
+          { id: "fireball", name: "Bola de Fuego", emoji: "🔥", onClick: () => handleSkill("fireball") },
+          { id: "heal", name: "Curar", emoji: "💚", onClick: () => handleSkill("heal") },
+        ]}
+        onClose={() => setSkillsVisible(false)}
+      />
 
-      {/* EFECTOS FLOTANTES */}
-      <div className="absolute inset-0 pointer-events-none z-50">
-        {effects.map((effect) => (
+      <BattleResultModal
+        state={battleState}
+        onRetry={() => setBattleState("running")}
+        onExit={() => console.log("Salir de la arena")}
+      />
+
+      <div className="floating-layer pointer-events-none absolute inset-0 z-50">
+        {floatingEffects.map(effect => (
           <FloatingNumber key={effect.id} effect={effect} />
         ))}
       </div>
-
-      {/* HUD HÍBRIDO */}
-      <div className="absolute bottom-6 flex flex-col items-center gap-3">
-        {isMobile && (
-          <div className="flex gap-2 mb-2">
-            <button
-              onClick={() => setSelectedTarget(heroRef.current)}
-              className={clsx(
-                "px-2 py-1 bg-emerald-700 text-white rounded",
-                selectedTarget === heroRef.current && "ring-2 ring-lime-400"
-              )}
-            >
-              🧙 Héroe
-            </button>
-            <button
-              onClick={() => setSelectedTarget(allyRef.current)}
-              className={clsx(
-                "px-2 py-1 bg-emerald-700 text-white rounded",
-                selectedTarget === allyRef.current && "ring-2 ring-lime-400"
-              )}
-            >
-              🧝 Aliado
-            </button>
-            <button
-              onClick={() => setSelectedTarget(monster1Ref.current)}
-              className={clsx(
-                "px-2 py-1 bg-red-700 text-white rounded",
-                selectedTarget === monster1Ref.current && "ring-2 ring-red-400"
-              )}
-            >
-              👹 Enemigo 1
-            </button>
-            <button
-              onClick={() => setSelectedTarget(monster2Ref.current)}
-              className={clsx(
-                "px-2 py-1 bg-red-700 text-white rounded",
-                selectedTarget === monster2Ref.current && "ring-2 ring-red-400"
-              )}
-            >
-              🐉 Enemigo 2
-            </button>
-          </div>
-        )}
-
-        <div className="flex gap-4">
-          <button
-            onClick={handleAttack}
-            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg shadow-md active:scale-95 transition-all"
-          >
-            ⚔️ Atacar
-          </button>
-          <button
-            onClick={handleHeal}
-            className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg shadow-md active:scale-95 transition-all"
-          >
-            💚 Curar
-          </button>
-        </div>
-      </div>
-
-      <style jsx>{`
-        @keyframes floatUp {
-          0% {
-            opacity: 1;
-            transform: translate(-50%, 0);
-          }
-          100% {
-            opacity: 0;
-            transform: translate(-50%, -80px);
-          }
-        }
-      `}</style>
     </div>
   );
 }
