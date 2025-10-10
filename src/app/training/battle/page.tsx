@@ -63,12 +63,15 @@ export default function BattleArenaPage() {
     { id: "monster", emoji: "👹", name: "Bestia", role: "Enemigo", hp: 150, maxHp: 150, levelLife: 1, levelJob: 5, skills: [] },
   ]);
 
-  const [floatingEffects, setFloatingEffects] = useState<Effect[]>([]);
+  const [floatingEffects, setFloatingEffects] = useState<FloatingLocal[]>([]);
   const [activeTurnId, setActiveTurnId] = useState<string>(heroes[0].id);
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
   const [actionView, setActionView] = useState<"main" | "skills" | "items">("main");
   const [battleState, setBattleState] = useState<"running" | "victory" | "defeat">("running");
   const [isProcessingTurn, setIsProcessingTurn] = useState(false);
+  const [isSelectingTarget, setIsSelectingTarget] = useState(false);
+  const [pendingSkill, setPendingSkill] = useState<string | null>(null);
+
 
   const getAvatarSize = (group: Character[]) => Math.max(80 / group.length, 30);
 
@@ -86,38 +89,54 @@ export default function BattleArenaPage() {
     setTimeout(() => setFloatingEffects(prev => prev.filter(f => f.id !== id)), 1400);
   };
   
+  const monsterAction = (monster: Character) => {
+    const target = heroes.find(h => h.hp > 0);
+    if (!target) return;
+  
+    const pos = getPositionRelativeToTarget(heroRefs.current[target.id]);
+    triggerEffect(MONSTER_DAMAGE, "DAMAGE", monster.name, pos);
+  
+    setHeroes(prev =>
+      prev.map(h =>
+        h.id === target.id ? { ...h, hp: Math.max(h.hp - MONSTER_DAMAGE, 0) } : h
+      )
+    );
+  
+    // Esperar un breve momento y luego ceder turno
+    setTimeout(() => {
+      nextTurn();
+    }, 800);
+  };
+  
   const nextTurn = () => {
-    if (isProcessingTurn) return;
-    setIsProcessingTurn(true);
-
-    const aliveCharacters = [...heroes, ...enemies].filter(c => c.hp > 0);
-
-    if (aliveCharacters.every(c => enemies.map(e => e.id).includes(c.id))) {
-      setBattleState("defeat");
-      setIsProcessingTurn(false);
-      return;
-    }
-    if (aliveCharacters.every(c => heroes.map(h => h.id).includes(c.id))) {
+    const aliveHeroes = heroes.filter(h => h.hp > 0);
+    const aliveEnemies = enemies.filter(e => e.hp > 0);
+  
+    // Verificar condiciones de victoria o derrota
+    if (aliveEnemies.length === 0) {
       setBattleState("victory");
-      setIsProcessingTurn(false);
       return;
     }
-
-    const currentIndex = aliveCharacters.findIndex(c => c.id === activeTurnId);
-    const nextIndex = (currentIndex + 1) % aliveCharacters.length;
-    const nextChar = aliveCharacters[nextIndex];
+    if (aliveHeroes.length === 0) {
+      setBattleState("defeat");
+      return;
+    }
+  
+    // Secuencia circular de turnos
+    const allCharacters = [...aliveHeroes, ...aliveEnemies];
+    const currentIndex = allCharacters.findIndex(c => c.id === activeTurnId);
+    const nextIndex = (currentIndex + 1) % allCharacters.length;
+    const nextChar = allCharacters[nextIndex];
+  
     setActiveTurnId(nextChar.id);
-
-    if (enemies.some(e => e.id === nextChar.id)) {
+  
+    // Si el siguiente en actuar es enemigo → atacar automáticamente
+    if (aliveEnemies.some(e => e.id === nextChar.id)) {
       setTimeout(() => {
         monsterAction(nextChar);
-        setIsProcessingTurn(false);
-      }, 1000);
-    } else {
-      setIsProcessingTurn(false);
+      }, 600);
     }
   };
-
 
   const handleAttack = () => {
     const attacker = heroes.find(h => h.id === activeTurnId);
@@ -125,12 +144,13 @@ export default function BattleArenaPage() {
 
     let target: Character | undefined;
     if (enemies.length === 1) {
-      target = enemies[0];
+        target = enemies[0];
     } else if (selectedTargetId) {
-      target = enemies.find(e => e.id === selectedTargetId);
+        target = enemies.find(e => e.id === selectedTargetId);
     } else {
-      console.warn("Selecciona un objetivo para atacar.");
-      return;
+        // Podríamos poner un toast aquí para que el jugador seleccione un objetivo
+        console.warn("Selecciona un objetivo enemigo.");
+        return;
     }
 
     if (!target) return;
@@ -150,90 +170,87 @@ export default function BattleArenaPage() {
     const skill = caster.skills.find(s => s.id === skillId);
     if (!skill) return;
 
-    let target: Character | undefined;
     if (skill.heal) {
-      target = selectedTargetId ? heroes.find(h => h.id === selectedTargetId) : caster;
-      if (!target || !heroes.some(h => h.id === target.id)) {
-          console.warn("Objetivo inválido para curación.");
-          return;
-      }
-    } else {
-      target = selectedTargetId ? enemies.find(e => e.id === selectedTargetId) : enemies[0];
-      if (!target || !enemies.some(e => e.id === target.id)) {
-          console.warn("Objetivo inválido para ataque.");
-          return;
-      }
-    }
-    if (!target) return;
-
-    const targetRef = skill.heal ? heroRefs.current[target.id] : enemyRefs.current[target.id];
-    const pos = getPositionRelativeToTarget(targetRef);
-
-    triggerEffect(skill.damage || skill.heal || 0, skill.damage ? "DAMAGE" : "HEAL", skill.name, pos);
-
-    if (skill.damage) {
-      setEnemies(prev => prev.map(e => e.id === target!.id ? { ...e, hp: Math.max(e.hp - skill.damage!, 0) } : e));
-    } else if (skill.heal) {
-      setHeroes(prev => prev.map(h => h.id === target!.id ? { ...h, hp: Math.min(h.hp + skill.heal!, h.maxHp) } : h));
+      setPendingSkill(skillId);
+      setIsSelectingTarget(true);
+      setActionView("main");
+      // No avanza el turno, espera la selección de objetivo
+      return;
     }
 
+    // Lógica para skills de daño
+    let target: Character | undefined;
+    if (enemies.length === 1) {
+      target = enemies[0];
+    } else if (selectedTargetId) {
+      target = enemies.find(e => e.id === selectedTargetId);
+    }
+    
+    if (!target) {
+        console.warn("Selecciona un objetivo para la habilidad de daño.");
+        return;
+    }
+    
+    const pos = getPositionRelativeToTarget(enemyRefs.current[target.id]);
+    triggerEffect(skill.damage!, "DAMAGE", skill.name, pos);
+
+    setEnemies(prev => prev.map(e => e.id === target!.id ? { ...e, hp: Math.max(e.hp - skill.damage!, 0) } : e));
+    
     setSelectedTargetId(null);
     setActionView("main");
     nextTurn();
   };
 
-  const monsterAction = (monster: Character) => {
-    const target = heroes.find(h => h.hp > 0);
+  const handleTargetSelect = (targetId: string) => {
+    if (!pendingSkill || !isSelectingTarget) return;
+  
+    const caster = heroes.find(h => h.id === activeTurnId);
+    const skill = caster?.skills.find(s => s.id === pendingSkill);
+    if (!skill || !skill.heal) return;
+  
+    const target = heroes.find(h => h.id === targetId);
     if (!target) return;
-
+  
     const pos = getPositionRelativeToTarget(heroRefs.current[target.id]);
-    triggerEffect(MONSTER_DAMAGE, "DAMAGE", monster.name, pos);
-
-    setHeroes(prev => prev.map(h => h.id === target.id ? { ...h, hp: Math.max(h.hp - MONSTER_DAMAGE, 0) } : h));
-    
-    // El turno ahora es manejado por el flujo principal de nextTurn
+    triggerEffect(skill.heal, "HEAL", skill.name, pos);
+  
+    setHeroes(prev =>
+      prev.map(h =>
+        h.id === target.id
+          ? { ...h, hp: Math.min(h.hp + skill.heal!, h.maxHp) }
+          : h
+      )
+    );
+  
+    setPendingSkill(null);
+    setIsSelectingTarget(false);
+    setSelectedTargetId(null);
+    nextTurn();
   };
 
-  const handleItemUse = () => { console.log("Lógica para usar objetos (pendiente).") };
-  const handleRunAway = () => { console.log("Lógica para huir (pendiente).") };
 
   return (
     <div className="arena-container relative w-full h-screen bg-gray-900 text-white overflow-hidden">
-        <style>{`
-            .turn-active {
-              box-shadow: 0 0 0 3px rgba(96,165,250,0.8), 0 4px 12px rgba(0,0,0,0.6);
-              border-radius: 8px;
-            }
-            .selected {
-              outline: 2px solid rgba(250,204,21,0.9);
-              border-radius: 8px;
-            }
-        `}</style>
-
       <div className="absolute inset-0 bg-[url('/sprites/training_arena_sim.jpg')] bg-cover bg-center opacity-50" />
+
+      {isSelectingTarget && (
+          <div className="absolute top-5 left-1/2 -translate-x-1/2 z-40 bg-cyan-800/80 text-white p-2 rounded-lg animate-pulse">
+              Selecciona un aliado para curar
+          </div>
+      )}
 
       <div className="absolute left-5 top-20 flex flex-col gap-4">
         {heroes.map(h => (
-          <div key={h.id} ref={el=>heroRefs.current[h.id]=el} className={clsx("flex flex-col items-center p-1 cursor-pointer", { "turn-active": h.id===activeTurnId, "selected": h.id===selectedTargetId })} onClick={()=>actionView!=='main' && setSelectedTargetId(h.id)}>
-            <div className="text-center">{h.name} (Lvl {h.levelLife}/{h.levelJob})</div>
-            <div style={{fontSize: `${getAvatarSize(heroes)}px`}}>{h.emoji}</div>
-            <div className="flex flex-col items-center text-sm mt-1 w-20">
-              <div className="bg-red-600 h-2 w-full rounded" style={{width: `${(h.hp/h.maxHp)*100}%`}} />
-              {h.mp!==undefined&&<div className="bg-blue-600 h-2 w-full rounded mt-1" style={{width: `${(h.mp/h.maxMp!)*100}%`}} />}
-              {h.energy!==undefined&&<div className="bg-yellow-500 h-2 w-full rounded mt-1" style={{width: `${(h.energy!/h.maxEnergy!)*100}%`}} />}
-            </div>
+          <div key={h.id} ref={el => heroRefs.current[h.id] = el} className={clsx("flex flex-col items-center p-1 cursor-pointer transition-all duration-300", { "ring-4 ring-cyan-400 rounded-lg": isSelectingTarget, "turn-active": h.id === activeTurnId, "selected": h.id === selectedTargetId })} onClick={() => isSelectingTarget && handleTargetSelect(h.id)}>
+              <CharacterCard character={h} />
           </div>
         ))}
       </div>
 
       <div className="absolute right-5 top-20 flex flex-col gap-4">
         {enemies.map(e => (
-          <div key={e.id} ref={el=>enemyRefs.current[e.id]=el} className={clsx("flex flex-col items-center p-1 cursor-pointer", { "selected": e.id===selectedTargetId })} onClick={()=>setSelectedTargetId(e.id)}>
-            <div className="text-center">{e.name} (Lvl {e.levelLife})</div>
-            <div style={{fontSize: `${getAvatarSize(enemies)}px`}}>{e.emoji}</div>
-            <div className="flex flex-col items-center text-sm mt-1 w-20">
-              <div className="bg-red-600 h-2 w-full rounded" style={{width: `${(e.hp/e.maxHp)*100}%`}} />
-            </div>
+          <div key={e.id} ref={el => enemyRefs.current[e.id] = el} className={clsx("flex flex-col items-center p-1 cursor-pointer transition-all duration-300", { "selected": e.id === selectedTargetId })} onClick={() => !isSelectingTarget && setSelectedTargetId(e.id)}>
+            <CharacterCard character={e} />
           </div>
         ))}
       </div>
@@ -241,10 +258,10 @@ export default function BattleArenaPage() {
       <div className="absolute bottom-5 left-1/2 -translate-x-1/2 w-full max-w-md">
         {actionView === "main" && (
           <div className="flex flex-wrap justify-around bg-slate-700 p-2 rounded-lg gap-2">
-            <button onClick={handleAttack} disabled={!heroes.some(h => h.id === activeTurnId) || isProcessingTurn}>Atacar</button>
-            <button onClick={() => setActionView("skills")} disabled={!heroes.some(h => h.id === activeTurnId) || isProcessingTurn}>Habilidades</button>
-            <button onClick={handleItemUse} disabled={!heroes.some(h => h.id === activeTurnId) || isProcessingTurn}>Objetos</button>
-            <button onClick={handleRunAway} disabled={!heroes.some(h => h.id === activeTurnId) || isProcessingTurn}>Huida</button>
+            <button onClick={handleAttack} disabled={!heroes.some(h => h.id === activeTurnId)}>Atacar</button>
+            <button onClick={() => setActionView("skills")} disabled={!heroes.some(h => h.id === activeTurnId)}>Habilidades</button>
+            <button onClick={() => console.log("Usar objeto")} disabled={!heroes.some(h => h.id === activeTurnId)}>Objetos</button>
+            <button onClick={() => console.log("Intentar huida")} disabled={!heroes.some(h => h.id === activeTurnId)}>Huida</button>
           </div>
         )}
         {actionView === "skills" && (
@@ -265,10 +282,10 @@ export default function BattleArenaPage() {
       </div>
 
       <div className="floating-layer pointer-events-none absolute inset-0 z-50">
-        {floatingEffects.map(f=> <FloatingNumber key={f.id} effect={f as Effect} />)}
+        {floatingEffects.map(f => <FloatingNumber key={f.id} effect={f as any} />)}
       </div>
 
-      <BattleResultModal state={battleState} onRetry={()=>setBattleState("running")} onExit={()=>console.log("Salir de la arena")} />
+      <BattleResultModal state={battleState} onRetry={() => setBattleState("running")} onExit={() => console.log("Salir de la arena")} />
     </div>
   );
 }
